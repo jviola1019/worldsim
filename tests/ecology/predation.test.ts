@@ -8,7 +8,7 @@ import { Simulation } from '../../src/sim/simulation';
 import { encodeWorld, decodeWorld } from '../../src/persistence/serialize';
 import { defaultConfig, PRESETS } from '../../src/config/laws';
 import { createSimulation } from '../../src/sim/bootstrap';
-import { spawnHerd, habitat, pickTarget, dispersalTarget, preyShare, preyReplaceable, huntNeed, hunts } from '../../src/ecology/ecology';
+import { spawnHerd, habitat, pickTarget, dispersalTarget, preyShare, preyReplaceable, huntNeed, hunts, herdCaps, herdCounts } from '../../src/ecology/ecology';
 import { SPECIES_BY_KEY } from '../../src/ecology/species';
 import { BALANCE } from '../../src/config/balance';
 import { T } from '../../src/world/terrain';
@@ -235,6 +235,35 @@ describe('seals eat fish, not whales (task 8 part C, pre-review fix)', () => {
     expect(hunts(SPECIES_BY_KEY.seal, SPECIES_BY_KEY.whale)).toBe(false);
     expect(hunts(SPECIES_BY_KEY.seal, SPECIES_BY_KEY.fish)).toBe(true);
   });
+});
+
+describe('sea herds do not take land herds\' places (task 8 part C, pre-review fix)', () => {
+  it('a land herd still splits when sea herds alone fill the old shared cap of one herd per 30 tiles', () => {
+    const sim = world('pred-cap', true);
+    const m = sim.w.map;
+    const limit = Math.floor(m.n / 30);
+    let placedSea = 0;
+    for (let i = 0; i < m.n && placedSea < limit; i += 7) if (m.isWater(i)) { spawnHerd(sim, 'fish', m.xOf(i), m.yOf(i), 50); placedSea++; }
+    expect(placedSea).toBe(limit);
+    const i = site(sim, (j) => m.terrain[j] === T.GRASS && m.temp[j] > 5 && m.temp[j] < 20);
+    const rabbits = spawnHerd(sim, 'rabbit', m.xOf(i), m.yOf(i), SPECIES_BY_KEY.rabbit.maxHerd * 1.25)!;
+    const before = [...sim.w.herds.values()].filter((h) => h.species === 'rabbit').length;
+    for (let mo = 0; mo < 24 && [...sim.w.herds.values()].filter((h) => h.species === 'rabbit').length === before; mo++) {
+      if (sim.w.herds.has(rabbits.id)) sim.w.herds.get(rabbits.id)!.count = Math.max(sim.w.herds.get(rabbits.id)!.count, SPECIES_BY_KEY.rabbit.maxHerd * 1.25);
+      sim.runTicks(10);
+    }
+    expect([...sim.w.herds.values()].filter((h) => h.species === 'rabbit').length, 'the land herd split').toBeGreaterThan(before);
+  });
+
+  it('each realm stays within its own cap as a natural world runs (the herd count stays bounded)', () => {
+    const sim = world('pred-cap-run', false);
+    for (let y = 0; y <= 40; y += 10) {
+      if (y) sim.runYears(10);
+      const caps = herdCaps(sim), n = herdCounts(sim);
+      expect(n.land, `land herds at year ${y}`).toBeLessThanOrEqual(caps.land);
+      expect(n.sea, `sea herds at year ${y}`).toBeLessThanOrEqual(caps.sea);
+    }
+  }, 120000);
 });
 
 describe('the home search looks only for prey the pack can eat (task 8 part C)', () => {

@@ -26,7 +26,7 @@ import type { WorldConfig } from '../config/laws';
 import { Simulation } from './simulation';
 import { createWorldState } from './world';
 import { SPECIES_BY_KEY, SPECIES, MONSTERS, type SpeciesDef } from '../ecology/species';
-import { habitat, spawnHerd, spawnMonster, herdsNear, preyShare, huntNeed, hunts } from '../ecology/ecology';
+import { habitat, spawnHerd, spawnMonster, herdsNear, preyShare, huntNeed, hunts, herdCaps } from '../ecology/ecology';
 import { spawnBand } from '../population/bands';
 import { TERRAIN, isWaterTerrain } from '../world/terrain';
 import { createCiv, createCulture } from '../civilizations/civ';
@@ -156,10 +156,14 @@ function seedWildlife(sim: Sim): void {
   // predators at about 1% of the prey biomass of their realm around them; no random draws
   const predators = allowed.filter((s) => s.diet === 'predator');
   const R = 12;
+  // task 8 part C (pre-review fix): sea and land herds have caps of their own (herdCaps)
+  const caps = herdCaps(sim);
+  const full = (aquatic: boolean) => placed.filter((o) => o.aquatic === aquatic).length >= (aquatic ? caps.sea : caps.land);
   for (let y = 2; y < m.h; y += 4)
     for (let x = 2; x < m.w; x += 4) {
       if (total() >= limit) return;
       const i = y * m.w + x;
+      if (full(m.isWater(i))) continue;
       let best: SpeciesDef | undefined;
       let bestHab = 0.5;
       for (const sp of predators) { const hb = habitat(sim, sp, i); if (hb >= bestHab && (sp.aquatic ? m.isWater(i) : !m.isWater(i))) { bestHab = hb; best = sp; } }

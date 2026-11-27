@@ -402,6 +402,30 @@ export function herdsTick(sim: Sim): void {
   }
 }
 
+/**
+ * Task 8 part C (pre-review fix): the herd cap by realm. The world keeps at most one herd per 30 tiles (performance and
+ * save size). Land and sea herds used to share that one cap, so seal herds took land herds' places (every natural world
+ * runs at its cap). Each realm now has its own share of the cap, in proportion to its area: one herd per 30 land tiles
+ * and one per 30 water tiles, so the total stays at most one herd per 30 tiles.
+ */
+export function herdCaps(sim: Sim): { land: number; sea: number } {
+  // counted afresh each call, not cached: the coast moves (sea level, terraforming) and a cached count would differ
+  // after loading a save
+  const m = sim.w.map;
+  let land = 0;
+  for (let i = 0; i < m.n; i++) if (m.isLand(i)) land++;
+  const limit = Math.floor(m.n / 30);
+  const landCap = Math.floor((limit * land) / m.n);
+  return { land: landCap, sea: limit - landCap };
+}
+
+/** Herds of each realm now (land herds include fliers). */
+export function herdCounts(sim: Sim): { land: number; sea: number } {
+  let sea = 0;
+  for (const h of sim.w.herds.values()) if (SPECIES_BY_KEY[h.species]?.aquatic) sea++;
+  return { land: sim.w.herds.size - sea, sea };
+}
+
 /** Monthly herd dynamics, staggered: herd.id % TICKS_PER_MONTH === tick % TICKS_PER_MONTH. */
 export function herdsMonthly(sim: Sim): void {
   const w = sim.w;
@@ -410,6 +434,11 @@ export function herdsMonthly(sim: Sim): void {
   const slot = w.tick % TICKS_PER_MONTH;
   const remove: number[] = [];
   const spawn: Herd[] = [];
+  // task 8 part C (pre-review fix): room by realm, counting the herds this month has already split off
+  const caps = herdCaps(sim);
+  const herds = herdCounts(sim);
+  const room = (sp: SpeciesDef) => (sp.aquatic ? herds.sea < caps.sea : herds.land < caps.land);
+  const took = (sp: SpeciesDef) => { if (sp.aquatic) herds.sea++; else herds.land++; };
   for (const h of w.herds.values()) {
     if (h.id % TICKS_PER_MONTH !== slot) continue;
     const sp = SPECIES_BY_KEY[h.species];
@@ -449,7 +478,8 @@ export function herdsMonthly(sim: Sim): void {
       // task 5 (owner option C): a pack hungry for months disperses towards prey instead of starving in place
       if (sp.diet === 'predator' && h.hunger >= BALANCE.predatorDisperseAfter) {
         const to = dispersalTarget(sim, h, sp);
-        if (to && h.count >= 2 * sp.start[0] && w.herds.size + spawn.length < m.n / 30) {
+        if (to && h.count >= 2 * sp.start[0] && room(sp)) {
+          took(sp);
           h.count /= 2;
           spawn.push({ id: 0, species: h.species, x: h.x, y: h.y, tx: to.x, ty: to.y, count: h.count, hunger: h.hunger, genes: h.genes.slice(), subspeciesId: h.subspeciesId, owner: h.owner });
         } else if (to) {
@@ -483,7 +513,8 @@ export function herdsMonthly(sim: Sim): void {
     else if (fed < 0.5) h.count -= h.count * (0.5 - fed) * 0.25;
     if (hab < 0.2) h.count -= h.count * 0.04;
     // split only where the range is not already crowded with the same species
-    if (h.count > sp.maxHerd && rng.chance(0.3) && w.herds.size < (m.n / 30) && countSpeciesNear(sim, h.x, h.y, 8, h.species) < 3) {
+    if (h.count > sp.maxHerd && rng.chance(0.3) && room(sp) && countSpeciesNear(sim, h.x, h.y, 8, h.species) < 3) {
+      took(sp);
       const half = h.count / 2;
       h.count = half;
       const g = h.genes.map((v) => clamp01(v + rng.normal() * 0.01));
