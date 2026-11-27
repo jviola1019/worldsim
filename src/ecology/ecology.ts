@@ -322,12 +322,19 @@ export function pickTarget(sim: Sim, h: Herd, sp: SpeciesDef = SPECIES_BY_KEY[h.
   let best = -1;
   let bx = h.x;
   let by = h.y;
+  // task 8 part C (pre-review fix): a herd standing where it can live does not choose country it cannot live in (below
+  // 0.2 it does not grow and loses 4% a month) as its next goal, nor a goal it can reach only across such country (herds
+  // walk straight lines); it stays put instead. Before, the random search took the best of six random tiles however
+  // poor, and walked straight to them, so herds at the edge of their range kept crossing it (camels on cold steppe spent
+  // a quarter to two fifths of their months on tundra; elephants crossed cold hills between jungle patches, and the last
+  // herds of slow breeders died out)
+  const floor = habitat(sim, sp, Math.floor(h.y) * m.w + Math.floor(h.x)) >= 0.2 ? 0.2 : 0;
   for (let k = 0; k < 6; k++) {
     const x = clamp(Math.floor(h.x + rng.range(-8, 8)), 0, m.w - 1);
     const y = clamp(Math.floor(h.y + rng.range(-8, 8)), 0, m.h - 1);
     const i = y * m.w + x;
     const hab = habitat(sim, sp, i);
-    if (hab <= 0) continue;
+    if (hab <= 0 || hab < floor || (floor > 0 && !clearPath(sim, sp, h, x + 0.5, y + 0.5))) continue;
     const score = hab * (sp.aquatic || sp.flying ? 1 : 0.3 + m.veg[i] / 255) + rng.float() * 0.2;
     if (score > best) {
       best = score;
@@ -337,6 +344,17 @@ export function pickTarget(sim: Sim, h: Herd, sp: SpeciesDef = SPECIES_BY_KEY[h.
   }
   h.tx = bx;
   h.ty = by;
+}
+
+/** Whether the straight way from herd `h` to (tx, ty) keeps to country the species can live in (habitat >= 0.2). */
+function clearPath(sim: Sim, sp: SpeciesDef, h: Herd, tx: number, ty: number): boolean {
+  const m = sim.w.map;
+  const d = Math.hypot(tx - h.x, ty - h.y);
+  for (let s = 0.5; s < d; s += 0.5) {
+    const i = Math.floor(h.y + ((ty - h.y) * s) / d) * m.w + Math.floor(h.x + ((tx - h.x) * s) / d);
+    if (habitat(sim, sp, i) < 0.2) return false;
+  }
+  return true;
 }
 
 /**
@@ -349,14 +367,7 @@ export function dispersalTarget(sim: Sim, h: Herd, sp: SpeciesDef = SPECIES_BY_K
   const m = sim.w.map;
   // herds walk straight lines: the way must be country it can live in all along (they stop at the shore, and a slow
   // crocodile sent across cold hills died there before it arrived; life audit)
-  const clear = (o: Herd) => {
-    const d = Math.hypot(o.x - h.x, o.y - h.y);
-    for (let s = 0.5; s < d; s += 0.5) {
-      const i = Math.floor(h.y + ((o.y - h.y) * s) / d) * m.w + Math.floor(h.x + ((o.x - h.x) * s) / d);
-      if (habitat(sim, sp, i) < 0.2) return false;
-    }
-    return true;
-  };
+  const clear = (o: Herd) => clearPath(sim, sp, h, o.x, o.y);
   const cands = herdsNear(sim, h.x, h.y, RANGE_SEARCH).filter((o) => {
     const q = SPECIES_BY_KEY[o.species];
     return o !== h && o.owner === 0 && hunts(sp, q) && !!q!.aquatic === !!sp.aquatic
@@ -531,6 +542,10 @@ export function herdsMonthly(sim: Sim): void {
         subspeciesId: h.subspeciesId,
         owner: h.owner,
       };
+      // task 8 part C (pre-review fix): the half that leaves goes off only through and into country it can live in, else
+      // it stays and picks its own way next tick (it used to walk to a random spot up to 12 tiles off, however hostile)
+      const goal = Math.floor(nh.ty) * m.w + Math.floor(nh.tx);
+      if (hab >= 0.2 && (habitat(sim, sp, goal) < 0.2 || !clearPath(sim, sp, nh, nh.tx, nh.ty))) { nh.tx = nh.x; nh.ty = nh.y; }
       spawn.push(nh);
     }
     if (h.count < 1) remove.push(h.id);

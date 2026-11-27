@@ -266,6 +266,81 @@ describe('sea herds do not take land herds\' places (task 8 part C, pre-review f
   }, 120000);
 });
 
+describe('herds do not choose to walk into country they cannot live in (task 8 part C, pre-review fix)', () => {
+  it('a deer herd on a small forest patch in frozen mountains never picks a frozen tile as its next goal', () => {
+    const sim = world('pred-wander', true);
+    const m = sim.w.map;
+    const i = site(sim, (j) => !m.isWater(j) && m.xOf(j) > 10 && m.yOf(j) > 10 && m.xOf(j) < m.w - 10 && m.yOf(j) < m.h - 10);
+    const x0 = m.xOf(i), y0 = m.yOf(i);
+    for (let y = y0 - 9; y <= y0 + 9; y++) for (let x = x0 - 9; x <= x0 + 9; x++) {
+      const j = y * m.w + x;
+      const home = Math.abs(x - x0) <= 1 && Math.abs(y - y0) <= 1;
+      m.terrain[j] = home ? T.FOREST : T.MOUNTAIN; m.temp[j] = home ? 10 : -20;
+    }
+    const deer = spawnHerd(sim, 'deer', x0, y0, 20)!;
+    const sp = SPECIES_BY_KEY.deer;
+    expect(habitat(sim, sp, (y0 - 5) * m.w + x0)).toBeLessThan(0.2);
+    let hostile = 0;
+    for (let k = 0; k < 60; k++) {
+      deer.x = x0 + 0.5; deer.y = y0 + 0.5;
+      pickTarget(sim, deer, sp);
+      if (habitat(sim, sp, Math.floor(deer.ty) * m.w + Math.floor(deer.tx)) < 0.2) hostile++;
+    }
+    expect(hostile, 'goals on frozen tiles out of 60 picks').toBe(0);
+  });
+
+  it('nor a goal across frozen country: a deer herd does not set off for a forest patch beyond the mountains', () => {
+    const sim = world('pred-wander-2', true);
+    const m = sim.w.map;
+    const i = site(sim, (j) => !m.isWater(j) && m.xOf(j) > 12 && m.yOf(j) > 12 && m.xOf(j) < m.w - 12 && m.yOf(j) < m.h - 12);
+    const x0 = m.xOf(i), y0 = m.yOf(i);
+    for (let y = y0 - 10; y <= y0 + 10; y++) for (let x = x0 - 10; x <= x0 + 10; x++) {
+      const j = y * m.w + x;
+      // home: a 3x3 forest; beyond: a big forest block 5 to 9 tiles east, past a band of frozen mountains
+      const home = (Math.abs(x - x0) <= 1 && Math.abs(y - y0) <= 1) || (x - x0 >= 5 && x - x0 <= 9);
+      m.terrain[j] = home ? T.FOREST : T.MOUNTAIN; m.temp[j] = home ? 10 : -20;
+    }
+    const deer = spawnHerd(sim, 'deer', x0, y0, 20)!;
+    const sp = SPECIES_BY_KEY.deer;
+    let across = 0;
+    for (let k = 0; k < 60; k++) {
+      deer.x = x0 + 0.5; deer.y = y0 + 0.5;
+      pickTarget(sim, deer, sp);
+      if (deer.tx - x0 >= 4) across++;
+    }
+    expect(across, 'goals beyond the frozen band out of 60 picks').toBe(0);
+  });
+
+  it('the half of a herd that splits off does not head into frozen country either', () => {
+    const sim = world('pred-wander-3', true);
+    const m = sim.w.map;
+    const i = site(sim, (j) => !m.isWater(j) && m.xOf(j) > 14 && m.yOf(j) > 14 && m.xOf(j) < m.w - 14 && m.yOf(j) < m.h - 14);
+    const x0 = m.xOf(i), y0 = m.yOf(i);
+    for (let y = y0 - 13; y <= y0 + 13; y++) for (let x = x0 - 13; x <= x0 + 13; x++) {
+      const j = y * m.w + x;
+      const home = Math.abs(x - x0) <= 1 && Math.abs(y - y0) <= 1;
+      m.terrain[j] = home ? T.FOREST : T.MOUNTAIN; m.temp[j] = home ? 10 : -40;
+    }
+    const sp = SPECIES_BY_KEY.rabbit;
+    const first = spawnHerd(sim, 'rabbit', x0, y0, sp.maxHerd * 1.25)!;
+    let goals = 0, frozen = 0;
+    for (let mo = 0; mo < 60 && goals < 5; mo++) {
+      const h0 = sim.w.herds.get(first.id);
+      if (h0) { h0.count = sp.maxHerd * 1.25; h0.x = h0.tx = x0 + 0.5; h0.y = h0.ty = y0 + 0.5; }
+      const ids = new Set(sim.w.herds.keys());
+      sim.runTicks(10);
+      for (const h of sim.w.herds.values()) {
+        if (ids.has(h.id) || h.species !== 'rabbit') continue;
+        goals++;
+        if (habitat(sim, sp, Math.floor(h.ty) * m.w + Math.floor(h.tx)) < 0.2) frozen++;
+        sim.w.herds.delete(h.id); // keep only the first herd, so it keeps splitting
+      }
+    }
+    expect(goals).toBeGreaterThan(0);
+    expect(frozen, 'split-off herds heading into frozen country').toBe(0);
+  });
+});
+
 describe('the home search looks only for prey the pack can eat (task 8 part C)', () => {
   it('a hungry wolf pack passes over a boar sounder beside it for the deer further off (it never eats omnivores)', () => {
     const sim = world('pred-omni', true);
