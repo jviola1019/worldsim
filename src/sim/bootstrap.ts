@@ -26,7 +26,7 @@ import type { WorldConfig } from '../config/laws';
 import { Simulation } from './simulation';
 import { createWorldState } from './world';
 import { SPECIES_BY_KEY, SPECIES, MONSTERS, type SpeciesDef } from '../ecology/species';
-import { habitat, spawnHerd, spawnMonster, herdsNear, preyShare, huntNeed } from '../ecology/ecology';
+import { habitat, spawnHerd, spawnMonster, herdsNear, preyShare, huntNeed, hunts } from '../ecology/ecology';
 import { spawnBand } from '../population/bands';
 import { TERRAIN, isWaterTerrain } from '../world/terrain';
 import { createCiv, createCulture } from '../civilizations/civ';
@@ -168,7 +168,7 @@ function seedWildlife(sim: Sim): void {
       // each prey herd supports its share of predator biomass once: what is still unclaimed within reach
       const near = placed.filter((o) => {
         const q = SPECIES_BY_KEY[o.key];
-        return !o.pred && o.aquatic === !!sp.aquatic && q.diet === 'herbivore' && !q.flying && q.meat >= 0.01 && Math.hypot(o.x - x - 0.5, o.y - y - 0.5) <= R;
+        return !o.pred && o.aquatic === !!sp.aquatic && hunts(sp, q) && q.meat >= 0.01 && Math.hypot(o.x - x - 0.5, o.y - y - 0.5) <= R;
       });
       // task 8 part C: sea prey is weighed by head, one prey unit per predator unit (the feeding model's own measure: every
       // hunter needs the same prey units a month whatever the prey). A fish shoal's `meat` (0.01 a unit, a whole shoal less
@@ -183,7 +183,7 @@ function seedWildlife(sim: Sim): void {
       const spot = { id: 0, species: sp.key, x: x + 0.5, y: y + 0.5, tx: x + 0.5, ty: y + 0.5, count: sp.start[1], hunger: 0, genes: [], subspeciesId: 0, owner: 0 } as Herd;
       const fed = herdsNear(sim, spot.x, spot.y, BALANCE.huntReach).reduce((s, o) => {
         const q = SPECIES_BY_KEY[o.species];
-        return q?.diet === 'herbivore' && !q.flying && !!q.aquatic === !!sp.aquatic ? s + preyShare(sim, o, spot) : s;
+        return hunts(sp, q) && !!q!.aquatic === !!sp.aquatic ? s + preyShare(sim, o, spot) : s;
       }, 0) / (huntNeed(spot, sp) / spot.count); // over what one of them needs a month
       const units = Math.min(avail / sp.meat, fed);
       if (units < sp.start[0]) continue;

@@ -162,10 +162,11 @@ export function preyReplaceable(sim: Sim, p: Herd): number {
 /**
  * Whether hunter `sp` can hunt prey species `q`: herbivores of its own realm (review fix: wolves lived off fish shoals
  * and seals took deer from beaches), not birds; and fish shoals for a land predator that fishes (task 8 part C:
- * crocodiles).
+ * crocodiles); a hunter with a prey list (`eats`: seals) takes only those species.
  */
 export function hunts(sp: SpeciesDef, q: SpeciesDef | undefined): boolean {
   if (!q || q.diet !== 'herbivore' || q.flying) return false;
+  if (sp.eats) return sp.eats.includes(q.key); // pre-review fix: seals eat fish, not whales
   return !!q.aquatic === !!sp.aquatic || (!!sp.fishes && q.key === 'fish');
 }
 
@@ -358,7 +359,7 @@ export function dispersalTarget(sim: Sim, h: Herd, sp: SpeciesDef = SPECIES_BY_K
   };
   const cands = herdsNear(sim, h.x, h.y, RANGE_SEARCH).filter((o) => {
     const q = SPECIES_BY_KEY[o.species];
-    return o !== h && o.owner === 0 && q?.diet === 'herbivore' && !q.flying && !!q.aquatic === !!sp.aquatic
+    return o !== h && o.owner === 0 && hunts(sp, q) && !!q!.aquatic === !!sp.aquatic
       && Math.hypot(o.x - h.x, o.y - h.y) > BALANCE.huntReach
       && m.isWater(Math.floor(o.y) * m.w + Math.floor(o.x)) === !!sp.aquatic;
   });

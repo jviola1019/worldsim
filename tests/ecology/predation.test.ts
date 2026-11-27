@@ -8,7 +8,7 @@ import { Simulation } from '../../src/sim/simulation';
 import { encodeWorld, decodeWorld } from '../../src/persistence/serialize';
 import { defaultConfig, PRESETS } from '../../src/config/laws';
 import { createSimulation } from '../../src/sim/bootstrap';
-import { spawnHerd, habitat, pickTarget, dispersalTarget, preyShare, preyReplaceable, huntNeed } from '../../src/ecology/ecology';
+import { spawnHerd, habitat, pickTarget, dispersalTarget, preyShare, preyReplaceable, huntNeed, hunts } from '../../src/ecology/ecology';
 import { SPECIES_BY_KEY } from '../../src/ecology/species';
 import { BALANCE } from '../../src/config/balance';
 import { T } from '../../src/world/terrain';
@@ -211,6 +211,29 @@ describe('great cats live in forest too (task 8 part C)', () => {
     expect(habitat(sim, cat, i), 'steppe').toBe(0.25);
     m.terrain[i] = T.HILLS;
     expect(habitat(sim, cat, i), 'hills').toBe(0.25);
+  });
+});
+
+describe('seals eat fish, not whales (task 8 part C, pre-review fix)', () => {
+  it('seals beside a whale pod with no fish take no whales, and the seeding does not count whales as seal food', () => {
+    const base = world('pred-seal-whale', true);
+    const m = base.w.map;
+    let sea = -1;
+    for (let i = 0; i < m.n && sea < 0; i++) if (m.isWater(i) && habitat(base, SPECIES_BY_KEY.seal, i) >= 0.5 && habitat(base, SPECIES_BY_KEY.whale, i) >= 0.5) sea = i;
+    let far = -1;
+    for (let i = 0; i < m.n && far < 0; i++) if (m.isWater(i) && Math.hypot(m.xOf(i) - m.xOf(sea), m.yOf(i) - m.yOf(sea)) > 30) far = i;
+    expect(sea).toBeGreaterThanOrEqual(0);
+    base.syncRng();
+    const run = (near: boolean) => {
+      const sim = new Simulation(decodeWorld(encodeWorld(base.w)));
+      const whales = spawnHerd(sim, 'whale', m.xOf(sea), m.yOf(sea), SPECIES_BY_KEY.whale.maxHerd)!;
+      spawnHerd(sim, 'seal', near ? m.xOf(sea) : m.xOf(far), near ? m.yOf(sea) : m.yOf(far), 30);
+      sim.runTicks(10);
+      return sim.w.herds.get(whales.id)?.count ?? 0;
+    };
+    expect(Math.abs(run(false) - run(true)), 'whales taken by seals').toBeLessThan(1e-9);
+    expect(hunts(SPECIES_BY_KEY.seal, SPECIES_BY_KEY.whale)).toBe(false);
+    expect(hunts(SPECIES_BY_KEY.seal, SPECIES_BY_KEY.fish)).toBe(true);
   });
 });
 
@@ -584,9 +607,8 @@ describe('mature ecosystems: natural worlds start near carrying capacity (task 5
       const seals = herds.filter((h) => h.species === 'seal');
       if (seals.length) withSeals++;
       for (const s of seals) {
-        const sea = herds.filter((f) => SPECIES_BY_KEY[f.species].aquatic && SPECIES_BY_KEY[f.species].diet === 'herbivore');
-        const near = sea.filter((f) => Math.hypot(f.x - s.x, f.y - s.y) <= 12).reduce((t, f) => t + f.count, 0);
-        expect(s.count, `${seed} seals at most 1% of the sea prey units (fish, whales) within 12 tiles`).toBeLessThanOrEqual(near * BALANCE.predatorPreyBiomass + 1e-9);
+        const near = fish.filter((f) => Math.hypot(f.x - s.x, f.y - s.y) <= 12).reduce((t, f) => t + f.count, 0);
+        expect(s.count, `${seed} seals at most 1% of the fish units within 12 tiles (seals do not eat whales)`).toBeLessThanOrEqual(near * BALANCE.predatorPreyBiomass + 1e-9);
       }
     }
     expect(worlds).toBe(4);

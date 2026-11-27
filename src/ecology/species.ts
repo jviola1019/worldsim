@@ -38,6 +38,9 @@ export interface SpeciesDef {
    *  mainly on fish until they are large (Okavango stomach study, research-notes.md §1); without fish they competed with
    *  wolves and great cats for land prey and were lost in 18 of 30 hand-placed drops. */
   fishes?: boolean;
+  /** Task 8 part C (pre-review fix): when set, the only prey species this hunter takes. Seals eat fish (with squid and
+   *  crustaceans, which the model has no herds for), never whales (research-notes.md §1). */
+  eats?: string[];
   alien?: boolean;
 }
 
@@ -72,7 +75,7 @@ export const SPECIES: SpeciesDef[] = [
   { key: 'elephant', name: 'Elephant', sprite: 'ani.elephant', diet: 'herbivore', biomes: [T.SAVANNA, T.JUNGLE, T.GRASS], temp: [14, 40], meat: 3, speed: 0.04, maxHerd: 25, start: [6, 14], growth: 0.07, graze: 1.4, domesticable: false, danger: 0.15 },
   { key: 'buffalo', name: 'Water buffalo', sprite: 'ani.buffalo', diet: 'herbivore', biomes: [T.SWAMP, T.GRASS, T.JUNGLE], temp: [10, 38], meat: 0.5, speed: 0.04, maxHerd: 40, start: [8, 20], growth: 0.12, graze: 0.6, domesticable: true, danger: 0.1 },
   { key: 'llama', name: 'Llama', sprite: 'ani.llama', diet: 'herbivore', biomes: [T.MOUNTAIN, T.HILLS, T.STEPPE], temp: [-15, 25], meat: 0.1, speed: 0.06, maxHerd: 30, start: [6, 18], growth: 0.15, graze: 0.15, domesticable: true, danger: 0 },
-  { key: 'seal', name: 'Seals', sprite: 'ani.seal', diet: 'predator', biomes: [T.SHALLOW, T.OCEAN], temp: [-30, 16], meat: 0.15, speed: 0.05, maxHerd: 60, start: [10, 30], growth: 0.1, graze: 0, domesticable: false, danger: 0, aquatic: true },
+  { key: 'seal', name: 'Seals', sprite: 'ani.seal', diet: 'predator', biomes: [T.SHALLOW, T.OCEAN], temp: [-30, 16], meat: 0.15, speed: 0.05, maxHerd: 60, start: [10, 30], growth: 0.1, graze: 0, domesticable: false, danger: 0, aquatic: true, eats: ['fish'] },
   { key: 'alienbeast', name: 'Glimmerback', sprite: 'ani.alienbeast', diet: 'herbivore', biomes: [T.ALIEN, T.ALIEN_GRASS, T.CRYSTAL], temp: [-20, 40], meat: 0.3, speed: 0.05, maxHerd: 40, start: [8, 20], growth: 0.3, graze: 0.4, domesticable: true, danger: 0.05, alien: true },
   { key: 'alienflyer', name: 'Veilwing', sprite: 'ani.alienflyer', diet: 'predator', biomes: [T.ALIEN, T.ALIEN_GRASS], temp: [-20, 40], meat: 0.1, speed: 0.1, maxHerd: 10, start: [3, 8], growth: 0.25, graze: 0, domesticable: false, danger: 0.3, flying: true, alien: true },
 ];
