@@ -25,7 +25,13 @@ const bigCiv = (sim: Simulation): Civ => [...sim.w.civs.values()].filter((c) => 
 
 describe('world & simulation', () => {
   const sim = makeSim('plan-1', 96, (c) => { c.settings.startEra = 4; });
-  sim.runYears(30);
+  // round 11: a nation's era can fall after its districts go up (older districts persist, urban.ts), so the rule is
+  // checked against the highest era each nation held in the run, sampled yearly (was: the era it held at the end)
+  const peakEra = new Map<number, number>([...sim.w.civs.values()].map((c) => [c.id, c.era]));
+  for (let y = 0; y < 30; y++) {
+    sim.runYears(1);
+    for (const c of sim.w.civs.values()) peakEra.set(c.id, Math.max(peakEra.get(c.id) ?? 0, c.era));
+  }
 
   it('pathAvoidsWater: land paths never step on water', () => {
     const m = sim.w.map;
@@ -48,7 +54,7 @@ describe('world & simulation', () => {
       const s = sim.w.settlements.get(m.settle[i]);
       const civ = s ? sim.w.civs.get(s.civId) : undefined;
       if (!civ) continue;
-      expect(m.bldFlags[i] & BLDF.TIER_MASK).toBeLessThanOrEqual(eraToTier(civ.era)); // tier never ahead of the era
+      expect(m.bldFlags[i] & BLDF.TIER_MASK).toBeLessThanOrEqual(eraToTier(peakEra.get(civ.id) ?? civ.era)); // tier never ahead of the era it held
     }
   });
 
