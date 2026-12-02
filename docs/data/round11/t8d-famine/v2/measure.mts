@@ -83,6 +83,9 @@ for (const run of runs) {
   };
   for (const n of nations) console.log(`NATION\t${tag}\tciv${n.civ}\te${n.era}\ttowns ${n.towns}\tpop ${Math.round(n.nPop)}\tcap ${Math.round(n.capPop)}\tcapShare ${n.capShare.toFixed(3)}\tcapLargest ${n.capLargest}\tminTown ${Math.round(n.minTown)}\tslope ${Number.isFinite(n.slope) ? n.slope.toFixed(3) : 'na'}`);
 
+  const pop0 = new Map<number, number>();
+  for (const civ of w.civs.values()) if (civ.alive) pop0.set(civ.id, [...civ.settlements].reduce((a, sid) => a + (w.settlements.get(sid)?.pop ?? 0), 0));
+  let worst20 = Infinity, worst20Id = -1;
   // ---- famine: per-tick increments of settlement flows (flows reset at the year's first tick)
   const last = new Map<number, number>();
   const famByCivYear = new Map<string, number>();
@@ -113,9 +116,11 @@ for (const run of runs) {
     }
     for (const [k] of famByCivYear) if (Number(k.split(':')[1]) < y) famByCivYear.delete(k);
     if (!firstYear && firstByCiv.size) firstYear = Math.min(...firstByCiv.values());
+    if (y === 20) for (const [cid, p0] of pop0) { const c2 = w.civs.get(cid); if (!c2 || !c2.alive || p0 <= 0) continue; const p20 = [...c2.settlements].reduce((a, sid) => a + (w.settlements.get(sid)?.pop ?? 0), 0); if (p20 / p0 < worst20) { worst20 = p20 / p0; worst20Id = cid; } }
   }
   let poolEnd = 0, needEnd = 0;
   for (const cv of w.civs.values()) if (cv.alive) { poolEnd += cv.stock[Good.FOOD]; needEnd += cv.population * BALANCE.foodNeedPerCapita; }
+  console.log(`WORST20	${tag}	civ${worst20Id}	${worst20.toFixed(3)}`);
   const aliveAfter = [...w.civs.values()].filter((c) => c.alive && c.settlements.length).length;
   const worldPop = [...w.settlements.values()].reduce((a, s) => a + s.pop, 0);
   console.log(`RUN\t${tag}\tyears ${years}\tfamine50 ${Math.round(total50)}\tfamine1-10 ${Math.round(total10)}\tfirstFamine ${firstYear || 'none'}\tnations0 ${startRow.nations}\tnations_end ${aliveAfter}\tnationPop0 ${Math.round(startRow.nationPop)}\tshortShare0 ${startRow.shortShare.toFixed(4)}\tcapShareMed ${startRow.capShareMed.toFixed(3)}\tcapLargestFrac ${startRow.capLargestFrac.toFixed(3)}\tslopeMed ${startRow.slopeMed.toFixed(3)}\tminTown0 ${Math.round(startRow.minTown)}\tworldPop_end ${Math.round(worldPop)}	poolOverNeed_end ${(poolEnd / Math.max(1, needEnd)).toFixed(3)}`);
