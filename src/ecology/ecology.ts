@@ -267,7 +267,8 @@ export function pickTarget(sim: Sim, h: Herd, sp: SpeciesDef = SPECIES_BY_KEY[h.
     // step 1, home first (round 10 addendum): only prey standing in country the predator can live in (great cats
     // followed deer up into cold mountains and died there; life audit)
     // task 8 part C: prey it can eat (herbivores of its realm, as the monthly feeding takes them), not omnivores: wolves
-    // and great cats set off after boar and bears they never eat
+    // and great cats set off after boar and bears they never eat. A crocodile's fish are targets only from home; the
+    // ranged and dispersal filters exclude them (other realm), so it eats fish opportunistically where it stands.
     const edible = (o: Herd) => {
       const q = SPECIES_BY_KEY[o.species];
       return o !== h && hunts(sp, q) && q!.meat >= 0.01;
@@ -420,8 +421,8 @@ export function herdsTick(sim: Sim): void {
  * and one per 30 water tiles, so the total stays at most one herd per 30 tiles.
  */
 export function herdCaps(sim: Sim): { land: number; sea: number } {
-  // counted afresh each call, not cached: the coast moves (sea level, terraforming) and a cached count would differ
-  // after loading a save
+  // counted afresh each call, not cached: the coast moves (sea level, terraforming), and a Sim-level cache would go stale
+  // after those terrain writes (the count is not serialized)
   const m = sim.w.map;
   let land = 0;
   for (let i = 0; i < m.n; i++) if (m.isLand(i)) land++;
@@ -445,11 +446,12 @@ export function herdsMonthly(sim: Sim): void {
   const slot = w.tick % TICKS_PER_MONTH;
   const remove: number[] = [];
   const spawn: Herd[] = [];
-  // task 8 part C (pre-review fix): room by realm, counting the herds this month has already split off
-  const caps = herdCaps(sim);
-  const herds = herdCounts(sim);
-  const room = (sp: SpeciesDef) => (sp.aquatic ? herds.sea < caps.sea : herds.land < caps.land);
-  const took = (sp: SpeciesDef) => { if (sp.aquatic) herds.sea++; else herds.land++; };
+  // task 8 part C (pre-review fix): room by realm, counting the herds this month has already split off. Counted on the
+  // first room() call, not up front: most months no herd splits, and the map and herd scans cost more than the loop
+  let tally: { caps: { land: number; sea: number }; herds: { land: number; sea: number } } | undefined;
+  const count = () => (tally ??= { caps: herdCaps(sim), herds: herdCounts(sim) });
+  const room = (sp: SpeciesDef) => { const { caps, herds } = count(); return sp.aquatic ? herds.sea < caps.sea : herds.land < caps.land; };
+  const took = (sp: SpeciesDef) => { const { herds } = count(); if (sp.aquatic) herds.sea++; else herds.land++; };
   for (const h of w.herds.values()) {
     if (h.id % TICKS_PER_MONTH !== slot) continue;
     const sp = SPECIES_BY_KEY[h.species];
@@ -543,7 +545,9 @@ export function herdsMonthly(sim: Sim): void {
         owner: h.owner,
       };
       // task 8 part C (pre-review fix): the half that leaves goes off only through and into country it can live in, else
-      // it stays and picks its own way next tick (it used to walk to a random spot up to 12 tiles off, however hostile)
+      // it stays and picks its own way next tick (it used to walk to a random spot up to 12 tiles off, however hostile).
+      // A parent on poor ground (hab < 0.2) is not checked at all, the same exception its own goal search makes
+      // (ecology.ts pickTarget, `floor`)
       const goal = Math.floor(nh.ty) * m.w + Math.floor(nh.tx);
       if (hab >= 0.2 && (habitat(sim, sp, goal) < 0.2 || !clearPath(sim, sp, nh, nh.tx, nh.ty))) { nh.tx = nh.x; nh.ty = nh.y; }
       spawn.push(nh);
