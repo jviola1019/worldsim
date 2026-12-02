@@ -9,6 +9,21 @@
 - Docs must be honest: no invented benchmarks or test runs, and emulation is not physical-device testing.
 
 ## Current plan
+**Round 11 (from 2026-12-02, VS Code handoff):** plan `docs/superpowers/plans/2026-12-02-round11-vscode.md`; start prompt `docs/handoff/VSCODE-PROMPT.md`.
+- **Part 1:** finish round 10. Review Task 8 part C (`acb0d6b..e46c79c`, not yet reviewed), then part D (CO₂ 4–5× observed, era-10 electricity at 1–10%, early famine), Task 9 audits, every flagged follow-up (★ = must fix) and docs.
+- **Part 2:** the overhaul:
+  - WorldBox-style art with zoom tiers;
+  - validated city layouts;
+  - weather moving at designed rates;
+  - currencies;
+  - postcards true to the map (references in `docs/design/references/postcards/`);
+  - simpler world creation with sample images;
+  - WCAG 2.2 AA;
+  - a frame-rate and soak budget.
+
+  Start it with brainstorming and the owner's questions.
+- **State:** `main` = `acb0d6b`, the reviewed work. The round-10 evidence and ledger copies are in `docs/data/round10/reports/`.
+
 Round 10 (2026-11-20 to 24) covers:
 - **Honest nation count** (`sim/peoples.ts`): bands are tribes; a nation needs a settlement.
 - **Realistic grounded sandbox:** power sets in `powers/powerSet.ts`; empty start; Slow pace in `sim/pace.ts`.
