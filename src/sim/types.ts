@@ -318,6 +318,10 @@ export interface Settlement {
   construction: Construction | null;
   /** Round 7: construction history counters (absent in older saves; created on first use). */
   works?: SettlementWorks;
+  /** Mean building condition 0..1 (absent means 1); recomputed yearly by conditionYearly. */
+  cond?: number;
+  /** Share of the city's buildings below condPoor (absent means 0). */
+  poorShare?: number;
   radius: number;
   /** Tiles currently controlled. */
   territory: number;

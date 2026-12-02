@@ -22,6 +22,7 @@ import { planConstruction, progressConstruction, placeBuilding, removeBuilding, 
 import { recomputeTerritory, setTileSettlement, territoryTiles } from './territory';
 import { revealAround } from './knowledge';
 import { logEvent } from '../history/events';
+import { conditionYearly } from './condition';
 import { markOverlay, markTile } from '../sim/context';
 import { protectRulingFamily, crown, createLeader } from '../politics/succession';
 import { TICKS_PER_MONTH, monthOf } from '../core/time';
@@ -314,6 +315,7 @@ export function settlementMonthly(sim: Sim, s: Settlement): void {
 
 function settlementYearly(sim: Sim, s: Settlement, civ: Civ): void {
   recomputeTerritory(sim, s);
+  conditionYearly(sim, s, civ);
   recomputeHousing(s);
   // education converges slowly toward what literacy, schools and spending allow
   // mass schooling systems serve far more pupils per school site than a medieval cathedral school

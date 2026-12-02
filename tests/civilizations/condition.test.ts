@@ -1,0 +1,138 @@
+﻿import { describe, it, expect } from 'vitest';
+import { makeSim } from '../helpers';
+import { wearPerYear, conditionYearly, condFactor } from '../../src/civilizations/condition';
+import { placeBuilding, removeBuilding } from '../../src/civilizations/urban';
+import { bldTiles } from '../../src/civilizations/territory';
+import { B } from '../../src/civilizations/buildingTypes';
+import { BLDF, type TileMap } from '../../src/world/tilemap';
+import { BALANCE } from '../../src/config/balance';
+import { TICKS_PER_YEAR } from '../../src/core/time';
+import type { Sim } from '../../src/sim/context';
+import type { Civ, Settlement } from '../../src/sim/types';
+
+/** A settled city with none of its own buildings left, so each test controls what stands. */
+function setup() {
+  const sim = makeSim('cond-wear', 96);
+  sim.runYears(60);
+  const s = [...sim.w.settlements.values()].find((x) => x.civId && sim.w.civs.get(x.civId)?.alive)!;
+  const civ = sim.w.civs.get(s.civId)!;
+  for (const i of bldTiles(sim, s.id)) removeBuilding(sim, i, false);
+  civ.budget.infrastructure = 0.15;
+  sim.rng.chance = () => false; // no collapse unless a test asks for it
+  return { sim, s, civ, m: sim.w.map as TileMap };
+}
+
+/** Up to k tiles the city owns that carry no building, near its centre. */
+function freeTiles(sim: Sim, s: Settlement, k: number): number[] {
+  const m = sim.w.map;
+  const out: number[] = [];
+  m.forRadius(s.x, s.y, 12, (i) => {
+    if (out.length < k && m.settle[i] === s.id && m.bld[i] === 0) out.push(i);
+  });
+  return out;
+}
+
+/** One year passes: a new tick, so the wear dither differs from last year. */
+function nextYear(sim: Sim, s: Settlement, civ: Civ): void {
+  sim.w.tick += TICKS_PER_YEAR;
+  conditionYearly(sim, s, civ);
+}
+
+describe('building wear (condition.ts)', () => {
+  it('normal buildings wear 255/80 a year and rushed twice that at the default budget', () => {
+    const { civ } = setup();
+    civ.budget.infrastructure = 0.15;
+    expect(wearPerYear(civ, false)).toBeCloseTo(255 / 80, 10);
+    expect(wearPerYear(civ, true)).toBeCloseTo(2 * (255 / 80), 10);
+  });
+
+  it('low infrastructure spending speeds wear, high spending slows it, clamped', () => {
+    const { civ } = setup();
+    const base = 255 / 80;
+    const mult = (infra: number) => {
+      civ.budget.infrastructure = infra;
+      return wearPerYear(civ, false) / base;
+    };
+    expect(mult(0)).toBeCloseTo(1.5, 10);
+    expect(mult(0.15)).toBeCloseTo(1, 10);
+    expect(mult(0.6)).toBeCloseTo(0.75, 10);
+  });
+
+  it('the yearly mean loss over many buildings matches 255/80 within 2% (no rounding bias)', () => {
+    const { sim, s, civ, m } = setup();
+    const tiles = freeTiles(sim, s, 20);
+    expect(tiles.length).toBe(20);
+    for (const t of tiles) {
+      placeBuilding(sim, s, B.WORKSHOP, t, 0);
+      m.cond[t] = 255;
+    }
+    const years = 40;
+    for (let y = 0; y < years; y++) nextYear(sim, s, civ);
+    const mean = tiles.reduce((a, t) => a + m.cond[t], 0) / tiles.length;
+    const expected = 255 - years * (255 / 80);
+    expect(Math.abs(mean - expected) / expected).toBeLessThan(0.02);
+  });
+});
+
+describe('conditionYearly', () => {
+  it('sets DAMAGED below condPoor and clears it above', () => {
+    const { sim, s, civ, m } = setup();
+    const [t] = freeTiles(sim, s, 1);
+    placeBuilding(sim, s, B.WORKSHOP, t, 0);
+    m.cond[t] = Math.floor(BALANCE.condPoor * 255) - 5;
+    nextYear(sim, s, civ);
+    expect(m.bldFlags[t] & BLDF.DAMAGED).toBeTruthy();
+    m.cond[t] = 255;
+    nextYear(sim, s, civ);
+    expect(m.bldFlags[t] & BLDF.DAMAGED).toBeFalsy();
+  });
+
+  it('PART tiles are ignored and a collapse removes the whole footprint', () => {
+    const { sim, s, civ, m } = setup();
+    const [t] = freeTiles(sim, s, 1);
+    placeBuilding(sim, s, B.ARENA, t, 0); // footprint 2: one anchor and three PART tiles
+    const part = [t + 1, t + m.w, t + m.w + 1].find((i) => m.bld[i] === B.ARENA && m.bldFlags[i] & BLDF.PART)!;
+    expect(part).toBeGreaterThanOrEqual(0);
+    expect(m.cond[part]).toBe(0);
+    m.cond[t] = 0;
+    m.cond[part] = 200; // stale value on a PART tile: must never be read
+    sim.rng.chance = () => true;
+    nextYear(sim, s, civ);
+    expect(m.bld[t]).not.toBe(B.ARENA);
+    expect(m.bld[part]).not.toBe(B.ARENA);
+    expect(s.cond).toBe(1); // no standing building left, so the stale PART value never counted
+    expect(s.poorShare).toBe(0);
+  });
+
+  it('a RUINS tile with a stale cond is ignored: not counted, not collapsed', () => {
+    const { sim, s, civ, m } = setup();
+    const [t] = freeTiles(sim, s, 1);
+    placeBuilding(sim, s, B.WORKSHOP, t, 0);
+    removeBuilding(sim, t, true);
+    expect(m.bld[t]).toBe(B.RUINS);
+    m.cond[t] = 5; // would collapse if it were read
+    sim.rng.chance = () => true;
+    nextYear(sim, s, civ);
+    expect(m.bld[t]).toBe(B.RUINS);
+    expect(m.cond[t]).toBe(5);
+    expect(s.cond).toBe(1);
+  });
+
+  it('a city with no buildings keeps cond 1', () => {
+    const { sim, s, civ } = setup();
+    nextYear(sim, s, civ);
+    expect(s.cond).toBe(1);
+    expect(s.poorShare).toBe(0);
+  });
+});
+
+describe('condFactor', () => {
+  it('is 1 at or above condPoor and 0.6 at zero condition', () => {
+    const at = (c: number) => condFactor({ cond: c } as Settlement);
+    expect(at(BALANCE.condPoor)).toBe(1);
+    expect(at(1)).toBe(1);
+    expect(at(0)).toBeCloseTo(0.6, 10);
+    expect(at(BALANCE.condPoor / 2)).toBeCloseTo(0.8, 10);
+  });
+});
+

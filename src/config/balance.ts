@@ -323,6 +323,18 @@ export const BALANCE = {
   /** [S] Round 10: how much more readily a world pandemic pathogen crosses a link between towns than a local outbreak (travellers and trade). Not fitted: set so pandemics reach most linked towns, as 1918 and COVID-19 reached nearly everywhere; the disease audit reports the reach. */
   pandemicLinkSpread: 10,
 
+  // ---------------- building condition (civilizations/condition.ts)
+  /** [S] Condition a standing building loses per year at the default infrastructure budget: 255/80, so a new building is poor (below condPoor) after about 50 years with no upkeep (building-condition spec §2). */
+  condWearYear: 255 / 80,
+  /** [S] Wear multiplier for a building completed under a rush order (its RUSHED flag): built badly, it wears twice as fast. */
+  condRushWear: 2,
+  /** [S] Share of full condition below which a building is DAMAGED and its city loses housing (lerp to 0.6 at zero condition). Stylized; no data behind 0.35. */
+  condPoor: 0.35,
+  /** [S] Share of full condition below which a building can collapse; the collapse chance is condCollapseRate per year. */
+  condCollapse: 0.12,
+  /** [S] Yearly chance that a building below condCollapse collapses (the footprint is removed, a few residents die). */
+  condCollapseRate: 0.02,
+
   // ---------------- pacing
   /** [T] Most simulation ticks run per rendered frame (adaptive cap; performance only, no effect on history). */
   maxTicksPerFrame: 40,

@@ -2,9 +2,9 @@
  "generated": "2026-12-02",
  "totals": {
   "srcFiles": 153,
-  "srcLines": 44784,
-  "testFiles": 73,
-  "testCases": 537
+  "srcLines": 44885,
+  "testFiles": 74,
+  "testCases": 545
  },
  "folders": [
   {
@@ -50,25 +50,25 @@
   {
    "name": "civilizations",
    "files": 11,
-   "lines": 2826,
+   "lines": 2911,
    "deps": {
     "world": 8,
-    "sim": 21,
+    "sim": 23,
     "culture": 4,
-    "core": 8,
+    "core": 9,
     "technology": 5,
-    "history": 6,
+    "history": 7,
     "politics": 2,
-    "population": 6,
+    "population": 7,
+    "config": 3,
     "powers": 2,
-    "config": 2,
     "economy": 4
    }
   },
   {
    "name": "sim",
    "files": 11,
-   "lines": 2706,
+   "lines": 2710,
    "deps": {
     "powers": 3,
     "culture": 5,
@@ -262,7 +262,7 @@
   {
    "name": "config",
    "files": 2,
-   "lines": 603,
+   "lines": 615,
    "deps": {
     "sim": 1,
     "world": 3
@@ -358,7 +358,7 @@
   {
    "path": "src/civilizations/condition.ts",
    "folder": "civilizations",
-   "lines": 11,
+   "lines": 94,
    "about": "Building condition: which tiles carry a condition value (TileMap.cond), shared by the save migration and urban code."
   },
   {
@@ -388,7 +388,7 @@
   {
    "path": "src/civilizations/settlement.ts",
    "folder": "civilizations",
-   "lines": 376,
+   "lines": 378,
    "about": "Settlements: founding, the monthly cycle (economy -> demography -> construction -> health/migration), yearly upkeep (territory, education, access), transfer between civilizations and destruction."
   },
   {
@@ -406,7 +406,7 @@
   {
    "path": "src/config/balance.ts",
    "folder": "config",
-   "lines": 332,
+   "lines": 344,
    "about": "Balance parameters. Every gameplay coefficient lives here (not scattered as magic numbers) so it can be tuned, tested for sensitivity and adjusted at runtime from the developer panel."
   },
   {
@@ -1018,7 +1018,7 @@
   {
    "path": "src/sim/types.ts",
    "folder": "sim",
-   "lines": 1149,
+   "lines": 1153,
    "about": "EPOCH world state model."
   },
   {
@@ -1261,6 +1261,11 @@
    "path": "tests/civilizations/cityWorks.test.ts",
    "cases": 4,
    "about": "Round 7: buildings are built up, renovated and redeveloped; new towns start in their era's homes; road networks share trunk lines."
+  },
+  {
+   "path": "tests/civilizations/condition.test.ts",
+   "cases": 8,
+   "about": ""
   },
   {
    "path": "tests/civilizations/construction.test.ts",
