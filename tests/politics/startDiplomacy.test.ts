@@ -76,10 +76,11 @@ describe('The Long Standoff can reach its own goal (final audit fix)', () => {
     const { configFor } = await import('../../scripts/mode-audit');
     const { createSimulation } = await import('../../src/sim/bootstrap');
     const { scenarioObjectives } = await import('../../src/scenarios/scenarios');
-    // round 10 addendum: world 1 (was 0). This test checks the goal can be reached; the rate is measured by the mode
-    // audit (Task 8e: 6 of 6 audit worlds within the 110-year horizon once year-0 foundings count). Task 8 part C
-    // (pre-review fix): a single world is chaotic under any history change (after the herd-movement fix world 1 founded
-    // none in 110 years while worlds 0, 2, 3 and 4 founded one by year 5), so the first of worlds 0-2 that founds one counts
+    // round 10 addendum: world 1 (was 0). This test checks the goal can be reached. The measured rate over the six audit
+    // worlds is 5 of 6 within 110 years at 547493c (docs/data/round10/t8c-probes/out/standoff-goal-head.txt, from
+    // standoff-goal.ts; world 1 is the miss). It was 6 of 6 before the herd-movement fix (docs/data/round10/reports/
+    // task-8c-report.md, Standoff history impact). A single world is chaotic under any history change, so the first of
+    // worlds 0-2 that founds one counts
     const goal = scenarioObjectives('standoff').find((o) => o.id === 'org')!;
     const reached: string[] = [];
     for (const w of ['audit-standoff-0', 'audit-standoff-1', 'audit-standoff-2']) {
