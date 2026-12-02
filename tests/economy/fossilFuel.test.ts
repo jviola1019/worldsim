@@ -83,4 +83,22 @@ describe('fossil plants need fuel', () => {
     expect(plants).toBeGreaterThan(0);
   }, 300000);
 
+  it('plants run on the coal their nation mines (space_race-2 Choatly: 4-6 plants and no electricity in years 4-30 after the urgency fix, mined coal went to a steel mill first)', () => {
+    // Round 11 8d. Coal is mined into the national stock as each town takes its turn, and a steel mill in a later town
+    // takes it before a plant in an earlier town runs (plants see last month's leftover, which is 0). Fuel-first ordering
+    // (round 10) only holds inside a town. Baseline shows the same 19 dark years with 3 plants (base-w2.tsv).
+    const sim = createSimulation(configFor('space_race', 'audit-space_race-2'));
+    const id = [...sim.w.civs.values()].find((c) => c.alive && c.name.includes('Choatly'))!.id;
+    sim.runYears(6);
+    let produced = 0;
+    for (let t = 0; t < TICKS_PER_YEAR; t++) {
+      const before = sim.w.civs.get(id)!.acc.prod[Good.ENERGY];
+      sim.runTicks(1);
+      const now = sim.w.civs.get(id)!.acc.prod[Good.ENERGY];
+      produced += now >= before ? now - before : now; // a drop is the yearly reset
+    }
+    expect(plantsOf(sim, sim.w.civs.get(id)!)).toBeGreaterThan(0);
+    expect(produced).toBeGreaterThan(0);
+  }, 600000);
 });
+

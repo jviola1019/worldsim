@@ -199,13 +199,13 @@ export function householdDemand(civ: Civ, out: Float64Array = DEMAND_SCRATCH): F
 /** Construction materials that industry may not draw below a reserve held for builders. */
 const RESERVED = new Set<number>([Good.WOOD, Good.METAL, Good.MACHINERY, Good.ELECTRONICS]);
 
-function take(civ: Civ, g: number, amount: number, access: number): number {
+function take(civ: Civ, g: number, amount: number, access: number, keep = 0): number {
   if (!(amount > 0)) return 0; // negative or NaN requests would create goods from nothing
   civ.acc.want[g] += amount;
   // industrial economies keep a construction stockpile: producers compete for steel and timber,
   // so new plants, homes and schools are not starved by the factories they would supply
   const reserve = RESERVED.has(g) && civ.caps.industry > 0 ? civ.population * BALANCE.constructionReserve : 0;
-  const avail = Math.max(0, civ.stock[g] - reserve) * access;
+  const avail = Math.max(0, civ.stock[g] - reserve - keep) * access;
   const got = Math.min(avail, amount);
   civ.stock[g] -= got;
   civ.acc.use[g] += got;
@@ -415,6 +415,8 @@ export function settlementEconomy(sim: Sim, s: Settlement, civ: Civ, month: numb
   // Then each electricity user's demand is known and a shortage is shared pro-rata (round 11, 8d): every user gets the
   // same share of what it asks for; the coal fallbacks still cover each user's unmet part.
   const armsWanted = civ.stock[Good.ARMS] < armsTarget(civ);
+  // coal the plants need for a month stays in stock for them (round 11, 8d): steel and factories ran in later towns
+  const fuelKeep = plantFuelKeep(sim, civ);
   const smithStaff = staff(B.SMITHY, 1);
   const steelStaff = staff(B.STEEL_MILL, 1 - automation * 0.7);
   const steelCap = (s.bld[B.STEEL_MILL] * 32000 * steelStaff * (1 + Math.max(0, caps.industry - 1))) / 12;
@@ -446,7 +448,7 @@ export function settlementEconomy(sim: Sim, s: Settlement, civ: Civ, month: numb
     // more under climate policy. Steel was ~73% of a modern world's emissions; the electricity is drawn from the
     // grid, and any shortfall falls back to coal.
     const greenCoal = steelEnergy > 0 ? takeEnergy(civ, steelEnergy, elecShare, access) * BALANCE.fossilFuelPerEnergy : 0;
-    const coal = take(civ, Good.COAL, Math.max(0, cap * 0.6 - greenCoal), access);
+    const coal = take(civ, Good.COAL, Math.max(0, cap * 0.6 - greenCoal), access, fuelKeep);
     const made = Math.min(iron / 1.3, (coal + greenCoal) / 0.6);
     give(civ, Good.METAL, made);
     out[Good.METAL] += made * 12 * 0.1;
@@ -463,7 +465,7 @@ export function settlementEconomy(sim: Sim, s: Settlement, civ: Civ, month: numb
     const gold = take(civ, Good.GOLD, cap * 0.02, access);
     give(civ, Good.LUXURY, gold * 5);
   }
-  if (factoryStaff > 0 && caps.industry > 0) manufacture(sim, civ, s, factoryCap, armsWanted, access, elecShare);
+  if (factoryStaff > 0 && caps.industry > 0) manufacture(sim, civ, s, factoryCap, armsWanted, access, elecShare, fuelKeep);
   if (fabStaff > 0) {
     const cap = fabCap;
     const rare = take(civ, Good.RARE, cap * 0.1, access);
@@ -646,7 +648,7 @@ function smithing(civ: Civ, s: Settlement, cap: number, armsWanted: boolean, acc
   s.output[Good.METAL] += (made - arms) * 12 * 0.1;
 }
 
-function manufacture(sim: Sim, civ: Civ, s: Settlement, cap: number, armsWanted: boolean, access: number, elecShare: number): void {
+function manufacture(sim: Sim, civ: Civ, s: Settlement, cap: number, armsWanted: boolean, access: number, elecShare: number, fuelKeep: number): void {
   const electric = civ.caps.electrification >= 0.3;
   let energyOk = 1;
   if (electric) {
@@ -655,13 +657,13 @@ function manufacture(sim: Sim, civ: Civ, s: Settlement, cap: number, armsWanted:
     energyOk = need > 0 ? got / need : 1;
     if (energyOk < 0.6) {
       // fall back to direct coal/steam for part of the plant
-      const coal = take(civ, Good.COAL, cap * 0.25 * (1 - energyOk), access);
+      const coal = take(civ, Good.COAL, cap * 0.25 * (1 - energyOk), access, fuelKeep);
       energyOk = Math.min(1, energyOk + coal / (cap * 0.25));
       civ.acc.emissions += coal;
     }
   } else {
     const need = cap * 0.25;
-    const coal = take(civ, Good.COAL, need, access);
+    const coal = take(civ, Good.COAL, need, access, fuelKeep);
     const wood = coal < need ? take(civ, Good.WOOD, (need - coal) * 2, access) / 2 : 0;
     energyOk = need > 0 ? (coal + wood) / need : 1;
     civ.acc.emissions += coal;
@@ -760,6 +762,18 @@ function produceEnergy(sim: Sim, s: Settlement, civ: Civ, staff: (t: number, l: 
     give(civ, Good.ENERGY, energy);
     out[Good.ENERGY] += energy * 12 * 0.1;
   }
+}
+
+/**
+ * Coal a nation's fossil plants burn in a month at full output, kept in stock from the other coal users (steel, factory
+ * fallbacks). The stock is national: a steel mill in a later town took each month's mined coal before a plant in an
+ * earlier town ran, so the plants saw only last month's leftover (0).
+ * shortcut: one coal reserve, not one per town; smithing's coal fuel is not reserved (small), upgrade if smiths starve plants.
+ */
+function plantFuelKeep(sim: Sim, civ: Civ): number {
+  let plants = 0;
+  for (const sid of civ.settlements) plants += sim.w.settlements.get(sid)?.bld[B.POWER_FOSSIL] ?? 0;
+  return (plants * BALANCE.powerFossilOutput * BALANCE.fossilFuelPerEnergy) / 12;
 }
 
 /**
