@@ -548,6 +548,7 @@ export function settlementEconomy(sim: Sim, s: Settlement, civ: Civ, month: numb
   let consValue = eaten * civ.prices[Good.FOOD];
   let satisfied = 0;
   let weight = 0;
+  let elecValue = 0;
   for (const g of HOUSEHOLD_GOODS) {
     const want = (dem[g] * pop) / 12;
     if (want <= 0) continue;
@@ -562,9 +563,14 @@ export function settlementEconomy(sim: Sim, s: Settlement, civ: Civ, month: numb
     consValue += got * civ.prices[g];
     satisfied += (got / want) * GOODS[g].basePrice;
     weight += GOODS[g].basePrice;
-    if (g === Good.ENERGY) civ.acc.energyUse += got;
+    if (g === Good.ENERGY) {
+      civ.acc.energyUse += got;
+      elecValue = got * civ.prices[g];
+    }
   }
-  s.goodsPerCap = pop > 0 ? (consValue * 12) / pop : 0; // goods + food only; drives next month's service demand
+  // goods + food only, as this line always said (round 11 pass 2): household power (3-5 units a person at price 2) added
+  // ~6-10 a person, so goodsPerCap rose several-fold (Bylglazhoz 1.41 -> 7.56) and the service demand it drives took all spare labour
+  s.goodsPerCap = pop > 0 ? ((consValue - elecValue) * 12) / pop : 0;
   consValue += (serviceWorkers * servProd * 0.6) / 12;
   civ.acc.cons += consValue;
   const perCap = pop > 0 ? (consValue * 12) / pop : 0;
