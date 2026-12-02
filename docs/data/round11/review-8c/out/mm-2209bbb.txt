@@ -1,0 +1,39 @@
+life audit · 12 seeds · 100 years · 96² empty Realistic worlds · counts at years 0, 25, 50, 100
+MEETS   mammoth        home (taiga 2°C) @84,11    map-0         7     10     13     17  grows    stayed 100%  expected home
+MEETS   crocodile      home (jungle 26°C) @72,53  map-0         4      6      9     10  grows    stayed   0%  expected home
+MISSES  bigcat         home (forest 15°C) @72,58  map-0         4      0      0      0  dies     stayed 100%  expected home
+MEETS   mammoth        home (tundra -1°C) @54,79  map-1         5     10      5      7  grows    stayed   0%  expected home
+MEETS   crocodile      home (jungle 20°C) @75,56  map-1         6     12     13     13  grows    stayed 100%  expected home
+MEETS   bigcat         home (jungle 20°C) @75,56  map-1         6      9     12     13  grows    stayed  59%  expected home
+MEETS   mammoth        home (tundra -1°C) @72,80  map-2        10     12     11     28  grows    stayed  48%  expected home
+MEETS   crocodile      home (jungle 19°C) @57,32  map-2         6     12     13     13  grows    stayed 100%  expected home
+MISSES  bigcat         home (savanna 19°C) @63,25 map-2         6      5      4      5  declines stayed   0%  expected home
+MEETS   mammoth        home (tundra 0°C) @57,80   map-3         5     11     13      9  grows    stayed   0%  expected home
+MEETS   crocodile      home (jungle 21°C) @66,34  map-3         5     12     13     13  grows    stayed 100%  expected home
+MISSES  bigcat         home (forest 14°C) @21,18  map-3         5      4      6      0  dies     stayed 100%  expected home
+MEETS   mammoth        home (tundra -4°C) @24,7   map-4        11     15     14     11  holds    stayed   0%  expected home
+MEETS   crocodile      home (jungle 19°C) @78,45  map-4         4     11     12     13  grows    stayed 100%  expected home
+MEETS   bigcat         home (forest 18°C) @78,44  map-4         4     10     10     10  grows    stayed   0%  expected home
+MISSES  mammoth        home (tundra -5°C) @51,82  map-5        12      5      4      4  declines stayed   0%  expected home
+MEETS   crocodile      home (jungle 23°C) @69,59  map-5         2      8     13     13  grows    stayed 100%  expected home
+MEETS   bigcat         home (grass 19°C) @69,62   map-5         2      5      6      4  grows    stayed   0%  expected home
+MEETS   mammoth        home (snow -13°C) @45,6    map-6        10      9     18     25  grows    stayed   0%  expected home
+MEETS   crocodile      home (jungle 20°C) @33,66  map-6         4     10     13     13  grows    stayed   0%  expected home
+MEETS   bigcat         home (grass 15°C) @36,69   map-6         4      8      9      9  grows    stayed 100%  expected home
+MEETS   mammoth        home (steppe 3°C) @24,15   map-7         6     13     13     10  grows    stayed 100%  expected home
+MEETS   crocodile      home (jungle 21°C) @24,33  map-7         3     11     11      4  holds    stayed 100%  expected home
+MISSES  bigcat         home (grass 15°C) @27,32   map-7         3      8      0      0  dies     stayed 100%  expected home
+MISSES  mammoth        home (tundra -3°C) @60,86  map-8         9      6      6      4  declines stayed   0%  expected home
+MEETS   crocodile      home (jungle 27°C) @75,55  map-8         6     12     12      8  grows    stayed 100%  expected home
+MISSES  bigcat         home (forest 17°C) @78,54  map-8         6      0      0      0  dies     stayed 100%  expected home
+MEETS   mammoth        home (snow -9°C) @51,7     map-9         4     10     10     25  grows    stayed   0%  expected home
+MISSES  crocodile      home (jungle 21°C) @42,44  map-9         5      9      4      0  dies     stayed 100%  expected home
+MEETS   bigcat         home (forest 14°C) @48,28  map-9         5      4      6      5  holds    stayed   0%  expected home
+MEETS   mammoth        home (taiga -4°C) @9,8     map-10        5     13     21     35  grows    stayed 100%  expected home
+MISSES  crocodile      home (jungle 19°C) @9,34   map-10        4     12     13      0  dies     stayed 100%  expected home
+MEETS   bigcat         home (grass 15°C) @15,41   map-10        4      4      7      9  grows    stayed   0%  expected home
+MEETS   mammoth        home (taiga -5°C) @87,78   map-11        7     13     22     36  grows    stayed 100%  expected home
+MEETS   crocodile      home (jungle 24°C) @81,54  map-11        2     10     13     13  grows    stayed 100%  expected home
+MEETS   bigcat         home (grass 14°C) @84,70   map-11        2     10      9      7  grows    stayed 100%  expected home
+
+27/36 cases meet the expectation written before the run
