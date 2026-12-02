@@ -405,7 +405,8 @@ export function planConstruction(sim: Sim, s: Settlement, civ: Civ): void {
       // round 9: the shorter the power, the more urgent new plants are (they were outranked by everyday needs, so
       // grids stayed short and electric steel fell back to coal); a climate policy steers the new capacity to clean power
       // with no power produced, served power reads 0, so the shortage is the unmet demand (else a grid with no plants is never urgent)
-      const demand = produced > 0 ? used : Math.max(used, civ.acc.want[Good.ENERGY]);
+      // the electricity asked for, served or not: served power is about what was made, so it never showed a shortage (round 11, pass 2)
+      const demand = Math.max(used, civ.acc.want[Good.ENERGY]);
       const urgency = BALANCE.powerUrgency * clamp((demand / Math.max(1, produced) - 0.9) * 5, 0, 1);
       const policy = civ.policies.environment;
       const cleanBonus = policy === 'strict' ? BALANCE.cleanPowerStrictBonus : policy === 'basic' ? BALANCE.cleanPowerStrictBonus / 2 : 0;
