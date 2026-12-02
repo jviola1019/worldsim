@@ -64,7 +64,7 @@ describe('fossil plants need fuel', () => {
     const s = civ.settlements.map((sid) => sim.w.settlements.get(sid)!).find(Boolean)!;
     s.bld[POWER] = 10;
     civ.fuelMined = 0; civ.stock[Good.COAL] = 0; civ.stock[Good.OIL] = 0;
-    civ.stock[Good.GAS] = 10 * BALANCE.powerFossilOutput * BALANCE.fossilFuelPerEnergy * 0.8;
+    civ.stock[Good.GAS] = 10 * BALANCE.powerFossilOutput * BALANCE.fossilFuelPerEnergy; // the whole need, 1:1 (see fuelCover)
     const first = monthlyFuel(sim, civ);
     expect(first.cover).toBeCloseTo(1, 6);
     civ.stock[Good.GAS] = 0; // an earlier town burned the fuel this month
