@@ -419,6 +419,7 @@ export function settlementEconomy(sim: Sim, s: Settlement, civ: Civ, month: numb
   // stored, and the stock is drawn by settlement, so a per-settlement share would let the first settlements take all of it)
   const elecShare = energyAsked > 0 ? Math.min(1, (civ.stock[Good.ENERGY] + civ.acc.use[Good.ENERGY]) / (civ.acc.want[Good.ENERGY] + energyAsked)) : 1;
   // greenhouses take their share like every other user; the food they could not make without power is taken off this month's food
+  // shortcut: an unpowered greenhouse's food is cut after sourcing, so it is not reallocated to farms or foragers this month and its workers stay counted in FOOD employment (before 77623f1 the shortfall reduced yearRate inside the sourcing loop, freeing demand and labour), knowing greenhouse power before sourcing is a larger change, revisit with the CO2/energy calibration
   if (greenNeed > 0) {
     const served = takeEnergy(civ, greenNeed, elecShare, access) / greenNeed;
     const cut = greenOut * (1 - served);

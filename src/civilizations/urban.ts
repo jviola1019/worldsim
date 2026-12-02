@@ -628,7 +628,6 @@ function siteOf(sim: Sim, s: Settlement, type: number): number | null {
   return best;
 }
 
-/** The nation's power is short: it uses most of what it makes, or its reserve is low. */
 /** Urgency of new power (round 9, 11): the demand asked for over what was made, from 0.9 to 1.1 (the shortage's real size). */
 export function powerUrgency(civ: Civ): number {
   const produced = civ.acc.prod[Good.ENERGY];
@@ -636,6 +635,7 @@ export function powerUrgency(civ: Civ): number {
   return BALANCE.powerUrgency * clamp((demand / Math.max(1, produced) - 0.9) * 5, 0, 1);
 }
 
+/** The nation's power is short: it uses most of what it makes, or its reserve is low. */
 function energyShort(civ: Civ): boolean {
   const produced = civ.acc.prod[Good.ENERGY];
   const used = civ.acc.use[Good.ENERGY]; // includes the households (energyUse is a part of it)

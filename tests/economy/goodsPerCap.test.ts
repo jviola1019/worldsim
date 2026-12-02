@@ -18,8 +18,8 @@ describe('goodsPerCap leaves out household electricity (round 11 pass 2 review I
     base.runYears(2);
     const civ = [...base.w.civs.values()].filter((c) => c.alive && c.settlements.length).sort((a, b) => b.population - a.population)[0];
     const s = base.w.settlements.get(civ.settlements[0])!;
-    // no electricity user but households: no factories, steel, fabs or robots
-    for (const b of [B.FACTORY, B.STEEL_MILL, B.CHIP_FAB, B.ROBOT_FACTORY]) s.bld[b] = 0;
+    // no electricity user but households: no factories, steel, fabs, robots or greenhouses
+    for (const b of [B.FACTORY, B.STEEL_MILL, B.CHIP_FAB, B.ROBOT_FACTORY, B.GREENHOUSE]) s.bld[b] = 0;
     civ.settlements = [s.id];
     const monthlyHh = householdDemand(civ)[Good.ENERGY] * s.pop / 12;
     const run = (energyStock: number) => {
