@@ -3,10 +3,13 @@
 //                                 and prints a Markdown summary (folders, files, lines, tests, import edges)
 // Each file's description is the first sentence of its leading doc comment.
 import { readFileSync, readdirSync, statSync, writeFileSync, mkdirSync } from 'node:fs';
-import { join, relative, dirname, resolve } from 'node:path';
+import { join, relative as relNative, dirname, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const root = resolve(dirname(new URL(import.meta.url).pathname), '..');
-const walk = (d) => readdirSync(d).flatMap((f) => {
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+// '/' paths and sorted folders, so Windows and Linux write the same facts.json
+const relative = (a, b) => relNative(a, b).split(sep).join('/');
+const walk = (d) => readdirSync(d).sort().flatMap((f) => {
   const p = join(d, f);
   return statSync(p).isDirectory() ? walk(p) : [p];
 });
@@ -49,7 +52,7 @@ for (const f of files) {
 }
 const tests = walk(join(root, 'tests')).filter((f) => /\.test\.ts$/.test(f));
 const testCount = tests.reduce((n, f) => n + (readFileSync(f, 'utf8').match(/^\s*it\(/gm) ?? []).length, 0);
-const scripts = ['scripts', 'tools', 'benchmarks'].flatMap((d) => walk(join(root, d)).filter((f) => /\.(ts|mjs)$/.test(f) && !f.includes('/output/')))
+const scripts = ['scripts', 'tools', 'benchmarks'].flatMap((d) => walk(join(root, d)).filter((f) => /\.(ts|mjs)$/.test(f) && !relative(root, f).includes('/output/')))
   .map((f) => ({ path: relative(root, f), lines: readFileSync(f, 'utf8').split('\n').length, about: describe(readFileSync(f, 'utf8')) }));
 const workflows = readdirSync(join(root, '.github/workflows')).map((f) => ({ path: '.github/workflows/' + f, about: describe(readFileSync(join(root, '.github/workflows', f), 'utf8').replace(/^#/gm, '//')) }));
 

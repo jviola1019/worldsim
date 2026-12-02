@@ -2,9 +2,9 @@
  "generated": "2026-12-02",
  "totals": {
   "srcFiles": 152,
-  "srcLines": 44752,
+  "srcLines": 44757,
   "testFiles": 72,
-  "testCases": 530
+  "testCases": 532
  },
  "folders": [
   {
@@ -90,7 +90,7 @@
   {
    "name": "world",
    "files": 8,
-   "lines": 2524,
+   "lines": 2523,
    "deps": {
     "sim": 7,
     "core": 12,
@@ -220,7 +220,7 @@
   {
    "name": "ecology",
    "files": 2,
-   "lines": 897,
+   "lines": 901,
    "deps": {
     "powers": 1,
     "population": 2,
@@ -261,7 +261,7 @@
   {
    "name": "config",
    "files": 2,
-   "lines": 601,
+   "lines": 603,
    "deps": {
     "sim": 1,
     "world": 3
@@ -399,7 +399,7 @@
   {
    "path": "src/config/balance.ts",
    "folder": "config",
-   "lines": 330,
+   "lines": 332,
    "about": "Balance parameters. Every gameplay coefficient lives here (not scattered as magic numbers) so it can be tuned, tested for sensitivity and adjusted at runtime from the developer panel."
   },
   {
@@ -471,7 +471,7 @@
   {
    "path": "src/ecology/ecology.ts",
    "folder": "ecology",
-   "lines": 790,
+   "lines": 794,
    "about": "Ecosystems: vegetation regrowth, animal herds (movement, grazing, logistic growth limited by local vegetation, predation, starvation, climate stress), human hunting, extinction, slow evolution into subspecies, and optional fantasy monsters."
   },
   {
@@ -957,7 +957,7 @@
   {
    "path": "src/sim/bootstrap.ts",
    "folder": "sim",
-   "lines": 486,
+   "lines": 488,
    "about": "Seeding a new world: wildlife, optional fantasy monsters, and starting peoples."
   },
   {
@@ -969,7 +969,7 @@
   {
    "path": "src/sim/conceptFx.ts",
    "folder": "sim",
-   "lines": 268,
+   "lines": 266,
    "about": "Round 7: the one place that decides what every concept shows on the map."
   },
   {
@@ -1209,7 +1209,7 @@
   {
    "path": "src/world/environment.ts",
    "folder": "world",
-   "lines": 391,
+   "lines": 390,
    "about": "Environment & climate."
   },
   {
@@ -1312,7 +1312,7 @@
   },
   {
    "path": "tests/ecology/predation.test.ts",
-   "cases": 49,
+   "cases": 51,
    "about": "Round 10 addendum (life audit): predators coexist with their prey."
   },
   {
@@ -1714,7 +1714,7 @@
   },
   {
    "path": "tools/guide-facts.mjs",
-   "lines": 70,
+   "lines": 73,
    "about": "Round 8: facts for the code guide, read from the code itself so the guide cannot drift silently."
   },
   {
