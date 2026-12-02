@@ -365,7 +365,7 @@ export function settlementEconomy(sim: Sim, s: Settlement, civ: Civ, month: numb
   // energy first for workers: power buildings are staffed before anything else (same order as produceEnergy)...
   // fossil plants are staffed only as far as the nation's fuel can run them (round 11, 8d): an idle plant took the
   // labour mines need, and produces nothing. Output is still capped by the fuel actually taken (produceEnergy).
-  const fuelFrac = s.bld[B.POWER_FOSSIL] ? fuelCover(sim, civ) : 1;
+  const fuelFrac = s.bld[B.POWER_FOSSIL] ? monthlyFuel(sim, civ).cover : 1;
   const energyStaff = new Map<number, number>();
   for (const [t, l] of [[B.POWER_FOSSIL, (1 - automation * 0.5) * fuelFrac],[B.POWER_NUCLEAR, 1 - automation * 0.4], [B.SOLAR, 1], [B.WIND, 1], [B.HYDRO, 1], [B.FUSION, 1 - automation * 0.5]] as const) energyStaff.set(t, staff(t, l));
   // extraction
@@ -394,7 +394,7 @@ export function settlementEconomy(sim: Sim, s: Settlement, civ: Civ, month: numb
   // same share of what it asks for; the coal fallbacks still cover each user's unmet part.
   const armsWanted = civ.stock[Good.ARMS] < armsTarget(civ);
   // coal the plants need for a month stays in stock for them (round 11, 8d): steel and factories ran in later towns
-  const fuelKeep = plantFuelKeep(sim, civ);
+  const fuelKeep = monthlyFuel(sim, civ).keep;
   const smithStaff = staff(B.SMITHY, 1);
   const steelStaff = staff(B.STEEL_MILL, 1 - automation * 0.7);
   const steelCap = (s.bld[B.STEEL_MILL] * 32000 * steelStaff * (1 + Math.max(0, caps.industry - 1))) / 12;
@@ -800,6 +800,20 @@ function plantFuelKeep(sim: Sim, civ: Civ): number {
  * mined plus the stock. 1 with no plants. Gates new plants (urban.ts, `planned` counts plants under construction so
  * several towns cannot all queue one at once) and staffs the built ones (round 11, 8d).
  */
+const monthFuel = new WeakMap<Civ, { tick: number; cover: number; keep: number }>();
+
+/**
+ * A nation's fuel cover and plant fuel keep, read once per month (review M2: they loop every town, and were read per town).
+ * Every town in the month sees the start-of-month value, not the stock the earlier towns burned.
+ */
+export function monthlyFuel(sim: Sim, civ: Civ): { tick: number; cover: number; keep: number } {
+  const hit = monthFuel.get(civ);
+  if (hit && hit.tick === sim.w.tick) return hit;
+  const v = { tick: sim.w.tick, cover: fuelCover(sim, civ), keep: plantFuelKeep(sim, civ) };
+  monthFuel.set(civ, v);
+  return v;
+}
+
 export function fuelCover(sim: Sim, civ: Civ, planned = false): number {
   let plants = 0;
   for (const sid of civ.settlements) {

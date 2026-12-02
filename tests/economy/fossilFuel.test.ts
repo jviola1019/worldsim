@@ -9,10 +9,10 @@ import { B } from '../../src/civilizations/buildingTypes';
 import { Good } from '../../src/world/resources';
 import { TECH_BY_ID } from '../../src/technology/techData';
 import { computeCaps, grantTech } from '../../src/technology/research';
-import { fuelCover } from '../../src/economy/production';
+import { fuelCover, monthlyFuel } from '../../src/economy/production';
 import { BALANCE } from '../../src/config/balance';
 import { configFor } from '../../scripts/mode-audit';
-import { TICKS_PER_YEAR } from '../../src/core/time';
+import { TICKS_PER_YEAR, TICKS_PER_MONTH } from '../../src/core/time';
 import { createSimulation } from '../../src/sim/bootstrap';
 import type { Civ, Construction } from '../../src/sim/types';
 import type { Simulation } from '../../src/sim/simulation';
@@ -57,6 +57,20 @@ describe('fossil plants need fuel', () => {
     expect(fuelCover(sim, civ)).toBe(0);
     civ.stock[Good.COAL] = 10 * BALANCE.powerFossilOutput * BALANCE.fossilFuelPerEnergy / 2; // half the need
     expect(fuelCover(sim, civ)).toBeCloseTo(0.5, 6);
+  });
+
+  it('the fuel cover is read once per nation per month, so every town sees the same start-of-month value (review M2)', () => {
+    const { sim, civ } = electrifiedNation('int-elec-1')!;
+    const s = civ.settlements.map((sid) => sim.w.settlements.get(sid)!).find(Boolean)!;
+    s.bld[POWER] = 10;
+    civ.fuelMined = 0; civ.stock[Good.COAL] = 0; civ.stock[Good.OIL] = 0;
+    civ.stock[Good.GAS] = 10 * BALANCE.powerFossilOutput * BALANCE.fossilFuelPerEnergy * 0.8;
+    const first = monthlyFuel(sim, civ);
+    expect(first.cover).toBeCloseTo(1, 6);
+    civ.stock[Good.GAS] = 0; // an earlier town burned the fuel this month
+    expect(monthlyFuel(sim, civ)).toBe(first);
+    sim.w.tick += TICKS_PER_MONTH; // next month: read again
+    expect(monthlyFuel(sim, civ).cover).toBe(0);
   });
 
   it('gas and oil count in coal-equivalent: the take that fully covers the need covers it (gas 0.8, oil 0.75 of the need, review M1)', () => {
