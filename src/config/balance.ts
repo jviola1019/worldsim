@@ -218,6 +218,8 @@ export const BALANCE = {
   fusionOutput: 200000,
   /** [S] Fuel per energy unit for fossil plants (coal-equivalent). */
   fossilFuelPerEnergy: 0.22,
+  /** [S] Share of its plants' full fuel need a nation must have (last year's mining plus stock) before it builds another fossil plant. Why: an idle plant produces nothing, so the planner must not add one a nation cannot fuel (round 11, 8d). */
+  fossilFuelCover: 0.5,
   /** [S] Uranium per energy unit for nuclear plants. */
   uraniumPerEnergy: 0.0011,
 

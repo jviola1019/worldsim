@@ -23,7 +23,7 @@ import { BLDF, type TileMap } from '../world/tilemap';
 import { TERRAIN, T, isWaterTerrain } from '../world/terrain';
 import { Good, GOOD_COUNT, DEPOSITS, Deposit, type GoodKey } from '../world/resources';
 import { clamp, saturate } from '../core/math';
-import { cropSuitability, getSites, markSitesDirty } from '../economy/production';
+import { cropSuitability, fuelCover, getSites, markSitesDirty } from '../economy/production';
 import { addBldTile, removeBldTile } from './territory';
 import { hasUnlocked } from '../technology/research';
 import { logEvent } from '../history/events';
@@ -414,7 +414,8 @@ export function planConstruction(sim: Sim, s: Settlement, civ: Civ): void {
         add(B.WIND, 2.4 + urgency + cleanBonus);
       }
       if (s.river) add(B.HYDRO, 2.6 + urgency + cleanBonus / 2);
-      add(B.POWER_FOSSIL, 2.8 + urgency - cleanBonus);
+      // a plant the nation cannot fuel produces nothing, so it is not added (round 11, 8d: 76 idle plants in one nation)
+      if (fuelCover(sim, civ, true) >= BALANCE.fossilFuelCover) add(B.POWER_FOSSIL, 2.8 + urgency - cleanBonus);
     }
   }
   // services

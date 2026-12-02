@@ -739,6 +739,23 @@ function produceEnergy(sim: Sim, s: Settlement, civ: Civ, staff: (t: number, l: 
   }
 }
 
+/**
+ * Share of the fuel its fossil plants need at full output (a year) that the nation has: last year's coal, oil and gas
+ * mined plus the stock. 1 with no plants. Gates new plants (urban.ts, `planned` counts plants under construction so
+ * several towns cannot all queue one at once) and staffs the built ones (round 11, 8d).
+ */
+export function fuelCover(sim: Sim, civ: Civ, planned = false): number {
+  let plants = 0;
+  for (const sid of civ.settlements) {
+    const s = sim.w.settlements.get(sid);
+    if (s) plants += s.bld[B.POWER_FOSSIL] + (planned && s.construction?.type === B.POWER_FOSSIL ? 1 : 0);
+  }
+  if (plants <= 0) return 1;
+  const need = plants * BALANCE.powerFossilOutput * BALANCE.fossilFuelPerEnergy;
+  const have = (civ.fuelMined ?? 0) + civ.stock[Good.COAL] + civ.stock[Good.OIL] + civ.stock[Good.GAS];
+  return clamp01(have / need);
+}
+
 export function extractDeposits(sim: Sim, s: Settlement, civ: Civ, tiles: number[], staffing: number, wells: boolean): void {
   const m = sim.w.map;
   const c = civ.caps;

@@ -168,6 +168,7 @@ export function civEconomyYearly(sim: Sim, civ: Civ, exportsValue: number, impor
   e.livingStandard = civ.population > 0 ? ls / civ.population : 1;
   e.inequality = clamp(0.3 + 0.25 * (1 - civ.inst.participation) * (civ.caps.currency > 0 ? 1 : 0.3) + 0.1 * civ.caps.finance - 0.25 * civ.inst.welfare + gini(pros) * 0.5, 0.15, 0.75);
   civ.fossilDispatch = fossilDispatch(civ);
+  civ.fuelMined = acc.prod[Good.COAL] + acc.prod[Good.OIL] + acc.prod[Good.GAS];
   // reset accumulators
   acc.energyFossil = 0;
   acc.prod.fill(0);
