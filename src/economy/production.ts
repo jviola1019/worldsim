@@ -436,10 +436,10 @@ export function settlementEconomy(sim: Sim, s: Settlement, civ: Civ, month: numb
   const steelEnergy = (steelCap * 0.6 * green) / BALANCE.fossilFuelPerEnergy;
   const electric = civ.caps.electrification >= 0.3;
   const energyAsked = steelEnergy + (electric && caps.industry > 0 ? factoryCap * 0.45 : 0) + fabCap * 2 + robCap + householdDemand(civ)[Good.ENERGY] * pop / 12;
-  // one national share for every user, whatever its settlement's place in the month's order: the year's electricity made
-  // so far over the year's asks so far (energy is not stored, and the stock is drawn by settlement, so a per-settlement
-  // share would let the first settlements take all of it)
-  const elecShare = energyAsked > 0 ? Math.min(1, civ.acc.prod[Good.ENERGY] / (civ.acc.want[Good.ENERGY] + energyAsked)) : 1;
+  // one national share for every user, whatever its settlement's place in the month's order: the electricity available
+  // so far this year (made so far plus any carried in, which is stock + use) over the year's asks so far (energy is not
+  // stored, and the stock is drawn by settlement, so a per-settlement share would let the first settlements take all of it)
+  const elecShare = energyAsked > 0 ? Math.min(1, (civ.stock[Good.ENERGY] + civ.acc.use[Good.ENERGY]) / (civ.acc.want[Good.ENERGY] + energyAsked)) : 1;
   if (smithStaff > 0) smithing(civ, s, (s.bld[B.SMITHY] * BALANCE.smithyOutput * (1 + caps.crafts) * smithStaff) / 12, armsWanted, access);
   if (steelStaff > 0) {
     const cap = steelCap;

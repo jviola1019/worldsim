@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Round 11 Task 8d (owner decision): in an electricity shortage every user (electric steel, factories, chip fabs,
  * robots, households) gets the same share of what it asks for. Before, industry drew first and households got what was
  * left: 0.1-2% of their demand in the round-10 era-7 worlds (docs/data/round11/t8d-elec/before/era7.txt).
@@ -7,7 +7,7 @@ import { describe, it, expect } from 'vitest';
 import { makeSim } from '../helpers';
 import { Good } from '../../src/world/resources';
 import { householdDemand } from '../../src/economy/production';
-import { TICKS_PER_YEAR } from '../../src/core/time';
+import { TICKS_PER_MONTH, TICKS_PER_YEAR } from '../../src/core/time';
 
 describe('electricity in a shortage is shared pro-rata', () => {
   it('households and industry get about the same share of the electricity they ask for (pr-1, era-10 start)', () => {
@@ -36,3 +36,25 @@ describe('electricity in a shortage is shared pro-rata', () => {
     expect(householdShare / industryShare).toBeLessThan(2);
   }, 900000);
 });
+
+describe('stored electricity is supply, and is not counted twice', () => {
+  it('a nation holding electricity in stock serves its households from it (pr-2: a stock of a year of asks, one month)', () => {
+    // the pro-rata share counted only the year's production, so a stock carried in (a developed start, or the
+    // previous month's leftover) was drawn at the production share and wasted at the yearly reset (market.ts)
+    const sim = makeSim('pr-1', 96, (c) => { c.settings.startEra = 10; });
+    sim.runYears(2);
+    const civ = [...sim.w.civs.values()].filter((c) => c.alive && c.settlements.length).sort((a, b) => b.population - a.population)[0];
+    civ.stock[Good.ENERGY] = civ.population * 1000;
+    let energyUse = 0;
+    let hhWant = 0;
+    for (let t = 0; t < TICKS_PER_MONTH; t++) {
+      const before = civ.acc.energyUse;
+      sim.runTicks(1);
+      energyUse += civ.acc.energyUse - before;
+      const people = civ.settlements.reduce((n, sid) => n + (sim.w.settlements.get(sid)?.pop ?? 0), 0);
+      hhWant += householdDemand(civ)[Good.ENERGY] * people / TICKS_PER_YEAR;
+    }
+    expect(energyUse / hhWant).toBeGreaterThan(0.8);
+  }, 900000);
+});
+
