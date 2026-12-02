@@ -1,0 +1,7 @@
+audit-standoff-0: goal at start false · first met after 3 years (horizon 110)
+audit-standoff-1: goal at start false · first met after none years (horizon 110)
+audit-standoff-2: goal at start false · first met after 2 years (horizon 110)
+audit-standoff-3: goal at start false · first met after 1 years (horizon 110)
+audit-standoff-4: goal at start false · first met after 2 years (horizon 110)
+audit-standoff-5: goal at start false · first met after 38 years (horizon 110)
+goal met within 110 years: 5/6
