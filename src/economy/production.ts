@@ -308,6 +308,8 @@ export function settlementEconomy(sim: Sim, s: Settlement, civ: Civ, month: numb
   srcs.sort((a, b) => b.yieldYear / Math.max(1e-6, b.labor) - a.yieldYear / Math.max(1e-6, a.labor));
   let producedMonth = 0;
   let foodWorkers = 0;
+  let greenNeed = 0; // electricity the greenhouses ask for this month
+  let greenOut = 0; // their food this month if all of that electricity is served
   for (const src of srcs) {
     if (demandYear <= 0 || free <= 0 || src.labor <= 0 || src.yieldYear <= 0) continue;
     const perWorker = src.yieldYear / src.labor;
@@ -325,12 +327,10 @@ export function settlementEconomy(sim: Sim, s: Settlement, civ: Civ, month: numb
       // overuse of wild land lowers vegetation (and thus future forage)
       if (staffing > 0.6) degradeAround(sim, s.x, s.y, 3, staffing - 0.6);
     }
-    if (src.kind === 3) {
-      const energyNeed = (yearRate / 12) * 0.3;
-      const got = take(civ, Good.ENERGY, energyNeed, access);
-      yearRate *= energyNeed > 0 ? got / energyNeed : 1;
-    }
+    // greenhouses' electricity is drawn with the other users, at the national share, once that share is known (below)
+    if (src.kind === 3) greenNeed += (yearRate / 12) * 0.3;
     const monthOut = (yearRate / 12) * (src.seasonal ? season : 1);
+    if (src.kind === 3) greenOut += monthOut;
     producedMonth += monthOut;
     demandYear -= yearRate;
     free -= assigned;
@@ -340,28 +340,6 @@ export function settlementEconomy(sim: Sim, s: Settlement, civ: Civ, month: numb
   s.food += producedMonth;
   civ.acc.prod[Good.FOOD] += producedMonth;
   out[Good.FOOD] += producedMonth * 12 * 0.1;
-  // draw from the national pool when low (famine relief / internal trade)
-  if (s.food < needMonth * 2 && civ.stock[Good.FOOD] > 0) {
-    const draw = Math.min(civ.stock[Good.FOOD] * access, needMonth * 3 - s.food);
-    if (draw > 0) {
-      civ.stock[Good.FOOD] -= draw;
-      s.food += draw;
-    }
-  }
-  const eaten = Math.min(s.food, needMonth);
-  const adequacy = needMonth > 0 ? eaten / needMonth : 1;
-  s.food -= eaten;
-  civ.acc.use[Good.FOOD] += eaten;
-  civ.acc.foodNeed += needMonth;
-  civ.acc.foodShort += needMonth - eaten;
-  const preservation = clamp01(caps.foodPreservation) * 0.7 + (s.bld[B.GRANARY] > 0 ? 0.25 : 0);
-  s.food -= (s.food * BALANCE.foodSpoilage * (1 - clamp(preservation, 0, 0.9))) / 12;
-  if (s.food > reserve * (nationalShort ? 1 : 2)) {
-    const surplus = (s.food - reserve * (nationalShort ? 0.8 : 1.5)) * access * (nationalShort ? 0.8 : 0.5);
-    s.food -= surplus;
-    civ.stock[Good.FOOD] += surplus;
-  }
-
   // --- construction labour
   let builders = 0;
   if (s.construction || s.pop > s.housing * 0.85) {
@@ -435,11 +413,42 @@ export function settlementEconomy(sim: Sim, s: Settlement, civ: Civ, month: numb
   const green = steelGreenShare(civ);
   const steelEnergy = (steelCap * 0.6 * green) / BALANCE.fossilFuelPerEnergy;
   const electric = civ.caps.electrification >= 0.3;
-  const energyAsked = steelEnergy + (electric && caps.industry > 0 ? factoryCap * 0.45 : 0) + fabCap * 2 + robCap + householdDemand(civ)[Good.ENERGY] * pop / 12;
+  const energyAsked = greenNeed + steelEnergy + (electric && caps.industry > 0 ? factoryCap * 0.45 : 0) + fabCap * 2 + robCap + householdDemand(civ)[Good.ENERGY] * pop / 12;
   // one national share for every user, whatever its settlement's place in the month's order: the electricity available
   // so far this year (made so far plus any carried in, which is stock + use) over the year's asks so far (energy is not
   // stored, and the stock is drawn by settlement, so a per-settlement share would let the first settlements take all of it)
   const elecShare = energyAsked > 0 ? Math.min(1, (civ.stock[Good.ENERGY] + civ.acc.use[Good.ENERGY]) / (civ.acc.want[Good.ENERGY] + energyAsked)) : 1;
+  // greenhouses take their share like every other user; the food they could not make without power is taken off this month's food
+  if (greenNeed > 0) {
+    const served = takeEnergy(civ, greenNeed, elecShare, access) / greenNeed;
+    const cut = greenOut * (1 - served);
+    producedMonth -= cut;
+    s.food -= cut;
+    civ.acc.prod[Good.FOOD] -= cut;
+    out[Good.FOOD] -= cut * 12 * 0.1;
+  }
+  // draw from the national pool when low (famine relief / internal trade)
+  if (s.food < needMonth * 2 && civ.stock[Good.FOOD] > 0) {
+    const draw = Math.min(civ.stock[Good.FOOD] * access, needMonth * 3 - s.food);
+    if (draw > 0) {
+      civ.stock[Good.FOOD] -= draw;
+      s.food += draw;
+    }
+  }
+  const eaten = Math.min(s.food, needMonth);
+  const adequacy = needMonth > 0 ? eaten / needMonth : 1;
+  s.food -= eaten;
+  civ.acc.use[Good.FOOD] += eaten;
+  civ.acc.foodNeed += needMonth;
+  civ.acc.foodShort += needMonth - eaten;
+  const preservation = clamp01(caps.foodPreservation) * 0.7 + (s.bld[B.GRANARY] > 0 ? 0.25 : 0);
+  s.food -= (s.food * BALANCE.foodSpoilage * (1 - clamp(preservation, 0, 0.9))) / 12;
+  if (s.food > reserve * (nationalShort ? 1 : 2)) {
+    const surplus = (s.food - reserve * (nationalShort ? 0.8 : 1.5)) * access * (nationalShort ? 0.8 : 0.5);
+    s.food -= surplus;
+    civ.stock[Good.FOOD] += surplus;
+  }
+
   if (smithStaff > 0) smithing(civ, s, (s.bld[B.SMITHY] * BALANCE.smithyOutput * (1 + caps.crafts) * smithStaff) / 12, armsWanted, access);
   if (steelStaff > 0) {
     const cap = steelCap;

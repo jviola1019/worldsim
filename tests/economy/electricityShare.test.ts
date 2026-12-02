@@ -6,7 +6,8 @@
 import { describe, it, expect } from 'vitest';
 import { makeSim } from '../helpers';
 import { Good } from '../../src/world/resources';
-import { householdDemand } from '../../src/economy/production';
+import { householdDemand, settlementEconomy } from '../../src/economy/production';
+import { B } from '../../src/civilizations/buildingTypes';
 import { TICKS_PER_MONTH, TICKS_PER_YEAR } from '../../src/core/time';
 
 describe('electricity in a shortage is shared pro-rata', () => {
@@ -58,3 +59,26 @@ describe('stored electricity is supply, and is not counted twice', () => {
   }, 900000);
 });
 
+
+describe('greenhouses draw electricity at the national share, like every other user (round 11 pass 2 review I1)', () => {
+  it('in a shortage a greenhouse is served the same fraction as the households, not its whole ask first', () => {
+    const sim = makeSim('gh-1', 64, (c) => { c.settings.startEra = 10; });
+    sim.runYears(2);
+    const civ = [...sim.w.civs.values()].filter((c) => c.alive && c.settlements.length).sort((a, b) => b.population - a.population)[0];
+    const s = sim.w.settlements.get(civ.settlements[0])!;
+    // the only electricity users in this month: households and greenhouses (no factories, steel, fabs or robots)
+    for (const b of [B.FACTORY, B.STEEL_MILL, B.CHIP_FAB, B.ROBOT_FACTORY]) s.bld[b] = 0;
+    s.bld[B.GREENHOUSE] = 20;
+    civ.settlements = [s.id]; // the month's shares are this settlement's
+    civ.stock[Good.ENERGY] = householdDemand(civ)[Good.ENERGY] * s.pop / 12 * 0.2; // a fifth of a month's household asks
+    const hhWant = householdDemand(civ)[Good.ENERGY] * s.pop / 12;
+    const use0 = civ.acc.use[Good.ENERGY], energy0 = civ.acc.energyUse, want0 = civ.acc.want[Good.ENERGY];
+    settlementEconomy(sim, s, civ, 0);
+    const hhServed = (civ.acc.energyUse - energy0) / hhWant;
+    const ghGot = (civ.acc.use[Good.ENERGY] - use0) - (civ.acc.energyUse - energy0);
+    const ghAsk = (civ.acc.want[Good.ENERGY] - want0) - hhWant;
+    expect(ghAsk).toBeGreaterThan(0);
+    expect(hhServed).toBeLessThan(0.5); // a real shortage
+    expect(ghGot / ghAsk).toBeCloseTo(hhServed, 6);
+  }, 900000);
+});
