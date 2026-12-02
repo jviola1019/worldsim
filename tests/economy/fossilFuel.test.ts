@@ -10,10 +10,11 @@ import { Good } from '../../src/world/resources';
 import { TECH_BY_ID } from '../../src/technology/techData';
 import { computeCaps, grantTech } from '../../src/technology/research';
 import { fuelCover } from '../../src/economy/production';
+import { BALANCE } from '../../src/config/balance';
 import { configFor } from '../../scripts/mode-audit';
 import { TICKS_PER_YEAR } from '../../src/core/time';
 import { createSimulation } from '../../src/sim/bootstrap';
-import type { Civ } from '../../src/sim/types';
+import type { Civ, Construction } from '../../src/sim/types';
 import type { Simulation } from '../../src/sim/simulation';
 
 const POWER = B.POWER_FOSSIL;
@@ -54,8 +55,30 @@ describe('fossil plants need fuel', () => {
     civ.stock[Good.COAL] = 0; civ.stock[Good.OIL] = 0; civ.stock[Good.GAS] = 0;
     civ.fuelMined = 0;
     expect(fuelCover(sim, civ)).toBe(0);
-    civ.stock[Good.COAL] = 10 * 30000 * 0.22 / 2; // half the need
+    civ.stock[Good.COAL] = 10 * BALANCE.powerFossilOutput * BALANCE.fossilFuelPerEnergy / 2; // half the need
     expect(fuelCover(sim, civ)).toBeCloseTo(0.5, 6);
+  });
+
+  it('gas and oil count in coal-equivalent: the take that fully covers the need covers it (gas 0.8, oil 0.75 of the need, review M1)', () => {
+    const { sim, civ } = electrifiedNation('int-elec-1')!;
+    const s = civ.settlements.map((sid) => sim.w.settlements.get(sid)!).find(Boolean)!;
+    s.bld[POWER] = 10;
+    const need = 10 * BALANCE.powerFossilOutput * BALANCE.fossilFuelPerEnergy;
+    civ.fuelMined = 0;
+    civ.stock[Good.COAL] = 0; civ.stock[Good.OIL] = 0; civ.stock[Good.GAS] = need * 0.8;
+    expect(fuelCover(sim, civ)).toBeCloseTo(1, 6); // produceEnergy takes need*0.8 of gas for the whole need
+    civ.stock[Good.GAS] = 0; civ.stock[Good.OIL] = need * 0.75;
+    expect(fuelCover(sim, civ)).toBeCloseTo(1, 6); // and need*0.75 of oil
+  });
+
+  it('planning counts a plant under construction as a plant to fuel; the built count does not (review M4)', () => {
+    const { sim, civ } = electrifiedNation('int-elec-1')!;
+    const s = civ.settlements.map((sid) => sim.w.settlements.get(sid)!).find(Boolean)!;
+    s.bld[POWER] = 0;
+    s.construction = { type: POWER } as unknown as Construction;
+    civ.fuelMined = 0; civ.stock[Good.COAL] = 0; civ.stock[Good.OIL] = 0; civ.stock[Good.GAS] = 0;
+    expect(fuelCover(sim, civ, true)).toBe(0); // one plant planned, no fuel
+    expect(fuelCover(sim, civ, false)).toBe(1); // none built, nothing to run
   });
 
   it('a strict-policy nation with fuel and no electricity builds a plant (space_race-1 Liozar: 0 plants and 0 under construction in years 1-30 after the change, 245 before)', () => {

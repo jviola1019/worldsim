@@ -733,6 +733,10 @@ function addPollution(sim: Sim, s: Settlement, type: number, factor: number): vo
   for (const t of tiles) if (m.bld[t] === type) setPollution(sim, t, Math.min(255, m.pollution[t] + amount));
 }
 
+/** Share of a plant's need taken as gas and oil (the rest is coal). One unit of gas covers 1/GAS_TAKE coal-equivalent, one of oil 1/OIL_TAKE. */
+const GAS_TAKE = 0.8;
+const OIL_TAKE = 0.75;
+
 function produceEnergy(sim: Sim, s: Settlement, civ: Civ, staff: (t: number, l: number) => number, automation: number, sites: Sites, access: number): void {
   const c = civ.caps;
   const out = s.output;
@@ -742,12 +746,12 @@ function produceEnergy(sim: Sim, s: Settlement, civ: Civ, staff: (t: number, l: 
     const cap = (s.bld[B.POWER_FOSSIL] * BALANCE.powerFossilOutput * fossil * (1 + c.energyEfficiency * 0.3) * (civ.fossilDispatch ?? 1)) / 12;
     const per = BALANCE.fossilFuelPerEnergy;
     let need = cap * per;
-    const gas = take(civ, Good.GAS, need * 0.8, access);
-    need -= gas / 0.8;
+    const gas = take(civ, Good.GAS, need * GAS_TAKE, access);
+    need -= gas / GAS_TAKE;
     const coal = need > 0 ? take(civ, Good.COAL, need, access) : 0;
     need -= coal;
-    const oil = need > 0 ? take(civ, Good.OIL, need * 0.75, access) : 0;
-    const produced = gas / 0.8 / per + coal / per + oil / 0.75 / per;
+    const oil = need > 0 ? take(civ, Good.OIL, need * OIL_TAKE, access) : 0;
+    const produced = gas / GAS_TAKE / per + coal / per + oil / OIL_TAKE / per;
     energy += produced;
     civ.acc.energyFossil = (civ.acc.energyFossil ?? 0) + produced;
     civ.acc.emissions += coal * 1 + oil * 0.8 + gas * 0.55;
@@ -804,7 +808,8 @@ export function fuelCover(sim: Sim, civ: Civ, planned = false): number {
   }
   if (plants <= 0) return 1;
   const need = plants * BALANCE.powerFossilOutput * BALANCE.fossilFuelPerEnergy;
-  const have = (civ.fuelMined ?? 0) + civ.stock[Good.COAL] + civ.stock[Good.OIL] + civ.stock[Good.GAS];
+  // gas and oil count in coal-equivalent, as produceEnergy takes them (one unit covers 1/GAS_TAKE or 1/OIL_TAKE of coal's need)
+  const have = (civ.fuelMined ?? 0) + civ.stock[Good.COAL] + civ.stock[Good.OIL] / OIL_TAKE + civ.stock[Good.GAS] / GAS_TAKE;
   return clamp01(have / need);
 }
 
