@@ -512,6 +512,8 @@ export interface Civ {
    * power is used first and fossil plants only cover the rest (absent: full output).
    */
   fossilDispatch?: number;
+  /** Last year's coal, oil and gas mined (all deposits), set at the yearly accounting: the fuel a plant can count on (round 11). */
+  fuelMined?: number;
   /** Last year's market stock value and money supply (for ΔInventory and inflation). */
   prevStockValue?: number; // legacy (pre-0.1 saves); superseded by prevStock
   /** Market stock quantities at the last yearly accounting (for ΔInventories). */

@@ -137,8 +137,8 @@ describe('F3 climate mitigation: emissions and the feedback store', () => {
   }, 300000);
 
   it('merit-order dispatch: with a climate policy, fossil plants run only for demand clean power does not cover', () => {
-    const civ = { policies: { environment: 'strict' }, fossilDispatch: 1, acc: { energyFossil: 400, energyUse: 0, use: [] as number[], prod: [] as number[] } } as never as Parameters<typeof fossilDispatch>[0];
-    civ.acc.use[Good.ENERGY] = 700; civ.acc.prod[Good.ENERGY] = 1000; // 600 clean + 400 fossil, 700 used
+    const civ = { policies: { environment: 'strict' }, fossilDispatch: 1, acc: { energyFossil: 400, energyUse: 0, use: [] as number[], want: [] as number[], prod: [] as number[] } } as never as Parameters<typeof fossilDispatch>[0];
+    civ.acc.use[Good.ENERGY] = 700; civ.acc.want[Good.ENERGY] = 700; civ.acc.prod[Good.ENERGY] = 1000; // 600 clean + 400 fossil, 700 demanded (and served)
     expect(fossilDispatch(civ)).toBeCloseTo(((700 - 600) * 1.1) / 400, 10);
     civ.policies.environment = 'none';
     expect(fossilDispatch(civ)).toBe(1);

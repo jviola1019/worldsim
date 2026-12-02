@@ -24,7 +24,7 @@ import { BLDF, type TileMap } from '../world/tilemap';
 import { TERRAIN, T, isWaterTerrain } from '../world/terrain';
 import { Good, GOOD_COUNT, DEPOSITS, Deposit, type GoodKey } from '../world/resources';
 import { clamp, saturate } from '../core/math';
-import { cropSuitability, getSites, markSitesDirty } from '../economy/production';
+import { cropSuitability, fuelCover, getSites, markSitesDirty } from '../economy/production';
 import { addBldTile, removeBldTile } from './territory';
 import { hasUnlocked } from '../technology/research';
 import { logEvent } from '../history/events';
@@ -402,12 +402,14 @@ export function planConstruction(sim: Sim, s: Settlement, civ: Civ): void {
   // energy deficit
   if (caps.electrification > 0) {
     const produced = civ.acc.prod[Good.ENERGY];
-    const used = civ.acc.use[Good.ENERGY] + civ.acc.energyUse;
+    const used = civ.acc.use[Good.ENERGY]; // includes the households (energyUse is a part of it)
     const deficit = used >= produced * 0.9 || civ.stock[Good.ENERGY] < civ.population * 0.05;
     if (deficit) {
       // round 9: the shorter the power, the more urgent new plants are (they were outranked by everyday needs, so
       // grids stayed short and electric steel fell back to coal); a climate policy steers the new capacity to clean power
-      const urgency = BALANCE.powerUrgency * clamp((used / Math.max(1, produced) - 0.9) * 5, 0, 1);
+      // with no power produced, served power reads 0, so the shortage is the unmet demand (else a grid with no plants is never urgent)
+      // the electricity asked for, served or not: served power is about what was made, so it never showed a shortage (round 11, pass 2)
+      const urgency = powerUrgency(civ);
       const policy = civ.policies.environment;
       const cleanBonus = policy === 'strict' ? BALANCE.cleanPowerStrictBonus : policy === 'basic' ? BALANCE.cleanPowerStrictBonus / 2 : 0;
       if (caps.fusionPower > 0) add(B.FUSION, 4 + urgency);
@@ -417,7 +419,8 @@ export function planConstruction(sim: Sim, s: Settlement, civ: Civ): void {
         add(B.WIND, 2.4 + urgency + cleanBonus);
       }
       if (s.river) add(B.HYDRO, 2.6 + urgency + cleanBonus / 2);
-      add(B.POWER_FOSSIL, 2.8 + urgency - cleanBonus);
+      // a plant the nation cannot fuel produces nothing, so it is not added (round 11, 8d: 76 idle plants in one nation)
+      if (fuelCover(sim, civ, true) >= BALANCE.fossilFuelCover) add(B.POWER_FOSSIL, 2.8 + urgency - cleanBonus);
     }
   }
   // services
@@ -628,10 +631,17 @@ function siteOf(sim: Sim, s: Settlement, type: number): number | null {
   return best;
 }
 
+/** Urgency of new power (round 9, 11): the demand asked for over what was made, from 0.9 to 1.1 (the shortage's real size). */
+export function powerUrgency(civ: Civ): number {
+  const produced = civ.acc.prod[Good.ENERGY];
+  const demand = Math.max(civ.acc.use[Good.ENERGY], civ.acc.want[Good.ENERGY]);
+  return BALANCE.powerUrgency * clamp((demand / Math.max(1, produced) - 0.9) * 5, 0, 1);
+}
+
 /** The nation's power is short: it uses most of what it makes, or its reserve is low. */
 function energyShort(civ: Civ): boolean {
   const produced = civ.acc.prod[Good.ENERGY];
-  const used = civ.acc.use[Good.ENERGY] + civ.acc.energyUse;
+  const used = civ.acc.use[Good.ENERGY]; // includes the households (energyUse is a part of it)
   return used >= produced * 0.9 || civ.stock[Good.ENERGY] < civ.population * 0.05;
 }
 

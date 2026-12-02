@@ -2,9 +2,9 @@
  "generated": "2026-12-02",
  "totals": {
   "srcFiles": 153,
-  "srcLines": 44914,
-  "testFiles": 75,
-  "testCases": 554
+  "srcLines": 45024,
+  "testFiles": 81,
+  "testCases": 570
  },
  "folders": [
   {
@@ -50,7 +50,7 @@
   {
    "name": "civilizations",
    "files": 11,
-   "lines": 2927,
+   "lines": 2937,
    "deps": {
     "world": 8,
     "sim": 23,
@@ -68,7 +68,7 @@
   {
    "name": "sim",
    "files": 11,
-   "lines": 2710,
+   "lines": 2712,
    "deps": {
     "powers": 3,
     "culture": 5,
@@ -121,7 +121,7 @@
   {
    "name": "economy",
    "files": 6,
-   "lines": 1538,
+   "lines": 1632,
    "deps": {
     "sim": 12,
     "world": 7,
@@ -262,7 +262,7 @@
   {
    "name": "config",
    "files": 2,
-   "lines": 625,
+   "lines": 629,
    "deps": {
     "sim": 1,
     "world": 3
@@ -400,13 +400,13 @@
   {
    "path": "src/civilizations/urban.ts",
    "folder": "civilizations",
-   "lines": 907,
+   "lines": 917,
    "about": "Urban development. Each settlement runs at most one construction project at a time, chosen by utility from its measured needs (housing pressure, food deficit, material shortages, unworked deposits, energy deficit, services per capita, threats, transport links)"
   },
   {
    "path": "src/config/balance.ts",
    "folder": "config",
-   "lines": 354,
+   "lines": 358,
    "about": "Balance parameters. Every gameplay coefficient lives here (not scattered as magic numbers) so it can be tuned, tested for sensitivity and adjusted at runtime from the developer panel."
   },
   {
@@ -490,7 +490,7 @@
   {
    "path": "src/economy/market.ts",
    "folder": "economy",
-   "lines": 203,
+   "lines": 206,
    "about": "National market & public finance (yearly)."
   },
   {
@@ -502,7 +502,7 @@
   {
    "path": "src/economy/production.ts",
    "folder": "economy",
-   "lines": 804,
+   "lines": 895,
    "about": "Settlement economy (monthly): labour allocation, food, materials, industry, energy, services and household consumption — all in physical units that flow through the settlement's food store and the civilization's national market stock."
   },
   {
@@ -1018,7 +1018,7 @@
   {
    "path": "src/sim/types.ts",
    "folder": "sim",
-   "lines": 1153,
+   "lines": 1155,
    "about": "EPOCH world state model."
   },
   {
@@ -1293,6 +1293,11 @@
    "about": "Round 6: a light planning rule."
   },
   {
+   "path": "tests/civilizations/powerUrgency.test.ts",
+   "cases": 1,
+   "about": "Round 11 pass 2 (review I3b): the power-shortage urgency reads the electricity asked for, served or not."
+  },
+  {
    "path": "tests/civilizations/round8.test.ts",
    "cases": 12,
    "about": "Round 8: city composition, public-service jobs, climate mitigation, and the round-6 leftovers."
@@ -1343,14 +1348,39 @@
    "about": "Round 10 addendum: more real animals, every real species placeable by hand, growth rates checked against docs/data/round10/research-notes.md (sourced ranges where a source exists; stylized otherwise)."
   },
   {
+   "path": "tests/economy/electricityShare.test.ts",
+   "cases": 3,
+   "about": "Round 11 Task 8d (owner decision): in an electricity shortage every user (electric steel, factories, chip fabs, robots, households) gets the same share of what it asks for."
+  },
+  {
    "path": "tests/economy/employment.test.ts",
    "cases": 4,
    "about": ""
   },
   {
+   "path": "tests/economy/energyUseOnce.test.ts",
+   "cases": 2,
+   "about": ""
+  },
+  {
+   "path": "tests/economy/fossilFuel.test.ts",
+   "cases": 7,
+   "about": "Round 11 Task 8d (electricity): fossil plants were added with no check that the nation had fuel to run them."
+  },
+  {
    "path": "tests/economy/fuelOrder.test.ts",
    "cases": 1,
    "about": "Integration scenarios #3, #5, #8 and #10 from the original specification (\"Integration tests\": 3 education → technology, 5 electricity → dependent industries, 8 trade interruption → dependent cities, 10 advanced technology gated by prerequisites / credible tra"
+  },
+  {
+   "path": "tests/economy/fuelYield.test.ts",
+   "cases": 2,
+   "about": "Round 11 pass 2 (review I3a): the fuel multiplier scales coal, oil and gas output and nothing else."
+  },
+  {
+   "path": "tests/economy/goodsPerCap.test.ts",
+   "cases": 1,
+   "about": "Round 11 pass 2 (review I3c): goodsPerCap is the goods and food a person gets, not household electricity."
   },
   {
    "path": "tests/economy/modern.test.ts",

@@ -1,0 +1,9 @@
+
+## space_race (scenario, 150 years, 4 seeds)
+  race       4/4  objective: two rival nations launch rockets into space
+  station    2/4  objective: a space station
+  seed 0: {"era":12,"nations":5,"tribes":0,"wars":4,"settlements":56,"pop":2633371,"year":150,"colony":null}
+  seed 1: {"era":11,"nations":5,"tribes":0,"wars":0,"settlements":54,"pop":2575075,"year":150,"colony":null}
+  seed 2: {"era":11,"nations":5,"tribes":0,"wars":4,"settlements":65,"pop":4590331,"year":150,"colony":null}
+  seed 3: {"era":11,"nations":5,"tribes":0,"wars":17,"settlements":55,"pop":3095921,"year":150,"colony":null}
+DONE
