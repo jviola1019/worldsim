@@ -12,7 +12,7 @@ import type { Simulation } from '../../src/sim/simulation';
 
 const bigCiv = (sim: Simulation): Civ => [...sim.w.civs.values()].filter((c) => c.alive && c.settlements.length).sort((a, b) => b.population - a.population)[0];
 
-function mineTile(dep: Deposit, mult: number): { out: number; drawn: number } {
+function mineTile(dep: number, mult: number): { out: number; drawn: number } {
   const saved = BALANCE.fuelYieldMult;
   BALANCE.fuelYieldMult = mult;
   try {

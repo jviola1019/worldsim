@@ -131,7 +131,7 @@ export const BALANCE = {
   mineLabor: 90,
   /** [S] Global multiplier on mine output (tuning knob; 1 = deposit table values). */
   mineYieldMult: 1,
-  /** [S] Output multiplier on coal, oil and gas fields (round 11, pass 2). Why: era-10 nations mined 0.02-0.05 t of fuel a person a year, against ~0.4-1 t a person of coal for power in the real world (figures from memory, not a fetched source), so their plants (0.22 coal per unit) were fuel-short by 10-25x. Their reserve drawdown scales with it, so a field lasts as many years as before. 15 is the knee: the median nation's household share is 0.51 at 15 and 0.51 at 25, and emissions rise a third more from 15 to 25 (docs/data/round11/t8d-elec/pass2). */
+  /** [S] Output multiplier on coal, oil and gas fields (round 11, pass 2). Why: era-10 nations took too little fuel to run their plants (a plant needs 0.22 coal-equivalent per unit; the model's era-10 nations mined 0.02-0.05 t of fuel a person a year). Real-world fuel-for-power figures were not sourced in this pass, so the scale comes from the model's own sweep, not a fetched value. Per year, a field's reserve drawdown is unchanged (recovery scales with the output), so the years a field lasts are unchanged and lifetime fuel per field is 15x. Chosen from a coarse 4-point sweep (1, 10, 15, 25; docs/data/round11/t8d-elec/pass2/probe2): 15 is where the median household share stops rising sharply, and emissions rise about a third more from 15 to 25. */
   fuelYieldMult: 15,
   /** [S] Reserve growth: recoverable reserves scale by 1 + k * (deepMining + robotics). */
   reserveGrowth: 1.5,
