@@ -280,12 +280,15 @@ describe('herds do not choose to walk into country they cannot live in (task 8 p
     const deer = spawnHerd(sim, 'deer', x0, y0, 20)!;
     const sp = SPECIES_BY_KEY.deer;
     expect(habitat(sim, sp, (y0 - 5) * m.w + x0)).toBeLessThan(0.2);
-    let hostile = 0;
+    let hostile = 0, moved = 0;
     for (let k = 0; k < 60; k++) {
       deer.x = x0 + 0.5; deer.y = y0 + 0.5;
       pickTarget(sim, deer, sp);
+      if (deer.tx !== x0 + 0.5 || deer.ty !== y0 + 0.5) moved++;
       if (habitat(sim, sp, Math.floor(deer.ty) * m.w + Math.floor(deer.tx)) < 0.2) hostile++;
     }
+    // without this, the zero-hostile check passes when every pick is a herd staying put
+    expect(moved, 'picks that set a goal away from the herd out of 60').toBeGreaterThan(0);
     expect(hostile, 'goals on frozen tiles out of 60 picks').toBe(0);
   });
 
@@ -302,12 +305,14 @@ describe('herds do not choose to walk into country they cannot live in (task 8 p
     }
     const deer = spawnHerd(sim, 'deer', x0, y0, 20)!;
     const sp = SPECIES_BY_KEY.deer;
-    let across = 0;
+    let across = 0, moved = 0;
     for (let k = 0; k < 60; k++) {
       deer.x = x0 + 0.5; deer.y = y0 + 0.5;
       pickTarget(sim, deer, sp);
+      if (deer.tx !== x0 + 0.5 || deer.ty !== y0 + 0.5) moved++;
       if (deer.tx - x0 >= 4) across++;
     }
+    expect(moved, 'picks that set a goal away from the herd out of 60').toBeGreaterThan(0);
     expect(across, 'goals beyond the frozen band out of 60 picks').toBe(0);
   });
 
@@ -696,7 +701,7 @@ describe('mature ecosystems: natural worlds start near carrying capacity (task 5
     // group of 10 seals needed about five times the fish within 12 tiles that any sea held, and seals were placed only
     // beside whales (which they do not eat) in about half the worlds
     let worlds = 0, withSeals = 0;
-    for (const seed of ['wild-0', 'wild-2', 'wild-3', 'wild-5']) {
+    for (const seed of ['wild-0', 'wild-1', 'wild-2', 'wild-3', 'wild-4', 'wild-5']) {
       const c = defaultConfig();
       PRESETS.find((p) => p.key === 'realistic')!.apply(c);
       c.gen.seed = seed; c.gen.width = 128; c.gen.height = 128;
@@ -715,7 +720,7 @@ describe('mature ecosystems: natural worlds start near carrying capacity (task 5
         expect(s.count, `${seed} seals at most 1% of the fish units within 12 tiles (seals do not eat whales)`).toBeLessThanOrEqual(near * BALANCE.predatorPreyBiomass + 1e-9);
       }
     }
-    expect(worlds).toBe(4);
+    expect(worlds).toBe(6);
     expect(withSeals).toBe(worlds);
   });
 
@@ -804,3 +809,37 @@ describe('cold-blooded hunters need far less food (task 5)', () => {
   });
 });
 
+
+describe('high biodiversity seeding respects the realm caps and still seeds predators (task 8 part C, review F4/F5)', () => {
+  const wild = (seed: string, bio: number) => {
+    const c = defaultConfig();
+    PRESETS.find((p) => p.key === 'realistic')!.apply(c);
+    c.gen.seed = seed; c.gen.width = 96; c.gen.height = 96; c.settings.empty = false; c.settings.biodiversity = bio;
+    return createSimulation(c);
+  };
+  const landPredators = (sim: ReturnType<typeof wild>) => [...sim.w.herds.values()].filter((h) => {
+    const sp = SPECIES_BY_KEY[h.species];
+    return sp.diet === 'predator' && !sp.aquatic;
+  }).length;
+
+  it('at biodiversity 1.8 the land and sea herds stay within their caps at year 0 and after 10 years', () => {
+    for (const seed of ['bio-a', 'bio-b', 'bio-c']) {
+      const sim = wild(seed, 1.8);
+      const limit = Math.floor(sim.w.map.n / 30);
+      const caps = herdCaps(sim);
+      const at = (label: string) => {
+        const n = herdCounts(sim);
+        expect(n.land, `${seed} ${label}: land herds over the land cap`).toBeLessThanOrEqual(caps.land);
+        expect(n.sea, `${seed} ${label}: sea herds over the sea cap`).toBeLessThanOrEqual(caps.sea);
+        expect(n.land + n.sea, `${seed} ${label}: herds over the limit`).toBeLessThanOrEqual(limit);
+      };
+      at('year 0');
+      sim.runYears(10);
+      at('year 10');
+    }
+  });
+
+  it('at biodiversity 1.8 a natural world still has land predators at year 0', () => {
+    for (const seed of ['bio-a', 'bio-b', 'bio-c']) expect(landPredators(wild(seed, 1.8)), seed).toBeGreaterThan(0);
+  });
+});

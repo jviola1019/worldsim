@@ -123,11 +123,16 @@ function seedWildlife(sim: Sim): void {
   const limit = Math.floor(m.n / 30);
   let land = 0;
   for (let i = 0; i < m.n; i++) if (m.isLand(i)) land++;
-  const fill = BALANCE.wildFill * st.biodiversity;
+  // task 8 part C (review F4/F5): sea and land herds have caps of their own (herdCaps), and seeding stops at each. Above
+  // biodiversity 1.21 the fill stops at 85% of the caps: at 1.8 it was 126% of them, so every realm filled before a
+  // predator was placed, and the sea took the land's share too
+  const caps = herdCaps(sim);
+  const fill = Math.min(BALANCE.wildFill * st.biodiversity, 0.85);
   const allowed = SPECIES.filter((s) => (st.alien ? s.alien || s.flying : !s.alien) && (!s.megafauna || st.startEra <= 2));
   const grazers = allowed.filter((s) => !s.aquatic && s.diet !== 'predator');
   const placed: { x: number; y: number; key: string; count: number; meat: number; pred: boolean; aquatic: boolean; claim: number }[] = [];
   const total = () => placed.length;
+  const full = (aquatic: boolean) => placed.filter((o) => o.aquatic === aquatic).length >= (aquatic ? caps.sea : caps.land);
   const spawnAt = (sp: SpeciesDef, i: number, count: number) => {
     const h = spawnHerd(sim, sp.key, m.xOf(i), m.yOf(i), count);
     if (h) placed.push({ x: h.x, y: h.y, key: sp.key, count, meat: sp.meat, pred: sp.diet === 'predator', aquatic: !!sp.aquatic, claim: 0 });
@@ -137,7 +142,7 @@ function seedWildlife(sim: Sim): void {
       const i = rng.int(0, m.n - 1);
       if (!onTile(i)) continue;
       const sp = pick(i);
-      if (!sp || habitat(sim, sp, i) < 0.5) continue; // good habitat only
+      if (!sp || full(!!sp.aquatic) || habitat(sim, sp, i) < 0.5) continue; // good habitat only, within the realm's cap
       const x = m.xOf(i) + 0.5, y = m.yOf(i) + 0.5;
       if (placed.some((o) => Math.hypot(o.x - x, o.y - y) < 2)) continue; // a herd to a place
       const rivals = placed.filter((o) => o.key === sp.key && Math.hypot(o.x - x, o.y - y) <= 5).length;
@@ -156,9 +161,6 @@ function seedWildlife(sim: Sim): void {
   // predators at about 1% of the prey biomass of their realm around them; no random draws
   const predators = allowed.filter((s) => s.diet === 'predator');
   const R = 12;
-  // task 8 part C (pre-review fix): sea and land herds have caps of their own (herdCaps)
-  const caps = herdCaps(sim);
-  const full = (aquatic: boolean) => placed.filter((o) => o.aquatic === aquatic).length >= (aquatic ? caps.sea : caps.land);
   for (let y = 2; y < m.h; y += 4)
     for (let x = 2; x < m.w; x += 4) {
       if (total() >= limit) return;
