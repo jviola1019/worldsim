@@ -59,31 +59,35 @@ describe('readable sprites up close', () => {
 });
 
 describe('round 9 simulation: elder care and power urgency', () => {
-  it('elder care is a job source: one month on, settlements with elders employ more in services with care than without', () => {
-    // Deterministic mechanism check (economy/production.ts: careJobs = elders * careWorkersPerElder). Two identical
-    // clones take the same single tick; only the coefficient differs, so no chaotic divergence is involved.
-    // (A multi-year unemployment counterfactual was dropped: its sign flips from world to world.)
+  it('elder care is a job source: a town with elders and spare labour employs more in services with care than without', () => {
+    // Deterministic counterfactual over one whole month. Each tick, two identical clones of the same history step once,
+    // with and without the care coefficient, and the town's services are compared at that tick.
+    // The premise is constructed, not left to the world: the largest town with elders is set to buy no goods
+    // (goodsPerCap 0), so its market services are demand-limited and its workers left over are spare (unemployed in the
+    // no-care run, spareSeen). Care takes that spare labour, so services rise. A labour-limited town would show no
+    // difference, since care would only displace market jobs (r9-care2 at year 10 has no such town, so it is built here).
     const base = makeSim('r9-care2', 96, (c) => { c.settings.startEra = 13; });
     base.runYears(10);
-    // task 8 part C: each town updates on its own tick of the month (id % TICKS_PER_MONTH), so every tick of one month is
-    // checked from the same history; a single tick whose towns had no free labour showed no difference after a history
-    // change (the seal seeding of this task)
-    let more = 0, fewer = 0;
+    const elderly = (s: Settlement) => (s.mode === 'cohort' ? s.cohorts.slice(13).reduce((a, b) => a + b, 0) : 0);
+    const town = [...base.w.settlements.values()].filter((s) => elderly(s) > 0).sort((a, b) => b.pop - a.pop)[0];
+    expect(town).toBeDefined();
+    town.goodsPerCap = 0;
+    let spareSeen = 0, more = 0, fewer = 0;
     const prev = BALANCE.careWorkersPerElder;
     for (let k = 0; k < TICKS_PER_MONTH; k++) {
       const on = clone(base), off = clone(base);
+      on.step();
       try {
-        on.step();
         BALANCE.careWorkersPerElder = 0;
         off.step();
       } finally { BALANCE.careWorkersPerElder = prev; }
-      for (const [id, s] of on.w.settlements) {
-        const o = off.w.settlements.get(id)!;
-        const d = s.employment[SECTOR.SERVICES] - o.employment[SECTOR.SERVICES];
-        if (d > 1e-9) more++; else if (d < -1e-9) fewer++;
-      }
+      const o = off.w.settlements.get(town.id)!;
+      if (o.employment[SECTOR.UNEMPLOYED] > 1) spareSeen++;
+      const d = on.w.settlements.get(town.id)!.employment[SECTOR.SERVICES] - o.employment[SECTOR.SERVICES];
+      if (d > 1e-9) more++; else if (d < -1e-9) fewer++;
       base.step();
     }
+    expect(spareSeen).toBeGreaterThan(0);
     expect(more).toBeGreaterThan(0);
     expect(fewer).toBe(0);
   }, 300000);
