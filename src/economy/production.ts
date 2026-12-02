@@ -824,7 +824,7 @@ export function extractDeposits(sim: Sim, s: Settlement, civ: Civ, tiles: number
     // rate and the recoverable reserve: depletion time is unchanged, industrial supply becomes feasible.
     const industrial = 1 + BALANCE.industrialExtraction * Math.max(0, c.industry);
     const bonus = (1 + Math.max(0, c.mining - 1) * 0.5 + c.deepMining * 0.4 + c.robotics * 0.5 + (wells ? c.oilExtraction * 0.3 : 0)) * industrial;
-    // fuel fields yield fuelYieldMult more, and their recovery scales the same, so the reserve drawdown (and the years a field lasts) is unchanged
+    // fuel fields yield fuelYieldMult more per year; recovery scales the same, so the yearly reserve drawdown is unchanged and lifetime fuel per field is fuelYieldMult times larger
     const fuel = d === Deposit.COAL || d === Deposit.OIL || d === Deposit.GAS ? BALANCE.fuelYieldMult : 1;
     let amount = (def.baseYield * BALANCE.mineYieldMult * bonus * staffing * fuel) / 12;
     if (!def.renewable && deplete) {
