@@ -69,9 +69,11 @@ describe('round 9 simulation: elder care and power urgency', () => {
     const base = makeSim('r9-care2', 96, (c) => { c.settings.startEra = 13; });
     base.runYears(10);
     const elderly = (s: Settlement) => (s.mode === 'cohort' ? s.cohorts.slice(13).reduce((a, b) => a + b, 0) : 0);
-    const town = [...base.w.settlements.values()].filter((s) => elderly(s) > 0).sort((a, b) => b.pop - a.pop)[0];
+    const towns = [...base.w.settlements.values()].filter((s) => elderly(s) > 0);
+    const town = [...towns].sort((a, b) => b.pop - a.pop)[0];
     expect(town).toBeDefined();
     town.goodsPerCap = 0;
+    // more and fewer count every town with elders (care should never cut services anywhere); only the premise is forced
     let spareSeen = 0, more = 0, fewer = 0;
     const prev = BALANCE.careWorkersPerElder;
     for (let k = 0; k < TICKS_PER_MONTH; k++) {
@@ -81,10 +83,11 @@ describe('round 9 simulation: elder care and power urgency', () => {
         BALANCE.careWorkersPerElder = 0;
         off.step();
       } finally { BALANCE.careWorkersPerElder = prev; }
-      const o = off.w.settlements.get(town.id)!;
-      if (o.employment[SECTOR.UNEMPLOYED] > 1) spareSeen++;
-      const d = on.w.settlements.get(town.id)!.employment[SECTOR.SERVICES] - o.employment[SECTOR.SERVICES];
-      if (d > 1e-9) more++; else if (d < -1e-9) fewer++;
+      if (off.w.settlements.get(town.id)!.employment[SECTOR.UNEMPLOYED] > 1) spareSeen++;
+      for (const t of towns) {
+        const d = on.w.settlements.get(t.id)!.employment[SECTOR.SERVICES] - off.w.settlements.get(t.id)!.employment[SECTOR.SERVICES];
+        if (d > 1e-9) more++; else if (d < -1e-9) fewer++;
+      }
       base.step();
     }
     expect(spareSeen).toBeGreaterThan(0);
