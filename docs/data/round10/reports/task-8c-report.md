@@ -92,7 +92,7 @@ What this shows:
   - **GREEN.**
 - **Rejected alternative:** seeding by the feeding cap alone gave about 150 seal herds and about 3,600 seals per world.
 - **Before/after:**
-  - Worlds with seals at year 0: 3/6 -> 6/6, with 18-26 herds and 229-340 seals each (`out/seals-after.txt`). Before Task 5 it was 6/6 with about 10-24 seals each.
+  - Worlds with seals at year 0: 3/6 -> 6/6, with 18-26 herds and 228-340 seals each (`out/seals-head.txt` at 547493c; the year-0 counts match `out/wild-audit-final2.txt`). Before Task 5 it was 6/6 with about 10-24 seals each. (corrected in round 11 review, item 4)
   - In the wild audit, seals grow to about 900-1,450 by year 50 and hold there.
 
 ### Re-measured, final code (76e944e)
@@ -149,7 +149,7 @@ Variants (`wild-variant.ts`):
 - **Fix:** `airburst` is its own disaster kind in `environment.ts`, with radius `AIRBURST_RADIUS` = 2.6.
   - **Source:** Tunguska flattened more than 2,150 km², which is 21 tiles at about 100 km² a tile.
   - **Effects:** vegetation drops to 30% on land across the radius; fire starts on the ground-zero tile only (more than 100 km² was charred and the blast put most fires out); buildings are wrecked with chance 0.4 × closeness.
-  - **Unchanged:** deaths follow the meteor rule (severity 1). There is no crater and no terrain change.
+  - **Unchanged:** the death rule (the meteor rule, severity 1), and there is no crater and no terrain change. The reach did change: it grew from 2 to 2.6 tiles, so towns just outside 2 now take deaths, and the effect on them is unmeasured. (corrected in round 11 review, item 1)
   - **Drawing:** `DISASTER_FX.airburst` (fireball in the sky, then smoke) is unchanged and is now picked by the kind.
   - **Sources:** Wikipedia's Tunguska event page (summary, first part) and Britannica's 100 km² figure through a search summary. Added to research-notes §3.
 - **Test** (`tests/world/catastrophes.test.ts`), "flattens the forest over about 2,150 km² … and burns only near ground zero, with no crater".
@@ -188,7 +188,7 @@ All three started failing at 6e6635a. The seal herds change every natural world'
   - Energy use is now summed month by month over the 15 years.
 - **`tests/economy/fuelOrder.test.ts`** (decc202):
   - The preconditions (owns fossil plants and mines coal) held in 1 of the test's 4 worlds.
-  - It now runs 8 worlds. 4 qualify and all 4 make energy (`fuel.ts`, `out/fuel-final.txt`).
+  - It now runs 8 worlds. 4 qualify and all 4 make energy (`fuel.ts 8`, `out/fuel-head.txt` at 547493c). (corrected in round 11 review, item 3)
 
 ## Verification (once, on the final code)
 | command | result |
@@ -197,7 +197,7 @@ All three started failing at 6e6635a. The seal herds change every natural world'
 | `npm test` | 72 files, 862 tests passed (271 s) |
 | `npm run build`, `npm run preview -- --port 4173`, then `npm run e2e` | 135/135 checks passed |
 | `node tools/param-registry.mjs` | no change (no new BALANCE coefficients) |
-| `node tools/guide-facts.mjs` | `public/guide/facts.json` regenerated |
+| `node tools/guide-facts.mjs` | `public/guide/facts.json` regenerated (corrected in round 11 review, item 6: it does not run on Windows) |
 
 Commit 7489fa6 is comment-only. After it, `tsc` and the ecology tests (56/56) were rerun.
 
@@ -285,12 +285,15 @@ Outputs are in `docs/data/round10/t8c-probes/out/`.
   | | before (7489fa6) | after (final) |
   |---|---|---|
   | herds | 547-550 (cap 546) | exactly 546 (land 200-214, sea 332-346) |
-  | largest save | 622.8 KiB | 622.1 KiB |
+  | largest save, raw `encodeWorld` (corrected in round 11 review, item 2) | 622.8 KiB | 622.1 KiB |
+  | largest save, packed `packWorld` (the file the game writes) | not measured | 156.2 KiB |
 
-  Files: `out/savesize-before.txt`, `out/savesize-capC.txt`.
+  World: 128 × 128 tiles, 6 worlds, 200 years, Realistic, natural wildlife, no people.
+
+  Files: `out/savesize-before.txt`, `out/savesize-capC.txt`, `out/savesize-head.txt` (all at 547493c except `before`, which is 7489fa6). (corrected in round 11 review, item 2)
 - **Alternative measured, not adopted: cap A**, where land is counted alone against the whole cap (546) and sea against its area share.
   - Herds: up to 891.
-  - Largest save: 711.6 KiB (+14%).
+  - Largest save: 711.6 KiB raw (+14%; not packed, corrected in round 11 review, item 2).
   - The same 6 × 200-year run took 106 s against 51 s (`out/timing-caps.txt`, `out/savesize-capA.txt`).
   - Wild audit: 19/19, 107/107, 0 lost (`out/wild-capA2.txt`).
   - 60 drops: wolves 60, great cats 46, crocodiles 52 (`out/exp-capA-p60.txt`).
@@ -320,7 +323,7 @@ Instrumented traces (`out/trace-*`; the hook was not committed) found the cause:
 
 **History impact:**
 - Every natural world moves differently. Herds keep to their own country, and their random draws change.
-- **Bisected test failure:** the Standoff test (7635049). In audit-standoff-1, an era-10 world where herds touch politics only through the random stream, no organization was founded in 110 years. Worlds 0, 2, 3 and 4 founded one by year 5 and world 5 by year 40, so the Standoff organization rate is now **5/6, was 6/6**. The test now takes the first of worlds 0-2 that founds one.
+- **Bisected test failure:** the Standoff test (7635049). In audit-standoff-1, an era-10 world where herds touch politics only through the random stream, no organization was founded in 110 years. Worlds 0, 2, 3 and 4 founded one by year 5 and world 5 by year 40 (year 38 at 547493c), so the Standoff organization rate is now **5/6, was 6/6**. The test now takes the first of worlds 0-2 that founds one. (corrected in round 11 review, item 5)
 - **No other test changed:** `npm test` gave 868/868 after 7635049.
 - **Predators are unaffected by this rule.** With predators exempt, the 60 drops were identical: 56/42/50 (`out/exp-predfree-p60.txt`).
 - **The megaherbivore rule was not adopted.** Once the movement fix was in, it was not needed (`out/wild-path-megaprey.txt`: 19/19, 107/107, 0 lost). It also cut natural great-cat seeding, because elephant biomass no longer counted as prey: wild-4 got one pair, which died out (17/18, `out/wild-path.txt`). It is reverted and was never committed. The research-notes search log records it.
@@ -387,4 +390,15 @@ Instrumented traces (`out/trace-*`; the hook was not committed) found the cause:
 | `npm test` | 72 files, 868/868 (349 s) |
 | `npm run build`, `npm run preview -- --port 4173`, then `npm run e2e` | 135/135 |
 | `node tools/param-registry.mjs` | no change (no new BALANCE coefficients) |
-| `node tools/guide-facts.mjs` | regenerated |
+| `node tools/guide-facts.mjs` | regenerated (corrected in round 11 review, item 6: it does not run on Windows) |
+
+## Round 11 review corrections (2026-12-01)
+
+Each item below fixes a claim in this report. The wrong sentence was corrected in place and marked "(corrected in round 11 review, item N)". Older numbers and files were not deleted.
+
+1. **Airburst reach (F12, ~line 152).** The death rule is unchanged (meteor rule, severity 1), but the reach grew. Before eb8012b the airburst was `triggerDisaster('meteor', …, 2, …)`; now it is `AIRBURST_RADIUS` 2.6 (`src/world/catastrophes.ts` lines 50 and 100). `settlementsNear` (`src/world/environment.ts` lines 188-190) takes a settlement whose centre is within `r + settlement radius`, so a town whose centre is more than 2 but at most 2.6 tiles (plus its radius) from ground zero now takes deaths, with a share that falls with distance (`environment.ts` ~:299). The effect on those towns is unmeasured; no probe was run.
+2. **Save size (F16, ~line 288).** `savesize.ts` printed "before the realm split" on every run. The label is now an argument. The 622 KiB figures are the raw `encodeWorld` payload. The packed `packWorld` file (gzip-framed, `src/persistence/serialize.ts` ~:304-312) at 547493c is 156.2 KiB for the largest world (128×128, 6 worlds, 200 years), from `out/savesize-head.txt`, which a rerun reproduced. Packed size is not byte-stable: the save header holds `createdAt` (a wall-clock timestamp), and two runs of the same code (wild-0, year 200) differed only in those 5 raw digits, giving 157,749 and 157,747 bytes packed. `savesize-capC.txt` was regenerated at 547493c with unchanged raw numbers (its packed figure differs by 0.1 KiB in one world). `out/savesize-capA.txt` (711.6 KiB) was made by the old script, so its figure is raw only and was not re-measured.
+3. **Fuel probe (F17, ~line 191).** `out/fuel-final.txt` is from commit 48630a8, which contains neither 2209bbb nor 7e92ec4. `out/fuel-head.txt` (`fuel.ts 8`, 547493c; a rerun matched it) has the qualifying worlds `int-elec`, `-2`, `-5` and `-6`, where the old run had `-2`, `-5`, `-6` and `-7`. The headline still holds: 4 qualify and all 4 make energy.
+4. **Seal counts at year 0 (F18, ~line 95).** `out/seals-after.txt` shows 229 for wild-0, and no other file has 229. `out/seals-head.txt` (`seals.ts 6 128 wild`, 547493c; a rerun matched it line for line) and `out/wild-audit-final2.txt` both show 228. The six year-0 counts are 228, 251, 290, 266, 340 and 266, so the report's range is 228-340.
+5. **Standoff goal rate (F11, ~line 323 and `tests/politics/startDiplomacy.test.ts`).** The goal probe at 547493c, `out/standoff-goal-head.txt` (`standoff-goal.ts 6 110`), gives first met after 3, none, 2, 1, 2 and 38 years for worlds 0-5, so 5/6: worlds 0, 2, 3, 4 and 5 pass and world 1 does not. World 5 is 38 years, not 40. The test comment said "6 of 6"; it now gives 5 of 6 and cites this file. The assertion is unchanged. Its loop stops at the first world that founds one, so it counts exactly one world by construction. Worlds 0 and 2 both reach the goal within 60 years (3 and 2 years), so asserting two or more is supported by this probe, but that needs the loop to keep going after the first success, a test-design change not made here. The older `t8b-probes/standoff-probe.ts` counts only foundings after year 0 (its line 34), so it is not the goal rate. A rerun of `standoff-goal.ts 6 110` at 547493c matched `out/standoff-goal-head.txt`.
+6. **`public/guide/facts.json` (checked in round 11; not regenerated, not committed).** `node tools/guide-facts.mjs` fails on this Windows checkout. Line 8 (`new URL(import.meta.url).pathname`) gives a `C:\C:\…` root, so the run stops at the first `scandir` (ENOENT). In a scratch copy outside the repo (not committed), with only the root line and both `split('/')` calls (lines 31 and 45) fixed, the output differs from the committed file in 524 changed lines: 520 `path` fields written with backslashes (`src\\civilizations\\…`), and two lines where the `config` and `future` keys of one dependency list swap places (likely directory-listing order; not checked). The folder fields and the `generated` date match. The committed file is unchanged, so there is no regeneration commit. The script needs a Windows-safe path fix before it can run here; that fix was not made.
