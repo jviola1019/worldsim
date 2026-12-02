@@ -1,57 +1,56 @@
-﻿set	state	world	nation	plants	coalMined	oilMined	gasMined	fuelBurnt	elecMade	elecUsed	elecWanted	usedPerWanted	hhShare	chipsMade	emissions
-era7	before	int-elec	int-elec: Kingdom of Raichuk	41	83	0		83	375	375	374065	0.001	0.001	0	83
-era7	before	int-elec-1	int-elec-1: Traetraerdese Oligarchy	76	0	0		0	0	0	561146	0.000	0.000	0	0
-era7	before	int-elec-2	int-elec-2: Kingdom of Trairn	119	0	0		747	3396	3396	608076	0.006	0.006	0	393
-era7	before	int-elec-3	int-elec-3: Kingdom of Equerd	88	0	0		2165	9839	9839	413973	0.024	0.024	0	1131
-era7	before	int-elec-4	int-elec-4: Kingdom of Zianaerk	64	655	0		612	2781	2781	369917	0.008	0.008	0	655
-era7	before	int-elec-5	int-elec-5: Sudeorese Empire	41	996	0		996	4526	4526	449741	0.010	0.010	0	996
-era7	before	int-elec-6	int-elec-6: Jiafajuishian Oligarchy	51	0	0		16	74	101	579842	0.000	0.000	0	16
-era7	before	int-elec-7	int-elec-7: Holy State of Flongtong	46	874	0		874	3972	3972	409285	0.010	0.010	0	874
-era7	after	int-elec	int-elec: Kingdom of Raichuk	5	5832	0		5832	26509	26458	463570	0.057	0.056	0	5832
-era7	after	int-elec-1	int-elec-1: Traetraerdese Oligarchy	6	0	0		0	0	0	664532	0.000	0.000	0	0
-era7	after	int-elec-2	int-elec-2: Kingdom of Trairn	6	2271	0		3018	13717	9995	608449	0.016	0.016	0	2664
-era7	after	int-elec-3	int-elec-3: Kingdom of Equerd	6	0	0		0	0	0	410227	0.000	0.000	0	0
-era7	after	int-elec-4	int-elec-4: Kingdom of Zianaerk	5	12038	0		12335	56067	51244	368414	0.139	0.139	0	12822
-era7	after	int-elec-5	int-elec-5: Kingdom of Sudeor	6	4041	0		3085	14023	13163	439448	0.030	0.030	0	4032
-era7	after	int-elec-6	int-elec-6: Jiafajuishian Oligarchy	6	1944	0		1630	7410	6333	655326	0.010	0.010	0	1944
-era7	after	int-elec-7	int-elec-7: Holy State of Flongtong	7	15552	0		16131	73323	68642	488312	0.141	0.140	0	16307
-era10	before	audit-space_race-0	Commonwealth of Faumefli	168	30375	11520		18391	713594	713594	6110762	0.117	0.003	85	31962
-era10	before	audit-space_race-0	Republic of Theitrong	313	9113	22332		40371	1050986	1050986	4348363	0.242	0.035	149	27642
-era10	before	audit-space_race-0	Federation of Jicell	96	0	5871		11322	229763	229227	308863	0.742	0.742	0	6008
-era10	before	audit-space_race-0	Commonwealth of Rezhegou	134	0	0		0	180000	180000	1518193	0.119	0.029	0	0
-era10	before	audit-space_race-0	Republic of Paepael	34	15295	0		15295	249523	249523	1221366	0.204	0.121	0	15295
-era10	before	audit-space_race-1	Commonwealth of Selolar	197	1059	8677		10876	78032	78176	1460927	0.054	0.023	0	6949
-era10	before	audit-space_race-1	Commonwealth of Liozar	245	20756	19824		55792	253602	253602	4093239	0.062	0.012	0	40298
-era10	before	audit-space_race-1	Commonwealth of Losvia	53	22007	0		21951	99779	99779	1232902	0.081	0.013	0	22007
-era10	before	audit-space_race-1	Republic of Homamis	44	0	0		2437	11079	11079	4108573	0.003	0.000	514	1072
-era10	before	audit-space_race-1	Republic of Varekor	132	0	4536		8883	40377	40377	1645623	0.025	0.009	0	4876
-era10	before	audit-space_race-2	Republic of Choatly	68	16767	0		8347	37942	37942	4193935	0.009	0.000	45	19354
-era10	before	audit-space_race-2	Republic of Sougephu	260	7493	11611		24895	771410	771410	7790039	0.099	0.030	56	16393
-era10	before	audit-space_race-2	Federation of Flouzyth	11	15226	2880		14026	72003	72003	2926726	0.025	0.000	0	15489
-era10	before	audit-space_race-2	Republic of Yychor	133	15188	11520		21162	756213	756094	6020744	0.126	0.046	89	23115
-era10	before	audit-space_race-2	Republic of Yorkora	179	22356	0		22356	101618	101618	1026977	0.099	0.000	0	22356
-era10	before	audit-space_race-3	Republic of Bruidruilt	173	24652	34560		87860	1213423	1213432	5514111	0.220	0.015	618	59118
-era10	before	audit-space_race-3	Commonwealth of Iasheist	174	30764	5760		38394	174520	174520	1523654	0.115	0.011	0	35322
-era10	before	audit-space_race-3	Commonwealth of Pora	16	19762	2108		34536	337468	313751	477359	0.657	0.605	10937	26561
-era10	before	audit-space_race-3	Commonwealth of Koazang	41	214	2524		2517	25687	25687	3330156	0.008	0.000	19	1724
-era10	before	audit-space_race-3	Republic of Gusvoachy	37	0	2268		3024	13745	13745	1530431	0.009	0.000	0	1814
-era10	after	audit-space_race-0	Commonwealth of Faumefli	27	64203	11520		40582	814462	766583	6444937	0.119	0.118	6412	68030
-era10	after	audit-space_race-0	Republic of Theitrong	21	9884	41347		30614	1064109	988609	4701955	0.210	0.207	0	26626
-era10	after	audit-space_race-0	Federation of Jicell	9	0	0		0	180000	179971	490104	0.367	0.368	3064	0
-era10	after	audit-space_race-0	Commonwealth of Rezhegou	8	9990	0		26038	761856	731943	2641640	0.277	0.275	4210	17276
-era10	after	audit-space_race-0	Republic of Paepael	4	8550	0		0	180000	179999	1524062	0.118	0.118	0	8550
-era10	after	audit-space_race-1	Commonwealth of Selolar	16	3492	20480		19154	115657	92318	2155698	0.043	0.043	688	11800
-era10	after	audit-space_race-1	Commonwealth of Liozar	0	26831	48960		0	0	0	5790065	0.000	0.000	0	26830
-era10	after	audit-space_race-1	Commonwealth of Losvia	10	24219	0		24149	109766	104624	1338182	0.078	0.077	598	24219
-era10	after	audit-space_race-1	Republic of Homamis	8	143	0		2577	551715	532457	4319888	0.123	0.123	5848	1277
-era10	after	audit-space_race-1	Republic of Varekor	11	0	11340		39417	179169	122561	1917671	0.064	0.063	1046	18874
-era10	after	audit-space_race-2	Republic of Choatly	0	16767	0		0	0	0	4343299	0.000	0.000	0	16767
-era10	after	audit-space_race-2	Republic of Sougephu	20	12150	17040		26076	1043619	958927	8229106	0.117	0.116	4662	25841
-era10	after	audit-space_race-2	Federation of Flouzyth	6	10772	4085		10345	499271	459118	3431061	0.134	0.133	2139	12020
-era10	after	audit-space_race-2	Republic of Yychor	16	20756	11520		38016	882505	858040	6646244	0.129	0.127	2054	38930
-era10	after	audit-space_race-2	Republic of Yorkora	19	38005	22173		65571	658052	638719	1816789	0.352	0.351	2708	55118
-era10	after	audit-space_race-3	Republic of Bruidruilt	35	46839	51176		106748	494642	489910	6034806	0.081	0.081	5390	88543
-era10	after	audit-space_race-3	Commonwealth of Iasheist	18	31551	21351		48167	329940	302453	2626264	0.115	0.114	2753	43642
-era10	after	audit-space_race-3	Commonwealth of Pora	4	20105	2145		26400	599061	573669	930077	0.617	0.576	5363	27182
-era10	after	audit-space_race-3	Commonwealth of Koazang	5	2393	0		831	3776	3656	3452516	0.001	0.001	44	2393
-era10	after	audit-space_race-3	Republic of Gusvoachy	4	0	2268		958	4353	4352	1615095	0.003	0.003	0	575
+set	state	world	nation	plants	coalMined	oilMined	gasMined	fuelBurnt	elecMade	elecUsed	elecWanted	usedPerWanted	hhShare	chipsMade	emissions
+era7	before	int-elec	int-elec: Kingdom of Raichuk	41	83	0	0	83	375	375	374065	0.001	0.001	0	83
+era7	before	int-elec-1	int-elec-1: Traetraerdese Oligarchy	76	0	0	0	0	0	0	561146	0.000	0.000	0	0
+era7	before	int-elec-3	int-elec-3: Kingdom of Equerd	88	0	0	0	2165	9839	9839	413973	0.024	0.024	0	1131
+era7	before	int-elec-4	int-elec-4: Kingdom of Zianaerk	64	655	0	0	612	2781	2781	369917	0.008	0.008	0	655
+era7	before	int-elec-5	int-elec-5: Sudeorese Empire	41	996	0	0	996	4526	4526	449741	0.010	0.010	0	996
+era7	before	int-elec-6	int-elec-6: Jiafajuishian Oligarchy	51	0	0	0	16	74	101	579842	0.000	0.000	0	16
+era7	before	int-elec-7	int-elec-7: Holy State of Flongtong	46	874	0	0	874	3972	3972	409285	0.010	0.010	0	874
+era10	before	audit-space_race-0	Commonwealth of Faumefli	168	30375	11520	2880	18391	713594	713594	6110762	0.117	0.003	85	31962
+era10	before	audit-space_race-0	Republic of Theitrong	313	9113	22332	1774	40371	1050986	1050986	4348363	0.242	0.035	149	27642
+era10	before	audit-space_race-0	Federation of Jicell	96	0	5871	3914	11322	229763	229227	308863	0.742	0.742	0	6008
+era10	before	audit-space_race-0	Commonwealth of Rezhegou	134	0	0	0	0	180000	180000	1518193	0.119	0.029	0	0
+era10	before	audit-space_race-0	Republic of Paepael	34	15295	0	0	15295	249523	249523	1221366	0.204	0.121	0	15295
+era10	before	audit-space_race-1	Commonwealth of Selolar	197	1059	8677	0	10876	78032	78176	1460927	0.054	0.023	0	6949
+era10	before	audit-space_race-1	Commonwealth of Liozar	245	20756	19824	7400	55792	253602	253602	4093239	0.062	0.012	0	40298
+era10	before	audit-space_race-1	Commonwealth of Losvia	53	22007	0	0	21951	99779	99779	1232902	0.081	0.013	0	22007
+era10	before	audit-space_race-1	Republic of Homamis	44	0	0	1950	2437	11079	11079	4108573	0.003	0.000	514	1072
+era10	before	audit-space_race-1	Republic of Varekor	132	0	4536	2268	8883	40377	40377	1645623	0.025	0.009	0	4876
+era10	before	audit-space_race-2	Republic of Choatly	68	16767	0	4703	8347	37942	37942	4193935	0.009	0.000	45	19354
+era10	before	audit-space_race-2	Republic of Sougephu	260	7493	11611	7773	24895	771410	771410	7790039	0.099	0.030	56	16393
+era10	before	audit-space_race-2	Federation of Flouzyth	11	15226	2880	0	14026	72003	72003	2926726	0.025	0.000	0	15489
+era10	before	audit-space_race-2	Republic of Yychor	133	15188	11520	0	21162	756213	756094	6020744	0.126	0.046	89	23115
+era10	before	audit-space_race-2	Republic of Yorkora	179	22356	0	0	22356	101618	101618	1026977	0.099	0.000	0	22356
+era10	before	audit-space_race-3	Republic of Bruidruilt	173	24652	34560	17064	87860	1213423	1213432	5514111	0.220	0.015	618	59118
+era10	before	audit-space_race-3	Commonwealth of Iasheist	174	30764	5760	0	38394	174520	174520	1523654	0.115	0.011	0	35322
+era10	before	audit-space_race-3	Commonwealth of Pora	16	19762	2108	12297	34536	337468	313751	477359	0.657	0.605	10937	26561
+era10	before	audit-space_race-3	Commonwealth of Koazang	41	214	2524	0	2517	25687	25687	3330156	0.008	0.000	19	1724
+era10	before	audit-space_race-3	Republic of Gusvoachy	37	0	2268	0	3024	13745	13745	1530431	0.009	0.000	0	1814
+era7	after	int-elec	int-elec: Kingdom of Raichuk	5	5832	0	0	5832	26509	26460	458560	0.058	0.057	0	5832
+era7	after	int-elec-1	int-elec-1: Traetraerdese Oligarchy	6	0	0	0	0	0	0	675586	0.000	0.000	0	0
+era7	after	int-elec-2	int-elec-2: Kingdom of Trairn	8	2381	0	0	3279	14904	10719	596294	0.018	0.018	0	2850
+era7	after	int-elec-3	int-elec-3: Kingdom of Equerd	6	0	0	0	0	0	0	410710	0.000	0.000	0	0
+era7	after	int-elec-4	int-elec-4: Zianaerkese Empire	6	11059	0	0	14562	66193	50980	368404	0.138	0.138	0	15373
+era7	after	int-elec-5	int-elec-5: Kingdom of Sudeor	6	4418	0	0	4140	18819	18659	441722	0.042	0.042	0	4412
+era7	after	int-elec-6	int-elec-6: Jiafajuishian Oligarchy	6	1970	0	0	1976	8983	8075	685781	0.012	0.012	0	1976
+era7	after	int-elec-7	int-elec-7: Holy State of Flongtong	7	15552	0	0	16492	74962	70055	488310	0.143	0.143	0	16307
+era10	after	audit-space_race-0	Commonwealth of Faumefli	24	45659	14400	5760	56737	1515396	1400092	6692663	0.209	0.208	5130	54084
+era10	after	audit-space_race-0	Republic of Theitrong	25	18282	37515	11423	45712	1022284	1002914	4805031	0.209	0.205	78	33074
+era10	after	audit-space_race-0	Federation of Jicell	9	0	0	0	0	269194	257336	388067	0.663	0.663	4361	0
+era10	after	audit-space_race-0	Commonwealth of Rezhegou	7	8384	0	13248	24034	801036	786348	2405180	0.327	0.325	2534	15692
+era10	after	audit-space_race-0	Republic of Paepael	4	11178	0	0	11069	230315	222947	1482903	0.150	0.150	0	11178
+era10	after	audit-space_race-1	Commonwealth of Selolar	15	17747	12159	11520	31367	171751	167396	2165718	0.077	0.077	1477	24706
+era10	after	audit-space_race-1	Commonwealth of Liozar	31	26831	48960	23040	65747	298851	292398	5391426	0.054	0.052	2376	45921
+era10	after	audit-space_race-1	Commonwealth of Losvia	8	23604	0	0	24069	109406	107411	1659435	0.065	0.064	1124	24496
+era10	after	audit-space_race-1	Republic of Homamis	7	0	0	1944	2430	131797	110893	4145892	0.027	0.027	1105	1069
+era10	after	audit-space_race-1	Republic of Varekor	7	0	11340	4536	19656	89345	85165	1965551	0.043	0.043	702	10886
+era10	after	audit-space_race-2	Republic of Choatly	5	13973	0	0	10789	124042	100771	4276237	0.024	0.023	828	13968
+era10	after	audit-space_race-2	Republic of Sougephu	12	6075	14784	14400	35162	1064735	977105	8384833	0.117	0.116	4649	20647
+era10	after	audit-space_race-2	Federation of Flouzyth	5	9219	2880	0	12992	395805	363968	3635656	0.100	0.099	2968	11519
+era10	after	audit-space_race-2	Republic of Yychor	14	15188	11520	15840	46750	1270471	1217969	6649255	0.183	0.182	4253	33105
+era10	after	audit-space_race-2	Republic of Yorkora	17	32130	22154	0	57545	553318	526742	1559542	0.338	0.340	2593	47379
+era10	after	audit-space_race-3	Republic of Bruidruilt	31	45563	34560	20160	111934	508791	479993	6210702	0.077	0.077	4808	81932
+era10	after	audit-space_race-3	Commonwealth of Iasheist	19	30375	26207	0	60562	275281	274763	2479493	0.111	0.109	1807	49263
+era10	after	audit-space_race-3	Commonwealth of Pora	11	20323	2168	12645	36125	741388	717579	1417321	0.506	0.470	3545	27276
+era10	after	audit-space_race-3	Commonwealth of Koazang	6	4678	8990	0	7709	49289	48240	2963824	0.016	0.016	425	6711
+era10	after	audit-space_race-3	Republic of Gusvoachy	5	0	2268	0	3024	13745	13741	1585858	0.009	0.009	0	1814
