@@ -140,7 +140,7 @@ Base yearly rates in Realistic mode, scaled by disaster frequency:
 | Extinction-class impact (about 10 km) | 1/100,000,000 | Same |
 | VEI-7 eruption | 1/1,000 | Ice-core eruption records (order of magnitude) |
 | Supervolcano (VEI-8) | 1/60,000 | Published VEI-8 recurrence estimates (order of magnitude) |
-| Severe geomagnetic storm (affects electrified nations only) | 1/150 | Carrington-class recurrence estimates |
+| Severe geomagnetic storm (auroras in every world; grid and electronics damage in electrified nations only) | 1/150 | Carrington-class recurrence estimates |
 | Solar superflare | 1/20,000 | Stellar superflare statistics (order of magnitude) |
 | Nearby gamma-ray burst | 1/100,000,000 | Astrophysical estimates of lethal-range bursts |
 | Natural infertility pathogen | 1/40,000 | No recorded instance; a deliberately tiny rate |
