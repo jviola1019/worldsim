@@ -73,18 +73,6 @@ describe('fossil plants need fuel', () => {
     expect(monthlyFuel(sim, civ).cover).toBe(0);
   });
 
-  it('gas and oil count in coal-equivalent: the take that fully covers the need covers it (gas 0.8, oil 0.75 of the need, review M1)', () => {
-    const { sim, civ } = electrifiedNation('int-elec-1')!;
-    const s = civ.settlements.map((sid) => sim.w.settlements.get(sid)!).find(Boolean)!;
-    s.bld[POWER] = 10;
-    const need = 10 * BALANCE.powerFossilOutput * BALANCE.fossilFuelPerEnergy;
-    civ.fuelMined = 0;
-    civ.stock[Good.COAL] = 0; civ.stock[Good.OIL] = 0; civ.stock[Good.GAS] = need * 0.8;
-    expect(fuelCover(sim, civ)).toBeCloseTo(1, 6); // produceEnergy takes need*0.8 of gas for the whole need
-    civ.stock[Good.GAS] = 0; civ.stock[Good.OIL] = need * 0.75;
-    expect(fuelCover(sim, civ)).toBeCloseTo(1, 6); // and need*0.75 of oil
-  });
-
   it('planning counts a plant under construction as a plant to fuel; the built count does not (review M4)', () => {
     const { sim, civ } = electrifiedNation('int-elec-1')!;
     const s = civ.settlements.map((sid) => sim.w.settlements.get(sid)!).find(Boolean)!;

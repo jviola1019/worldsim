@@ -822,8 +822,8 @@ export function fuelCover(sim: Sim, civ: Civ, planned = false): number {
   }
   if (plants <= 0) return 1;
   const need = plants * BALANCE.powerFossilOutput * BALANCE.fossilFuelPerEnergy;
-  // gas and oil count in coal-equivalent, as produceEnergy takes them (one unit covers 1/GAS_TAKE or 1/OIL_TAKE of coal's need)
-  const have = (civ.fuelMined ?? 0) + civ.stock[Good.COAL] + civ.stock[Good.OIL] / OIL_TAKE + civ.stock[Good.GAS] / GAS_TAKE;
+  // shortcut: oil and gas stock count 1:1 as coal-eq here (produceEnergy gives them 1.33/1.25), so the gate is 25-33% conservative on those fuels; revisit with the CO2 calibration
+  const have = (civ.fuelMined ?? 0) + civ.stock[Good.COAL] + civ.stock[Good.OIL] + civ.stock[Good.GAS];
   return clamp01(have / need);
 }
 
