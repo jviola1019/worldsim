@@ -10,6 +10,9 @@ import { Good } from '../../src/world/resources';
 import { TECH_BY_ID } from '../../src/technology/techData';
 import { computeCaps, grantTech } from '../../src/technology/research';
 import { fuelCover } from '../../src/economy/production';
+import { configFor } from '../../scripts/mode-audit';
+import { TICKS_PER_YEAR } from '../../src/core/time';
+import { createSimulation } from '../../src/sim/bootstrap';
 import type { Civ } from '../../src/sim/types';
 import type { Simulation } from '../../src/sim/simulation';
 
@@ -54,4 +57,30 @@ describe('fossil plants need fuel', () => {
     civ.stock[Good.COAL] = 10 * 30000 * 0.22 / 2; // half the need
     expect(fuelCover(sim, civ)).toBeCloseTo(0.5, 6);
   });
+
+  it('a strict-policy nation with fuel and no electricity builds a plant (space_race-1 Liozar: 0 plants and 0 under construction in years 1-30 after the change, 245 before)', () => {
+    // Round 11 8d regression. Shortage is read from served power (urban.ts urgency = used / produced), and a nation with no
+    // plant serves nothing, so urgency is 0 and a strict policy's fossil score (2.8 + 0 - 3) is negative. The starting
+    // energy stock was the only power served; the pro-rata share (production only) stopped drawing it.
+    const sim = createSimulation(configFor('space_race', 'audit-space_race-1'));
+    const id = [...sim.w.civs.values()].find((c) => c.alive && c.name.includes('Liozar'))!.id;
+    sim.runYears(3);
+    const civ = sim.w.civs.get(id)!;
+    const plants = civ.settlements.reduce((n, sid) => n + (sim.w.settlements.get(sid)?.bld[POWER] ?? 0) + (sim.w.settlements.get(sid)?.construction?.type === POWER ? 1 : 0), 0);
+    expect(civ.stock[Good.GAS] + civ.stock[Good.OIL] + civ.stock[Good.COAL]).toBeGreaterThan(0);
+    expect(plants).toBeGreaterThan(0);
+  }, 300000);
+
+  it('the same nation with no electricity stock either still builds (pre-existing gap: 0 plants at years 1-3 on the round-10 baseline too)', () => {
+    // Without the regression above, a nation with no power produced and none stored was never urgent, so a strict policy
+    // (score 2.8 + 0 - 3 < 0) built no plant while its gas sat unused (6cb844f, same setup with the stock zeroed).
+    const sim = createSimulation(configFor('space_race', 'audit-space_race-1'));
+    const id = [...sim.w.civs.values()].find((c) => c.alive && c.name.includes('Liozar'))!.id;
+    sim.w.civs.get(id)!.stock[Good.ENERGY] = 0;
+    sim.runYears(3);
+    const civ = sim.w.civs.get(id)!;
+    const plants = civ.settlements.reduce((n, sid) => n + (sim.w.settlements.get(sid)?.bld[POWER] ?? 0) + (sim.w.settlements.get(sid)?.construction?.type === POWER ? 1 : 0), 0);
+    expect(plants).toBeGreaterThan(0);
+  }, 300000);
+
 });
