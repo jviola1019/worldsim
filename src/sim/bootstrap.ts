@@ -21,7 +21,7 @@ import { cohortTotal } from '../population/demography';
 import { BALANCE } from '../config/balance';
 import { cropSuitability } from '../economy/production';
 import type { Sim } from './context';
-import type { Civ, Herd, SpeciesKey } from './types';
+import type { Civ, Herd, Settlement, SpeciesKey } from './types';
 import type { WorldConfig } from '../config/laws';
 import { Simulation } from './simulation';
 import { createWorldState } from './world';
@@ -86,6 +86,9 @@ export function seedLife(sim: Sim): void {
     else developedCiv(sim, m.xOf(i), m.yOf(i), sp, st.startEra);
   });
   if (st.startEra > 1) {
+    // a nation founded later can claim tiles an earlier one farmed (territory is taken as each founds), so every
+    // town is fitted to its land again once all nations stand
+    for (const civ of w.civs.values()) fitPeopleToLand(sim, civ);
     // everyone nearby knows each other at the start of a developed world
     const civs = [...w.civs.values()];
     for (const a of civs) for (const b of civs) if (a.id < b.id) {
@@ -298,18 +301,8 @@ export function developedCiv(sim: Sim, x: number, y: number, species: SpeciesKey
       break;
     }
   }
-  // Size the people to the land BEFORE building (so districts and jobs match the people who live there).
-  // A developed start must be able to feed itself; without this, era presets began in mass famine.
+  // the national food pool starts at the land's share of the planned people (the towns are fitted to their land below)
   const fit = landFit(sim, civ);
-  if (fit < 1) {
-    for (const sid of civ.settlements) {
-      const s = w.settlements.get(sid)!;
-      if (s.mode !== 'cohort') continue;
-      const k = Math.max(fit, 150 / Math.max(1, s.pop));
-      s.cohorts = s.cohorts.map((v) => v * k);
-      s.pop = cohortTotal(s.cohorts);
-    }
-  }
   // stock materials so generated cities can be built
   for (let g = 0; g < GOOD_COUNT; g++) civ.stock[g] = Math.max(civ.stock[g], 200 * era * era);
   civ.stock[Good.FOOD] = capPop * 0.5 * fit;
@@ -329,6 +322,7 @@ export function developedCiv(sim: Sim, x: number, y: number, species: SpeciesKey
     recomputeTerritory(sim, s);
   }
   layOutFarmland(sim, civ);
+  fitPeopleToLand(sim, civ);
   for (let k = 0; k < 6; k++) infrastructureYearly(sim, civ);
   if (era >= 3 && rng.chance(0.85)) {
     const r = foundReligion(sim, cap, civ);
@@ -379,7 +373,7 @@ function applyCollapseScenario(sim: Sim): void {
 /**
  * Share of the planned starting population the civ's land can feed (≤ 1): arable land within reach of its
  * towns (not water, not another nation's), a third of it farmed at the civ's technology, plus foraging.
- * An a-priori estimate used only to size developed starts; the running economy then takes over.
+ * An a-priori estimate that sizes only the starting national food pool (towns are fitted by fitPeopleToLand).
  */
 function landFit(sim: Sim, civ: Civ): number {
   const w = sim.w;
@@ -405,33 +399,57 @@ function landFit(sim: Sim, civ: Civ): number {
 }
 
 /**
- * A developed start begins with the farmland that feeds it: farms are placed on each town's best free
- * land until the civ's annual farm + forage output covers its people (or no suitable land remains).
+ * What a town's land must yield a year at the start: its people's food and a refilled reserve (BALANCE.foodReserveYears).
+ * Land that only covers the people starved in years 1-10 (0.17-0.35M per era-10 world, docs/data/round11/t8d-famine/need-only).
+ */
+function townFoodTarget(pop: number): number {
+  return pop * BALANCE.foodNeedPerCapita * (1 + BALANCE.foodReserveYears);
+}
+
+/** A town's annual farm + forage output at the start (the farmland pass and the per-town fit both use it). */
+function ownFoodYear(sim: Sim, civ: Civ, s: Settlement): number {
+  const bonus = Math.max(0, civ.caps.farming - 1) + civ.caps.biotech * 0.4 + civ.caps.irrigation * 0.15;
+  const st = getSites(sim, s);
+  return st.farmPot * BALANCE.farmYield * (1 + bonus) + st.forage;
+}
+
+/**
+ * A developed start begins with the farmland that feeds each town: farms go on that town's own free land, capital
+ * first, until its annual output covers its people (or no suitable land remains). Was one civ-wide target spent
+ * round-robin, which left the capital under-farmed while satellites ran surpluses (era 10 metric: short-town share
+ * 0.58-0.68 of people at year 0, see developedFood.test.ts).
  */
 function layOutFarmland(sim: Sim, civ: Civ): void {
   if (civ.caps.farming <= 0 || !hasUnlocked(civ, B.FARM)) return;
   const w = sim.w;
-  const bonus = Math.max(0, civ.caps.farming - 1) + civ.caps.biotech * 0.4 + civ.caps.irrigation * 0.15;
   const tier = eraToTier(civ.era);
-  const supply = () => {
-    let y = 0;
-    for (const sid of civ.settlements) {
-      const st = getSites(sim, w.settlements.get(sid)!);
-      y += st.farmPot * BALANCE.farmYield * (1 + bonus) + st.forage;
-    }
-    return y;
-  };
-  const need = civ.settlements.reduce((a, sid) => a + (w.settlements.get(sid)?.pop ?? 0), 0) * BALANCE.foodNeedPerCapita;
-  for (let guard = 0; guard < 2000 && supply() < need; guard++) {
-    let placed = false;
-    for (const sid of civ.settlements) {
-      const s = w.settlements.get(sid)!;
+  const towns = [...civ.settlements].map((id) => w.settlements.get(id)!).sort((a, b) => Number(b.capital) - Number(a.capital));
+  for (const s of towns) {
+    const need = townFoodTarget(s.pop);
+    for (let guard = 0; guard < 2000 && ownFoodYear(sim, civ, s) < need; guard++) {
       const tile = findSite(sim, s, BUILDINGS[B.FARM]);
-      if (tile === null) continue;
+      if (tile === null) break;
       placeBuilding(sim, s, B.FARM, tile, tier);
-      placed = true;
     }
-    if (!placed) break;
+  }
+}
+
+/**
+ * Each town holds only the people its own land can feed once its farms are laid out: a town that ran out of land
+ * shrinks to fit (no lower than 150 people, as before) and a town is never grown. Was one civ-wide factor applied
+ * before building, which shrank towns that had land and left the capital short.
+ */
+function fitPeopleToLand(sim: Sim, civ: Civ): void {
+  for (const sid of civ.settlements) {
+    const s = sim.w.settlements.get(sid)!;
+    if (s.mode !== 'cohort') continue;
+    const need = townFoodTarget(s.pop);
+    const fit = need > 0 ? Math.min(1, ownFoodYear(sim, civ, s) / need) : 1;
+    if (fit >= 1) continue;
+    const k = Math.min(1, Math.max(fit, 150 / Math.max(1, s.pop)));
+    s.cohorts = s.cohorts.map((v) => v * k);
+    s.pop = cohortTotal(s.cohorts);
+    s.food *= k;
   }
 }
 
