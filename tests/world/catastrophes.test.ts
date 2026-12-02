@@ -24,7 +24,8 @@ function inland(sim: Sim): [number, number] {
 }
 
 describe('an airburst (Tunguska-class) leaves no crater', () => {
-  it('it flattens the forest over about 2,150 km² (21 tiles of ~100 km²) and burns only near ground zero, with no crater', () => {
+  // 2,150 km² is the source's figure (research-notes.md §3: Tunguska flattened more than 2,150 km², 21 tiles at ~100 km² a tile)
+  it('it flattens the forest over about 2,100 km² (21 tiles of about 100 km²) and burns only near ground zero, with no crater', () => {
     const sim = makeSim('airburst-1', 96, (c) => { c.settings.startCivs = 0; });
     const m = sim.w.map;
     const [x, y] = inland(sim);
@@ -47,8 +48,12 @@ describe('an airburst (Tunguska-class) leaves no crater', () => {
 describe('a geomagnetic storm shows its aurora whether or not anyone has electricity', () => {
   it('in a world with no electrified nation the storm is logged and the aurora drawn, and nobody loses power', () => {
     const sim = makeSim('aurora-1', 64, (c) => { c.settings.startEra = 4; });
-    expect([...sim.w.civs.values()].some((c) => c.alive && c.caps.electrification > 0)).toBe(false);
-    const energy = [...sim.w.civs.values()].map((c) => c.stock[Good.ENERGY]);
+    const alive = [...sim.w.civs.values()].filter((c) => c.alive);
+    expect(alive.length).toBeGreaterThan(0);
+    expect(alive.some((c) => c.caps.electrification > 0)).toBe(false);
+    // set the guarded state to known non-zero values so that a missing guard would change it
+    for (const c of alive) { c.stock[Good.ENERGY] = 50; c.stock[Good.ELECTRONICS] = 10; }
+    const before = alive.map((c) => [c.crisis, c.stock[Good.ENERGY], c.stock[Good.ELECTRONICS]]);
     const events = sim.w.events.length;
     sim.fx.length = 0;
     solarStorm(sim, false);
@@ -56,7 +61,7 @@ describe('a geomagnetic storm shows its aurora whether or not anyone has electri
     expect(logged.length).toBe(1);
     expect(logged[0].title).toMatch(/aurora/i);
     expect(sim.fx.map((f) => [f.kind, f.x])).toEqual([['fx.aurora', -1]]);
-    expect([...sim.w.civs.values()].map((c) => c.stock[Good.ENERGY])).toEqual(energy);
+    expect(alive.map((c) => [c.crisis, c.stock[Good.ENERGY], c.stock[Good.ELECTRONICS]])).toEqual(before);
   });
 
   it('electrified nations still lose their grids, and the storm says how many', () => {
