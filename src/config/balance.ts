@@ -328,13 +328,13 @@ export const BALANCE = {
   condWearYear: 255 / 80,
   /** [S] Wear multiplier for a building completed under a rush order (its RUSHED flag): built badly, it wears twice as fast. */
   condRushWear: 2,
-  /** [S] Share of full condition below which a building is DAMAGED and its city loses housing (lerp to 0.6 at zero condition). Stylized; no data behind 0.35. */
+  /** [S] Share of full condition below which a building is DAMAGED and its city loses housing and output (condFloor at zero, linear). Stylized; no data behind 0.35. */
   condPoor: 0.35,
   /** [S] Share of full condition below which a building can collapse; the collapse chance is condCollapseRate per year. */
   condCollapse: 0.12,
   /** [S] Yearly chance that a building below condCollapse collapses (the footprint is removed, a few residents die). */
   condCollapseRate: 0.02,
-  /** [S] Housing and staffing at zero condition, as a share of full (linear from condPoor). Stylized: the spec's 60 %, no data behind it. */
+  /** [S] Housing and output at zero condition, as a share of full (linear from condPoor). Stylized: the spec's 60 %, no data behind it. */
   condFloor: 0.6,
   /** [S] Share of a collapsed house's housing that its residents lose as dead (individual mode rounds up to whole persons). */
   condCollapseDeath: 0.02,

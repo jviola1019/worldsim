@@ -7,6 +7,10 @@ import { B } from '../../src/civilizations/buildingTypes';
 import { BLDF } from '../../src/world/tilemap';
 import { triggerDisaster } from '../../src/world/environment';
 import { nextUnrest } from '../../src/civilizations/settlement';
+import { settlementEconomy } from '../../src/economy/production';
+import { createCiv } from '../../src/civilizations/civ';
+import { Good } from '../../src/world/resources';
+import { BALANCE } from '../../src/config/balance';
 import type { Sim } from '../../src/sim/context';
 import type { Settlement } from '../../src/sim/types';
 
@@ -28,7 +32,46 @@ function cityWithWorkshops(seed: string, cond: number) {
   return { sim, s, tiles };
 }
 
+/** Monthly output of one city's workshops (goods made in one settlementEconomy month) and its workforce, at a given city condition. */
+function workshopMonth(cond: number) {
+  const sim = makeSim('cond-output', 96);
+  sim.runYears(60);
+  const s = [...sim.w.settlements.values()].find((x) => x.civId && sim.w.civs.get(x.civId)?.alive)!;
+  const civ = sim.w.civs.get(s.civId)!;
+  for (const i of bldTiles(sim, s.id)) removeBuilding(sim, i, false);
+  const m = sim.w.map;
+  const tiles: number[] = [];
+  m.forRadius(s.x, s.y, 10, (i) => {
+    if (tiles.length < 10 && m.settle[i] === s.id && m.bld[i] === 0) tiles.push(i);
+  });
+  for (const t of tiles) {
+    placeBuilding(sim, s, B.WORKSHOP, t, 0);
+    m.cond[t] = 255;
+  }
+  s.cond = cond;
+  civ.stock[Good.WOOD] = 1e6; // inputs never limit the workshops, so only staffing and condition set the output
+  civ.stock[Good.METAL] = 1e6;
+  settlementEconomy(sim, s, civ, 0);
+  // s.output is the month's production ledger; the civ stock delta would also carry household draws
+  return { made: s.output[Good.GOODS], employment: s.employment.slice() };
+}
+
 describe('condition effects', () => {
+  it('a city at zero condition makes condFloor times the output with the same workforce', () => {
+    const fresh = workshopMonth(1);
+    const worn = workshopMonth(0);
+    expect(fresh.made).toBeGreaterThan(0);
+    expect(worn.employment).toEqual(fresh.employment); // poor condition costs output, not headcount
+    expect(worn.made / fresh.made).toBeCloseTo(BALANCE.condFloor, 2);
+  });
+
+  it('a new civ starts with the infrastructure budget at BALANCE.defaultInfraShare', () => {
+    const sim = makeSim('cond-budget', 96);
+    const species = [...sim.w.civs.values()][0].species;
+    const civ = createCiv(sim, { species, x: 1, y: 1, quiet: true });
+    expect(civ.budget.infrastructure).toBe(BALANCE.defaultInfraShare);
+  });
+
   it('housing falls to 60 % at zero condition', () => {
     const sim = makeSim('cond-housing', 96);
     sim.runYears(60);

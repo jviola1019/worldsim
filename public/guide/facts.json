@@ -2,9 +2,9 @@
  "generated": "2026-12-02",
  "totals": {
   "srcFiles": 153,
-  "srcLines": 44908,
+  "srcLines": 44914,
   "testFiles": 75,
-  "testCases": 552
+  "testCases": 554
  },
  "folders": [
   {
@@ -50,7 +50,7 @@
   {
    "name": "civilizations",
    "files": 11,
-   "lines": 2922,
+   "lines": 2927,
    "deps": {
     "world": 8,
     "sim": 23,
@@ -60,7 +60,7 @@
     "history": 7,
     "politics": 2,
     "population": 7,
-    "config": 3,
+    "config": 4,
     "powers": 2,
     "economy": 4
    }
@@ -121,7 +121,7 @@
   {
    "name": "economy",
    "files": 6,
-   "lines": 1537,
+   "lines": 1538,
    "deps": {
     "sim": 12,
     "world": 7,
@@ -352,13 +352,13 @@
   {
    "path": "src/civilizations/civ.ts",
    "folder": "civilizations",
-   "lines": 287,
+   "lines": 288,
    "about": "Civilizations: creation (from bands, splits, secessions or presets), cultures and languages, identity (name, color, emblem), personality, and extinction (kept in history)."
   },
   {
    "path": "src/civilizations/condition.ts",
    "folder": "civilizations",
-   "lines": 99,
+   "lines": 102,
    "about": "Building condition: which tiles carry a condition value (TileMap.cond), shared by the save migration and urban code."
   },
   {
@@ -400,7 +400,7 @@
   {
    "path": "src/civilizations/urban.ts",
    "folder": "civilizations",
-   "lines": 906,
+   "lines": 907,
    "about": "Urban development. Each settlement runs at most one construction project at a time, chosen by utility from its measured needs (housing pressure, food deficit, material shortages, unworked deposits, energy deficit, services per capita, threats, transport links)"
   },
   {
@@ -502,7 +502,7 @@
   {
    "path": "src/economy/production.ts",
    "folder": "economy",
-   "lines": 803,
+   "lines": 804,
    "about": "Settlement economy (monthly): labour allocation, food, materials, industry, energy, services and household consumption — all in physical units that flow through the settlement's food store and the civilization's national market stock."
   },
   {
@@ -1264,7 +1264,7 @@
   },
   {
    "path": "tests/civilizations/condition-effects.test.ts",
-   "cases": 4,
+   "cases": 6,
    "about": ""
   },
   {

@@ -74,6 +74,7 @@ export function removeBuilding(sim: Sim, tile: number, ruins = false): void {
   const s = w.settlements.get(m.settle[anchor]);
   if (s) {
     s.bld[type] = Math.max(0, s.bld[type] - 1);
+    // removal subtracts raw housing from a condition-scaled total; the yearly recomputeHousing corrects it
     if (def?.category === 'residential') s.housing = Math.max(0, s.housing - def.housing);
     markSitesDirty(sim, s.id);
   }

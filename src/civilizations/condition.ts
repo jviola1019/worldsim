@@ -91,7 +91,10 @@ export function conditionYearly(sim: Sim, s: Settlement, civ: Civ): void {
   s.poorShare = live.length ? poor / live.length : 0;
 }
 
-/** Housing and staffing multiplier from city condition: full at condPoor and above, condFloor at zero. */
+/**
+ * Housing and output multiplier from city condition: full at condPoor and above, condFloor at zero.
+ * It scales productivity, not headcount: workers still staff a run-down building, which produces less.
+ */
 export function condFactor(s: Settlement): number {
   const c = s.cond ?? 1;
   return c >= BALANCE.condPoor ? 1 : lerp(BALANCE.condFloor, 1, c / BALANCE.condPoor);
