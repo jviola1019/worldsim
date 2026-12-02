@@ -50,12 +50,10 @@ export const HURRICANE_RADIUS = 5;
 export const CYCLONE_SEA_TEMP = 26.5;
 
 /**
- * The effect a disaster plays. `look` names another DISASTER_FX entry (an airburst is a meteor that bursts in the
- * air). A storm of radius HURRICANE_RADIUS or more, over the sea or on the coast, where the water is warm enough
+ * The effect a disaster plays. A storm of radius HURRICANE_RADIUS or more, over the sea or on the coast, where the water is warm enough
  * for a tropical cyclone (CYCLONE_SEA_TEMP), is a hurricane; any other storm is a rain squall. Reads the map only.
  */
-export function disasterFx(sim: Sim, kind: string, x: number, y: number, r: number, look?: string): FxSpec {
-  if (look && DISASTER_FX[look]) return DISASTER_FX[look];
+export function disasterFx(sim: Sim, kind: string, x: number, y: number, r: number): FxSpec {
   if (kind === 'storm' && r >= HURRICANE_RADIUS) {
     const m = sim.w.map;
     const i = m.inBounds(x, y) ? m.idx(x, y) : -1;
