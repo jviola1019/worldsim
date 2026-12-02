@@ -16,7 +16,7 @@
 import { makeSim } from '../../../../tests/helpers';
 import { configFor } from '../../../../scripts/mode-audit';
 import { createSimulation } from '../../../../src/sim/bootstrap';
-import { Good, Deposit } from '../../../../src/world/resources';
+import { Good, Deposit, DEPOSITS } from '../../../../src/world/resources';
 import { TECH_BY_ID } from '../../../../src/technology/techData';
 import { grantTech, computeCaps } from '../../../../src/technology/research';
 import { BUILDINGS } from '../../../../src/civilizations/buildings';
@@ -26,6 +26,14 @@ import { TICKS_PER_YEAR } from '../../../../src/core/time';
 import { householdDemand } from '../../../../src/economy/production';
 import type { Civ, Simulation } from '../../../../src/sim/types';
 
+// OVR='{"BALANCE.powerNuclearOutput": 90000, "DEP.COAL.baseYield": 1500, "BLD.POWER_NUCLEAR.max": 4}' overrides one
+// coefficient per key for a calibration probe (round 11 pass 2). Unset in every committed run.
+for (const [path, v] of Object.entries(JSON.parse(process.env.OVR ?? '{}') as Record<string, number>)) {
+  const [root, k, field] = path.split('.');
+  const obj: any = root === 'BALANCE' ? BALANCE : root === 'DEP' ? DEPOSITS.find((d) => d.key === k) : BUILDINGS.find((b) => b?.key === k);
+  if (!obj) throw new Error(`OVR: no ${path}`);
+  if (root === 'BALANCE') obj[k] = v; else obj[field] = v;
+}
 const mode = process.argv[2] ?? 'era7';
 const POWER = BUILDINGS.findIndex((b) => b?.key === 'POWER_FOSSIL');
 const KEYS = ['prodCoal', 'prodOil', 'prodGas', 'fos', 'prodE', 'useE', 'wantE', 'energyUse', 'hhWant', 'emis', 'prodElec', 'wantElec'] as const;
