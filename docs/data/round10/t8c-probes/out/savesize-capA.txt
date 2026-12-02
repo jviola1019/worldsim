@@ -1,0 +1,7 @@
+wild-0 (cap 546 before the realm split): y0: herds 417 (land 166, sea 251) save 542.7 KiB · y50: herds 879 (land 546, sea 333) save 686.3 KiB · y200: herds 879 (land 546, sea 333) save 707.9 KiB
+wild-1 (cap 546 before the realm split): y0: herds 420 (land 166, sea 254) save 543.4 KiB · y50: herds 876 (land 542, sea 334) save 686.9 KiB · y200: herds 880 (land 546, sea 334) save 709.7 KiB
+wild-2 (cap 546 before the realm split): y0: herds 427 (land 170, sea 257) save 545.1 KiB · y50: herds 877 (land 546, sea 331) save 686.3 KiB · y200: herds 877 (land 546, sea 331) save 707.6 KiB
+wild-3 (cap 546 before the realm split): y0: herds 427 (land 172, sea 255) save 544.9 KiB · y50: herds 868 (land 535, sea 333) save 684.2 KiB · y200: herds 879 (land 546, sea 333) save 706.8 KiB
+wild-4 (cap 546 before the realm split): y0: herds 420 (land 152, sea 268) save 543.4 KiB · y50: herds 891 (land 546, sea 345) save 690.9 KiB · y200: herds 891 (land 546, sea 345) save 711.6 KiB
+wild-5 (cap 546 before the realm split): y0: herds 422 (land 167, sea 255) save 543.8 KiB · y50: herds 879 (land 546, sea 333) save 688.0 KiB · y200: herds 879 (land 546, sea 333) save 707.8 KiB
+largest: 891 herds, 711.6 KiB

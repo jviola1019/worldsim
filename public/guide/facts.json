@@ -1,10 +1,10 @@
 {
- "generated": "2026-11-27",
+ "generated": "2026-12-02",
  "totals": {
   "srcFiles": 152,
-  "srcLines": 44698,
+  "srcLines": 44752,
   "testFiles": 72,
-  "testCases": 524
+  "testCases": 530
  },
  "folders": [
   {
@@ -68,7 +68,7 @@
   {
    "name": "sim",
    "files": 11,
-   "lines": 2702,
+   "lines": 2706,
    "deps": {
     "powers": 3,
     "culture": 5,
@@ -218,6 +218,21 @@
    }
   },
   {
+   "name": "ecology",
+   "files": 2,
+   "lines": 897,
+   "deps": {
+    "powers": 1,
+    "population": 2,
+    "sim": 4,
+    "world": 3,
+    "config": 1,
+    "core": 2,
+    "history": 1,
+    "civilizations": 2
+   }
+  },
+  {
    "name": "history",
    "files": 6,
    "lines": 896,
@@ -230,21 +245,6 @@
     "culture": 3,
     "population": 2,
     "economy": 1
-   }
-  },
-  {
-   "name": "ecology",
-   "files": 2,
-   "lines": 847,
-   "deps": {
-    "powers": 1,
-    "population": 2,
-    "sim": 4,
-    "world": 3,
-    "config": 1,
-    "core": 2,
-    "history": 1,
-    "civilizations": 2
    }
   },
   {
@@ -471,13 +471,13 @@
   {
    "path": "src/ecology/ecology.ts",
    "folder": "ecology",
-   "lines": 743,
+   "lines": 790,
    "about": "Ecosystems: vegetation regrowth, animal herds (movement, grazing, logistic growth limited by local vegetation, predation, starvation, climate stress), human hunting, extinction, slow evolution into subspecies, and optional fantasy monsters."
   },
   {
    "path": "src/ecology/species.ts",
    "folder": "ecology",
-   "lines": 104,
+   "lines": 107,
    "about": "Animal species. Habitat suitability, diet and growth parameters are stylized; predator–prey coupling follows Lotka–Volterra-style dynamics (prey growth limited by vegetation, predators by prey encounters)."
   },
   {
@@ -957,7 +957,7 @@
   {
    "path": "src/sim/bootstrap.ts",
    "folder": "sim",
-   "lines": 482,
+   "lines": 486,
    "about": "Seeding a new world: wildlife, optional fantasy monsters, and starting peoples."
   },
   {
@@ -1312,7 +1312,7 @@
   },
   {
    "path": "tests/ecology/predation.test.ts",
-   "cases": 43,
+   "cases": 49,
    "about": "Round 10 addendum (life audit): predators coexist with their prey."
   },
   {

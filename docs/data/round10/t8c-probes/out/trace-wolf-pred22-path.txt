@@ -1,0 +1,22 @@
+wolf pred-22 home 42,32 HILLS 6C prey within 8: 257; start 5
+  0 tot   5.0 herds 1 | n   5.0 hung   0 hab 1.00 HILLS 6C d0.7 | need 1.50 get 5.57 fed~1.00 | prey sheep42/0.53/0.53 goat39/0.42/0.42 rabbit107/3.82/3.82 deer39/0.38/0.38 goat30/0.43/0.43 | hunters bear3.0
+ 60 tot   7.7 herds 1 | n   7.7 hung   0 hab 1.00 HILLS 8C d7.7 | need 2.30 get 4.35 fed~1.00 | prey rabbit141/4.07/3.73 sheep49/0.51/0.51 goat35/0.11/0.11 | hunters bear3.5
+120 tot  13.5 herds 1 | n  13.5 hung   0 hab 1.00 FOREST 10C d10.3 | need 4.04 get 6.97 fed~1.00 | prey sheep53/0.51/0.51 rabbit99/2.73/2.73 camel25/0.12/0.12 rabbit100/2.63/2.63 rabbit74/0.97/0.97 | hunters bear4.1
+180 tot  16.7 herds 1 | n  16.7 hung   0 hab 1.00 FOREST 10C d10.3 | need 5.02 get 2.99 fed~0.60 | prey rabbit57/2.03/2.03 rabbit56/0.48/0.48 rabbit62/0.47/0.47 | hunters 
+240 tot  17.8 herds 1 | n  17.8 hung   0 hab 1.00 FOREST 10C d10.3 | need 5.34 get 10.56 fed~1.00 | prey rabbit97/3.89/3.89 rabbit65/1.93/1.93 camel28/0.12/0.12 rabbit100/2.00/2.00 elk32/0.05/0.05 horse47/0.34/0.34 rabbit82/1.88/1.88 sheep49/0.34/0.34 | hunters 
+300 tot  18.1 herds 1 | n  18.1 hung   0 hab 1.00 FOREST 18C d11.7 | need 5.42 get 10.15 fed~1.00 | prey camel28/0.03/0.03 elk31/0.10/0.10 rabbit46/1.94/1.94 rabbit50/1.91/1.91 rabbit58/1.99/1.99 rabbit56/0.67/0.67 horse51/0.34/0.34 sheep47/0.13/0.13 rabbit79/2.50/2.50 sheep47/0.52/0.52 | hunters 
+360 tot  18.2 herds 1 | n  18.2 hung   0 hab 1.00 FOREST 18C d11.7 | need 5.45 get 8.07 fed~1.00 | prey rabbit59/2.02/2.02 elk29/0.20/0.20 rabbit54/1.94/1.85 rabbit60/1.54/1.54 rabbit75/1.50/1.43 sheep43/0.34/0.34 horse53/0.34/0.34 sheep44/0.35/0.35 | hunters bear4.1
+420 tot  18.2 herds 1 | n  18.2 hung   0 hab 1.00 FOREST 18C d11.7 | need 5.46 get 8.88 fed~1.00 | prey goat44/0.10/0.10 rabbit54/2.02/1.93 rabbit52/1.91/1.82 deer43/0.37/0.37 rabbit65/1.52/1.45 sheep43/0.50/0.50 sheep53/0.13/0.13 rabbit85/2.58/2.58 | hunters bear4.4
+480 tot  18.2 herds 1 | n  18.2 hung   0 hab 1.00 FOREST 18C d11.7 | need 5.46 get 9.46 fed~1.00 | prey camel33/0.12/0.12 rabbit70/3.42/3.42 sheep40/0.08/0.08 rabbit107/2.68/2.68 horse45/0.09/0.09 llama33/0.13/0.13 sheep49/0.34/0.34 rabbit74/2.59/2.59 | hunters bear4.7
+540 tot  18.2 herds 1 | n  18.2 hung   0 hab 1.00 FOREST 18C d11.7 | need 5.46 get 9.16 fed~1.00 | prey sheep38/0.08/0.08 rabbit75/0.97/0.97 elk32/0.20/0.19 rabbit110/3.85/3.85 rabbit93/3.92/3.72 sheep47/0.35/0.35 | hunters bear4.8
+600 tot  18.2 herds 1 | n  18.2 hung   1 hab 1.00 FOREST 18C d11.9 | need 5.46 get 2.32 fed~0.43 | prey sheep37/0.49/0.49 rabbit92/0.65/0.65 penguin79/0.55/0.55 elk31/0.20/0.20 horse23/0.23/0.23 llama36/0.13/0.12 deer45/0.09/0.09 | hunters bear5.0
+660 tot  18.2 herds 1 | n  18.2 hung   0 hab 1.00 FOREST 18C d12.1 | need 5.46 get 6.40 fed~1.00 | prey rabbit83/2.66/2.66 sheep41/0.50/0.50 horse26/0.27/0.27 rabbit61/2.62/2.62 deer44/0.37/0.35 | hunters bear5.0
+720 tot  18.2 herds 1 | n  18.2 hung   0 hab 1.00 FOREST 18C d12.1 | need 5.46 get 6.21 fed~1.00 | prey deer37/0.36/0.36 rabbit62/1.97/1.87 rabbit61/1.99/1.99 rabbit67/1.99/1.99 | hunters bear4.9 bear4.9
+780 tot  18.2 herds 1 | n  18.2 hung   0 hab 1.00 FOREST 18C d12.1 | need 5.46 get 8.45 fed~1.00 | prey rabbit78/3.90/3.70 deer35/0.24/0.23 deer32/0.23/0.22 horse36/0.34/0.34 rabbit91/3.96/3.96 | hunters bear5.0
+840 tot  18.2 herds 1 | n  18.2 hung   0 hab 1.00 FOREST 18C d12.1 | need 5.46 get 8.72 fed~1.00 | prey sheep50/0.53/0.53 horse34/0.35/0.35 rabbit93/3.88/3.88 rabbit69/3.46/3.46 deer32/0.24/0.24 deer39/0.26/0.26 | hunters bear5.1 bear5.1
+900 tot  18.2 herds 1 | n  18.2 hung   0 hab 1.00 FOREST 18C d12.1 | need 5.46 get 1.62 fed~0.30 | prey goat44/0.11/0.11 horse38/0.09/0.09 llama36/0.02/0.02 rabbit94/0.96/0.96 llama35/0.08/0.08 deer36/0.35/0.35 | hunters 
+960 tot  18.2 herds 1 | n  18.2 hung   0 hab 1.00 TAIGA 5C d16.2 | need 5.46 get 4.19 fed~0.77 | prey rabbit92/3.84/3.84 deer34/0.35/0.35 | hunters bear5.1
+1020 tot  18.2 herds 1 | n  18.2 hung   0 hab 1.00 TUNDRA -5C d16.2 | need 5.46 get 8.01 fed~1.00 | prey rabbit74/3.62/3.62 deer47/0.35/0.35 rabbit94/4.03/4.03 | hunters 
+1080 tot  12.3 herds 1 | n  12.3 hung   3 hab 1.00 STEPPE 6C d19.7 | need 3.68 get 0.43 fed~0.12 | prey deer40/0.09/0.09 deer38/0.34/0.34 | hunters 
+1140 tot   3.3 herds 1 | n   3.3 hung   0 hab 1.00 TUNDRA -5C d17.2 | need 1.00 get 0.88 fed~0.88 | prey penguin92/0.54/0.54 deer38/0.34/0.34 | hunters 
+1200 tot   3.2 herds 1 | n   3.2 hung   0 hab 1.00 TUNDRA -2C d15.4 | need 0.95 get 0.54 fed~0.57 | prey penguin81/0.54/0.54 | hunters 

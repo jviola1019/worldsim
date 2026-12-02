@@ -1,0 +1,145 @@
+wild audit · 12 natural Realistic worlds (no people) · 200 years · 128² · totals at years 0, 50, 100, 200
+wild-6: 546 herds at year 200 (limit 546)
+  omnivore  bear          59    92    89    83  persists   control     85
+  predator  bigcat         6    20    20    16  persists
+  herbivore bird         996  2238  2154  2261  persists   control   2199
+  omnivore  boar         171   370   389   412  persists   control    382
+  herbivore buffalo       27    35    25    36  persists   control     46
+  herbivore camel         28    19    22    23  persists   control     30
+  herbivore chicken      614   871   953   803  persists   control   1106
+  herbivore cow          211   261   265   243  persists   control    347
+  herbivore deer         462   685   770   775  persists   control    900
+  herbivore elephant     104   144   162   173  persists   control    172
+  herbivore elk           75    89   101   103  persists   control    138
+  herbivore fish       42003 33224 32753 31811  persists   control  41428
+  herbivore goat         713   884   776   900  persists   control    802
+  herbivore horse        290   406   440   427  persists   control    462
+  herbivore llama        229   329   302   306  persists   control    354
+  herbivore mammoth       73    33    40    46  persists   control     56
+  herbivore penguin      393   535   474   539  persists   control    547
+  herbivore rabbit       366  1136  1150   966  persists   control   1360
+  predator  seal         283  1208  1345  1360  persists
+  herbivore sheep        257   490   453   469  persists   control    542
+  herbivore whale        210   330   366   375  persists   control    407
+  predator  wolf          32    76    80    75  persists
+wild-7: 546 herds at year 200 (limit 546)
+  omnivore  bear          45    64    66    66  persists   control     72
+  predator  bigcat         6    16    10    12  persists
+  herbivore bird         838  2390  2221  2326  persists   control   2320
+  herbivore bison        189   130    96    81  persists   control    153
+  omnivore  boar         151   354   372   353  persists   control    284
+  herbivore buffalo      161   141   135   156  persists   control    183
+  herbivore camel        102   107    95   101  persists   control    110
+  herbivore chicken      256   382   461   438  persists   control    556
+  herbivore cow          276   305   308   338  persists   control    348
+  herbivore deer         548   590   627   658  persists   control    961
+  herbivore elephant     141   193   187   174  persists   control    167
+  herbivore elk          160   190   159   192  persists   control    222
+  herbivore fish       44548 31696 28137 30535  persists   control  41322
+  herbivore goat         335   418   409   408  persists   control    481
+  herbivore horse         48    86   103    70  persists   control    102
+  herbivore llama        171   207   194   227  persists   control    272
+  herbivore mammoth      174   153   159   162  persists   control    159
+  herbivore penguin      370   542   370   604  persists   control    506
+  herbivore rabbit      1356  1694  1403  1697  persists   control   2605
+  predator  seal         344  1386  1446  1605  persists
+  herbivore sheep        197   179   225   220  persists   control    195
+  herbivore whale        146   253   292   286  persists   control    289
+  predator  wolf          60   152   160   143  persists
+wild-8: 546 herds at year 200 (limit 546)
+  omnivore  bear          87   106   115   105  persists   control    107
+  predator  bigcat         8    24    13    20  persists
+  herbivore bird         579  1622  1583  1565  persists   control   1734
+  herbivore bison        250   137   180   142  persists   control    191
+  omnivore  boar         167   493   475   488  persists   control    444
+  herbivore buffalo      128   180   194   168  persists   control    202
+  herbivore camel         87    87    88    96  persists   control    122
+  herbivore chicken      193   179   248   234  persists   control    479
+  herbivore cow          105    70   108    97  persists   control    171
+  herbivore deer         473   568   541   558  persists   control    811
+  herbivore elephant      97    90   120   101  persists   control     94
+  herbivore elk          126   188   192   164  persists   control    237
+  herbivore fish       38915 32294 31211 30233  persists   control  39378
+  herbivore goat         357   532   575   534  persists   control    491
+  herbivore horse         84    81   106    94  persists   control    106
+  herbivore llama        258   324   328   335  persists   control    377
+  herbivore mammoth      124   105    84   110  persists   control     93
+  herbivore penguin      523   646   586   552  persists   control    746
+  herbivore rabbit       676  1803  1812  1467  persists   control   1916
+  predator  seal         239  1109  1057  1000  persists
+  herbivore sheep        418   565   639   538  persists   control    816
+  herbivore whale        296   453   504   527  persists   control    531
+  predator  wolf          45   142   110   123  persists
+wild-9: 546 herds at year 200 (limit 546)
+  omnivore  bear          73   104   104    90  persists   control     98
+  predator  bigcat         7    10    10    10  persists
+  herbivore bird         818  2133  2085  2123  persists   control   2275
+  herbivore bison         64    67    65    81  persists   control     49
+  omnivore  boar         312   506   454   511  persists   control    581
+  herbivore buffalo       72    90    92    94  persists   control    128
+  herbivore camel         66   112   121   127  persists   control    100
+  herbivore chicken      176   415   486   341  persists   control    284
+  herbivore cow          215   266   280   282  persists   control    276
+  herbivore deer         422   745   643   699  persists   control    805
+  herbivore elephant      65    73    71    85  persists   control     68
+  herbivore elk          172   210   191   208  persists   control    199
+  herbivore fish       40390 33861 33439 34355  persists   control  39557
+  herbivore goat         446   574   573   493  persists   control    717
+  herbivore horse         42    30    54    52  persists   control     60
+  herbivore llama        347   487   444   510  persists   control    463
+  herbivore mammoth      111    78    86    95  persists   control     92
+  herbivore penguin      249   315   312   311  persists   control    290
+  herbivore rabbit       635  1522  1719  1628  persists   control   1793
+  predator  seal         237  1021  1178  1179  persists
+  herbivore sheep        430   716   697   741  persists   control    815
+  herbivore whale        248   388   424   422  persists   control    430
+  predator  wolf          15    47    48    34  persists
+wild-10: 546 herds at year 200 (limit 546)
+  omnivore  bear          35    54    57    64  persists   control     53
+  predator  bigcat        21    68    73    74  persists
+  herbivore bird        1317  2642  2698  2652  persists   control   3045
+  herbivore bison        474   380   422   360  persists   control    479
+  herbivore buffalo      221   327   284   306  persists   control    311
+  herbivore camel         79   118   134   124  persists   control    137
+  herbivore chicken      419   808   702   643  persists   control    912
+  herbivore cow          217   272   303   254  persists   control    378
+  herbivore deer         232   254   315   341  persists   control    446
+  herbivore elephant      86    81    89    99  persists   control    124
+  herbivore elk          143   177   178   194  persists   control    194
+  herbivore fish       40234 30653 28578 27955  persists   control  39045
+  herbivore goat         190   233   212   165  persists   control    342
+  herbivore horse        326   412   408   430  persists   control    511
+  herbivore llama        227   246   243   283  persists   control    286
+  herbivore mammoth      196   176   163   182  persists   control    149
+  herbivore penguin      388   524   512   570  persists   control    505
+  herbivore rabbit      1027  1890  1892  1508  persists   control   2699
+  predator  seal         288  1296  1515  1484  persists
+  herbivore sheep        223   289   302   298  persists   control    391
+  herbivore whale        221   378   422   455  persists   control    463
+  predator  wolf          52   126   108    98  persists
+wild-11: 546 herds at year 200 (limit 546)
+  omnivore  bear          43    69    70    72  persists   control     70
+  predator  bigcat        11    19    28    24  persists
+  herbivore bird        1141  2638  2661  2887  persists   control   2475
+  herbivore bison        317   202   250   178  persists   control    232
+  omnivore  boar         132   241   286   246  persists   control    325
+  herbivore buffalo      288   375   365   391  persists   control    346
+  herbivore camel        118   167   142   162  persists   control    141
+  herbivore chicken      174   418   346   287  persists   control    414
+  herbivore cow           75    77    67    63  persists   control    113
+  herbivore deer         342   411   403   429  persists   control    505
+  herbivore elephant      82   114   105   111  persists   control    115
+  herbivore elk          218   307   317   334  persists   control    315
+  herbivore fish       38052 27545 26403 26860  persists   control  36017
+  herbivore goat         240   377   340   392  persists   control    504
+  herbivore horse        251   241   246   257  persists   control    336
+  herbivore llama        182   248   220   252  persists   control    276
+  herbivore mammoth      224   162   154   170  persists   control    177
+  herbivore penguin      320   465   525   503  persists   control    516
+  herbivore rabbit      1002  2107  1683  1528  persists   control   2725
+  predator  seal         235  1119  1178  1200  persists
+  herbivore sheep        241   284   296   247  persists   control    544
+  herbivore whale        338   493   523   538  persists   control    583
+  predator  wolf          58   137   144   153  persists
+
+predator species persisting: 18/18 · herbivore species persisting: 107/107 · herbivore species lost to predation (kept in the predator-free control): 0

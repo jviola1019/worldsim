@@ -1,7 +1,7 @@
 /**
  * Task 8 Part C probe: a copy of scripts/wild-audit.ts with experiment switches, to find which change lost a prey species
  * (environment): NOSEALS=1 removes every seal herd at the start of both runs; CATNOFOREST=1 takes forest out of the
- * great cat's habitat; NOFISH=1 stops crocodiles fishing; WORLDS_FROM=<k> starts at wild-<k>.
+ * great cat's habitat; NOFISH=1 stops crocodiles fishing; MEGAPREY=1 lets predators hunt elephants and mammoths again; WORLDS_FROM=<k> starts at wild-<k>.
  *
  *   [switches] npx tsx docs/data/round10/t8c-probes/wild-variant.ts [worlds=6] [years=200] [size=128]
  *
@@ -26,6 +26,7 @@ import type { Simulation } from '../../../../src/sim/simulation';
 import { T } from '../../../../src/world/terrain';
 if (process.env.CATNOFOREST) SPECIES_BY_KEY.bigcat.biomes = SPECIES_BY_KEY.bigcat.biomes.filter((t) => t !== T.FOREST);
 if (process.env.NOFISH) SPECIES_BY_KEY.crocodile.fishes = false;
+if (process.env.MEGAPREY) for (const k of ['elephant', 'mammoth']) (SPECIES_BY_KEY[k] as unknown as Record<string, unknown>).noPredators = false; // only meaningful on the investigation build that had a megaherbivore rule (not adopted)
 const WORLDS = Number(process.argv[2] ?? 6);
 const YEARS = Number(process.argv[3] ?? 200);
 const SIZE = Number(process.argv[4] ?? 128);

@@ -1,0 +1,4 @@
+wall-clock time, 6 wild worlds x 200 years at 128² (savesize.ts), same machine, run concurrently with other jobs:
+cap A (land counted alone against the whole cap): 1m46.487s
+cap C (adopted, area shares): 0m50.882s
+wild-audit.ts 6 200 128 under cap A: 2m39.856s
