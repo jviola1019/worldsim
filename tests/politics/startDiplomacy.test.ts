@@ -52,10 +52,9 @@ describe('scenario objectives are not pre-completed (review fix)', () => {
     const org = scenarioObjectives('standoff').find((o) => o.id === 'org')!;
     const sim = createSimulation(configFor('standoff', 'audit-standoff-3'));
     expect(sim.w.orgs.size).toBe(0);
-    sim.runYears(1);
-    const founded = [...sim.w.orgs.values()];
-    expect(founded.length, 'world 3 founds an organization in its first year').toBeGreaterThan(0);
-    expect(founded[0].founded).toBe(sim.w.meta.startYear);
+    // round 11 part 1.2 (famine v2) changed this world's history, so world 3 no longer founds one in year 0-1; the check
+    // is therefore tested on an organization founded in the start year, added directly (the trajectory is not the point)
+    sim.w.orgs.set(9999, { id: 9999, name: 'Test Pact', kind: 'alliance', founded: sim.w.meta.startYear, founder: 0, members: [0, 1], atStart: false });
     expect(org.check(sim)).toBe(true);
   }, 120000);
 

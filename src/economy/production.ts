@@ -335,8 +335,8 @@ export function settlementEconomy(sim: Sim, s: Settlement, civ: Civ, month: numb
   civ.acc.prod[Good.FOOD] += producedMonth;
   out[Good.FOOD] += producedMonth * 12 * 0.1;
   // draw from the national pool when low (famine relief / internal trade)
-  if (s.food < needMonth * 2 && civ.stock[Good.FOOD] > 0) {
-    const draw = Math.min(civ.stock[Good.FOOD] * access, needMonth * 3 - s.food);
+  if (s.food < reserve && civ.stock[Good.FOOD] > 0) {
+    const draw = Math.min(civ.stock[Good.FOOD] * access, Math.min(needMonth * 3, reserve - s.food));
     if (draw > 0) {
       civ.stock[Good.FOOD] -= draw;
       s.food += draw;
@@ -350,8 +350,8 @@ export function settlementEconomy(sim: Sim, s: Settlement, civ: Civ, month: numb
   civ.acc.foodShort += needMonth - eaten;
   const preservation = clamp01(caps.foodPreservation) * 0.7 + (s.bld[B.GRANARY] > 0 ? 0.25 : 0);
   s.food -= (s.food * BALANCE.foodSpoilage * (1 - clamp(preservation, 0, 0.9))) / 12;
-  if (s.food > reserve * (nationalShort ? 1 : 2)) {
-    const surplus = (s.food - reserve * (nationalShort ? 0.8 : 1.5)) * access * (nationalShort ? 0.8 : 0.5);
+  if (s.food > reserve * (nationalShort ? 1 : 1.5)) {
+    const surplus = (s.food - reserve * (nationalShort ? 0.8 : 1.2)) * access * (nationalShort ? 0.8 : 0.5);
     s.food -= surplus;
     civ.stock[Good.FOOD] += surplus;
   }
