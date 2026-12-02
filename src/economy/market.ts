@@ -142,7 +142,7 @@ export function civEconomyYearly(sim: Sim, civ: Civ, exportsValue: number, impor
   e.revenue = revenue;
   e.spending = spending + interest;
   e.unemployment = acc.workers > 0 ? acc.unemployed / acc.workers : 0;
-  e.energyUse = acc.energyUse + acc.use[Good.ENERGY];
+  e.energyUse = acc.use[Good.ENERGY]; // includes the households (acc.energyUse is a part of it)
   e.emissions = acc.emissions;
   e.laborProductivity = acc.workers > 0 ? (gdp / acc.workers) * 12 : 0;
   // sectors: agriculture, resources, industry, construction, services
@@ -196,7 +196,7 @@ export function fossilDispatch(civ: Civ): number {
   const fossil = acc.energyFossil ?? 0;
   const prev = civ.fossilDispatch ?? 1;
   if (fossil <= 0 || prev <= 0) return 1;
-  const used = acc.energyUse + acc.use[Good.ENERGY];
+  const used = acc.use[Good.ENERGY]; // includes the households (acc.energyUse is a part of it)
   const clean = Math.max(0, acc.prod[Good.ENERGY] - fossil);
   const fullFossil = fossil / prev;
   return clamp(((used - clean) * 1.1) / fullFossil, 0.1, 1);

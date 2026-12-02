@@ -399,7 +399,7 @@ export function planConstruction(sim: Sim, s: Settlement, civ: Civ): void {
   // energy deficit
   if (caps.electrification > 0) {
     const produced = civ.acc.prod[Good.ENERGY];
-    const used = civ.acc.use[Good.ENERGY] + civ.acc.energyUse;
+    const used = civ.acc.use[Good.ENERGY]; // includes the households (energyUse is a part of it)
     const deficit = used >= produced * 0.9 || civ.stock[Good.ENERGY] < civ.population * 0.05;
     if (deficit) {
       // round 9: the shorter the power, the more urgent new plants are (they were outranked by everyday needs, so
@@ -631,7 +631,7 @@ function siteOf(sim: Sim, s: Settlement, type: number): number | null {
 /** The nation's power is short: it uses most of what it makes, or its reserve is low. */
 function energyShort(civ: Civ): boolean {
   const produced = civ.acc.prod[Good.ENERGY];
-  const used = civ.acc.use[Good.ENERGY] + civ.acc.energyUse;
+  const used = civ.acc.use[Good.ENERGY]; // includes the households (energyUse is a part of it)
   return used >= produced * 0.9 || civ.stock[Good.ENERGY] < civ.population * 0.05;
 }
 
