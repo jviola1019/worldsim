@@ -4,7 +4,7 @@
  */
 import { describe, it, expect, afterEach } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { join } from 'node:path/posix'; // '/' paths on Windows too, to match the allow-list
 import { sanitizePrefs, loadPrefs, DEFAULT_PREFS } from '../../src/ui/screens/SettingsScreen';
 import { framedCrossOrigin } from '../../src/security/framing';
 import { CSP_META, CSP_HEADER, headersFile, CSP_DIRECTIVES } from '../../src/security/policy';

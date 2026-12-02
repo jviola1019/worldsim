@@ -4,7 +4,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'fs';
-import { join } from 'path';
+import { join } from 'node:path/posix'; // '/' paths on Windows too, to match facts.json
 import { CSP_META } from '../../src/security/policy';
 
 const html = readFileSync('public/guide/index.html', 'utf8');
