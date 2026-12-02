@@ -29,6 +29,7 @@ import { T, isWaterTerrain } from './terrain';
 import { HAZARD } from './tilemap';
 import { B } from '../civilizations/buildingTypes';
 import { removeBuilding } from '../civilizations/urban';
+import { disasterMult } from '../civilizations/condition';
 import { removePeople } from '../population/demography';
 import { logEvent } from '../history/events';
 import type { Cause, EndingType, Settlement } from '../sim/types';
@@ -211,7 +212,7 @@ export function triggerDisaster(sim: Sim, kind: string, x: number, y: number, r:
     switch (kind) {
       case 'earthquake':
         m.hazard[i] |= HAZARD.QUAKE;
-        if (m.bld[i] && rng.chance(0.25 * close)) {
+        if (m.bld[i] && rng.chance(0.25 * close * disasterMult(m, i))) {
           removeBuilding(sim, i, true);
           destroyed++;
         }
@@ -222,7 +223,7 @@ export function triggerDisaster(sim: Sim, kind: string, x: number, y: number, r:
           m.veg[i] = Math.round(m.veg[i] * 0.2);
           m.fert[i] = Math.min(255, m.fert[i] + 15); // ash enriches soils later
           if (rng.chance(0.4 * close)) ignite(sim, i, 220);
-          if (m.bld[i] && rng.chance(0.5 * close)) {
+          if (m.bld[i] && rng.chance(0.5 * close * disasterMult(m, i))) {
             removeBuilding(sim, i, true);
             destroyed++;
           }
@@ -232,7 +233,7 @@ export function triggerDisaster(sim: Sim, kind: string, x: number, y: number, r:
       case 'tsunami':
         if (m.isLand(i) && m.elev[i] < (kind === 'tsunami' ? 0.12 : 0.2)) {
           m.hazard[i] |= HAZARD.FLOODED;
-          if (m.bld[i] && rng.chance(0.18 * close)) {
+          if (m.bld[i] && rng.chance(0.18 * close * disasterMult(m, i))) {
             removeBuilding(sim, i, true);
             destroyed++;
           }
@@ -241,7 +242,7 @@ export function triggerDisaster(sim: Sim, kind: string, x: number, y: number, r:
       case 'storm':
         if (m.isLand(i)) {
           m.veg[i] = Math.round(m.veg[i] * 0.85);
-          if (m.bld[i] && rng.chance(0.08 * close)) {
+          if (m.bld[i] && rng.chance(0.08 * close * disasterMult(m, i))) {
             removeBuilding(sim, i, true);
             destroyed++;
           }
@@ -254,7 +255,7 @@ export function triggerDisaster(sim: Sim, kind: string, x: number, y: number, r:
         if (m.isLand(i)) {
           m.veg[i] = Math.round(m.veg[i] * 0.3);
           if (d2 === 0) ignite(sim, i, 200);
-          if (m.bld[i] && rng.chance(0.4 * close)) {
+          if (m.bld[i] && rng.chance(0.4 * close * disasterMult(m, i))) {
             removeBuilding(sim, i, true);
             destroyed++;
           }

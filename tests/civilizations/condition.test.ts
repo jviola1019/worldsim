@@ -4,6 +4,8 @@ import { wearPerYear, conditionYearly, condFactor } from '../../src/civilization
 import { placeBuilding, removeBuilding } from '../../src/civilizations/urban';
 import { bldTiles } from '../../src/civilizations/territory';
 import { B } from '../../src/civilizations/buildingTypes';
+import { BUILDINGS } from '../../src/civilizations/buildings';
+import { cohortTotal } from '../../src/population/demography';
 import { BLDF, type TileMap } from '../../src/world/tilemap';
 import { BALANCE } from '../../src/config/balance';
 import { TICKS_PER_YEAR } from '../../src/core/time';
@@ -20,6 +22,11 @@ function setup() {
   civ.budget.infrastructure = 0.15;
   sim.rng.chance = () => false; // no collapse unless a test asks for it
   return { sim, s, civ, m: sim.w.map as TileMap };
+}
+
+/** Living people in a settlement, in either population mode (s.pop is only refreshed monthly, not by a collapse). */
+function peopleOf(s: Settlement): number {
+  return s.mode === 'cohort' ? cohortTotal(s.cohorts) : s.members.length;
 }
 
 /** Up to k tiles the city owns that carry no building, near its centre. */
@@ -87,21 +94,59 @@ describe('conditionYearly', () => {
     expect(m.bldFlags[t] & BLDF.DAMAGED).toBeFalsy();
   });
 
-  it('PART tiles are ignored and a collapse removes the whole footprint', () => {
+  it('a stale PART cond is never read: the city mean is the anchor alone', () => {
     const { sim, s, civ, m } = setup();
     const [t] = freeTiles(sim, s, 1);
     placeBuilding(sim, s, B.ARENA, t, 0); // footprint 2: one anchor and three PART tiles
     const part = [t + 1, t + m.w, t + m.w + 1].find((i) => m.bld[i] === B.ARENA && m.bldFlags[i] & BLDF.PART)!;
     expect(part).toBeGreaterThanOrEqual(0);
-    expect(m.cond[part]).toBe(0);
-    m.cond[t] = 0;
+    m.cond[t] = 255; // anchor at full condition: no collapse
     m.cond[part] = 200; // stale value on a PART tile: must never be read
+    nextYear(sim, s, civ);
+    expect(m.bld[t]).toBe(B.ARENA);
+    expect(s.cond).toBeCloseTo(m.cond[t] / 255, 10); // counting the stale 200 would give about 0.89
+    expect(s.poorShare).toBe(0);
+  });
+
+  it('a collapse removes the whole footprint', () => {
+    const { sim, s, civ, m } = setup();
+    const [t] = freeTiles(sim, s, 1);
+    placeBuilding(sim, s, B.ARENA, t, 0);
+    const part = [t + 1, t + m.w, t + m.w + 1].find((i) => m.bld[i] === B.ARENA && m.bldFlags[i] & BLDF.PART)!;
+    m.cond[t] = 0;
     sim.rng.chance = () => true;
     nextYear(sim, s, civ);
     expect(m.bld[t]).not.toBe(B.ARENA);
     expect(m.bld[part]).not.toBe(B.ARENA);
-    expect(s.cond).toBe(1); // no standing building left, so the stale PART value never counted
-    expect(s.poorShare).toBe(0);
+    expect(s.cond).toBe(1); // no standing building left
+  });
+
+  it('a collapsing house removes 0.02 of its housing in people', () => {
+    const { sim, s, civ, m } = setup();
+    const [t] = freeTiles(sim, s, 1);
+    placeBuilding(sim, s, B.HUT, t, 0);
+    m.cond[t] = 0;
+    sim.rng.chance = () => true;
+    const before = peopleOf(s);
+    nextYear(sim, s, civ);
+    expect(m.bld[t]).not.toBe(B.HUT);
+    // individual mode removes whole persons (the loop stops once the target is reached), so the drop is in [target, target + 1)
+    const target = 0.02 * BUILDINGS[B.HUT].housing;
+    const drop = before - peopleOf(s);
+    expect(drop).toBeGreaterThanOrEqual(target);
+    expect(drop).toBeLessThan(target + 1);
+  });
+
+  it('a collapsing building with no housing removes nobody', () => {
+    const { sim, s, civ, m } = setup();
+    const [t] = freeTiles(sim, s, 1);
+    placeBuilding(sim, s, B.WORKSHOP, t, 0);
+    m.cond[t] = 0;
+    sim.rng.chance = () => true;
+    const before = peopleOf(s);
+    nextYear(sim, s, civ);
+    expect(m.bld[t]).not.toBe(B.WORKSHOP);
+    expect(peopleOf(s)).toBe(before);
   });
 
   it('a RUINS tile with a stale cond is ignored: not counted, not collapsed', () => {

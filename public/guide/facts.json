@@ -2,9 +2,9 @@
  "generated": "2026-12-02",
  "totals": {
   "srcFiles": 153,
-  "srcLines": 44885,
-  "testFiles": 74,
-  "testCases": 545
+  "srcLines": 44908,
+  "testFiles": 75,
+  "testCases": 552
  },
  "folders": [
   {
@@ -50,7 +50,7 @@
   {
    "name": "civilizations",
    "files": 11,
-   "lines": 2911,
+   "lines": 2922,
    "deps": {
     "world": 8,
     "sim": 23,
@@ -90,13 +90,13 @@
   {
    "name": "world",
    "files": 8,
-   "lines": 2527,
+   "lines": 2528,
    "deps": {
     "sim": 7,
     "core": 12,
     "population": 5,
     "history": 2,
-    "civilizations": 4,
+    "civilizations": 5,
     "config": 1
    }
   },
@@ -121,14 +121,14 @@
   {
    "name": "economy",
    "files": 6,
-   "lines": 1536,
+   "lines": 1537,
    "deps": {
     "sim": 12,
     "world": 7,
     "config": 2,
     "core": 4,
     "history": 3,
-    "civilizations": 11,
+    "civilizations": 12,
     "media": 1,
     "ecology": 1,
     "population": 1,
@@ -262,7 +262,7 @@
   {
    "name": "config",
    "files": 2,
-   "lines": 615,
+   "lines": 625,
    "deps": {
     "sim": 1,
     "world": 3
@@ -358,7 +358,7 @@
   {
    "path": "src/civilizations/condition.ts",
    "folder": "civilizations",
-   "lines": 94,
+   "lines": 99,
    "about": "Building condition: which tiles carry a condition value (TileMap.cond), shared by the save migration and urban code."
   },
   {
@@ -388,7 +388,7 @@
   {
    "path": "src/civilizations/settlement.ts",
    "folder": "civilizations",
-   "lines": 378,
+   "lines": 383,
    "about": "Settlements: founding, the monthly cycle (economy -> demography -> construction -> health/migration), yearly upkeep (territory, education, access), transfer between civilizations and destruction."
   },
   {
@@ -400,13 +400,13 @@
   {
    "path": "src/civilizations/urban.ts",
    "folder": "civilizations",
-   "lines": 905,
+   "lines": 906,
    "about": "Urban development. Each settlement runs at most one construction project at a time, chosen by utility from its measured needs (housing pressure, food deficit, material shortages, unworked deposits, energy deficit, services per capita, threats, transport links)"
   },
   {
    "path": "src/config/balance.ts",
    "folder": "config",
-   "lines": 344,
+   "lines": 354,
    "about": "Balance parameters. Every gameplay coefficient lives here (not scattered as magic numbers) so it can be tuned, tested for sensitivity and adjusted at runtime from the developer panel."
   },
   {
@@ -502,7 +502,7 @@
   {
    "path": "src/economy/production.ts",
    "folder": "economy",
-   "lines": 802,
+   "lines": 803,
    "about": "Settlement economy (monthly): labour allocation, food, materials, industry, energy, services and household consumption — all in physical units that flow through the settlement's food store and the civilization's national market stock."
   },
   {
@@ -1216,7 +1216,7 @@
   {
    "path": "src/world/environment.ts",
    "folder": "world",
-   "lines": 390,
+   "lines": 391,
    "about": "Environment & climate."
   },
   {
@@ -1263,8 +1263,13 @@
    "about": "Round 7: buildings are built up, renovated and redeveloped; new towns start in their era's homes; road networks share trunk lines."
   },
   {
+   "path": "tests/civilizations/condition-effects.test.ts",
+   "cases": 4,
+   "about": ""
+  },
+  {
    "path": "tests/civilizations/condition.test.ts",
-   "cases": 8,
+   "cases": 11,
    "about": ""
   },
   {

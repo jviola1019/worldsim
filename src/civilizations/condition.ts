@@ -18,12 +18,16 @@ export function hasCondition(m: TileMap, i: number): boolean {
   return t !== B.NONE && t !== B.RUINS && t !== B.CRATER && t !== B.CONSTRUCTION;
 }
 
-/** Infrastructure share the default budget spends (civ.ts): spending at this share leaves wear unchanged. */
-const DEFAULT_INFRA_SHARE = 0.15;
+/** Disaster damage multiplier for the tile's building: 1 + condDisaster × (1 − cond/255) on standing anchors, 1 otherwise. */
+export function disasterMult(m: TileMap, i: number): number {
+  // shortcut: a multi-tile building's PART tiles roll at ×1, not at the anchor's multiplier; upgrade if footprint damage must track wear
+  if (!hasCondition(m, i)) return 1;
+  return 1 + BALANCE.condDisaster * (1 - m.cond[i] / 255);
+}
 
 /** Condition lost per year by one building: upkeep scales wear between ×0.75 and ×1.5, rushing doubles it. */
 export function wearPerYear(civ: Civ, rushed: boolean): number {
-  const upkeep = clamp(1.5 - (civ.budget.infrastructure / DEFAULT_INFRA_SHARE) * 0.5, 0.75, 1.5);
+  const upkeep = clamp(1.5 - (civ.budget.infrastructure / BALANCE.defaultInfraShare) * 0.5, 0.75, 1.5);
   return BALANCE.condWearYear * (rushed ? BALANCE.condRushWear : 1) * upkeep;
 }
 
@@ -47,6 +51,7 @@ function wornCond(cond: number, wear: number, i: number, tick: number): number {
 export function conditionYearly(sim: Sim, s: Settlement, civ: Civ): void {
   const m = sim.w.map;
   const failing: number[] = [];
+  // buildings sit within s.radius + 1 <= 14 of the centre (eachOwnTile), inside bldTiles' radius 16
   for (const i of bldTiles(sim, s.id)) {
     if (!hasCondition(m, i)) continue;
     m.cond[i] = wornCond(m.cond[i], wearPerYear(civ, (m.bldFlags[i] & BLDF.RUSHED) !== 0), i, sim.w.tick);
@@ -55,7 +60,7 @@ export function conditionYearly(sim: Sim, s: Settlement, civ: Civ): void {
   for (const i of failing) {
     const housing = BUILDINGS[m.bld[i]]?.housing ?? 0;
     removeBuilding(sim, i, true);
-    if (housing > 0) removePeople(sim, s, 0.02 * housing, 'collapse');
+    if (housing > 0) removePeople(sim, s, BALANCE.condCollapseDeath * housing, 'collapse');
   }
   if (failing.length) {
     logEvent(sim, {
@@ -86,8 +91,8 @@ export function conditionYearly(sim: Sim, s: Settlement, civ: Civ): void {
   s.poorShare = live.length ? poor / live.length : 0;
 }
 
-/** Housing multiplier from city condition: full at condPoor and above, 0.6 at zero. */
+/** Housing and staffing multiplier from city condition: full at condPoor and above, condFloor at zero. */
 export function condFactor(s: Settlement): number {
   const c = s.cond ?? 1;
-  return c >= BALANCE.condPoor ? 1 : lerp(0.6, 1, c / BALANCE.condPoor);
+  return c >= BALANCE.condPoor ? 1 : lerp(BALANCE.condFloor, 1, c / BALANCE.condPoor);
 }

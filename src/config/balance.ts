@@ -334,6 +334,16 @@ export const BALANCE = {
   condCollapse: 0.12,
   /** [S] Yearly chance that a building below condCollapse collapses (the footprint is removed, a few residents die). */
   condCollapseRate: 0.02,
+  /** [S] Housing and staffing at zero condition, as a share of full (linear from condPoor). Stylized: the spec's 60 %, no data behind it. */
+  condFloor: 0.6,
+  /** [S] Share of a collapsed house's housing that its residents lose as dead (individual mode rounds up to whole persons). */
+  condCollapseDeath: 0.02,
+  /** [S] Infrastructure budget share of the default civ (civ.ts newCiv budget literal): wear is unchanged at this share. */
+  defaultInfraShare: 0.15,
+  /** [S] Disaster damage multiplier gained at zero condition: a roll is ×(1 + condDisaster × (1 − cond/255)), so 2.5 at zero. */
+  condDisaster: 1.5,
+  /** [S] Unrest a city settles at per unit of poorShare (steady state of the monthly unrest update). */
+  condUnrest: 0.15,
 
   // ---------------- pacing
   /** [T] Most simulation ticks run per rendered frame (adaptive cap; performance only, no effect on history). */

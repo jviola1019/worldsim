@@ -24,6 +24,7 @@ import { huntHerds, localHeat } from '../ecology/ecology';
 import { workforceFromCohorts } from '../population/demography';
 import { logEvent } from '../history/events';
 import { coolingYieldMult } from '../civilizations/endings';
+import { condFactor } from '../civilizations/condition';
 
 // ---------------------------------------------------------------- sites cache
 
@@ -376,7 +377,7 @@ export function settlementEconomy(sim: Sim, s: Settlement, civ: Civ, month: numb
     const a = Math.min(free, jobs);
     free -= a;
     emp[BUILDINGS[type].sector] += a;
-    return a / jobs;
+    return (a / jobs) * condFactor(s);
   };
   // energy first for workers: power buildings are staffed before anything else (same order as produceEnergy)...
   const energyStaff = new Map<number, number>();

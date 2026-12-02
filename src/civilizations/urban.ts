@@ -19,6 +19,7 @@ import { markTile, markOverlay } from '../sim/context';
 import { PARK_SHARE, streetBand } from '../economy/traffic';
 import { B, eraToTier, type BuildingId } from './buildingTypes';
 import { BUILDINGS, RESIDENTIAL, type BuildingDef } from './buildings';
+import { condFactor } from './condition';
 import { BLDF, type TileMap } from '../world/tilemap';
 import { TERRAIN, T, isWaterTerrain } from '../world/terrain';
 import { Good, GOOD_COUNT, DEPOSITS, Deposit, type GoodKey } from '../world/resources';
@@ -107,7 +108,7 @@ function footprintTiles(sim: Sim, tile: number, fp: number): number[] {
 export function recomputeHousing(s: Settlement): void {
   let h = 0;
   for (const def of RESIDENTIAL) h += s.bld[def.id] * def.housing;
-  s.housing = h;
+  s.housing = h * condFactor(s);
 }
 
 // ------------------------------------------------------------------ planning

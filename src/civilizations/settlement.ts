@@ -306,11 +306,16 @@ export function settlementMonthly(sim: Sim, s: Settlement): void {
   localBeliefMonthly(sim, s, civ);
   if (month === 0) s.health = clamp01((lifeExpectancy(q) - 18) / 65);
   if (month % 3 === 1 && (econ.adequacy < 0.75 || s.unrest > 0.6 || s.pop > s.housing * 1.4)) emigrate(sim, s, civ, econ.adequacy);
-  s.unrest = clamp01(s.unrest * 0.97 + (econ.adequacy < 0.85 ? (0.85 - econ.adequacy) * 0.08 : 0));
+  s.unrest = nextUnrest(s.unrest, econ.adequacy, s.poorShare ?? 0);
   // 5. yearly upkeep (first month of the year for this settlement)
   if (month === 0) settlementYearly(sim, s, civ);
   // 6. collapse
   if (s.pop < 1) destroySettlement(sim, s, 'abandoned');
+}
+
+/** Monthly unrest: decays 3 % a month, rises under 85 % food adequacy, and settles near condUnrest × poorShare (poor buildings). */
+export function nextUnrest(unrest: number, adequacy: number, poorShare: number): number {
+  return clamp01(unrest * 0.97 + (adequacy < 0.85 ? (0.85 - adequacy) * 0.08 : 0) + BALANCE.condUnrest * poorShare * 0.03);
 }
 
 function settlementYearly(sim: Sim, s: Settlement, civ: Civ): void {
