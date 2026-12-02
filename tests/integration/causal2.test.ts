@@ -196,7 +196,7 @@ describe('#10 advanced technology stays unavailable without prerequisites or cre
     // own research goes only to the research target, which researchYearly may choose during the step (round 10
     // addendum: a nation with no target picked republicanism, a learnable technology, and the test counted its own
     // research as diffusion); compare everything except each arm's target after the step
-    const progress = (c: Civ, skip: Set<number>) => ids.reduce((a, id) => a + (skip.has(id) ? 0 : c.techs[id]?.progress ?? 0), 0);
+    const progress = (c: Civ, skip: Set<string>) => ids.reduce((a, id) => a + (skip.has(id) ? 0 : c.techs[id]?.progress ?? 0), 0);
     // same nation, same instant: once with its contacts, once without any
     const A = clone(base), B = clone(base);
     const ca = A.w.civs.get(target.id)!, cb = B.w.civs.get(target.id)!;
