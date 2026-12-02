@@ -212,6 +212,12 @@ function take(civ: Civ, g: number, amount: number, access: number): number {
   return got;
 }
 
+/** Electricity for one user: its share of what it asks for; the unmet part still counts as wanted (acc.want). */
+function takeEnergy(civ: Civ, asked: number, share: number, access: number): number {
+  civ.acc.want[Good.ENERGY] += asked * (1 - share);
+  return take(civ, Good.ENERGY, asked * share, access);
+}
+
 function give(civ: Civ, g: number, amount: number): void {
   if (amount <= 0) return;
   civ.stock[g] += amount;
@@ -379,8 +385,11 @@ export function settlementEconomy(sim: Sim, s: Settlement, civ: Civ, month: numb
     return a / jobs;
   };
   // energy first for workers: power buildings are staffed before anything else (same order as produceEnergy)...
+  // fossil plants are staffed only as far as the nation's fuel can run them (round 11, 8d): an idle plant took the
+  // labour mines need, and produces nothing. Output is still capped by the fuel actually taken (produceEnergy).
+  const fuelFrac = s.bld[B.POWER_FOSSIL] ? fuelCover(sim, civ) : 1;
   const energyStaff = new Map<number, number>();
-  for (const [t, l] of [[B.POWER_FOSSIL, 1 - automation * 0.5], [B.POWER_NUCLEAR, 1 - automation * 0.4], [B.SOLAR, 1], [B.WIND, 1], [B.HYDRO, 1], [B.FUSION, 1 - automation * 0.5]] as const) energyStaff.set(t, staff(t, l));
+  for (const [t, l] of [[B.POWER_FOSSIL, (1 - automation * 0.5) * fuelFrac],[B.POWER_NUCLEAR, 1 - automation * 0.4], [B.SOLAR, 1], [B.WIND, 1], [B.HYDRO, 1], [B.FUSION, 1 - automation * 0.5]] as const) energyStaff.set(t, staff(t, l));
   // extraction
   const lumberStaff = staff(B.LUMBER, 1 - robotics * 0.6);
   if (lumberStaff > 0) {
@@ -402,28 +411,47 @@ export function settlementEconomy(sim: Sim, s: Settlement, civ: Civ, month: numb
   // to draw fuel before the mines produced it, so industry took every new tonne and plants stood idle)
   produceEnergy(sim, s, civ, (t) => energyStaff.get(t) ?? 0, automation, sites, access);
 
-  // processing & manufacturing
+  // processing & manufacturing. All staffing comes first, in the order it always was, so the labour split is unchanged.
+  // Then each electricity user's demand is known and a shortage is shared pro-rata (round 11, 8d): every user gets the
+  // same share of what it asks for; the coal fallbacks still cover each user's unmet part.
   const armsWanted = civ.stock[Good.ARMS] < armsTarget(civ);
   const smithStaff = staff(B.SMITHY, 1);
-  if (smithStaff > 0) smithing(civ, s, (s.bld[B.SMITHY] * BALANCE.smithyOutput * (1 + caps.crafts) * smithStaff) / 12, armsWanted, access);
   const steelStaff = staff(B.STEEL_MILL, 1 - automation * 0.7);
+  const steelCap = (s.bld[B.STEEL_MILL] * 32000 * steelStaff * (1 + Math.max(0, caps.industry - 1))) / 12;
+  staff(B.MILL, 1);
+  const workshopStaff = staff(B.WORKSHOP, 1 - automation * 0.5);
+  const factoryStaff = staff(B.FACTORY, 1 - automation);
+  // automation both cuts the labor a plant needs (staffing above) and raises what each plant turns out
+  const factoryCap = (s.bld[B.FACTORY] * BALANCE.factoryOutput * (1 + Math.max(0, caps.industry - 1)) * (1 + automation) * factoryStaff) / 12;
+  staff(B.REFINERY, 1 - automation * 0.6);
+  const fabStaff = staff(B.CHIP_FAB, 1 - automation * 0.5);
+  const fabCap = (s.bld[B.CHIP_FAB] * 7000 * fabStaff * (1 + caps.computing * 0.2)) / 12;
+  const robStaff = staff(B.ROBOT_FACTORY, 1);
+  const robCap = (s.bld[B.ROBOT_FACTORY] * 24000 * robStaff * (1 + caps.ai)) / 12;
+  // electricity asked for at this staffing: steel's share of arc furnaces (round 8: more under climate policy), factories
+  // 45% of capacity when electric, chip fabs 2 per unit, robots 1 per unit, households their demand
+  const green = steelGreenShare(civ);
+  const steelEnergy = (steelCap * 0.6 * green) / BALANCE.fossilFuelPerEnergy;
+  const electric = civ.caps.electrification >= 0.3;
+  const energyAsked = steelEnergy + (electric && caps.industry > 0 ? factoryCap * 0.45 : 0) + fabCap * 2 + robCap + householdDemand(civ)[Good.ENERGY] * pop / 12;
+  // one national share for every user, whatever its settlement's place in the month's order: the year's electricity made
+  // so far over the year's asks so far (energy is not stored, and the stock is drawn by settlement, so a per-settlement
+  // share would let the first settlements take all of it)
+  const elecShare = energyAsked > 0 ? Math.min(1, civ.acc.prod[Good.ENERGY] / (civ.acc.want[Good.ENERGY] + energyAsked)) : 1;
+  if (smithStaff > 0) smithing(civ, s, (s.bld[B.SMITHY] * BALANCE.smithyOutput * (1 + caps.crafts) * smithStaff) / 12, armsWanted, access);
   if (steelStaff > 0) {
-    const cap = (s.bld[B.STEEL_MILL] * 32000 * steelStaff * (1 + Math.max(0, caps.industry - 1))) / 12;
+    const cap = steelCap;
     const iron = take(civ, Good.IRON, cap * 1.3, access);
     // Round 8: electric steelmaking (arc furnaces, hydrogen) replaces part of the coal in electrified nations,
     // more under climate policy. Steel was ~73% of a modern world's emissions; the electricity is drawn from the
     // grid, and any shortfall falls back to coal.
-    const green = steelGreenShare(civ);
-    const energyNeed = cap * 0.6 * green / BALANCE.fossilFuelPerEnergy;
-    const greenCoal = energyNeed > 0 ? take(civ, Good.ENERGY, energyNeed, access) * BALANCE.fossilFuelPerEnergy : 0;
+    const greenCoal = steelEnergy > 0 ? takeEnergy(civ, steelEnergy, elecShare, access) * BALANCE.fossilFuelPerEnergy : 0;
     const coal = take(civ, Good.COAL, Math.max(0, cap * 0.6 - greenCoal), access);
     const made = Math.min(iron / 1.3, (coal + greenCoal) / 0.6);
     give(civ, Good.METAL, made);
     out[Good.METAL] += made * 12 * 0.1;
     civ.acc.emissions += coal * 1.0;
   }
-  staff(B.MILL, 1);
-  const workshopStaff = staff(B.WORKSHOP, 1 - automation * 0.5);
   if (workshopStaff > 0) {
     const mills = Math.min(3, s.bld[B.MILL]);
     const cap = (s.bld[B.WORKSHOP] * BALANCE.workshopOutput * (1 + caps.crafts) * (1 + 0.12 * mills) * workshopStaff) / 12;
@@ -435,27 +463,22 @@ export function settlementEconomy(sim: Sim, s: Settlement, civ: Civ, month: numb
     const gold = take(civ, Good.GOLD, cap * 0.02, access);
     give(civ, Good.LUXURY, gold * 5);
   }
-  const factoryStaff = staff(B.FACTORY, 1 - automation);
-  // automation both cuts the labor a plant needs (staffing above) and raises what each plant turns out
-  if (factoryStaff > 0 && caps.industry > 0) manufacture(sim, civ, s, (s.bld[B.FACTORY] * BALANCE.factoryOutput * (1 + Math.max(0, caps.industry - 1)) * (1 + automation) * factoryStaff) / 12, armsWanted, access);
-  staff(B.REFINERY, 1 - automation * 0.6);
-  const fabStaff = staff(B.CHIP_FAB, 1 - automation * 0.5);
+  if (factoryStaff > 0 && caps.industry > 0) manufacture(sim, civ, s, factoryCap, armsWanted, access, elecShare);
   if (fabStaff > 0) {
-    const cap = (s.bld[B.CHIP_FAB] * 7000 * fabStaff * (1 + caps.computing * 0.2)) / 12;
+    const cap = fabCap;
     const rare = take(civ, Good.RARE, cap * 0.1, access);
     const mach = take(civ, Good.MACHINERY, cap * 0.05, access);
-    const energy = take(civ, Good.ENERGY, cap * 2, access);
+    const energy = takeEnergy(civ, cap * 2, elecShare, access);
     // silicon and copper are everywhere; rare metals (dopants, specialty alloys) lift a fab from 40% to full output
     const made = Math.min(cap, rare / 0.1 + cap * 0.4, mach / 0.05 + cap * 0.5, energy / 2);
     give(civ, Good.ELECTRONICS, made);
     out[Good.ELECTRONICS] += made * 12 * 0.1;
   }
-  const robStaff = staff(B.ROBOT_FACTORY, 1);
   if (robStaff > 0) {
-    const cap = (s.bld[B.ROBOT_FACTORY] * 24000 * robStaff * (1 + caps.ai)) / 12;
+    const cap = robCap;
     const metal = take(civ, Good.METAL, cap * 0.5, access);
     const elec = take(civ, Good.ELECTRONICS, cap * 0.15, access);
-    const energy = take(civ, Good.ENERGY, cap, access);
+    const energy = takeEnergy(civ, cap, elecShare, access);
     const made = Math.min(cap, metal / 0.5, elec / 0.15, energy);
     give(civ, Good.MACHINERY, made * 0.6);
     give(civ, Good.GOODS, made * 2);
@@ -531,7 +554,7 @@ export function settlementEconomy(sim: Sim, s: Settlement, civ: Civ, month: numb
     const reserve = RESERVED.has(g) && industrial ? civ.population * BALANCE.constructionReserve : 0;
     const stock = Math.max(0, civ.stock[g] - reserve);
     const avail = Math.min(stock * access, Math.max(want, stock * share));
-    const got = Math.min(want, avail);
+    const got = Math.min(g === Good.ENERGY ? want * elecShare : want, avail); // electricity: the same share as industry
     civ.stock[g] -= got;
     civ.acc.use[g] += got;
     consValue += got * civ.prices[g];
@@ -623,12 +646,12 @@ function smithing(civ: Civ, s: Settlement, cap: number, armsWanted: boolean, acc
   s.output[Good.METAL] += (made - arms) * 12 * 0.1;
 }
 
-function manufacture(sim: Sim, civ: Civ, s: Settlement, cap: number, armsWanted: boolean, access: number): void {
+function manufacture(sim: Sim, civ: Civ, s: Settlement, cap: number, armsWanted: boolean, access: number, elecShare: number): void {
   const electric = civ.caps.electrification >= 0.3;
   let energyOk = 1;
   if (electric) {
     const need = cap * 0.45;
-    const got = take(civ, Good.ENERGY, need, access);
+    const got = takeEnergy(civ, need, elecShare, access);
     energyOk = need > 0 ? got / need : 1;
     if (energyOk < 0.6) {
       // fall back to direct coal/steam for part of the plant
