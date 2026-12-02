@@ -46,6 +46,7 @@ export function placeBuilding(sim: Sim, s: Settlement, type: number, tile: numbe
     markTile(sim, t);
     addBldTile(sim, s.id, t);
   }
+  m.cond[tile] = 255;
   s.bld[type]++;
   if (def?.category === 'residential') s.housing += def.housing;
   markSitesDirty(sim, s.id);

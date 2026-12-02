@@ -1,10 +1,10 @@
 {
  "generated": "2026-12-02",
  "totals": {
-  "srcFiles": 152,
-  "srcLines": 44757,
-  "testFiles": 72,
-  "testCases": 532
+  "srcFiles": 153,
+  "srcLines": 44784,
+  "testFiles": 73,
+  "testCases": 537
  },
  "folders": [
   {
@@ -49,10 +49,10 @@
   },
   {
    "name": "civilizations",
-   "files": 10,
-   "lines": 2814,
+   "files": 11,
+   "lines": 2826,
    "deps": {
-    "world": 7,
+    "world": 8,
     "sim": 21,
     "culture": 4,
     "core": 8,
@@ -90,7 +90,7 @@
   {
    "name": "world",
    "files": 8,
-   "lines": 2523,
+   "lines": 2527,
    "deps": {
     "sim": 7,
     "core": 12,
@@ -250,12 +250,13 @@
   {
    "name": "persistence",
    "files": 4,
-   "lines": 641,
+   "lines": 652,
    "deps": {
     "sim": 4,
     "config": 3,
     "powers": 1,
-    "world": 2
+    "world": 2,
+    "civilizations": 1
    }
   },
   {
@@ -355,6 +356,12 @@
    "about": "Civilizations: creation (from bands, splits, secessions or presets), cultures and languages, identity (name, color, emblem), personality, and extinction (kept in history)."
   },
   {
+   "path": "src/civilizations/condition.ts",
+   "folder": "civilizations",
+   "lines": 11,
+   "about": "Building condition: which tiles carry a condition value (TileMap.cond), shared by the save migration and urban code."
+  },
+  {
    "path": "src/civilizations/endings.ts",
    "folder": "civilizations",
    "lines": 214,
@@ -393,7 +400,7 @@
   {
    "path": "src/civilizations/urban.ts",
    "folder": "civilizations",
-   "lines": 904,
+   "lines": 905,
    "about": "Urban development. Each settlement runs at most one construction project at a time, chosen by utility from its measured needs (housing pressure, food deficit, material shortages, unworked deposits, energy deficit, services per capita, threats, transport links)"
   },
   {
@@ -609,7 +616,7 @@
   {
    "path": "src/persistence/migrations.ts",
    "folder": "persistence",
-   "lines": 33,
+   "lines": 39,
    "about": "Save-format migrations."
   },
   {
@@ -621,7 +628,7 @@
   {
    "path": "src/persistence/serialize.ts",
    "folder": "persistence",
-   "lines": 344,
+   "lines": 349,
    "about": "World serialization (save format v1)."
   },
   {
@@ -1239,7 +1246,7 @@
   {
    "path": "src/world/tilemap.ts",
    "folder": "world",
-   "lines": 210,
+   "lines": 214,
    "about": "TileMap: the geographic state of the world in data-oriented typed arrays (one array per attribute, index = y * w + x)."
   },
   {
@@ -1404,6 +1411,11 @@
    "path": "tests/modes/realEvents.test.ts",
    "cases": 3,
    "about": "Round 10 addendum (owner): \"realistic mode should include all technically possible scenarios and events\" and nothing that is not."
+  },
+  {
+   "path": "tests/persistence/condition-save.test.ts",
+   "cases": 5,
+   "about": ""
   },
   {
    "path": "tests/persistence/device.test.ts",
