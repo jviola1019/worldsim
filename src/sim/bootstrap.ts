@@ -88,7 +88,7 @@ export function seedLife(sim: Sim): void {
   if (st.startEra > 1) {
     // a nation founded later can claim tiles an earlier one farmed (territory is taken as each founds), so every
     // town is fitted to its land again once all nations stand
-    for (const civ of w.civs.values()) fitPeopleToLand(sim, civ);
+    for (const civ of w.civs.values()) fitNationToLand(sim, civ);
     // everyone nearby knows each other at the start of a developed world
     const civs = [...w.civs.values()];
     for (const a of civs) for (const b of civs) if (a.id < b.id) {
@@ -285,8 +285,18 @@ export function developedCiv(sim: Sim, x: number, y: number, species: SpeciesKey
   i.techGovernance = era >= 11 ? rng.range(0, 0.7) : 0;
   // population scaled by era
   const capPop = Math.round([0, 200, 1500, 5000, 12000, 20000, 40000, 80000, 200000, 400000, 800000, 1500000, 2000000][Math.min(12, era)] * rng.range(0.6, 1.3));
-  const cap = foundSettlement(sim, civ, x, y, { pop: capPop, quiet: true });
+  // round 11 (famine v2): the nation's people follow one rank-size distribution over its towns (the k-th largest holds
+  // 1/k of the largest, BALANCE.startTownZipf = 1) instead of a capital plus small satellites. The total is the old one
+  // in expectation (the capital plus a satellite of 0.25 capital each); the capital is rank 1 with probability
+  // BALANCE.capitalLargest, else a lower rank, so a satellite can be the largest town (as in China's largest cities).
   const others = rng.int(2, 3 + Math.floor(era / 2));
+  const total = capPop * (1 + 0.25 * others);
+  const weights = Array.from({ length: others + 1 }, (_, r) => 1 / Math.pow(r + 1, BALANCE.startTownZipf));
+  const wSum = weights.reduce((a, b) => a + b, 0);
+  const sizes = weights.map((v) => Math.round((total * v) / wSum)).sort((a, b) => b - a);
+  const capRank = rng.chance(BALANCE.capitalLargest) ? 0 : rng.int(1, others);
+  const cap = foundSettlement(sim, civ, x, y, { pop: sizes[capRank], quiet: true });
+  const satellites = sizes.filter((_, r) => r !== capRank);
   for (let k = 0; k < others; k++) {
     for (let t = 0; t < 30; t++) {
       const a = rng.range(0, Math.PI * 2);
@@ -297,7 +307,7 @@ export function developedCiv(sim: Sim, x: number, y: number, species: SpeciesKey
       const ii = w.map.idx(sx, sy);
       if (w.map.isWater(ii) || w.map.settle[ii] || !TERRAIN[w.map.terrain[ii]].buildable) continue;
       if ([...w.settlements.values()].some((s) => Math.hypot(s.x - sx, s.y - sy) < 5)) continue;
-      foundSettlement(sim, civ, sx, sy, { pop: Math.round(capPop * rng.range(0.1, 0.4)), quiet: true });
+      foundSettlement(sim, civ, sx, sy, { pop: satellites[k], quiet: true });
       break;
     }
   }
@@ -322,7 +332,7 @@ export function developedCiv(sim: Sim, x: number, y: number, species: SpeciesKey
     recomputeTerritory(sim, s);
   }
   layOutFarmland(sim, civ);
-  fitPeopleToLand(sim, civ);
+  fitNationToLand(sim, civ);
   for (let k = 0; k < 6; k++) infrastructureYearly(sim, civ);
   if (era >= 3 && rng.chance(0.85)) {
     const r = foundReligion(sim, cap, civ);
@@ -373,7 +383,7 @@ function applyCollapseScenario(sim: Sim): void {
 /**
  * Share of the planned starting population the civ's land can feed (≤ 1): arable land within reach of its
  * towns (not water, not another nation's), a third of it farmed at the civ's technology, plus foraging.
- * An a-priori estimate that sizes only the starting national food pool (towns are fitted by fitPeopleToLand).
+ * An a-priori estimate that sizes only the starting national food pool (a nation is fitted to its land by fitNationToLand).
  */
 function landFit(sim: Sim, civ: Civ): number {
   const w = sim.w;
@@ -435,17 +445,18 @@ function layOutFarmland(sim: Sim, civ: Civ): void {
 }
 
 /**
- * Each town holds only the people its own land can feed once its farms are laid out: a town that ran out of land
- * shrinks to fit (no lower than 150 people, as before) and a town is never grown. Was one civ-wide factor applied
- * before building, which shrank towns that had land and left the capital short.
+ * Round 11 (famine v2, owner decision): a developed nation feeds its towns together, since food moves between the towns of
+ * a nation each month (production.ts national pool). A nation shrinks only when its own land cannot feed its whole
+ * population: then every town is scaled by the same factor (no lower than 150 people). A town with too little land of its
+ * own is never shrunk for that alone (it was, before, so the capital and the largest towns lost their people).
  */
-function fitPeopleToLand(sim: Sim, civ: Civ): void {
-  for (const sid of civ.settlements) {
-    const s = sim.w.settlements.get(sid)!;
-    if (s.mode !== 'cohort') continue;
-    const need = townFoodTarget(s.pop);
-    const fit = need > 0 ? Math.min(1, ownFoodYear(sim, civ, s) / need) : 1;
-    if (fit >= 1) continue;
+function fitNationToLand(sim: Sim, civ: Civ): void {
+  const towns = [...civ.settlements].map((id) => sim.w.settlements.get(id)!).filter((s) => s.mode === 'cohort');
+  const need = towns.reduce((a, s) => a + townFoodTarget(s.pop), 0);
+  const have = towns.reduce((a, s) => a + ownFoodYear(sim, civ, s), 0);
+  const fit = need > 0 ? Math.min(1, have / need) : 1;
+  if (fit >= 1) return;
+  for (const s of towns) {
     const k = Math.min(1, Math.max(fit, 150 / Math.max(1, s.pop)));
     s.cohorts = s.cohorts.map((v) => v * k);
     s.pop = cohortTotal(s.cohorts);
