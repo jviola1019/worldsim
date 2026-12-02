@@ -1,0 +1,9 @@
+int-elec: Kingdom of Raichuk fossil plants 45 · coal mined a year 19725 · energy a year 89659 · alive true
+int-elec-1: Traetraerdese Oligarchy fossil plants 45 · coal mined a year 0 · energy a year 0 · alive true
+int-elec-2: Kingdom of Trairn fossil plants 41 · coal mined a year 6971 · energy a year 55506 · alive true
+int-elec-3: Kingdom of Equerd fossil plants 32 · coal mined a year 0 · energy a year 29625 · alive true
+int-elec-4: Kingdom of Zianaerk fossil plants 0 · coal mined a year 61697 · energy a year 0 · alive true
+int-elec-5: Sudeorese Empire fossil plants 22 · coal mined a year 5935 · energy a year 26610 · alive true
+int-elec-6: Jiafajuishian Oligarchy fossil plants 30 · coal mined a year 29143 · energy a year 124175 · alive true
+int-elec-7: Holy State of Flongtong fossil plants 56 · coal mined a year 0 · energy a year 61025 · alive true
+exit 0
