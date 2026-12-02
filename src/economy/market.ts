@@ -142,7 +142,7 @@ export function civEconomyYearly(sim: Sim, civ: Civ, exportsValue: number, impor
   e.revenue = revenue;
   e.spending = spending + interest;
   e.unemployment = acc.workers > 0 ? acc.unemployed / acc.workers : 0;
-  e.energyUse = acc.energyUse + acc.use[Good.ENERGY];
+  e.energyUse = acc.use[Good.ENERGY]; // includes the households (acc.energyUse is a part of it)
   e.emissions = acc.emissions;
   e.laborProductivity = acc.workers > 0 ? (gdp / acc.workers) * 12 : 0;
   // sectors: agriculture, resources, industry, construction, services
@@ -168,6 +168,7 @@ export function civEconomyYearly(sim: Sim, civ: Civ, exportsValue: number, impor
   e.livingStandard = civ.population > 0 ? ls / civ.population : 1;
   e.inequality = clamp(0.3 + 0.25 * (1 - civ.inst.participation) * (civ.caps.currency > 0 ? 1 : 0.3) + 0.1 * civ.caps.finance - 0.25 * civ.inst.welfare + gini(pros) * 0.5, 0.15, 0.75);
   civ.fossilDispatch = fossilDispatch(civ);
+  civ.fuelMined = acc.prod[Good.COAL] + acc.prod[Good.OIL] + acc.prod[Good.GAS];
   // reset accumulators
   acc.energyFossil = 0;
   acc.prod.fill(0);
@@ -195,7 +196,9 @@ export function fossilDispatch(civ: Civ): number {
   const fossil = acc.energyFossil ?? 0;
   const prev = civ.fossilDispatch ?? 1;
   if (fossil <= 0 || prev <= 0) return 1;
-  const used = acc.energyUse + acc.use[Good.ENERGY];
+  // the demand asked for, not the power served: a supply-short nation read its own shortfall as no demand and fell to the
+  // floor (round 11, pass 2: Faumefli burnt 20k coal-eq of 763k mined while 61 plants stood)
+  const used = acc.want[Good.ENERGY];
   const clean = Math.max(0, acc.prod[Good.ENERGY] - fossil);
   const fullFossil = fossil / prev;
   return clamp(((used - clean) * 1.1) / fullFossil, 0.1, 1);

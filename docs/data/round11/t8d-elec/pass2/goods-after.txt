@@ -1,0 +1,22 @@
+year 10: towns 21, mean goodsPerCap 9.08, towns with spare labour (unemployed > 1) 0
+  Republic of Sveis        Dryngtui         pop 141661.7941494944 goodsPerCap 7.04 unemployed 0 services 27998
+  Republic of Sveis        Svuijuk          pop 20365.89661588818 goodsPerCap 2.02 unemployed 0 services 2725
+  Republic of Sveis        Wevrysh          pop 25209.49300589676 goodsPerCap 1.80 unemployed 0 services 912
+  Republic of Sveis        Hukhoth          pop 47752.446922899 goodsPerCap 1.84 unemployed 0 services 3949
+  Republic of Sveis        Ysvotleang       pop 33124.7715293497 goodsPerCap 2.42 unemployed 0 services 1124
+  Republic of Quis         Cheangum         pop 246486.74434958494 goodsPerCap 4.39 unemployed 0 services 70441
+  Republic of Quis         Quurdheim        pop 97565.01330444729 goodsPerCap 10.23 unemployed 0 services 29727
+  Republic of Quis         Yozhird          pop 37014.79060742823 goodsPerCap 9.28 unemployed 0 services 9886
+  Commonwealth of Kykozcu  Zholsvel         pop 578718.9153689062 goodsPerCap 3.49 unemployed 0 services 198226
+  Commonwealth of Kykozcu  Zhultford        pop 222751.7323898145 goodsPerCap 30.10 unemployed 0 services 67745
+  Commonwealth of Kykozcu  Ulvyzara         pop 227917.4948250803 goodsPerCap 4.25 unemployed 0 services 77390
+  Commonwealth of Kykozcu  Svyglelt         pop 120098.70067861909 goodsPerCap 38.27 unemployed 0 services 33611
+  Commonwealth of Kykozcu  Khozane          pop 87878.04581079086 goodsPerCap 22.86 unemployed 0 services 25347
+  Commonwealth of Kykozcu  Bylglazhoz       pop 181447.0023679885 goodsPerCap 22.48 unemployed 0 services 59926
+  Commonwealth of Kykozcu  Oglapadal        pop 6953.164162335364 goodsPerCap 0.91 unemployed 0 services 0
+  Commonwealth of Kykozcu  Jacuglu          pop 606.1833551823743 goodsPerCap 0.91 unemployed 0 services 0
+  Kingdom of Fliathniak    Cheampoan        pop 161545.29444896872 goodsPerCap 7.97 unemployed 0 services 51583
+  Kingdom of Fliathniak    Choamnoath       pop 24438.581872488838 goodsPerCap 10.78 unemployed 0 services 5489
+  Republic of Phukhukez    Zaevik           pop 159617.19854098797 goodsPerCap 5.04 unemployed 0 services 48361
+  Republic of Phukhukez    Chugraez         pop 36689.64353836082 goodsPerCap 3.64 unemployed 0 services 5488
+  Republic of Phukhukez    Zaerkgioz        pop 2972.0980167614352 goodsPerCap 0.90 unemployed 0 services 0

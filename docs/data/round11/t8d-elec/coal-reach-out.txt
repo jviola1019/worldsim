@@ -1,0 +1,61 @@
+﻿Republic of Bruidruilt: coal tiles 25
+   tile 54,13 town Chobrond dist 1.0 radius 2.0 mined no built bld 61 deposit Coal amount 43359
+   tile 54,14 town Chobrond dist 1.4 radius 2.0 mined no built empty deposit Coal amount 81032
+   tile 55,14 town Yuphill dist 4.1 radius 4.3 mined no built empty deposit Coal amount 45090
+   tile 55,15 town Yuphill dist 3.2 radius 4.3 mined yes built bld 17 deposit Coal amount 88717
+   tile 14,16 town Yinuix dist 5.8 radius 6.8 mined yes built bld 17 deposit Coal amount 38837
+   tile 14,17 town Yinuix dist 6.4 radius 6.8 mined yes built bld 17 deposit Coal amount 77586
+   tile 15,17 town Shoshix dist 8.5 radius 13.0 mined yes built bld 17 deposit Coal amount 86490
+   tile 15,18 town Shoshix dist 7.6 radius 13.0 mined yes built bld 17 deposit Coal amount 47083
+   tile 53,22 town Nundnuchix dist 5.1 radius 6.4 mined yes built bld 17 deposit Coal amount 34451
+   tile 17,23 town Shoshix dist 2.2 radius 13.0 mined yes built bld 17 deposit Coal amount 43179
+   tile 52,23 town Nundnuchix dist 4.5 radius 6.4 mined yes built bld 17 deposit Coal amount 37702
+   tile 17,24 town Shoshix dist 1.4 radius 13.0 mined yes built bld 17 deposit Coal amount 80379
+   tile 52,24 town Nundnuchix dist 3.6 radius 6.4 mined yes built bld 17 deposit Coal amount 47513
+   tile 17,25 town Shoshix dist 1.0 radius 13.0 mined yes built bld 17 deposit Coal amount 58963
+   tile 53,25 town Nundnuchix dist 2.2 radius 6.4 mined yes built bld 17 deposit Coal amount 51953
+   tile 54,25 town Nundnuchix dist 2.0 radius 6.4 mined yes built bld 17 deposit Coal amount 87451
+   tile 18,26 town Shoshix dist 1.0 radius 13.0 mined yes built bld 17 deposit Coal amount 66810
+   tile 17,27 town Shoshix dist 2.2 radius 13.0 mined yes built bld 17 deposit Coal amount 74242
+   tile 19,27 town Shoshix dist 2.2 radius 13.0 mined yes built bld 17 deposit Coal amount 75000
+   tile 72,27 town Luigroll dist 0.0 radius 3.0 mined no built bld 3 deposit Coal amount 36290
+   tile 73,28 town Luigroll dist 1.4 radius 3.0 mined yes built bld 17 deposit Coal amount 86756
+   tile 18,29 town Shoshix dist 4.0 radius 13.0 mined yes built bld 17 deposit Coal amount 69852
+   tile 72,29 town Luigroll dist 2.0 radius 3.0 mined no built bld 10 deposit Coal amount 89170
+   tile 73,29 town Luigroll dist 2.2 radius 3.0 mined yes built bld 17 deposit Coal amount 57214
+   tile 17,30 town Shoshix dist 5.1 radius 13.0 mined no built bld 10 deposit Coal amount 49498
+Commonwealth of Iasheist: coal tiles 15
+   tile 90,7 town Uidal dist 2.2 radius 3.1 mined yes built bld 17 deposit Coal amount 52478
+   tile 89,8 town Uidal dist 1.0 radius 3.1 mined yes built bld 17 deposit Coal amount 82018
+   tile 90,8 town Uidal dist 1.4 radius 3.1 mined yes built bld 17 deposit Coal amount 34535
+   tile 89,9 town Uidal dist 0.0 radius 3.1 mined no built bld 3 deposit Coal amount 51359
+   tile 90,9 town Uidal dist 1.0 radius 3.1 mined yes built bld 17 deposit Coal amount 45179
+   tile 119,16 town Kousheing dist 5.4 radius 13.0 mined yes built bld 17 deposit Coal amount 85468
+   tile 118,17 town Kousheing dist 5.0 radius 13.0 mined yes built bld 17 deposit Coal amount 48526
+   tile 120,17 town Kousheing dist 4.1 radius 13.0 mined yes built bld 17 deposit Coal amount 66625
+   tile 119,18 town Kousheing dist 3.6 radius 13.0 mined yes built bld 17 deposit Coal amount 80104
+   tile 121,18 town Kousheing dist 3.0 radius 13.0 mined yes built bld 17 deposit Coal amount 40893
+   tile 121,36 town Fastvik dist 2.2 radius 13.0 mined yes built bld 17 deposit Coal amount 53687
+   tile 122,36 town Fastvik dist 2.0 radius 13.0 mined yes built bld 17 deposit Coal amount 66659
+   tile 123,36 town Fastvik dist 2.2 radius 13.0 mined yes built bld 17 deposit Coal amount 71195
+   tile 121,37 town Fastvik dist 3.2 radius 13.0 mined yes built bld 17 deposit Coal amount 40358
+   tile 122,37 town Fastvik dist 3.0 radius 13.0 mined yes built bld 17 deposit Coal amount 65571
+Commonwealth of Pora: coal tiles 9
+   tile 9,81 town Deakeiwyn dist 11.0 radius 13.0 mined yes built bld 17 deposit Coal amount 44911
+   tile 7,82 town Deakeiwyn dist 10.2 radius 13.0 mined yes built bld 17 deposit Coal amount 80345
+   tile 8,82 town Deakeiwyn dist 10.0 radius 13.0 mined yes built bld 17 deposit Coal amount 72213
+   tile 10,96 town Deakeiwyn dist 4.1 radius 13.0 mined yes built bld 17 deposit Coal amount 72979
+   tile 11,96 town Deakeiwyn dist 4.5 radius 13.0 mined yes built bld 17 deposit Coal amount 35562
+   tile 9,97 town Deakeiwyn dist 5.0 radius 13.0 mined yes built bld 17 deposit Coal amount 72201
+   tile 10,97 town Deakeiwyn dist 5.1 radius 13.0 mined yes built bld 17 deposit Coal amount 33258
+   tile 11,97 town Deakeiwyn dist 5.4 radius 13.0 mined yes built bld 17 deposit Coal amount 79470
+   tile 10,98 town Deakeiwyn dist 6.1 radius 13.0 mined yes built bld 17 deposit Coal amount 66464
+Commonwealth of Koazang: coal tiles 8
+   tile 84,36 town Baektlerk dist 2.2 radius 4.9 mined yes built bld 17 deposit Coal amount 40003
+   tile 85,37 town Baektlerk dist 2.2 radius 4.9 mined no built bld 10 deposit Coal amount 34441
+   tile 83,38 town Baektlerk dist 0.0 radius 4.9 mined no built bld 3 deposit Coal amount 79330
+   tile 58,56 town Loukaerk dist 7.1 radius 13.0 mined no built bld 10 deposit Coal amount 35243
+   tile 58,57 town Loukaerk dist 6.4 radius 13.0 mined no built bld 10 deposit Coal amount 40157
+   tile 59,57 town Loukaerk dist 5.7 radius 13.0 mined no built bld 10 deposit Coal amount 50339
+   tile 59,58 town Loukaerk dist 5.0 radius 13.0 mined no built bld 10 deposit Coal amount 63048
+   tile 60,58 town Loukaerk dist 4.2 radius 13.0 mined no built bld 10 deposit Coal amount 56073
