@@ -546,8 +546,8 @@ export function herdsMonthly(sim: Sim): void {
       };
       // task 8 part C (pre-review fix): the half that leaves goes off only through and into country it can live in, else
       // it stays and picks its own way next tick (it used to walk to a random spot up to 12 tiles off, however hostile).
-      // A parent on poor ground (hab < 0.2) is not checked at all, the same exception its own goal search makes
-      // (ecology.ts pickTarget, `floor`)
+      // A parent on poor ground (hab < 0.2) is not checked at all here; pickTarget's `floor`
+      // makes the same exception for its path check
       const goal = Math.floor(nh.ty) * m.w + Math.floor(nh.tx);
       if (hab >= 0.2 && (habitat(sim, sp, goal) < 0.2 || !clearPath(sim, sp, nh, nh.tx, nh.ty))) { nh.tx = nh.x; nh.ty = nh.y; }
       spawn.push(nh);

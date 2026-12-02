@@ -63,6 +63,8 @@ export const BALANCE = {
   omnivoreMeat: 0.2,
   /** [S] Task 5 (owner option A, mature ecosystems): share of the world's herd limit (one herd per 30 tiles) that a natural world starts with, split between land and water by area, every herd at 60-100% of its carrying capacity on good habitat. An untouched planet's wildlife sits near capacity; before, a world started with about 20 herds and its herbivores multiplied 5 to 50 times over the first century, so predators placed at the start starved (life audit). Left below 1 so herds can still split and packs disperse. */
   wildFill: 0.7,
+  /** [S] Round 11 review (F4/F5): most of each realm's herd cap the natural-world seeding fills, whatever the biodiversity. At biodiversity 1.8 the fill was 126% of the caps, so grazers took every slot and no land predator was placed; 0.85 leaves 15% for predators. Chosen, not calibrated (3 seeds at 1.8 checked); binds only above biodiversity about 1.21. */
+  wildFillMax: 0.85,
   /** [E] Task 5 (owner option A): predator biomass a region's prey biomass supports at the start of a natural world (herd units times meat as the biomass measure). Carbone & Gittleman (2002, Science 295: 2273) found about 90 kg of a carnivore species per 10,000 kg of prey, whatever the carnivore's size (research-notes.md §1). */
   predatorPreyBiomass: 0.01,
   // ---------------- monsters and exploration (round 10)

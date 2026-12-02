@@ -108,7 +108,7 @@ export function seedLife(sim: Sim): void {
 
 /**
  * Task 5 (owner option A, mature ecosystems): a natural world starts with its wildlife near carrying capacity, as an
- * untouched planet would be. Herbivores and omnivores fill BALANCE.wildFill of the land share of the herd limit (one
+ * untouched planet would be. Herbivores and omnivores fill BALANCE.wildFill (at most BALANCE.wildFillMax) of the land share of the herd limit (one
  * herd per 30 tiles), fish and whales the water share, each herd on good habitat (at least 0.5) at 60-100% of its
  * capacity; then predators are placed where their realm's prey biomass within 12 tiles (the home search) supports
  * them at BALANCE.predatorPreyBiomass, counting predators already there, and no more than their hunting territory can
@@ -124,10 +124,10 @@ function seedWildlife(sim: Sim): void {
   let land = 0;
   for (let i = 0; i < m.n; i++) if (m.isLand(i)) land++;
   // task 8 part C (review F4/F5): sea and land herds have caps of their own (herdCaps), and seeding stops at each. Above
-  // biodiversity 1.21 the fill stops at 85% of the caps: at 1.8 it was 126% of them, so every realm filled before a
+  // biodiversity about 1.21 the fill stops at BALANCE.wildFillMax (85%) of the caps: at 1.8 it was 126% of them, so every realm filled before a
   // predator was placed, and the sea took the land's share too
   const caps = herdCaps(sim);
-  const fill = Math.min(BALANCE.wildFill * st.biodiversity, 0.85);
+  const fill = Math.min(BALANCE.wildFill * st.biodiversity, BALANCE.wildFillMax);
   const allowed = SPECIES.filter((s) => (st.alien ? s.alien || s.flying : !s.alien) && (!s.megafauna || st.startEra <= 2));
   const grazers = allowed.filter((s) => !s.aquatic && s.diet !== 'predator');
   const placed: { x: number; y: number; key: string; count: number; meat: number; pred: boolean; aquatic: boolean; claim: number }[] = [];
