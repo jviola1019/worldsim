@@ -1,0 +1,7 @@
+wild-0 (547493c, this checkout, world 128x128): y0: herds 417 (land 166, sea 251) raw 542.7 KiB, packed 129.0 KiB · y50: herds 546 (land 212, sea 334) raw 600.1 KiB, packed 150.6 KiB · y200: herds 546 (land 212, sea 334) raw 621.3 KiB, packed 154.0 KiB
+wild-1 (547493c, this checkout, world 128x128): y0: herds 420 (land 166, sea 254) raw 543.4 KiB, packed 125.2 KiB · y50: herds 546 (land 211, sea 335) raw 600.0 KiB, packed 146.0 KiB · y200: herds 546 (land 211, sea 335) raw 622.1 KiB, packed 150.3 KiB
+wild-2 (547493c, this checkout, world 128x128): y0: herds 427 (land 170, sea 257) raw 545.1 KiB, packed 131.9 KiB · y50: herds 546 (land 214, sea 332) raw 600.1 KiB, packed 152.5 KiB · y200: herds 546 (land 214, sea 332) raw 621.8 KiB, packed 156.2 KiB
+wild-3 (547493c, this checkout, world 128x128): y0: herds 427 (land 172, sea 255) raw 544.9 KiB, packed 125.3 KiB · y50: herds 546 (land 212, sea 334) raw 600.6 KiB, packed 145.9 KiB · y200: herds 546 (land 212, sea 334) raw 620.0 KiB, packed 149.0 KiB
+wild-4 (547493c, this checkout, world 128x128): y0: herds 420 (land 152, sea 268) raw 543.4 KiB, packed 122.4 KiB · y50: herds 546 (land 200, sea 346) raw 599.9 KiB, packed 143.0 KiB · y200: herds 546 (land 200, sea 346) raw 621.4 KiB, packed 146.9 KiB
+wild-5 (547493c, this checkout, world 128x128): y0: herds 422 (land 167, sea 255) raw 543.8 KiB, packed 126.6 KiB · y50: herds 546 (land 212, sea 334) raw 600.2 KiB, packed 147.0 KiB · y200: herds 546 (land 212, sea 334) raw 620.9 KiB, packed 151.0 KiB
+largest: 546 herds, raw 622.1 KiB, packed 156.2 KiB
