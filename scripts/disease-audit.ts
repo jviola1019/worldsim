@@ -11,6 +11,8 @@
  * Per band it reports world-years, outbreaks (new natural pathogens), logged epidemics, pandemics drawn and
  * logged per world-century, disease deaths as a share of the population per century, the largest events, and
  * how nations ended (pandemic endings in particular). A pandemic is credited to the band it emerged in.
+ * A pandemic that is force-closed (its `pandemic` flag cleared by closePandemics) is no longer counted as a pandemic:
+ * its later deaths are logged as an ordinary epidemic, so it drops out of the pandemic counts and death shares here.
  */
 import { defaultConfig, presetByKey, eraPeopleDefault } from '../src/config/laws';
 import { createSimulation } from '../src/sim/bootstrap';
