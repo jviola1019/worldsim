@@ -57,7 +57,7 @@ async function run(label, ctxOpts) {
   await page.locator('.cat').first().click();
   const tool = page.locator('.tool, .tools button').first();
   if (await tool.count()) { await tool.click(); check(`${label}: tool selectable`, (await page.locator('[aria-pressed=true]').count()) > 0); }
-  await page.keyboard.press('Escape').catch(() => {});
+  await page.keyboard.press('Escape').catch(() => {}); // cleanup: the sheet or power may already be closed, and no later check depends on it
   // layers + past borders
   await page.getByLabel('Map layers').click();
   await page.getByText('Past borders').click();
@@ -159,7 +159,7 @@ async function run(label, ctxOpts) {
   const showCap = page.getByText('Show capital');
   if (await showCap.count()) await showCap.first().click();
   await page.waitForTimeout(400);
-  await page.getByLabel('Close').first().click().catch(() => {});
+  await page.getByLabel('Close').first().click().catch(() => {}); // cleanup: the sheet or power may already be closed, and no later check depends on it
   const vp = page.viewportSize();
   await page.mouse.move(vp.width / 2, vp.height / 2);
   await zoom(page, noWheel ? 16 : 30, -300);
@@ -176,7 +176,7 @@ async function run(label, ctxOpts) {
     await page.waitForTimeout(400);
     const kind = await page.locator('aside.sheet').first().getAttribute('data-kind').catch(() => null);
     check(`${label}: tapping a person up close opens that person`, kind === 'person', `opened ${kind}`);
-    await page.getByLabel('Close').first().click().catch(() => {});
+    await page.getByLabel('Close').first().click().catch(() => {}); // cleanup: the sheet or power may already be closed, and no later check depends on it
   } else check(`${label}: tapping a person up close opens that person`, false, 'no real person on screen');
   // round 7: the capital's inspector lists jobs, homes, and streets and traffic
   // open the capital from its nation's panel
@@ -199,7 +199,7 @@ async function run(label, ctxOpts) {
   const anim = await page.locator('.sheet').first().evaluate((el) => { const cs = getComputedStyle(el); return { name: cs.animationName, dur: cs.animationDuration }; }).catch(() => ({ name: '?', dur: '?' }));
   if (reduced) check(`${label}: sheets do not animate under Reduce motion`, anim.name === 'none' || anim.dur === '0s', `${anim.name} ${anim.dur}`);
   else check(`${label}: sheets open with the 200 ms entrance`, anim.name !== 'none' && anim.dur === '0.2s', `${anim.name} ${anim.dur}`);
-  await page.getByLabel('Close').first().click().catch(() => {});
+  await page.getByLabel('Close').first().click().catch(() => {}); // cleanup: the sheet or power may already be closed, and no later check depends on it
   // round 7: a god power used through the real dock shows its effect where it lands, which moves and then ends
   // (under Reduce motion it is a still marker)
   await page.getByLabel('Disasters').click();
@@ -224,8 +224,8 @@ async function run(label, ctxOpts) {
   check(`${label}: an earthquake shows its effect and ring, then it ends`, fxNow.includes('fx.quake') && !fxLater.includes('fx.quake'), `now "${fxNow}", later "${fxLater}"`);
   if (reduced) check(`${label}: under Reduce motion the effect is a still marker`, changes <= 1, `${changes} of 3 samples changed`);
   else check(`${label}: the effect animates`, changes >= 2, `${changes} of 3 samples changed (last: ${prev})`);
-  await page.getByLabel('Stop using this power').click().catch(() => {});
-  await page.keyboard.press('Escape').catch(() => {});
+  await page.getByLabel('Stop using this power').click().catch(() => {}); // cleanup: the sheet or power may already be closed, and no later check depends on it
+  await page.keyboard.press('Escape').catch(() => {}); // cleanup: the sheet or power may already be closed, and no later check depends on it
   // the Plague power, not a natural epidemic: the sim's epidemic events are covered by unit and audit tests, not this step
   await diseaseAndEruption(page, label, reduced);
   // the close-up chunk count on a 1920x1080 screen is checked in its own developed world (cachePressure); the 48-chunk cap itself is unit-tested (tests/rendering/cityLayer.test.ts), not driven here
@@ -237,16 +237,16 @@ async function run(label, ctxOpts) {
   const saved = await page.evaluate(() => new Promise((res) => { const r = indexedDB.open('epoch-saves'); r.onsuccess = () => { const db = r.result; res([...db.objectStoreNames].length); }; r.onerror = () => res(0); }));
   check(`${label}: IndexedDB save store exists`, saved > 0);
   // round 9: the load screen groups saves by device; this save started on this device
-  await page.getByLabel('Close').first().click().catch(() => {});
+  await page.getByLabel('Close').first().click().catch(() => {}); // cleanup: the sheet or power may already be closed, and no later check depends on it
   const menu2 = page.getByLabel('Menu');
   if (await menu2.count()) {
     await menu2.click();
     const leave = page.getByText('Leave to title');
     if (await leave.count()) {
       await leave.click();
-      await page.getByText(/^Load|Continue|Saved worlds/).first().click().catch(() => {});
+      await page.getByText(/^Load|Continue|Saved worlds/).first().click();
       await page.waitForTimeout(600);
-      const groupTitle = await page.locator('.device-title').first().innerText().catch(() => '');
+      const groupTitle = await page.locator('.device-title').first().innerText().catch(() => ''); // a missing title fails the check below, which names what it found
       check(`${label}: saves are grouped by the device they started on`, groupTitle.startsWith('Started on this device'), groupTitle || 'no device group');
     }
   }
@@ -327,7 +327,7 @@ async function realistic() {
   const skip = page.getByText('Skip');
   if (await skip.count()) await skip.click();
   const hud = await page.locator('.world-card').innerText();
-  const note = await page.locator('.realism-note').innerText().catch(() => '');
+  const note = await page.locator('.realism-note').innerText().catch(() => ''); // a missing note fails the check below (it is part of the expected text)
   const cats = await page.locator('.cat-row .cat').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')));
   await page.getByLabel('Peoples').click();
   const people = await page.locator('.tool-row .tool span').allInnerTexts();
@@ -370,7 +370,7 @@ async function startScreen() {
   const cards = await page.locator('[data-testid=starts] button.preset strong').allInnerTexts();
   check('new world: exactly three starts (Realistic, God mode, Observer)', JSON.stringify(cards) === JSON.stringify(['Realistic', 'God mode', 'Observer']), cards.join(', '));
   const era = page.getByRole('slider', { name: 'Start in era' });
-  const maxLabel = (await page.locator('[data-testid=era-max]').innerText().catch(() => '')).trim();
+  const maxLabel = (await page.locator('[data-testid=era-max]').innerText().catch(() => '')).trim(); // a missing label fails the check below
   check('new world: the era setting ends at Atomic & Space', maxLabel === 'Atomic & Space' && (await era.getAttribute('max').catch(() => null)) === '10', `"${maxLabel}"`);
   // era 1: no dialog, the world starts at once
   await page.getByText('Create world').click();
@@ -406,7 +406,7 @@ async function startScreen() {
   await page.waitForSelector('canvas.canvas', { timeout: 30000 });
   const skip = page.getByText('Skip');
   if (await skip.count()) await skip.click();
-  const hud = await page.locator('.world-card').innerText().catch(() => '');
+  const hud = await page.locator('.world-card').innerText().catch(() => ''); // a missing HUD fails the check below (the regex does not match)
   check('new world: confirming starts the world in the Iron & Classical era', /Iron & Classical/.test(hud), hud.replace(/\n/g, ' | '));
   // Realistic: Alien planet is God mode only
   await page.goto(url);
@@ -417,6 +417,19 @@ async function startScreen() {
   await page.locator('[data-testid=starts] button.preset', { hasText: /^God mode/ }).click();
   const alienOn = (await alien.count()) === 1 && !(await alien.isDisabled());
   check('new world: Alien planet is off in Realistic and open in God mode', alienOff && alienOn, `realistic disabled ${alienOff}, god enabled ${alienOn}`);
+  // Alien planet off restores the fantasy toggle the player had before it was turned on (Randomize first, then each value by hand)
+  const fantasy = page.locator('[data-testid=fantasy-toggle] input');
+  await page.getByRole('button', { name: 'Randomize settings' }).click();
+  if (await alien.isChecked()) await alien.click(); // a randomized alien world: start from a plain one
+  for (const want of [true, false]) {
+    if ((await fantasy.isChecked()) !== want) await fantasy.click(); // set the toggle by hand, then turn the alien planet on and off
+    const before = await fantasy.isChecked();
+    await alien.click();
+    const alienSet = await alien.isChecked();
+    await alien.click();
+    const after = await fantasy.isChecked();
+    check(`new world: Alien planet off restores fantasy ${want} set before it`, alienSet && before === want && after === want, `alien on ${alienSet}, fantasy before ${before}, after ${after}`);
+  }
   check('new world: no page errors', errors.length === 0, errors.slice(0, 2).join(' | '));
   await browser.close();
 }
@@ -448,8 +461,8 @@ async function diseaseAndEruption(page, label, reduced) {
   await page.waitForTimeout(3000);
   const fx1 = await attr('data-fx');
   check(`${label}: the pall ends`, !fx1.includes('fx.pall'), `later "${fx1}"`);
-  await page.getByLabel('Stop using this power').click().catch(() => {});
-  await page.keyboard.press('Escape').catch(() => {});
+  await page.getByLabel('Stop using this power').click().catch(() => {}); // cleanup: the sheet or power may already be closed, and no later check depends on it
+  await page.keyboard.press('Escape').catch(() => {}); // cleanup: the sheet or power may already be closed, and no later check depends on it
   // let time run until the town recovers (a divine plague lasts about a year)
   await page.getByLabel('Max', { exact: true }).click();
   let sick1 = sick0;
@@ -468,8 +481,8 @@ async function diseaseAndEruption(page, label, reduced) {
   check(`${label}: an eruption plays the ash column (not the generic explosion)`, fxE.includes('fx.eruption') && !fxE.includes('fx.explosion'), `fx "${fxE}"`);
   if (reduced) check(`${label}: under Reduce motion the eruption is one still`, samples.every((x) => x === samples[0]), samples.join(' / '));
   else check(`${label}: the eruption animates (5 samples)`, new Set(samples).size >= 4 && frames.size >= 2, samples.join(' / '));
-  await page.getByLabel('Stop using this power').click().catch(() => {});
-  await page.keyboard.press('Escape').catch(() => {});
+  await page.getByLabel('Stop using this power').click().catch(() => {}); // cleanup: the sheet or power may already be closed, and no later check depends on it
+  await page.keyboard.press('Escape').catch(() => {}); // cleanup: the sheet or power may already be closed, and no later check depends on it
 }
 
 /** The first entry in the Nations list that has a settlement (tribes, listed too, have none). */
@@ -503,7 +516,7 @@ async function cachePressure() {
   await page.locator('[data-testid=follow]').first().click();
   await page.waitForTimeout(300);
   await page.locator('[data-testid=follow]').first().click();
-  await page.getByLabel('Close').first().click().catch(() => {});
+  await page.getByLabel('Close').first().click().catch(() => {}); // cleanup: the sheet or power may already be closed, and no later check depends on it
   const canvas = page.locator('canvas.canvas');
   const attr = async (n) => (await canvas.getAttribute(n)) ?? '';
   const tilePx = async () => Number(await attr('data-tile-px'));
@@ -565,7 +578,7 @@ async function dropHand(page, label, reduced = false) {
   if (reduced) check(`${label}: the hand is one still frame`, samples.every((x) => x === m1 || x === '') && m1.includes('hand-still'), samples.join(' / '));
   else check(`${label}: the hand moves (descends, opens, lifts)`, m1 !== m2 && /hand\d/.test(m1 + m2), samples.join(' / '));
   check(`${label}: the dropped band is on the map (1 tribe)`, /1\s+tribe/.test(hud), hud.replace(/\n/g, ' | '));
-  await page.getByLabel('Stop using this power').click().catch(() => {});
+  await page.getByLabel('Stop using this power').click().catch(() => {}); // cleanup: the sheet or power may already be closed, and no later check depends on it
 }
 
 await startScreen();
