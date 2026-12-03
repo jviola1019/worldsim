@@ -66,6 +66,10 @@ Evidence for every figure is in [VALIDATION.md](VALIDATION.md); performance is i
 - Gate: tsc and the full suite, see VALIDATION §10 fix round 1 for the output.
 - Bench: first century HEAD 153–184 ms/year against base 149–277 on alternating same-session runs. Noise exceeds the 21 % gap seen earlier; the 5 % band is not measured.
 - Mode-audit, 9 seeds: late 7/9 → 5/9, coal 6/9 → 6/9, station 6/9 → 6/9. Within seed noise.
+- Fix round 2 (`4081300`): B4 era-7 cause was the bootstrap stamping 34 % of the starting stock RUSHED at condition 140 (world 3: 244 of 714). Fixed under TDD (`startCondition.test.ts`, RED 133 rushed). Era-7 post-fix: B1 3.6 % FAIL (266 of 7,427), B2 PASS (7 authoritarian nation-years), B3 PASS (24 transfers, 1 failure), B4 PASS (worst world 8.38 %). Era-1 unchanged (B1 10.9 %, B4 4.11 %).
+- Open: repair does not keep up with wear (world 0 mean condition 0.749 → 0.387 over 150 years, below-repair share 55.5 %). Design question for the owner.
+- Planning distribution (read-only, rule unchanged): era-7 product ≥ 1 7.00 %, ≥ 0.75 9.36 %, ≥ 0.5 12.85 % of 52,990 decisions; era-1 4.30 / 5.45 / 9.33 % of 35,255. Collapse and housing effects under 0.5 and 0.75 are not measured (counterfactual run needed).
+- Gate at `4081300`: tsc exit 0; vitest 943 of 944 passed, the one load timeout (`ethos.test.ts`, 240 s) passes 9/9 alone. VALIDATION §10 fix round 2.
 
 ## Round 10 (nation count, Realistic sandbox, Slow pace, medium-themed feed, era typography, accessibility, game modes)
 

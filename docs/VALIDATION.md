@@ -936,3 +936,65 @@ Measured numbers only. Every band is unchanged from the original run. Data: `doc
 - `npx vitest run --maxWorkers=8`: `Test Files 1 failed | 83 passed (84)`, `Tests 1 failed | 942 passed (943)`. The one failure was a 180 s timeout in `tests/integration/endings.test.ts` ("every nation that falls in a long run carries a typed ending"), under shared load.
 - Rerun alone, `npx vitest run tests/integration/endings.test.ts`: `Tests 10 passed (10)`, exit 0. Both results are reported. The test is a long sim run and the brief names it as load-sensitive.
 - `node tools/param-registry.mjs` and `node tools/guide-facts.mjs` were rerun after the source change (the output lines are in the commit that follows).
+
+### Fix round 2 (B4 era-7 diagnosis, distributions, gate at 4081300)
+
+Measured numbers only. Data: `docs/data/round11/condition/fix2/` (diagnosis, gate outputs) and `audit-era7.md`. No band was edited. No coefficient was changed. The planning rule is not changed; the what-if rows are read-only.
+
+**B4 root cause and fix (era-7 worst world, 11.69 % before the fix).** The bootstrap seeds a developed start by calling `planConstruction` and `completeNow`. `completeNow` completed the starting stock through `progressConstruction`, which stamped the RUSHED flag and the rushed starting condition (140). The planner then saw creation-time overflow, because population was set before housing. In world 3, 244 of 714 standing buildings (34 %) began RUSHED at condition 140.
+- RED: `tests/civilizations/startCondition.test.ts` (developed start, Observer, startEra 7, seed `cond-era7-d`, 96 × 96): 133 standing buildings rushed.
+- GREEN after `4081300`: the starting stock is not rush-built and stands at condition 255. The test asserts that every standing building is not RUSHED and at condition 255, and that no settlement is `rushing`.
+- Pre-fix world 3 histogram at year 0: `128:244 224:470`. Post-fix: `224:714`.
+
+**Post-fix era-7 audit (6 worlds × 150 years, Observer, 128², `audit-era7.md`).**
+
+| Band | Measured | Result |
+|---|---|---|
+| B1 | 3.6 % (266 of 7,427) | FAIL (was 10.2 % before the fix; the starting stock no longer inflates the rushed share) |
+| B2 | authoritarian 0.663 (n = 7) vs democratic 0.242 (n = 5,007) | PASS, on 7 authoritarian nation-years |
+| B3 | 1 failure, 24 transfers | PASS |
+| B4 | worst world 8.38 % (per world 8.38, 6.55, 7.59, 5.82, 6.08, 6.21 %) | PASS (was 11.69 % in world 3; world 3 is now 5.82 %) |
+
+Era-1 audit (6 × 300 years) is unchanged by the fix: B1 10.9 %, B4 4.11 % (`audit.md`).
+
+**Cohort cliff (buildings standing at year 0, era-7 post-fix, `diagnose-era7-postfix.txt`).** Pre-fix, world 3's cohort reached half poor at year 125. Post-fix, world 3's cohort never does (poor 32.4 % at year 150). Post-fix, world 0's cohort first reaches half poor at year 140 (poor 51.8 % at year 150). This is late aging of the original stock, not a bootstrap effect. Worlds 1 to 5 never reach half poor within 150 years.
+
+**Infrastructure against `defaultInfraShare` (15 %).** Nation infra shares range 12.0 to 17.9 % across the six worlds. Wear multipliers range 0.90 to 1.10. Both follow the formula in `condition.ts`; no upkeep defect was found.
+
+**Repair throughput (post-fix, per world).** `works.repaired` is the completed-repair counter. Below-repair building-years is the building-years with condition under `condRepair`.
+
+| World | Repairs completed | Below-repair building-years | Building-years per repair | Settlement-years with a failing building: repair in progress |
+|---|---|---|---|---|
+| 0 | 7,245 | 201,975 | 27.9 | 505 of 4,443 (11.4 %) |
+| 1 | 6,566 | 124,721 | 19.0 | 431 of 4,817 (8.9 %) |
+| 2 | 6,761 | 189,282 | 28.0 | 787 of 5,824 (13.5 %) |
+| 3 | 7,942 | 169,322 | 21.3 | 530 of 6,079 (8.7 %) |
+| 4 | 9,279 | 117,773 | 12.7 | 551 of 4,264 (12.9 %) |
+| 5 | 7,561 | 183,502 | 24.3 | 136 of 4,101 (3.3 %) |
+
+- Repair is chosen in 3 to 13 % of failing settlement-years, and repair does not keep up with wear. Mean condition in world 0 falls from 0.749 (year 25) to 0.387 (year 150), and the below-repair share reaches 55.5 % (`diagnose-era7-postfix.txt`). This is a design question for the owner, not a defect found in the code.
+- Rushed share of standing building-years, post-fix: 1.05, 0.88, 0.56, 0.74, 1.29, 1.29 % (worlds 0 to 5).
+
+**Rush propensity × pressure, planning decisions (read-only, rule unchanged).** Product = propensity × pressure, with rule rush at product ≥ 1. Planning state is sampled at year end.
+
+| Set | Decisions | Propensity median / p90 / max | Pressure median / p90 / max | Product median / p90 / max |
+|---|---|---|---|---|
+| Era-7 (6 × 150 y) | 52,990 | 0.254 / 0.507 / 0.927 | 0.000 / 2.843 / 6.667 | 0.000 / 0.695 / 4.485 |
+| Era-1 (6 × 300 y) | 35,255 | 0.521 / 0.835 / 0.974 | 0.000 / 0.726 / 8.333 | 0.000 / 0.479 / 5.790 |
+
+What-if shares of planning decisions that would rush at each threshold (the rule uses 1):
+
+| Threshold | Era-7 | Era-1 |
+|---|---|---|
+| product ≥ 1 (rule) | 7.00 % | 4.30 % |
+| product ≥ 0.75 | 9.36 % | 5.45 % |
+| product ≥ 0.5 | 12.85 % | 9.33 % |
+
+- Not measured: rushed share of collapses and housing lost under thresholds 0.5 and 0.75. These need a counterfactual run with a changed rush rule, and this round was read-only. The rushed building-year share and collapse share above are for the rule as built only.
+
+**Gate at HEAD `4081300` (run after the junction was restored).**
+- `npx tsc --noEmit`: exit 0 (`fix2/tsc-head-4081300.txt`).
+- `npx vitest run --maxWorkers=8`: `Test Files 1 failed | 84 passed (85)`, `Tests 1 failed | 943 passed (944)`. The one failure is `tests/civilizations/ethos.test.ts` "most settlements stand on or beside water", a `TestTimeoutError` at 240 s, not an assertion. The machine was loaded by other agents' concurrent vitest runs (run took 967 s). Output: `fix2/vitest-head-4081300.txt`.
+- `npx vitest run tests/civilizations/ethos.test.ts` alone: `Tests 9 passed (9)`, exit 0 (`fix2/ethos-alone-4081300.txt`).
+- Earlier suite runs in this round were discarded because the node_modules junction was missing during them.
+- Hash probe (era 1, `probe.txt`): all six sha256 lines equal `comparison/head-probe-final-2.txt`. The probe covers era 1, not a developed start.
