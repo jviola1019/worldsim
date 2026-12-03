@@ -118,9 +118,6 @@ export function placePerson(sim: Sim, x: number, y: number, species: SpeciesKey,
   return b ? { joined: 'new', groupId: b.id } : null;
 }
 
-/** Count of merges so far (read by docs/data/round11/founders/merge-probe.ts; it does not affect the simulation). */
-export const mergeStats = { merges: 0 };
-
 /**
  * Founders: small human bands that meet merge into the larger, once a year at month 0 (before the bands' monthly life).
  * Bands are taken in id order and each takes part in at most one merge a year. A pair merges when the bands are
@@ -168,7 +165,6 @@ function mergeBand(sim: Sim, small: Band, large: Band): void {
   small.members = [];
   transfer(sim, small.civId, large.civId, n);
   removeBand(sim, small);
-  mergeStats.merges++;
   const smallCiv = w.civs.get(small.civId);
   const largeCiv = w.civs.get(large.civId);
   if (!smallCiv?.alive || !largeCiv) return;

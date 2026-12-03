@@ -8,6 +8,7 @@ import { presetByKey } from '../../src/config/laws';
 import { mergeSmallBands, placePerson, spawnBand } from '../../src/population/bands';
 import { encodeWorld } from '../../src/persistence/serialize';
 import { foundSettlement } from '../../src/civilizations/settlement';
+import { createPerson } from '../../src/population/persons';
 import { declareWar } from '../../src/politics/diplomacy';
 import type { Sim } from '../../src/sim/context';
 
@@ -145,20 +146,32 @@ describe('mergeSmallBands', () => {
     expect(sim.w.persons.get(smallCiv.rulerId)?.civId).toBe(smallCiv.id);
   });
 
-  it('an heir who merges away is no longer the heir of the tribe that stays', () => {
-    const sim = realistic('merge-heir');
+  it("a ruler's child who merges away with the ruler is not crowned or named heir in the tribe that stays", () => {
+    const sim = realistic('merge-heir-child');
     const { x, y } = dryRun(sim);
-    const elder = spawnBand(sim, x, y, 'human', 15, undefined, true)!;
-    const smallCiv = sim.w.civs.get(elder.civId)!;
-    const rulerBefore = smallCiv.rulerId;
-    const heirBand = spawnBand(sim, x + 5, y, 'human', 1, smallCiv, true, { female: false, age: 22 })!;
-    const heir = sim.w.persons.get(heirBand.members[0])!;
-    smallCiv.heirId = heir.id;
-    spawnBand(sim, x + 7, y, 'human', 3);
+    const ruler = spawnBand(sim, x, y, 'human', 1, undefined, true, { female: true, age: 45 })!;
+    const S = sim.w.civs.get(ruler.civId)!;
+    S.inst.hereditary = 1; // succession by children: the path where a child of the ruler is the candidate
+    const rulerP = sim.w.persons.get(ruler.members[0])!;
+    const child = createPerson(sim, { born: sim.year - 20, female: false, species: 'human', civId: S.id, bandId: ruler.id, cultureId: S.cultureId, religionId: 0, job: 'forager' });
+    ruler.members.push(child.id);
+    rulerP.children.push(child.id);
+    child.fatherId = rulerP.id;
+    foundSettlement(sim, S, x + 5, y, { pop: 300 }); // keeps S alive after the merge
+    spawnBand(sim, x + 2, y, 'human', 3);
     mergeSmallBands(sim);
-    expect(smallCiv.alive).toBe(true);
-    expect(smallCiv.rulerId).toBe(rulerBefore);
-    expect(smallCiv.heirId).not.toBe(heir.id);
+    expect(child.civId).not.toBe(S.id); // the child moved with the ruler
+    expect(S.alive).toBe(true);
+    expect(S.rulerId).not.toBe(rulerP.id);
+    const next = sim.w.persons.get(S.rulerId);
+    expect(next?.civId).toBe(S.id);
+    expect(sim.w.bands.get(next?.bandId ?? 0)?.civId ?? S.id).toBe(S.id);
+    const heir = sim.w.persons.get(S.heirId);
+    if (heir) expect(heir.civId).toBe(S.id);
+    else {
+      const cands = (next?.children ?? []).map((id) => sim.w.persons.get(id)).filter((p) => p && p.died === undefined && p.civId === S.id);
+      expect(cands.length).toBe(0); // 0 only when no living candidate of this tribe exists
+    }
   });
 
   it('merged tribe ends through killCiv and leaves no relations', () => {

@@ -257,9 +257,6 @@ export function personalityOf(sim: Sim, civ: Civ): Personality {
   return p;
 }
 
-/** Count of wars that killCiv ended because a belligerent died (read by the founders probe; not part of the world). */
-export const endingStats = { warsEnded: 0 };
-
 /**
  * End a civilization. `ending` gives the structured type and causes of a direct ending (conquest,
  * union, AI takeover...); without it the ending is inferred from the civ's typed existential pressure
@@ -286,7 +283,6 @@ export function killCiv(sim: Sim, civ: Civ, cause: string, by?: Civ, ending?: { 
     war.defenders = war.defenders.filter((id) => id !== civ.id);
     if (war.leaderA === civ.id || war.leaderD === civ.id || !war.attackers.length || !war.defenders.length) {
       makePeace(sim, war, 'A belligerent ceased to exist');
-      endingStats.warsEnded++;
     }
   }
   logEvent(sim, {
