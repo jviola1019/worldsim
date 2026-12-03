@@ -54,7 +54,7 @@ floor and realistic-2 (2.88) is above the 2.6 target; the fit set was used to ch
 | held-out realistic-3 | 2.738 | 3.750 | 1.46 | 7,168,222 | yes |
 | held-out realistic-4 | 2.619 | 3.236 | 1.30 | 8,006,732 | yes |
 | held-out observer-1 | 2.155 | 2.457 | 1.03 | 7,213,489 | yes |
-| held-out observer-2 | 1.840 | 1.865 | 0.82 | 8,544,662 | at the floor (1.8395-1.8405: `co2` is printed to 2 decimals) |
+| held-out observer-2 | 1.840 | 1.865 | 0.82 | 8,544,662 | at the floor (exact mean of `dCO2`, years 1-10: 1.8402) |
 | held-out observer-3 | 1.823 | 2.223 | 0.94 | 9,321,518 | **no** (below 1.84) |
 | held-out observer-4 | 1.917 | 2.384 | 1.01 | 8,594,014 | yes |
 | **held-out mean** | **2.175** | | | | |
