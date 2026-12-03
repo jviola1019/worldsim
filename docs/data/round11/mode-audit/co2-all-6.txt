@@ -1,0 +1,164 @@
+
+## realistic (preset, 250 years, 6 seeds)
+  empty      6/6  starts empty at year 0, with wildlife and no people
+  life_only  6/6  you can place humans and animals, and nothing else
+  tech       6/6  every science-based technology is possible
+  village    6/6  the people you placed settle a village
+  real       6/6  nothing fictional ever appears
+  seed 0: {"era":1,"nations":12,"tribes":11,"wars":17,"settlements":22,"pop":4187,"year":250}
+  seed 1: {"era":1,"nations":4,"tribes":0,"wars":10,"settlements":11,"pop":991,"year":250}
+  seed 2: {"era":1,"nations":5,"tribes":6,"wars":4,"settlements":11,"pop":1948,"year":250}
+  seed 3: {"era":1,"nations":2,"tribes":0,"wars":0,"settlements":2,"pop":84,"year":250}
+  seed 4: {"era":1,"nations":4,"tribes":0,"wars":15,"settlements":13,"pop":879,"year":250}
+  seed 5: {"era":1,"nations":5,"tribes":5,"wars":2,"settlements":9,"pop":1512,"year":250}
+
+## observer (preset, 150 years, 6 seeds)
+  peoples    6/6  five peoples at the start, left to themselves
+  no_powers  6/6  no powers at all
+  village    6/6  villages appear
+  real       6/6  nothing fictional ever appears
+  seed 0: {"era":1,"nations":5,"tribes":0,"wars":0,"settlements":21,"pop":1971,"year":150}
+  seed 1: {"era":1,"nations":5,"tribes":0,"wars":0,"settlements":21,"pop":1593,"year":150}
+  seed 2: {"era":1,"nations":5,"tribes":0,"wars":0,"settlements":21,"pop":2502,"year":150}
+  seed 3: {"era":1,"nations":5,"tribes":0,"wars":0,"settlements":21,"pop":2570,"year":150}
+  seed 4: {"era":1,"nations":5,"tribes":0,"wars":0,"settlements":22,"pop":3236,"year":150}
+  seed 5: {"era":1,"nations":5,"tribes":0,"wars":0,"settlements":21,"pop":2042,"year":150}
+
+## primitive (preset, 150 years, 6 seeds)
+  bands      6/6  starts with wandering bands only (no towns)
+  village    6/6  a first village appears
+  seed 0: {"era":1,"nations":5,"tribes":0,"wars":0,"settlements":25,"pop":2781,"year":150}
+  seed 1: {"era":1,"nations":4,"tribes":0,"wars":0,"settlements":16,"pop":1672,"year":150}
+  seed 2: {"era":1,"nations":5,"tribes":0,"wars":0,"settlements":24,"pop":2440,"year":150}
+  seed 3: {"era":1,"nations":5,"tribes":0,"wars":1,"settlements":27,"pop":2966,"year":150}
+  seed 4: {"era":1,"nations":5,"tribes":0,"wars":2,"settlements":24,"pop":2494,"year":150}
+  seed 5: {"era":1,"nations":5,"tribes":0,"wars":0,"settlements":18,"pop":2664,"year":150}
+
+## kingdoms (preset, 100 years, 6 seeds)
+  kingdoms   6/6  ≥ 5 nations with towns at start, Bronze-to-Iron era
+  temples    5/6  temples stand at start
+  rivalry    6/6  a war within 100 years (rivalries)
+  seed 0: {"era":5,"nations":8,"tribes":0,"wars":24,"settlements":108,"pop":1110945,"year":100}
+  seed 1: {"era":5,"nations":9,"tribes":0,"wars":42,"settlements":93,"pop":856995,"year":100}
+  seed 2: {"era":5,"nations":8,"tribes":0,"wars":25,"settlements":97,"pop":743451,"year":100}
+  seed 3: {"era":5,"nations":8,"tribes":0,"wars":23,"settlements":108,"pop":833732,"year":100}
+  seed 4: {"era":5,"nations":8,"tribes":0,"wars":24,"settlements":81,"pop":472104,"year":100}
+  seed 5: {"era":5,"nations":8,"tribes":0,"wars":33,"settlements":93,"pop":729149,"year":100}
+
+## industrial (preset, 120 years, 6 seeds)
+  industrial 6/6  every nation starts in the Early Industrial era
+  late       5/6  someone reaches the Late Industrial era within 120 years
+  coal       4/6  coal-rich nations industrialise first (rank correlation of coal with industrial-tech adoption > 0)
+  seed 0: {"era":8,"nations":9,"tribes":0,"wars":37,"settlements":54,"pop":2716898,"year":120}
+  seed 1: {"era":8,"nations":11,"tribes":0,"wars":35,"settlements":45,"pop":3159538,"year":120}
+  seed 2: {"era":8,"nations":8,"tribes":0,"wars":29,"settlements":50,"pop":2710044,"year":120}
+  seed 3: {"era":8,"nations":8,"tribes":0,"wars":34,"settlements":65,"pop":3672993,"year":120}
+  seed 4: {"era":8,"nations":10,"tribes":0,"wars":52,"settlements":48,"pop":2850281,"year":120}
+  seed 5: {"era":7,"nations":9,"tribes":0,"wars":34,"settlements":64,"pop":3304513,"year":120}
+
+## modern (preset, 60 years, 6 seeds)
+  atomic     6/6  nation-states in the atomic age at start
+  alliances  6/6  alliances or defensive pacts form
+  borders    6/6  tense borders: a border dispute or war
+  seed 0: {"era":10,"nations":10,"tribes":0,"wars":3,"settlements":41,"pop":7548860,"year":60}
+  seed 1: {"era":10,"nations":10,"tribes":0,"wars":4,"settlements":38,"pop":8260591,"year":60}
+  seed 2: {"era":10,"nations":10,"tribes":0,"wars":8,"settlements":53,"pop":8964219,"year":60}
+  seed 3: {"era":10,"nations":10,"tribes":0,"wars":6,"settlements":46,"pop":10581147,"year":60}
+  seed 4: {"era":10,"nations":10,"tribes":0,"wars":6,"settlements":49,"pop":7594405,"year":60}
+  seed 5: {"era":10,"nations":10,"tribes":0,"wars":1,"settlements":38,"pop":9845758,"year":60}
+
+## collapse (preset, 150 years, 6 seeds)
+  ruins      6/6  ruins of a fallen age at start
+  lost       6/6  knowledge was lost at start
+  relearn    6/6  lost knowledge is re-learned
+  survivors  6/6  scattered survivors: ≥ 6 small nations
+  seed 0: {"era":5,"nations":10,"tribes":0,"wars":35,"settlements":114,"pop":718753,"year":150}
+  seed 1: {"era":5,"nations":8,"tribes":0,"wars":36,"settlements":82,"pop":662133,"year":150}
+  seed 2: {"era":5,"nations":10,"tribes":0,"wars":36,"settlements":104,"pop":981500,"year":150}
+  seed 3: {"era":5,"nations":9,"tribes":0,"wars":39,"settlements":91,"pop":656610,"year":150}
+  seed 4: {"era":5,"nations":9,"tribes":0,"wars":30,"settlements":112,"pop":962061,"year":150}
+  seed 5: {"era":5,"nations":12,"tribes":0,"wars":84,"settlements":120,"pop":1149764,"year":150}
+
+## alien (preset, 100 years, 6 seeds)
+  biomes     6/6  alien biomes (violet meadows, crystal)
+  beasts     6/6  alien wildlife
+  species    6/6  several intelligent species
+  seed 0: {"era":1,"nations":6,"tribes":0,"wars":0,"settlements":10,"pop":674,"year":100}
+  seed 1: {"era":1,"nations":6,"tribes":0,"wars":1,"settlements":15,"pop":959,"year":100}
+  seed 2: {"era":1,"nations":6,"tribes":0,"wars":0,"settlements":10,"pop":796,"year":100}
+  seed 3: {"era":1,"nations":6,"tribes":0,"wars":0,"settlements":13,"pop":918,"year":100}
+  seed 4: {"era":1,"nations":6,"tribes":0,"wars":0,"settlements":9,"pop":665,"year":100}
+  seed 5: {"era":1,"nations":6,"tribes":0,"wars":0,"settlements":9,"pop":742,"year":100}
+
+## random (preset, 150 years, 6 seeds)
+  runs       6/6  a randomised world runs to its horizon
+  seed 0: {"era":10,"nations":6,"tribes":0,"wars":23,"settlements":44,"pop":2649358,"year":150}
+  seed 1: {"era":9,"nations":5,"tribes":0,"wars":11,"settlements":92,"pop":3682513,"year":150}
+  seed 2: {"era":10,"nations":5,"tribes":0,"wars":11,"settlements":39,"pop":2530859,"year":150}
+  seed 3: {"era":2,"nations":11,"tribes":0,"wars":0,"settlements":47,"pop":4208,"year":150}
+  seed 4: {"era":10,"nations":5,"tribes":0,"wars":2,"settlements":87,"pop":9037786,"year":150}
+  seed 5: {"era":2,"nations":13,"tribes":0,"wars":5,"settlements":60,"pop":6829,"year":150}
+
+## cradles (scenario, 400 years, 6 seeds)
+  rivers     6/6  a dry world: people start near rivers
+  agri       6/6  objective: agriculture
+  writing    6/6  objective: writing
+  city       6/6  objective: a settlement of 10,000
+  seed 0: {"era":5,"nations":6,"tribes":0,"wars":7,"settlements":54,"pop":523424,"year":400}
+  seed 1: {"era":4,"nations":6,"tribes":0,"wars":20,"settlements":79,"pop":575740,"year":400}
+  seed 2: {"era":4,"nations":6,"tribes":0,"wars":11,"settlements":68,"pop":394753,"year":400}
+  seed 3: {"era":4,"nations":6,"tribes":0,"wars":13,"settlements":67,"pop":629120,"year":400}
+  seed 4: {"era":4,"nations":6,"tribes":0,"wars":12,"settlements":65,"pop":448541,"year":400}
+  seed 5: {"era":4,"nations":6,"tribes":0,"wars":17,"settlements":66,"pop":378321,"year":400}
+
+## islands (scenario, 200 years, 6 seeds)
+  sail       6/6  objective: ocean navigation
+  sea_trade  5/6  objective: a sea trade route
+  seed 0: {"era":5,"nations":10,"tribes":0,"wars":59,"settlements":93,"pop":1289889,"year":200}
+  seed 1: {"era":5,"nations":10,"tribes":0,"wars":44,"settlements":87,"pop":1045895,"year":200}
+  seed 2: {"era":5,"nations":9,"tribes":0,"wars":59,"settlements":76,"pop":860448,"year":200}
+  seed 3: {"era":6,"nations":6,"tribes":0,"wars":57,"settlements":83,"pop":1393520,"year":200}
+  seed 4: {"era":5,"nations":8,"tribes":0,"wars":35,"settlements":86,"pop":825516,"year":200}
+  seed 5: {"era":5,"nations":9,"tribes":0,"wars":70,"settlements":92,"pop":1403336,"year":200}
+
+## islands4 (scenario, 200 years, 6 seeds)
+  sail       6/6  objective: ocean navigation
+  sea_trade  6/6  objective: a sea trade route
+  seed 0: {"era":6,"nations":9,"tribes":0,"wars":28,"settlements":85,"pop":1398086,"year":200}
+  seed 1: {"era":6,"nations":10,"tribes":0,"wars":54,"settlements":84,"pop":1481849,"year":200}
+  seed 2: {"era":6,"nations":13,"tribes":0,"wars":97,"settlements":88,"pop":1637559,"year":200}
+  seed 3: {"era":6,"nations":10,"tribes":0,"wars":63,"settlements":88,"pop":1325560,"year":200}
+  seed 4: {"era":6,"nations":11,"tribes":0,"wars":78,"settlements":94,"pop":1342406,"year":200}
+  seed 5: {"era":6,"nations":7,"tribes":0,"wars":64,"settlements":91,"pop":1378604,"year":200}
+
+## standoff (scenario, 110 years, 6 seeds)
+  org        6/6  objective: an international organization
+  no_nukes   6/6  objective: 100 years without a nuclear strike
+  brink      6/6  on the brink: at least one war or crisis
+  seed 0: {"era":11,"nations":6,"tribes":0,"wars":0,"settlements":52,"pop":7587370,"year":110}
+  seed 1: {"era":11,"nations":6,"tribes":0,"wars":6,"settlements":66,"pop":5518110,"year":110}
+  seed 2: {"era":11,"nations":6,"tribes":0,"wars":15,"settlements":46,"pop":7319862,"year":110}
+  seed 3: {"era":11,"nations":6,"tribes":0,"wars":4,"settlements":61,"pop":8776860,"year":110}
+  seed 4: {"era":11,"nations":6,"tribes":0,"wars":2,"settlements":53,"pop":6422255,"year":110}
+  seed 5: {"era":10,"nations":5,"tribes":0,"wars":0,"settlements":45,"pop":6079272,"year":110}
+
+## space_race (scenario, 150 years, 6 seeds)
+  race       4/6  objective: two rival nations launch rockets into space
+  station    6/6  objective: a space station
+  seed 0: {"era":12,"nations":5,"tribes":0,"wars":2,"settlements":52,"pop":6556172,"year":150,"colony":null}
+  seed 1: {"era":11,"nations":6,"tribes":0,"wars":9,"settlements":52,"pop":5623277,"year":150,"colony":null}
+  seed 2: {"era":13,"nations":5,"tribes":0,"wars":1,"settlements":57,"pop":7170592,"year":150,"colony":null}
+  seed 3: {"era":12,"nations":5,"tribes":0,"wars":4,"settlements":67,"pop":6240189,"year":150,"colony":null}
+  seed 4: {"era":11,"nations":5,"tribes":0,"wars":0,"settlements":56,"pop":6675848,"year":150,"colony":null}
+  seed 5: {"era":12,"nations":5,"tribes":0,"wars":2,"settlements":52,"pop":6577246,"year":150,"colony":null}
+
+## fantasy (scenario, 200 years, 6 seeds)
+  peoples    6/6  four peoples share the land
+  monsters   6/6  monsters roam
+  slay       3/6  objective: a monster slain
+  seed 0: {"era":2,"nations":8,"tribes":0,"wars":10,"settlements":36,"pop":13207,"year":200}
+  seed 1: {"era":2,"nations":7,"tribes":0,"wars":6,"settlements":31,"pop":17179,"year":200}
+  seed 2: {"era":2,"nations":7,"tribes":0,"wars":0,"settlements":29,"pop":20272,"year":200}
+  seed 3: {"era":2,"nations":7,"tribes":0,"wars":1,"settlements":27,"pop":5464,"year":200}
+  seed 4: {"era":2,"nations":7,"tribes":0,"wars":2,"settlements":33,"pop":21037,"year":200}
+  seed 5: {"era":2,"nations":7,"tribes":0,"wars":8,"settlements":32,"pop":9199,"year":200}
