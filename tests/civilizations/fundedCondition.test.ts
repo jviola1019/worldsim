@@ -29,7 +29,9 @@ describe('funded cities hold Fair (band B5)', () => {
     expect(meanConditionAfter(BALANCE.defaultInfraShare, 150)).toBeGreaterThanOrEqual(0.5);
   }, 300000);
 
-  it('the same cities at a low infrastructure share (0.05, a third of the default) fall below Fair', () => {
-    expect(meanConditionAfter(0.05, 150)).toBeLessThan(0.5);
+  // the broke arm is share 0 (no infrastructure money, so no repair candidate at all). It replaces an earlier 0.05 arm,
+  // which was chosen after its result (fix round 3 review); 0 is fixed in advance, not tuned to the outcome.
+  it('the same cities with no infrastructure money (share 0, a broke nation) fall below Fair', () => {
+    expect(meanConditionAfter(0, 150)).toBeLessThan(0.5);
   }, 300000);
 });

@@ -6,6 +6,10 @@
  *
  * Acceptance bands are fixed here before any run (spec 6.3, the task brief). A FAIL is investigated, never
  * fixed by editing a band.
+ * Counting notes (fix round 4): B1's numerator is the collapse events over the whole run, while its denominator is the
+ * year-end standing building-year samples, so the ratio mixes an event count with a sample count. The counts behind it
+ * are printed in the band line (era 1 rests on 11 rushed collapses). B5 selects "funded" by the infrastructure share at
+ * the horizon (endpoint selection), not by the share over the run.
  *   npx tsx scripts/condition-audit.ts [worlds=6] [years=300] [size=128] [startEra=1]
  *   era-7 set: npx tsx scripts/condition-audit.ts 6 150 128 7   (writes audit-era7.{md,json})
  * CHECKPOINT=<dir> saves every 50 years and resumes after a restart. Writes docs/data/round11/condition/audit{tag}.{md,json}.
@@ -213,7 +217,7 @@ const fundedWithCities = fundedWorlds.filter((v): v is number => v !== null);
 const bands = [
   {
     id: 'B1',
-    text: 'rushed buildings collapse at least 2x as often as unrushed ones (collapse hazard per standing building-year, rushed against not; owner 2026-12-03)',
+    text: 'rushed buildings collapse at least 2x as often as unrushed ones (collapse hazard per standing building-year, rushed against not; numerator = collapse events over the run, denominator = year-end samples; owner 2026-12-03)',
     value: hazardRatio === null ? 'n/a (no rushed or no unrushed building-years, or no collapses)' : `ratio ${hazardRatio.toFixed(2)} (rushed ${(hazardRushed! * 1000).toFixed(3)} vs unrushed ${(hazardUnrushed! * 1000).toFixed(3)} per 1,000 building-years; collapses ${collapse.rushed} rushed of ${collapse.total}; rushed building-years ${yearsPooled.r}, unrushed ${yearsPooled.u})`,
     pass: hazardRatio !== null && hazardRatio >= BANDS.rushedHazardRatio,
   },
@@ -237,7 +241,7 @@ const bands = [
   },
   {
     id: 'B5',
-    text: 'funded cities hold Fair: mean condition of settlements in nations at or above defaultInfraShare is at least 0.5 at the horizon, in every world (owner 2026-12-03)',
+    text: 'funded cities hold Fair: mean condition of settlements in nations at or above defaultInfraShare is at least 0.5 at the horizon, in every world (funded = share at the horizon, endpoint selection; owner 2026-12-03)',
     value: fundedWithCities.length === 0 ? 'n/a (no funded settlements)' : `per world: ${fundedWorlds.map((v) => (v === null ? 'none' : v.toFixed(3))).join(', ')} (settlements ${worlds.map((w) => w.funded.n).join(', ')})`,
     pass: fundedWithCities.length > 0 && fundedWithCities.every((v) => v >= BANDS.fundedCondition),
   },

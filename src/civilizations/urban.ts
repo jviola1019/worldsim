@@ -313,6 +313,11 @@ export function findSite(sim: Sim, s: Settlement, def: BuildingDef, opts: { acce
 }
 
 /** Choose and start a construction project from measured needs. */
+/** The planner's repair score: scaled by the nation's infrastructure share against the default, capped at the default score. */
+export function repairCandidateScore(infraShare: number): number {
+  return BALANCE.repairScore * Math.min(1, infraShare / BALANCE.defaultInfraShare);
+}
+
 export function planConstruction(sim: Sim, s: Settlement, civ: Civ): void {
   if (s.construction) return;
   const w = sim.w;
@@ -322,6 +327,7 @@ export function planConstruction(sim: Sim, s: Settlement, civ: Civ): void {
   const tier = eraToTier(civ.era);
   const pop = s.pop;
   const cands: { type: number; score: number; upgrade?: number; repair?: boolean }[] = [];
+  let hungry = false; // a food deficit (ruling R-C1)
   const add = (type: number, score: number, upgrade?: number) => {
     if (score <= 0) return;
     const def = BUILDINGS[type];
@@ -351,6 +357,7 @@ export function planConstruction(sim: Sim, s: Settlement, civ: Civ): void {
     const national = civ.acc.foodNeed > 0 ? civ.acc.foodShort / civ.acc.foodNeed : 0;
     const deficit = Math.max(local, national > 0.05 && freeLand > 0 ? national * 0.8 : 0);
     if (deficit > 0) add(B.FARM, 2 + deficit * 8);
+    hungry = deficit > 0;
     // no free land and real hunger: redevelop an outlying surplus district into farmland
     if (deficit > 0.2 && freeLand < 2 && hasUnlocked(civ, B.FARM)) {
       const site = redevelopForFarm(sim, s);
@@ -500,11 +507,17 @@ export function planConstruction(sim: Sim, s: Settlement, civ: Civ): void {
 
   // repair a failing standing building in place (repairs are never rushed: rush covers new building and renovation only)
   const failing = worstBuilding(sim, s);
-  // repairs are paid from the nation's infrastructure budget: the score scales with its share against the default (capped at 1)
-  if (failing !== null) cands.push({ type: m.bld[failing], score: BALANCE.repairScore * Math.min(1, civ.budget.infrastructure / BALANCE.defaultInfraShare), upgrade: failing, repair: true });
+  // repairs are paid from the nation's infrastructure budget: the score scales with its share against the default (capped at 1).
+  // Repairs bypass add() and its score <= 0 guard, so the zero-score repair of a broke nation is not added.
+  const repairScore = repairCandidateScore(civ.budget.infrastructure);
+  if (failing !== null && repairScore > 0) cands.push({ type: m.bld[failing], score: repairScore, upgrade: failing, repair: true });
 
   if (!cands.length) return;
-  cands.sort((a, b) => b.score - a.score || a.type - b.type);
+  // ruling R-C1: with a food deficit, a repair ranks below every farm candidate. The cap is taken from the farms' final
+  // scores (after the ethos and mission multipliers), so no multiplier can lift a repair above them.
+  const farmFloor = hungry ? Math.min(Infinity, ...cands.filter((c) => c.type === B.FARM && !c.repair).map((c) => c.score)) : Infinity;
+  const rank = (c: { score: number; repair?: boolean }) => c.repair && farmFloor < Infinity ? Math.min(c.score, farmFloor - 1e-6) : c.score;
+  cands.sort((a, b) => rank(b) - rank(a) || a.type - b.type);
   if (parkDue && canAfford(civ, BUILDINGS[B.PARK])) {
     // a park's site: open land, else a brownfield (era-obsolete district), else the oldest huts or houses
     const def = BUILDINGS[B.PARK];
