@@ -145,6 +145,18 @@ export function createLeader(sim: Sim, civ: Civ, role: Person['role'] = 'ruler')
     }
     if (best) return best;
   }
+  // a civ with no capital (band-only) seats its leader in its largest band: one of that band's adults if there is one
+  // (no new person, so the population ledger still reconciles), otherwise a new person placed in the band
+  const home = cap ? undefined : [...w.bands.values()].filter((b) => b.civId === civ.id).sort((a, b) => b.members.length - a.members.length || a.id - b.id)[0];
+  if (home) {
+    let best: Person | undefined;
+    for (const id of home.members) {
+      const p = w.persons.get(id);
+      if (!ofCiv(civ, p) || sim.year - p.born < 25) continue;
+      if (!best || p.skills.admin + p.skills.diplomacy > best.skills.admin + best.skills.diplomacy) best = p;
+    }
+    if (best) return best;
+  }
   const religion = civ.stateReligion || cap?.religions[0]?.id || 0;
   const phon = phonOfCulture(sim, civ.cultureId);
   const p = createPerson(sim, {
@@ -152,12 +164,14 @@ export function createLeader(sim: Sim, civ: Civ, role: Person['role'] = 'ruler')
     species: civ.species,
     civId: civ.id,
     settlementId: civ.capital,
+    bandId: home?.id ?? 0,
     cultureId: civ.cultureId,
     religionId: religion,
     role,
     notable: true,
     family: phon ? makeName(rng, phon, 'family') : undefined,
   });
+  home?.members.push(p.id);
   return p;
 }
 

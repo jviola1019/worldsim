@@ -146,32 +146,55 @@ describe('mergeSmallBands', () => {
     expect(sim.w.persons.get(smallCiv.rulerId)?.civId).toBe(smallCiv.id);
   });
 
-  it("a ruler's child who merges away with the ruler is not crowned or named heir in the tribe that stays", () => {
+  it("a ruler's eldest child who merges away is not crowned; the child who stays is, with the grandchild as heir", () => {
     const sim = realistic('merge-heir-child');
     const { x, y } = dryRun(sim);
     const ruler = spawnBand(sim, x, y, 'human', 1, undefined, true, { female: true, age: 45 })!;
     const S = sim.w.civs.get(ruler.civId)!;
-    S.inst.hereditary = 1; // succession by children: the path where a child of the ruler is the candidate
+    S.inst.hereditary = 1; // succession by children
     const rulerP = sim.w.persons.get(ruler.members[0])!;
-    const child = createPerson(sim, { born: sim.year - 20, female: false, species: 'human', civId: S.id, bandId: ruler.id, cultureId: S.cultureId, religionId: 0, job: 'forager' });
-    ruler.members.push(child.id);
-    rulerP.children.push(child.id);
-    child.fatherId = rulerP.id;
-    foundSettlement(sim, S, x + 5, y, { pop: 300 }); // keeps S alive after the merge
+    const movesAway = createPerson(sim, { born: sim.year - 30, female: false, species: 'human', civId: S.id, bandId: ruler.id, cultureId: S.cultureId, religionId: 0, job: 'forager' });
+    ruler.members.push(movesAway.id);
+    const stay = spawnBand(sim, x + 6, y, 'human', 1, S, true, { female: false, age: 22 })!; // the younger child, in its own band of S
+    const stayer = sim.w.persons.get(stay.members[0])!;
+    const grand = createPerson(sim, { born: sim.year - 2, female: true, species: 'human', civId: S.id, bandId: stay.id, cultureId: S.cultureId, religionId: 0, job: 'child' });
+    stay.members.push(grand.id);
+    for (const c of [movesAway, stayer]) {
+      rulerP.children.push(c.id);
+      c.fatherId = rulerP.id;
+    }
+    stayer.children.push(grand.id);
+    grand.fatherId = stayer.id;
     spawnBand(sim, x + 2, y, 'human', 3);
     mergeSmallBands(sim);
-    expect(child.civId).not.toBe(S.id); // the child moved with the ruler
+    expect(movesAway.civId).not.toBe(S.id); // the eldest child moved with the ruler
     expect(S.alive).toBe(true);
-    expect(S.rulerId).not.toBe(rulerP.id);
+    expect(S.rulerId).toBe(stayer.id); // the only living child of S is the successor
+    expect(stayer.died).toBeUndefined();
+    expect(stayer.civId).toBe(S.id);
+    expect(sim.w.bands.get(stayer.bandId)?.civId).toBe(S.id);
+    expect(S.heirId).toBe(grand.id);
+    expect(grand.died).toBeUndefined();
+    expect(grand.civId).toBe(S.id);
+  });
+
+  it('a band-only tribe whose ruler merges away takes a leader from its own band, and with no child it has no heir', () => {
+    const sim = realistic('merge-band-only');
+    const { x, y } = dryRun(sim);
+    const ruler = spawnBand(sim, x, y, 'human', 1, undefined, true, { female: true, age: 45 })!;
+    const S = sim.w.civs.get(ruler.civId)!;
+    S.inst.hereditary = 1;
+    const stay = spawnBand(sim, x + 6, y, 'human', 1, S, true, { female: false, age: 30 })!; // no child of the ruler: no heir
+    spawnBand(sim, x + 2, y, 'human', 3);
+    mergeSmallBands(sim);
+    expect(S.alive).toBe(true);
     const next = sim.w.persons.get(S.rulerId);
-    expect(next?.civId).toBe(S.id);
-    expect(sim.w.bands.get(next?.bandId ?? 0)?.civId ?? S.id).toBe(S.id);
-    const heir = sim.w.persons.get(S.heirId);
-    if (heir) expect(heir.civId).toBe(S.id);
-    else {
-      const cands = (next?.children ?? []).map((id) => sim.w.persons.get(id)).filter((p) => p && p.died === undefined && p.civId === S.id);
-      expect(cands.length).toBe(0); // 0 only when no living candidate of this tribe exists
-    }
+    expect(next).toBeDefined();
+    expect(next!.died).toBeUndefined();
+    expect(next!.civId).toBe(S.id);
+    expect(next!.bandId).toBe(stay.id); // the leader is a member of the tribe's band, not a phantom
+    expect(stay.members).toContain(next!.id);
+    expect(S.heirId).toBe(0);
   });
 
   it('merged tribe ends through killCiv and leaves no relations', () => {
