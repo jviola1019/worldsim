@@ -880,3 +880,59 @@ Full base hashes: `comparison/base-probe.txt`.
 - Bench band not shown.
 - Mode-audit promise regressions (late, coal, station).
 - e2e reduced-motion eruption check flaked once under load.
+
+### Fix round 1 (condition Task 6 review)
+
+Measured numbers only. Every band is unchanged from the original run. Data: `docs/data/round11/condition/` (`audit.md`, `audit-era7.md`, `comparison/`).
+
+**B1 diagnosis (rushed share of collapses, need more than 50 %).** Nothing was tuned. Source of each number: `audit.md` and `audit-era7.md`, "B1 diagnostics".
+
+| Measure | Era-1 set (6 × 300 y) | Era-7 set (6 × 150 y) |
+|---|---|---|
+| Rushed share of standing building-years | 1.91 % | 4.19 % |
+| Rushed share by year (pooled, y50 / y100 / y150 / …) | 2.4, 4.4, 2.5, 0.9, 1.9, 2.2 % | 5.0, 2.2, 1.3 % |
+| rush_start events (logged on a yearly change of state) | 1 | 15 |
+| Planning checks at propensity × pressure ≥ 1 (settlement-years, sampled at year end) | 4.30 % (1,516 of 35,255) | 5.84 % (3,066 of 52,529) |
+| Collapses per 1,000 building-years: rushed / unrushed | 3.34 / 0.53 (ratio 6.3) | 5.47 / 2.11 (ratio 2.6) |
+| Repairs completed (all buildings) | 2,921 | 44,108 |
+| B1 measured | 10.9 % (15 of 137) | 10.2 % (834 of 8,171) |
+
+- Arithmetic: a rushed share p with hazard ratio R gives a rushed share of collapses of pR / (pR + 1 − p). That exceeds 50 % only when p > 1 / (R + 1): above 13.6 % for R = 6.3, above 27.8 % for R = 2.6. Observed p is 1.9 % and 4.2 %, so B1 is failed by how rare rushing is, not by how often rushed buildings collapse.
+- Checks for a defect, all passed: wear doubles for RUSHED (`condition.test.ts`, "rushed twice that"); RUSHED is set on a rushed completion (`urban.ts`, `job.rush` block); a repair keeps the flags (`urban.ts`, "a repair only restores condition"); a new building or renovation clears them (`placeBuilding`, spec §2). No wrongly cleared flag was found.
+- The rush_start count undercounts rush projects, because it logs only yearly changes of `settlement.rushing`. A rush project started and completed within one year is not logged. The rushed building-years (4,486 era-1, 152,409 era-7) show rushed building happens.
+- The "rushed blocks fail 30–40 years later" story is not tested by these numbers. Repairs happen (2,921 era-1, 44,108 era-7), and a repaired block returns to 0.9. I did not measure the repair history of rushed blocks alone, so I cannot say whether repairs are the blocker.
+
+**Second audit set: era-7 start (6 worlds × 150 years, Observer, 128²).** `audit-era7.md`.
+
+| Band | Measured | Result |
+|---|---|---|
+| B1 | 10.2 % (834 of 8,171) | FAIL |
+| B2 | authoritarian, junta, one-party, dictatorship mean propensity 0.663 (n = 7 nation-years) vs democracies 0.238 (n = 5,057) | PASS, on only 7 authoritarian nation-years |
+| B3 | 0 failures, 18 transfers | PASS |
+| B4 | worst world 11.69 % (per world 8.27, 7.24, 7.61, 11.69, 8.21, 4.79 %) | FAIL (not diagnosed in this round) |
+
+- Government mix (city-years): republic, democracy, theocracy, federation, monarchy, oligarchy, empire, city-state, junta, dictatorship, tribe, band.
+- All 18 transfers, with cause and propensity before and after, are in `audit-era7.md`. Every cause is a transfer label (ceded in a peace, secession, annexation after defeat). Largest propensity seen before a transfer: 0.587.
+- No transfer changes propensity across 1: 0 of 18. Propensity stayed well below 1 in every transfer, so no example of a sign change exists in this set.
+
+**Bench: first century.** Profiles were taken with `node --cpu-prof` on the bench seed (`benchmarks/sim-bench.ts 128 100`) on both trees. The raw summaries are in `comparison/head-bench100.txt` and `comparison/base-bench100.txt`.
+- HEAD: condition.ts 0.9 % of sampled time (inclusive), urban.ts 2.2 %, settlement.ts 11.8 %. The top self-time functions are ecology (habitat, herdsTick, countSpeciesNear).
+- The base profile sampled 42 s against 12 s for HEAD on the same seed. Those totals are not comparable, and the base run's world differs (894 people against 1,037 at year 100).
+- Same-session alternating runs (`comparison/bench-alternating-100y.txt`, three pairs, first century): HEAD 184.4, 153.5, 164.8 ms/year; base 190.0, 149.0, 276.7 ms/year. The spread on one tree is 149 to 277 ms/year, so this machine's noise is larger than the 21 % gap. Under this noise the spec 6.5 band (under 5 %) cannot be measured here and is not claimed.
+- The condition code accounts for under 1 % of the sampled first-century time. Nothing avoidable was found in it, so no code change was made.
+
+**Mode-audit promises at 9 worlds (`industrial` and `space_race`, seeds 0–8).** `comparison/base-mode9.txt`, `comparison/head-mode9.txt`.
+
+| Promise | round11 41e5679 | HEAD |
+|---|---|---|
+| late (Late Industrial within 120 y) | 7/9 | 5/9 |
+| coal (coal-rich industrialise first) | 6/9 | 6/9 |
+| station (space station) | 6/9 | 6/9 |
+
+- With 3 seeds the drop was late 3/3 → 1/3, coal 3/3 → 2/3, station 3/3 → 2/3. With 9 seeds only late moves (7/9 → 5/9), and coal and station are equal. A difference of 2 in 9 is within seed noise, so I call it noise, not a regression, and I did not look for a cause.
+
+**Gate after fix round 1 (HEAD after the transfer hook commit `26cce64`).**
+- `npx tsc --noEmit`: exit 0.
+- `npx vitest run --maxWorkers=8`: `Test Files 1 failed | 83 passed (84)`, `Tests 1 failed | 942 passed (943)`. The one failure was a 180 s timeout in `tests/integration/endings.test.ts` ("every nation that falls in a long run carries a typed ending"), under shared load.
+- Rerun alone, `npx vitest run tests/integration/endings.test.ts`: `Tests 10 passed (10)`, exit 0. Both results are reported. The test is a long sim run and the brief names it as load-sensitive.
+- `node tools/param-registry.mjs` and `node tools/guide-facts.mjs` were rerun after the source change (the output lines are in the commit that follows).

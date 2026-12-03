@@ -2,9 +2,9 @@
  "generated": "2026-12-03",
  "totals": {
   "srcFiles": 153,
-  "srcLines": 45253,
-  "testFiles": 83,
-  "testCases": 600
+  "srcLines": 45257,
+  "testFiles": 84,
+  "testCases": 601
  },
  "folders": [
   {
@@ -50,7 +50,7 @@
   {
    "name": "civilizations",
    "files": 11,
-   "lines": 3068,
+   "lines": 3072,
    "deps": {
     "world": 8,
     "sim": 24,
@@ -388,7 +388,7 @@
   {
    "path": "src/civilizations/settlement.ts",
    "folder": "civilizations",
-   "lines": 402,
+   "lines": 406,
    "about": "Settlements: founding, the monthly cycle (economy -> demography -> construction -> health/migration), yearly upkeep (territory, education, access), transfer between civilizations and destruction."
   },
   {
@@ -1308,6 +1308,11 @@
    "about": ""
   },
   {
+   "path": "tests/civilizations/transferHook.test.ts",
+   "cases": 1,
+   "about": ""
+  },
+  {
    "path": "tests/config/parameters.test.ts",
    "cases": 3,
    "about": "Round 10, Task 12: parameter provenance."
@@ -1681,7 +1686,7 @@
   },
   {
    "path": "scripts/condition-audit.ts",
-   "lines": 209,
+   "lines": 258,
    "about": "Round 11 building-condition audit (spec section 6.3)."
   },
   {
