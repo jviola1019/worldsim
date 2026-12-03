@@ -30,10 +30,10 @@ export function loadCheckpoint<T>(path: string): { sim: Simulation; extra: T } |
  * Round 10 second addendum: the checkpoint file for one run. Every script passes what makes the run unique (seed,
  * size, options, and the length with a `y` suffix such as `1600y`), so a 300-year run never resumes a 200-year one.
  * Pass the kind once: a seed that already starts with the kind repeats it (`pace` + `pace-a` is `pace-pace%2Da-...`).
- * Each token is URI-encoded with '-' also encoded, so '-' only ever separates tokens: the name is injective, and a
+ * Each token is URI-encoded with '-', '!', ''', '(', ')' and '*' also encoded (`*` is illegal in Windows names), so '-' only ever separates tokens: the name is injective, and a
  * slash in an argv seed cannot escape the directory.
  */
 export function checkpointPath(dir: string, kind: string, parts: (string | number)[]): string {
-  const token = (v: string | number) => encodeURIComponent(String(v)).replace(/-/g, '%2D');
+  const token = (v: string | number) => encodeURIComponent(String(v)).replace(/[-!'()*]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase());
   return `${dir}/${token(kind)}-${parts.map(token).join('-')}.bin`;
 }

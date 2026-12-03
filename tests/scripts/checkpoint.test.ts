@@ -39,6 +39,13 @@ describe('checkpoint', () => {
     expect(checkpointPath('/d', 'calibrate', [1, 2])).not.toBe(checkpointPath('/d', 'calibrate', ['1', '2', '']));
   });
 
+  it('keeps Windows-invalid and shell-special characters out of the file name', () => {
+    // encodeURIComponent leaves * ! ' ( ) as they are; * is not a legal Windows file name character
+    const p = checkpointPath('/d', 'calibrate', ['a*b!c\'d(e)f', 'g']);
+    expect(/[*!'()]/.test(p.slice(3))).toBe(false);
+    expect(checkpointPath('/d', 'calibrate', ['a*b'])).not.toBe(checkpointPath('/d', 'calibrate', ['a%2Ab']));
+  });
+
   it('a 200-year checkpoint is not loaded by a 300-year run of the same script', () => {
     const dir = mkdtempSync(join(tmpdir(), 'ck-'));
     const sim = makeSim('ck-2', 64);
