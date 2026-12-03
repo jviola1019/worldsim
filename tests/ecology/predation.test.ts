@@ -422,6 +422,9 @@ describe('predators hunt at home first, then range, and go back (design 6.3)', (
     const deer2 = spawnHerd(sim, 'deer', m.xOf(shore), m.yOf(shore), 30)!;
     pickTarget(sim, seal);
     expect(Math.hypot(seal.tx - deer2.x, seal.ty - deer2.y)).toBeGreaterThan(0.5);
+    // deer are not aquatic, so the habitat rule alone would not catch a seal taking them; the eats list is the guard that
+    // fails without it (a whale is aquatic, so only the eats list keeps a seal off it)
+    expect(hunts(SPECIES_BY_KEY.seal, SPECIES_BY_KEY.whale), 'seal eats list excludes whales').toBe(false);
   });
 
   it('a prey herd that is not fed replaces less: a starving deer herd yields nothing, a fed one yields what it always did', () => {
@@ -445,6 +448,7 @@ describe('predators hunt at home first, then range, and go back (design 6.3)', (
     const i = site(sim, (j) => m.terrain[j] === T.FOREST && m.temp[j] > 2 && m.temp[j] < 18);
     const prey = spawnHerd(sim, 'deer', m.xOf(i), m.yOf(i), 30)!;
     const grazer = spawnHerd(sim, 'deer', m.xOf(i), m.yOf(i), 10)!;
+    expect(preyReplaceable(sim, prey), 'the prey can be replaced').toBeGreaterThan(0); // else the zero share is trivial
     expect(preyShare(sim, prey, grazer)).toBe(0);
   });
 
