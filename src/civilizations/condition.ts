@@ -99,3 +99,53 @@ export function condFactor(s: Settlement): number {
   const c = s.cond ?? 1;
   return c >= BALANCE.condPoor ? 1 : lerp(BALANCE.condFloor, 1, c / BALANCE.condPoor);
 }
+
+/** Years a city's disaster or sack rebuild lasts: rushPressure stays at 1 for this long. */
+export const REBUILD_YEARS = 5;
+
+/** Ethos multipliers on the rush propensity (a rushing nation's ethos, not its builds). */
+const RUSH_ETHOS: Record<string, number> = { expansionist: 1.3, traditionalist: 0.7 };
+
+/**
+ * How readily the nation's CURRENT government rushes building: a command state (centralised, state-run,
+ * militarised, without rule of law or liberties) rushes; a democracy does not. Re-read each project, so a
+ * city that changes hands follows its new rulers. Ethos scales it. No RNG.
+ */
+export function rushPropensity(civ: Civ): number {
+  const i = civ.inst;
+  const base = Math.max(0, 0.4 + 0.6 * i.centralization + 0.5 * i.stateEconomy + 0.3 * i.militaryInfluence - 0.5 * i.ruleOfLaw - 0.3 * i.liberties - 0.3 * i.competition);
+  return base * (RUSH_ETHOS[civ.ethos?.key ?? ''] ?? 1);
+}
+
+/** The three causes of rush pressure, each on the scale where 1 means "rush". */
+function rushTerms(sim: Sim, s: Settlement): { overflow: number; rebuild: number; boom: number } {
+  return {
+    overflow: Math.max(0, s.pop - s.housing) / Math.max(1, s.pop) / 0.15,
+    rebuild: sim.year <= (s.rebuildUntil ?? -1e9) ? 1 : 0,
+    boom: s.capital && s.popYearAgo ? (s.pop / s.popYearAgo - 1) / 0.03 : 0,
+  };
+}
+
+/** Rush pressure: the largest of overflowing housing, a disaster's rebuild window and a capital booming above 3 %/yr. */
+export function rushPressure(sim: Sim, s: Settlement): number {
+  const t = rushTerms(sim, s);
+  return Math.max(t.overflow, t.rebuild, t.boom);
+}
+
+/** The cause the feed names for a rush: the largest of the rush terms. */
+export function rushReason(sim: Sim, s: Settlement): string {
+  const t = rushTerms(sim, s);
+  if (t.overflow >= t.rebuild && t.overflow >= t.boom) return 'the city overflows';
+  return t.rebuild >= t.boom ? 'it rebuilds' : 'the capital booms';
+}
+
+/** The standing building of this city in worst condition, below condRepair (ties: lowest tile index), or null. */
+export function worstBuilding(sim: Sim, s: Settlement): number | null {
+  const m = sim.w.map;
+  let best: number | null = null;
+  for (const i of bldTiles(sim, s.id)) {
+    if (!hasCondition(m, i) || m.cond[i] >= BALANCE.condRepair * 255) continue;
+    if (best === null || m.cond[i] < m.cond[best] || (m.cond[i] === m.cond[best] && i < best)) best = i;
+  }
+  return best;
+}

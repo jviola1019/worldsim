@@ -268,6 +268,10 @@ export interface Construction {
   subLeft?: number[];
   /** Round 7: an out-of-date district rebuilt as the same type in the current style (cheaper). */
   renovate?: boolean;
+  /** A repair of a failing standing building: restores its condition, keeps its flags and counts (Task 4). */
+  repair?: boolean;
+  /** Built under a rush order (repairs are never rushed). */
+  rush?: boolean;
 }
 
 /** Round 7: what a settlement has built, counted since its founding (absent in older saves). */
@@ -280,6 +284,8 @@ export interface SettlementWorks {
   renovated: number;
   /** Districts replaced by a different use (the old use is rebuilt elsewhere when still needed). */
   redeveloped: number;
+  /** Failing buildings restored in place (absent in older saves). */
+  repaired?: number;
 }
 
 export interface Epidemic {
@@ -322,6 +328,16 @@ export interface Settlement {
   cond?: number;
   /** Share of the city's buildings below condPoor (absent means 0). */
   poorShare?: number;
+  /** Last year a disaster or sack destroyed buildings here: rushPressure stays 1 until this year (absent means never). */
+  rebuildUntil?: number;
+  /** Population at the end of last year (capital growth test in rushPressure; absent until the first year). */
+  popYearAgo?: number;
+  /** The government's rush decision for the project last chosen (absent means no rush). */
+  rushing?: boolean;
+  /** The rushing value last logged as an event, so rush_start and rush_end fire on changes only. */
+  rushingLogged?: boolean;
+  /** Year the city last changed hands (absent means never). */
+  transferredYear?: number;
   radius: number;
   /** Tiles currently controlled. */
   territory: number;

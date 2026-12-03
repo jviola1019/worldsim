@@ -44,6 +44,7 @@ import { isKnown } from '../civilizations/knowledge';
 import { addPressure } from '../civilizations/endings';
 import { considerNuclearUse, nuclearYearly } from './nuclear';
 import { warOperations, weaponsYearly } from './weapons';
+import { REBUILD_YEARS } from '../civilizations/condition';
 
 export function armyStrength(sim: Sim, a: Army, civ: Civ | undefined): number {
   if (!civ) return 0;
@@ -491,6 +492,7 @@ function siegeTick(sim: Sim, a: Army, civ: Civ, war: War | undefined): void {
     const dead = removePeople(sim, s, s.pop * sim.rng.range(0.02, 0.08), 'sack');
     flow(sim, s, 'war', dead);
     addPressure(sim, s.civId, 'war', dead, `${s.name} sacked in ${war.name}`);
+    s.rebuildUntil = sim.year + REBUILD_YEARS;
     const loot = (defender?.treasury ?? 0) * 0.1;
     if (defender) defender.treasury -= loot;
     civ.treasury += loot;

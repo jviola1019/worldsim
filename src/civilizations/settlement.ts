@@ -22,7 +22,8 @@ import { planConstruction, progressConstruction, placeBuilding, removeBuilding, 
 import { recomputeTerritory, setTileSettlement, territoryTiles } from './territory';
 import { revealAround } from './knowledge';
 import { logEvent } from '../history/events';
-import { conditionYearly } from './condition';
+import type { HistoryEvent } from '../sim/types';
+import { conditionYearly, rushReason } from './condition';
 import { markOverlay, markTile } from '../sim/context';
 import { protectRulingFamily, crown, createLeader } from '../politics/succession';
 import { TICKS_PER_MONTH, monthOf } from '../core/time';
@@ -171,6 +172,7 @@ export function transferSettlement(sim: Sim, s: Settlement, to: Civ, cause: stri
   s.civId = to.id;
   s.occupiedBy = 0;
   s.loyalty = 0.4;
+  s.transferredYear = sim.year;
   if (s.construction) cancelProject(sim, s);
   to.settlements.push(s.id);
   if (!to.capital) {
@@ -321,6 +323,7 @@ export function nextUnrest(unrest: number, adequacy: number, poorShare: number):
 function settlementYearly(sim: Sim, s: Settlement, civ: Civ): void {
   recomputeTerritory(sim, s);
   conditionYearly(sim, s, civ);
+  logRushChange(sim, s);
   recomputeHousing(s);
   // education converges slowly toward what literacy, schools and spending allow
   // mass schooling systems serve far more pupils per school site than a medieval cathedral school
@@ -341,6 +344,21 @@ function settlementYearly(sim: Sim, s: Settlement, civ: Civ): void {
   revealAround(sim, civ, s.x, s.y, s.radius + 4);
   if (s.flows.famine > s.pop * 0.05 && s.pop > 50)
     logEvent(sim, { type: 'famine', cat: 'demography', title: `Famine struck ${s.name}`, civs: [civ.id], settlements: [s.id], x: s.x, y: s.y, importance: 2, causes: famineCauses(sim, s) });
+  s.popYearAgo = s.pop; // read by rushPressure's capital growth term next year
+}
+
+/**
+ * Feed post when a city starts or ends a rushed building programme. The flag is compared with the last logged value,
+ * so a city gets at most one such post a year. Returns the event logged, if any.
+ */
+export function logRushChange(sim: Sim, s: Settlement): HistoryEvent | undefined {
+  const rushing = s.rushing === true;
+  if (rushing === (s.rushingLogged === true)) return undefined;
+  s.rushingLogged = rushing;
+  const base = { cat: 'economy' as const, civs: [s.civId], settlements: [s.id], x: s.x, y: s.y, importance: 1 };
+  if (rushing) return logEvent(sim, { type: 'rush_start', title: `${s.name} rushes its building as ${rushReason(sim, s)}`, ...base });
+  const newRulers = s.transferredYear !== undefined && sim.year - s.transferredYear <= 1;
+  return logEvent(sim, { type: 'rush_end', title: `${s.name} ends its rushed building programme${newRulers ? ' under its new rulers' : ''}`, ...base });
 }
 
 function famineCauses(sim: Sim, s: Settlement) {

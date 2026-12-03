@@ -58,9 +58,11 @@ describe('renovation', () => {
     sim.runYears(3);
     const s = [...sim.w.settlements.values()][0];
     Object.assign(worksOf(s), { built: 7, builtUp: 3, renovated: 2, redeveloped: 1 });
+    // the years of development can already have repaired buildings (repaired is a counter the sim also advances)
+    const want = { ...worksOf(s) };
     sim.syncRng();
     const back = decodeWorld(encodeWorld(sim.w));
-    expect(back.settlements.get(s.id)!.works).toEqual({ built: 7, builtUp: 3, renovated: 2, redeveloped: 1 });
+    expect(back.settlements.get(s.id)!.works).toEqual(want);
   });
 });
 

@@ -19,7 +19,7 @@ import { markTile, markOverlay } from '../sim/context';
 import { PARK_SHARE, streetBand } from '../economy/traffic';
 import { B, eraToTier, type BuildingId } from './buildingTypes';
 import { BUILDINGS, RESIDENTIAL, type BuildingDef } from './buildings';
-import { condFactor } from './condition';
+import { condFactor, hasCondition, rushPropensity, rushPressure, worstBuilding } from './condition';
 import { BLDF, type TileMap } from '../world/tilemap';
 import { TERRAIN, T, isWaterTerrain } from '../world/terrain';
 import { Good, GOOD_COUNT, DEPOSITS, Deposit, type GoodKey } from '../world/resources';
@@ -321,7 +321,7 @@ export function planConstruction(sim: Sim, s: Settlement, civ: Civ): void {
   const sites = getSites(sim, s);
   const tier = eraToTier(civ.era);
   const pop = s.pop;
-  const cands: { type: number; score: number; upgrade?: number }[] = [];
+  const cands: { type: number; score: number; upgrade?: number; repair?: boolean }[] = [];
   const add = (type: number, score: number, upgrade?: number) => {
     if (score <= 0) return;
     const def = BUILDINGS[type];
@@ -498,6 +498,10 @@ export function planConstruction(sim: Sim, s: Settlement, civ: Civ): void {
   const farmUpgrade = oldFarm(sim, s, tier);
   if (farmUpgrade !== null) cands.push({ type: B.FARM, score: 1.3, upgrade: farmUpgrade });
 
+  // repair a failing standing building in place (repairs are never rushed: rush covers new building and renovation only)
+  const failing = worstBuilding(sim, s);
+  if (failing !== null) cands.push({ type: m.bld[failing], score: BALANCE.repairScore, upgrade: failing, repair: true });
+
   if (!cands.length) return;
   cands.sort((a, b) => b.score - a.score || a.type - b.type);
   if (parkDue && canAfford(civ, BUILDINGS[B.PARK])) {
@@ -543,7 +547,7 @@ export function planConstruction(sim: Sim, s: Settlement, civ: Civ): void {
       upgrade = tile !== null;
     }
     if (tile === null) continue;
-    startProject(sim, s, civ, c.type, tile, upgrade);
+    startProject(sim, s, civ, c.type, tile, upgrade, c.repair);
     return;
   }
 }
@@ -758,15 +762,25 @@ export function atWar(sim: Sim, civ: Civ): boolean {
   return false;
 }
 
-function startProject(sim: Sim, s: Settlement, civ: Civ, type: number, tile: number, upgrade: boolean): void {
+function startProject(sim: Sim, s: Settlement, civ: Civ, type: number, tile: number, upgrade: boolean, repair = false): void {
   const def = BUILDINGS[type];
   const need = new Array(GOOD_COUNT).fill(0);
   for (const [g, amt] of Object.entries(def.cost)) need[Good[g as GoodKey]] = amt as number;
+  // the government's rush decision for this project (re-read each time, so a conquered city follows its new rulers)
+  const rush = !repair && rushPropensity(civ) * rushPressure(sim, s) >= 1;
+  s.rushing = rush;
   // later tiers of farms & upgrades are cheaper (improving existing land); so is renovating a district as the same type
-  const renovate = upgrade && def.category === 'residential' && sim.w.map.bld[tile] === type;
-  const laborMult = (type === B.FARM && upgrade) || renovate ? 0.4 : 1;
-  if (renovate) for (let g = 0; g < need.length; g++) need[g] *= BALANCE.renovateCost;
-  s.construction = { type, tile, progress: 0, need, labor: def.labor * laborMult, upgrade, ...(renovate ? { renovate } : {}) };
+  const renovate = upgrade && !repair && def.category === 'residential' && sim.w.map.bld[tile] === type;
+  let laborMult = (type === B.FARM && upgrade) || renovate ? 0.4 : 1;
+  let costMult = 1;
+  if (renovate) costMult *= BALANCE.renovateCost;
+  if (repair) { laborMult = BALANCE.repairLabor; costMult = BALANCE.repairCost; }
+  if (rush) { laborMult *= BALANCE.rushLabor; costMult *= BALANCE.rushMaterials; }
+  for (let g = 0; g < need.length; g++) need[g] *= costMult;
+  s.construction = {
+    type, tile, progress: 0, need, labor: def.labor * laborMult, upgrade,
+    ...(renovate ? { renovate } : {}), ...(repair ? { repair } : {}), ...(rush ? { rush } : {}),
+  };
   if (!upgrade) {
     // scaffolding is visible while the district is built
     const m = sim.w.map;
@@ -784,7 +798,8 @@ export function progressConstruction(sim: Sim, s: Settlement, civ: Civ, builders
   if (!job) return;
   const m = sim.w.map;
   // the site may have been lost (conquest, disaster)
-  if (m.settle[job.tile] !== s.id || (!job.upgrade && m.bld[job.tile] !== B.CONSTRUCTION)) {
+  // (a repair whose building collapsed meanwhile is cancelled: there is nothing left to restore)
+  if (m.settle[job.tile] !== s.id || (!job.upgrade && m.bld[job.tile] !== B.CONSTRUCTION) || (job.repair && !hasCondition(m, job.tile))) {
     cancelProject(sim, s);
     return;
   }
@@ -847,6 +862,15 @@ export function cancelProject(sim: Sim, s: Settlement): void {
 function completeProject(sim: Sim, s: Settlement, civ: Civ): void {
   const job = s.construction!;
   const m = sim.w.map;
+  if (job.repair) {
+    // a repair only restores condition: no removal or re-placement, so the flags and the counts stay
+    m.cond[job.tile] = Math.round(BALANCE.repairRestore * 255);
+    const works = worksOf(s);
+    works.repaired = (works.repaired ?? 0) + 1;
+    markTile(sim, job.tile);
+    s.construction = null;
+    return;
+  }
   const eraTier = eraToTier(civ.era);
   const tier = eraTier; // a renovated district is rebuilt in the current era's style, like a new one
   const prevType = m.bld[job.tile];
@@ -882,6 +906,11 @@ function completeProject(sim: Sim, s: Settlement, civ: Civ): void {
   else if (prevType && BUILDINGS[prevType].category === 'residential' && BUILDINGS[job.type].category === 'residential') works.builtUp++;
   else if (prevType && prevType !== job.type) works.redeveloped++;
   placeBuilding(sim, s, job.type, job.tile, tier);
+  // a rushed building starts below a new one and keeps RUSHED (placeBuilding clears the flags)
+  if (job.rush) {
+    m.cond[job.tile] = Math.round(BALANCE.rushStart * 255);
+    m.bldFlags[job.tile] |= BLDF.RUSHED;
+  }
   s.construction = null;
   // historic status for old landmarks elsewhere in the city
   markHistoric(sim, s, eraTier);

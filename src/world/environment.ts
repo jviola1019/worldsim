@@ -29,7 +29,7 @@ import { T, isWaterTerrain } from './terrain';
 import { HAZARD } from './tilemap';
 import { B } from '../civilizations/buildingTypes';
 import { removeBuilding } from '../civilizations/urban';
-import { disasterMult } from '../civilizations/condition';
+import { disasterMult, REBUILD_YEARS } from '../civilizations/condition';
 import { removePeople } from '../population/demography';
 import { logEvent } from '../history/events';
 import type { Cause, EndingType, Settlement } from '../sim/types';
@@ -206,6 +206,9 @@ export function triggerDisaster(sim: Sim, kind: string, x: number, y: number, r:
   const rng = sim.rng;
   let deaths = 0;
   let destroyed = 0;
+  // buildings standing before the strike (tile -> type, settlement): the cities that lose one get a rebuild window
+  const standing = new Map<number, [number, number]>();
+  m.forRadius(x, y, r, (i) => { if (m.bld[i] && m.settle[i]) standing.set(i, [m.bld[i], m.settle[i]]); });
   const severity = (kind === 'meteor' || kind === 'airburst' ? 1 : kind === 'volcano' ? 0.8 : kind === 'earthquake' ? 0.6 : kind === 'tsunami' ? 0.7 : 0.4) * severityMult;
   m.forRadius(x, y, r, (i, tx, ty, d2) => {
     const close = 1 - Math.sqrt(d2) / (r + 0.01);
@@ -292,6 +295,10 @@ export function triggerDisaster(sim: Sim, kind: string, x: number, y: number, r:
   }
   if (kind === 'meteor' && r >= 4) w.climate.aerosol += 0.3;
   if (kind === 'volcano') w.climate.aerosol += 0.05;
+  for (const [i, [type, sid]] of standing) {
+    const st = m.bld[i] !== type ? w.settlements.get(sid) : undefined;
+    if (st) st.rebuildUntil = sim.year + REBUILD_YEARS;
+  }
   const hit = settlementsNear(sim, x, y, r);
   for (const s of hit) {
     if (kind === 'drought' || kind === 'fire' || kind === 'lightning') continue;

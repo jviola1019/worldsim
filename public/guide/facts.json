@@ -1,10 +1,10 @@
 {
- "generated": "2026-12-02",
+ "generated": "2026-12-03",
  "totals": {
   "srcFiles": 153,
-  "srcLines": 45024,
-  "testFiles": 81,
-  "testCases": 570
+  "srcLines": 45162,
+  "testFiles": 82,
+  "testCases": 582
  },
  "folders": [
   {
@@ -50,10 +50,10 @@
   {
    "name": "civilizations",
    "files": 11,
-   "lines": 2937,
+   "lines": 3034,
    "deps": {
     "world": 8,
-    "sim": 23,
+    "sim": 24,
     "culture": 4,
     "core": 9,
     "technology": 5,
@@ -68,7 +68,7 @@
   {
    "name": "sim",
    "files": 11,
-   "lines": 2712,
+   "lines": 2728,
    "deps": {
     "powers": 3,
     "culture": 5,
@@ -90,7 +90,7 @@
   {
    "name": "world",
    "files": 8,
-   "lines": 2528,
+   "lines": 2535,
    "deps": {
     "sim": 7,
     "core": 12,
@@ -175,12 +175,12 @@
   {
    "name": "military",
    "files": 3,
-   "lines": 1180,
+   "lines": 1182,
    "deps": {
     "sim": 12,
     "core": 3,
     "world": 8,
-    "civilizations": 12,
+    "civilizations": 13,
     "population": 10,
     "history": 3,
     "media": 1,
@@ -262,7 +262,7 @@
   {
    "name": "config",
    "files": 2,
-   "lines": 629,
+   "lines": 645,
    "deps": {
     "sim": 1,
     "world": 3
@@ -358,7 +358,7 @@
   {
    "path": "src/civilizations/condition.ts",
    "folder": "civilizations",
-   "lines": 102,
+   "lines": 152,
    "about": "Building condition: which tiles carry a condition value (TileMap.cond), shared by the save migration and urban code."
   },
   {
@@ -388,7 +388,7 @@
   {
    "path": "src/civilizations/settlement.ts",
    "folder": "civilizations",
-   "lines": 383,
+   "lines": 401,
    "about": "Settlements: founding, the monthly cycle (economy -> demography -> construction -> health/migration), yearly upkeep (territory, education, access), transfer between civilizations and destruction."
   },
   {
@@ -400,13 +400,13 @@
   {
    "path": "src/civilizations/urban.ts",
    "folder": "civilizations",
-   "lines": 917,
+   "lines": 946,
    "about": "Urban development. Each settlement runs at most one construction project at a time, chosen by utility from its measured needs (housing pressure, food deficit, material shortages, unworked deposits, energy deficit, services per capita, threats, transport links)"
   },
   {
    "path": "src/config/balance.ts",
    "folder": "config",
-   "lines": 358,
+   "lines": 374,
    "about": "Balance parameters. Every gameplay coefficient lives here (not scattered as magic numbers) so it can be tuned, tested for sensitivity and adjusted at runtime from the developer panel."
   },
   {
@@ -598,7 +598,7 @@
   {
    "path": "src/military/war.ts",
    "folder": "military",
-   "lines": 546,
+   "lines": 548,
    "about": "Warfare. ARMIES are raised from settlements' working-age people (reducing labour), equipped from the national ARMS stock and paid from the military budget."
   },
   {
@@ -1018,7 +1018,7 @@
   {
    "path": "src/sim/types.ts",
    "folder": "sim",
-   "lines": 1155,
+   "lines": 1171,
    "about": "EPOCH world state model."
   },
   {
@@ -1216,7 +1216,7 @@
   {
    "path": "src/world/environment.ts",
    "folder": "world",
-   "lines": 391,
+   "lines": 398,
    "about": "Environment & climate."
   },
   {
@@ -1301,6 +1301,11 @@
    "path": "tests/civilizations/round8.test.ts",
    "cases": 12,
    "about": "Round 8: city composition, public-service jobs, climate mitigation, and the round-6 leftovers."
+  },
+  {
+   "path": "tests/civilizations/rush.test.ts",
+   "cases": 12,
+   "about": ""
   },
   {
    "path": "tests/config/parameters.test.ts",

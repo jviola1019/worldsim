@@ -342,12 +342,28 @@ export const BALANCE = {
   condFloor: 0.6,
   /** [S] Share of a collapsed house's housing that its residents lose as dead (individual mode rounds up to whole persons). */
   condCollapseDeath: 0.02,
-  /** [S] Infrastructure budget share of the default civ (civ.ts newCiv budget literal): wear is unchanged at this share. */
+  /** [S] Infrastructure budget share at which wear is unchanged; civ.ts newCiv reads it as its default budget, so the two cannot drift apart. */
   defaultInfraShare: 0.15,
   /** [S] Disaster damage multiplier gained at zero condition: a roll is ×(1 + condDisaster × (1 − cond/255)), so 2.5 at zero. */
   condDisaster: 1.5,
   /** [S] Unrest a city settles at per unit of poorShare (steady state of the monthly unrest update). */
   condUnrest: 0.15,
+  /** [S] Condition share below which the planner offers to repair a standing building (in place, flags kept). */
+  condRepair: 0.5,
+  /** [S] Score of a repair in the planner's ranked wishes: above everyday needs such as libraries and parks, below crowded housing. */
+  repairScore: 3,
+  /** [S] Share of a building's labour a repair needs (it reworks, it does not rebuild). */
+  repairLabor: 0.5,
+  /** [S] Share of a building's materials a repair needs. */
+  repairCost: 0.4,
+  /** [S] Condition a repaired building is restored to (share of full). */
+  repairRestore: 0.9,
+  /** [S] Share of normal labour a rushed project needs (builders are pushed harder). */
+  rushLabor: 0.6,
+  /** [S] Share of normal materials a rushed project uses (shortcuts cost material). */
+  rushMaterials: 1.2,
+  /** [S] Condition a rushed building starts at (share of full): built badly, below a new building. */
+  rushStart: 0.55,
 
   // ---------------- pacing
   /** [T] Most simulation ticks run per rendered frame (adaptive cap; performance only, no effect on history). */
