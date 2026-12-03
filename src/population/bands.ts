@@ -17,14 +17,14 @@ import { forageCapacity } from '../economy/production';
 import { huntHerds } from '../ecology/ecology';
 import { absorbPerson, createPerson, phonOfCulture } from './persons';
 import { emptyFlows, healthIndices, individualMonth, membersToCohorts, mortalitySchedule, tfrFor } from './demography';
-import { createCiv } from '../civilizations/civ';
+import { createCiv, killCiv } from '../civilizations/civ';
 import { foundSettlement } from '../civilizations/settlement';
 import { revealAround } from '../civilizations/knowledge';
 import { logEvent } from '../history/events';
 import { TERRAIN, isWaterTerrain } from '../world/terrain';
 import { createLeader, crown } from '../politics/succession';
 import { createCulture } from '../civilizations/civ';
-import { TICKS_PER_MONTH } from '../core/time';
+import { TICKS_PER_MONTH, TICKS_PER_YEAR } from '../core/time';
 
 export type AgeBand = 'child' | 'young' | 'adult' | 'elder';
 export interface PersonChoice { female: boolean; age: AgeBand }
@@ -118,8 +118,62 @@ export function placePerson(sim: Sim, x: number, y: number, species: SpeciesKey,
   return b ? { joined: 'new', groupId: b.id } : null;
 }
 
+/**
+ * Founders: small bands that meet merge into the larger, once a year at month 0 (before the bands' monthly life).
+ * Bands are taken in id order and each takes part in at most one merge a year. A pair merges when the bands are
+ * within bandMergeRadius (Euclidean, as placePerson measures) and the smaller has fewer than bandMergeSize members;
+ * on equal sizes the higher id is the smaller. Draws no RNG.
+ */
+export function mergeSmallBands(sim: Sim): void {
+  const w = sim.w;
+  const R2 = BALANCE.bandMergeRadius ** 2;
+  const ids = [...w.bands.keys()].sort((p, q) => p - q);
+  const used = new Set<number>();
+  for (const aid of ids) {
+    const a = w.bands.get(aid);
+    if (!a || used.has(aid)) continue;
+    for (const bid of ids) {
+      const b = w.bands.get(bid);
+      if (!b || bid <= aid || used.has(bid) || b.species !== a.species) continue;
+      if ((a.x - b.x) ** 2 + (a.y - b.y) ** 2 > R2) continue;
+      const small = a.members.length < b.members.length ? a : b;
+      const large = small === a ? b : a;
+      if (small.members.length >= BALANCE.bandMergeSize) continue;
+      mergeBand(sim, small, large);
+      used.add(aid);
+      used.add(bid);
+      break;
+    }
+  }
+}
+
+/** The smaller band's people, food and place in the ledger go to the larger; an emptied tribe ends as merged. */
+function mergeBand(sim: Sim, small: Band, large: Band): void {
+  const w = sim.w;
+  const n = small.members.length;
+  for (const id of small.members) {
+    const p = w.persons.get(id);
+    if (p) {
+      p.bandId = large.id;
+      p.civId = large.civId;
+      p.cultureId = large.cultureId;
+    }
+  }
+  large.members.push(...small.members);
+  large.food += small.food;
+  small.members = [];
+  transfer(sim, small.civId, large.civId, n);
+  removeBand(sim, small);
+  const smallCiv = w.civs.get(small.civId);
+  const largeCiv = w.civs.get(large.civId);
+  if (smallCiv?.alive && largeCiv && smallCiv.bands.length === 0 && smallCiv.settlements.length === 0) {
+    killCiv(sim, smallCiv, 'Merged into ' + largeCiv.name, largeCiv, { type: 'dispersal' });
+  }
+}
+
 /** Per-tick wandering. */
 export function bandsTick(sim: Sim): void {
+  if (sim.w.tick % TICKS_PER_YEAR === 0) mergeSmallBands(sim);
   const m = sim.w.map;
   for (const b of sim.w.bands.values()) {
     const dx = b.tx - b.x;

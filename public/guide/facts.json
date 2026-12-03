@@ -2,9 +2,9 @@
  "generated": "2026-12-03",
  "totals": {
   "srcFiles": 152,
-  "srcLines": 44927,
-  "testFiles": 79,
-  "testCases": 557
+  "srcLines": 44985,
+  "testFiles": 80,
+  "testCases": 565
  },
  "folders": [
   {
@@ -103,7 +103,7 @@
   {
    "name": "population",
    "files": 10,
-   "lines": 1912,
+   "lines": 1966,
    "deps": {
     "sim": 20,
     "world": 3,
@@ -261,7 +261,7 @@
   {
    "name": "config",
    "files": 2,
-   "lines": 609,
+   "lines": 613,
    "deps": {
     "sim": 1,
     "world": 3
@@ -399,7 +399,7 @@
   {
    "path": "src/config/balance.ts",
    "folder": "config",
-   "lines": 338,
+   "lines": 342,
    "about": "Balance parameters. Every gameplay coefficient lives here (not scattered as magic numbers) so it can be tuned, tested for sensitivity and adjusted at runtime from the developer panel."
   },
   {
@@ -657,7 +657,7 @@
   {
    "path": "src/population/bands.ts",
    "folder": "population",
-   "lines": 335,
+   "lines": 389,
    "about": "Nomadic bands (individual-level hunter-gatherer groups)."
   },
   {
@@ -1454,6 +1454,11 @@
    "path": "tests/politics/startDiplomacy.test.ts",
    "cases": 6,
    "about": "Round 10 (mode audit): developed worlds start with a diplomatic past."
+  },
+  {
+   "path": "tests/population/bandMerge.test.ts",
+   "cases": 8,
+   "about": "Founders (round 11, Task 2): small human bands that meet within bandMergeRadius merge into the larger one; an emptied tribe ends as \"Merged into …\"."
   },
   {
    "path": "tests/population/development.test.ts",
