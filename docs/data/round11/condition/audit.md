@@ -27,6 +27,21 @@ Worlds 6 x 300 years, Observer start at era 1, 128x128, seeds cond-a..cond-f.
 | monarchy | 2614 | 1.36 % |
 | band | 6 | 0.00 % |
 
+## B1 diagnostics (all worlds)
+
+- rush_start events: 1
+- planning checks (settlement-years, sampled at year end): 35255; at propensity x pressure >= 1: 1516 (4.30 %)
+- standing building-years: rushed 4486, unrushed 230818; rushed share 1.91 %
+- collapses per 1,000 building-years: rushed 3.344, unrushed 0.529, ratio 6.33
+- repairs completed: 2921
+- rushed share of standing buildings by year (worlds pooled, every 50 years):
+  - y50: 2.38 %
+  - y100: 4.40 %
+  - y150: 2.50 %
+  - y200: 0.89 %
+  - y250: 1.89 %
+  - y300: 2.17 %
+
 ## Mean city condition over time (mean over worlds)
 
 | Year | Mean cond |
@@ -40,8 +55,10 @@ Worlds 6 x 300 years, Observer start at era 1, 128x128, seeds cond-a..cond-f.
 
 ## Transfers and city failures (propensity before and after)
 
-| World | Year | Settlement | From civ | To civ | Cause | Propensity before | Propensity after |
-|---|---|---|---|---|---|---|---|
+Transfers 0; propensity crosses 1 in 0.
+
+| World | Year | Settlement | From civ | To civ | Cause | Propensity before | Propensity after | Crosses 1 |
+|---|---|---|---|---|---|---|---|---|
 
 | World | Year | Settlement | Civ | Cause |
 |---|---|---|---|---|

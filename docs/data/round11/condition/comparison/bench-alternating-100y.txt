@@ -1,0 +1,8 @@
+head run 1: years    0-100: 184.4 ms/year (1.54 ms/tick) · pop 1037 · era 1 · settlements 14 · heap 36 MB
+base run 1: years    0-100: 190.0 ms/year (1.58 ms/tick) · pop 894 · era 1 · settlements 12 · heap 40 MB
+head run 2: years    0-100: 153.5 ms/year (1.28 ms/tick) · pop 1037 · era 1 · settlements 14 · heap 33 MB
+base run 2: years    0-100: 149.0 ms/year (1.24 ms/tick) · pop 894 · era 1 · settlements 12 · heap 39 MB
+head run 3: years    0-100: 164.8 ms/year (1.37 ms/tick) · pop 1037 · era 1 · settlements 14 · heap 47 MB
+base run 3: years    0-100: 276.7 ms/year (2.31 ms/tick) · pop 894 · era 1 · settlements 12 · heap 39 MB
+
+[exited with code 0]

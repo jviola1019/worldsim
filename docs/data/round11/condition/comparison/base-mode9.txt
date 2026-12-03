@@ -1,0 +1,28 @@
+
+## industrial (preset, 120 years, 9 seeds)
+  industrial 9/9  every nation starts in the Early Industrial era
+  late       7/9  someone reaches the Late Industrial era within 120 years
+  coal       6/9  coal-rich nations industrialise first (rank correlation of coal with industrial-tech adoption > 0)
+  seed 0: {"era":8,"nations":8,"tribes":0,"wars":46,"settlements":55,"pop":2375994,"year":120}
+  seed 1: {"era":8,"nations":9,"tribes":0,"wars":47,"settlements":53,"pop":2700099,"year":120}
+  seed 2: {"era":8,"nations":8,"tribes":0,"wars":32,"settlements":49,"pop":2866612,"year":120}
+  seed 3: {"era":8,"nations":8,"tribes":0,"wars":24,"settlements":69,"pop":3015678,"year":120}
+  seed 4: {"era":8,"nations":9,"tribes":0,"wars":43,"settlements":54,"pop":2596586,"year":120}
+  seed 5: {"era":8,"nations":9,"tribes":0,"wars":39,"settlements":75,"pop":2722195,"year":120}
+  seed 6: {"era":7,"nations":8,"tribes":0,"wars":39,"settlements":54,"pop":2688955,"year":120}
+  seed 7: {"era":7,"nations":8,"tribes":0,"wars":37,"settlements":75,"pop":2385440,"year":120}
+  seed 8: {"era":8,"nations":8,"tribes":0,"wars":43,"settlements":51,"pop":2801019,"year":120}
+
+## space_race (scenario, 150 years, 9 seeds)
+  race       6/9  objective: two rival nations launch rockets into space
+  station    6/9  objective: a space station
+  seed 0: {"era":12,"nations":5,"tribes":0,"wars":0,"settlements":57,"pop":2469085,"year":150,"colony":null}
+  seed 1: {"era":11,"nations":5,"tribes":0,"wars":0,"settlements":52,"pop":2486359,"year":150,"colony":null}
+  seed 2: {"era":11,"nations":5,"tribes":0,"wars":5,"settlements":66,"pop":4688193,"year":150,"colony":null}
+  seed 3: {"era":11,"nations":5,"tribes":0,"wars":15,"settlements":55,"pop":3002222,"year":150,"colony":null}
+  seed 4: {"era":11,"nations":5,"tribes":0,"wars":2,"settlements":61,"pop":3069660,"year":150,"colony":null}
+  seed 5: {"era":11,"nations":5,"tribes":0,"wars":1,"settlements":46,"pop":3272025,"year":150,"colony":null}
+  seed 6: {"era":11,"nations":5,"tribes":0,"wars":1,"settlements":67,"pop":2627817,"year":150,"colony":null}
+  seed 7: {"era":11,"nations":5,"tribes":0,"wars":7,"settlements":58,"pop":3249319,"year":150,"colony":null}
+  seed 8: {"era":11,"nations":5,"tribes":0,"wars":3,"settlements":42,"pop":2912052,"year":150,"colony":null}
+DONE

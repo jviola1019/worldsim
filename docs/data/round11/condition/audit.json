@@ -2,6 +2,7 @@
   "worlds": 6,
   "years": 300,
   "size": 128,
+  "startEra": 1,
   "bands": [
     {
       "id": "B1",
@@ -28,6 +29,14 @@
       "pass": true
     }
   ],
+  "diag": {
+    "rushStarts": 1,
+    "planChecks": 35255,
+    "planRush": 1516,
+    "rushedBldYears": 4486,
+    "unrushedBldYears": 230818,
+    "repairs": 2921
+  },
   "collapse": {
     "total": 137,
     "rushed": 15

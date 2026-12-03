@@ -1,0 +1,12 @@
+world 0 (cond-era7-a) year 100
+world 1 (cond-era7-b) year 100
+world 2 (cond-era7-c) year 100
+world 3 (cond-era7-d) year 100
+world 4 (cond-era7-e) year 100
+world 5 (cond-era7-f) year 100
+B1 FAIL rushed buildings make up more than half of collapses: 10.2 % (834 of 8171)
+B2 PASS mean rushPropensity of authoritarian, junta, one-party and dictatorship nations exceeds that of democracies: authoritarian 0.663 (n=7) vs democratic 0.238 (n=5057)
+B3 PASS at least one city failure or transfer across the worlds: 0 failures, 18 transfers
+B4 FAIL no world loses more than 10 % of housing to condFactor alone: worst world 11.69 % (per world: 8.27, 7.24, 7.61, 11.69, 8.21, 4.79 %)
+exit 0
+DONE

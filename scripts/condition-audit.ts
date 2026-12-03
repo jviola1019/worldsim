@@ -1,24 +1,30 @@
 /**
- * Round 11 building-condition audit (spec section 6.3). Default Observer worlds, era 1, 6 worlds x 300 years.
+ * Round 11 building-condition audit (spec section 6.3). Observer worlds, 6 per set: era 1 x 300 years (default),
+ * or a developed start (era 7, 150 years) for the government mix and wars that B2 and transfers need.
  * Reports rushed share by government form, mean condition over time, collapses per century (rushed against not),
  * city failures and transfers with the rush propensity before and after, and the housing lost to condition.
  *
  * Acceptance bands are fixed here before any run (spec 6.3, the task brief). A FAIL is investigated, never
  * fixed by editing a band.
- *   npx tsx scripts/condition-audit.ts [worlds=6] [years=300] [size=128]
- * CHECKPOINT=<dir> saves every 50 years and resumes after a restart. Writes docs/data/round11/condition/audit.{md,json}.
+ *   npx tsx scripts/condition-audit.ts [worlds=6] [years=300] [size=128] [startEra=1]
+ *   era-7 set: npx tsx scripts/condition-audit.ts 6 150 128 7   (writes audit-era7.{md,json})
+ * CHECKPOINT=<dir> saves every 50 years and resumes after a restart. Writes docs/data/round11/condition/audit{tag}.{md,json}.
  */
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { defaultConfig, presetByKey, eraPeopleDefault } from '../src/config/laws';
 import { createSimulation } from '../src/sim/bootstrap';
 import type { Simulation } from '../src/sim/simulation';
-import { rushPropensity, condFactor, rushedShare, collapseHook } from '../src/civilizations/condition';
+import { rushPropensity, rushPressure, condFactor, rushedShare, collapseHook, hasCondition } from '../src/civilizations/condition';
+import { transferHook } from '../src/civilizations/settlement';
+import { BLDF } from '../src/world/tilemap';
 import { saveCheckpoint, loadCheckpoint, checkpointPath } from './lib/checkpoint';
 
 const WORLDS = Number(process.argv[2] ?? 6);
 const YEARS = Number(process.argv[3] ?? 300);
 const SIZE = Number(process.argv[4] ?? 128);
+const START_ERA = Number(process.argv[5] ?? 1);
 const OUT = 'docs/data/round11/condition';
+const TAG = START_ERA === 1 ? '' : `-era${START_ERA}`;
 
 /** Government forms grouped as the brief names them: the four authoritarian forms, and the democracies. */
 const AUTHORITARIAN = new Set(['dictatorship', 'junta', 'one_party']);
@@ -30,7 +36,7 @@ const BANDS = {
   housingLossShare: 0.1, // no world loses more than 10 % of housing to condFactor alone
 };
 
-interface Transfer { world: number; year: number; settlement: number; from: number; to: number; cause: string; propBefore: number; propAfter: number }
+interface Transfer { world: number; year: number; settlement: number; from: number; to: number; cause: string; propBefore: number; propAfter: number; crossesOne: boolean }
 interface Failure { world: number; year: number; settlement: number; civ: number; cause: string }
 interface Acc {
   y: number;
@@ -42,20 +48,29 @@ interface Acc {
   housingLossMax: number;
   transfers: Transfer[];
   failures: Failure[];
+  /** B1 diagnostics: rush starts, planning checks at propensity × pressure ≥ 1, building-years by RUSHED flag, repairs, rushed share over time. */
+  diag: { rushStarts: number; planChecks: number; planRush: number; rushedBldYears: number; unrushedBldYears: number; repairs: number; rushedShare: { y: number; share: number }[] };
 }
 
-const fresh = (): Acc => ({ y: 0, collapse: { total: 0, rushed: 0 }, condSum: [], propAuth: { sum: 0, n: 0 }, propDem: { sum: 0, n: 0 }, form: {}, housingLossMax: 0, transfers: [], failures: [] });
+const fresh = (): Acc => ({ y: 0, collapse: { total: 0, rushed: 0 }, condSum: [], propAuth: { sum: 0, n: 0 }, propDem: { sum: 0, n: 0 }, form: {}, housingLossMax: 0, transfers: [], failures: [], diag: { rushStarts: 0, planChecks: 0, planRush: 0, rushedBldYears: 0, unrushedBldYears: 0, repairs: 0, rushedShare: [] } });
 
 function config(k: number) {
   const c = defaultConfig();
   presetByKey('observer')!.apply(c);
-  c.settings.startEra = 1;
-  c.settings.startCivs = eraPeopleDefault('observer', 1);
+  c.settings.startEra = START_ERA;
+  c.settings.startCivs = eraPeopleDefault('observer', START_ERA);
   c.name = 'Condition';
-  c.gen.seed = `cond-${'abcdef'[k % 6]}${k >= 6 ? k : ''}`;
+  c.gen.seed = `cond${TAG}-${'abcdef'[k % 6]}${k >= 6 ? k : ''}`;
   c.gen.width = SIZE;
   c.gen.height = SIZE;
   return c;
+}
+
+/** Rush starts logged this year (rush_start events are appended in the year they fire). */
+function rushStartsThisYear(sim: Simulation): number {
+  let n = 0;
+  for (let k = sim.w.events.length - 1; k >= 0 && sim.w.events[k].year === sim.year; k--) if (sim.w.events[k].type === 'rush_start') n++;
+  return n;
 }
 
 /** Event cause for a settlement this year (the transfer or abandonment label), or '(none logged)'. */
@@ -79,23 +94,50 @@ function runWorld(k: number): Acc {
     acc.collapse.total++;
     if (rushed) acc.collapse.rushed++;
   };
+  // causes of this year's transfers, read through the hook (quiet transfers log no event)
+  let yearCauses = new Map<number, string>();
+  transferHook.onTransfer = (sid, cause) => yearCauses.set(sid, cause);
   try {
     for (let y = acc.y + 1; y <= YEARS; y++) {
       // before the year: each settlement's owner and that owner's propensity (the "before" of a transfer)
       const before = new Map<number, { civ: number; prop: number }>();
+      let repairsBefore = 0;
       for (const s of sim.w.settlements.values()) {
         const civ = sim.w.civs.get(s.civId);
         before.set(s.id, { civ: s.civId, prop: civ ? rushPropensity(civ) : 0 });
+        repairsBefore += s.works?.repaired ?? 0;
       }
+      yearCauses = new Map();
       sim.runYears(1);
+      acc.diag.rushStarts += rushStartsThisYear(sim);
+      let repairsAfter = 0;
+      for (const s of sim.w.settlements.values()) repairsAfter += s.works?.repaired ?? 0;
+      acc.diag.repairs += Math.max(0, repairsAfter - repairsBefore);
+      // building-years by RUSHED flag (standing buildings at year end) and planning checks at the rush threshold
+      let rushedNow = 0, standingNow = 0;
+      for (const i of [...Array(sim.w.map.n).keys()]) {
+        if (!hasCondition(sim.w.map, i)) continue;
+        standingNow++;
+        if (sim.w.map.bldFlags[i] & BLDF.RUSHED) rushedNow++;
+      }
+      acc.diag.rushedBldYears += rushedNow;
+      acc.diag.unrushedBldYears += standingNow - rushedNow;
+      if (y % 50 === 0) acc.diag.rushedShare.push({ y, share: standingNow ? rushedNow / standingNow : 0 });
+      for (const s of sim.w.settlements.values()) {
+        const civ = sim.w.civs.get(s.civId);
+        if (!civ) continue;
+        acc.diag.planChecks++;
+        if (rushPropensity(civ) * rushPressure(sim, s) >= 1) acc.diag.planRush++;
+      }
       // transfers and failures
       for (const [sid, b] of before) {
         const s = sim.w.settlements.get(sid);
         if (!s) {
-          acc.failures.push({ world: k, year: sim.year, settlement: sid, civ: b.civ, cause: causeOf(sim, sid) });
+          acc.failures.push({ world: k, year: sim.year, settlement: sid, civ: b.civ, cause: yearCauses.get(sid) ?? causeOf(sim, sid) });
         } else if (s.civId !== b.civ) {
           const to = sim.w.civs.get(s.civId);
-          acc.transfers.push({ world: k, year: sim.year, settlement: sid, from: b.civ, to: s.civId, cause: causeOf(sim, sid), propBefore: b.prop, propAfter: to ? rushPropensity(to) : 0 });
+          const propAfter = to ? rushPropensity(to) : 0;
+          acc.transfers.push({ world: k, year: sim.year, settlement: sid, from: b.civ, to: s.civId, propBefore: b.prop, propAfter, crossesOne: (b.prop < 1) !== (propAfter < 1), cause: yearCauses.get(sid) ?? causeOf(sim, sid) });
         }
       }
       // propensity by government form, per nation-year
@@ -127,6 +169,7 @@ function runWorld(k: number): Acc {
     }
   } finally {
     collapseHook.onCollapse = null;
+    transferHook.onTransfer = null;
   }
   return acc;
 }
@@ -194,15 +237,21 @@ for (const b of bands) lines.push(`| ${b.id} | ${b.text} | ${b.value} | ${b.pass
 lines.push('', '## Collapses per century', '', `- all: ${per100(collapse.total).toFixed(2)} (${collapse.total} in ${WORLDS * YEARS} world-years)`, `- rushed: ${per100(collapse.rushed).toFixed(2)}`, `- not rushed: ${per100(collapse.total - collapse.rushed).toFixed(2)}`, '');
 lines.push('## Rushed share by government form (mean over city-years)', '', '| Form | City-years | Mean rushed share |', '|---|---|---|');
 for (const [f, v] of formRows) lines.push(`| ${f} | ${v.total} | ${(v.total ? (v.rushed / v.total) * 100 : 0).toFixed(2)} % |`);
+const d = worlds.reduce((a, w) => ({ rushStarts: a.rushStarts + w.diag.rushStarts, planChecks: a.planChecks + w.diag.planChecks, planRush: a.planRush + w.diag.planRush, rushedBldYears: a.rushedBldYears + w.diag.rushedBldYears, unrushedBldYears: a.unrushedBldYears + w.diag.unrushedBldYears, repairs: a.repairs + w.diag.repairs }), { rushStarts: 0, planChecks: 0, planRush: 0, rushedBldYears: 0, unrushedBldYears: 0, repairs: 0 });
+const hazRushed = d.rushedBldYears ? collapse.rushed / d.rushedBldYears : null;
+const hazUnrushed = d.unrushedBldYears ? (collapse.total - collapse.rushed) / d.unrushedBldYears : null;
+const pct = (x: number, y: number) => (y ? ((x / y) * 100).toFixed(2) : 'n/a');
+const shareYears = [...new Set(worlds.flatMap((w) => w.diag.rushedShare.map((r) => r.y)))].sort((a, b) => a - b);
+lines.push('', '## B1 diagnostics (all worlds)', '', `- rush_start events: ${d.rushStarts}`, `- planning checks (settlement-years, sampled at year end): ${d.planChecks}; at propensity x pressure >= 1: ${d.planRush} (${pct(d.planRush, d.planChecks)} %)`, `- standing building-years: rushed ${d.rushedBldYears}, unrushed ${d.unrushedBldYears}; rushed share ${pct(d.rushedBldYears, d.rushedBldYears + d.unrushedBldYears)} %`, `- collapses per 1,000 building-years: rushed ${hazRushed === null ? 'n/a' : (hazRushed * 1000).toFixed(3)}, unrushed ${hazUnrushed === null ? 'n/a' : (hazUnrushed * 1000).toFixed(3)}, ratio ${hazRushed !== null && hazUnrushed ? (hazRushed / hazUnrushed).toFixed(2) : 'n/a'}`, `- repairs completed: ${d.repairs}`, '- rushed share of standing buildings by year (worlds pooled, every 50 years):', ...shareYears.map((y) => `  - y${y}: ${((worlds.reduce((acc2, w) => acc2 + (w.diag.rushedShare.find((r) => r.y === y)?.share ?? 0), 0) / worlds.length) * 100).toFixed(2)} %`));
 lines.push('', '## Mean city condition over time (mean over worlds)', '', '| Year | Mean cond |', '|---|---|');
 for (const r of condByYear ?? []) lines.push(`| ${r.y} | ${(r.mean / 255).toFixed(3)} |`);
-lines.push('', '## Transfers and city failures (propensity before and after)', '', '| World | Year | Settlement | From civ | To civ | Cause | Propensity before | Propensity after |', '|---|---|---|---|---|---|---|---|');
-for (const t of transfers) lines.push(`| ${t.world} | ${t.year} | ${t.settlement} | ${t.from} | ${t.to} | ${t.cause} | ${t.propBefore.toFixed(3)} | ${t.propAfter.toFixed(3)} |`);
+lines.push('', '## Transfers and city failures (propensity before and after)', '', `Transfers ${transfers.length}; propensity crosses 1 in ${transfers.filter((t) => t.crossesOne).length}.`, '', '| World | Year | Settlement | From civ | To civ | Cause | Propensity before | Propensity after | Crosses 1 |', '|---|---|---|---|---|---|---|---|---|');
+for (const t of transfers) lines.push(`| ${t.world} | ${t.year} | ${t.settlement} | ${t.from} | ${t.to} | ${t.cause} | ${t.propBefore.toFixed(3)} | ${t.propAfter.toFixed(3)} | ${t.crossesOne ? 'yes' : 'no'} |`);
 lines.push('', '| World | Year | Settlement | Civ | Cause |', '|---|---|---|---|---|');
 for (const f of failures) lines.push(`| ${f.world} | ${f.year} | ${f.settlement} | ${f.civ} | ${f.cause} |`);
 lines.push('');
 
 mkdirSync(OUT, { recursive: true });
-writeFileSync(`${OUT}/audit.md`, lines.join('\n'));
-writeFileSync(`${OUT}/audit.json`, JSON.stringify({ worlds: WORLDS, years: YEARS, size: SIZE, bands, collapse, propAuth: { ...propAuth, mean: meanAuth }, propDem: { ...propDem, mean: meanDem }, housingLossWorst: housingWorst, transfers, failures, byWorld: worlds.map((w) => ({ collapse: w.collapse, housingLossMax: w.housingLossMax })) }, null, 2));
+writeFileSync(`${OUT}/audit${TAG}.md`, lines.join('\n'));
+writeFileSync(`${OUT}/audit${TAG}.json`, JSON.stringify({ worlds: WORLDS, years: YEARS, size: SIZE, startEra: START_ERA, bands, diag: d, collapse, propAuth: { ...propAuth, mean: meanAuth }, propDem: { ...propDem, mean: meanDem }, housingLossWorst: housingWorst, transfers, failures, byWorld: worlds.map((w) => ({ collapse: w.collapse, housingLossMax: w.housingLossMax })) }, null, 2));
 for (const b of bands) console.log(`${b.id} ${b.pass ? 'PASS' : 'FAIL'} ${b.text}: ${b.value}`);
