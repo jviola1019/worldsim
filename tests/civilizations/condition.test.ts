@@ -6,6 +6,7 @@ import { bldTiles } from '../../src/civilizations/territory';
 import { B } from '../../src/civilizations/buildingTypes';
 import { BUILDINGS } from '../../src/civilizations/buildings';
 import { cohortTotal } from '../../src/population/demography';
+import { emptyLedger, ledgerNet } from '../../src/population/ledger';
 import { BLDF, type TileMap } from '../../src/world/tilemap';
 import { BALANCE } from '../../src/config/balance';
 import { TICKS_PER_YEAR } from '../../src/core/time';
@@ -135,6 +136,24 @@ describe('conditionYearly', () => {
     const drop = before - peopleOf(s);
     expect(drop).toBeGreaterThanOrEqual(target);
     expect(drop).toBeLessThan(target + 1);
+  });
+
+  // root cause of the round-11 ledger drift: removePeople kills people but does not record them; the caller must
+  // flow() them, or the population identity loses every collapse death (tests/population/ledger.test.ts)
+  it('collapse deaths are recorded in the civ ledger as disaster deaths (the population identity holds)', () => {
+    const { sim, s, civ, m } = setup();
+    const [t] = freeTiles(sim, s, 1);
+    placeBuilding(sim, s, B.HUT, t, 0);
+    m.cond[t] = 0;
+    sim.rng.chance = () => true;
+    const before = peopleOf(s);
+    const led0 = { ...(civ.ledger ?? emptyLedger()) };
+    const flow0 = s.flows.disaster;
+    nextYear(sim, s, civ);
+    const drop = before - peopleOf(s);
+    expect(drop).toBeGreaterThan(0);
+    expect(ledgerNet(led0, civ.ledger!)).toBeCloseTo(-drop, 9);
+    expect(s.flows.disaster - flow0).toBeCloseTo(drop, 9);
   });
 
   it('a collapsing building with no housing removes nobody', () => {

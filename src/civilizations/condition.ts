@@ -10,6 +10,7 @@ import { bldTiles } from './territory';
 import { logEvent } from '../history/events';
 import { removeBuilding } from './urban';
 import { removePeople } from '../population/demography';
+import { flow } from '../population/ledger';
 
 /** True for an anchor tile holding a standing building (not ruins, a crater, a construction site or empty). */
 export function hasCondition(m: TileMap, i: number): boolean {
@@ -61,7 +62,7 @@ export function conditionYearly(sim: Sim, s: Settlement, civ: Civ): void {
   for (const i of failing) {
     const housing = BUILDINGS[m.bld[i]]?.housing ?? 0;
     removeBuilding(sim, i, true);
-    if (housing > 0) removePeople(sim, s, BALANCE.condCollapseDeath * housing, 'collapse');
+    if (housing > 0) flow(sim, s, 'disaster', removePeople(sim, s, BALANCE.condCollapseDeath * housing, 'collapse'));
   }
   if (failing.length) {
     logEvent(sim, {
