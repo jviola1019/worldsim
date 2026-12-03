@@ -7,7 +7,7 @@
 - **The 300-year era-10 re-measure is pending.** It will also check whether the 0.004 decay term double-counts the sink
   (the airborne fraction already reflects the observed sink response). Until then, the decay term is kept and its
   long-run share is reported below.
-- **Tipping does not fire in 60-year era-10 starts** (year-60 anomaly 0.8 to 1.5 C; the tipping point is 3 C). The
+- **Tipping does not fire in 60-year era-10 starts** (year-60 anomaly 0.82 to 1.46 C over all 12 worlds, fit and held-out; the tipping point is 3 C). The
   tipping path is covered by a test that drives the real climate step (see below), not by these runs.
 
 ## Setup
@@ -54,7 +54,7 @@ floor and realistic-2 (2.88) is above the 2.6 target; the fit set was used to ch
 | held-out realistic-3 | 2.738 | 3.750 | 1.46 | 7,168,222 | yes |
 | held-out realistic-4 | 2.619 | 3.236 | 1.30 | 8,006,732 | yes |
 | held-out observer-1 | 2.155 | 2.457 | 1.03 | 7,213,489 | yes |
-| held-out observer-2 | 1.840 | 1.865 | 0.82 | 8,544,662 | yes (at the floor) |
+| held-out observer-2 | 1.840 | 1.865 | 0.82 | 8,544,662 | at the floor (1.8395-1.8405: `co2` is printed to 2 decimals) |
 | held-out observer-3 | 1.823 | 2.223 | 0.94 | 9,321,518 | **no** (below 1.84) |
 | held-out observer-4 | 1.917 | 2.384 | 1.01 | 8,594,014 | yes |
 | **held-out mean** | **2.175** | | | | |
@@ -62,6 +62,20 @@ floor and realistic-2 (2.88) is above the 2.6 target; the fit set was used to ch
 **Held-out verdict: the mean (2.175 ppm/yr, years 1-10) misses the 2.2-2.6 band by 0.025 ppm/yr.** Per world, 7 of 8
 fall inside the NOAA annual range 1.84-3.33; observer-3 (1.823) falls outside it. The fit was not retuned on these
 seeds. The miss is reported as it stands. A correction would need a new fit set and a new held-out check.
+
+## Per-world check (all 12 worlds) and ruling
+
+Years 1-10 rise, from `co2` before year 1 to `co2` at year 10 in each file: fit 2.824, 2.303, 1.823, 2.880; held-out
+2.155, 1.840, 1.823, 1.917, 1.870, 2.436, 2.738, 2.619. Mean over all 12: 2.269 ppm/yr (this pools fit and held-out
+worlds, so it is not an out-of-sample figure).
+
+**Two of 12 worlds breach the per-world rule** (inside NOAA's 2020-25 annual range, 1.84-3.33): fit realistic-1 and
+held-out observer-3, both 1.823, which is 0.017 below the floor. Held-out observer-2 sits at the floor.
+
+Controller ruling (2026-12-03): accepted and recorded, no retune. The 1.84 floor is the lowest of six observed years,
+not a physical bound. Both values lie inside NOAA's 2000-2025 observed range of annual increases (1.54-3.33; 2008 was
+1.54), from the same file. Cost if wrong: about 1 in 6 era-10 worlds warms up to 30 % slower in its first decade than
+the 2020-25 real-world mean.
 
 ## Year-60 emissions term against the decay term (after, fit set)
 
@@ -84,15 +98,16 @@ question for the 300-year re-measure (see the header).
 64x64 map, about 1242 ppm/yr) until the anomaly exceeds 3 C. It asserts that the feedback store is finite and above zero,
 never above `feedbackPoolPpm`, that the `climate_tipping` milestone is set, and that a `climate_tipping` event is logged.
 Nothing sets the anomaly directly. Standard era-10 starts do not reach the tipping point within 60 years (year-60
-anomaly 0.8-1.5 C), so this test is the only coverage of that path in this round.
+anomaly 0.82-1.46 C over 12 worlds), so this test is the only coverage of that path in this round.
 
 ## Sources
 
 - **Global Carbon Budget 2024**, Friedlingstein et al., ESSD 17:965 (2025), https://essd.copernicus.org/articles/17/965/2025/
   (fetched and checked 2026-12-02): airborne fraction 1960-2023 about 44 %; 2014-2023 5.2 of 10.8 GtC/yr (about 48 %);
   2023 total 11.1 GtC (40.6 GtCO2); 2023 growth 2.79 ppm.
-- **NOAA Mauna Loa annual increases 2020-25: 1.84-3.33 ppm/yr, mean 2.56.** Fetched by the round-11 investigator on
-  2026-12-02 (recorded in the round-11 ledger). Not re-fetched for this fix round.
+- **NOAA GML, Mauna Loa annual mean CO2 growth rate**, https://gml.noaa.gov/webdata/ccgg/trends/co2/co2_gr_mlo.txt
+  (file created 2026-11-19; fetched 2026-12-03, copy in `noaa-co2_gr_mlo.txt` next to this file). 2020-25 annual
+  increases 1.84-3.33 ppm/yr, mean 2.56 (15.37 / 6); 2000-2025 range 1.54-3.33. Uncertainty 0.11 ppm per year.
 
 ## Fit arithmetic
 
