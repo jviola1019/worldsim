@@ -238,10 +238,11 @@
 - Consumes: everything above; `transferSettlement` causes ('Annexation after defeat', 'Ceded…', 'Secession', 'Joined the secession', 'Federal union', 'Seized by…'); `destroySettlement` 'abandoned'.
 
 - [ ] **Step 1: Write the audit with its acceptance bands fixed before running** (the spec, section 6.3):
-  - rushed buildings make up more than half of collapses;
+  - ~~rushed buildings make up more than half of collapses~~ (owner decision 2026-12-03, replaced by B1: rushed buildings collapse at least 2x as often per standing building-year as non-rushed ones; reason: rushed buildings are 0.6-1.3 % of building-years, so a majority share would need 14-28 % rushed);
   - the mean `rushPropensity` of authoritarian, junta, one-party and dictatorship nations exceeds that of democracies;
   - at least one city failure or transfer across the 6 worlds;
   - no world loses more than 10 % of housing to `condFactor` alone.
+  - **B5 (added by the owner on 2026-12-03):** funded cities hold Fair: the mean condition of settlements in nations at or above the default infrastructure share is at least 0.5 at the horizon, in every world (reported per world).
 
   The audit also reports, per transfer, the propensity before and after.
 - [ ] **Step 2: Run** `npx tsx scripts/condition-audit.ts` (with `CHECKPOINT=out/cond-ckpt`). Expected: a report with every band PASS or FAIL listed; FAILs go back through systematic-debugging, never edited bands.

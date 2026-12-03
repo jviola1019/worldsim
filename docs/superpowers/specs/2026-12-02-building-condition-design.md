@@ -104,10 +104,11 @@ The intended story in play:
    - rush propensity before and after each transfer.
 
    Its acceptance bands **(proposal)**, set before the run:
-   - rushed buildings make up most collapses;
+   - ~~rushed buildings make up most collapses~~ **Changed by the owner on 2026-12-03 (B1):** rushed buildings collapse at least 2x as often as non-rushed ones (collapse hazard per standing building-year, rushed against not). Reason: rushed buildings are a small share of building-years (0.6-1.3 % measured on the era-7 set before the repair change; 1.0-1.4 % after it), so a majority of collapses would need 14-28 % rushed.
    - authoritarian and command nations rush more than democracies;
    - at least one city failure or transfer appears across the 6 worlds;
-   - no world loses more than 10 % of housing to condition alone in 300 years.
+   - no world loses more than 10 % of housing to condition alone in 300 years;
+   - **Added by the owner on 2026-12-03 (B5):** funded cities hold Fair. The mean condition of settlements in nations at or above the default infrastructure share is at least 0.5 at the horizon, in every world, reported per world.
 4. **Regression:** the full suite, advance-audit, mode-audit and the life audit, compared with the round-11 baseline.
 5. **Performance:** the yearly pass covers only tile lists. The frame budget and soak are measured with the plan's soak harness.
 6. **UI:** a Playwright screenshot of the inspector condition row; an axe pass; keyboard reachability.

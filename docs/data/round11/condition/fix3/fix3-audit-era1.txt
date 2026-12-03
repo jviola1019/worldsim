@@ -1,0 +1,24 @@
+world 0 (cond-a) year 100
+world 0 (cond-a) year 200
+world 0 (cond-a) year 300
+world 1 (cond-b) year 100
+world 1 (cond-b) year 200
+world 1 (cond-b) year 300
+world 2 (cond-c) year 100
+world 2 (cond-c) year 200
+world 2 (cond-c) year 300
+world 3 (cond-d) year 100
+world 3 (cond-d) year 200
+world 3 (cond-d) year 300
+world 4 (cond-e) year 100
+world 4 (cond-e) year 200
+world 4 (cond-e) year 300
+world 5 (cond-f) year 100
+world 5 (cond-f) year 200
+world 5 (cond-f) year 300
+B1 PASS rushed buildings collapse at least 2x as often as unrushed ones (collapse hazard per standing building-year, rushed against not; owner 2026-12-03): ratio 11.58 (rushed 3.192 vs unrushed 0.276 per 1,000 building-years; collapses 11 rushed of 76; rushed building-years 3446, unrushed 235826)
+B2 FAIL mean rushPropensity of authoritarian, junta, one-party and dictatorship nations exceeds that of democracies: n/a (authoritarian n=0, democratic n=0)
+B3 PASS at least one city failure or transfer across the worlds: 7 failures, 0 transfers
+B4 PASS no world loses more than 10 % of housing to condFactor alone: worst world 4.11 % (per world: 0.77, 0.44, 0.86, 0.09, 4.11, 0.22 %)
+B5 PASS funded cities hold Fair: mean condition of settlements in nations at or above defaultInfraShare is at least 0.5 at the horizon, in every world (owner 2026-12-03): per world: 0.682, 0.744, 0.686, 0.695, 0.682, 0.703 (settlements 23, 29, 37, 23, 30, 46)
+ERA1_EXIT 0
