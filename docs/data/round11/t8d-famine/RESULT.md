@@ -79,4 +79,13 @@ Merge of round11 into r11-famine, measured on the merged tree (docs/data/round11
 - Worst nation, starvation-only, y20: 0.352 (observer-e7-famine-1, civ7). Target >= 50%: NOT MET (final tree 0.607).
 - Natural era-1 50y pop 349/261/305, unchanged. Advance 6/6 in all six combos, unchanged.
 - Start hashes at t0 match the final tree; y2 hashes differ.
+Three rows side by side (round11-base/ is round11 41e5679 alone, same scripts; root cause of the three failures: merged/failures-rootcause.md):
+
+| Tree | Observer e10 famine | Realistic e10 famine | Worst nation y20 | Advance 6 combos |
+|---|---|---|---|---|
+| round11 41e5679 alone | 4,151,873 | 2,761,920 | 0.517 | 6/6 |
+| r11-famine before merge (b4327f2) | 2,477,084 | 963,354 | 0.607 | 6/6 |
+| r11-famine-merged (794231e) | 2,676,464 | 1,511,737 | 0.352 | 6/6 |
+
+The famine changes still cut famine against round11 alone (obs e10 -35%, real e10 -45%, from the round11 figures), but the merge gives back about 0.2M and 0.55M of the pre-merge gain. Both famine targets are NOT met on any tree.
 Electricity raised emissions about x11 in era 10 and changed food through fuel and greenhouses; the famine numbers rose with it. The mechanism is not established.
