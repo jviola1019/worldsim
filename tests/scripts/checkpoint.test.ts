@@ -26,8 +26,17 @@ describe('checkpoint', () => {
   });
 
   it('names a checkpoint from the kind and its parts, and the run length is one of them', () => {
-    expect(checkpointPath('/d', 'pace', ['pace-a', 'slow', '1600y'])).toBe('/d/pace-pace-a-slow-1600y.bin');
-    expect(checkpointPath('/d', 'pace', ['pace-a', 'slow', '1600y'])).not.toBe(checkpointPath('/d', 'pace', ['pace-a', 'slow', '1200y']));
+    expect(checkpointPath('/d', 'calibrate', ['7', 'slow', '1600y'])).toBe('/d/calibrate-7-slow-1600y.bin');
+    expect(checkpointPath('/d', 'calibrate', ['7', 'slow', '1600y'])).not.toBe(checkpointPath('/d', 'calibrate', ['7', 'slow', '1200y']));
+  });
+
+  it('is injective: a dash or a slash inside a part cannot fake another run', () => {
+    // joined with a bare '-', ['a-b', 'c'] and ['a', 'b-c'] both gave 'a-b-c'; a slash in an argv seed broke the path
+    expect(checkpointPath('/d', 'calibrate', ['a-b', 'c'])).not.toBe(checkpointPath('/d', 'calibrate', ['a', 'b-c']));
+    const p = checkpointPath('/d', 'calibrate', ['x/y', 'slow']);
+    expect(p.startsWith('/d/')).toBe(true);
+    expect(p.slice(3).includes('/')).toBe(false);
+    expect(checkpointPath('/d', 'calibrate', [1, 2])).not.toBe(checkpointPath('/d', 'calibrate', ['1', '2', '']));
   });
 
   it('a 200-year checkpoint is not loaded by a 300-year run of the same script', () => {

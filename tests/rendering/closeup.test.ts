@@ -74,21 +74,24 @@ describe('round 9 simulation: elder care and power urgency', () => {
     expect(town).toBeDefined();
     town.goodsPerCap = 0;
     // more and fewer count every town with elders (care should never cut services anywhere); only the premise is forced
+    // a whole month per comparison (not one tick, which hid the month-level effect and depended on the settlement ids'
+    // residue class): the care and no-care clones run the same month from the same state, and the town's services are
+    // compared at its end; then the base advances a month and the next comparison starts there
     let spareSeen = 0, more = 0, fewer = 0;
     const prev = BALANCE.careWorkersPerElder;
-    for (let k = 0; k < TICKS_PER_MONTH; k++) {
+    for (let mo = 0; mo < 12; mo++) {
       const on = clone(base), off = clone(base);
-      on.step();
+      on.runTicks(TICKS_PER_MONTH);
       try {
         BALANCE.careWorkersPerElder = 0;
-        off.step();
+        off.runTicks(TICKS_PER_MONTH);
       } finally { BALANCE.careWorkersPerElder = prev; }
       if (off.w.settlements.get(town.id)!.employment[SECTOR.UNEMPLOYED] > 1) spareSeen++;
       for (const t of towns) {
         const d = on.w.settlements.get(t.id)!.employment[SECTOR.SERVICES] - off.w.settlements.get(t.id)!.employment[SECTOR.SERVICES];
         if (d > 1e-9) more++; else if (d < -1e-9) fewer++;
       }
-      base.step();
+      base.runTicks(TICKS_PER_MONTH);
     }
     expect(spareSeen).toBeGreaterThan(0);
     expect(more).toBeGreaterThan(0);

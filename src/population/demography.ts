@@ -116,11 +116,10 @@ export function fertilityTransition(civ: Civ, s: { education: number; prosperity
  * survival, education, urbanization and prosperity (evidence-informed
  * direction; magnitudes stylized).
  */
-export function tfrFor(civ: Civ | undefined, s: { education: number; prosperity: number; pop: number }, q0: number, foodAdequacy: number, species: SpeciesKey): number {
+export function tfrFor(civ: Civ | undefined, s: { education: number; prosperity: number; pop: number }, q0: number, foodAdequacy: number, species: SpeciesKey, transition = civ ? fertilityTransition(civ, s, q0) : 0): number {
   const sp = SPECIES_DEMOGRAPHY[species];
   let tfr = BALANCE.tfrMax * sp.fertility;
   if (civ) {
-    const transition = fertilityTransition(civ, s, q0);
     tfr = tfr - (tfr - BALANCE.tfrMin * sp.fertility) * transition;
     // cultural/religious pronatalism (small)
     tfr *= 1 + 0.08 * (civ.inst.religiousAuthority - 0.3);

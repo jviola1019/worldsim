@@ -52,7 +52,7 @@ for (let k = 0; k < WORLDS; k++) {
   const [withP, control] = series;
   const start = withP[0], end = withP[withP.length - 1], endC = control[control.length - 1];
   out.push(`${seed}: ${runs[0].w.herds.size} herds at year ${YEARS} (limit ${Math.floor(runs[0].w.map.n / 30)})`);
-  for (const [key, n0] of [...start.entries()].sort()) {
+  for (const key of [...start.keys()].sort()) {
     const sp = SPECIES_BY_KEY[key];
     const pred = sp.diet === 'predator';
     const kept = (end.get(key) ?? 0) >= 1;
@@ -61,7 +61,6 @@ for (let k = 0; k < WORLDS; k++) {
     const row = withP.map((c) => String(Math.round(c.get(key) ?? 0)).padStart(6)).join('');
     const ctl = pred ? '' : `   control ${String(Math.round(endC.get(key) ?? 0)).padStart(6)}`;
     out.push(`  ${(pred ? 'predator' : sp.diet).padEnd(9)} ${key.padEnd(10)}${row}  ${kept ? 'persists' : 'LOST    '}${ctl}${!kept && keptC && !pred ? '  LOST TO PREDATION' : ''}`);
-    void n0;
   }
 }
 console.log(`wild audit · ${WORLDS} natural Realistic worlds (no people) · ${YEARS} years · ${SIZE}² · totals at years ${checkpoints.join(', ')}`);

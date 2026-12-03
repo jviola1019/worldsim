@@ -17,7 +17,7 @@ import { createSimulation } from '../src/sim/bootstrap';
 import { ERA_NAMES } from '../src/technology/techData';
 import type { Simulation } from '../src/sim/simulation';
 import { saveCheckpoint, loadCheckpoint, checkpointPath } from './lib/checkpoint';
-import { connectivity } from '../src/population/pandemic';
+import { connectivity, worldPopulation as worldPop } from '../src/population/pandemic';
 
 const WORLDS = Number(process.argv[2] ?? 6);
 const YEARS = Number(process.argv[3] ?? 600);
@@ -45,7 +45,6 @@ const worldLines: string[] = [];
 let biggestEpidemic: Acc['maxEpidemic'] = null;
 
 const leadEra = (sim: Simulation) => { let e = 1; for (const c of sim.w.civs.values()) if (c.alive) e = Math.max(e, c.era); return e; };
-const worldPop = (sim: Simulation) => { let n = 0; for (const s of sim.w.settlements.values()) n += s.pop; for (const b of sim.w.bands.values()) n += b.members.length; return n; };
 
 for (let k = 0; k < WORLDS; k++) {
   const seed = `disease-${k}`;

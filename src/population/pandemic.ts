@@ -80,7 +80,7 @@ export function drawSeverity(rng: Rng): Severity {
   return { r0, lethality, targetShare };
 }
 
-function worldPopulation(sim: Sim): number {
+export function worldPopulation(sim: Sim): number {
   let n = 0;
   for (const s of sim.w.settlements.values()) n += s.pop;
   for (const b of sim.w.bands.values()) n += b.members.length;
