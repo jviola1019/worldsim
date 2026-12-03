@@ -1,6 +1,69 @@
-# Round 11 famine: result (committed tree 4118906, data 40114a9)
+# Round 11 famine: result (HEAD 05b6c26, option B; history sections below are labelled)
 
 Owner decision: "Rule 2 + farm fit". The famine targets are NOT met. Measured numbers only; source in brackets.
+
+## Current HEAD: 05b6c26 (option B, final2)
+Rulings: R-F8 option B (owner: "It beats current on every measure... A is clearly worse"). R-F9: finding [3] (fit before construction) is NOT applied. It breaks housing-to-pop (option A worst 0.227) and jobs (A worst 0.000), so the build-then-fit order stays.
+
+Owner choice (2026-12-02), quoted: option "Keep rule 2 + fix food (Recommended)": "Commit rule 2 now (it matches your 'no growth without food' and breaks nothing), then find why developed-start towns produce only 75-90% of the food they were sized for in the first decade, fix that, and remeasure against the same targets." Rule 2 is the deficit-scaled birth rule (8175db0).
+
+What B does at HEAD: a developed nation is fitted to its land (rule 2 scaling, unchanged), capped to the workforce it can staff (`staffableFarms`: free labour = workforce at working hours less garrison, divided by farm labour per tile), then topped up with farms on each town's own land (`layOutFarmland` after every nation is capped). Town food output counts only staffed farms (`ownFoodYear`).
+
+Option probe B (docs/data/round11/t8d-famine/merged/options/options-table.md) used a trailing refit after the cap instead of the top-up. The trailing refit shrank towns and left farms above their staffable count (developedFood farm-fit test), so it was removed. **final2 does not match the probe B column** (differences below, not a copy of B).
+
+### Acceptance (12 worlds, 50 years, 128 map), with history columns labelled
+Targets are unchanged. Numbers from docs/data/round11/t8d-famine/merged/final2/ (out/, advance/, housing-y0.txt, hash.txt, full-suite.txt, timeouts-alone.txt, build.txt).
+
+| Gate | Target | pre-wave 63949e3 (history) | option B probe (history, trailing refit) | HEAD 05b6c26 (final2) | Result |
+|---|---|---|---|---|---|
+| Observer e10 famine sum (4 worlds) | <= 1.52M | 2,676,464 | 2,497,275 | 2,449,828 | NOT MET |
+| Realistic e10 famine sum (4 worlds) | <= 0.72M | 1,511,737 | 1,340,197 | 1,479,100 | NOT MET |
+| Worst nation, starvation-only, y20 (min over 12 worlds) | >= 50% of start | 0.352 | 0.987 | 0.777 (realistic-e7-famine-1 civ7) | met |
+| Start pop, observer e10 (4 worlds) | no loss vs 63949e3 | 18,149,510 | 17,969,497 (-1.0%) | 18,037,904 (-0.6%) | see note |
+| Start pop, observer e7 (2 worlds) | | 1,609,202 | 1,620,843 (+0.7%) | 1,625,592 (+1.0%) | |
+| Housing/pop e10 sum / median / worst | | 2.303 / 2.195 / 1.147 | 2.326 / 2.195 / 1.147 | 2.317 / 2.195 / 1.147 | |
+| Jobs/labour e10 sum / median / worst | | 0.828 / 0.873 / 0.212 | 0.836 / 0.873 / 0.212 | 0.833 / 0.873 / 0.212 | |
+| Housing/pop e7 sum / median / worst | | 1.006 / 1.026 / 0.594 | 1.002 / 0.918 / 0.594 | 0.999 / 0.918 / 0.594 | |
+| Jobs/labour e7 sum / median / worst | | 0.014 / 0.013 / 0.000 | 0.014 / 0.013 / 0.000 | 0.014 / 0.013 / 0.000 | |
+| Natural era-1 50y pop (3 seeds) | within 5% of base 349/261/305 | 349 / 261 / 305 | 349 / 261 / 305 | 349 / 261 / 305 | met |
+| Advance (6 combos x 6 worlds) | 36/36 | 6/6 each | 6/6 each | 6/6 each | met |
+| God-natural hashes, t0 | unchanged | reference | identical | identical (t0 9723d1c3, 9ecd932f, 45913345) | met |
+
+Note on the start population: final2 is 0.6% below the pre-wave start population, from the top-up pass. It is smaller than the 1.0% trailing-refit loss in option B. Measured, not tuned.
+
+**Probe B vs final2:** final2 does not reproduce B. Famine e10 observer is 2.45M (B 2.50M), realistic e10 is 1.48M (B 1.34M), worst nation 0.777 (B 0.987). Both famine targets stay NOT MET.
+
+### RNG-stream note (minor 15)
+Rank-size town draws (f58912d) change the RNG stream for every developed start. Natural era-1 worlds and the god-natural t0 hashes are unchanged; developed-start histories are not comparable with runs from before f58912d.
+
+### Reserve gaps (open, owner decision)
+After the cap, three towns are still short of their reserve target with farms below their staffable count, and findSite (which returns null only when no tile scores above zero, with rng-noised scores) finds no site at layout time but does at test time. They are listed explicitly as `KNOWN_GAPS` in tests/sim/developedFood.test.ts (fam-a era 7 civ 1 town 2; fam-a era 10 civ 4 town 11; fam-c era 10 civ 2 town 9). Options: fix the layout's site search, or accept the three towns as a known limit. The test does not assert them.
+
+### R-F7 limits on the deficit rule
+- A fed town in a starving nation is also cut (the deficit ratio is nation-level).
+- It stacks on tfrFor's own-adequacy term, so birth rates can be cut twice.
+- The year-to-date ratio is noisy early in the year.
+
+### Gate (HEAD 05b6c26)
+- tsc: exit 0.
+- Full vitest (--maxWorkers=8): 897 passed, 2 failed of 899 (ethos "most settlements stand on or beside water" 246 s; refugia "hunting leaves refuge populations" timed out). Both rerun alone: 10/10 pass (gate/timeouts-alone.txt).
+- developedFood.test.ts: 10/10 pass.
+- npm run build: exit 0.
+- Garrison RED on HEAD was not run. HEAD has no exported capFarmsToLabour, so the test cannot be RED on HEAD in the usual sense. Not verified.
+
+### Changed tests (this round)
+- (a) startDiplomacy "The Long Standoff can reach its own goal": no longer end-to-end (organization added at the start year, see the history section below).
+- (b) developedFood own-land test: fixed by the own-land coverage test after the cap (ownFoodYear with the reserve).
+- (c) developedSpread tests: pin construction, not the grown world.
+- (d) causal2 #10 bound is a loosening (before: exact zero; after: at most one learnable tech and research-rate progress).
+
+### Greenhouse hypothesis: void
+The worst-nation probe (merged/worst-nation-probe/diag-greenhouse.mts) voided the greenhouse hypothesis for the 0.352 worst nation. The probe is kept for the record.
+
+### Options table
+docs/data/round11/t8d-famine/merged/options/options-table.md (current, A, B). The final2 column is in this section.
+
+## History: merged tree 63949e3 and earlier (see the labelled columns above)
 
 ## What changed (round 11, in order)
 1. Rank-size towns and nation-level fit: f58912d [developed towns Zipf spread; `fitNationToLand`].
