@@ -38,3 +38,6 @@ Smallest principled change: check the picked good directly, using the annual flo
 - Single-world probe: the embargo result depends on the seed, and only four seeds were examined.
 - `acc.use` and `acc.prod` are sampled at monthly ticks and reset yearly, so the sums are approximate.
 - The FOOD mechanism is not established.
+
+## Status
+Applied by ruling R-F1 (picked-good verdict and annual-flow dep in tests/integration/causal2.test.ts; results and before/after text in RESULT.md).

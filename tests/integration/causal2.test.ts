@@ -32,14 +32,31 @@ describe('#8 trade interruption hurts a dependent importer, and trade recovers',
     const probe = (() => { base.syncRng(); return new Simulation(decodeWorld(encodeWorld(base.w))); })();
     const keeps = new Map<number, number>();
     for (let y = 0; y < 3; y++) { probe.runYears(1); for (const r of probe.w.routes.values()) if (r.active && r.volume > 0) keeps.set(r.id, (keeps.get(r.id) ?? 0) + 1); }
+    // annual quantities for dep: a route's flow is set once a year (trade.ts tradeYearly), so it is constant within the
+    // year, and an importer's production is summed over that same year (acc.prod resets at the year boundary, where
+    // base sits, so reading it there gave 0 and dep 1.0). Round 11 root cause: docs/data/round11/t8d-famine/final/causal2-8-rootcause.md
+    const yr = clone(base);
+    const lastProd = new Map<string, number>();
+    const annualProd = new Map<string, number>();
+    const flowSum = new Map<string, number>();
+    for (const c of yr.w.civs.values()) for (let g = 0; g < GOODS.length; g++) lastProd.set(`${c.id}:${g}`, c.acc.prod[g]);
+    for (let m = 0; m < 12; m++) {
+      yr.runTicks(10);
+      for (const c of yr.w.civs.values()) for (let g = 0; g < GOODS.length; g++) {
+        const k = `${c.id}:${g}`, cur = c.acc.prod[g], last = lastProd.get(k) ?? 0;
+        annualProd.set(k, (annualProd.get(k) ?? 0) + (cur >= last ? cur - last : cur));
+        lastProd.set(k, cur);
+      }
+      for (const r of yr.w.routes.values()) r.flows.forEach((f, g) => flowSum.set(`${r.id}:${g}`, (flowSum.get(`${r.id}:${g}`) ?? 0) + Math.abs(f)));
+    }
     for (const r of base.w.routes.values()) {
       if (!r.active || r.volume <= 0 || (keeps.get(r.id) ?? 0) < 3) continue;
       r.flows.forEach((f, g) => {
         if (!f || g === Good.GOLD || g === Good.LUXURY) return; // precious goods sit at a price ceiling with no stock either way
         const importer = f > 0 ? r.civB : r.civA;
         const exporter = f > 0 ? r.civA : r.civB;
-        const imp = base.w.civs.get(importer)!;
-        const dep = Math.abs(f) / (Math.abs(f) + imp.acc.prod[g] + 1e-9);
+        const flowYear = (flowSum.get(`${r.id}:${g}`) ?? 0) / 12;
+        const dep = flowYear / (flowYear + (annualProd.get(`${importer}:${g}`) ?? 0) + 1e-9);
         if (!pick || dep > pick.dep) pick = { route: r.id, good: g, importer, exporter, dep };
       });
     }
@@ -59,9 +76,8 @@ describe('#8 trade interruption hurts a dependent importer, and trade recovers',
     makeTreaty(B, B.w.civs.get(p.importer)!, B.w.civs.get(p.exporter)!, 'embargo', 30, true);
     // route volume fluctuates month to month: compare the total carried over three years (monthly samples)
     let carriedA = 0, carriedB = 0;
-    // what the importer had of each good (stock on hand plus what it used so far this year), and what the
-    // route actually delivered to it in the control world (trade mixes change from year to year)
-    const hadA = new Array(GOODS.length).fill(0), hadB = new Array(GOODS.length).fill(0), delivered = new Array(GOODS.length).fill(0);
+    // what the importer had of each good (stock on hand plus what it used so far this year), summed over 36 monthly samples
+    const hadA = new Array(GOODS.length).fill(0), hadB = new Array(GOODS.length).fill(0);
     for (let k = 0; k < 36; k++) {
       A.runTicks(10); B.runTicks(10);
       const ia0 = A.w.civs.get(p.importer)!, ib0 = B.w.civs.get(p.importer)!;
@@ -69,8 +85,6 @@ describe('#8 trade interruption hurts a dependent importer, and trade recovers',
       for (let g = 0; g < GOODS.length; g++) {
         hadA[g] += ia0.stock[g] + ia0.acc.use[g];
         hadB[g] += ib0.stock[g] + ib0.acc.use[g];
-        const f = rA?.flows[g] ?? 0;
-        if ((f > 0 && rA!.civB === p.importer) || (f < 0 && rA!.civA === p.importer)) delivered[g] += Math.abs(f);
       }
       carriedA += A.w.routes.get(p.route)?.volume ?? 0;
       if (k >= 12) carriedB += B.w.routes.get(p.route)?.volume ?? 0; // route volumes are recomputed yearly
@@ -82,11 +96,10 @@ describe('#8 trade interruption hurts a dependent importer, and trade recovers',
     // scarcer: lower stock, a higher price, or less access (domestic supply + imports vs need) -- a good
     // already at its price ceiling with zero stock can only show the loss in access
     // (access saturates at 1 because imports count as supply, so it cannot show dependence)
-    const goods = GOODS.map((_, g) => g).filter((g) => delivered[g] > 0);
-    expect(goods.length).toBeGreaterThan(0);
-    const value = (had: number[]) => goods.reduce((a, g) => a + had[g] * GOODS[g].basePrice, 0);
-    const pricier = goods.some((g) => ib.prices[g] > ia.prices[g] * 1.05);
-    expect(value(hadB) < value(hadA) * 0.995 || pricier, `goods ${goods.map((g) => GOODS[g].key).join(',')}: had ${value(hadA).toFixed(0)} -> ${value(hadB).toFixed(0)}`).toBe(true);
+    // the picked good itself: the importer has less of it, or pays more for it (the claim the test makes)
+    const g = p.good;
+    const pricier = ib.prices[g] > ia.prices[g] * 1.05;
+    expect(hadB[g] < hadA[g] * 0.995 || pricier, `${GOODS[g].key}: had ${hadA[g].toFixed(0)} -> ${hadB[g].toFixed(0)}, price ${ia.prices[g].toFixed(3)} -> ${ib.prices[g].toFixed(3)}`).toBe(true);
     // recovery: lift the embargo and the route carries goods again
     for (const t of B.w.treaties.values()) if (t.kind === 'embargo' && [t.a, t.b].includes(p.importer) && [t.a, t.b].includes(p.exporter)) { t.active = false; t.end = B.year; }
     let after = 0;

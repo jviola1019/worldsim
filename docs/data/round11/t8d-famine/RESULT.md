@@ -20,7 +20,7 @@ Old test replaced: 6a05a8f asserted every town feeds itself from its own land; a
 | Advance (6 combos x 6 worlds) | 36/36 | 6/6 in all six combos | met |
 | Natural hashes, t0 | unchanged | ec63975d, same as HEAD | met |
 | causal.test.ts #1 drought | passes | passes in the full run | met |
-| causal2.test.ts #8 embargo | passes | FAILS (deterministic) | NOT MET |
+| causal2.test.ts #8 embargo | passes | passes after the test change (below; before the change it failed on HEAD) | met, test changed |
 
 Before round 11 (famine sums): 3.53M observer / 2.19M realistic, quoted in a15549d's message as "at 6cb844f". The per-world sums in docs/data/round11/t8d-famine/summary.tsv (before columns) add to 3.37M / 2.26M for the same worlds, so the two sources disagree; I could not reproduce 3.53M / 2.19M from a file.
 Now: 2.48M / 0.96M (committed tree). Re-measured HEAD before the cap: 1.89M / 0.83M [v7/option-table-v7.tsv].
@@ -43,7 +43,7 @@ The first E placement ran the cap before the second nation fit (seedLife, after 
 ## Tests
 - Full suite, run once in background: 4 failed, 876 passed, 880 total. [final/full-suite.txt]
 - Three timeouts rerun alone: ethos, refugia and endings, 20/20 pass. [final/timeouts-alone.txt]
-- causal2 #8 embargo: fails with the cap and passes on the pre-cap HEAD copy (on that copy #10 fails instead). Assertion: `goods FOOD,METAL: had 2123922 -> 2141461: expected false to be true`. Not fixed; the owner decides.
+- causal2 #8 embargo: failed on HEAD before the change (`goods FOOD,METAL: had 2123922 -> 2141461: expected false to be true`). Root cause and the change: see 'causal2 #8' below.
 - tsc: clean.
 - New RED/GREEN test: developedFood.test.ts "a developed town has no more farm tiles than its workforce can staff". RED on HEAD: civ 3 town 12 had 23 farms for workforce 6562, at most 12 farms allowed.
 
@@ -57,8 +57,15 @@ The first E placement ran the cap before the second nation fit (seedLife, after 
    - a15549d: before, `sim.runYears(1); expect(founded.length, 'world 3 founds an organization in its first year').toBeGreaterThan(0);`; after, an organization added directly at the start year (`sim.w.orgs.set(9999, {... founded: sim.w.meta.startYear ...})`) and `expect(org.check(sim)).toBe(true)`.
 3. developedFood.test.ts: the self-feeding assertion (6a05a8f) was replaced in a15549d by per-nation coverage, pool draw and shipping assertions.
 
+### causal2 #8 (test change, ruling R-F1; root cause: final/causal2-8-rootcause.md)
+Aggregation change: the picked good is judged itself, and dependence comes from annual quantities. No code changed.
+- Before (HEAD): `const dep = Math.abs(f) / (Math.abs(f) + imp.acc.prod[g] + 1e-9);` (acc.prod read at the year boundary, so 0 on the pre-cap pick and dep 1.0), and the verdict summed value over every delivered good: `expect(value(hadB) < value(hadA) * 0.995 || pricier, ...)`, where FOOD (price 1, about 2.09M) swamped METAL (-11.6%).
+- After: `const flowYear = (flowSum.get(...) ?? 0) / 12;` and `dep = flowYear / (flowYear + annualProd + 1e-9)`, with annualProd summed over a full year of 10-tick months from a clone; verdict: `expect(hadB[g] < hadA[g] * 0.995 || pricier, ...)` on `g = p.good`. `carriedA > 0`, `carriedB === 0` and recovery are unchanged; the `delivered` array is removed (nothing else used it).
+- Results (vitest, full file, `final/causal2-8-after-*.txt`): HEAD (committed tree, pick seed int-trade-2, route 1, IRON, importer 4 to exporter 5, dep 0.565): 7/7 pass. Pre-cap tree (a26d8e0, pick seed int-trade, route 1, METAL, importer 5 to exporter 4, dep 1.0): #8 passes, #10 fails (`expected 246.4 <= research rate`, the loosened #10 assertion from a15549d; unchanged by this ruling).
+- The cap changes the pick (HEAD int-trade has no route active for 3 years; pre-cap int-trade has a METAL route), so the two trees test different worlds.
+
 ## Known limits
 - Landfit numbers are year-0, staffed with a 0.85 exponent, climate-adjusted, without forage labour [final/landfit-head.txt]. Town-level people above staffed own land: sum 2.25M, median 5.6% of a nation's people (6 worlds, 56 nations, HEAD).
 - The cap removes the last-found farm tiles in each town's radius; it does not choose the best tiles.
 - Sample sizes: famine 12 worlds (observer e10 x4, realistic e10 x4, observer e7 x2, realistic e7 x2); advance 6 worlds per combo; natural era-1 3 seeds; all at 128 map.
-- causal2 #8 is a new failing test on this tree; the cause is not established.
+- causal2 #8 was a test-design defect (root cause in `final/causal2-8-rootcause.md`); it is now fixed by the test change below, not by a code change.
