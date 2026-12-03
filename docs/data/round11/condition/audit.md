@@ -46,12 +46,12 @@ Worlds 6 x 300 years, Observer start at era 1, 128x128, seeds cond-a..cond-f.
 
 | Year | Mean cond |
 |---|---|
-| 50 | 0.003 |
-| 100 | 0.003 |
-| 150 | 0.003 |
-| 200 | 0.003 |
-| 250 | 0.003 |
-| 300 | 0.003 |
+| 50 | 0.709 |
+| 100 | 0.795 |
+| 150 | 0.708 |
+| 200 | 0.722 |
+| 250 | 0.689 |
+| 300 | 0.688 |
 
 ## Transfers and city failures (propensity before and after)
 

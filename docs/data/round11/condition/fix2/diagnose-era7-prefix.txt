@@ -1,0 +1,156 @@
+
+== world 0 (cond-era7-a), start era 7, 150 years
+year 0: 718 standing buildings; cond histogram (bins of 32): 128:262 224:456
+trajectory:
+  y 25: standing  3924, mean cond 0.748, poor 2.60 %, below repair 3.08 %, rushed 7.49 %, cohort alive 704/718 (poor 9.38 %)
+  y 50: standing  4524, mean cond 0.659, poor 5.33 %, below repair 25.13 %, rushed 4.33 %, cohort alive 688/718 (poor 19.19 %)
+  y 75: standing  4919, mean cond 0.540, poor 23.66 %, below repair 34.11 %, rushed 2.68 %, cohort alive 666/718 (poor 24.77 %)
+  y100: standing  4771, mean cond 0.495, poor 30.69 %, below repair 40.81 %, rushed 2.22 %, cohort alive 640/718 (poor 30.00 %)
+  y125: standing  4441, mean cond 0.430, poor 41.12 %, below repair 53.07 %, rushed 1.78 %, cohort alive 602/718 (poor 37.54 %)
+  y150: standing  4048, mean cond 0.384, poor 48.34 %, below repair 58.00 %, rushed 2.12 %, cohort alive 553/718 (poor 41.05 %)
+cohort (buildings standing at year 0) first reaches half poor: never
+nations (end):
+  1 democracy: infra 13.6 % vs default 15 % → wear ×1.05, settlements 5
+  2 democracy: infra 13.6 % vs default 15 % → wear ×1.05, settlements 4
+  3 republic: infra 10.3 % vs default 15 % → wear ×1.16, settlements 4
+  4 democracy: infra 16.7 % vs default 15 % → wear ×0.94, settlements 11
+  5 federation: infra 11.0 % vs default 15 % → wear ×1.13, settlements 8
+  6 federation: infra 17.6 % vs default 15 % → wear ×0.91, settlements 5
+  7 federation: infra 13.1 % vs default 15 % → wear ×1.06, settlements 13
+  8 democracy: infra 14.2 % vs default 15 % → wear ×1.03, settlements 3
+  9 tribe: infra 17.5 % vs default 15 % → wear ×0.92, settlements 1
+rushed share of standing building-years: 3.84 %
+repairs (rise > 50 in a year, tile proxy): 8511; works.repaired counter: 7193; below-repair building-years: 206079; settlement-years with a failing building: 4846; of which repairing: 287 (chosen repair projects in progress at year end)
+worst housing loss to condFactor this run: 8.27 %
+planning state (settlement-years 7648): propensity median 0.254, p90 0.520, max 0.872; pressure median 0.000, p90 2.994, max 6.667; product median 0.000, p90 0.600, max 4.076
+
+== world 1 (cond-era7-b), start era 7, 150 years
+year 0: 654 standing buildings; cond histogram (bins of 32): 128:278 224:376
+trajectory:
+  y 25: standing  3145, mean cond 0.739, poor 2.64 %, below repair 5.15 %, rushed 9.13 %, cohort alive 633/654 (poor 7.74 %)
+  y 50: standing  3493, mean cond 0.684, poor 3.52 %, below repair 21.10 %, rushed 3.98 %, cohort alive 597/654 (poor 7.20 %)
+  y 75: standing  3658, mean cond 0.568, poor 20.26 %, below repair 30.34 %, rushed 2.79 %, cohort alive 591/654 (poor 22.00 %)
+  y100: standing  3653, mean cond 0.523, poor 24.72 %, below repair 34.11 %, rushed 2.19 %, cohort alive 580/654 (poor 31.38 %)
+  y125: standing  3476, mean cond 0.487, poor 33.00 %, below repair 43.07 %, rushed 1.61 %, cohort alive 540/654 (poor 28.89 %)
+  y150: standing  3392, mean cond 0.441, poor 40.60 %, below repair 49.23 %, rushed 1.12 %, cohort alive 518/654 (poor 42.28 %)
+cohort (buildings standing at year 0) first reaches half poor: never
+nations (end):
+  1 democracy: infra 13.8 % vs default 15 % → wear ×1.04, settlements 11
+  2 federation: infra 16.6 % vs default 15 % → wear ×0.95, settlements 9
+  3 theocracy: infra 12.5 % vs default 15 % → wear ×1.08, settlements 3
+  4 democracy: infra 16.9 % vs default 15 % → wear ×0.94, settlements 19
+  5 republic: infra 13.9 % vs default 15 % → wear ×1.04, settlements 9
+  6 democracy: infra 17.5 % vs default 15 % → wear ×0.92, settlements 3
+  7 federation: infra 18.3 % vs default 15 % → wear ×0.89, settlements 4
+  8 federation: infra 17.4 % vs default 15 % → wear ×0.92, settlements 11
+  9 democracy: infra 14.4 % vs default 15 % → wear ×1.02, settlements 1
+rushed share of standing building-years: 4.36 %
+repairs (rise > 50 in a year, tile proxy): 7393; works.repaired counter: 6114; below-repair building-years: 141584; settlement-years with a failing building: 5304; of which repairing: 370 (chosen repair projects in progress at year end)
+worst housing loss to condFactor this run: 7.24 %
+planning state (settlement-years 9129): propensity median 0.213, p90 0.541, max 0.842; pressure median 0.000, p90 3.560, max 6.667; product median 0.000, p90 0.795, max 4.259
+
+== world 2 (cond-era7-c), start era 7, 150 years
+year 0: 748 standing buildings; cond histogram (bins of 32): 128:309 224:439
+trajectory:
+  y 25: standing  3876, mean cond 0.751, poor 2.79 %, below repair 4.41 %, rushed 8.57 %, cohort alive 730/748 (poor 13.01 %)
+  y 50: standing  4589, mean cond 0.658, poor 3.84 %, below repair 25.50 %, rushed 5.16 %, cohort alive 699/748 (poor 18.60 %)
+  y 75: standing  4891, mean cond 0.559, poor 23.88 %, below repair 33.02 %, rushed 2.25 %, cohort alive 665/748 (poor 31.13 %)
+  y100: standing  4853, mean cond 0.526, poor 24.50 %, below repair 31.92 %, rushed 1.71 %, cohort alive 651/748 (poor 31.18 %)
+  y125: standing  4640, mean cond 0.517, poor 30.54 %, below repair 39.83 %, rushed 1.01 %, cohort alive 635/748 (poor 32.13 %)
+  y150: standing  4312, mean cond 0.428, poor 38.47 %, below repair 53.48 %, rushed 0.81 %, cohort alive 609/748 (poor 38.75 %)
+cohort (buildings standing at year 0) first reaches half poor: never
+nations (end):
+  1 democracy: infra 12.8 % vs default 15 % → wear ×1.07, settlements 11
+  2 democracy: infra 13.5 % vs default 15 % → wear ×1.05, settlements 21
+  3 democracy: infra 16.7 % vs default 15 % → wear ×0.94, settlements 6
+  4 federation: infra 13.6 % vs default 15 % → wear ×1.05, settlements 7
+  5 theocracy: infra 12.3 % vs default 15 % → wear ×1.09, settlements 11
+  6 democracy: infra 16.3 % vs default 15 % → wear ×0.96, settlements 7
+  7 democracy: infra 17.7 % vs default 15 % → wear ×0.91, settlements 2
+  8 democracy: infra 17.4 % vs default 15 % → wear ×0.92, settlements 2
+  9 theocracy: infra 12.3 % vs default 15 % → wear ×1.09, settlements 1
+rushed share of standing building-years: 3.76 %
+repairs (rise > 50 in a year, tile proxy): 9638; works.repaired counter: 8131; below-repair building-years: 186250; settlement-years with a failing building: 5795; of which repairing: 402 (chosen repair projects in progress at year end)
+worst housing loss to condFactor this run: 7.61 %
+planning state (settlement-years 9620): propensity median 0.234, p90 0.383, max 0.635; pressure median 0.000, p90 1.610, max 6.667; product median 0.000, p90 0.374, max 2.871
+
+== world 3 (cond-era7-d), start era 7, 150 years
+year 0: 714 standing buildings; cond histogram (bins of 32): 128:244 224:470
+trajectory:
+  y 25: standing  3846, mean cond 0.751, poor 1.38 %, below repair 2.50 %, rushed 7.33 %, cohort alive 702/714 (poor 5.27 %)
+  y 50: standing  4519, mean cond 0.647, poor 7.55 %, below repair 31.51 %, rushed 3.81 %, cohort alive 680/714 (poor 27.50 %)
+  y 75: standing  4712, mean cond 0.553, poor 24.41 %, below repair 30.86 %, rushed 2.33 %, cohort alive 637/714 (poor 34.54 %)
+  y100: standing  4674, mean cond 0.506, poor 28.13 %, below repair 38.70 %, rushed 1.50 %, cohort alive 608/714 (poor 33.88 %)
+  y125: standing  4421, mean cond 0.401, poor 45.42 %, below repair 60.14 %, rushed 1.02 %, cohort alive 576/714 (poor 50.35 %)
+  y150: standing  3995, mean cond 0.354, poor 53.97 %, below repair 62.73 %, rushed 0.38 %, cohort alive 530/714 (poor 51.51 %)
+cohort (buildings standing at year 0) first reaches half poor: year 125
+nations (end):
+  1 democracy: infra 16.6 % vs default 15 % → wear ×0.95, settlements 7
+  2 republic: infra 13.4 % vs default 15 % → wear ×1.05, settlements 7
+  3 federation: infra 17.4 % vs default 15 % → wear ×0.92, settlements 11
+  4 democracy: infra 12.1 % vs default 15 % → wear ×1.10, settlements 22
+  5 federation: infra 11.7 % vs default 15 % → wear ×1.11, settlements 6
+  6 democracy: infra 13.1 % vs default 15 % → wear ×1.06, settlements 13
+  7 federation: infra 15.9 % vs default 15 % → wear ×0.97, settlements 7
+  8 democracy: infra 16.4 % vs default 15 % → wear ×0.95, settlements 4
+  9 democracy: infra 16.9 % vs default 15 % → wear ×0.94, settlements 1
+rushed share of standing building-years: 3.33 %
+repairs (rise > 50 in a year, tile proxy): 7860; works.repaired counter: 6270; below-repair building-years: 217451; settlement-years with a failing building: 6753; of which repairing: 414 (chosen repair projects in progress at year end)
+worst housing loss to condFactor this run: 11.69 %
+planning state (settlement-years 10727): propensity median 0.276, p90 0.444, max 0.676; pressure median 0.000, p90 3.112, max 6.667; product median 0.000, p90 0.729, max 3.027
+
+== world 4 (cond-era7-e), start era 7, 150 years
+year 0: 556 standing buildings; cond histogram (bins of 32): 128:223 224:333
+trajectory:
+  y 25: standing  3199, mean cond 0.741, poor 1.56 %, below repair 4.10 %, rushed 8.66 %, cohort alive 541/556 (poor 8.32 %)
+  y 50: standing  3867, mean cond 0.686, poor 4.53 %, below repair 21.44 %, rushed 5.69 %, cohort alive 525/556 (poor 14.48 %)
+  y 75: standing  4135, mean cond 0.561, poor 15.91 %, below repair 29.96 %, rushed 4.14 %, cohort alive 492/556 (poor 25.41 %)
+  y100: standing  4206, mean cond 0.514, poor 31.38 %, below repair 36.57 %, rushed 2.95 %, cohort alive 472/556 (poor 36.02 %)
+  y125: standing  4018, mean cond 0.452, poor 32.53 %, below repair 44.47 %, rushed 2.86 %, cohort alive 445/556 (poor 35.28 %)
+  y150: standing  3791, mean cond 0.430, poor 44.71 %, below repair 53.44 %, rushed 2.35 %, cohort alive 416/556 (poor 42.79 %)
+cohort (buildings standing at year 0) first reaches half poor: never
+nations (end):
+  1 federation: infra 12.6 % vs default 15 % → wear ×1.08, settlements 15
+  2 theocracy: infra 11.9 % vs default 15 % → wear ×1.10, settlements 13
+  3 federation: infra 13.4 % vs default 15 % → wear ×1.05, settlements 6
+  4 federation: infra 17.0 % vs default 15 % → wear ×0.93, settlements 8
+  5 federation: infra 13.4 % vs default 15 % → wear ×1.05, settlements 8
+  6 republic: infra 12.1 % vs default 15 % → wear ×1.10, settlements 3
+  7 republic: infra 16.7 % vs default 15 % → wear ×0.94, settlements 5
+  8 democracy: infra 14.7 % vs default 15 % → wear ×1.01, settlements 1
+  10 democracy: infra 16.3 % vs default 15 % → wear ×0.96, settlements 1
+  11 democracy: infra 16.7 % vs default 15 % → wear ×0.94, settlements 1
+rushed share of standing building-years: 4.91 %
+repairs (rise > 50 in a year, tile proxy): 8672; works.repaired counter: 7830; below-repair building-years: 161872; settlement-years with a failing building: 5109; of which repairing: 370 (chosen repair projects in progress at year end)
+worst housing loss to condFactor this run: 8.21 %
+planning state (settlement-years 8561): propensity median 0.281, p90 0.549, max 0.927; pressure median 0.000, p90 3.242, max 21.715; product median 0.000, p90 0.808, max 3.796
+
+== world 5 (cond-era7-f), start era 7, 150 years
+year 0: 817 standing buildings; cond histogram (bins of 32): 128:310 224:507
+trajectory:
+  y 25: standing  3841, mean cond 0.720, poor 5.23 %, below repair 5.42 %, rushed 10.10 %, cohort alive 792/817 (poor 14.39 %)
+  y 50: standing  4473, mean cond 0.674, poor 7.42 %, below repair 22.67 %, rushed 7.22 %, cohort alive 759/817 (poor 22.66 %)
+  y 75: standing  4699, mean cond 0.577, poor 19.45 %, below repair 28.73 %, rushed 3.45 %, cohort alive 736/817 (poor 22.01 %)
+  y100: standing  4644, mean cond 0.532, poor 24.85 %, below repair 31.65 %, rushed 2.63 %, cohort alive 723/817 (poor 29.32 %)
+  y125: standing  4425, mean cond 0.489, poor 31.46 %, below repair 44.09 %, rushed 1.54 %, cohort alive 703/817 (poor 35.99 %)
+  y150: standing  4183, mean cond 0.489, poor 37.08 %, below repair 43.84 %, rushed 1.10 %, cohort alive 667/817 (poor 39.28 %)
+cohort (buildings standing at year 0) first reaches half poor: never
+nations (end):
+  1 democracy: infra 16.4 % vs default 15 % → wear ×0.95, settlements 6
+  2 federation: infra 12.0 % vs default 15 % → wear ×1.10, settlements 10
+  3 federation: infra 17.6 % vs default 15 % → wear ×0.91, settlements 4
+  4 republic: infra 12.9 % vs default 15 % → wear ×1.07, settlements 3
+  5 federation: infra 16.0 % vs default 15 % → wear ×0.97, settlements 8
+  6 democracy: infra 13.3 % vs default 15 % → wear ×1.06, settlements 4
+  7 democracy: infra 12.7 % vs default 15 % → wear ×1.08, settlements 7
+  8 federation: infra 13.5 % vs default 15 % → wear ×1.05, settlements 5
+rushed share of standing building-years: 5.08 %
+repairs (rise > 50 in a year, tile proxy): 10187; works.repaired counter: 8570; below-repair building-years: 178084; settlement-years with a failing building: 3902; of which repairing: 295 (chosen repair projects in progress at year end)
+worst housing loss to condFactor this run: 4.79 %
+planning state (settlement-years 6844): propensity median 0.233, p90 0.398, max 0.725; pressure median 0.000, p90 1.661, max 6.667; product median 0.000, p90 0.455, max 2.282
+
+== all worlds (6): planning decisions 52529; propensity median 0.245, p90 0.498, max 0.927; pressure median 0.000, p90 2.667, max 21.715; product median 0.000, p90 0.622, max 4.259
+what-if threshold product >= 1: 5.84 % of planning decisions would rush (rule is 1)
+what-if threshold product >= 0.75: 8.31 % of planning decisions would rush (rule is 1)
+what-if threshold product >= 0.5: 12.46 % of planning decisions would rush (rule is 1)
+worst housing world: 3 at 11.69 %

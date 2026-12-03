@@ -352,6 +352,10 @@ function completeNow(sim: Sim, sid: number, civ: Civ): void {
   if (!s || !s.construction) return;
   s.construction.labor = 0;
   s.construction.need.fill(0);
+  // the starting stock is not rush-built: the planner saw creation-time overflow (population set before housing) and
+  // no crisis is under way at year 0, so a start gets full-condition buildings and no rushing city
+  delete s.construction.rush;
+  s.rushing = false;
   progressConstruction(sim, s, civ, 1000);
 }
 
