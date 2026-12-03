@@ -41,6 +41,8 @@ export const BALANCE = {
   individualMax: 150,
   /** [S] Size below which a cohort settlement returns to individual people (hysteresis with individualMax). */
   individualMin: 60,
+  /** [S] Founders: a person placed by hand joins a band or settlement whose centre is within this many tiles, else founds a tribe. */
+  founderJoinRadius: 3,
   /** [S] Famine: mortality multiplier slope (q * (1 + k * hunger * vulnerability)). Severe famine ~15-20%/yr deaths. */
   famineMortality: 6,
   /** [S] Starvation: additive annual death probability slope (k * hunger² * vulnerability); a 35% shortfall kills ~6%/yr of average adults. */

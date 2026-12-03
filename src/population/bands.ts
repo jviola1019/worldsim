@@ -11,7 +11,7 @@ import { paceMult } from '../sim/pace';
 import { record, transfer, residents } from './ledger';
 import type { Sim } from '../sim/context';
 import type { Band, Civ, Settlement, SpeciesKey } from '../sim/types';
-import { BALANCE } from '../config/balance';
+import { AGE_BANDS, BALANCE } from '../config/balance';
 import { clamp, clamp01 } from '../core/math';
 import { forageCapacity } from '../economy/production';
 import { huntHerds } from '../ecology/ecology';
@@ -26,7 +26,13 @@ import { createLeader, crown } from '../politics/succession';
 import { createCulture } from '../civilizations/civ';
 import { TICKS_PER_MONTH } from '../core/time';
 
-export function spawnBand(sim: Sim, x: number, y: number, species: SpeciesKey, size: number, civ?: Civ, quiet = false): Band | null {
+export type AgeBand = 'child' | 'young' | 'adult' | 'elder';
+export interface PersonChoice { female: boolean; age: AgeBand }
+/** Founders: the ages a placed person can be drawn at (inclusive). */
+const AGE_RANGE: Record<AgeBand, [number, number]> = { child: [5, 12], young: [16, 25], adult: [26, 45], elder: [55, 70] };
+
+/** `fixed` makes a band of one person with that sex and age (placePerson founding a tribe). */
+export function spawnBand(sim: Sim, x: number, y: number, species: SpeciesKey, size: number, civ?: Civ, quiet = false, fixed?: { female: boolean; age: number }): Band | null {
   const w = sim.w;
   const m = w.map;
   if (!m.inBounds(x, y) || m.isWater(m.idx(x, y))) return null;
@@ -51,8 +57,8 @@ export function spawnBand(sim: Sim, x: number, y: number, species: SpeciesKey, s
   c.bands.push(b.id);
   const adults: number[] = [];
   for (let k = 0; k < size; k++) {
-    const age = k < size * 0.35 ? sim.rng.int(0, 14) : sim.rng.int(15, 45);
-    const p = createPerson(sim, { born: sim.year - age, species, civId: c.id, bandId: b.id, cultureId: c.cultureId, religionId: 0, job: age < 10 ? 'child' : 'forager' });
+    const age = fixed ? fixed.age : k < size * 0.35 ? sim.rng.int(0, 14) : sim.rng.int(15, 45);
+    const p = createPerson(sim, { born: sim.year - age, female: fixed?.female, species, civId: c.id, bandId: b.id, cultureId: c.cultureId, religionId: 0, job: age < 10 ? 'child' : 'forager' });
     b.members.push(p.id);
     if (age >= 16) adults.push(p.id);
   }
@@ -69,6 +75,47 @@ export function spawnBand(sim: Sim, x: number, y: number, species: SpeciesKey, s
   }
   revealAround(sim, c, x, y, 8);
   return b;
+}
+
+/**
+ * Places one person (a woman or a man in an age band) on dry land. They join the nearest same-species band or
+ * settlement whose centre is within founderJoinRadius (on a tie, a band before a settlement, then the lowest id),
+ * or else found a new tribe. Draws only from sim.rng.
+ */
+export function placePerson(sim: Sim, x: number, y: number, species: SpeciesKey, choice: PersonChoice): { joined: 'band' | 'settlement' | 'new'; groupId: number } | null {
+  const w = sim.w;
+  const m = w.map;
+  if (!m.inBounds(x, y) || m.isWater(m.idx(x, y))) return null;
+  const [lo, hi] = AGE_RANGE[choice.age];
+  const age = sim.rng.int(lo, hi);
+  const groups: { joined: 'band' | 'settlement'; id: number; gx: number; gy: number }[] = [];
+  for (const b of w.bands.values()) if (b.species === species) groups.push({ joined: 'band', id: b.id, gx: b.x, gy: b.y });
+  for (const s of w.settlements.values()) if (w.civs.get(s.civId)?.species === species) groups.push({ joined: 'settlement', id: s.id, gx: s.x + 0.5, gy: s.y + 0.5 });
+  const R2 = BALANCE.founderJoinRadius ** 2;
+  const hit = groups
+    .map((g) => ({ ...g, d2: (g.gx - x - 0.5) ** 2 + (g.gy - y - 0.5) ** 2 }))
+    .filter((g) => g.d2 <= R2)
+    .sort((a, b) => a.d2 - b.d2 || (a.joined === b.joined ? 0 : a.joined === 'band' ? -1 : 1) || a.id - b.id)[0];
+  if (hit?.joined === 'band') {
+    const b = w.bands.get(hit.id)!;
+    const p = createPerson(sim, { born: sim.year - age, female: choice.female, species, civId: b.civId, bandId: b.id, cultureId: b.cultureId, religionId: b.religionId, job: age < 10 ? 'child' : 'forager' });
+    b.members.push(p.id);
+    return { joined: 'band', groupId: b.id };
+  }
+  if (hit?.joined === 'settlement') {
+    const s = w.settlements.get(hit.id)!;
+    const civ = w.civs.get(s.civId)!;
+    if (s.mode === 'cohort') {
+      s.cohorts[Math.min(AGE_BANDS - 1, Math.floor(age / 5))]++;
+    } else {
+      const p = createPerson(sim, { born: sim.year - age, female: choice.female, species, civId: civ.id, settlementId: s.id, bandId: 0, cultureId: s.cultures[0]?.id ?? civ.cultureId, religionId: s.religions[0]?.id ?? 0 });
+      s.members.push(p.id);
+    }
+    s.pop++;
+    return { joined: 'settlement', groupId: s.id };
+  }
+  const b = spawnBand(sim, x, y, species, 1, undefined, false, { female: choice.female, age });
+  return b ? { joined: 'new', groupId: b.id } : null;
 }
 
 /** Per-tick wandering. */

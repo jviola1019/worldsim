@@ -18,7 +18,7 @@ import { biomeFor, computeHydrology, vegCapacity } from '../world/worldgen';
 import { clamp, clamp01 } from '../core/math';
 import { spawnHerd, spawnMonster } from '../ecology/ecology';
 import { MONSTERS, SPECIES_BY_KEY } from '../ecology/species';
-import { spawnBand } from '../population/bands';
+import { placePerson, spawnBand, type PersonChoice } from '../population/bands';
 import { triggerDisaster, ignite, extinguish } from '../world/environment';
 import { godFoundReligion, godSpreadReligion } from '../culture/religion';
 import { grantTech, forgetTech, techAvailable, effCost, techState } from '../technology/research';
@@ -47,6 +47,8 @@ export type PowerCategory = 'terrain' | 'nature' | 'civ' | 'religion' | 'tech' |
 export interface PowerCtx {
   /** Civ currently selected in the inspector (some powers target it). */
   selectedCiv: number;
+  /** Human placing: one woman or man in an age band (placePerson); 'band' or absent places a band. */
+  person?: PersonChoice | 'band';
 }
 
 export interface PowerDef {
@@ -197,7 +199,16 @@ const people = (species: SpeciesKey, label: string): PowerDef => ({
   icon: species === 'human' ? 'ico.spawn_human' : `ico.spawn_${species}`,
   kind: 'tap',
   desc: 'Place a band of hunter-gatherers. They forage, grow, wander and may settle and found a civilization.',
-  apply: (sim, x, y) => {
+  apply: (sim, x, y, _r, ctx) => {
+    const choice = species === 'human' && ctx.person && ctx.person !== 'band' ? ctx.person : undefined;
+    if (choice) {
+      const placed = placePerson(sim, x, y, species, choice);
+      if (!placed) return 'They need dry land';
+      const civId = (placed.joined === 'settlement' ? sim.w.settlements.get(placed.groupId)! : sim.w.bands.get(placed.groupId)!).civId;
+      record(sim, civId, 'divine', 1);
+      if (placed.joined === 'new') logEvent(sim, { type: 'god_people', cat: 'god', title: 'Divine hands placed a person on the land', civs: [civId], x, y, importance: 2 });
+      return null;
+    }
     const b = spawnBand(sim, x, y, species, sim.rng.int(18, 28));
     if (!b) return 'They need dry land';
     record(sim, b.civId, 'divine', b.members.length);
