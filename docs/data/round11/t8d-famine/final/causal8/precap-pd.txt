@@ -1,0 +1,27 @@
+PICK {"route":1,"good":12,"importer":5,"exporter":4,"dep":0.9999999999884543,"seed":"int-trade"}
+PICKDETAIL good METAL flow 86.61269396382896 importerAccProd 0 importerAccProdFood 16280.667203817502 year 40 tick n/a
+MONTHLY A importer short-mode samples 24/36 meanFoodStock 9254 exporterMeanFoodStock 8088 useSumYTD 651951 totalFoodMinusStockSample 333130
+MONTHLY B importer short-mode samples 25/36 meanFoodStock 8914 exporterMeanFoodStock 8300 useSumYTD 653575 totalFoodMinusStockSample 320905
+ROUTE 1 importer 5 exporter 4 seed int-trade dep 1.000
+CARRIED A 301395.1 B 0.0 route volume B 0
+GOOD FOOD delivered 44369 hadA 985081 hadB 974480 prodA 139518 prodB 140788 pricesA 0.881 pricesB 0.879
+GOOD WOOD delivered 0 hadA 1682138 hadB 1681230 prodA 12374 prodB 12195 pricesA 0.384 pricesB 0.384
+GOOD STONE delivered 0 hadA 311463 hadB 311471 prodA 4161 prodB 4130 pricesA 0.348 pricesB 0.348
+GOOD COPPER delivered 0 hadA 92592 hadB 97942 prodA 0 prodB 0 pricesA 2.049 pricesB 1.505
+GOOD TIN delivered 0 hadA 115200 hadB 115200 prodA 0 prodB 0 pricesA 1.800 pricesB 1.800
+GOOD IRON delivered 0 hadA 92592 hadB 97942 prodA 0 prodB 0 pricesA 1.537 pricesB 1.129
+GOOD GOLD delivered 0 hadA 5107 hadB 5107 prodA 0 prodB 0 pricesA 66.654 pricesB 66.654
+GOOD COAL delivered 0 hadA 115200 hadB 115200 prodA 0 prodB 0 pricesA 0.600 pricesB 0.600
+GOOD OIL delivered 0 hadA 115200 hadB 115200 prodA 0 prodB 0 pricesA 1.500 pricesB 1.500
+GOOD GAS delivered 0 hadA 115200 hadB 115200 prodA 0 prodB 0 pricesA 1.200 pricesB 1.200
+GOOD URANIUM delivered 0 hadA 115200 hadB 115200 prodA 0 prodB 0 pricesA 12.000 pricesB 12.000
+GOOD RARE delivered 0 hadA 115200 hadB 115200 prodA 0 prodB 0 pricesA 7.500 pricesB 7.500
+GOOD METAL delivered 3189 hadA 1865 hadB 520 prodA 0 prodB 0 pricesA 29.944 pricesB 29.944
+GOOD GOODS delivered 0 hadA 1013563 hadB 996920 prodA 15462 prodB 14295 pricesA 2.254 pricesB 2.286
+GOOD LUXURY delivered 0 hadA 255516 hadB 258574 prodA 1461 prodB 1461 pricesA 6.738 pricesB 6.284
+GOOD MACHINERY delivered 0 hadA 21186 hadB 21186 prodA 0 prodB 0 pricesA 5.400 pricesB 5.400
+GOOD ARMS delivered 0 hadA 20679 hadB 20679 prodA 0 prodB 0 pricesA 3.600 pricesB 3.600
+GOOD ELECTRONICS delivered 0 hadA 8852 hadB 8852 prodA 0 prodB 0 pricesA 12.000 pricesB 12.000
+GOOD HORSES delivered 0 hadA 3223 hadB 3223 prodA 0 prodB 0 pricesA 2.400 pricesB 2.400
+GOOD EXOTIC delivered 0 hadA 115200 hadB 115200 prodA 0 prodB 0 pricesA 60.001 pricesB 60.001
+VALUE goods-with-delivery hadA 996273 hadB 977598
