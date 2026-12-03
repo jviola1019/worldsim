@@ -14,12 +14,11 @@ import { ensureRelation, getRelation } from '../civilizations/knowledge';
 import type { IntlOrg } from './types';
 import { eraToTier } from '../civilizations/buildingTypes';
 import { BUILDINGS } from '../civilizations/buildings';
-import { getSites } from '../economy/production';
+import { getSites, freeLabour, markSitesDirty } from '../economy/production';
 import { findSite, placeBuilding } from '../civilizations/urban';
 import { hasUnlocked } from '../technology/research';
 import { cohortTotal, workforceFromCohorts } from '../population/demography';
 import { BLDF } from '../world/tilemap';
-import { markSitesDirty } from '../economy/production';
 import { BALANCE } from '../config/balance';
 import { cropSuitability } from '../economy/production';
 import type { Sim } from './context';
@@ -90,7 +89,10 @@ export function seedLife(sim: Sim): void {
   if (st.startEra > 1) {
     // a nation founded later can claim tiles an earlier one farmed (territory is taken as each founds), so every
     // town is fitted to its land again once all nations stand
+    // fit, then cap to labour, then top up farms on land that the cap or later nations opened (the layout stops at the
+    // staffable count, so a top-up cannot add farms the workers cannot staff; a refit after the cap would shrink people)
     for (const civ of w.civs.values()) { fitNationToLand(sim, civ); capFarmsToLabour(sim, civ); }
+    for (const civ of w.civs.values()) layOutFarmland(sim, civ); // after every nation is capped: territory changes during the pass
     // everyone nearby knows each other at the start of a developed world
     const civs = [...w.civs.values()];
     for (const a of civs) for (const b of civs) if (a.id < b.id) {
@@ -414,15 +416,26 @@ function landFit(sim: Sim, civ: Civ): number {
  * What a town's land must yield a year at the start: its people's food and a refilled reserve (BALANCE.foodReserveYears).
  * Land that only covers the people starved in years 1-10 (0.17-0.35M per era-10 world, docs/data/round11/t8d-famine/need-only).
  */
-function townFoodTarget(pop: number): number {
+export function townFoodTarget(pop: number): number {
   return pop * BALANCE.foodNeedPerCapita * (1 + BALANCE.foodReserveYears);
 }
 
+/** Labour one farm tile needs (production.ts: farmLabor, less mechanisation). */
+function farmLabourPerTile(civ: Civ): number {
+  return BALANCE.farmLabor * Math.max(0.03, 1 - clamp(civ.caps.farmMechanization, 0, 0.97));
+}
+
+/** The farm tiles a town's free labour can staff (the rest produce nothing, so they are not counted or kept). */
+export function staffableFarms(sim: Sim, civ: Civ, s: Settlement): number {
+  return Math.floor(freeLabour(sim, s, civ) / farmLabourPerTile(civ));
+}
+
 /** A town's annual farm + forage output at the start (the farmland pass and the per-town fit both use it). */
-function ownFoodYear(sim: Sim, civ: Civ, s: Settlement): number {
+export function ownFoodYear(sim: Sim, civ: Civ, s: Settlement): number {
   const bonus = Math.max(0, civ.caps.farming - 1) + civ.caps.biotech * 0.4 + civ.caps.irrigation * 0.15;
   const st = getSites(sim, s);
-  return st.farmPot * BALANCE.farmYield * (1 + bonus) + st.forage;
+  const staffed = st.farms > 0 ? Math.min(st.farms, staffableFarms(sim, civ, s)) / st.farms : 0;
+  return st.farmPot * staffed * BALANCE.farmYield * (1 + bonus) + st.forage;
 }
 
 /**
@@ -438,7 +451,7 @@ function layOutFarmland(sim: Sim, civ: Civ): void {
   const towns = [...civ.settlements].map((id) => w.settlements.get(id)!).sort((a, b) => Number(b.capital) - Number(a.capital));
   for (const s of towns) {
     const need = townFoodTarget(s.pop);
-    for (let guard = 0; guard < 2000 && ownFoodYear(sim, civ, s) < need; guard++) {
+    for (let guard = 0; guard < 2000 && ownFoodYear(sim, civ, s) < need && getSites(sim, s).farms < staffableFarms(sim, civ, s); guard++) {
       const tile = findSite(sim, s, BUILDINGS[B.FARM]);
       if (tile === null) break;
       placeBuilding(sim, s, B.FARM, tile, tier);
@@ -452,14 +465,12 @@ function layOutFarmland(sim: Sim, civ: Civ): void {
  * the fit shrank the town, so the surplus tiles produce nothing and would be counted as food the town does not have.
  * The removed tiles are the last ones found in the town's radius (the layout has no yield order to keep).
  */
-function capFarmsToLabour(sim: Sim, civ: Civ): void {
+export function capFarmsToLabour(sim: Sim, civ: Civ): void {
   const w = sim.w;
-  const labourPerTile = BALANCE.farmLabor * Math.max(0.03, 1 - clamp(civ.caps.farmMechanization, 0, 0.97));
   for (const id of civ.settlements) {
     const s = w.settlements.get(id)!;
     if (s.mode !== 'cohort') continue;
-    const wf = workforceFromCohorts(s.cohorts, civ.caps.industry >= 0.5 ? 0.05 : 0.45);
-    const excess = getSites(sim, s).farms - Math.floor(wf / labourPerTile);
+    const excess = getSites(sim, s).farms - staffableFarms(sim, civ, s);
     if (excess <= 0) continue;
     const tiles: number[] = [];
     w.map.forRadius(s.x, s.y, Math.max(2, s.radius + 1), (i) => {

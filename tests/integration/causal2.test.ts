@@ -40,6 +40,9 @@ describe('#8 trade interruption hurts a dependent importer, and trade recovers',
     const annualProd = new Map<string, number>();
     const flowSum = new Map<string, number>();
     for (const c of yr.w.civs.values()) for (let g = 0; g < GOODS.length; g++) lastProd.set(`${c.id}:${g}`, c.acc.prod[g]);
+    // Year alignment: base sits at a year boundary and 12 months of 10 ticks are exactly one year (TICKS_PER_YEAR), so acc.prod
+    // is summed over one whole year. A reset inside the window (cur < last) would be counted as a fresh year from cur; it
+    // cannot happen here because no year boundary falls inside the 120 ticks.
     for (let m = 0; m < 12; m++) {
       yr.runTicks(10);
       for (const c of yr.w.civs.values()) for (let g = 0; g < GOODS.length; g++) {

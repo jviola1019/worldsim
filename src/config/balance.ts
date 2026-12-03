@@ -117,7 +117,7 @@ export const BALANCE = {
   foodSpoilage: 0.35,
   /** [S] Target food reserve, in years of need. */
   foodReserveYears: 0.6,
-  /** [E] Zipf exponent of a developed nation's town sizes at the start: the k-th largest town holds 1/k of the largest
+  /** [S] Zipf exponent of a developed nation's town sizes at the start: the k-th largest town holds 1/k of the largest
    *  (the rank-size rule as Wikipedia's "Zipf's law" summarises it, citing Auerbach 1913 and Gabaix 1999 QJE for the
    *  explanation; the Gabaix abstract itself was not read). Exponent 1 is the value usually quoted for cities. */
   startTownZipf: 1,
