@@ -58,6 +58,12 @@ Evidence for every figure is in [VALIDATION.md](VALIDATION.md); performance is i
 | Duplicate league names | Fixed (pre-existing bug) | sports uniqueness test |
 | Final whole-branch review | 1 critical and 3 important findings fixed with tests (close-up cache thrash at large screens, reduce-motion weather, 2×2 access, a doc correction) | VALIDATION §R6 |
 
+## Round 11 building condition (Task 6, measured at 2e8e7a0 + 067a241)
+- Ledger drift fixed: collapse deaths are now recorded (`c0ee44a`); 3 ledger failures cleared.
+- Audit (`scripts/condition-audit.ts`, 6 × 300 years): B1 FAIL (rushed 10.9 % of 137 collapses; need > 50 %), B2 FAIL (no authoritarian or democratic nations in these worlds), B3 PASS (6 failures, 0 transfers), B4 PASS (worst 4.11 %). Details: VALIDATION §10.
+- Gate: tsc 0; vitest 83 files / 942 tests passed; build 0; e2e 135/135 on isolated rerun (one load flake in a first run 134/135); a11y 84/84.
+- Bench: first century +21 % ms/year (not within the 5 % band, not like-for-like afterwards). Mode-audit: 13 → 11 promise passes (late, coal, station down; sea_trade, slay up).
+
 ## Round 10 (nation count, Realistic sandbox, Slow pace, medium-themed feed, era typography, accessibility, game modes)
 
 | Item | Status | Evidence |

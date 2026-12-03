@@ -805,3 +805,78 @@ See [PERFORMANCE.md](PERFORMANCE.md).
 5. Favorites and the follow camera are not implemented.
 
 The Malthusian ceiling and the dev-dependency advisories of round 2 are resolved.
+
+## 10. Round 11: building condition (Task 6)
+
+Every number below is measured at the commit named, with the file or command that produced it. Bands were fixed before the audit ran (`scripts/condition-audit.ts`, bands B1 to B4); none was edited.
+
+### Ledger fix (population identity)
+- `tests/population/ledger.test.ts` failed 3 tests on r11-cond (reconciliation residual 3.3e-4 and 3.8e-4; explain residual −408.8 "Unreconciled"). Bisect over 41e5679..HEAD: passes at 9e49626, fails at 24161c5.
+- Root cause: `removePeople` kills people without recording them, and `conditionYearly` (collapse) did not call `flow()`, so collapse deaths were missing from the population identity.
+- RED: `tests/civilizations/condition.test.ts` "collapse deaths are recorded…" → ledger net 0 vs −4.
+- GREEN fix `c0ee44a`: `flow(sim, s, 'disaster', removePeople(...))`. `condition.test.ts` + `ledger.test.ts`: 23/23 passed.
+
+### Audit (`npx tsx scripts/condition-audit.ts`, 6 worlds × 300 years, Observer era 1, 128², seeds cond-a…f)
+Output: `docs/data/round11/condition/audit.md`, `audit.json`, run log `docs/data/round11/condition/comparison/audit-run.txt`.
+
+| Band | Requirement | Measured | Result |
+|---|---|---|---|
+| B1 | rushed buildings > half of collapses | 10.9 % (15 of 137) | **FAIL** |
+| B2 | authoritarian, junta, one-party, dictatorship mean rushPropensity > democracies | n/a: 0 nation-years in either group | **FAIL** (no such government forms arose in these worlds) |
+| B3 | ≥ 1 city failure or transfer across the 6 worlds | 6 failures, 0 transfers | PASS |
+| B4 | no world loses > 10 % housing to condFactor | worst world 4.11 % (1.22, 0.54, 1.90, 1.60, 4.11, 0.97 %) | PASS |
+
+- Collapses per century: 7.61 all (137 in 1,800 world-years); rushed 0.83; not rushed 6.78.
+- Governments seen in city-years: tribe, chiefdom, oligarchy, monarchy (band 6). Rushed share of standing buildings is 0–2 % by form.
+- The FAILs are reported, not fixed: B1 means rushing is rare, so a rushed building is a small share of the stock. Whether that is a defect is for the controller to rule. B2 cannot be measured on these worlds at all.
+
+### Determinism (`docs/data/round11/condition/hash-probe.ts`, sha256 of `encodeWorld`, `createdAt` zeroed)
+- HEAD run 1 and run 2: identical. Final HEAD re-run: identical to both (`comparison/head-probe-final.txt`).
+- round11 41e5679 (base): differs at year 0 and year 2 for all three seeds, as expected for a sim feature (the condition layer and save v2 change the world state).
+
+| Seed | Year | round11 41e5679 | HEAD |
+|---|---|---|---|
+| hash-a | 0 | 49e7948d…93d1 | 626a6e53…0ac8a |
+| hash-a | 2 | 49c5d6f1…2600e | 5e3c9100…b6cd5 |
+| hash-b | 0 | 399ae473…30cf | 83472159…691f |
+| hash-b | 2 | fb56efee…1d8fb | 21f84f02…a239 |
+| hash-c | 0 | 2e601002…3b40 | 0113d3f0…d192 |
+| hash-c | 2 | d0ffb1f2…1834 | a4e76b9b…c214 |
+
+Full base hashes: `comparison/base-probe.txt`.
+
+### Gate (HEAD `2e8e7a0` plus the audit hook `067a241`)
+- `npx tsc --noEmit`: exit 0, no output.
+- `npx vitest run --maxWorkers=8`: 83 files, 942 tests passed, exit 0 (674 s, shared machine).
+- `npm run build`: built, exit 0.
+- `npm run e2e` (preview on 4173): first run 134/135. The failure was "reduced: under Reduce motion the eruption is one still" (5th sample changed). Rerun alone on HEAD: 135/135. Rerun alone on the round11 build: 135/135. Treated as a load flake, not a regression.
+- `npm run a11y`: 84/84 passed (chromium), 0 moderate/minor findings, exit 0.
+- `node tools/param-registry.mjs`: 147 parameters (E 18, S 119, C 8, T 2). `docs/PARAMETERS.md` unchanged.
+- `node tools/guide-facts.mjs`: exit 0, `public/guide/facts.json` regenerated.
+
+### Performance (`npm run bench`, ms per simulated year, same machine, shared load)
+| Years | round11 41e5679 | HEAD | Population base / HEAD |
+|---|---|---|---|
+| 0–100 | 90.4 | 109.3 (+21 %) | 894 / 1,037 |
+| 100–200 | 111.5 | 115.2 (+3 %) | 8,205 / 8,177 |
+| 200–300 | 120.1 | 122.9 (+2 %) | 61,437 / 77,383 |
+| 300–400 | 184.3 | 160.4 | 292,824 / 411,369 |
+| 400–800 | 595–722 | 219–352 | the worlds diverge |
+
+- The spec 6.5 band (under 5 %) is not met on the first century (+21 %). After year 300 the populations differ, so the timings are not like-for-like. Nothing here shows the band passes. It was not re-measured in isolation.
+
+### Comparison audits (round11 41e5679 against HEAD, same arguments)
+- `advance-audit.ts god 4` (defaults): 6/6 worlds gain an era on both. Leader gain years moved (world 0: 73 → 80; world 1: 77 → 71). Final leader era 6 on both.
+- `mode-audit.ts` (defaults, 3 seeds): 5 promise lines changed, net 13 → 11 passes.
+  - late (Late Industrial within 120 y): 3/3 → 1/3.
+  - coal (coal-rich nations industrialise first): 3/3 → 2/3.
+  - station (space station): 3/3 → 2/3.
+  - sea_trade: 2/3 → 3/3.
+  - slay (monster slain): 2/3 → 3/3.
+  - These are measured changes for the controller. I did not tune them.
+
+### Unresolved
+- B1 and B2 FAIL (above).
+- Bench band not shown.
+- Mode-audit promise regressions (late, coal, station).
+- e2e reduced-motion eruption check flaked once under load.

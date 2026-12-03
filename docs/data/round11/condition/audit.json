@@ -1,0 +1,135 @@
+{
+  "worlds": 6,
+  "years": 300,
+  "size": 128,
+  "bands": [
+    {
+      "id": "B1",
+      "text": "rushed buildings make up more than half of collapses",
+      "value": "10.9 % (15 of 137)",
+      "pass": false
+    },
+    {
+      "id": "B2",
+      "text": "mean rushPropensity of authoritarian, junta, one-party and dictatorship nations exceeds that of democracies",
+      "value": "n/a (authoritarian n=0, democratic n=0)",
+      "pass": false
+    },
+    {
+      "id": "B3",
+      "text": "at least one city failure or transfer across the worlds",
+      "value": "6 failures, 0 transfers",
+      "pass": true
+    },
+    {
+      "id": "B4",
+      "text": "no world loses more than 10 % of housing to condFactor alone",
+      "value": "worst world 4.11 % (per world: 1.22, 0.54, 1.90, 1.60, 4.11, 0.97 %)",
+      "pass": true
+    }
+  ],
+  "collapse": {
+    "total": 137,
+    "rushed": 15
+  },
+  "propAuth": {
+    "sum": 0,
+    "n": 0,
+    "mean": null
+  },
+  "propDem": {
+    "sum": 0,
+    "n": 0,
+    "mean": null
+  },
+  "housingLossWorst": 0.04107784431137729,
+  "transfers": [],
+  "failures": [
+    {
+      "world": 0,
+      "year": 166,
+      "settlement": 2,
+      "civ": 1,
+      "cause": "(none logged)"
+    },
+    {
+      "world": 0,
+      "year": 258,
+      "settlement": 12,
+      "civ": 3,
+      "cause": "(none logged)"
+    },
+    {
+      "world": 1,
+      "year": 240,
+      "settlement": 15,
+      "civ": 2,
+      "cause": "(none logged)"
+    },
+    {
+      "world": 1,
+      "year": 263,
+      "settlement": 7,
+      "civ": 3,
+      "cause": "(none logged)"
+    },
+    {
+      "world": 3,
+      "year": 200,
+      "settlement": 12,
+      "civ": 4,
+      "cause": "(none logged)"
+    },
+    {
+      "world": 5,
+      "year": 232,
+      "settlement": 12,
+      "civ": 3,
+      "cause": "(none logged)"
+    }
+  ],
+  "byWorld": [
+    {
+      "collapse": {
+        "total": 30,
+        "rushed": 0
+      },
+      "housingLossMax": 0.01216571764910912
+    },
+    {
+      "collapse": {
+        "total": 11,
+        "rushed": 3
+      },
+      "housingLossMax": 0.005403561913536081
+    },
+    {
+      "collapse": {
+        "total": 18,
+        "rushed": 3
+      },
+      "housingLossMax": 0.018965663702062985
+    },
+    {
+      "collapse": {
+        "total": 26,
+        "rushed": 4
+      },
+      "housingLossMax": 0.016028477124392038
+    },
+    {
+      "collapse": {
+        "total": 26,
+        "rushed": 5
+      },
+      "housingLossMax": 0.04107784431137729
+    },
+    {
+      "collapse": {
+        "total": 26,
+        "rushed": 0
+      },
+      "housingLossMax": 0.009728133855150256
+    }
+  ]
+}
