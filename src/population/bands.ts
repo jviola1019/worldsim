@@ -22,7 +22,7 @@ import { foundSettlement } from '../civilizations/settlement';
 import { revealAround } from '../civilizations/knowledge';
 import { logEvent } from '../history/events';
 import { TERRAIN, isWaterTerrain } from '../world/terrain';
-import { createLeader, crown } from '../politics/succession';
+import { createLeader, crown, handleVacancy, pickHeir } from '../politics/succession';
 import { createCulture } from '../civilizations/civ';
 import { TICKS_PER_MONTH, TICKS_PER_YEAR } from '../core/time';
 
@@ -118,8 +118,11 @@ export function placePerson(sim: Sim, x: number, y: number, species: SpeciesKey,
   return b ? { joined: 'new', groupId: b.id } : null;
 }
 
+/** Count of merges so far (read by docs/data/round11/founders/merge-probe.ts; it does not affect the simulation). */
+export const mergeStats = { merges: 0 };
+
 /**
- * Founders: small bands that meet merge into the larger, once a year at month 0 (before the bands' monthly life).
+ * Founders: small human bands that meet merge into the larger, once a year at month 0 (before the bands' monthly life).
  * Bands are taken in id order and each takes part in at most one merge a year. A pair merges when the bands are
  * within bandMergeRadius (Euclidean, as placePerson measures) and the smaller has fewer than bandMergeSize members;
  * on equal sizes the higher id is the smaller. Draws no RNG.
@@ -131,10 +134,10 @@ export function mergeSmallBands(sim: Sim): void {
   const used = new Set<number>();
   for (const aid of ids) {
     const a = w.bands.get(aid);
-    if (!a || used.has(aid)) continue;
+    if (!a || used.has(aid) || a.species !== 'human') continue;
     for (const bid of ids) {
       const b = w.bands.get(bid);
-      if (!b || bid <= aid || used.has(bid) || b.species !== a.species) continue;
+      if (!b || bid <= aid || used.has(bid) || b.species !== 'human') continue;
       if ((a.x - b.x) ** 2 + (a.y - b.y) ** 2 > R2) continue;
       const small = a.members.length < b.members.length ? a : b;
       const large = small === a ? b : a;
@@ -151,7 +154,8 @@ export function mergeSmallBands(sim: Sim): void {
 function mergeBand(sim: Sim, small: Band, large: Band): void {
   const w = sim.w;
   const n = small.members.length;
-  for (const id of small.members) {
+  const moved = small.members.slice();
+  for (const id of moved) {
     const p = w.persons.get(id);
     if (p) {
       p.bandId = large.id;
@@ -159,15 +163,28 @@ function mergeBand(sim: Sim, small: Band, large: Band): void {
       p.cultureId = large.cultureId;
     }
   }
-  large.members.push(...small.members);
+  large.members.push(...moved);
   large.food += small.food;
   small.members = [];
   transfer(sim, small.civId, large.civId, n);
   removeBand(sim, small);
+  mergeStats.merges++;
   const smallCiv = w.civs.get(small.civId);
   const largeCiv = w.civs.get(large.civId);
-  if (smallCiv?.alive && largeCiv && smallCiv.bands.length === 0 && smallCiv.settlements.length === 0) {
+  if (!smallCiv?.alive || !largeCiv) return;
+  if (smallCiv.bands.length === 0 && smallCiv.settlements.length === 0) {
     killCiv(sim, smallCiv, 'Merged into ' + largeCiv.name, largeCiv, { type: 'dispersal' });
+    return;
+  }
+  // a tribe that stays keeps its leadership in its own people: a ruler or heir who merged away is replaced as on a death
+  // (the same vacancy and heir picks as onNotableDeath)
+  const ruler = w.persons.get(smallCiv.rulerId);
+  if (ruler && moved.includes(ruler.id)) {
+    for (const r of ruler.reigns) if (r.civId === smallCiv.id && r.end === undefined) r.end = sim.year;
+    smallCiv.rulerId = 0;
+    handleVacancy(sim, smallCiv, ruler);
+  } else if (moved.includes(smallCiv.heirId)) {
+    smallCiv.heirId = pickHeir(sim, smallCiv)?.id ?? 0;
   }
 }
 

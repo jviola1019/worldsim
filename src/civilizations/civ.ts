@@ -6,6 +6,7 @@
 import type { Sim } from '../sim/context';
 import type { Cause, Civ, Culture, CultureValues, EndingType, Institutions, Language, Personality, SpeciesKey } from '../sim/types';
 import { ENDINGS, inferEnding, makeEnding } from './endings';
+import { makePeace } from '../politics/diplomacy';
 import { generatePhonology, mutatePhonology, makeName, adjectiveOf } from '../culture/language';
 import { uniqueName } from '../culture/naming';
 import { clamp, clamp01 } from '../core/math';
@@ -256,6 +257,9 @@ export function personalityOf(sim: Sim, civ: Civ): Personality {
   return p;
 }
 
+/** Count of wars that killCiv ended because a belligerent died (read by the founders probe; not part of the world). */
+export const endingStats = { warsEnded: 0 };
+
 /**
  * End a civilization. `ending` gives the structured type and causes of a direct ending (conquest,
  * union, AI takeover...); without it the ending is inferred from the civ's typed existential pressure
@@ -274,6 +278,17 @@ export function killCiv(sim: Sim, civ: Civ, cause: string, by?: Civ, ending?: { 
   for (const t of sim.w.treaties.values()) if (t.active && (t.a === civ.id || t.b === civ.id)) t.active = false;
   for (const aid of civ.armies) sim.w.armies.delete(aid);
   civ.armies = [];
+  // a dead belligerent leaves its wars; a war ends when its leader or its last member on a side is gone (peaceCheck's
+  // dead-belligerent path, so makePeace does the ending)
+  for (const war of sim.w.wars.values()) {
+    if (war.end || !(war.attackers.includes(civ.id) || war.defenders.includes(civ.id))) continue;
+    war.attackers = war.attackers.filter((id) => id !== civ.id);
+    war.defenders = war.defenders.filter((id) => id !== civ.id);
+    if (war.leaderA === civ.id || war.leaderD === civ.id || !war.attackers.length || !war.defenders.length) {
+      makePeace(sim, war, 'A belligerent ceased to exist');
+      endingStats.warsEnded++;
+    }
+  }
   logEvent(sim, {
     type: 'civ_fell',
     cat: 'politics',

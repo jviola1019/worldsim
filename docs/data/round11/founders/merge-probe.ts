@@ -9,6 +9,8 @@ import { defaultConfig, presetByKey } from '../../../../src/config/laws';
 import { createSimulation } from '../../../../src/sim/bootstrap';
 import { encodeWorld } from '../../../../src/persistence/serialize';
 import { boundaryPopulation } from '../../../../src/population/ledger';
+import { mergeStats } from '../../../../src/population/bands';
+import { endingStats } from '../../../../src/civilizations/civ';
 import type { Simulation } from '../../../../src/sim/simulation';
 
 function observerSim(seed: string): Simulation {
@@ -29,10 +31,12 @@ function hashOf(sim: Simulation): string {
 }
 
 for (const seed of ['hash-a', 'hash-b', 'hash-c']) {
+  mergeStats.merges = 0;
+  endingStats.warsEnded = 0;
   const sim = observerSim(seed);
   const year0 = hashOf(sim);
   sim.runYears(2);
   const year2 = hashOf(sim);
   sim.runYears(48);
-  console.log(`${seed} year0 ${year0} year2 ${year2} pop50 ${boundaryPopulation(sim)}`);
+  console.log(`${seed} year0 ${year0} year2 ${year2} pop50 ${boundaryPopulation(sim)} merges ${mergeStats.merges} warsEndedByDeath ${endingStats.warsEnded}`);
 }

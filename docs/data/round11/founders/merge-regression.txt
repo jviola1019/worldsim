@@ -14,3 +14,14 @@ hash-c year0 ebcb8d42d23fa74d5413ea92642015136caea8a6da5f98aee0161eedf50c3b43 ye
 == DIFFERENCES ==
 None. Year-0 hashes identical (as required). Year-2 hashes identical. Population at year 50 identical (377, 348, 242).
 Not verified: whether the merge pass fired at all on these seeds (no merge count was logged). The unit tests (tests/population/bandMerge.test.ts) cover the merge behaviour itself.
+
+== FIX ROUND 1 (review base 5b442af; probe now also prints merges and warsEndedByDeath) ==
+BEFORE (5b442af, from the run above):
+hash-a year0 51761060932864e47d0692ce8b23c15ec11e7eeaa4997ce3718a2331261c2ac5 year2 8817f65f92bf23d52a259f4f42a1bae31ffd07cbb0cb1e0b3564e60d182aa7e0 pop50 377
+hash-b year0 8461ded5a75b8fe777d1a5c224cca21186205362b72ea838db426bdb77404099 year2 119dbab38c838e354bb93d8ed053a281b04d8e53122c3df0405fbe325750fe96 pop50 348
+hash-c year0 ebcb8d42d23fa74d5413ea92642015136caea8a6da5f98aee0161eedf50c3b43 year2 ae345e29d35dd70ea6ae148f99a776177d1012aab6d6263d21a3735999091aef pop50 242
+AFTER (fix round 1):
+hash-a year0 51761060932864e47d0692ce8b23c15ec11e7eeaa4997ce3718a2331261c2ac5 year2 8817f65f92bf23d52a259f4f42a1bae31ffd07cbb0cb1e0b3564e60d182aa7e0 pop50 377 merges 0 warsEndedByDeath 0
+hash-b year0 8461ded5a75b8fe777d1a5c224cca21186205362b72ea838db426bdb77404099 year2 119dbab38c838e354bb93d8ed053a281b04d8e53122c3df0405fbe325750fe96 pop50 348 merges 0 warsEndedByDeath 0
+hash-c year0 ebcb8d42d23fa74d5413ea92642015136caea8a6da5f98aee0161eedf50c3b43 year2 ae345e29d35dd70ea6ae148f99a776177d1012aab6d6263d21a3735999091aef pop50 242 merges 0 warsEndedByDeath 0
+DIFFERENCES: none in hashes (year 0 and year 2) or pop50. merges 0 and warsEndedByDeath 0 on all three seeds, so the fixes did not fire on these seeds.

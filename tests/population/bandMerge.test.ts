@@ -5,18 +5,20 @@
 import { describe, it, expect } from 'vitest';
 import { makeSim } from '../helpers';
 import { presetByKey } from '../../src/config/laws';
-import { mergeSmallBands, spawnBand } from '../../src/population/bands';
+import { mergeSmallBands, placePerson, spawnBand } from '../../src/population/bands';
 import { encodeWorld } from '../../src/persistence/serialize';
+import { foundSettlement } from '../../src/civilizations/settlement';
+import { declareWar } from '../../src/politics/diplomacy';
 import type { Sim } from '../../src/sim/context';
 
 const realistic = (seed: string) => makeSim(seed, 64, (c) => presetByKey('realistic')!.apply(c));
 
-/** A dry row of six tiles, so bands can be placed up to five tiles apart along it. */
+/** A dry row of eight tiles, so bands can be placed up to seven tiles apart along it. */
 function dryRun(sim: Sim): { x: number; y: number } {
   const m = sim.w.map;
   for (let y = 8; y < m.h - 8; y++) {
     for (let x = 8; x < m.w - 8; x++) {
-      if ([0, 1, 2, 3, 4, 5].every((k) => !m.isWater(m.idx(x + k, y)))) return { x, y };
+      if ([0, 1, 2, 3, 4, 5, 6, 7].every((k) => !m.isWater(m.idx(x + k, y)))) return { x, y };
     }
   }
   throw new Error('no dry run');
@@ -68,7 +70,26 @@ describe('mergeSmallBands', () => {
     expect(sim.w.bands.size).toBe(2);
   });
 
-  it('merged people can pair within 10 years', () => {
+  it('a woman and a man in separate bands do not pair; once merged they pair within 10 years', () => {
+    // control: the same two unrelated people three tiles apart, never merged
+    const control = realistic('merge-pair');
+    const c = dryRun(control);
+    const a0 = spawnBand(control, c.x, c.y, 'human', 1, undefined, true, { female: true, age: 25 })!;
+    const b0 = spawnBand(control, c.x + 3, c.y, 'human', 1, undefined, true, { female: false, age: 30 })!;
+    const woman0 = control.w.persons.get(a0.members[0])!;
+    const man0 = control.w.persons.get(b0.members[0])!;
+    // wandering may bring the bands together (and the yearly pass merges them); only years they stay apart count
+    let apartYears = 0;
+    for (let yr = 0; yr < 10 && woman0.bandId !== man0.bandId; yr++) {
+      control.runYears(1);
+      if (woman0.bandId !== man0.bandId) {
+        apartYears++;
+        expect(woman0.spouseId).toBe(0);
+      }
+    }
+    expect(apartYears).toBeGreaterThan(0);
+
+    // treatment: the same two two tiles apart, merged at setup
     const sim = realistic('merge-pair');
     const { x, y } = dryRun(sim);
     const a = spawnBand(sim, x, y, 'human', 1, undefined, true, { female: true, age: 25 })!;
@@ -80,21 +101,64 @@ describe('mergeSmallBands', () => {
     expect(woman.spouseId).toBe(man.id);
   });
 
-  it('a brother and sister from merged bands never pair', () => {
+  it('a brother and sister from merged bands never pair, while an unrelated man in the group does', () => {
     const sim = realistic('merge-kin');
     const { x, y } = dryRun(sim);
-    const a = spawnBand(sim, x, y, 'human', 1, undefined, true, { female: true, age: 25 })!;
+    const sister = placePerson(sim, x, y, 'human', { female: true, age: 'adult' })!;
+    placePerson(sim, x + 1, y, 'human', { female: false, age: 'adult' }); // an unrelated man, joins her band
+    const sisterP = sim.w.persons.get(sim.w.bands.get(sister.groupId)!.members[0])!;
+    const stranger = sim.w.persons.get(sim.w.bands.get(sister.groupId)!.members[1])!;
     const b = spawnBand(sim, x + 2, y, 'human', 1, undefined, true, { female: false, age: 27 })!;
-    const sister = sim.w.persons.get(a.members[0])!;
     const brother = sim.w.persons.get(b.members[0])!;
-    for (const p of [sister, brother]) {
+    for (const p of [sisterP, brother]) {
       p.fatherId = 900001;
       p.motherId = 900002;
     }
     mergeSmallBands(sim);
     sim.runYears(10);
-    expect(sister.spouseId).not.toBe(brother.id);
-    expect(brother.spouseId).not.toBe(sister.id);
+    expect(sisterP.spouseId).toBe(stranger.id); // pairing happened in the merged group
+    expect(sisterP.spouseId).not.toBe(brother.id);
+    expect(brother.spouseId).not.toBe(sisterP.id);
+  });
+
+  it('two small sylvan bands within 2 tiles do not merge (only human bands merge)', () => {
+    const sim = realistic('merge-sylvan');
+    const { x, y } = dryRun(sim);
+    spawnBand(sim, x, y, 'sylvan', 1, undefined, true, { female: true, age: 30 });
+    spawnBand(sim, x + 2, y, 'sylvan', 3);
+    mergeSmallBands(sim);
+    expect(sim.w.bands.size).toBe(2);
+  });
+
+  it('a ruler who merges away is replaced in the tribe that stays', () => {
+    const sim = realistic('merge-ruler');
+    const { x, y } = dryRun(sim);
+    const small = spawnBand(sim, x, y, 'human', 1, undefined, true, { female: true, age: 40 })!;
+    const smallCiv = sim.w.civs.get(small.civId)!;
+    foundSettlement(sim, smallCiv, x + 5, y, { pop: 300 });
+    const ruler = sim.w.persons.get(smallCiv.rulerId)!;
+    spawnBand(sim, x + 2, y, 'human', 3);
+    mergeSmallBands(sim);
+    expect(smallCiv.alive).toBe(true);
+    expect(ruler.reigns.find((r) => r.civId === smallCiv.id)?.end).toBeDefined();
+    expect(smallCiv.rulerId).not.toBe(ruler.id);
+    expect(sim.w.persons.get(smallCiv.rulerId)?.civId).toBe(smallCiv.id);
+  });
+
+  it('an heir who merges away is no longer the heir of the tribe that stays', () => {
+    const sim = realistic('merge-heir');
+    const { x, y } = dryRun(sim);
+    const elder = spawnBand(sim, x, y, 'human', 15, undefined, true)!;
+    const smallCiv = sim.w.civs.get(elder.civId)!;
+    const rulerBefore = smallCiv.rulerId;
+    const heirBand = spawnBand(sim, x + 5, y, 'human', 1, smallCiv, true, { female: false, age: 22 })!;
+    const heir = sim.w.persons.get(heirBand.members[0])!;
+    smallCiv.heirId = heir.id;
+    spawnBand(sim, x + 7, y, 'human', 3);
+    mergeSmallBands(sim);
+    expect(smallCiv.alive).toBe(true);
+    expect(smallCiv.rulerId).toBe(rulerBefore);
+    expect(smallCiv.heirId).not.toBe(heir.id);
   });
 
   it('merged tribe ends through killCiv and leaves no relations', () => {
@@ -110,6 +174,38 @@ describe('mergeSmallBands', () => {
     expect(smallCiv.settlements).toEqual([]);
     expect(smallCiv.alive).toBe(false);
     expect(sim.w.treaties.get(1)!.active).toBe(false);
+  });
+
+  it('a merged tribe that was a non-leader war party leaves the war, which goes on', () => {
+    const sim = realistic('merge-war-party');
+    const { x, y } = dryRun(sim);
+    const small = spawnBand(sim, x, y, 'human', 1, undefined, true, { female: true, age: 30 })!;
+    const large = spawnBand(sim, x + 2, y, 'human', 3)!;
+    const enemy = spawnBand(sim, x + 7, y, 'human', 5)!;
+    const smallCiv = sim.w.civs.get(small.civId)!;
+    const largeCiv = sim.w.civs.get(large.civId)!;
+    const enemyCiv = sim.w.civs.get(enemy.civId)!;
+    const war = declareWar(sim, largeCiv, enemyCiv, 'conquest', []);
+    war.attackers.push(smallCiv.id);
+    mergeSmallBands(sim);
+    expect(smallCiv.alive).toBe(false);
+    expect(war.attackers).toEqual([largeCiv.id]);
+    expect(war.end).toBeUndefined();
+  });
+
+  it('a merged tribe that led its war ends the war', () => {
+    const sim = realistic('merge-war-leader');
+    const { x, y } = dryRun(sim);
+    const small = spawnBand(sim, x, y, 'human', 1, undefined, true, { female: true, age: 30 })!;
+    const large = spawnBand(sim, x + 2, y, 'human', 3)!;
+    const enemy = spawnBand(sim, x + 7, y, 'human', 5)!;
+    const smallCiv = sim.w.civs.get(small.civId)!;
+    const enemyCiv = sim.w.civs.get(enemy.civId)!;
+    const war = declareWar(sim, smallCiv, enemyCiv, 'conquest', []);
+    expect(large.civId).not.toBe(smallCiv.id);
+    mergeSmallBands(sim);
+    expect(smallCiv.alive).toBe(false);
+    expect(war.end).toBeDefined();
   });
 
   it('merging is deterministic', () => {
