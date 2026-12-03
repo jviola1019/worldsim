@@ -1,0 +1,12 @@
+observer:10:famine-1	pop 5364436	housing/pop 1.255	jobs/freeLabour 0.300
+observer:10:famine-2	pop 4584169	housing/pop 1.259	jobs/freeLabour 0.329
+observer:10:famine-3	pop 6241900	housing/pop 1.102	jobs/freeLabour 0.326
+observer:10:famine-4	pop 6394644	housing/pop 1.113	jobs/freeLabour 0.300
+realistic:10:famine-1	pop 5364436	housing/pop 1.255	jobs/freeLabour 0.300
+realistic:10:famine-2	pop 4584169	housing/pop 1.259	jobs/freeLabour 0.329
+realistic:10:famine-3	pop 6241900	housing/pop 1.102	jobs/freeLabour 0.326
+realistic:10:famine-4	pop 6394644	housing/pop 1.113	jobs/freeLabour 0.300
+observer:7:famine-1	pop 692626	housing/pop 1.095	jobs/freeLabour 0.142
+observer:7:famine-2	pop 815183	housing/pop 1.000	jobs/freeLabour 0.098
+realistic:7:famine-1	pop 692626	housing/pop 1.095	jobs/freeLabour 0.142
+realistic:7:famine-2	pop 815183	housing/pop 1.000	jobs/freeLabour 0.098
