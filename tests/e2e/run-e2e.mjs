@@ -131,10 +131,10 @@ async function run(label, ctxOpts) {
   const box = await body.boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   const st0 = await body.evaluate((e) => e.scrollTop);
-  await page.mouse.wheel(0, 600).catch(() => {});
+  await page.mouse.wheel(0, 600);
   await page.waitForTimeout(300);
   let st1 = await body.evaluate((e) => e.scrollTop);
-  if (st1 === st0) { await body.focus().catch(() => {}); await page.keyboard.press('PageDown'); await page.waitForTimeout(300); st1 = await body.evaluate((e) => e.scrollTop); }
+  if (st1 === st0) { await body.focus(); await page.keyboard.press('PageDown'); await page.waitForTimeout(300); st1 = await body.evaluate((e) => e.scrollTop); }
   check(`${label}: feed scrolls as one list`, scrollers.length === 0 && st1 > st0, `inner scrollers: ${JSON.stringify(scrollers)}; scrollTop ${st0} → ${st1}`);
   if (posts >= 20) {
     await body.evaluate((e) => { e.scrollTop = e.scrollHeight; });
@@ -226,8 +226,9 @@ async function run(label, ctxOpts) {
   else check(`${label}: the effect animates`, changes >= 2, `${changes} of 3 samples changed (last: ${prev})`);
   await page.getByLabel('Stop using this power').click().catch(() => {});
   await page.keyboard.press('Escape').catch(() => {});
+  // the Plague power, not a natural epidemic: the sim's epidemic events are covered by unit and audit tests, not this step
   await diseaseAndEruption(page, label, reduced);
-  // the close-up cache under a 1920x1080 screen is checked in its own developed world (cachePressure)
+  // the close-up chunk count on a 1920x1080 screen is checked in its own developed world (cachePressure); the 48-chunk cap itself is unit-tested (tests/rendering/cityLayer.test.ts), not driven here
   await zoom(page, noWheel ? 16 : 30, 300);
   // save
   await page.getByLabel('Menu').click();
@@ -279,6 +280,7 @@ async function run(label, ctxOpts) {
   const framer = await ctx.newPage();
   await framer.setContent(`<iframe src="${url}" style="width:800px;height:600px"></iframe>`);
   const frame = framer.frameLocator('iframe');
+  // a timeout here is not a failure by itself: 'refused' below reads the frame and fails if it did not refuse
   await frame.getByText('Open EPOCH in a new tab').waitFor({ timeout: 15000 }).catch(() => {});
   const refused = (await frame.getByText('Open EPOCH in a new tab').count()) === 1 && (await frame.getByText('New world').count()) === 0;
   check(`${label}: refuses to run inside a cross-origin frame`, refused);
@@ -372,16 +374,17 @@ async function startScreen() {
   check('new world: the era setting ends at Atomic & Space', maxLabel === 'Atomic & Space' && (await era.getAttribute('max').catch(() => null)) === '10', `"${maxLabel}"`);
   // era 1: no dialog, the world starts at once
   await page.getByText('Create world').click();
-  await page.waitForSelector('canvas.canvas', { timeout: 30000 }).catch(() => {});
+  await page.waitForSelector('canvas.canvas', { timeout: 30000 });
   check('new world: a Prehistoric start opens no dialog', (await page.locator('canvas.canvas').count()) === 1 && (await page.getByRole('dialog', { name: /^Start in the/ }).count()) === 0);
   await page.goto(url);
   await page.getByText('New world').first().click();
-  await era.fill('4').catch(() => {});
-  const peoples = await page.getByRole('slider', { name: 'Starting peoples' }).inputValue().catch(() => '');
+  await era.fill('4');
+  const peoples = await page.getByRole('slider', { name: 'Starting peoples' }).inputValue();
   check('new world: moving the era to 4 sets 8 starting peoples', peoples === '8', `peoples ${peoples}`);
   const create = page.getByRole('button', { name: 'Create world' });
   await create.click();
   const dlg = page.getByRole('dialog', { name: /^Start in the/ }); // the tutorial is a dialog too
+  // not a failure by itself: 'shown' below reports a dialog that did not open
   await dlg.waitFor({ timeout: 3000 }).catch(() => {});
   const shown = await dlg.isVisible().catch(() => false);
   const named = shown ? await dlg.getAttribute('aria-labelledby').then((id) => page.locator(`#${id}`).innerText()).catch(() => '') : '';
@@ -389,14 +392,18 @@ async function startScreen() {
   for (let k = 0; k < 4; k++) await page.keyboard.press('Tab');
   const trapped = await page.evaluate(() => !!document.activeElement?.closest('[role=dialog], dialog'));
   check('new world: Create world at era 4 asks first (dialog, title, focus on Cancel, focus stays inside)', shown && /Iron & Classical/.test(named) && first === 'Cancel' && trapped, `shown ${shown}, title "${named}", focus "${first}", trapped ${trapped}`);
+  // a native modal keeps focus inside by itself, so 'trapped' alone proves nothing: the component's own Tab handler must
+  // run (it calls preventDefault; a synthetic Tab that the dialog does not handle is left unprevented)
+  const ownTrap = await page.evaluate(() => { const ev = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }); document.querySelector('[data-testid=era-confirm]').dispatchEvent(ev); return ev.defaultPrevented; });
+  check('new world: the era dialog runs its own Tab trap', ownTrap);
   await page.keyboard.press('Escape');
   await page.waitForTimeout(300);
   const closed = (await dlg.count()) === 0 || !(await dlg.isVisible());
   const back = await page.evaluate(() => document.activeElement?.textContent?.trim());
   check('new world: Escape cancels: no world, focus back on Create world', closed && (await page.locator('canvas.canvas').count()) === 0 && back === 'Create world', `closed ${closed}, focus "${back}"`);
   await create.click();
-  await dlg.getByRole('button', { name: /^Start in Iron & Classical/ }).click().catch(() => {});
-  await page.waitForSelector('canvas.canvas', { timeout: 30000 }).catch(() => {});
+  await dlg.getByRole('button', { name: /^Start in Iron & Classical/ }).click();
+  await page.waitForSelector('canvas.canvas', { timeout: 30000 });
   const skip = page.getByText('Skip');
   if (await skip.count()) await skip.click();
   const hud = await page.locator('.world-card').innerText().catch(() => '');
@@ -434,9 +441,10 @@ async function diseaseAndEruption(page, label, reduced) {
   const sick0 = Number(await attr('data-sick'));
   const pulses = [];
   for (let k = 0; k < 5; k++) { pulses.push(`${await attr('data-fx-motion')}|${await attr('data-sick-pulse')}`); await page.waitForTimeout(250); }
+  // the pall's frame ('f<n>;' in data-fx-motion); the ring radius is not compared, it changes as the ring grows
   check(`${label}: a plague shows the sickness pall and the sick-town marker (no skull)`, fx0.includes('fx.pall') && !fx0.includes('fx.skull') && sick0 >= 1, `fx "${fx0}", sick towns ${sick0}`);
   if (reduced) check(`${label}: under Reduce motion the pall and the marker are still`, pulses.every((x) => x === pulses[0]), pulses.join(' / '));
-  else check(`${label}: the pall drifts and the marker pulses`, new Set(pulses.map((x) => x.split('|')[0])).size >= 3 && new Set(pulses.map((x) => x.split('|')[1])).size >= 2, pulses.join(' / '));
+  else check(`${label}: the pall drifts and the marker pulses`, new Set(pulses.map((x) => (x.split('|')[0].match(/f\d+;/g) ?? []).join())).size >= 2 && new Set(pulses.map((x) => x.split('|')[1])).size >= 2, pulses.join(' / '));
   await page.waitForTimeout(3000);
   const fx1 = await attr('data-fx');
   check(`${label}: the pall ends`, !fx1.includes('fx.pall'), `later "${fx1}"`);
