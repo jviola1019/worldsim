@@ -1,6 +1,6 @@
 ﻿import { describe, it, expect } from 'vitest';
 import { makeSim } from '../helpers';
-import { wearPerYear, conditionYearly, condFactor, conditionWord, collapseTitle } from '../../src/civilizations/condition';
+import { wearPerYear, conditionYearly, condFactor, conditionWord, collapseTitle, collapseHook } from '../../src/civilizations/condition';
 import { placeBuilding, removeBuilding } from '../../src/civilizations/urban';
 import { bldTiles } from '../../src/civilizations/territory';
 import { B } from '../../src/civilizations/buildingTypes';
@@ -154,6 +154,25 @@ describe('conditionYearly', () => {
     expect(drop).toBeGreaterThan(0);
     expect(ledgerNet(led0, civ.ledger!)).toBeCloseTo(-drop, 9);
     expect(s.flows.disaster - flow0).toBeCloseTo(drop, 9);
+  });
+
+  it('the audit hook reports each collapsed building with its rushed flag, read before the flag is cleared', () => {
+    const { sim, s, civ, m } = setup();
+    const [t, u] = freeTiles(sim, s, 2);
+    placeBuilding(sim, s, B.HUT, t, 0);
+    placeBuilding(sim, s, B.HUT, u, 0);
+    m.bldFlags[t] |= BLDF.RUSHED;
+    m.cond[t] = 0;
+    m.cond[u] = 0;
+    sim.rng.chance = () => true;
+    const seen: boolean[] = [];
+    collapseHook.onCollapse = (rushed) => seen.push(rushed);
+    try {
+      nextYear(sim, s, civ);
+    } finally {
+      collapseHook.onCollapse = null;
+    }
+    expect(seen.sort()).toEqual([false, true]);
   });
 
   it('a collapsing building with no housing removes nobody', () => {

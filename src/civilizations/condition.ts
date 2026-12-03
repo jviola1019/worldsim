@@ -19,6 +19,9 @@ export function hasCondition(m: TileMap, i: number): boolean {
   return t !== B.NONE && t !== B.RUINS && t !== B.CRATER && t !== B.CONSTRUCTION;
 }
 
+/** Audit hook (scripts/condition-audit.ts): told whether each collapsing building was rushed, before its flag clears. Not read by the sim. */
+export const collapseHook: { onCollapse: ((rushed: boolean) => void) | null } = { onCollapse: null };
+
 /** Disaster damage multiplier for the tile's building: 1 + condDisaster × (1 − cond/255) on standing anchors, 1 otherwise. */
 export function disasterMult(m: TileMap, i: number): number {
   // shortcut: a multi-tile building's PART tiles roll at ×1, not at the anchor's multiplier; upgrade if footprint damage must track wear
@@ -61,6 +64,7 @@ export function conditionYearly(sim: Sim, s: Settlement, civ: Civ): void {
   const lost = failing.map((i) => m.bld[i]);
   for (const i of failing) {
     const housing = BUILDINGS[m.bld[i]]?.housing ?? 0;
+    collapseHook.onCollapse?.((m.bldFlags[i] & BLDF.RUSHED) !== 0);
     removeBuilding(sim, i, true);
     if (housing > 0) flow(sim, s, 'disaster', removePeople(sim, s, BALANCE.condCollapseDeath * housing, 'collapse'));
   }
