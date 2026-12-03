@@ -28,3 +28,13 @@ export const handLabel = (p: PersonChoice | 'band'): string =>
   p === 'band'
     ? `next: ${PICKER.band.toLowerCase()}`
     : `next: ${p.female ? 'woman' : 'man'}, ${PICKER.age.find((a) => a.age === p.age)!.label.toLowerCase()}`;
+
+/** The one-person choice after a tap: only a successful tap with the Humans tool flips the sex (a band or a failed tap keeps it). */
+export const nextOneAfterTap = (one: PersonChoice, band: boolean, msg: string | null, person: boolean): PersonChoice =>
+  person && !band && msg === null ? afterPlacement(one) : one;
+
+/** The text a screen reader hears for the next person (the hover hand's canvas label is not in the DOM). */
+export const nextSpoken = (p: PersonChoice | 'band'): string =>
+  p === 'band'
+    ? `Next: a ${PICKER.band.toLowerCase()}`
+    : `Next: a ${p.female ? 'woman' : 'man'}, ${PICKER.age.find((a) => a.age === p.age)!.label.toLowerCase()}`;

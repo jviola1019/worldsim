@@ -3,7 +3,7 @@
  * so the copy, the alternation and the label text live in a pure module that Dock and Game use.
  */
 import { describe, it, expect } from 'vitest';
-import { PICKER, afterPlacement, handLabel, showsPersonPicker } from '../../src/ui/game/founders';
+import { PICKER, afterPlacement, handLabel, nextOneAfterTap, nextSpoken, showsPersonPicker } from '../../src/ui/game/founders';
 import { POWER_BY_ID } from '../../src/powers/powers';
 
 describe('founders picker', () => {
@@ -37,5 +37,29 @@ describe('founders picker', () => {
     const desc = POWER_BY_ID.spawn_human.desc;
     expect(desc).toMatch(/person/i);
     expect(desc).not.toMatch(/a band of hunter-gatherers/);
+  });
+});
+
+describe('founders alternation wiring (Game applyAt)', () => {
+  const one = { female: true, age: 'young' as const };
+  it('a successful one-person tap flips the sex', () => {
+    expect(nextOneAfterTap(one, false, null, true).female).toBe(false);
+  });
+  it('a band tap leaves the sex unchanged', () => {
+    expect(nextOneAfterTap(one, true, null, true)).toEqual(one);
+  });
+  it('a failed tap ("They need dry land") leaves the sex unchanged', () => {
+    expect(nextOneAfterTap(one, false, 'They need dry land', true)).toEqual(one);
+  });
+  it('a tap with another tool leaves the sex unchanged', () => {
+    expect(nextOneAfterTap(one, false, null, false)).toEqual(one);
+  });
+});
+
+describe('founders spoken next person (screen readers)', () => {
+  it('the live text names the next person', () => {
+    expect(nextSpoken({ female: true, age: 'young' })).toBe('Next: a woman, young adult');
+    expect(nextSpoken({ female: false, age: 'elder' })).toBe('Next: a man, elder');
+    expect(nextSpoken('band')).toBe('Next: a band of about 20');
   });
 });

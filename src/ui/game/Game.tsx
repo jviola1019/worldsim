@@ -27,7 +27,7 @@ import { sound } from '../audio';
 import { Tutorial } from './Tutorial';
 import { scenarioObjectives } from '../../scenarios/scenarios';
 import { savePrefs } from '../screens/SettingsScreen';
-import { DEFAULT_PERSON, afterPlacement, handLabel, showsPersonPicker } from './founders';
+import { DEFAULT_PERSON, handLabel, nextOneAfterTap, showsPersonPicker } from './founders';
 import type { PersonChoice } from '../../population/bands';
 
 export type Sheet = 'none' | 'inspect' | 'history' | 'stats' | 'laws' | 'menu' | 'overlays' | 'civs' | 'feed';
@@ -127,13 +127,12 @@ export function Game({ sim, prefs, exit, replaceSim }: { sim: Simulation; prefs:
       const person = showsPersonPicker(st.tool) ? (st.band ? 'band' : st.one) : undefined;
       const msg = applyPower(sim, p.id, tx, ty, p.kind === 'brush' ? st.brushSize : 1, { selectedCiv: civSel, person });
       if (msg) toast(msg, true);
-      else {
-        sound.play(p.destructive ? 'boom' : 'power');
-        // founders: each successful one-person tap hands the next person the other sex
-        if (person && person !== 'band') {
-          stateRef.current.one = afterPlacement(person);
-          setOne(stateRef.current.one);
-        }
+      else sound.play(p.destructive ? 'boom' : 'power');
+      // founders: only a successful one-person tap hands the next person the other sex
+      const next = nextOneAfterTap(st.one, st.band, msg, showsPersonPicker(st.tool));
+      if (next !== st.one) {
+        stateRef.current.one = next;
+        setOne(next);
       }
     };
     const input = new InputHandler(canvas, r.cam, {

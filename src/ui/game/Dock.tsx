@@ -4,7 +4,7 @@ import { Icon } from '../shared';
 import type { WorldSettings } from '../../sim/types';
 import { powerAllowed, powerSetOf } from '../../powers/powerSet';
 import type { PersonChoice } from '../../population/bands';
-import { PICKER, showsPersonPicker } from './founders';
+import { PICKER, nextSpoken, showsPersonPicker } from './founders';
 
 export function Dock({ settings, noPeople = false, tool, setTool, brushSize, setBrushSize, openLaws, canUndo, onUndo, one, band, onPerson }: { settings: WorldSettings; noPeople?: boolean; tool: string; setTool: (t: string) => void; brushSize: number; setBrushSize: (n: number) => void; openLaws: () => void; canUndo: boolean; onUndo: () => void; one: PersonChoice; band: boolean; onPerson: (c: Partial<PersonChoice> | 'band') => void }) {
   const [cat, setCat] = useState<PowerCategory | null>(null);
@@ -18,7 +18,7 @@ export function Dock({ settings, noPeople = false, tool, setTool, brushSize, set
     <div class="dock">
       {grounded && !cat && (
         <div class="realism-note" role="note">
-          {noPeople ? 'No people yet: pick Humans in the Peoples tools and tap dry land near water to place the first person.' : 'Realistic: drop in people and animals. Nature does the rest.'}
+          {noPeople ? 'No people yet: pick Humans in the Peoples tools and tap dry land near water to place a person.' : 'Realistic: drop in people and animals. Nature does the rest.'}
         </div>
       )}
       {active && (
@@ -32,7 +32,8 @@ export function Dock({ settings, noPeople = false, tool, setTool, brushSize, set
       )}
       {showsPersonPicker(tool) && (
         <div class="tool-row founder-picker" role="group" aria-label="Who to place">
-          <div class="founder-group" role="radiogroup" aria-label="Sex">
+          <div class="founder-group" role="radiogroup" aria-labelledby="founder-sex-head">
+            <span id="founder-sex-head" class="founder-head">Sex</span>
             {PICKER.sex.map((o) => (
               <label key={o.label} class="founder-opt">
                 <input type="radio" name="founder-sex" checked={!band && one.female === o.female} onChange={() => onPerson({ female: o.female })} />
@@ -40,7 +41,8 @@ export function Dock({ settings, noPeople = false, tool, setTool, brushSize, set
               </label>
             ))}
           </div>
-          <div class="founder-group" role="radiogroup" aria-label="Age">
+          <div class="founder-group" role="radiogroup" aria-labelledby="founder-age-head">
+            <span id="founder-age-head" class="founder-head">Age</span>
             {PICKER.age.map((o) => (
               <label key={o.age} class="founder-opt">
                 <input type="radio" name="founder-age" checked={!band && one.age === o.age} onChange={() => onPerson({ age: o.age })} />
@@ -49,6 +51,7 @@ export function Dock({ settings, noPeople = false, tool, setTool, brushSize, set
             ))}
           </div>
           <button class="founder-band" aria-pressed={band} onClick={() => onPerson(band ? {} : 'band')}>{PICKER.band}</button>
+          <div class="sr-only" aria-live="polite">{nextSpoken(band ? 'band' : one)}</div>
         </div>
       )}
       {cat && (

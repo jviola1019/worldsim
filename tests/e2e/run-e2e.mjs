@@ -583,20 +583,26 @@ async function founders() {
   check('founders: the arrow key chooses Man in the sex group', manChosen);
   const vp = page.viewportSize();
   const hud = () => page.locator('.world-card').innerText();
+  // the people count in the HUD ("No people yet" is 0); a tap counts only when that number changes
+  const count = (t) => { const m = t.match(/(\d+)\s+people/); return m ? Number(m[1]) : 0; };
+  const live = () => page.locator('[aria-live=polite]', { hasText: 'Next:' }).innerText();
+  check('founders: the live text names the next person (a man, after the arrow key)', (await live()) === 'Next: a man, young adult', await live());
+  // stop at the first tap that changes the count: at most one person per search (a lagging HUD must not add more)
   let at = null;
   outer: for (const fy of [0.5, 0.4, 0.6, 0.3, 0.7]) for (const fxp of [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8]) {
+    const before = count(await hud());
     await page.mouse.click(vp.width * fxp, vp.height * fy);
-    await page.waitForTimeout(150);
-    if (/1\s+tribe/.test(await hud())) { at = [vp.width * fxp, vp.height * fy]; break outer; }
+    await page.waitForTimeout(300);
+    if (count(await hud()) !== before) { at = [vp.width * fxp, vp.height * fy]; break outer; }
   }
-  check('founders: the first person founds one tribe', at !== null, (await hud()).replace(/\n/g, ' | '));
-  // the second click lands on the same tile, within the join radius: it joins the band (2 people, still 1 tribe)
-  const count = (t) => Number((t.match(/(\d+)\s+people/) ?? [])[1] ?? NaN);
-  const before = count(await hud());
+  const h1 = (await hud()).replace(/\n/g, ' | ');
+  check('founders: one tap places exactly one person (1 people, 1 tribe)', at !== null && count(h1) === 1 && /\b1\s+tribe\b/.test(h1), h1);
+  check('founders: after the placed man, the live text names a woman', (await live()) === 'Next: a woman, young adult', await live());
+  // the second click lands on the same tile, within the join radius: it joins the band
   if (at) await page.mouse.click(at[0], at[1]);
   await page.waitForTimeout(300);
   const h2 = (await hud()).replace(/\n/g, ' | ');
-  check('founders: a second person joins the band (one more person, still 1 tribe)', at !== null && count(h2) === before + 1 && /1\s+tribe/.test(h2), `before ${before}, ${h2}`);
+  check('founders: the join tap adds exactly one person to the band (2 people, 1 tribe)', at !== null && count(h2) === 2 && /\b1\s+tribe\b/.test(h2), h2);
   // hand label: the hover hand names who is next (text, not colour alone)
   await page.mouse.move(vp.width / 2, vp.height / 2);
   await page.waitForTimeout(150);

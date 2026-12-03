@@ -135,6 +135,8 @@ dialog.confirm p { margin: 0 0 var(--s5); font-size: var(--t-md); }
 .cat { flex: 1 0 40px; min-width: 40px; height: 44px; display: grid; place-items: center; border-radius: 8px; }
 .cat[aria-pressed=true] { background: var(--slate-2); box-shadow: inset 0 -3px 0 var(--brass); }
 .brush-row { display: flex; align-items: center; gap: 8px; padding: 0 6px 0 4px; color: var(--muted); font-size: 13px; min-width: 150px; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.founder-head { font-size: 12px; color: var(--muted); text-transform: none; }
 .founder-picker { justify-self: center; flex-wrap: wrap; justify-content: center; overflow: visible; }
 .founder-group { display: flex; align-items: center; gap: 2px; flex-wrap: wrap; color: var(--muted); font-size: 13px; }
 .founder-opt { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 4px 8px; border-radius: 8px; border: 2px solid transparent; color: var(--parchment); cursor: pointer; }
