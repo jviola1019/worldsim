@@ -34,6 +34,7 @@ Measured in v7 (docs/data/round11/t8d-famine/v7/option-table-v7.tsv):
 | E post-fit (first placement) | 2,063,803 | 1,096,092 | 0.811 |
 | B free-month pool refill | 2,216,597 | 1,033,211 | 0.387 |
 | B + E | 2,169,660 | 973,777 | 0.601 |
+| After merging electricity (41e5679), merged tree | 2,676,464 | 1,511,737 | 0.352 |
 
 Extra food in free months (B) or on the land (E) raised the 50-year famine sums in both arms. The mechanism is not established.
 
@@ -69,3 +70,13 @@ Aggregation change: the picked good is judged itself, and dependence comes from 
 - The cap removes the last-found farm tiles in each town's radius; it does not choose the best tiles.
 - Sample sizes: famine 12 worlds (observer e10 x4, realistic e10 x4, observer e7 x2, realistic e7 x2); advance 6 worlds per combo; natural era-1 3 seeds; all at 128 map.
 - causal2 #8 was a test-design defect (root cause in `final/causal2-8-rootcause.md`); it is now fixed by the test change below, not by a code change.
+
+## After merging electricity (41e5679)
+Merge of round11 into r11-famine, measured on the merged tree (docs/data/round11/t8d-famine/merged/, same scripts and worlds as final/). Not committed: three test failures need an owner ruling (see the merge report).
+- Observer e10 famine sum 2,676,464 (target <= 1.52M): NOT MET (final tree 2,477,084).
+- Realistic e10 famine sum 1,511,737 (target <= 0.72M): NOT MET (final tree 963,354).
+- Realistic e7 famine sum 68,384 (final tree 9,857); observer e7 217,480 (final tree 179,334).
+- Worst nation, starvation-only, y20: 0.352 (observer-e7-famine-1, civ7). Target >= 50%: NOT MET (final tree 0.607).
+- Natural era-1 50y pop 349/261/305, unchanged. Advance 6/6 in all six combos, unchanged.
+- Start hashes at t0 match the final tree; y2 hashes differ.
+Electricity raised emissions about x11 in era 10 and changed food through fuel and greenhouses; the famine numbers rose with it. The mechanism is not established.

@@ -12,9 +12,10 @@ import { Simulation } from '../../src/sim/simulation';
 import { makeTreaty } from '../../src/politics/diplomacy';
 import { GOODS, Good } from '../../src/world/resources';
 import { TECHS, TECH_BY_ID } from '../../src/technology/techData';
-import { grantTech, researchYearly } from '../../src/technology/research';
+import { computeCaps, grantTech, researchYearly } from '../../src/technology/research';
 import type { Civ } from '../../src/sim/types';
 import { BUILDINGS } from '../../src/civilizations/buildings';
+import { B } from '../../src/civilizations/buildingTypes';
 
 const clone = (s: Simulation) => { s.syncRng(); return new Simulation(decodeWorld(encodeWorld(s.w))); };
 
@@ -40,7 +41,11 @@ describe('fuel order', () => {
       if (!civ) continue;
       const need = (t: string): void => { for (const p of TECH_BY_ID.get(t)!.prereqs) need(p); if (!civ.techs[t]?.known) grantTech(base, civ, t, 'god'); };
       need('electric_power');
+      civ.techs.electric_power.adoption = 1; // full grant, as initTechs and developedCiv give it; 'god' only reaches 0.1
+      computeCaps(civ);
       base.runYears(13);
+      // the grant must unlock the plant it is meant to test (POWER_FOSSIL needs electric_power at adoption >= 0.25)
+      expect(civ.unlocked, seed).toContain(B.POWER_FOSSIL);
       let plants = 0, coal = 0, energy = 0;
       for (let mo = 0; mo < 12; mo++) {
         base.runTicks(10);
