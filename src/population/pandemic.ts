@@ -113,7 +113,7 @@ export function startPandemic(sim: Sim, sev: Severity): Disease | undefined {
   const d = emergeNovel(sim, best, w.civs.get(best.civId)!, {
     r0: sev.r0 / Math.max(0.05, prot.trans),
     lethality: Math.min(MAX_LETHALITY, sev.lethality / Math.max(0.05, prot.leth)),
-    pandemic: true, worldPop: worldPopulation(sim), targetShare: sev.targetShare,
+    pandemic: true, worldPop: worldPopulation(sim), targetShare: sev.targetShare, drawnR0: sev.r0,
   });
   infect(sim, best, d, 0.002);
   return d;

@@ -5,7 +5,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { makeSim } from '../helpers';
-import { connectivity, pandemicChance, drawSeverity, startPandemic, closePandemics, pandemicYearly } from '../../src/population/pandemic';
+import { connectivity, pandemicChance, drawSeverity, startPandemic, closePandemics, pandemicYearly, worldProtection } from '../../src/population/pandemic';
 import { diseaseMonthly } from '../../src/population/disease';
 import { BALANCE } from '../../src/config/balance';
 import { Rng } from '../../src/core/rng';
@@ -96,6 +96,17 @@ describe('pandemic: spread and summary', () => {
     expect(d!.ended).toBeDefined();
     expect(evs[0].title).toContain(d!.name);
     expect(evs[0].title).toMatch(/%/);
+  });
+});
+
+describe('pandemic: the stored reproduction numbers', () => {
+  it('drawnR0 is the drawn R; r0 is the base value after dividing out world protection', () => {
+    const sim = world('pan-6', 4);
+    const [a] = [...sim.w.settlements.values()];
+    a.pop = 10000;
+    const d = startPandemic(sim, { r0: 3, lethality: 0.2, targetShare: 0.1 });
+    expect(d!.drawnR0).toBe(3);
+    expect(d!.r0).toBeCloseTo(3 / Math.max(0.05, worldProtection(sim).trans), 10);
   });
 });
 

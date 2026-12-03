@@ -104,7 +104,7 @@ for (let k = 0; k < WORLDS; k++) {
         acc.endedSeen.push(d.id);
         acc.pandemics.push({
           id: d.id, world: seed, band: acc.bandOfPandemic[d.id] ?? band, emerged: d.emerged, ended: d.ended, deaths: Math.round(d.totalDeaths),
-          share: d.totalDeaths / Math.max(1, d.worldPop ?? 1), target: d.targetShare ?? 0, r0: d.r0, lethality: d.lethality,
+          share: d.totalDeaths / Math.max(1, d.worldPop ?? 1), target: d.targetShare ?? 0, r0: d.drawnR0 ?? d.r0, lethality: d.lethality,
           reach: [...sim.w.settlements.values()].filter((s) => s.immunity[d.id] !== undefined).length / Math.max(1, sim.w.settlements.size),
         });
       }
