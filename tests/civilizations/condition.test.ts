@@ -1,6 +1,6 @@
 ﻿import { describe, it, expect } from 'vitest';
 import { makeSim } from '../helpers';
-import { wearPerYear, conditionYearly, condFactor } from '../../src/civilizations/condition';
+import { wearPerYear, conditionYearly, condFactor, conditionWord } from '../../src/civilizations/condition';
 import { placeBuilding, removeBuilding } from '../../src/civilizations/urban';
 import { bldTiles } from '../../src/civilizations/territory';
 import { B } from '../../src/civilizations/buildingTypes';
@@ -181,3 +181,11 @@ describe('condFactor', () => {
   });
 });
 
+describe('conditionWord', () => {
+  it('names a city condition by band: Good 0.7+, Fair 0.5+, Poor from condPoor, Failing below', () => {
+    expect(conditionWord(0.8)).toBe('Good');
+    expect(conditionWord(0.6)).toBe('Fair');
+    expect(conditionWord(0.4)).toBe('Poor');
+    expect(conditionWord(0.2)).toBe('Failing');
+  });
+});

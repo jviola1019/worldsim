@@ -30,6 +30,7 @@ import type { Favorite } from '../../sim/types';
 import { occupations, JOB_GROUPS, GROUP_LABEL, type JobGroup } from '../../economy/occupations';
 import { trafficOf, roadBonusOf, streetBand, STREET_SHARE, PARK_SHARE } from '../../economy/traffic';
 import { homeForms, wealthBuckets } from '../../rendering/cityBlocks';
+import { conditionLabel, rushedShare } from '../../civilizations/condition';
 import { eraToTier } from '../../civilizations/buildingTypes';
 
 export type Selection = { kind: 'settlement' | 'civ' | 'person' | 'army' | 'herd' | 'band' | 'tile' | 'religion'; id: number };
@@ -680,6 +681,12 @@ function CityLife({ sim, s, civ }: { sim: Simulation; s: Settlement; civ: Civ | 
   const works = s.works;
   return (
     <>
+      {s.cond !== undefined && (
+        <div class="section" data-testid="condition">
+          <h3>Buildings</h3>
+          <Kv rows={[['Condition', conditionLabel(s.cond)], ['Rushed share', pct(rushedShare(sim, s))]]} />
+        </div>
+      )}
       {homes.length > 0 && (
         <div class="section" data-testid="homes">
           <h3>Homes</h3>
@@ -699,7 +706,7 @@ function CityLife({ sim, s, civ }: { sim: Simulation; s: Settlement; civ: Civ | 
       {works && (
         <div class="section" data-testid="works">
           <h3>Building works since founding</h3>
-          <Kv rows={[['New districts', fmt(works.built)], ['Built up (denser homes)', fmt(works.builtUp)], ['Renovated', fmt(works.renovated)], ['Redeveloped for a new use', fmt(works.redeveloped)]]} />
+          <Kv rows={[['New districts', fmt(works.built)], ['Built up (denser homes)', fmt(works.builtUp)], ['Renovated', fmt(works.renovated)], ['Redeveloped for a new use', fmt(works.redeveloped)], ['Repaired', fmt(works.repaired ?? 0)]]} />
         </div>
       )}
     </>

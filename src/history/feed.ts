@@ -21,6 +21,7 @@ import { makeName } from '../culture/language';
 import { hashtag, handle } from '../culture/naming';
 import { phonOfCulture } from '../population/persons';
 import { generatePhonology } from '../culture/language';
+import { CONDITION_EVENTS } from './newspaper';
 
 export interface FeedPost {
   key: string;
@@ -234,7 +235,7 @@ function voices(sim: Sim, ev: HistoryEvent, civ: Civ | undefined, post: FeedPost
 const NOISY = new Set(['battle', 'siege', 'deposit_exhausted', 'construction', 'domestication']);
 
 export function isPostable(ev: HistoryEvent, civId: number): boolean {
-  if (civId) return ev.civs.includes(civId) && ev.importance >= (NOISY.has(ev.type) ? 3 : 2);
+  if (civId) return ev.civs.includes(civId) && (CONDITION_EVENTS.has(ev.type) || ev.importance >= (NOISY.has(ev.type) ? 3 : 2));
   return ev.civs.length > 0 && ev.importance >= 3;
 }
 

@@ -18,8 +18,11 @@ function eraStyle(sim: Sim, ev: HistoryEvent): number {
   return era;
 }
 
+/** Building-condition events: posted and headlined at any importance (they are city news, not wars). */
+export const CONDITION_EVENTS: ReadonlySet<string> = new Set(['building_collapse', 'rush_start', 'rush_end']);
+
 export function headlineFor(sim: Sim, ev: HistoryEvent): string | undefined {
-  if (ev.importance < 3) return undefined;
+  if (ev.importance < 3 && !CONDITION_EVENTS.has(ev.type)) return undefined;
   const era = eraStyle(sim, ev);
   const t = ev.title.replace(/\.$/, '');
   if (era <= 4) return `It is recorded in the year ${ev.year}: ${t}.`;

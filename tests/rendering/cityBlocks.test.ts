@@ -3,7 +3,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import {
-  sizeBand, amenityShare, composeBlock, blockContext, isDetailTile, AMENITIES_BY_TIER, tierBand,
+  sizeBand, amenityShare, composeBlock, blockContext, blockSignature, isDetailTile, AMENITIES_BY_TIER, tierBand,
   type BlockContext, type Lot, type NeighbourKind, AMENITY_KINDS,
 } from '../../src/rendering/cityBlocks';
 import { B } from '../../src/civilizations/buildingTypes';
@@ -192,5 +192,38 @@ describe('civic and industrial blocks have grounds', () => {
         for (const s of p.streets) expect(overlap(f, s)).toBe(false);
       }
     }
+  });
+});
+
+describe('worn and scaffolded blocks', () => {
+  it('worn blocks have a different signature and no sim RNG is drawn', () => {
+    const sim = makeSim('worn-rng');
+    const m = sim.w.map;
+    const i = m.idx(10, 10);
+    m.bld[i] = B.HOUSE;
+    m.settle[i] = 1;
+    const rngBefore = JSON.stringify(sim.rng);
+    const healthy = blockContext(sim, i)!;
+    const sigHealthy = blockSignature(healthy);
+    m.bldFlags[i] |= BLDF.DAMAGED;
+    const worn = blockContext(sim, i)!;
+    expect(worn.worn).toBe(true);
+    expect(blockSignature(worn)).not.toBe(sigHealthy);
+    expect(composeBlock(worn).worn).toBe(true);
+    expect(JSON.stringify(sim.rng)).toBe(rngBefore);
+  });
+  it('a repair in progress scaffolds the building on its tile, and the signature follows it', () => {
+    const sim = makeSim('scaffold');
+    const m = sim.w.map;
+    const i = m.idx(12, 12);
+    m.bld[i] = B.HOUSE;
+    m.settle[i] = 1;
+    const before = blockSignature(blockContext(sim, i)!);
+    const s = { id: 1, bld: [], construction: { type: B.HOUSE, tile: i, progress: 0.5, need: [], labor: 0, upgrade: true, repair: true } };
+    sim.w.settlements.set(1, s as never);
+    const c = blockContext(sim, i)!;
+    expect(c.scaffold).toBe(true);
+    expect(composeBlock(c).scaffold).toBe(true);
+    expect(blockSignature(c)).not.toBe(before);
   });
 });

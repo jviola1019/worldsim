@@ -149,3 +149,25 @@ export function worstBuilding(sim: Sim, s: Settlement): number | null {
   }
   return best;
 }
+
+/** The condition band a city or building is shown as: Good 0.7+, Fair 0.5+, Poor from condPoor, Failing below. */
+export function conditionWord(c: number): 'Good' | 'Fair' | 'Poor' | 'Failing' {
+  return c >= 0.7 ? 'Good' : c >= 0.5 ? 'Fair' : c >= BALANCE.condPoor ? 'Poor' : 'Failing';
+}
+
+/** The inspector's Condition value: the word and the percent, so colour is never the only signal (WCAG 1.4.1). */
+export function conditionLabel(c: number): string {
+  return `${conditionWord(c)} · ${Math.round(c * 100)} %`;
+}
+
+/** Share of a city's standing buildings built under a rush order (RUSHED). Computed on read; no sim state. */
+export function rushedShare(sim: Sim, s: Settlement): number {
+  const m = sim.w.map;
+  let n = 0, rushed = 0;
+  for (const i of bldTiles(sim, s.id)) {
+    if (!hasCondition(m, i)) continue;
+    n++;
+    if (m.bldFlags[i] & BLDF.RUSHED) rushed++;
+  }
+  return n ? rushed / n : 0;
+}

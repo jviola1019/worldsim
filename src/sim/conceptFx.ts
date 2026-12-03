@@ -159,6 +159,7 @@ export const FX_BY_EVENT: Record<string, FxEntry> = {
   bombing: fx('explosion', 1.2, { then: fx('smoke', 1.5) }), chemical_attack: fx('plague', 2, { area: true, radius: 2 }),
   chemical_ban: none('a law: shown in the news feed'), civ_fell: fx('skull', 2), civ_founded: fx('flag', 2, { then: fx('sparkle', 1) }),
   climate_tipping: none('global change, no single place'), collapse: fx('smoke_dark', 1.5, { then: fx('skull', 1.5) }),
+  building_collapse: fx('smoke_dark', 1.2, { area: true, radius: 2 }), rush_start: none('a building programme: shown in the news feed'), rush_end: none('a building programme: shown in the news feed'),
   colony_independence: fx('flag', 2), construction: none(FREQUENT), coup: fx('clash', 1.5),
   culture_blend: fx('ring', 1.5, { area: true, radius: 2 }), culture_diverged: fx('ring', 1.5, { area: true, radius: 2 }),
   cyberattack: fx('emp', 1.5), debt_crisis: none(NO_PLACE), demographic_collapse: none('gradual process'),
