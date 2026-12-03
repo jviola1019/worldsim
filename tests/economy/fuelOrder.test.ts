@@ -26,6 +26,8 @@ const clone = (s: Simulation) => { s.syncRng(); return new Simulation(decodeWorl
  * dozens of idle fossil plants while mining coal every month (found when #5 below failed after the round's history
  * changes: 49-77 plants, zero energy for over a year).
  */
+// Time budget: the fuel-order runs are four worlds of about 15 years each (600 s per test in the slow cases). They are
+// deterministic (fixed seeds), so the budget is a machine limit, not a margin on a random result.
 describe('fuel order', () => {
   it('a nation that mines coal runs the fossil plants it owns', () => {
     // task 5 (mature ecosystems) changed every world's history: on 'int-elec' the chosen nation now has 44 fossil plants

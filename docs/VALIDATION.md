@@ -6,6 +6,14 @@
 | Environment | Cloud container: 4 vCPU Intel Xeon @ 2.10 GHz, 15 GB RAM, Node 22.23.4, Playwright 1.63 with Chromium (and, since round 9, WebKit; no Firefox), Linux. **Not** a phone. |
 | Commands | `npm ci`, `npm run typecheck`, `npm test`, `npm run build`, `npm run e2e`, `node tools/viewports.mjs`, `npm run bench -- <size> <years>`, `npm run stats -- <seeds> <years> <size>`. Probe scripts are listed under each section. |
 
+## R11 Part 1.5 follow-ups (2026-12-03)
+
+Round 11 follow-up work from the round-10 reviews (`followups-brief.md`; report in the git-ignored `.superpowers/sdd/2026-12-03-followups/`). Measured numbers only; gate counts are recorded in the report.
+
+- **Finding (recorded from the round-10 review, not re-measured here):** in a single world, the chance that a herd is lost to fate (drought, disease, old age) is as large as the predation effect. Only multi-world totals show prey reduced. Predation tests therefore compare against a control run with the same random draws (`tests/ecology/predation.test.ts`), and a single-world result is not evidence of a predation effect.
+- **Natural-history change (predation fed-state, commit 4cbbbb4):** a prey herd that is not fed now replaces less of itself as prey. The 120-year world-state probe (`scripts/state-hash.ts`, 3 seeds, era 4, 4 starting peoples, 64²) changed for 2 of 3 seeds: probe a `defce4256b66b399` to `ec8fb3b081accd1c`, probe b `e404fadf8feea68f` to `6096ceefbc1f5f4b`; probe c unchanged `93aa7eaeb99d3229`. Hashes in `docs/data/round11/followups/`. The pandemic and clean-up commits leave the probe unchanged.
+- **Pandemic bookkeeping:** a force-closed pandemic now stops counting as a pandemic (its later deaths are logged as an outbreak); the drawn R is stored (`drawnR0`). Both have unit tests.
+
 ## R10. Round 10: honest nation count, Realistic sandbox, Slow pace, medium-themed feed, accessibility, game-mode audit (2026-11-24)
 
 **Environment:** the same cloud container: Chromium and WebKit through Playwright, **not** a phone and **not** a screen reader. Plan and spec: [`superpowers/plans/2026-11-20-round10.md`](superpowers/plans/2026-11-20-round10.md). Raw outputs: [`docs/data/round10/`](data/round10/). Design and accessibility findings: [DESIGN-REVIEW §R10](DESIGN-REVIEW.md).
