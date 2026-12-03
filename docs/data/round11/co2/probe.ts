@@ -1,5 +1,5 @@
 // CO2 rate probe (round 11): era-10 start, real src (no instrumentation).
-// Usage: tsx docs/data/round11/co2/probe.ts <realistic|god|observer> <seedIndex> [years=60] [size=128]
+// Usage: tsx docs/data/round11/co2/probe.ts <realistic|god|observer> <seedIndex> [years=60] [size=128] [prefix=co2]
 // Per year: CO2 before/after, anomaly, population, emissions integrated by the climate module,
 // the carbon-capture offset, the decay term and the feedback residual (all in ppm).
 import { defaultConfig, presetByKey, eraPeopleDefault } from '../../../../src/config/laws';
@@ -11,10 +11,11 @@ const start = process.argv[2] ?? 'realistic';
 const k = Number(process.argv[3] ?? 1);
 const YEARS = Number(process.argv[4] ?? 60);
 const SIZE = Number(process.argv[5] ?? 128);
+const PREFIX = process.argv[6] ?? 'co2'; // seed prefix: 'co2' = fit set, 'co2v' = held out
 
 const c = defaultConfig();
 presetByKey(start)!.apply(c);
-c.gen.seed = `co2-${start}-${k}`;
+c.gen.seed = `${PREFIX}-${start}-${k}`;
 c.gen.width = SIZE;
 c.gen.height = SIZE;
 c.settings.startEra = 10;
