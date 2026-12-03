@@ -130,6 +130,8 @@ export function closePandemics(sim: Sim): void {
     for (const s of w.settlements.values()) if (s.pop >= MIN_POP && s.epidemics.some((e) => e.diseaseId === d.id)) { active = true; break; }
     if (active && sim.year - d.emerged < MAX_YEARS) continue;
     d.ended = sim.year;
+    // a forced close (still burning after MAX_YEARS) turns the outbreak into an ordinary one: its later deaths are logged as an epidemic
+    if (active) d.pandemic = false;
     if (d.totalDeaths < 20) continue; // it never took hold: no world event
     const reached = [...w.settlements.values()].filter((s) => s.immunity[d.id] !== undefined || s.epidemics.some((e) => e.diseaseId === d.id));
     const civs = [...new Set(reached.map((s) => s.civId))];

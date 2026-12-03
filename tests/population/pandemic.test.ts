@@ -98,3 +98,25 @@ describe('pandemic: spread and summary', () => {
     expect(evs[0].title).toMatch(/%/);
   });
 });
+
+describe('pandemic: a forced close', () => {
+  it('a pandemic still active after its maximum years is closed and stops counting as a pandemic, so its later deaths are logged', () => {
+    const sim = world('pan-5', 4);
+    const [a] = [...sim.w.settlements.values()];
+    for (const id of [...sim.w.settlements.keys()]) if (id !== a.id) sim.w.settlements.delete(id);
+    a.links = [];
+    a.pop = 10000; a.epidemics = []; a.immunity = {};
+    for (const c of sim.w.civs.values()) { c.caps.diseaseControl = 0; c.caps.healthcare = 0; c.caps.sanitation = 0; }
+    const d = startPandemic(sim, { r0: 3, lethality: 0.3, targetShare: 0.2 });
+    expect(d).toBeDefined();
+    sim.year = d!.emerged + 25; // past the 20-year limit while the outbreak is still burning
+    closePandemics(sim);
+    expect(d!.ended).toBeDefined();
+    expect(d!.pandemic).toBe(false);
+    // the outbreak keeps killing after the forced close: those deaths must now be logged (as an ordinary epidemic)
+    const deathsAtClose = d!.totalDeaths;
+    for (let m = 0; m < 120 && a.epidemics.some((e) => e.diseaseId === d!.id); m++) diseaseMonthly(sim, a, sim.w.civs.get(a.civId)!);
+    expect(d!.totalDeaths).toBeGreaterThan(deathsAtClose);
+    expect(sim.w.events.some((e) => e.type === 'epidemic' && e.title.includes(d!.name))).toBe(true);
+  });
+});
