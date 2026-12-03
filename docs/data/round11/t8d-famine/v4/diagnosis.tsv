@@ -1,0 +1,460 @@
+kind	world	year	civ	settlement	bandPop	townPop	nTowns	nBands	yrProd	yrUse	yrNeed	deficit	pool_over_reserve	poolFactor	town_pop	town_foodStock	town_cover
+nation	observer-e1-hash-a	0	civ1		24	0	0	1	0	0	0	0	0.000	0.000			
+nation	observer-e1-hash-a	0	civ2		23	0	0	1	0	0	0	0	0.000	0.000			
+nation	observer-e1-hash-a	0	civ3		18	0	0	1	0	0	0	0	0.000	0.000			
+nation	observer-e1-hash-a	0	civ4		26	0	0	1	0	0	0	0	0.000	0.000			
+nation	observer-e1-hash-a	0	civ5		25	0	0	1	0	0	0	0	0.000	0.000			
+nation	observer-e1-hash-a	1	civ1		23	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-a	1	civ2		25	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-a	1	civ3		19	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-a	1	civ4		28	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-a	1	civ5		27	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-a	2	civ1		0	23	1	0	22	19	19	0	0.217	0.765			
+town	observer-e1-hash-a	2	civ1	settlement1											23	11	0.519
+nation	observer-e1-hash-a	2	civ2		26	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-a	2	civ3		21	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-a	2	civ4		28	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-a	2	civ5		28	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-a	3	civ1		0	25	1	0	26	22	22	0	0.073	0.722			
+town	observer-e1-hash-a	3	civ1	settlement1											25	11	0.502
+nation	observer-e1-hash-a	3	civ2		29	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-a	3	civ3		23	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-a	3	civ4		27	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-a	3	civ5		31	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-a	4	civ1		0	26	1	0	25	23	23	0	0.000	0.700			
+town	observer-e1-hash-a	4	civ1	settlement1											26	10	0.446
+nation	observer-e1-hash-a	4	civ2		30	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-a	4	civ3		23	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-a	4	civ4		29	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-a	4	civ5		31	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-a	5	civ1		0	27	1	0	27	24	24	0	0.000	0.700			
+town	observer-e1-hash-a	5	civ1	settlement1											27	10	0.395
+nation	observer-e1-hash-a	5	civ2		30	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-a	5	civ3		21	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-a	5	civ4		30	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-a	5	civ5		32	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-a	6	civ1		0	28	1	0	27	24	24	0	0.000	0.700			
+town	observer-e1-hash-a	6	civ1	settlement1											28	9	0.367
+nation	observer-e1-hash-a	6	civ2		31	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-a	6	civ3		19	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-a	6	civ4		0	31	1	0	17	16	16	0	0.762	0.929			
+town	observer-e1-hash-a	6	civ4	settlement2											31	15	0.523
+nation	observer-e1-hash-a	6	civ5		32	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-a	7	civ1		0	28	1	0	29	25	25	0	0.000	0.700			
+town	observer-e1-hash-a	7	civ1	settlement1											28	10	0.378
+nation	observer-e1-hash-a	7	civ2		33	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-a	7	civ3		19	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-a	7	civ4		0	33	1	0	27	29	29	1	0.072	0.722			
+town	observer-e1-hash-a	7	civ4	settlement2											33	15	0.502
+nation	observer-e1-hash-a	7	civ5		33	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-a	8	civ1		0	30	1	0	30	27	27	0	0.000	0.700			
+town	observer-e1-hash-a	8	civ1	settlement1											30	9	0.344
+nation	observer-e1-hash-a	8	civ2		35	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-a	8	civ3		21	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-a	8	civ4		0	33	1	0	29	30	30	1	0.000	0.700			
+town	observer-e1-hash-a	8	civ4	settlement2											33	11	0.361
+nation	observer-e1-hash-a	8	civ5		32	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-a	9	civ1		0	32	1	0	31	28	28	0	0.000	0.700			
+town	observer-e1-hash-a	9	civ1	settlement1											32	9	0.322
+nation	observer-e1-hash-a	9	civ2		34	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-a	9	civ3		21	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-a	9	civ4		0	32	1	0	29	29	29	0	0.000	0.700			
+town	observer-e1-hash-a	9	civ4	settlement2											32	8	0.268
+nation	observer-e1-hash-a	9	civ5		35	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-a	10	civ1		0	34	1	0	34	30	30	0	0.000	0.700			
+town	observer-e1-hash-a	10	civ1	settlement1											34	10	0.317
+nation	observer-e1-hash-a	10	civ2		37	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-a	10	civ3		22	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-a	10	civ4		0	34	1	0	30	29	29	0	0.000	0.700			
+town	observer-e1-hash-a	10	civ4	settlement2											34	6	0.203
+nation	observer-e1-hash-a	10	civ5		36	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-a	11	civ1		0	34	1	0	35	31	31	0	0.000	0.700			
+town	observer-e1-hash-a	11	civ1	settlement1											34	11	0.345
+nation	observer-e1-hash-a	11	civ2		38	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-a	11	civ3		23	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-a	11	civ4		0	33	1	0	32	30	30	0	0.000	0.700			
+town	observer-e1-hash-a	11	civ4	settlement2											33	6	0.197
+nation	observer-e1-hash-a	11	civ5		36	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-a	12	civ1		0	33	1	0	34	30	30	0	0.000	0.700			
+town	observer-e1-hash-a	12	civ1	settlement1											33	11	0.354
+nation	observer-e1-hash-a	12	civ2		0	37	1	0	27	28	28	1	0.517	0.855			
+town	observer-e1-hash-a	12	civ2	settlement3											37	17	0.515
+nation	observer-e1-hash-a	12	civ3		24	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-a	12	civ4		0	34	1	0	32	30	30	0	0.000	0.700			
+town	observer-e1-hash-a	12	civ4	settlement2											34	6	0.183
+nation	observer-e1-hash-a	12	civ5		36	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-a	13	civ1		0	35	1	0	34	30	30	0	0.000	0.700			
+town	observer-e1-hash-a	13	civ1	settlement1											35	11	0.336
+nation	observer-e1-hash-a	13	civ2		0	39	1	0	34	34	34	1	0.069	0.721			
+town	observer-e1-hash-a	13	civ2	settlement3											39	18	0.502
+nation	observer-e1-hash-a	13	civ3		24	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-a	13	civ4		0	35	1	0	33	31	31	0	0.000	0.700			
+town	observer-e1-hash-a	13	civ4	settlement2											35	6	0.178
+nation	observer-e1-hash-a	13	civ5		37	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-a	14	civ1		0	36	1	0	36	32	32	0	0.000	0.700			
+town	observer-e1-hash-a	14	civ1	settlement1											36	11	0.330
+nation	observer-e1-hash-a	14	civ2		0	41	1	0	39	36	36	0	0.000	0.700			
+town	observer-e1-hash-a	14	civ2	settlement3											41	16	0.429
+nation	observer-e1-hash-a	14	civ3		26	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-a	14	civ4		0	34	1	0	33	31	31	0	0.000	0.700			
+town	observer-e1-hash-a	14	civ4	settlement2											34	6	0.182
+nation	observer-e1-hash-a	14	civ5		36	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-a	15	civ1		0	37	1	0	37	32	32	0	0.000	0.700			
+town	observer-e1-hash-a	15	civ1	settlement1											37	11	0.328
+nation	observer-e1-hash-a	15	civ2		0	42	1	0	41	37	37	0	0.000	0.700			
+town	observer-e1-hash-a	15	civ2	settlement3											42	14	0.358
+nation	observer-e1-hash-a	15	civ3		26	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-a	15	civ4		0	35	1	0	34	32	32	0	0.000	0.700			
+town	observer-e1-hash-a	15	civ4	settlement2											35	6	0.186
+nation	observer-e1-hash-a	15	civ5		0	36	1	0	14	16	16	1	0.565	0.869			
+town	observer-e1-hash-a	15	civ5	settlement4											36	16	0.502
+nation	observer-e1-hash-a	16	civ1		0	38	1	0	38	34	34	0	0.000	0.700			
+town	observer-e1-hash-a	16	civ1	settlement1											38	11	0.307
+nation	observer-e1-hash-a	16	civ2		0	42	1	0	41	38	38	0	0.000	0.700			
+town	observer-e1-hash-a	16	civ2	settlement3											42	12	0.323
+nation	observer-e1-hash-a	16	civ3		26	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-a	16	civ4		0	35	1	0	34	32	32	0	0.000	0.700			
+town	observer-e1-hash-a	16	civ4	settlement2											35	6	0.204
+nation	observer-e1-hash-a	16	civ5		0	36	1	0	28	32	32	1	0.000	0.700			
+town	observer-e1-hash-a	16	civ5	settlement4											36	16	0.479
+nation	observer-e1-hash-a	17	civ1		0	39	1	0	39	35	35	0	0.000	0.700			
+town	observer-e1-hash-a	17	civ1	settlement1											39	11	0.311
+nation	observer-e1-hash-a	17	civ2		0	43	1	0	43	39	39	0	0.000	0.700			
+town	observer-e1-hash-a	17	civ2	settlement3											43	12	0.308
+nation	observer-e1-hash-a	17	civ3		24	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-a	17	civ4		0	35	1	0	34	32	32	0	0.000	0.700			
+town	observer-e1-hash-a	17	civ4	settlement2											35	7	0.208
+nation	observer-e1-hash-a	17	civ5		0	39	1	0	32	33	33	1	0.000	0.700			
+town	observer-e1-hash-a	17	civ5	settlement4											39	10	0.276
+nation	observer-e1-hash-a	18	civ1		0	37	1	0	38	34	34	0	0.000	0.700			
+town	observer-e1-hash-a	18	civ1	settlement1											37	11	0.327
+nation	observer-e1-hash-a	18	civ2		0	44	1	0	47	39	39	0	0.000	0.700			
+town	observer-e1-hash-a	18	civ2	settlement3											44	15	0.379
+nation	observer-e1-hash-a	18	civ3		26	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-a	18	civ4		0	37	1	0	35	33	33	0	0.000	0.700			
+town	observer-e1-hash-a	18	civ4	settlement2											37	7	0.201
+nation	observer-e1-hash-a	18	civ5		0	39	1	0	37	35	35	0	0.000	0.700			
+town	observer-e1-hash-a	18	civ5	settlement4											39	8	0.232
+nation	observer-e1-hash-a	19	civ1		0	36	1	0	37	33	33	0	0.000	0.700			
+town	observer-e1-hash-a	19	civ1	settlement1											36	11	0.341
+nation	observer-e1-hash-a	19	civ2		0	46	1	0	51	41	41	0	0.000	0.700			
+town	observer-e1-hash-a	19	civ2	settlement3											46	19	0.456
+nation	observer-e1-hash-a	19	civ3		27	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-a	19	civ4		0	38	1	0	36	34	34	0	0.000	0.700			
+town	observer-e1-hash-a	19	civ4	settlement2											38	6	0.186
+nation	observer-e1-hash-a	19	civ5		0	40	1	0	38	36	36	0	0.000	0.700			
+town	observer-e1-hash-a	19	civ5	settlement4											40	7	0.208
+nation	observer-e1-hash-a	20	civ1		0	36	1	0	37	33	33	0	0.000	0.700			
+town	observer-e1-hash-a	20	civ1	settlement1											36	11	0.340
+nation	observer-e1-hash-a	20	civ2		0	45	1	0	45	41	41	0	0.000	0.700			
+town	observer-e1-hash-a	20	civ2	settlement3											45	17	0.414
+nation	observer-e1-hash-a	20	civ3		28	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-a	20	civ4		0	38	1	0	37	35	35	0	0.000	0.700			
+town	observer-e1-hash-a	20	civ4	settlement2											38	6	0.182
+nation	observer-e1-hash-a	20	civ5		0	39	1	0	38	36	36	0	0.000	0.700			
+town	observer-e1-hash-a	20	civ5	settlement4											39	7	0.209
+nation	observer-e1-hash-b	0	civ1		21	0	0	1	0	0	0	0	0.000	0.000			
+nation	observer-e1-hash-b	0	civ2		30	0	0	1	0	0	0	0	0.000	0.000			
+nation	observer-e1-hash-b	0	civ3		18	0	0	1	0	0	0	0	0.000	0.000			
+nation	observer-e1-hash-b	0	civ4		20	0	0	1	0	0	0	0	0.000	0.000			
+nation	observer-e1-hash-b	0	civ5		21	0	0	1	0	0	0	0	0.000	0.000			
+nation	observer-e1-hash-b	1	civ1		20	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-b	1	civ2		29	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-b	1	civ3		0	17	1	0	12	10	10	0	0.000	0.700			
+town	observer-e1-hash-b	1	civ3	settlement1											17	13	0.834
+nation	observer-e1-hash-b	1	civ4		19	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-b	1	civ5		22	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-b	2	civ1		19	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-b	2	civ2		31	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-b	2	civ3		0	16	1	0	21	14	14	0	0.430	0.829			
+town	observer-e1-hash-b	2	civ3	settlement1											16	11	0.755
+nation	observer-e1-hash-b	2	civ4		18	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-b	2	civ5		23	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-b	3	civ1		21	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-b	3	civ2		32	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-b	3	civ3		0	17	1	0	19	13	13	0	0.488	0.846			
+town	observer-e1-hash-b	3	civ3	settlement1											17	11	0.707
+nation	observer-e1-hash-b	3	civ4		21	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-b	3	civ5		24	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-b	4	civ1		21	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-b	4	civ2		34	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-b	4	civ3		0	18	1	0	21	15	15	0	0.490	0.847			
+town	observer-e1-hash-b	4	civ3	settlement1											18	10	0.635
+nation	observer-e1-hash-b	4	civ4		22	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-b	4	civ5		25	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-b	5	civ1		22	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-b	5	civ2		35	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-b	5	civ3		0	19	1	0	18	15	15	0	0.425	0.827			
+town	observer-e1-hash-b	5	civ3	settlement1											19	9	0.556
+nation	observer-e1-hash-b	5	civ4		22	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-b	5	civ5		27	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-b	6	civ1		21	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-b	6	civ2		36	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-b	6	civ3		0	21	1	0	21	16	16	0	0.344	0.803			
+town	observer-e1-hash-b	6	civ3	settlement1											21	10	0.533
+nation	observer-e1-hash-b	6	civ4		21	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-b	6	civ5		29	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-b	7	civ1		22	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-b	7	civ2		38	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-b	7	civ3		0	23	1	0	23	18	18	0	0.304	0.791			
+town	observer-e1-hash-b	7	civ3	settlement1											23	11	0.513
+nation	observer-e1-hash-b	7	civ4		21	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-b	7	civ5		29	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-b	8	civ1		24	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-b	8	civ2		37	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-b	8	civ3		0	24	1	0	22	20	20	0	0.104	0.731			
+town	observer-e1-hash-b	8	civ3	settlement1											24	11	0.502
+nation	observer-e1-hash-b	8	civ4		20	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-b	8	civ5		29	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-b	9	civ1		0	25	1	0	20	20	20	0	0.386	0.816			
+town	observer-e1-hash-b	9	civ1	settlement2											25	11	0.502
+nation	observer-e1-hash-b	9	civ2		37	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-b	9	civ3		0	26	1	0	27	20	20	0	0.144	0.743			
+town	observer-e1-hash-b	9	civ3	settlement1											26	13	0.537
+nation	observer-e1-hash-b	9	civ4		21	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-b	9	civ5		29	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-b	10	civ1		0	25	1	0	23	23	23	0	0.011	0.703			
+town	observer-e1-hash-b	10	civ1	settlement2											25	11	0.502
+nation	observer-e1-hash-b	10	civ2		0	37	1	0	27	28	28	1	1.099	1.000			
+town	observer-e1-hash-b	10	civ2	settlement3											37	19	0.575
+nation	observer-e1-hash-b	10	civ3		0	27	1	0	31	22	22	0	0.198	0.760			
+town	observer-e1-hash-b	10	civ3	settlement1											27	15	0.597
+nation	observer-e1-hash-b	10	civ4		20	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-b	10	civ5		29	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-b	11	civ1		0	26	1	0	24	23	23	0	0.000	0.700			
+town	observer-e1-hash-b	11	civ1	settlement2											26	9	0.402
+nation	observer-e1-hash-b	11	civ2		0	37	1	0	35	33	33	0	0.622	0.887			
+town	observer-e1-hash-b	11	civ2	settlement3											37	17	0.502
+nation	observer-e1-hash-b	11	civ3		0	30	1	0	27	23	23	0	0.116	0.735			
+town	observer-e1-hash-b	11	civ3	settlement1											30	14	0.502
+nation	observer-e1-hash-b	11	civ4		19	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-b	11	civ5		32	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-b	12	civ1		0	27	1	0	26	24	24	0	0.000	0.700			
+town	observer-e1-hash-b	12	civ1	settlement2											27	9	0.366
+nation	observer-e1-hash-b	12	civ2		0	36	1	0	36	33	33	0	0.317	0.795			
+town	observer-e1-hash-b	12	civ2	settlement3											36	16	0.502
+nation	observer-e1-hash-b	12	civ3		0	30	1	0	27	25	25	0	0.000	0.700			
+town	observer-e1-hash-b	12	civ3	settlement1											30	13	0.475
+nation	observer-e1-hash-b	12	civ4		20	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-b	12	civ5		35	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-b	13	civ1		0	25	1	0	27	24	24	0	0.000	0.700			
+town	observer-e1-hash-b	13	civ1	settlement2											25	9	0.382
+nation	observer-e1-hash-b	13	civ2		0	37	1	0	35	33	33	0	0.033	0.710			
+town	observer-e1-hash-b	13	civ2	settlement3											37	17	0.504
+nation	observer-e1-hash-b	13	civ3		0	28	1	0	30	24	24	0	0.000	0.700			
+town	observer-e1-hash-b	13	civ3	settlement1											28	14	0.543
+nation	observer-e1-hash-b	13	civ4		21	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-b	13	civ5		35	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-b	14	civ1		0	25	1	0	25	22	22	0	0.000	0.700			
+town	observer-e1-hash-b	14	civ1	settlement2											25	8	0.366
+nation	observer-e1-hash-b	14	civ2		0	37	1	0	39	34	34	0	0.000	0.700			
+town	observer-e1-hash-b	14	civ2	settlement3											37	16	0.494
+nation	observer-e1-hash-b	14	civ3		0	27	1	0	26	23	23	0	0.000	0.700			
+town	observer-e1-hash-b	14	civ3	settlement1											27	12	0.511
+nation	observer-e1-hash-b	14	civ4		23	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-b	14	civ5		35	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-b	15	civ1		0	25	1	0	26	23	23	0	0.000	0.700			
+town	observer-e1-hash-b	15	civ1	settlement2											25	8	0.366
+nation	observer-e1-hash-b	15	civ2		0	38	1	0	35	34	34	0	0.000	0.700			
+town	observer-e1-hash-b	15	civ2	settlement3											38	13	0.375
+nation	observer-e1-hash-b	15	civ3		0	27	1	0	24	22	22	0	0.000	0.700			
+town	observer-e1-hash-b	15	civ3	settlement1											27	10	0.430
+nation	observer-e1-hash-b	15	civ4		23	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-b	15	civ5		35	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-b	16	civ1		0	26	1	0	25	23	23	0	0.000	0.700			
+town	observer-e1-hash-b	16	civ1	settlement2											26	8	0.347
+nation	observer-e1-hash-b	16	civ2		0	39	1	0	39	35	35	0	0.000	0.700			
+town	observer-e1-hash-b	16	civ2	settlement3											39	12	0.342
+nation	observer-e1-hash-b	16	civ3		0	28	1	0	26	23	23	0	0.000	0.700			
+town	observer-e1-hash-b	16	civ3	settlement1											28	10	0.404
+nation	observer-e1-hash-b	16	civ4		21	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-b	16	civ5		34	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-b	17	civ1		0	27	1	0	28	24	24	0	0.000	0.700			
+town	observer-e1-hash-b	17	civ1	settlement2											27	8	0.349
+nation	observer-e1-hash-b	17	civ2		0	41	1	0	42	36	36	0	0.000	0.700			
+town	observer-e1-hash-b	17	civ2	settlement3											41	14	0.383
+nation	observer-e1-hash-b	17	civ3		0	29	1	0	27	23	23	0	0.000	0.700			
+town	observer-e1-hash-b	17	civ3	settlement1											29	10	0.397
+nation	observer-e1-hash-b	17	civ4		21	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-b	17	civ5		35	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-b	18	civ1		0	27	1	0	27	24	24	0	0.000	0.700			
+town	observer-e1-hash-b	18	civ1	settlement2											27	9	0.350
+nation	observer-e1-hash-b	18	civ2		0	41	1	0	44	37	37	0	0.000	0.700			
+town	observer-e1-hash-b	18	civ2	settlement3											41	16	0.428
+nation	observer-e1-hash-b	18	civ3		0	31	1	0	31	25	25	0	0.000	0.700			
+town	observer-e1-hash-b	18	civ3	settlement1											31	13	0.457
+nation	observer-e1-hash-b	18	civ4		22	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-b	18	civ5		34	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-b	19	civ1		0	27	1	0	28	24	24	0	0.000	0.700			
+town	observer-e1-hash-b	19	civ1	settlement2											27	9	0.373
+nation	observer-e1-hash-b	19	civ2		0	41	1	0	39	37	37	0	0.000	0.700			
+town	observer-e1-hash-b	19	civ2	settlement3											41	13	0.347
+nation	observer-e1-hash-b	19	civ3		0	31	1	0	30	25	25	0	0.000	0.700			
+town	observer-e1-hash-b	19	civ3	settlement1											31	13	0.457
+nation	observer-e1-hash-b	19	civ4		24	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-b	19	civ5		37	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-b	20	civ1		0	27	1	0	28	24	24	0	0.000	0.700			
+town	observer-e1-hash-b	20	civ1	settlement2											27	10	0.399
+nation	observer-e1-hash-b	20	civ2		0	41	1	0	40	36	36	0	0.000	0.700			
+town	observer-e1-hash-b	20	civ2	settlement3											41	12	0.330
+nation	observer-e1-hash-b	20	civ3		0	31	1	0	30	26	26	0	0.000	0.700			
+town	observer-e1-hash-b	20	civ3	settlement1											31	13	0.468
+nation	observer-e1-hash-b	20	civ4		25	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-b	20	civ5		37	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-c	0	civ1		27	0	0	1	0	0	0	0	0.000	0.000			
+nation	observer-e1-hash-c	0	civ2		26	0	0	1	0	0	0	0	0.000	0.000			
+nation	observer-e1-hash-c	0	civ3		20	0	0	1	0	0	0	0	0.000	0.000			
+nation	observer-e1-hash-c	0	civ4		18	0	0	1	0	0	0	0	0.000	0.000			
+nation	observer-e1-hash-c	0	civ5		30	0	0	1	0	0	0	0	0.000	0.000			
+nation	observer-e1-hash-c	1	civ1		26	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-c	1	civ2		26	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-c	1	civ3		21	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-c	1	civ4		16	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-c	1	civ5		33	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-c	2	civ1		25	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-c	2	civ2		26	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-c	2	civ3		21	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-c	2	civ4		16	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-c	2	civ5		34	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-c	3	civ1		27	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-c	3	civ2		26	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-c	3	civ3		22	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-c	3	civ4		16	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-c	3	civ5		35	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-c	4	civ1		28	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-c	4	civ2		0	29	1	0	17	19	19	1	0.324	0.797			
+town	observer-e1-hash-c	4	civ2	settlement1											29	13	0.502
+nation	observer-e1-hash-c	4	civ3		23	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-c	4	civ4		16	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-c	4	civ5		33	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-c	5	civ1		29	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-c	5	civ2		0	29	1	0	27	26	26	0	0.109	0.733			
+town	observer-e1-hash-c	5	civ2	settlement1											29	13	0.484
+nation	observer-e1-hash-c	5	civ3		24	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-c	5	civ4		16	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-c	5	civ5		34	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-c	6	civ1		29	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-c	6	civ2		0	30	1	0	29	26	26	0	0.000	0.700			
+town	observer-e1-hash-c	6	civ2	settlement1											30	12	0.444
+nation	observer-e1-hash-c	6	civ3		23	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-c	6	civ4		17	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-c	6	civ5		35	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-c	7	civ1		31	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-c	7	civ2		0	30	1	0	28	27	27	0	0.000	0.700			
+town	observer-e1-hash-c	7	civ2	settlement1											30	9	0.335
+nation	observer-e1-hash-c	7	civ3		25	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-c	7	civ4		17	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-c	7	civ5		37	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-c	8	civ1		28	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-c	8	civ2		0	30	1	0	28	27	27	0	0.000	0.700			
+town	observer-e1-hash-c	8	civ2	settlement1											30	8	0.281
+nation	observer-e1-hash-c	8	civ3		23	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-c	8	civ4		17	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-c	8	civ5		0	42	1	0	20	19	19	0	0.808	0.942			
+town	observer-e1-hash-c	8	civ5	settlement2											42	22	0.587
+nation	observer-e1-hash-c	9	civ1		32	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-c	9	civ2		0	29	1	0	29	26	26	0	0.000	0.700			
+town	observer-e1-hash-c	9	civ2	settlement1											29	8	0.295
+nation	observer-e1-hash-c	9	civ3		23	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-c	9	civ4		16	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-c	9	civ5		0	44	1	0	47	39	39	0	0.489	0.847			
+town	observer-e1-hash-c	9	civ5	settlement2											44	22	0.568
+nation	observer-e1-hash-c	10	civ1		34	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-c	10	civ2		0	29	1	0	31	26	26	0	0.000	0.700			
+town	observer-e1-hash-c	10	civ2	settlement1											29	9	0.361
+nation	observer-e1-hash-c	10	civ3		0	25	1	0	17	16	16	0	1.309	1.000			
+town	observer-e1-hash-c	10	civ3	settlement3											25	14	0.619
+nation	observer-e1-hash-c	10	civ4		0	16	1	0	10	10	10	0	1.033	1.000			
+town	observer-e1-hash-c	10	civ4	settlement4											16	8	0.539
+nation	observer-e1-hash-c	10	civ5		0	45	1	0	42	40	40	0	0.170	0.751			
+town	observer-e1-hash-c	10	civ5	settlement2											45	20	0.502
+nation	observer-e1-hash-c	11	civ1		35	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-c	11	civ2		0	30	1	0	27	26	26	0	0.000	0.700			
+town	observer-e1-hash-c	11	civ2	settlement1											30	7	0.271
+nation	observer-e1-hash-c	11	civ3		0	27	1	0	25	23	23	0	0.802	0.941			
+town	observer-e1-hash-c	11	civ3	settlement3											27	12	0.483
+nation	observer-e1-hash-c	11	civ4		0	16	1	0	16	14	14	0	0.598	0.879			
+town	observer-e1-hash-c	11	civ4	settlement4											16	7	0.502
+nation	observer-e1-hash-c	11	civ5		0	46	1	0	41	41	41	0	0.000	0.700			
+town	observer-e1-hash-c	11	civ5	settlement2											46	18	0.423
+nation	observer-e1-hash-c	12	civ1		36	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-c	12	civ2		0	31	1	0	30	28	28	0	0.000	0.700			
+town	observer-e1-hash-c	12	civ2	settlement1											31	7	0.265
+nation	observer-e1-hash-c	12	civ3		0	28	1	0	27	25	25	0	0.272	0.782			
+town	observer-e1-hash-c	12	civ3	settlement3											28	13	0.520
+nation	observer-e1-hash-c	12	civ4		0	17	1	0	16	15	15	0	0.164	0.749			
+town	observer-e1-hash-c	12	civ4	settlement4											17	8	0.502
+nation	observer-e1-hash-c	12	civ5		0	46	1	0	52	41	41	0	0.000	0.700			
+town	observer-e1-hash-c	12	civ5	settlement2											46	22	0.525
+nation	observer-e1-hash-c	13	civ1		38	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-c	13	civ2		0	31	1	0	30	28	28	0	0.000	0.700			
+town	observer-e1-hash-c	13	civ2	settlement1											31	7	0.249
+nation	observer-e1-hash-c	13	civ3		0	29	1	0	27	25	25	0	0.045	0.713			
+town	observer-e1-hash-c	13	civ3	settlement3											29	13	0.502
+nation	observer-e1-hash-c	13	civ4		0	16	1	0	16	15	15	0	0.000	0.700			
+town	observer-e1-hash-c	13	civ4	settlement4											16	7	0.480
+nation	observer-e1-hash-c	13	civ5		0	47	1	0	46	41	41	0	0.000	0.700			
+town	observer-e1-hash-c	13	civ5	settlement2											47	19	0.459
+nation	observer-e1-hash-c	14	civ1		37	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-c	14	civ2		0	31	1	0	31	27	27	0	0.000	0.700			
+town	observer-e1-hash-c	14	civ2	settlement1											31	8	0.269
+nation	observer-e1-hash-c	14	civ3		0	29	1	0	29	26	26	0	0.000	0.700			
+town	observer-e1-hash-c	14	civ3	settlement3											29	12	0.458
+nation	observer-e1-hash-c	14	civ4		0	16	1	0	17	14	14	0	0.000	0.700			
+town	observer-e1-hash-c	14	civ4	settlement4											16	8	0.533
+nation	observer-e1-hash-c	14	civ5		0	49	1	0	49	43	43	0	0.000	0.700			
+town	observer-e1-hash-c	14	civ5	settlement2											49	19	0.422
+nation	observer-e1-hash-c	15	civ1		36	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-c	15	civ2		0	30	1	0	30	28	28	0	0.000	0.700			
+town	observer-e1-hash-c	15	civ2	settlement1											30	7	0.270
+nation	observer-e1-hash-c	15	civ3		0	30	1	0	28	26	26	0	0.000	0.700			
+town	observer-e1-hash-c	15	civ3	settlement3											30	10	0.377
+nation	observer-e1-hash-c	15	civ4		0	15	1	0	21	14	14	0	0.487	0.846			
+town	observer-e1-hash-c	15	civ4	settlement4											15	8	0.577
+nation	observer-e1-hash-c	15	civ5		0	44	1	0	48	41	41	0	0.000	0.700			
+town	observer-e1-hash-c	15	civ5	settlement2											44	18	0.453
+nation	observer-e1-hash-c	16	civ1		38	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-c	16	civ2		0	29	1	0	28	26	26	0	0.000	0.700			
+town	observer-e1-hash-c	16	civ2	settlement1											29	7	0.265
+nation	observer-e1-hash-c	16	civ3		0	32	1	0	31	27	27	0	0.000	0.700			
+town	observer-e1-hash-c	16	civ3	settlement3											32	10	0.347
+nation	observer-e1-hash-c	16	civ4		0	17	1	0	18	14	14	0	0.451	0.835			
+town	observer-e1-hash-c	16	civ4	settlement4											17	8	0.502
+nation	observer-e1-hash-c	16	civ5		0	45	1	0	43	40	40	0	0.000	0.700			
+town	observer-e1-hash-c	16	civ5	settlement2											45	15	0.383
+nation	observer-e1-hash-c	17	civ1		38	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-c	17	civ2		0	29	1	0	29	26	26	0	0.000	0.700			
+town	observer-e1-hash-c	17	civ2	settlement1											29	7	0.283
+nation	observer-e1-hash-c	17	civ3		0	34	1	0	34	30	30	0	0.000	0.700			
+town	observer-e1-hash-c	17	civ3	settlement3											34	11	0.346
+nation	observer-e1-hash-c	17	civ4		0	16	1	0	16	15	15	0	0.126	0.738			
+town	observer-e1-hash-c	17	civ4	settlement4											16	7	0.502
+nation	observer-e1-hash-c	17	civ5		0	45	1	0	44	40	40	0	0.000	0.700			
+town	observer-e1-hash-c	17	civ5	settlement2											45	14	0.347
+nation	observer-e1-hash-c	18	civ1		38	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-c	18	civ2		0	30	1	0	29	27	27	0	0.000	0.700			
+town	observer-e1-hash-c	18	civ2	settlement1											30	7	0.261
+nation	observer-e1-hash-c	18	civ3		0	34	1	0	34	31	31	0	0.000	0.700			
+town	observer-e1-hash-c	18	civ3	settlement3											34	10	0.336
+nation	observer-e1-hash-c	18	civ4		0	16	1	0	16	14	14	0	0.000	0.700			
+town	observer-e1-hash-c	18	civ4	settlement4											16	7	0.465
+nation	observer-e1-hash-c	18	civ5		0	46	1	0	46	41	41	0	0.000	0.700			
+town	observer-e1-hash-c	18	civ5	settlement2											46	14	0.336
+nation	observer-e1-hash-c	19	civ1		36	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-c	19	civ2		0	29	1	0	28	26	26	0	0.000	0.700			
+town	observer-e1-hash-c	19	civ2	settlement1											29	7	0.259
+nation	observer-e1-hash-c	19	civ3		0	35	1	0	35	31	31	0	0.000	0.700			
+town	observer-e1-hash-c	19	civ3	settlement3											35	10	0.326
+nation	observer-e1-hash-c	19	civ4		0	15	1	0	15	14	14	0	0.000	0.700			
+town	observer-e1-hash-c	19	civ4	settlement4											15	6	0.442
+nation	observer-e1-hash-c	19	civ5		0	45	1	0	47	41	41	0	0.000	0.700			
+town	observer-e1-hash-c	19	civ5	settlement2											45	15	0.363
+nation	observer-e1-hash-c	20	civ1		37	0	0	1	0	0	0	0	0.000	0.700			
+nation	observer-e1-hash-c	20	civ2		0	30	1	0	30	27	27	0	0.000	0.700			
+town	observer-e1-hash-c	20	civ2	settlement1											30	7	0.264
+nation	observer-e1-hash-c	20	civ3		0	33	1	0	34	30	30	0	0.000	0.700			
+town	observer-e1-hash-c	20	civ3	settlement3											33	10	0.352
+nation	observer-e1-hash-c	20	civ4		0	14	1	0	15	13	13	0	0.000	0.700			
+town	observer-e1-hash-c	20	civ4	settlement4											14	6	0.448
+nation	observer-e1-hash-c	20	civ5		0	46	1	0	49	41	41	0	0.000	0.700			
+town	observer-e1-hash-c	20	civ5	settlement2											46	17	0.403

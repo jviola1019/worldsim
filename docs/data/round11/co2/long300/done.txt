@@ -1,0 +1,6 @@
+observer-2 exit 0
+realistic-1 exit 0
+observer-1 exit 0
+observer-3 exit 0
+realistic-3 exit 0
+realistic-2 exit 0

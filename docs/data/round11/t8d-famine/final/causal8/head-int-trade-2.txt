@@ -1,0 +1,23 @@
+PICK {"route":1,"good":12,"importer":5,"exporter":4,"dep":0.6832949675507701,"seed":"int-trade-2"}
+MONTHLY A importer short-mode samples 22/36 meanFoodStock 21756 exporterMeanFoodStock 12286 useSumYTD 1310256 totalFoodMinusStockSample 783220
+MONTHLY B importer short-mode samples 20/36 meanFoodStock 22313 exporterMeanFoodStock 13265 useSumYTD 1311277 totalFoodMinusStockSample 803281
+ROUTE 1 importer 5 exporter 4 seed int-trade-2 dep 0.683
+CARRIED A 157853.0 B 0.0 route volume B 0
+GOOD FOOD delivered 61011 hadA 2093476 hadB 2114558 prodA 270725 prodB 276316 pricesA 0.887 pricesB 0.883
+GOOD WOOD delivered 0 hadA 1213742 hadB 1202731 prodA 16112 prodB 15826 pricesA 0.548 pricesB 0.563
+GOOD STONE delivered 0 hadA 1859073 hadB 1860074 prodA 5328 prodB 5413 pricesA 0.300 pricesB 0.300
+GOOD COPPER delivered 0 hadA 2340 hadB 2340 prodA 420 prodB 420 pricesA 18.289 pricesB 18.287
+GOOD IRON delivered 0 hadA 77897 hadB 82647 prodA 840 prodB 840 pricesA 1.710 pricesB 1.479
+GOOD COAL delivered 0 hadA 114962 hadB 114962 prodA 0 prodB 0 pricesA 0.600 pricesB 0.600
+GOOD OIL delivered 0 hadA 115200 hadB 115200 prodA 0 prodB 0 pricesA 1.500 pricesB 1.500
+GOOD GAS delivered 0 hadA 115200 hadB 115200 prodA 0 prodB 0 pricesA 1.200 pricesB 1.200
+GOOD URANIUM delivered 0 hadA 115200 hadB 115200 prodA 0 prodB 0 pricesA 12.000 pricesB 12.000
+GOOD RARE delivered 0 hadA 115200 hadB 115200 prodA 0 prodB 0 pricesA 7.500 pricesB 7.500
+GOOD METAL delivered 4379 hadA 5074 hadB 4484 prodA 350 prodB 350 pricesA 11.967 pricesB 12.379
+GOOD GOODS delivered 0 hadA 2202393 hadB 2216360 prodA 24265 prodB 25781 pricesA 2.541 pricesB 2.531
+GOOD MACHINERY delivered 0 hadA 21186 hadB 21186 prodA 0 prodB 0 pricesA 5.400 pricesB 5.400
+GOOD ARMS delivered 0 hadA 20714 hadB 20714 prodA 0 prodB 0 pricesA 3.600 pricesB 3.600
+GOOD ELECTRONICS delivered 0 hadA 8852 hadB 8852 prodA 0 prodB 0 pricesA 12.000 pricesB 12.000
+GOOD HORSES delivered 0 hadA 6179 hadB 6212 prodA 0 prodB 0 pricesA 2.400 pricesB 2.400
+GOOD EXOTIC delivered 0 hadA 115200 hadB 115200 prodA 0 prodB 0 pricesA 60.001 pricesB 60.001
+VALUE goods-with-delivery hadA 2123922 hadB 2141461

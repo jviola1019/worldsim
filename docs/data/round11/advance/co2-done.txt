@@ -1,0 +1,6 @@
+god-e7 exit 0
+god-e4 exit 0
+god-e10 exit 0
+realistic-e4 exit 0
+realistic-e7 exit 0
+realistic-e10 exit 0

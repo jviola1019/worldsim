@@ -1,0 +1,133 @@
+// t8d famine trace: per nation, per year, food chain at era-N starts (read-only probe).
+// usage: npx tsx <this> <preset> <era> <seed> [years=50] [size=128]
+import { defaultConfig, presetByKey, eraPeopleDefault } from 'file:///C:/Users/jviol/AppData/Local/Temp/claude/1a355c93242dd724/160e87cf-1706-4801-bec2-47571465e7ca/scratchpad/wt-famine/src/config/laws.ts';
+import { createSimulation } from 'file:///C:/Users/jviol/AppData/Local/Temp/claude/1a355c93242dd724/160e87cf-1706-4801-bec2-47571465e7ca/scratchpad/wt-famine/src/sim/bootstrap.ts';
+import { TICKS_PER_YEAR } from 'file:///C:/Users/jviol/AppData/Local/Temp/claude/1a355c93242dd724/160e87cf-1706-4801-bec2-47571465e7ca/scratchpad/wt-famine/src/core/time.ts';
+import { Good } from 'file:///C:/Users/jviol/AppData/Local/Temp/claude/1a355c93242dd724/160e87cf-1706-4801-bec2-47571465e7ca/scratchpad/wt-famine/src/world/resources.ts';
+import { SECTOR } from 'file:///C:/Users/jviol/AppData/Local/Temp/claude/1a355c93242dd724/160e87cf-1706-4801-bec2-47571465e7ca/scratchpad/wt-famine/src/civilizations/buildings.ts';
+import { BALANCE } from 'file:///C:/Users/jviol/AppData/Local/Temp/claude/1a355c93242dd724/160e87cf-1706-4801-bec2-47571465e7ca/scratchpad/wt-famine/src/config/balance.ts';
+import { getSites } from 'file:///C:/Users/jviol/AppData/Local/Temp/claude/1a355c93242dd724/160e87cf-1706-4801-bec2-47571465e7ca/scratchpad/wt-famine/src/economy/production.ts';
+
+const [preset = 'observer', eraS = '10', seed = 'famine-0', yearsS = '50', sizeS = '128'] = process.argv.slice(2);
+const ERA = Number(eraS), YEARS = Number(yearsS), SIZE = Number(sizeS);
+const c = defaultConfig();
+presetByKey(preset)!.apply(c);
+c.gen.seed = seed; c.gen.width = SIZE; c.gen.height = SIZE;
+c.settings.startEra = ERA;
+c.settings.startCivs = eraPeopleDefault(preset as 'observer', ERA);
+const sim = createSimulation(c);
+const w = sim.w;
+const TPY = TICKS_PER_YEAR;
+
+const rows: string[] = [];
+const header = 'year,civ,era,pop,settl,farms,farmPot,farmLabNeed,farmEmp,forage,food_stock,prod_food,use_food,foodNeed,foodShort,famine,births,deaths,routeFoodNet,mech,farming,anomaly,co2,meanTempLand';
+rows.push(header);
+// start-of-world snapshot per civ
+const snap = (tag: string) => {
+  for (const cv of w.civs.values()) {
+    if (!cv.alive) continue;
+    let farms = 0, pot = 0, lab = 0, emp = 0, forage = 0, pop = 0, fam = 0, b = 0, d = 0;
+    for (const sid of cv.settlements) {
+      const s = w.settlements.get(sid); if (!s) continue;
+      const st = getSites(sim, s);
+      farms += st.farms; pot += st.farmPot; lab += st.farms * BALANCE.farmLabor * Math.max(0.03, 1 - Math.min(0.97, cv.caps.farmMechanization));
+      emp += s.employment[SECTOR.FOOD] ?? 0; forage += st.forage; pop += s.pop;
+      fam += s.flows.famine; b += s.flows.births; d += s.flows.deaths;
+    }
+    void tag; void fam; void b; void d; void pop;
+  }
+};
+void snap;
+
+const meanLandTemp = () => {
+  let t = 0, n = 0;
+  for (let i = 0; i < w.map.n; i++) if (w.map.isLand(i)) { t += w.map.temp[i]; n++; }
+  return n ? t / n : 0;
+};
+
+// yearly per-civ accumulators are reset by civEconomyYearly on day (id*37)%TPY; read just before that reset
+const yearEndTick = (yday: number) => (yday - 1 + TPY) % TPY;
+const log: string[] = [];
+const out: Record<string, string> = {};
+const famineFirst = new Map<number, number>();
+const startPop = new Map<number, number>();
+for (const cv of w.civs.values()) startPop.set(cv.id, cv.population);
+{
+  let pop = 0, capPopAll = 0, nCap = 0, short = 0;
+  for (const cv of w.civs.values()) for (const sid of cv.settlements) {
+    const s = w.settlements.get(sid); if (!s) continue;
+    pop += s.pop;
+    const st = getSites(sim, s);
+    const cell = ((s.y / w.climate.cellSize) | 0) * w.climate.cellsX + ((s.x / w.climate.cellSize) | 0);
+    const rain = w.climate.rain[cell] ?? 0;
+    const t = w.map.temp[w.map.idx(s.x, s.y)];
+    const heat = t > 30 ? Math.max(0.4, 1 - (t - 30) * 0.06) : 1;
+    const bonus = Math.max(0, cv.caps.farming - 1) + cv.caps.biotech * 0.4 + cv.caps.irrigation * 0.15;
+    const cap = st.farmPot * BALANCE.farmYield * (1 + bonus) * Math.max(0.15, Math.min(1.25, 1 + 0.75 * rain)) * heat + st.forage * (1 + cv.caps.forage * 0.5) * Math.max(0.4, Math.min(1.2, 1 + 0.4 * rain));
+    if (cap < s.pop * BALANCE.foodNeedPerCapita) short += s.pop;
+    if (s.capital) { capPopAll += s.pop; nCap++; }
+  }
+  log.push(`START_SUMMARY nationPop ${Math.round(pop)} capitalPopSum ${Math.round(capPopAll)} capitals ${nCap} shortShare ${(short / pop).toFixed(4)}`);
+}
+log.push(`start preset=${preset} era=${ERA} seed=${seed} size=${SIZE} civs=${w.civs.size} settlements=${w.settlements.size} anomaly=${w.climate.anomaly.toFixed(3)} co2=${w.climate.co2.toFixed(1)} meanLandTemp=${meanLandTemp().toFixed(2)}`);
+for (const cv of w.civs.values()) {
+  const s0 = [...cv.settlements].map((id) => w.settlements.get(id)!).filter(Boolean);
+  const stock = cv.stock[Good.FOOD];
+  const farms = s0.reduce((a, s) => a + getSites(sim, s).farms, 0);
+  const pot = s0.reduce((a, s) => a + getSites(sim, s).farmPot, 0);
+  const forage = s0.reduce((a, s) => a + getSites(sim, s).forage, 0);
+  const sp = s0.reduce((a, s) => a + s.pop, 0);
+  const sf = s0.reduce((a, s) => a + s.food, 0);
+  log.push(`civ${cv.id} ${cv.name} era${cv.era} pop ${Math.round(sp)} settl ${s0.length} stockFood ${Math.round(stock)} settlFood ${Math.round(sf)} farms ${farms} farmPot ${pot.toFixed(2)} forage ${forage.toFixed(1)} farming ${cv.caps.farming.toFixed(2)} irr ${cv.caps.irrigation.toFixed(2)} mech ${cv.caps.farmMechanization.toFixed(2)} biotech ${cv.caps.biotech.toFixed(2)} fodPres ${cv.caps.foodPreservation.toFixed(2)}`);
+}
+let yr = 0;
+for (let y = 1; y <= YEARS; y++) {
+  // run one year, tick by tick, capturing each civ just before its yearly reset (end of its accumulation window)
+  const want = new Map<number, number>(); // civ id -> tick index in year
+  for (const cv of w.civs.values()) want.set(cv.id, yearEndTick((cv.id * 37) % TPY));
+  const captured = new Map<number, { prod: number; use: number; need: number; short: number }>();
+  // settlement flows are reset by yearStart on day 0; snapshot them at day 119 (the year's last tick before reset)
+  const flowSnap = new Map<number, { famine: number; births: number; deaths: number }>();
+  for (let t = 0; t < TPY; t++) {
+    sim.runTicks(1);
+    if (process.env.NOCLIM) w.climate.anomaly = 0; // counterfactual: no warming reaches food (heat term and everything else)
+    const day = w.tick % TPY;
+    for (const cv of w.civs.values()) {
+      if (want.get(cv.id) === day) captured.set(cv.id, { prod: cv.acc.prod[Good.FOOD], use: cv.acc.use[Good.FOOD], need: cv.acc.foodNeed, short: cv.acc.foodShort });
+    }
+    if (day === TPY - 1) for (const s of w.settlements.values()) flowSnap.set(s.id, { famine: s.flows.famine, births: s.flows.births, deaths: s.flows.deaths });
+  }
+  yr = sim.year;
+  const routeNet = new Map<number, number>();
+  for (const r of w.routes.values()) {
+    const f = r.flows?.[Good.FOOD] ?? 0;
+    if (!r.active) continue;
+    routeNet.set(r.civA, (routeNet.get(r.civA) ?? 0) + f);
+    routeNet.set(r.civB, (routeNet.get(r.civB) ?? 0) - f);
+  }
+  for (const cv of w.civs.values()) {
+    if (!cv.alive) continue;
+    const s0 = [...cv.settlements].map((id) => w.settlements.get(id)!).filter(Boolean);
+    if (!s0.length) continue;
+    let farms = 0, pot = 0, lab = 0, emp = 0, forage = 0, pop = 0, fam = 0, b = 0, d = 0;
+    for (const s of s0) {
+      const st = getSites(sim, s);
+      farms += st.farms; pot += st.farmPot;
+      lab += st.farms * BALANCE.farmLabor * Math.max(0.03, 1 - Math.min(0.97, cv.caps.farmMechanization));
+      emp += s.employment[SECTOR.FOOD] ?? 0; forage += st.forage; pop += s.pop;
+      const fs = flowSnap.get(s.id) ?? { famine: 0, births: 0, deaths: 0 };
+      fam += fs.famine; b += fs.births; d += fs.deaths;
+    }
+    const acc = captured.get(cv.id) ?? { prod: 0, use: 0, need: 0, short: 0 };
+    if (fam > 0.01 * pop && !famineFirst.has(cv.id)) famineFirst.set(cv.id, y);
+    rows.push([yr, cv.id, cv.era, Math.round(pop), s0.length, farms, pot.toFixed(2), Math.round(lab), Math.round(emp), Math.round(forage), Math.round(cv.stock[Good.FOOD]), Math.round(acc.prod), Math.round(acc.use), Math.round(acc.need), Math.round(acc.short), Math.round(fam), Math.round(b), Math.round(d), Math.round(routeNet.get(cv.id) ?? 0), cv.caps.farmMechanization.toFixed(2), cv.caps.farming.toFixed(2), w.climate.anomaly.toFixed(2), w.climate.co2.toFixed(1), meanLandTemp().toFixed(2)].join(','));
+  }
+}
+void out;
+console.log(log.join('\n'));
+console.log('');
+console.log(rows.join('\n'));
+console.log('');
+{ let tot = 0, firstW = Infinity; const yrs = rows.slice(1).map((r) => r.split(',')); for (const r of yrs) tot += Number(r[15]); for (const [, y] of famineFirst) firstW = Math.min(firstW, y); console.log(`SUMMARY famineDeaths50y ${Math.round(tot)} firstFamineYearWorld ${firstW === Infinity ? 'none' : firstW}`); }
+console.log('first famine year (>1% of pop) per civ:', [...famineFirst.entries()].map(([id, y]) => `civ${id}@y${y}`).join(' ') || 'none');
+console.log(`final anomaly ${w.climate.anomaly.toFixed(2)} co2 ${w.climate.co2.toFixed(1)} meanLandTemp ${meanLandTemp().toFixed(2)} year ${sim.year}`);

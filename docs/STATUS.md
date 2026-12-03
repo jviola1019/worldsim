@@ -75,6 +75,19 @@ Evidence for every figure is in [VALIDATION.md](VALIDATION.md); performance is i
 - Gate at `c8e7fe1`: tsc 0; vitest 86 files, 946 passed; build 0; e2e 135/135; a11y 84/84 (0 moderate/minor); advance-audit 36/36; mode-audit 129 of 132 promises at 3/3 (industrial late and coal, islands sea trade at 2/3); bench 139.6 ms/year first century (one run); hash probes: era 1 unchanged, era 7 a new baseline. VALIDATION §10 fix round 3.
 - Open: repair at 2.5 outranks a food shortage under a 6 % deficit (advance audit holds; no famine-specific check). Three mode promises at 2/3, not investigated. B2 underpowered.
 
+## Round 11 (famine wave, branch r11-famine-merged; code 05b6c26, docs 6a6d4a4)
+
+- **CO2 calibration (branch r11-co2, commits 78c8ca8, d22663a, 055c44e and the fix round).** Airborne fraction 0.45 [E] (GCB 2024) and `emissionToPpm` 6.9e-12 [C]. Fit set (4 seeds): era-10 years 1-10 mean 2.455 ppm/yr (was 46.6). Held-out set (8 new seeds): mean 2.175 ppm/yr, which misses the 2.2-2.6 band; per world, 2 of 12 (fit realistic-1 and held-out observer-3, both 1.823) are 0.017 below NOAA's 2020-25 floor of 1.84, though inside its 2000-2025 range (1.54-3.33); accepted by ruling, not retuned. Tipping does not fire in 60-year era-10 runs (year-60 anomaly 0.82-1.46 C). Population at year 60 is +6.8 %; 300-year re-measure (6 new era-10 worlds, `docs/data/round11/co2/long300/SUMMARY.md`): population +6.8 % to +113 % at year 300 (4 of 6 decline from an early peak), warming 4.7-6.3 °C at year 300 (3 °C passed in years 108-173), tipping feedback now fires in real runs. **Open: the 0.004 decay double-counts the sink** (at year 300 it removes 80-108 % of the airborne emissions term), which makes long-run warming milder than the airborne-fraction model alone; not changed this round. Source: `docs/data/round11/co2/RESULT.md`.
+- **CO2 long-run risk (open):** population at year 60 is +6.8 % against the baseline, a consequence of less warming. The 300-year era-10 re-measure is pending; it will also check whether the 0.004 decay term double-counts the sink (about 21 % of the emissions term at year 60).
+
+- **Famine targets are not met.** Observer e10 famine sum 2,449,828 (target <= 1.52M); realistic e10 1,479,100 (target <= 0.72M). Source: `docs/data/round11/t8d-famine/RESULT.md`, `merged/final2/`.
+- **Worst-nation target is met** on the committed code: 0.777 (target >= 0.50), realistic-e7-famine-1 civ7. The probe-B measure of 0.987 is not reproduced (B used a trailing refit; HEAD uses a top-up layout after the cap).
+- Option B (staffed-farm output, cap by free labour, top-up after the cap) is committed. Finding [3] (fit before construction) is not applied: it breaks housing-to-pop and jobs.
+- Three developed-start towns still miss their reserve target after the cap, listed as `KNOWN_GAPS` in `tests/sim/developedFood.test.ts`. Open owner decision.
+- Gate: tsc exit 0; full vitest 897/899 (ethos and refugia timed out under 8 workers, both 10/10 alone); build exit 0.
+- Options table: `docs/data/round11/t8d-famine/merged/options/options-table.md`.
+- Open: the decision also asked to "find why developed-start towns produce only 75-90% of the food they were sized for in the first decade, fix that, and remeasure". Option B changes which food is counted (staffed farms), not the production shortfall. The cause is not diagnosed in round 11.
+
 ## Round 10 (nation count, Realistic sandbox, Slow pace, medium-themed feed, era typography, accessibility, game modes)
 
 | Item | Status | Evidence |

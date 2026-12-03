@@ -1,0 +1,101 @@
+﻿
+ RUN  v5.1.1 C:/Users/jviol/AppData/Local/Temp/claude/1a355c93242dd724/160e87cf-1706-4801-bec2-47571465e7ca/scratchpad/wt-famine
+
+ ❯ tests/ecology/refugia.test.ts (1 test | 1 failed) 247014ms
+   ❯ hunting leaves refuge populations (regression: total ungulate extinction stalled half of all worlds in the Medieval era) (1)
+     × seed modern-1: domesticable animals survive 300 years of foraging and nations domesticate them 247008ms
+ ❯ tests/integration/endings.test.ts (10 tests | 1 failed) 333097ms
+   ❯ endings (3)
+     × every nation that falls in a long run carries a typed ending with recorded causes 196462ms
+ ❯ tests/integration/causal2.test.ts (7 tests | 1 failed) 368451ms
+   ❯ #8 trade interruption hurts a dependent importer, and trade recovers (2)
+     × an embargo cuts the flow and leaves the importer with less of the good (or paying more) than the control 5333ms
+node.exe : (node:4924) Warning: `--localstorage-file` was provided without a valid path
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ((node:4924) War...ut a valid path:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:24208) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ tests/civilizations/ethos.test.ts (9 tests | 1 failed) 580745ms
+   ❯ divergence and settlement (2)
+     × developed worlds hold nations with different values and governments 312727ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/civilizations/ethos.test.ts > divergence and settlement > developed worlds hold nations with different 
+values and governments
+TestTimeoutError: Test timed out in 300000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/civilizations/ethos.test.ts:132:3
+    130|
+    131| describe('divergence and settlement', () => {
+    132|   it('developed worlds hold nations with different values and governme…
+       |   ^
+    133|     const ethos = new Set<string>(), gov = new Set<string>();
+    134|     // round 8: five worlds, not three. With three, one federation mor…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  tests/ecology/refugia.test.ts > hunting leaves refuge populations (regression: total ungulate extinction 
+stalled half of all worlds in the Medieval era) > seed modern-1: domesticable animals survive 300 years of foraging 
+and nations domesticate them
+TestTimeoutError: Test timed out in 180000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/ecology/refugia.test.ts:5:3
+      3|
+      4| describe('hunting leaves refuge populations (regression: total ungulat…
+      5|   it('seed modern-1: domesticable animals survive 300 years of foragin…
+       |   ^
+      6|     const sim = makeSim('modern-1', 128);
+      7|     sim.runYears(300);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  tests/integration/causal2.test.ts > #8 trade interruption hurts a dependent importer, and trade recovers > an 
+embargo cuts the flow and leaves the importer with less of the good (or paying more) than the control
+AssertionError: goods FOOD,METAL: had 2123922 -> 2141461: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/integration/causal2.test.ts:89:171
+     87|     const value = (had: number[]) => goods.reduce((a, g) => a + had[g]…
+     88|     const pricier = goods.some((g) => ib.prices[g] > ia.prices[g] * 1.…
+     89|     expect(value(hadB) < value(hadA) * 0.995 || pricier, `goods ${good…
+       |                                                                                                               
+                                                            ^
+     90|     // recovery: lift the embargo and the route carries goods again
+     91|     for (const t of B.w.treaties.values()) if (t.kind === 'embargo' &&…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  tests/integration/endings.test.ts > endings > every nation that falls in a long run carries a typed ending with 
+recorded causes
+TestTimeoutError: Test timed out in 180000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/integration/endings.test.ts:101:3
+     99|   });
+    100|
+    101|   it('every nation that falls in a long run carries a typed ending wit…
+       |   ^
+    102|     const sim = makeSim('end-run', 96, (c) => { c.settings.startEra = …
+    103|     sim.runYears(250);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  4 failed | 70 passed (74)
+      Tests  4 failed | 876 passed (880)
+   Start at  22:38:11
+   Duration  860.28s (tests 84%, import 15%)
+
+    Isolate  74 workers spawned · ~5.70s startup each (spawn + environment, per file)
+             at least ~22.41s faster with isolate: false — reuses workers across files instead of one per file
+

@@ -32,14 +32,34 @@ describe('#8 trade interruption hurts a dependent importer, and trade recovers',
     const probe = (() => { base.syncRng(); return new Simulation(decodeWorld(encodeWorld(base.w))); })();
     const keeps = new Map<number, number>();
     for (let y = 0; y < 3; y++) { probe.runYears(1); for (const r of probe.w.routes.values()) if (r.active && r.volume > 0) keeps.set(r.id, (keeps.get(r.id) ?? 0) + 1); }
+    // annual quantities for dep: a route's flow is set once a year (trade.ts tradeYearly), so it is constant within the
+    // year, and an importer's production is summed over that same year (acc.prod resets at the year boundary, where
+    // base sits, so reading it there gave 0 and dep 1.0). Round 11 root cause: docs/data/round11/t8d-famine/final/causal2-8-rootcause.md
+    const yr = clone(base);
+    const lastProd = new Map<string, number>();
+    const annualProd = new Map<string, number>();
+    const flowSum = new Map<string, number>();
+    for (const c of yr.w.civs.values()) for (let g = 0; g < GOODS.length; g++) lastProd.set(`${c.id}:${g}`, c.acc.prod[g]);
+    // Year alignment: base sits at a year boundary and 12 months of 10 ticks are exactly one year (TICKS_PER_YEAR), so acc.prod
+    // is summed over one whole year. A reset inside the window (cur < last) would be counted as a fresh year from cur; it
+    // cannot happen here because no year boundary falls inside the 120 ticks.
+    for (let m = 0; m < 12; m++) {
+      yr.runTicks(10);
+      for (const c of yr.w.civs.values()) for (let g = 0; g < GOODS.length; g++) {
+        const k = `${c.id}:${g}`, cur = c.acc.prod[g], last = lastProd.get(k) ?? 0;
+        annualProd.set(k, (annualProd.get(k) ?? 0) + (cur >= last ? cur - last : cur));
+        lastProd.set(k, cur);
+      }
+      for (const r of yr.w.routes.values()) r.flows.forEach((f, g) => flowSum.set(`${r.id}:${g}`, (flowSum.get(`${r.id}:${g}`) ?? 0) + Math.abs(f)));
+    }
     for (const r of base.w.routes.values()) {
       if (!r.active || r.volume <= 0 || (keeps.get(r.id) ?? 0) < 3) continue;
       r.flows.forEach((f, g) => {
         if (!f || g === Good.GOLD || g === Good.LUXURY) return; // precious goods sit at a price ceiling with no stock either way
         const importer = f > 0 ? r.civB : r.civA;
         const exporter = f > 0 ? r.civA : r.civB;
-        const imp = base.w.civs.get(importer)!;
-        const dep = Math.abs(f) / (Math.abs(f) + imp.acc.prod[g] + 1e-9);
+        const flowYear = (flowSum.get(`${r.id}:${g}`) ?? 0) / 12;
+        const dep = flowYear / (flowYear + (annualProd.get(`${importer}:${g}`) ?? 0) + 1e-9);
         if (!pick || dep > pick.dep) pick = { route: r.id, good: g, importer, exporter, dep };
       });
     }
@@ -59,9 +79,8 @@ describe('#8 trade interruption hurts a dependent importer, and trade recovers',
     makeTreaty(B, B.w.civs.get(p.importer)!, B.w.civs.get(p.exporter)!, 'embargo', 30, true);
     // route volume fluctuates month to month: compare the total carried over three years (monthly samples)
     let carriedA = 0, carriedB = 0;
-    // what the importer had of each good (stock on hand plus what it used so far this year), and what the
-    // route actually delivered to it in the control world (trade mixes change from year to year)
-    const hadA = new Array(GOODS.length).fill(0), hadB = new Array(GOODS.length).fill(0), delivered = new Array(GOODS.length).fill(0);
+    // what the importer had of each good (stock on hand plus what it used so far this year), summed over 36 monthly samples
+    const hadA = new Array(GOODS.length).fill(0), hadB = new Array(GOODS.length).fill(0);
     for (let k = 0; k < 36; k++) {
       A.runTicks(10); B.runTicks(10);
       const ia0 = A.w.civs.get(p.importer)!, ib0 = B.w.civs.get(p.importer)!;
@@ -69,8 +88,6 @@ describe('#8 trade interruption hurts a dependent importer, and trade recovers',
       for (let g = 0; g < GOODS.length; g++) {
         hadA[g] += ia0.stock[g] + ia0.acc.use[g];
         hadB[g] += ib0.stock[g] + ib0.acc.use[g];
-        const f = rA?.flows[g] ?? 0;
-        if ((f > 0 && rA!.civB === p.importer) || (f < 0 && rA!.civA === p.importer)) delivered[g] += Math.abs(f);
       }
       carriedA += A.w.routes.get(p.route)?.volume ?? 0;
       if (k >= 12) carriedB += B.w.routes.get(p.route)?.volume ?? 0; // route volumes are recomputed yearly
@@ -82,11 +99,10 @@ describe('#8 trade interruption hurts a dependent importer, and trade recovers',
     // scarcer: lower stock, a higher price, or less access (domestic supply + imports vs need) -- a good
     // already at its price ceiling with zero stock can only show the loss in access
     // (access saturates at 1 because imports count as supply, so it cannot show dependence)
-    const goods = GOODS.map((_, g) => g).filter((g) => delivered[g] > 0);
-    expect(goods.length).toBeGreaterThan(0);
-    const value = (had: number[]) => goods.reduce((a, g) => a + had[g] * GOODS[g].basePrice, 0);
-    const pricier = goods.some((g) => ib.prices[g] > ia.prices[g] * 1.05);
-    expect(value(hadB) < value(hadA) * 0.995 || pricier, `goods ${goods.map((g) => GOODS[g].key).join(',')}: had ${value(hadA).toFixed(0)} -> ${value(hadB).toFixed(0)}`).toBe(true);
+    // the picked good itself: the importer has less of it, or pays more for it (the claim the test makes)
+    const g = p.good;
+    const pricier = ib.prices[g] > ia.prices[g] * 1.05;
+    expect(hadB[g] < hadA[g] * 0.995 || pricier, `${GOODS[g].key}: had ${hadA[g].toFixed(0)} -> ${hadB[g].toFixed(0)}, price ${ia.prices[g].toFixed(3)} -> ${ib.prices[g].toFixed(3)}`).toBe(true);
     // recovery: lift the embargo and the route carries goods again
     for (const t of B.w.treaties.values()) if (t.kind === 'embargo' && [t.a, t.b].includes(p.importer) && [t.a, t.b].includes(p.exporter)) { t.active = false; t.end = B.year; }
     let after = 0;
@@ -196,22 +212,28 @@ describe('#10 advanced technology stays unavailable without prerequisites or cre
     // own research goes only to the research target, which researchYearly may choose during the step (round 10
     // addendum: a nation with no target picked republicanism, a learnable technology, and the test counted its own
     // research as diffusion); compare everything except each arm's target after the step
-    const progress = (c: Civ, skip = c.researchTarget) => ids.reduce((a, id) => a + (id === skip ? 0 : c.techs[id]?.progress ?? 0), 0);
+    const progress = (c: Civ, skip: Set<string>) => ids.reduce((a, id) => a + (skip.has(id) ? 0 : c.techs[id]?.progress ?? 0), 0);
     // same nation, same instant: once with its contacts, once without any
     const A = clone(base), B = clone(base);
     const ca = A.w.civs.get(target.id)!, cb = B.w.civs.get(target.id)!;
     cb.knownCivs = [];
+    // the research target either arm had before the step: its progress is own research, whichever arm it is in
+    const preA = ca.researchTarget, preB = cb.researchTarget;
     const snapA = Object.fromEntries(ids.map((id) => [id, ca.techs[id]?.progress ?? 0]));
     const snapB = Object.fromEntries(ids.map((id) => [id, cb.techs[id]?.progress ?? 0]));
     // serendipity (independent invention) is real but random; switch it off in both arms so only diffusion differs
     const keepSer = BALANCE.serendipity;
     try { BALANCE.serendipity = 0; researchYearly(A, ca); researchYearly(B, cb); } finally { BALANCE.serendipity = keepSer; }
-    const pa0 = ids.reduce((a, id) => a + (id === ca.researchTarget ? 0 : snapA[id]), 0);
-    const pb0 = ids.reduce((a, id) => a + (id === cb.researchTarget ? 0 : snapB[id]), 0);
+    const skipA = new Set([preA, ca.researchTarget]), skipB = new Set([preB, cb.researchTarget]);
+    const pa0 = ids.reduce((a, id) => a + (skipA.has(id) ? 0 : snapA[id]), 0);
+    const pb0 = ids.reduce((a, id) => a + (skipB.has(id) ? 0 : snapB[id]), 0);
     // contacts → diffusion: progress on a learnable technology, or its discovery (discovery resets
     // progress to the base cost, which can be below the effective cost it had to reach)
-    expect(progress(ca) - pa0 > 0 || ids.some((id) => ca.techs[id]?.known)).toBe(true);
-    expect(ids.some((id) => id !== cb.researchTarget && cb.techs[id]?.known)).toBe(false);
-    expect(progress(cb) - pb0).toBe(0); // no contacts → none
+    expect(progress(ca, skipA) - pa0 > 0 || ids.some((id) => ca.techs[id]?.known)).toBe(true);
+    // with no contacts only its own research moves: at most the one technology research completes in a year, and
+    // progress beyond the research rate (a diffusion path would add far more). Research may pick a target that then completes,
+    // so the per-tech arithmetic of the contact arm is not repeated here (round 11 part 1.2: the target can complete in-step).
+    expect(ids.filter((id) => cb.techs[id]?.known).length, 'no contacts: at most one learnable tech (own research)').toBeLessThanOrEqual(1);
+    expect(progress(cb, new Set()) - pb0, 'no contacts: progress beyond the research rate').toBeLessThanOrEqual(cb.researchRate + 1e-6);
   }, 120000);
 });

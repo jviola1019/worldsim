@@ -87,11 +87,14 @@ describe('fossil plants need fuel', () => {
     // Round 11 8d regression. Shortage is read from served power (urban.ts urgency = used / produced), and a nation with no
     // plant serves nothing, so urgency is 0 and a strict policy's fossil score (2.8 + 0 - 3) is negative. The starting
     // energy stock was the only power served; the pro-rata share (production only) stopped drawing it.
+    // R-F4: the nation is picked by rule (the first alive nation by id that is strict after 3 years), not by name:
+    // the famine bootstrap renames nations, and no nation starts strict (policy is set by government in years 1-3).
     const sim = createSimulation(configFor('space_race', 'audit-space_race-1'));
-    const id = [...sim.w.civs.values()].find((c) => c.alive && c.name.includes('Liozar'))!.id;
     sim.runYears(3);
+    const id = [...sim.w.civs.values()].find((c) => c.alive && c.policies.environment === 'strict')!.id;
     const civ = sim.w.civs.get(id)!;
     const plants = civ.settlements.reduce((n, sid) => n + (sim.w.settlements.get(sid)?.bld[POWER] ?? 0) + (sim.w.settlements.get(sid)?.construction?.type === POWER ? 1 : 0), 0);
+    expect(civ.policies.environment).toBe('strict');
     expect(civ.stock[Good.GAS] + civ.stock[Good.OIL] + civ.stock[Good.COAL]).toBeGreaterThan(0);
     expect(plants).toBeGreaterThan(0);
   }, 300000);
@@ -99,11 +102,13 @@ describe('fossil plants need fuel', () => {
   it('the same nation with no electricity stock either still builds (pre-existing gap: 0 plants at years 1-3 on the round-10 baseline too)', () => {
     // Without the regression above, a nation with no power produced and none stored was never urgent, so a strict policy
     // (score 2.8 + 0 - 3 < 0) built no plant while its gas sat unused (6cb844f, same setup with the stock zeroed).
+    // R-F4: zero electricity stock in every nation (the strict nation is only known after the run), then pick it by rule
     const sim = createSimulation(configFor('space_race', 'audit-space_race-1'));
-    const id = [...sim.w.civs.values()].find((c) => c.alive && c.name.includes('Liozar'))!.id;
-    sim.w.civs.get(id)!.stock[Good.ENERGY] = 0;
+    for (const c of sim.w.civs.values()) c.stock[Good.ENERGY] = 0;
     sim.runYears(3);
+    const id = [...sim.w.civs.values()].find((c) => c.alive && c.policies.environment === 'strict')!.id;
     const civ = sim.w.civs.get(id)!;
+    expect(civ.policies.environment).toBe('strict');
     const plants = civ.settlements.reduce((n, sid) => n + (sim.w.settlements.get(sid)?.bld[POWER] ?? 0) + (sim.w.settlements.get(sid)?.construction?.type === POWER ? 1 : 0), 0);
     expect(plants).toBeGreaterThan(0);
   }, 300000);

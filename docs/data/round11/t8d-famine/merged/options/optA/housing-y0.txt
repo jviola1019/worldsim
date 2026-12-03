@@ -1,0 +1,4 @@
+observer-e10	pop 22585149	housing/pop sum 1.173 median 1.467 worst(min) 0.227	jobs/labour sum 0.313 median 0.372 worst(min) 0.000	nations 40
+realistic-e10	pop 22585149	housing/pop sum 1.173 median 1.467 worst(min) 0.227	jobs/labour sum 0.313 median 0.372 worst(min) 0.000	nations 40
+observer-e7	pop 1507809	housing/pop sum 1.044 median 1.084 worst(min) 0.791	jobs/labour sum 0.118 median 0.046 worst(min) 0.004	nations 16
+realistic-e7	pop 1507809	housing/pop sum 1.044 median 1.084 worst(min) 0.791	jobs/labour sum 0.118 median 0.046 worst(min) 0.004	nations 16

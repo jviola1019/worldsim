@@ -2,9 +2,9 @@
  "generated": "2026-12-03",
  "totals": {
   "srcFiles": 153,
-  "srcLines": 45257,
-  "testFiles": 84,
-  "testCases": 601
+  "srcLines": 45350,
+  "testFiles": 89,
+  "testCases": 620
  },
  "folders": [
   {
@@ -50,7 +50,7 @@
   {
    "name": "civilizations",
    "files": 11,
-   "lines": 3072,
+   "lines": 3075,
    "deps": {
     "world": 8,
     "sim": 24,
@@ -68,7 +68,7 @@
   {
    "name": "sim",
    "files": 11,
-   "lines": 2729,
+   "lines": 2799,
    "deps": {
     "powers": 3,
     "culture": 5,
@@ -77,9 +77,9 @@
     "civilizations": 19,
     "economy": 7,
     "technology": 9,
+    "world": 13,
     "config": 6,
     "ecology": 4,
-    "world": 12,
     "history": 5,
     "core": 10,
     "military": 2,
@@ -90,7 +90,7 @@
   {
    "name": "world",
    "files": 8,
-   "lines": 2535,
+   "lines": 2536,
    "deps": {
     "sim": 7,
     "core": 12,
@@ -121,7 +121,7 @@
   {
    "name": "economy",
    "files": 6,
-   "lines": 1632,
+   "lines": 1639,
    "deps": {
     "sim": 12,
     "world": 7,
@@ -248,6 +248,15 @@
    }
   },
   {
+   "name": "config",
+   "files": 2,
+   "lines": 657,
+   "deps": {
+    "sim": 1,
+    "world": 3
+   }
+  },
+  {
    "name": "persistence",
    "files": 4,
    "lines": 652,
@@ -257,15 +266,6 @@
     "powers": 1,
     "world": 2,
     "civilizations": 1
-   }
-  },
-  {
-   "name": "config",
-   "files": 2,
-   "lines": 645,
-   "deps": {
-    "sim": 1,
-    "world": 3
    }
   },
   {
@@ -388,7 +388,7 @@
   {
    "path": "src/civilizations/settlement.ts",
    "folder": "civilizations",
-   "lines": 406,
+   "lines": 408,
    "about": "Settlements: founding, the monthly cycle (economy -> demography -> construction -> health/migration), yearly upkeep (territory, education, access), transfer between civilizations and destruction."
   },
   {
@@ -400,13 +400,13 @@
   {
    "path": "src/civilizations/urban.ts",
    "folder": "civilizations",
-   "lines": 946,
+   "lines": 947,
    "about": "Urban development. Each settlement runs at most one construction project at a time, chosen by utility from its measured needs (housing pressure, food deficit, material shortages, unworked deposits, energy deficit, services per capita, threats, transport links)"
   },
   {
    "path": "src/config/balance.ts",
    "folder": "config",
-   "lines": 374,
+   "lines": 386,
    "about": "Balance parameters. Every gameplay coefficient lives here (not scattered as magic numbers) so it can be tuned, tested for sensitivity and adjusted at runtime from the developer panel."
   },
   {
@@ -502,7 +502,7 @@
   {
    "path": "src/economy/production.ts",
    "folder": "economy",
-   "lines": 895,
+   "lines": 902,
    "about": "Settlement economy (monthly): labour allocation, food, materials, industry, energy, services and household consumption — all in physical units that flow through the settlement's food store and the civilization's national market stock."
   },
   {
@@ -964,7 +964,7 @@
   {
    "path": "src/sim/bootstrap.ts",
    "folder": "sim",
-   "lines": 488,
+   "lines": 558,
    "about": "Seeding a new world: wildlife, optional fantasy monsters, and starting peoples."
   },
   {
@@ -1216,7 +1216,7 @@
   {
    "path": "src/world/environment.ts",
    "folder": "world",
-   "lines": 398,
+   "lines": 399,
    "about": "Environment & climate."
   },
   {
@@ -1283,6 +1283,11 @@
    "about": "Round 5, P2: what societies value (ethos), the missions they pursue, how much they differ, and where they settle."
   },
   {
+   "path": "tests/civilizations/fundedCondition.test.ts",
+   "cases": 2,
+   "about": ""
+  },
+  {
    "path": "tests/civilizations/modern-civ.test.ts",
    "cases": 6,
    "about": "Round-4 fixes that let modern civilizations keep building, go to space and govern themselves plausibly."
@@ -1305,6 +1310,11 @@
   {
    "path": "tests/civilizations/rush.test.ts",
    "cases": 17,
+   "about": ""
+  },
+  {
+   "path": "tests/civilizations/startCondition.test.ts",
+   "cases": 1,
    "about": ""
   },
   {
@@ -1598,6 +1608,16 @@
    "about": ""
   },
   {
+   "path": "tests/sim/developedFood.test.ts",
+   "cases": 10,
+   "about": "Round 11 part 1.2 (famine v2)."
+  },
+  {
+   "path": "tests/sim/developedSpread.test.ts",
+   "cases": 3,
+   "about": "Round 11 part 1.2 (famine v2, owner decision 2026-12-02): the towns of a developed nation follow a realistic rank-size spread (a few large, many small), the capital is usually but not always the largest, and no nation is emptied at the start."
+  },
+  {
    "path": "tests/sim/pace.test.ts",
    "cases": 10,
    "about": "Round 10: Slow pace. Placed humans take generations to settle and centuries to build cities; Standard pace is untouched (every lever exactly 1)."
@@ -1663,6 +1683,11 @@
    "about": "Task 8 part C (catastrophe realism): an airburst explodes in the air and leaves no crater; a geomagnetic storm's aurora shows whether or not anyone has electricity, and only electrified nations lose power."
   },
   {
+   "path": "tests/world/co2-airborne.test.ts",
+   "cases": 3,
+   "about": "Round 11: CO2 conversion."
+  },
+  {
    "path": "tests/world/fire-determinism.test.ts",
    "cases": 2,
    "about": "Regression (round 6): fires set outside ignite() were missing from the cached fire set, so a save made while they burned resumed differently (the reloaded world burned them, the running one did not)."
@@ -1686,8 +1711,13 @@
   },
   {
    "path": "scripts/condition-audit.ts",
-   "lines": 258,
+   "lines": 284,
    "about": "Round 11 building-condition audit (spec section 6.3)."
+  },
+  {
+   "path": "scripts/condition-diagnose.ts",
+   "lines": 141,
+   "about": "Round 11 building-condition diagnosis (fix round 2 of Task 6)."
   },
   {
    "path": "scripts/disease-audit.ts",

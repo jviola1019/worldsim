@@ -1,0 +1,15 @@
+diff --git a/src/economy/production.ts b/src/economy/production.ts
+index 065dda3..33f5101 100644
+--- a/src/economy/production.ts
++++ b/src/economy/production.ts
+@@ -297,7 +297,9 @@ export function settlementEconomy(sim: Sim, s: Settlement, civ: Civ, month: numb
+   // for local need plus a small marketable margin.
+   const nationalNeed = civ.population * BALANCE.foodNeedPerCapita;
+   const nationalShort = civ.stock[Good.FOOD] < nationalNeed * 0.33;
+-  let demandYear = nationalShort ? Infinity : needYear * (1 + gap) + needYear * 0.05;
++  // v7 option B (probe): in free months also refill this town's share of the national pool toward its reserve (still capped by staffing)
++  const refill = Math.max(0, nationalNeed * BALANCE.foodReserveYears - civ.stock[Good.FOOD]) * (s.pop / Math.max(1, civ.population));
++  let demandYear = nationalShort ? Infinity : needYear * (1 + gap) + needYear * 0.05 + refill;
+   // sort by food per worker
+   srcs.sort((a, b) => b.yieldYear / Math.max(1e-6, b.labor) - a.yieldYear / Math.max(1e-6, a.labor));
+   let producedMonth = 0;

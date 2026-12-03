@@ -1,0 +1,27 @@
+diff --git a/src/sim/bootstrap.ts b/src/sim/bootstrap.ts
+index cde4a64..351ca8c 100644
+--- a/src/sim/bootstrap.ts
++++ b/src/sim/bootstrap.ts
+@@ -17,7 +17,7 @@ import { BUILDINGS } from '../civilizations/buildings';
+ import { getSites } from '../economy/production';
+ import { findSite, placeBuilding } from '../civilizations/urban';
+ import { hasUnlocked } from '../technology/research';
+-import { cohortTotal } from '../population/demography';
++import { cohortTotal, workforceFromCohorts } from '../population/demography';
+ import { BALANCE } from '../config/balance';
+ import { cropSuitability } from '../economy/production';
+ import type { Sim } from './context';
+@@ -452,6 +452,13 @@ function layOutFarmland(sim: Sim, civ: Civ): void {
+  */
+ function fitNationToLand(sim: Sim, civ: Civ): void {
+   const towns = [...civ.settlements].map((id) => sim.w.settlements.get(id)!).filter((s) => s.mode === 'cohort');
++  // v6 option A (priced, not committed): a town starts with no more people than its farm tiles can staff (farmLabor per tile)
++  for (const s of towns) {
++    const labour = getSites(sim, s).farms * BALANCE.farmLabor * Math.max(0.03, 1 - clamp(civ.caps.farmMechanization, 0, 0.97));
++    const wf = workforceFromCohorts(s.cohorts, civ.caps.industry >= 0.5 ? 0.05 : 0.45);
++    const k = wf > 0 && labour < wf ? Math.max(labour / wf, 150 / Math.max(1, s.pop)) : 1;
++    if (k < 1) { s.cohorts = s.cohorts.map((v) => v * k); s.pop = cohortTotal(s.cohorts); s.food *= k; }
++  }
+   const need = towns.reduce((a, s) => a + townFoodTarget(s.pop), 0);
+   const have = towns.reduce((a, s) => a + ownFoodYear(sim, civ, s), 0);
+   const fit = need > 0 ? Math.min(1, have / need) : 1;

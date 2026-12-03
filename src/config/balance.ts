@@ -117,6 +117,16 @@ export const BALANCE = {
   foodSpoilage: 0.35,
   /** [S] Target food reserve, in years of need. */
   foodReserveYears: 0.6,
+  /** [S] Zipf exponent of a developed nation's town sizes at the start: the k-th largest town holds 1/k of the largest
+   *  (the rank-size rule as Wikipedia's "Zipf's law" summarises it, citing Auerbach 1913 and Gabaix 1999 QJE for the
+   *  explanation; the Gabaix abstract itself was not read). Exponent 1 is the value usually quoted for cities. */
+  startTownZipf: 1,
+  /** [S] Probability that a developed nation's capital is its largest town at the start (chosen, not fitted; no primate-city
+   *  share data was read for this round). The rest of the time a satellite of rank 2 or lower is larger. */
+  capitalLargest: 0.7,
+  /** [S] Births of a town scale by (1 - this x the nation's year-to-date unmet food need share): a nation short of food
+   *  grows less, a fed nation not at all (round 11 famine v4; a reserve-ratio pool throttled every small fed nation). */
+  growthDeficitCut: 1,
 
   // ---------------- materials & industry (units of goods per building per year)
   /** [S] Wood per year from a lumber camp at full staff. */
@@ -302,8 +312,10 @@ export const BALANCE = {
   co2Forcing: 5.35,
   /** [S] Equilibrium warming per W/m^2 (~3 C per CO2 doubling, IPCC AR6 central). */
   climateSensitivity: 0.8,
-  /** [S] Emission units -> ppm conversion for the 128x128 reference world (scaled by map area). Recalibrated when industrial extraction made fossil supply ~10x larger. */
-  emissionToPpm: 6e-11,
+  /** [E] Share of emitted carbon that stays in the atmosphere (the rest goes to ocean and land). Global Carbon Budget 2024 (Friedlingstein et al., ESSD 17:965): 1960-2023 about 44 %; 2014-2023 5.2 of 10.8 GtC/yr, about 48 %. Range 0.44-0.48. */
+  airborneFraction: 0.45,
+  /** [C] Emission units -> ppm conversion for the 128x128 reference world (scaled by map area). Sources: NOAA GML Mauna Loa annual growth (co2_gr_mlo.txt, copy in docs/data/round11/co2/) 2020-25 annual increases 1.84-3.33 ppm/yr (mean 2.56); GCB 2023 growth 2.79 ppm (GCB 2024, ESSD 17:965). Fit: 6e-11 -> 6.9e-12 (x0.115) so era-10 starts average 2.46 ppm/yr over years 1-10 (4 fit-set seeds; was 46.6 with airborneFraction 1). See docs/data/round11/co2/RESULT.md. */
+  emissionToPpm: 6.9e-12,
   /** [E] Round 8: CO2 (ppm) the climate's own feedbacks (permafrost, forests, ice) can release in total. */
   feedbackPoolPpm: 300,
 
