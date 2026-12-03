@@ -350,18 +350,18 @@ export const BALANCE = {
   condUnrest: 0.15,
   /** [S] Condition share below which the planner offers to repair a standing building (in place, flags kept). */
   condRepair: 0.5,
-  /** [S] Score of a repair in the planner's ranked wishes: above everyday needs such as libraries and parks, below crowded housing. */
-  repairScore: 3,
-  /** [S] Share of a building's labour a repair needs (it reworks, it does not rebuild). */
-  repairLabor: 0.5,
+  /** [S] Score of a repair in the planner's ranked wishes: level with a library, above a park, below crowded housing (3+) and a food shortage (2+). */
+  repairScore: 1.2,
+  /** [S] Share of a building's labour a repair needs (it reworks the building, it does not rebuild it). */
+  repairLabor: 0.3,
   /** [S] Share of a building's materials a repair needs. */
-  repairCost: 0.4,
+  repairCost: 0.25,
   /** [S] Condition a repaired building is restored to (share of full). */
   repairRestore: 0.9,
-  /** [S] Share of normal labour a rushed project needs (builders are pushed harder). */
-  rushLabor: 0.6,
-  /** [S] Share of normal materials a rushed project uses (shortcuts cost material). */
-  rushMaterials: 1.2,
+  /** [S] Share of normal labour a rushed project needs (builders are pushed harder). A rushed farm upgrade compounds with the farm upgrade's 0.4 labour share (0.4 x rushLabor). */
+  rushLabor: 0.5,
+  /** [S] Share of normal materials a rushed project draws; speed comes from labour, and the cost of haste is the faster wear (condRushWear). */
+  rushMaterials: 0.7,
   /** [S] Condition a rushed building starts at (share of full): built badly, below a new building. */
   rushStart: 0.55,
 

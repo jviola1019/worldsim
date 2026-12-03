@@ -1,16 +1,18 @@
 import { describe, it, expect } from 'vitest';
 import { makeSim } from '../helpers';
-import { rushPropensity, rushPressure, worstBuilding, hasCondition } from '../../src/civilizations/condition';
+import { rushPropensity, rushPressure, worstBuilding, hasCondition, REBUILD_YEARS } from '../../src/civilizations/condition';
+import { siegeTick } from '../../src/military/war';
 import { planConstruction, progressConstruction, placeBuilding, removeBuilding } from '../../src/civilizations/urban';
 import { transferSettlement, logRushChange } from '../../src/civilizations/settlement';
 import { triggerDisaster } from '../../src/world/environment';
 import { encodeWorld, decodeWorld } from '../../src/persistence/serialize';
 import { bldTiles } from '../../src/civilizations/territory';
 import { B } from '../../src/civilizations/buildingTypes';
+import { BUILDINGS } from '../../src/civilizations/buildings';
 import { GOOD_COUNT } from '../../src/world/resources';
 import { BLDF, type TileMap } from '../../src/world/tilemap';
 import { BALANCE } from '../../src/config/balance';
-import type { Civ, Institutions, Settlement } from '../../src/sim/types';
+import type { Army, Civ, Institutions, Settlement, War } from '../../src/sim/types';
 import type { Sim } from '../../src/sim/context';
 
 const COMMAND: Partial<Institutions> = { centralization: 0.9, stateEconomy: 0.9, militaryInfluence: 0.5, ruleOfLaw: 0.2, liberties: 0.1, competition: 0.1 };
@@ -30,6 +32,11 @@ function setup() {
   s.construction = null;
   s.planRetryTick = undefined;
   return { sim, s, civ, m: sim.w.map as TileMap };
+}
+
+/** Adopt a building's technology for the test civ (the planner only builds unlocked types). */
+function unlock(civ: Civ, building: number) {
+  if (!civ.unlocked.includes(building)) civ.unlocked.push(building);
 }
 
 function setInst(civ: Civ, inst: Partial<Institutions>) {
@@ -53,15 +60,18 @@ describe('rush propensity and pressure (condition.ts)', () => {
     expect(rushPropensity(civ)).toBeLessThan(0.3);
   });
 
-  it('ethos scales propensity: expansionist 1.3x, traditionalist 0.7x', () => {
+  it.each([
+    ['expansionist', 1.3],
+    ['traditionalist', 0.7],
+    ['militarist', 1.3],
+    ['ecological', 0.7],
+  ])('ethos scales propensity: %s is %sx', (key, mult) => {
     const { civ } = setup();
     setInst(civ, COMMAND);
     civ.ethos = undefined;
     const base = rushPropensity(civ);
-    civ.ethos = { key: 'expansionist', since: 0, strength: 1 };
-    expect(rushPropensity(civ)).toBeCloseTo(base * 1.3, 10);
-    civ.ethos = { key: 'traditionalist', since: 0, strength: 1 };
-    expect(rushPropensity(civ)).toBeCloseTo(base * 0.7, 10);
+    civ.ethos = { key: key as NonNullable<Civ['ethos']>['key'], since: 0, strength: 1 };
+    expect(rushPropensity(civ)).toBeCloseTo(base * mult, 10);
   });
 
   it('a disaster that destroyed buildings keeps pressure at 1 for five years', () => {
@@ -218,3 +228,94 @@ function freeTile(sim: Sim, s: Settlement): number {
   if (found < 0) throw new Error('no free tile in the test city');
   return found;
 }
+
+describe('planner order and rush flags (fix round)', () => {
+  it('a crowded city with a failing building builds housing, not the repair', () => {
+    const { sim, s, civ, m } = setup();
+    setInst(civ, DEMOCRACY);
+    unlock(civ, B.HOUSE);
+    s.pop = 1000;
+    const tile = freeTile(sim, s);
+    placeBuilding(sim, s, B.HUT, tile, 1); // adds housing, so set the shortfall after it
+    s.housing = 1163; // pressure pop/housing = 0.86: above the 0.85 housing threshold
+    m.cond[tile] = Math.round(0.3 * 255);
+    planConstruction(sim, s, civ);
+    expect(s.construction).not.toBeNull();
+    expect(s.construction!.repair).toBeFalsy();
+    expect(BUILDINGS[s.construction!.type].category).toBe('residential');
+  });
+
+  it('a city with a food deficit of 0.1 plants the farm, not the repair', () => {
+    const { sim, s, civ, m } = setup();
+    setInst(civ, DEMOCRACY);
+    unlock(civ, B.FARM);
+    civ.caps.farming = 1;
+    civ.acc.foodNeed = 100;
+    civ.acc.foodShort = 15; // national deficit 0.15, offered as 0.8 x 0.15 = 0.12 of local need
+    s.pop = 10;
+    const tile = freeTile(sim, s);
+    placeBuilding(sim, s, B.HUT, tile, 1);
+    s.housing = 100;
+    m.cond[tile] = Math.round(0.3 * 255);
+    planConstruction(sim, s, civ);
+    expect(s.construction).not.toBeNull();
+    expect(s.construction!.repair).toBeFalsy();
+    expect(s.construction!.type).toBe(B.FARM);
+  });
+
+  it('a command state never rushes a repair, even under rush pressure', () => {
+    const { sim, s, civ, m } = setup();
+    setInst(civ, COMMAND);
+    s.pop = 10;
+    s.housing = 100;
+    s.rebuildUntil = sim.year + 5; // rush pressure 1, propensity above 1
+    const tile = freeTile(sim, s);
+    placeBuilding(sim, s, B.HUT, tile, 1);
+    m.cond[tile] = Math.round(0.3 * 255);
+    planConstruction(sim, s, civ);
+    expect(s.construction!.repair).toBe(true);
+    expect(s.construction!.rush).toBeFalsy();
+  });
+
+  it('a rushing city that starts a repair keeps rushing and logs no rush_end', () => {
+    const { sim, s, civ, m } = setup();
+    setInst(civ, DEMOCRACY);
+    s.pop = 10;
+    s.housing = 100;
+    s.rushing = true;
+    s.rushingLogged = true;
+    const tile = freeTile(sim, s);
+    placeBuilding(sim, s, B.HUT, tile, 1);
+    m.cond[tile] = Math.round(0.3 * 255);
+    planConstruction(sim, s, civ);
+    expect(s.construction!.repair).toBe(true);
+    expect(s.rushing).toBe(true);
+    expect(logRushChange(sim, s)).toBeUndefined();
+  });
+
+  it('two rush flips inside one year log nothing (only the yearly sample is compared)', () => {
+    const { sim, s } = setup();
+    s.rushingLogged = false;
+    s.rushing = true;
+    s.rushing = false;
+    expect(logRushChange(sim, s)).toBeUndefined();
+    expect(s.rushingLogged).toBe(false);
+  });
+});
+
+describe('a sack marks the city for rebuilding (war.ts siegeTick)', () => {
+  it('a sacked city gets rebuildUntil = year + REBUILD_YEARS', () => {
+    const sim = makeSim('sack-test', 96, (c) => { c.settings.startEra = 4; });
+    sim.runYears(20);
+    const s = [...sim.w.settlements.values()].find((x) => x.civId && sim.w.civs.get(x.civId)?.alive)!;
+    const defender = sim.w.civs.get(s.civId)!;
+    const attacker = [...sim.w.civs.values()].find((c) => c.id !== defender.id && c.alive)!;
+    // one attacking army at the walls, its siege already complete: the next tick sacks the city
+    const war = { id: 990001, name: 'test war', attackers: [attacker.id], defenders: [defender.id], occupied: [], score: 0, end: undefined, casualties: {} } as unknown as War;
+    sim.w.wars.set(war.id, war);
+    const a = { id: 990002, civId: attacker.id, kind: 'army', manpower: 500, equipment: 1, training: 1, morale: 1, supply: 1, tier: 1, generalId: 0, x: s.x, y: s.y, state: 'sieging', targetId: s.id, targetKind: 'settlement', siege: 1, siegeTicks: 0, path: [] } as unknown as Army;
+    siegeTick(sim, a, attacker, war);
+    expect(s.occupiedBy).toBe(attacker.id);
+    expect(s.rebuildUntil).toBe(sim.year + REBUILD_YEARS);
+  });
+});

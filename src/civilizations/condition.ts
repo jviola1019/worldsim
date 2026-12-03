@@ -104,7 +104,7 @@ export function condFactor(s: Settlement): number {
 export const REBUILD_YEARS = 5;
 
 /** Ethos multipliers on the rush propensity (a rushing nation's ethos, not its builds). */
-const RUSH_ETHOS: Record<string, number> = { expansionist: 1.3, traditionalist: 0.7 };
+const RUSH_ETHOS: Record<string, number> = { expansionist: 1.3, traditionalist: 0.7, militarist: 1.3, ecological: 0.7 };
 
 /**
  * How readily the nation's CURRENT government rushes building: a command state (centralised, state-run,

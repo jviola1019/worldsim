@@ -452,7 +452,7 @@ function nearestName(sim: Sim, x: number, y: number): string {
   return best;
 }
 
-function siegeTick(sim: Sim, a: Army, civ: Civ, war: War | undefined): void {
+export function siegeTick(sim: Sim, a: Army, civ: Civ, war: War | undefined): void {
   const w = sim.w;
   const s = w.settlements.get(a.targetId);
   if (!s || !war || war.end || s.civId === civ.id || s.occupiedBy === civ.id) {

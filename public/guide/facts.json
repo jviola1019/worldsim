@@ -4,7 +4,7 @@
   "srcFiles": 153,
   "srcLines": 45162,
   "testFiles": 82,
-  "testCases": 582
+  "testCases": 587
  },
  "folders": [
   {
@@ -1304,7 +1304,7 @@
   },
   {
    "path": "tests/civilizations/rush.test.ts",
-   "cases": 12,
+   "cases": 17,
    "about": ""
   },
   {

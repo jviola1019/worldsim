@@ -57,12 +57,12 @@ describe('renovation', () => {
     const sim = makeSim('works-save', 48, (c) => { c.settings.startEra = 5; });
     sim.runYears(3);
     const s = [...sim.w.settlements.values()][0];
-    Object.assign(worksOf(s), { built: 7, builtUp: 3, renovated: 2, redeveloped: 1 });
-    // the years of development can already have repaired buildings (repaired is a counter the sim also advances)
-    const want = { ...worksOf(s) };
+    // the 3-year seeded run leaves repaired unset (no repair has run yet), so the scenario sets all five counters
+    expect(worksOf(s).repaired).toBeUndefined();
+    Object.assign(worksOf(s), { built: 7, builtUp: 3, renovated: 2, redeveloped: 1, repaired: 4 });
     sim.syncRng();
     const back = decodeWorld(encodeWorld(sim.w));
-    expect(back.settlements.get(s.id)!.works).toEqual(want);
+    expect(back.settlements.get(s.id)!.works).toEqual({ built: 7, builtUp: 3, renovated: 2, redeveloped: 1, repaired: 4 });
   });
 });
 

@@ -768,7 +768,7 @@ function startProject(sim: Sim, s: Settlement, civ: Civ, type: number, tile: num
   for (const [g, amt] of Object.entries(def.cost)) need[Good[g as GoodKey]] = amt as number;
   // the government's rush decision for this project (re-read each time, so a conquered city follows its new rulers)
   const rush = !repair && rushPropensity(civ) * rushPressure(sim, s) >= 1;
-  s.rushing = rush;
+  if (!repair) s.rushing = rush; // a repair is never rushed, so it does not end a rush programme
   // later tiers of farms & upgrades are cheaper (improving existing land); so is renovating a district as the same type
   const renovate = upgrade && !repair && def.category === 'residential' && sim.w.map.bld[tile] === type;
   let laborMult = (type === B.FARM && upgrade) || renovate ? 0.4 : 1;
@@ -799,7 +799,7 @@ export function progressConstruction(sim: Sim, s: Settlement, civ: Civ, builders
   const m = sim.w.map;
   // the site may have been lost (conquest, disaster)
   // (a repair whose building collapsed meanwhile is cancelled: there is nothing left to restore)
-  if (m.settle[job.tile] !== s.id || (!job.upgrade && m.bld[job.tile] !== B.CONSTRUCTION) || (job.repair && !hasCondition(m, job.tile))) {
+  if (m.settle[job.tile] !== s.id || (!job.upgrade && m.bld[job.tile] !== B.CONSTRUCTION) || (job.repair && (!hasCondition(m, job.tile) || m.bld[job.tile] !== job.type))) {
     cancelProject(sim, s);
     return;
   }
