@@ -3,7 +3,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import {
-  sizeBand, amenityShare, composeBlock, blockContext, blockSignature, isDetailTile, AMENITIES_BY_TIER, tierBand,
+  sizeBand, amenityShare, composeBlock, blockContext, blockSignature, isDetailTile, AMENITIES_BY_TIER, tierBand, HOME_KINDS,
   type BlockContext, type Lot, type NeighbourKind, AMENITY_KINDS,
 } from '../../src/rendering/cityBlocks';
 import { B } from '../../src/civilizations/buildingTypes';
@@ -225,5 +225,40 @@ describe('worn and scaffolded blocks', () => {
     expect(c.scaffold).toBe(true);
     expect(composeBlock(c).scaffold).toBe(true);
     expect(blockSignature(c)).not.toBe(before);
+  });
+});
+
+describe('fix round 1: rush scaffolding, signature, home-only wear', () => {
+  it('a rush job scaffolds its building on the tile, as a repair does', () => {
+    const sim = makeSim('scaffold-rush');
+    const m = sim.w.map;
+    const i = m.idx(14, 14);
+    m.bld[i] = B.HOUSE;
+    m.settle[i] = 1;
+    sim.w.settlements.set(1, { id: 1, bld: [], construction: { type: B.HOUSE, tile: i, progress: 0.5, need: [], labor: 0, upgrade: true, rush: true } } as never);
+    expect(blockContext(sim, i)!.scaffold).toBe(true);
+  });
+  it('a worn, scaffolded block does not share a signature with a neighbouring state', () => {
+    expect(blockSignature(ctx({ ineq: 0, worn: true, scaffold: true }))).not.toBe(blockSignature(ctx({ ineq: 1 })));
+  });
+  it('the roof wash and cracks sit on home lots only: never on shops, parks or yards', () => {
+    // a tile hash that gives this house block homes (others give it a park or amenities)
+    const homeH = Array.from({ length: 200 }, (_, k) => k * 7919 + 1).find((h) => composeBlock(ctx({ b: B.HOUSE, h })).lots.some((l) => HOME_KINDS.has(l.kind)))!;
+    const home = composeBlock(ctx({ b: B.HOUSE, worn: true, h: homeH }));
+    const homeLots = home.lots.filter((l) => HOME_KINDS.has(l.kind));
+    expect(homeLots.length).toBeGreaterThan(0);
+    expect(home.wash?.length).toBe(homeLots.length);
+    for (const w of home.wash ?? []) {
+      const l = homeLots.find((h) => h.x === w.x && h.y === w.y);
+      expect(l && w).toEqual({ x: l!.x, y: l!.y, w: l!.w, h: l!.h >> 1 });
+    }
+    for (const k of home.cracks ?? []) {
+      expect(homeLots.some((l) => k.x >= l.x && k.x < l.x + l.w && k.y >= l.y && k.y < l.y + l.h)).toBe(true);
+    }
+    for (const b of [B.MARKET, B.PARK]) {
+      const other = composeBlock(ctx({ b, worn: true }));
+      expect(other.wash ?? []).toEqual([]);
+      expect(other.cracks ?? []).toEqual([]);
+    }
   });
 });

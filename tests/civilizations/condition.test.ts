@@ -1,6 +1,6 @@
 ﻿import { describe, it, expect } from 'vitest';
 import { makeSim } from '../helpers';
-import { wearPerYear, conditionYearly, condFactor, conditionWord } from '../../src/civilizations/condition';
+import { wearPerYear, conditionYearly, condFactor, conditionWord, collapseTitle } from '../../src/civilizations/condition';
 import { placeBuilding, removeBuilding } from '../../src/civilizations/urban';
 import { bldTiles } from '../../src/civilizations/territory';
 import { B } from '../../src/civilizations/buildingTypes';
@@ -187,5 +187,12 @@ describe('conditionWord', () => {
     expect(conditionWord(0.6)).toBe('Fair');
     expect(conditionWord(0.4)).toBe('Poor');
     expect(conditionWord(0.2)).toBe('Failing');
+  });
+});
+
+describe('collapse headline copy', () => {
+  it('names the building that fell, or counts the buildings when several fell', () => {
+    expect(collapseTitle('Kesh', [B.TENEMENT])).toBe(`${BUILDINGS[B.TENEMENT].name} collapse in Kesh`);
+    expect(collapseTitle('Kesh', [B.TENEMENT, B.HOUSE, B.HOUSE])).toBe('3 buildings collapse in Kesh');
   });
 });

@@ -410,7 +410,7 @@ export class CityLayer {
     // worn: a 25 % dark wash over the roofs and crack lines; a repair in progress: scaffold poles and bars round each home
     if (plan.worn) {
       ctx.fillStyle = 'rgba(0,0,0,0.25)';
-      for (const l of plan.lots) if (l.kind !== 'park') ctx.fillRect(ox + l.x, oy + l.y, l.w, l.h >> 1);
+      for (const w of plan.wash ?? []) ctx.fillRect(ox + w.x, oy + w.y, w.w, w.h);
       ctx.fillStyle = '#2b2622';
       for (const k of plan.cracks ?? []) ctx.fillRect(ox + k.x, oy + k.y, 1, 3);
     }

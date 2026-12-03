@@ -57,6 +57,7 @@ export function conditionYearly(sim: Sim, s: Settlement, civ: Civ): void {
     m.cond[i] = wornCond(m.cond[i], wearPerYear(civ, (m.bldFlags[i] & BLDF.RUSHED) !== 0), i, sim.w.tick);
     if (m.cond[i] < BALANCE.condCollapse * 255 && sim.rng.chance(BALANCE.condCollapseRate)) failing.push(i);
   }
+  const lost = failing.map((i) => m.bld[i]);
   for (const i of failing) {
     const housing = BUILDINGS[m.bld[i]]?.housing ?? 0;
     removeBuilding(sim, i, true);
@@ -66,7 +67,7 @@ export function conditionYearly(sim: Sim, s: Settlement, civ: Civ): void {
     logEvent(sim, {
       type: 'building_collapse',
       cat: 'disaster',
-      title: `Buildings collapsed in ${s.name}`,
+      title: collapseTitle(s.name, lost),
       civs: [civ.id],
       settlements: [s.id],
       x: s.x,
@@ -158,6 +159,11 @@ export function conditionWord(c: number): 'Good' | 'Fair' | 'Poor' | 'Failing' {
 /** The inspector's Condition value: the word and the percent, so colour is never the only signal (WCAG 1.4.1). */
 export function conditionLabel(c: number): string {
   return `${conditionWord(c)} · ${Math.round(c * 100)} %`;
+}
+
+/** The collapse headline: the building that fell by name, or a count when several fell. */
+export function collapseTitle(city: string, lost: number[]): string {
+  return lost.length === 1 ? `${BUILDINGS[lost[0]].name} collapse in ${city}` : `${lost.length} buildings collapse in ${city}`;
 }
 
 /** Share of a city's standing buildings built under a rush order (RUSHED). Computed on read; no sim state. */

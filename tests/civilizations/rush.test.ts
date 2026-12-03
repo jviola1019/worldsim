@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { makeSim } from '../helpers';
-import { rushPropensity, rushPressure, worstBuilding, hasCondition, REBUILD_YEARS } from '../../src/civilizations/condition';
+import { rushPropensity, rushPressure, rushReason, worstBuilding, hasCondition, REBUILD_YEARS } from '../../src/civilizations/condition';
 import { siegeTick } from '../../src/military/war';
 import { planConstruction, progressConstruction, placeBuilding, removeBuilding } from '../../src/civilizations/urban';
 import { transferSettlement, logRushChange } from '../../src/civilizations/settlement';
@@ -131,14 +131,14 @@ describe('rushed construction (urban.ts planner)', () => {
     const { sim, s } = setup();
     s.rushing = true;
     s.rushingLogged = false;
-    expect(logRushChange(sim, s)?.type).toBe('rush_start');
+    expect(logRushChange(sim, s)?.title).toBe(`${s.name} rushes new building as ${rushReason(sim, s)}`);
     expect(logRushChange(sim, s)).toBeUndefined();
     s.rushing = false;
     expect(logRushChange(sim, s)?.title).toBe(`${s.name} ends its rushed building programme`);
     s.rushing = false;
     s.rushingLogged = true;
     s.transferredYear = sim.year;
-    expect(logRushChange(sim, s)?.title).toBe(`${s.name} ends its rushed building programme under its new rulers`);
+    expect(logRushChange(sim, s)?.title).toBe(`${s.name}'s new rulers halt the rushed building programme`);
   });
 
   it('the planner offers repair for a building below 50 % and restores it to 90 %', () => {

@@ -356,9 +356,10 @@ export function logRushChange(sim: Sim, s: Settlement): HistoryEvent | undefined
   if (rushing === (s.rushingLogged === true)) return undefined;
   s.rushingLogged = rushing;
   const base = { cat: 'economy' as const, civs: [s.civId], settlements: [s.id], x: s.x, y: s.y, importance: 1 };
-  if (rushing) return logEvent(sim, { type: 'rush_start', title: `${s.name} rushes its building as ${rushReason(sim, s)}`, ...base });
+  if (rushing) return logEvent(sim, { type: 'rush_start', title: `${s.name} rushes new building as ${rushReason(sim, s)}`, ...base });
   const newRulers = s.transferredYear !== undefined && sim.year - s.transferredYear <= 1;
-  return logEvent(sim, { type: 'rush_end', title: `${s.name} ends its rushed building programme${newRulers ? ' under its new rulers' : ''}`, ...base });
+  const title = newRulers ? `${s.name}'s new rulers halt the rushed building programme` : `${s.name} ends its rushed building programme`;
+  return logEvent(sim, { type: 'rush_end', title, ...base });
 }
 
 function famineCauses(sim: Sim, s: Settlement) {
