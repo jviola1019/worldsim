@@ -9,6 +9,7 @@ import { mergeSmallBands, placePerson, spawnBand } from '../../src/population/ba
 import { encodeWorld } from '../../src/persistence/serialize';
 import { foundSettlement } from '../../src/civilizations/settlement';
 import { createPerson } from '../../src/population/persons';
+import { boundaryPopulation, ledgerNet, emptyLedger, type PopLedger } from '../../src/population/ledger';
 import { declareWar } from '../../src/politics/diplomacy';
 import type { Sim } from '../../src/sim/context';
 
@@ -23,6 +24,25 @@ function dryRun(sim: Sim): { x: number; y: number } {
     }
   }
   throw new Error('no dry run');
+}
+
+/** Ledger snapshot (as ledger.test.ts): boundary population and ledgers for the world and every civ. */
+function snapLedger(sim: Sim) {
+  return {
+    world: boundaryPopulation(sim),
+    wl: { ...(sim.w.popLedger ?? emptyLedger()) } as PopLedger,
+    civs: new Map([...sim.w.civs.values()].map((c) => [c.id, { p: boundaryPopulation(sim, c.id), l: { ...(c.ledger ?? emptyLedger()) } as PopLedger }])),
+  };
+}
+/** Largest absolute gap between the population change and the signed ledger components. */
+function ledgerResidual(sim: Sim, a: ReturnType<typeof snapLedger>): number {
+  const b = snapLedger(sim);
+  let worst = Math.abs(b.world - a.world - ledgerNet(a.wl, b.wl));
+  for (const [id, c] of b.civs) {
+    const p = a.civs.get(id);
+    worst = Math.max(worst, Math.abs(c.p - (p?.p ?? 0) - ledgerNet(p?.l, c.l)));
+  }
+  return worst;
 }
 
 describe('mergeSmallBands', () => {
@@ -195,6 +215,30 @@ describe('mergeSmallBands', () => {
     expect(next!.bandId).toBe(stay.id); // the leader is a member of the tribe's band, not a phantom
     expect(stay.members).toContain(next!.id);
     expect(S.heirId).toBe(0);
+  });
+
+  it('a band-only tribe whose ruler merges away, with only children left, seats its oldest child and creates no person', () => {
+    const sim = realistic('merge-children-only');
+    const { x, y } = dryRun(sim);
+    const ruler = spawnBand(sim, x, y, 'human', 1, undefined, true, { female: true, age: 45 })!;
+    const S = sim.w.civs.get(ruler.civId)!;
+    S.inst.hereditary = 1;
+    const stay = spawnBand(sim, x + 6, y, 'human', 1, S, true, { female: false, age: 8 })!; // child, age 8
+    const older = createPerson(sim, { born: sim.year - 12, female: true, species: 'human', civId: S.id, bandId: stay.id, cultureId: S.cultureId, religionId: 0, job: 'child' });
+    stay.members.push(older.id);
+    spawnBand(sim, x + 2, y, 'human', 3);
+    const personsBefore = sim.w.persons.size;
+    const before = snapLedger(sim);
+    mergeSmallBands(sim);
+    expect(S.alive).toBe(true);
+    expect(sim.w.persons.size).toBe(personsBefore); // no new person is made
+    const next = sim.w.persons.get(S.rulerId);
+    expect(next).toBeDefined();
+    expect(next!.id).toBe(older.id); // the oldest living member of the tribe
+    expect(next!.civId).toBe(S.id);
+    expect(next!.bandId).toBe(stay.id);
+    expect(stay.members).toContain(next!.id);
+    expect(ledgerResidual(sim, before)).toBeLessThan(1e-9);
   });
 
   it('merged tribe ends through killCiv and leaves no relations', () => {

@@ -145,34 +145,40 @@ export function createLeader(sim: Sim, civ: Civ, role: Person['role'] = 'ruler')
     }
     if (best) return best;
   }
-  // a civ with no capital (band-only) seats its leader in its largest band: one of that band's adults if there is one
-  // (no new person, so the population ledger still reconciles), otherwise a new person placed in the band
-  const home = cap ? undefined : [...w.bands.values()].filter((b) => b.civId === civ.id).sort((a, b) => b.members.length - a.members.length || a.id - b.id)[0];
-  if (home) {
+  // A civ with no capital (band-only) seats its oldest living member from its own bands, adults (25+) first.
+  // No person is created, so the population ledger still reconciles. Bands are never empty, so this finds one.
+  if (!cap) {
     let best: Person | undefined;
-    for (const id of home.members) {
-      const p = w.persons.get(id);
-      if (!ofCiv(civ, p) || sim.year - p.born < 25) continue;
-      if (!best || p.skills.admin + p.skills.diplomacy > best.skills.admin + best.skills.diplomacy) best = p;
+    for (const b of w.bands.values()) {
+      if (b.civId !== civ.id) continue;
+      for (const id of b.members) {
+        const p = w.persons.get(id);
+        if (!ofCiv(civ, p) || p.bandId !== b.id) continue;
+        if (!best || rankAge(sim, p) > rankAge(sim, best) || (rankAge(sim, p) === rankAge(sim, best) && p.id < best.id)) best = p;
+      }
     }
     if (best) return best;
   }
+  // shortcut: no living member of any band (unreachable from the merge path, which ends such a civ in killCiv); a bandless person is made here
   const religion = civ.stateReligion || cap?.religions[0]?.id || 0;
   const phon = phonOfCulture(sim, civ.cultureId);
-  const p = createPerson(sim, {
+  return createPerson(sim, {
     born: sim.year - rng.int(32, 58),
     species: civ.species,
     civId: civ.id,
     settlementId: civ.capital,
-    bandId: home?.id ?? 0,
     cultureId: civ.cultureId,
     religionId: religion,
     role,
     notable: true,
     family: phon ? makeName(rng, phon, 'family') : undefined,
   });
-  home?.members.push(p.id);
-  return p;
+}
+
+/** Adults (25 or over) rank above children; within each group the older person ranks higher. */
+function rankAge(sim: Sim, p: Person): number {
+  const age = sim.year - p.born;
+  return (age >= 25 ? 1000 : 0) + age;
 }
 
 export function crown(sim: Sim, civ: Civ, person: Person, how: 'founded' | 'inherited' | 'elected' | 'chosen' | 'seized'): void {
