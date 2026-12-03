@@ -124,6 +124,9 @@ export const BALANCE = {
   /** [S] Probability that a developed nation's capital is its largest town at the start (chosen, not fitted; no primate-city
    *  share data was read for this round). The rest of the time a satellite of rank 2 or lower is larger. */
   capitalLargest: 0.7,
+  /** [S] Births of a town scale by (1 - this x the nation's year-to-date unmet food need share): a nation short of food
+   *  grows less, a fed nation not at all (round 11 famine v4; a reserve-ratio pool throttled every small fed nation). */
+  growthDeficitCut: 1,
 
   // ---------------- materials & industry (units of goods per building per year)
   /** [S] Wood per year from a lumber camp at full staff. */

@@ -13,6 +13,9 @@ import { getSites } from '../../src/economy/production';
 import { Good } from '../../src/world/resources';
 import { cohortMonth, mortalitySchedule, healthIndices, emptyFlows } from '../../src/population/demography';
 import { tfrFor } from '../../src/population/demography';
+import { townFertility } from '../../src/civilizations/settlement';
+import { fertilityTransition } from '../../src/population/demography';
+import { birthPaceMult } from '../../src/sim/pace';
 import type { Sim } from '../../src/sim/context';
 import type { Settlement, Civ } from '../../src/sim/types';
 
@@ -121,5 +124,22 @@ describe('population grows only where food is available', () => {
     const civ = [...sim.w.civs.values()].find((c) => c.settlements.length)!;
     const s = sim.w.settlements.get([...civ.settlements][0])!;
     expect(yearGrowth(sim, s, civ, 1)).toBeGreaterThan(0);
+  });
+});
+
+describe('a nation short of food has fewer births (round 11 famine v4)', () => {
+  it('a town re-births in proportion to the nation unmet food need so far this year, and a nation with no shortage is not throttled', () => {
+    const sim = SIMS[SIMS.length - 1];
+    const civ = [...sim.w.civs.values()].find((c) => c.settlements.length)!;
+    const s = sim.w.settlements.get([...civ.settlements][0])!;
+    const q0 = mortalitySchedule(healthIndices(civ, s.prosperity), s.species)[0];
+    const saved = { need: civ.acc.foodNeed, short: civ.acc.foodShort };
+    try {
+      civ.acc.foodNeed = 100; civ.acc.foodShort = 0;
+      const fed = townFertility(sim, s, civ, q0, 1);
+      expect(fed, 'no shortage: births as before').toBeCloseTo(tfrFor(civ, s, q0, 1, s.species) * birthPaceMult(sim.w.meta.settings, fertilityTransition(civ, s, q0)), 9);
+      civ.acc.foodShort = 40;
+      expect(townFertility(sim, s, civ, q0, 1), 'short by 40% of need: births times 0.6').toBeCloseTo(fed * 0.6, 9);
+    } finally { civ.acc.foodNeed = saved.need; civ.acc.foodShort = saved.short; }
   });
 });
