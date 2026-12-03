@@ -1,0 +1,4 @@
+option	obs_e10_famine_sum	real_e10_famine_sum	worst_nation_y20(starvation-only ratio, min over 12)	start_pop_obs_e10	start_pop_change	advance: worlds gaining era (6 per combo)
+baseline v5c (8175db0 tree, no fix)	1893298	827368	civ7 0.455	18149510	+0.0%	god era 10=6/6 god era 4=6/6 god era 7=6/6 realistic era 10=6/6 realistic era 4=6/6 realistic era 7=6/6
+A staff-aware start fit	0	0	civ7 0.436	1548698	-91.5%	god era 10=0/6 god era 4=6/6 god era 7=3/6 realistic era 10=0/6 realistic era 4=6/6 realistic era 7=6/6
+E farm cap at workforce (identical to baseline as placed)	1893298	827368	civ7 0.455	18149510	+0.0%	god era 10=6/6 god era 4=6/6 god era 7=6/6 realistic era 10=6/6 realistic era 4=6/6 realistic era 7=6/6
