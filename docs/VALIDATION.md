@@ -478,6 +478,22 @@ CPU time of the pixel work per refresh pass, in Node (not browser frame time):
   - **`long-run.yml`** was triggered manually for the first time (owner's decision): Long-run validation #1 on `dc771b2` **succeeded** (16:07–16:12 UTC).
   - **The gate works.** On `dc771b2`, the push started CI #44 and no Pages run. When CI #44 succeeded, "Deploy to GitHub Pages" #15 started from `workflow_run` on the same commit and **succeeded**. On `d5b8b7f` (the e2e fix): CI #43 success, Pages #14 success.
 
+## R11. Round 11 founders: how founder count and spread decide growth (2026-12-03)
+
+Command: `npx tsx scripts/founders-audit.ts 2,10,50,100 clustered,regional,scattered 20 300` (CHECKPOINT=out/founders-ckpt). Full table, limits and class rules: `docs/data/round11/founders/audit.md`; per-run records: `audit.json`; timing: `timing.txt`. 96 x 96 map, Realistic preset (natural wildlife, no starting civs), 20 seeds, 300 years, 260 runs in 5,306 s on a shared machine (one measurement).
+
+Plain words:
+- **Two founders always died out** (20 of 20 in each spread). This is the close-kin rule (a lone couple cannot raise children who pair), not a simulation gap.
+- **Ten founders** grew in 17 of 20 runs when clustered, but in only 3 of 20 when regional and 2 of 20 when scattered. Dying out was the common outcome in the other two spreads (17 of 20 regional, 18 of 20 scattered).
+- **Fifty founders** grew in every clustered and regional run. Scattered founders grew in 15 of 20, died out in 3 and stalled in 2.
+- **One hundred founders** grew in all 60 runs. Spread still changed the size: median population at year 300 was 10,430 clustered, 8,866 regional and 4,636 scattered.
+- **Observer control** (start headcount 93 to 129, median 120): all 20 grew, median population at year 300 of 60,968.
+- The stalls class never occurred in any cell. Tribes ended by merging (the "Merged into" cause) at year 300, median: 0 for every clustered cell; 15 (regional) and 23 (scattered) at N=50; 17 (regional) and 54 (scattered) at N=100.
+
+Limits: one map size; Realistic settings only; the close-kin rule is the only genetics; band merges inside one civ are not counted as merges. These are simulation outputs under these rules and do not predict real founder events.
+
+Gate on branch r11-founders (2026-12-03), logs outside the repo: `npx tsc --noEmit` exit 0; `npx vitest run` 84 files, 938 tests passed (709 s, load from other jobs on the machine); `npm run build` exit 0; `npm run e2e` exit 1 (the Realistic checks pass; the founders check "the picker shows two labelled radio groups" fails and then `getByLabel('Woman')` times out); `npm run a11y` exit 1 (8 axe checks pass, then `axe.run arguments are invalid` at "dock tools open"). Neither e2e failure has been diagnosed. Task 3 recorded e2e 142/142 and a11y 86/86 at 6ea5b9b, before the round-11 merge d7c6e1d; whether the round-11 merge or the environment caused these is not established.
+
 ## R6. Round 6: close-up cities, planning rule, design review (2026-11-19)
 
 Environment: the same cloud container (Chromium only, **not** a phone). Raw outputs are in [`docs/data/round6/`](data/round6/).

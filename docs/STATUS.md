@@ -60,6 +60,8 @@ Evidence for every figure is in [VALIDATION.md](VALIDATION.md); performance is i
 
 ## Round 11 (famine wave, branch r11-famine-merged; code 05b6c26, docs 6a6d4a4)
 
+- **Founders audit (branch r11-founders, task 4).** Measured, not tuned: with Realistic rules, 2 founders always die out (the close-kin rule), 10 founders grow in 17 of 20 runs only when clustered (3 of 20 regional, 2 of 20 scattered), and 50 or 100 founders grow in most runs. Observer control: 20 of 20 grow. Numbers and limits: VALIDATION §R11, `docs/data/round11/founders/audit.md`.
+
 - **CO2 calibration (branch r11-co2, commits 78c8ca8, d22663a, 055c44e and the fix round).** Airborne fraction 0.45 [E] (GCB 2024) and `emissionToPpm` 6.9e-12 [C]. Fit set (4 seeds): era-10 years 1-10 mean 2.455 ppm/yr (was 46.6). Held-out set (8 new seeds): mean 2.175 ppm/yr, which misses the 2.2-2.6 band; per world, 2 of 12 (fit realistic-1 and held-out observer-3, both 1.823) are 0.017 below NOAA's 2020-25 floor of 1.84, though inside its 2000-2025 range (1.54-3.33); accepted by ruling, not retuned. Tipping does not fire in 60-year era-10 runs (year-60 anomaly 0.82-1.46 C). Population at year 60 is +6.8 %; the 300-year re-measure (including whether the 0.004 decay double-counts the sink) is pending. Source: `docs/data/round11/co2/RESULT.md`.
 - **CO2 long-run risk (open):** population at year 60 is +6.8 % against the baseline, a consequence of less warming. The 300-year era-10 re-measure is pending; it will also check whether the 0.004 decay term double-counts the sink (about 21 % of the emissions term at year 60).
 

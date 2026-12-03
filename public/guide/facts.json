@@ -1699,6 +1699,11 @@
    "about": "Round 10 addendum: events audit."
   },
   {
+   "path": "scripts/founders-audit.ts",
+   "lines": 252,
+   "about": "Round 11 founders audit (task 4): does founder count and spread decide whether a Realistic world grows?"
+  },
+  {
    "path": "scripts/lib/checkpoint.ts",
    "lines": 37,
    "about": "Round 10 addendum: resumable long runs."
