@@ -7,7 +7,7 @@ import { makeSim } from '../helpers';
 import { B } from '../../src/civilizations/buildingTypes';
 import type { HistoryEvent, Settlement } from '../../src/sim/types';
 
-const ev = (o: Partial<HistoryEvent>): HistoryEvent => ({ id: 1, tick: 0, year: 10, type: 'rush_start', cat: 'economy', title: 'Kesh rushes new building as the city overflows', text: '', civs: [3], settlements: [], persons: [], x: 0, y: 0, importance: 1, ...o } as HistoryEvent);
+const ev = (o: Partial<HistoryEvent>): HistoryEvent => ({ id: 1, tick: 0, year: 10, type: 'rush_start', cat: 'economy', title: 'Kesh rushes new buildings as the city overflows', text: '', civs: [3], settlements: [], persons: [], x: 0, y: 0, importance: 1, ...o } as HistoryEvent);
 
 /** Expand a Preact vnode tree (function components included) to its visible text: no DOM needed. */
 function textOf(n: unknown): string {
@@ -45,7 +45,7 @@ describe('inspector condition row', () => {
 describe('feed posts for condition events', () => {
   it('headlines a rush in its plain sentence, era-wrapped', () => {
     const sim = makeSim('feed-cond');
-    expect(headlineFor(sim, ev({ type: 'rush_start' }))).toBe('It is recorded in the year 10: Kesh rushes new building as the city overflows.');
+    expect(headlineFor(sim, ev({ type: 'rush_start' }))).toBe('It is recorded in the year 10: Kesh rushes new buildings as the city overflows.');
     expect(headlineFor(sim, ev({ type: 'rush_end', title: "Kesh's new rulers halt the rushed building programme" }))).toBe("It is recorded in the year 10: Kesh's new rulers halt the rushed building programme.");
   });
   it('a collapse, a rush start or end is postable to its nation; other importance-1 events are not', () => {

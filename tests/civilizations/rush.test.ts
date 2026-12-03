@@ -131,7 +131,7 @@ describe('rushed construction (urban.ts planner)', () => {
     const { sim, s } = setup();
     s.rushing = true;
     s.rushingLogged = false;
-    expect(logRushChange(sim, s)?.title).toBe(`${s.name} rushes new building as ${rushReason(sim, s)}`);
+    expect(logRushChange(sim, s)?.title).toBe(`${s.name} rushes new buildings as ${rushReason(sim, s)}`);
     expect(logRushChange(sim, s)).toBeUndefined();
     s.rushing = false;
     expect(logRushChange(sim, s)?.title).toBe(`${s.name} ends its rushed building programme`);
