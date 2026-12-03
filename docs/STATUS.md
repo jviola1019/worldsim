@@ -58,6 +58,16 @@ Evidence for every figure is in [VALIDATION.md](VALIDATION.md); performance is i
 | Duplicate league names | Fixed (pre-existing bug) | sports uniqueness test |
 | Final whole-branch review | 1 critical and 3 important findings fixed with tests (close-up cache thrash at large screens, reduce-motion weather, 2×2 access, a doc correction) | VALIDATION §R6 |
 
+## Round 11 (famine wave, branch r11-famine-merged; code 05b6c26, docs 6a6d4a4)
+
+- **Famine targets are not met.** Observer e10 famine sum 2,449,828 (target <= 1.52M); realistic e10 1,479,100 (target <= 0.72M). Source: `docs/data/round11/t8d-famine/RESULT.md`, `merged/final2/`.
+- **Worst-nation target is met** on the committed code: 0.777 (target >= 0.50), realistic-e7-famine-1 civ7. The probe-B measure of 0.987 is not reproduced (B used a trailing refit; HEAD uses a top-up layout after the cap).
+- Option B (staffed-farm output, cap by free labour, top-up after the cap) is committed. Finding [3] (fit before construction) is not applied: it breaks housing-to-pop and jobs.
+- Three developed-start towns still miss their reserve target after the cap, listed as `KNOWN_GAPS` in `tests/sim/developedFood.test.ts`. Open owner decision.
+- Gate: tsc exit 0; full vitest 897/899 (ethos and refugia timed out under 8 workers, both 10/10 alone); build exit 0.
+- Options table: `docs/data/round11/t8d-famine/merged/options/options-table.md`.
+- Open: the decision also asked to "find why developed-start towns produce only 75-90% of the food they were sized for in the first decade, fix that, and remeasure". Option B changes which food is counted (staffed farms), not the production shortfall. The cause is not diagnosed in round 11.
+
 ## Round 10 (nation count, Realistic sandbox, Slow pace, medium-themed feed, era typography, accessibility, game modes)
 
 | Item | Status | Evidence |

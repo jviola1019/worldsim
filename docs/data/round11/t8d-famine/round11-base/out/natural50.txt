@@ -1,0 +1,6 @@
+WORST20	observer-e1-hash-a	civ-1	Infinity
+RUN	observer-e1-hash-a	years 50	famine50 0	famine1-10 0	firstFamine none	nations0 0	nations_end 5	nationPop0 0	shortShare0 0.0000	capShareMed NaN	capLargestFrac NaN	slopeMed NaN	minTown0 Infinity	worldPop_end 367	poolOverNeed_end 0.201
+WORST20	observer-e1-hash-b	civ-1	Infinity
+RUN	observer-e1-hash-b	years 50	famine50 0	famine1-10 0	firstFamine none	nations0 0	nations_end 5	nationPop0 0	shortShare0 0.0000	capShareMed NaN	capLargestFrac NaN	slopeMed NaN	minTown0 Infinity	worldPop_end 261	poolOverNeed_end 0.000
+WORST20	observer-e1-hash-c	civ-1	Infinity
+RUN	observer-e1-hash-c	years 50	famine50 0	famine1-10 0	firstFamine none	nations0 0	nations_end 5	nationPop0 0	shortShare0 0.0000	capShareMed NaN	capLargestFrac NaN	slopeMed NaN	minTown0 Infinity	worldPop_end 305	poolOverNeed_end 0.016

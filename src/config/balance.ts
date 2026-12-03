@@ -117,6 +117,16 @@ export const BALANCE = {
   foodSpoilage: 0.35,
   /** [S] Target food reserve, in years of need. */
   foodReserveYears: 0.6,
+  /** [S] Zipf exponent of a developed nation's town sizes at the start: the k-th largest town holds 1/k of the largest
+   *  (the rank-size rule as Wikipedia's "Zipf's law" summarises it, citing Auerbach 1913 and Gabaix 1999 QJE for the
+   *  explanation; the Gabaix abstract itself was not read). Exponent 1 is the value usually quoted for cities. */
+  startTownZipf: 1,
+  /** [S] Probability that a developed nation's capital is its largest town at the start (chosen, not fitted; no primate-city
+   *  share data was read for this round). The rest of the time a satellite of rank 2 or lower is larger. */
+  capitalLargest: 0.7,
+  /** [S] Births of a town scale by (1 - this x the nation's year-to-date unmet food need share): a nation short of food
+   *  grows less, a fed nation not at all (round 11 famine v4; a reserve-ratio pool throttled every small fed nation). */
+  growthDeficitCut: 1,
 
   // ---------------- materials & industry (units of goods per building per year)
   /** [S] Wood per year from a lumber camp at full staff. */

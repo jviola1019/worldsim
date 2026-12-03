@@ -1,0 +1,124 @@
+observer:10:famine-1	civ1	towns 3	pop 525745	excessNation(need) 0	excessTown(need) 119858	excessNation(reserve) 0	excessTown(reserve) 187571
+observer:10:famine-1	civ2	towns 6	pop 1501260	excessNation(need) 0	excessTown(need) 0	excessNation(reserve) 0	excessTown(reserve) 212009
+observer:10:famine-1	civ3	towns 4	pop 612392	excessNation(need) 0	excessTown(need) 0	excessNation(reserve) 0	excessTown(reserve) 0
+observer:10:famine-1	civ4	towns 3	pop 466336	excessNation(need) 0	excessTown(need) 217988	excessNation(reserve) 0	excessTown(reserve) 242689
+observer:10:famine-1	civ5	towns 2	pop 319498	excessNation(need) 0	excessTown(need) 3637	excessNation(reserve) 0	excessTown(reserve) 42210
+observer:10:famine-1	civ6	towns 3	pop 156676	excessNation(need) 0	excessTown(need) 22905	excessNation(reserve) 0	excessTown(reserve) 26963
+observer:10:famine-1	civ7	towns 4	pop 98462	excessNation(need) 0	excessTown(need) 5932	excessNation(reserve) 0	excessTown(reserve) 25449
+observer:10:famine-1	civ8	towns 2	pop 6450	excessNation(need) 0	excessTown(need) 0	excessNation(reserve) 0	excessTown(reserve) 1494
+observer:10:famine-1	civ9	towns 3	pop 128980	excessNation(need) 0	excessTown(need) 3661	excessNation(reserve) 0	excessTown(reserve) 33388
+observer:10:famine-1	civ10	towns 3	pop 27256	excessNation(need) 6090	excessTown(need) 9573	excessNation(reserve) 14027	excessTown(reserve) 15315
+TOTAL	observer:10:famine-1	pop 3843054	excessNation(need) 6090	excessTown(need) 383554	excessNation(reserve) 14027	excessTown(reserve) 787089
+observer:10:famine-2	civ1	towns 4	pop 834824	excessNation(need) 0	excessTown(need) 50310	excessNation(reserve) 0	excessTown(reserve) 247665
+observer:10:famine-2	civ2	towns 4	pop 898608	excessNation(need) 0	excessTown(need) 13611	excessNation(reserve) 0	excessTown(reserve) 170256
+observer:10:famine-2	civ3	towns 4	pop 770285	excessNation(need) 0	excessTown(need) 31343	excessNation(reserve) 0	excessTown(reserve) 161650
+observer:10:famine-2	civ4	towns 3	pop 345881	excessNation(need) 0	excessTown(need) 61301	excessNation(reserve) 0	excessTown(reserve) 144374
+observer:10:famine-2	civ5	towns 3	pop 530438	excessNation(need) 0	excessTown(need) 49151	excessNation(reserve) 0	excessTown(reserve) 122526
+observer:10:famine-2	civ6	towns 3	pop 682574	excessNation(need) 0	excessTown(need) 79398	excessNation(reserve) 0	excessTown(reserve) 134994
+observer:10:famine-2	civ7	towns 1	pop 118509	excessNation(need) 0	excessTown(need) 0	excessNation(reserve) 0	excessTown(reserve) 0
+observer:10:famine-2	civ8	towns 3	pop 109514	excessNation(need) 0	excessTown(need) 54921	excessNation(reserve) 0	excessTown(reserve) 67926
+observer:10:famine-2	civ9	towns 2	pop 34573	excessNation(need) 0	excessTown(need) 22112	excessNation(reserve) 4173	excessTown(reserve) 23543
+observer:10:famine-2	civ10	towns 1	pop 8521	excessNation(need) 0	excessTown(need) 0	excessNation(reserve) 0	excessTown(reserve) 0
+TOTAL	observer:10:famine-2	pop 4333727	excessNation(need) 0	excessTown(need) 362146	excessNation(reserve) 4173	excessTown(reserve) 1072934
+observer:10:famine-3	civ1	towns 3	pop 714325	excessNation(need) 0	excessTown(need) 0	excessNation(reserve) 0	excessTown(reserve) 57238
+observer:10:famine-3	civ2	towns 4	pop 649382	excessNation(need) 0	excessTown(need) 51155	excessNation(reserve) 0	excessTown(reserve) 162428
+observer:10:famine-3	civ3	towns 3	pop 82355	excessNation(need) 25705	excessTown(need) 56518	excessNation(reserve) 46949	excessTown(reserve) 63118
+observer:10:famine-3	civ4	towns 2	pop 338037	excessNation(need) 0	excessTown(need) 0	excessNation(reserve) 0	excessTown(reserve) 14201
+observer:10:famine-3	civ5	towns 3	pop 379175	excessNation(need) 0	excessTown(need) 99231	excessNation(reserve) 0	excessTown(reserve) 177751
+observer:10:famine-3	civ6	towns 5	pop 1001538	excessNation(need) 0	excessTown(need) 188400	excessNation(reserve) 0	excessTown(reserve) 323358
+observer:10:famine-3	civ7	towns 4	pop 835447	excessNation(need) 0	excessTown(need) 58993	excessNation(reserve) 0	excessTown(reserve) 187251
+observer:10:famine-3	civ8	towns 3	pop 762530	excessNation(need) 0	excessTown(need) 22577	excessNation(reserve) 0	excessTown(reserve) 177510
+observer:10:famine-3	civ9	towns 1	pop 90341	excessNation(need) 0	excessTown(need) 0	excessNation(reserve) 0	excessTown(reserve) 0
+observer:10:famine-3	civ10	towns 2	pop 26125	excessNation(need) 0	excessTown(need) 0	excessNation(reserve) 0	excessTown(reserve) 6746
+TOTAL	observer:10:famine-3	pop 4879256	excessNation(need) 25705	excessTown(need) 476874	excessNation(reserve) 46949	excessTown(reserve) 1169601
+observer:10:famine-4	civ1	towns 6	pop 786525	excessNation(need) 0	excessTown(need) 185035	excessNation(reserve) 0	excessTown(reserve) 259379
+observer:10:famine-4	civ2	towns 3	pop 154868	excessNation(need) 0	excessTown(need) 81659	excessNation(reserve) 0	excessTown(reserve) 100816
+observer:10:famine-4	civ3	towns 5	pop 1468124	excessNation(need) 0	excessTown(need) 0	excessNation(reserve) 0	excessTown(reserve) 137055
+observer:10:famine-4	civ4	towns 2	pop 351799	excessNation(need) 0	excessTown(need) 90393	excessNation(reserve) 0	excessTown(reserve) 144445
+observer:10:famine-4	civ5	towns 4	pop 790616	excessNation(need) 0	excessTown(need) 328733	excessNation(reserve) 0	excessTown(reserve) 362089
+observer:10:famine-4	civ6	towns 5	pop 862709	excessNation(need) 0	excessTown(need) 133797	excessNation(reserve) 0	excessTown(reserve) 249706
+observer:10:famine-4	civ7	towns 1	pop 107238	excessNation(need) 0	excessTown(need) 0	excessNation(reserve) 0	excessTown(reserve) 0
+observer:10:famine-4	civ8	towns 2	pop 156396	excessNation(need) 0	excessTown(need) 81680	excessNation(reserve) 0	excessTown(reserve) 90149
+observer:10:famine-4	civ9	towns 3	pop 296695	excessNation(need) 0	excessTown(need) 38912	excessNation(reserve) 0	excessTown(reserve) 85008
+observer:10:famine-4	civ10	towns 2	pop 118503	excessNation(need) 0	excessTown(need) 44446	excessNation(reserve) 0	excessTown(reserve) 57404
+TOTAL	observer:10:famine-4	pop 5093473	excessNation(need) 0	excessTown(need) 984654	excessNation(reserve) 0	excessTown(reserve) 1486052
+realistic:10:famine-1	civ1	towns 3	pop 525745	excessNation(need) 0	excessTown(need) 119858	excessNation(reserve) 0	excessTown(reserve) 187571
+realistic:10:famine-1	civ2	towns 6	pop 1501260	excessNation(need) 0	excessTown(need) 0	excessNation(reserve) 0	excessTown(reserve) 212009
+realistic:10:famine-1	civ3	towns 4	pop 612392	excessNation(need) 0	excessTown(need) 0	excessNation(reserve) 0	excessTown(reserve) 0
+realistic:10:famine-1	civ4	towns 3	pop 466336	excessNation(need) 0	excessTown(need) 217988	excessNation(reserve) 0	excessTown(reserve) 242689
+realistic:10:famine-1	civ5	towns 2	pop 319498	excessNation(need) 0	excessTown(need) 3637	excessNation(reserve) 0	excessTown(reserve) 42210
+realistic:10:famine-1	civ6	towns 3	pop 156676	excessNation(need) 0	excessTown(need) 22905	excessNation(reserve) 0	excessTown(reserve) 26963
+realistic:10:famine-1	civ7	towns 4	pop 98462	excessNation(need) 0	excessTown(need) 5932	excessNation(reserve) 0	excessTown(reserve) 25449
+realistic:10:famine-1	civ8	towns 2	pop 6450	excessNation(need) 0	excessTown(need) 0	excessNation(reserve) 0	excessTown(reserve) 1494
+realistic:10:famine-1	civ9	towns 3	pop 128980	excessNation(need) 0	excessTown(need) 3661	excessNation(reserve) 0	excessTown(reserve) 33388
+realistic:10:famine-1	civ10	towns 3	pop 27256	excessNation(need) 6090	excessTown(need) 9573	excessNation(reserve) 14027	excessTown(reserve) 15315
+TOTAL	realistic:10:famine-1	pop 3843054	excessNation(need) 6090	excessTown(need) 383554	excessNation(reserve) 14027	excessTown(reserve) 787089
+realistic:10:famine-2	civ1	towns 4	pop 834824	excessNation(need) 0	excessTown(need) 50310	excessNation(reserve) 0	excessTown(reserve) 247665
+realistic:10:famine-2	civ2	towns 4	pop 898608	excessNation(need) 0	excessTown(need) 13611	excessNation(reserve) 0	excessTown(reserve) 170256
+realistic:10:famine-2	civ3	towns 4	pop 770285	excessNation(need) 0	excessTown(need) 31343	excessNation(reserve) 0	excessTown(reserve) 161650
+realistic:10:famine-2	civ4	towns 3	pop 345881	excessNation(need) 0	excessTown(need) 61301	excessNation(reserve) 0	excessTown(reserve) 144374
+realistic:10:famine-2	civ5	towns 3	pop 530438	excessNation(need) 0	excessTown(need) 49151	excessNation(reserve) 0	excessTown(reserve) 122526
+realistic:10:famine-2	civ6	towns 3	pop 682574	excessNation(need) 0	excessTown(need) 79398	excessNation(reserve) 0	excessTown(reserve) 134994
+realistic:10:famine-2	civ7	towns 1	pop 118509	excessNation(need) 0	excessTown(need) 0	excessNation(reserve) 0	excessTown(reserve) 0
+realistic:10:famine-2	civ8	towns 3	pop 109514	excessNation(need) 0	excessTown(need) 54921	excessNation(reserve) 0	excessTown(reserve) 67926
+realistic:10:famine-2	civ9	towns 2	pop 34573	excessNation(need) 0	excessTown(need) 22112	excessNation(reserve) 4173	excessTown(reserve) 23543
+realistic:10:famine-2	civ10	towns 1	pop 8521	excessNation(need) 0	excessTown(need) 0	excessNation(reserve) 0	excessTown(reserve) 0
+TOTAL	realistic:10:famine-2	pop 4333727	excessNation(need) 0	excessTown(need) 362146	excessNation(reserve) 4173	excessTown(reserve) 1072934
+realistic:10:famine-3	civ1	towns 3	pop 714325	excessNation(need) 0	excessTown(need) 0	excessNation(reserve) 0	excessTown(reserve) 57238
+realistic:10:famine-3	civ2	towns 4	pop 649382	excessNation(need) 0	excessTown(need) 51155	excessNation(reserve) 0	excessTown(reserve) 162428
+realistic:10:famine-3	civ3	towns 3	pop 82355	excessNation(need) 25705	excessTown(need) 56518	excessNation(reserve) 46949	excessTown(reserve) 63118
+realistic:10:famine-3	civ4	towns 2	pop 338037	excessNation(need) 0	excessTown(need) 0	excessNation(reserve) 0	excessTown(reserve) 14201
+realistic:10:famine-3	civ5	towns 3	pop 379175	excessNation(need) 0	excessTown(need) 99231	excessNation(reserve) 0	excessTown(reserve) 177751
+realistic:10:famine-3	civ6	towns 5	pop 1001538	excessNation(need) 0	excessTown(need) 188400	excessNation(reserve) 0	excessTown(reserve) 323358
+realistic:10:famine-3	civ7	towns 4	pop 835447	excessNation(need) 0	excessTown(need) 58993	excessNation(reserve) 0	excessTown(reserve) 187251
+realistic:10:famine-3	civ8	towns 3	pop 762530	excessNation(need) 0	excessTown(need) 22577	excessNation(reserve) 0	excessTown(reserve) 177510
+realistic:10:famine-3	civ9	towns 1	pop 90341	excessNation(need) 0	excessTown(need) 0	excessNation(reserve) 0	excessTown(reserve) 0
+realistic:10:famine-3	civ10	towns 2	pop 26125	excessNation(need) 0	excessTown(need) 0	excessNation(reserve) 0	excessTown(reserve) 6746
+TOTAL	realistic:10:famine-3	pop 4879256	excessNation(need) 25705	excessTown(need) 476874	excessNation(reserve) 46949	excessTown(reserve) 1169601
+realistic:10:famine-4	civ1	towns 6	pop 786525	excessNation(need) 0	excessTown(need) 185035	excessNation(reserve) 0	excessTown(reserve) 259379
+realistic:10:famine-4	civ2	towns 3	pop 154868	excessNation(need) 0	excessTown(need) 81659	excessNation(reserve) 0	excessTown(reserve) 100816
+realistic:10:famine-4	civ3	towns 5	pop 1468124	excessNation(need) 0	excessTown(need) 0	excessNation(reserve) 0	excessTown(reserve) 137055
+realistic:10:famine-4	civ4	towns 2	pop 351799	excessNation(need) 0	excessTown(need) 90393	excessNation(reserve) 0	excessTown(reserve) 144445
+realistic:10:famine-4	civ5	towns 4	pop 790616	excessNation(need) 0	excessTown(need) 328733	excessNation(reserve) 0	excessTown(reserve) 362089
+realistic:10:famine-4	civ6	towns 5	pop 862709	excessNation(need) 0	excessTown(need) 133797	excessNation(reserve) 0	excessTown(reserve) 249706
+realistic:10:famine-4	civ7	towns 1	pop 107238	excessNation(need) 0	excessTown(need) 0	excessNation(reserve) 0	excessTown(reserve) 0
+realistic:10:famine-4	civ8	towns 2	pop 156396	excessNation(need) 0	excessTown(need) 81680	excessNation(reserve) 0	excessTown(reserve) 90149
+realistic:10:famine-4	civ9	towns 3	pop 296695	excessNation(need) 0	excessTown(need) 38912	excessNation(reserve) 0	excessTown(reserve) 85008
+realistic:10:famine-4	civ10	towns 2	pop 118503	excessNation(need) 0	excessTown(need) 44446	excessNation(reserve) 0	excessTown(reserve) 57404
+TOTAL	realistic:10:famine-4	pop 5093473	excessNation(need) 0	excessTown(need) 984654	excessNation(reserve) 0	excessTown(reserve) 1486052
+observer:7:famine-1	civ1	towns 4	pop 131157	excessNation(need) 0	excessTown(need) 12033	excessNation(reserve) 0	excessTown(reserve) 15390
+observer:7:famine-1	civ2	towns 3	pop 85845	excessNation(need) 0	excessTown(need) 0	excessNation(reserve) 0	excessTown(reserve) 0
+observer:7:famine-1	civ3	towns 3	pop 146014	excessNation(need) 0	excessTown(need) 0	excessNation(reserve) 0	excessTown(reserve) 0
+observer:7:famine-1	civ4	towns 3	pop 158797	excessNation(need) 0	excessTown(need) 0	excessNation(reserve) 0	excessTown(reserve) 10871
+observer:7:famine-1	civ5	towns 4	pop 44846	excessNation(need) 0	excessTown(need) 19089	excessNation(reserve) 0	excessTown(reserve) 20555
+observer:7:famine-1	civ6	towns 4	pop 105826	excessNation(need) 0	excessTown(need) 607	excessNation(reserve) 0	excessTown(reserve) 10788
+observer:7:famine-1	civ7	towns 2	pop 4742	excessNation(need) 260	excessTown(need) 281	excessNation(reserve) 1941	excessTown(reserve) 1941
+observer:7:famine-1	civ8	towns 2	pop 94616	excessNation(need) 0	excessTown(need) 0	excessNation(reserve) 0	excessTown(reserve) 0
+TOTAL	observer:7:famine-1	pop 771843	excessNation(need) 260	excessTown(need) 32009	excessNation(reserve) 1941	excessTown(reserve) 59545
+observer:7:famine-2	civ1	towns 4	pop 102836	excessNation(need) 0	excessTown(need) 0	excessNation(reserve) 0	excessTown(reserve) 0
+observer:7:famine-2	civ2	towns 4	pop 130171	excessNation(need) 0	excessTown(need) 0	excessNation(reserve) 0	excessTown(reserve) 0
+observer:7:famine-2	civ3	towns 5	pop 200019	excessNation(need) 0	excessTown(need) 0	excessNation(reserve) 0	excessTown(reserve) 0
+observer:7:famine-2	civ4	towns 3	pop 124677	excessNation(need) 0	excessTown(need) 0	excessNation(reserve) 158	excessTown(reserve) 7605
+observer:7:famine-2	civ5	towns 2	pop 58869	excessNation(need) 0	excessTown(need) 0	excessNation(reserve) 0	excessTown(reserve) 0
+observer:7:famine-2	civ6	towns 2	pop 65141	excessNation(need) 0	excessTown(need) 0	excessNation(reserve) 0	excessTown(reserve) 0
+observer:7:famine-2	civ7	towns 4	pop 120878	excessNation(need) 0	excessTown(need) 6818	excessNation(reserve) 0	excessTown(reserve) 8910
+observer:7:famine-2	civ8	towns 2	pop 34767	excessNation(need) 0	excessTown(need) 1900	excessNation(reserve) 6131	excessTown(reserve) 6131
+TOTAL	observer:7:famine-2	pop 837358	excessNation(need) 0	excessTown(need) 8718	excessNation(reserve) 6289	excessTown(reserve) 22647
+realistic:7:famine-1	civ1	towns 4	pop 131157	excessNation(need) 0	excessTown(need) 12033	excessNation(reserve) 0	excessTown(reserve) 15390
+realistic:7:famine-1	civ2	towns 3	pop 85845	excessNation(need) 0	excessTown(need) 0	excessNation(reserve) 0	excessTown(reserve) 0
+realistic:7:famine-1	civ3	towns 3	pop 146014	excessNation(need) 0	excessTown(need) 0	excessNation(reserve) 0	excessTown(reserve) 0
+realistic:7:famine-1	civ4	towns 3	pop 158797	excessNation(need) 0	excessTown(need) 0	excessNation(reserve) 0	excessTown(reserve) 10871
+realistic:7:famine-1	civ5	towns 4	pop 44846	excessNation(need) 0	excessTown(need) 19089	excessNation(reserve) 0	excessTown(reserve) 20555
+realistic:7:famine-1	civ6	towns 4	pop 105826	excessNation(need) 0	excessTown(need) 607	excessNation(reserve) 0	excessTown(reserve) 10788
+realistic:7:famine-1	civ7	towns 2	pop 4742	excessNation(need) 260	excessTown(need) 281	excessNation(reserve) 1941	excessTown(reserve) 1941
+realistic:7:famine-1	civ8	towns 2	pop 94616	excessNation(need) 0	excessTown(need) 0	excessNation(reserve) 0	excessTown(reserve) 0
+TOTAL	realistic:7:famine-1	pop 771843	excessNation(need) 260	excessTown(need) 32009	excessNation(reserve) 1941	excessTown(reserve) 59545
+realistic:7:famine-2	civ1	towns 4	pop 102836	excessNation(need) 0	excessTown(need) 0	excessNation(reserve) 0	excessTown(reserve) 0
+realistic:7:famine-2	civ2	towns 4	pop 130171	excessNation(need) 0	excessTown(need) 0	excessNation(reserve) 0	excessTown(reserve) 0
+realistic:7:famine-2	civ3	towns 5	pop 200019	excessNation(need) 0	excessTown(need) 0	excessNation(reserve) 0	excessTown(reserve) 0
+realistic:7:famine-2	civ4	towns 3	pop 124677	excessNation(need) 0	excessTown(need) 0	excessNation(reserve) 158	excessTown(reserve) 7605
+realistic:7:famine-2	civ5	towns 2	pop 58869	excessNation(need) 0	excessTown(need) 0	excessNation(reserve) 0	excessTown(reserve) 0
+realistic:7:famine-2	civ6	towns 2	pop 65141	excessNation(need) 0	excessTown(need) 0	excessNation(reserve) 0	excessTown(reserve) 0
+realistic:7:famine-2	civ7	towns 4	pop 120878	excessNation(need) 0	excessTown(need) 6818	excessNation(reserve) 0	excessTown(reserve) 8910
+realistic:7:famine-2	civ8	towns 2	pop 34767	excessNation(need) 0	excessTown(need) 1900	excessNation(reserve) 6131	excessTown(reserve) 6131
+TOTAL	realistic:7:famine-2	pop 837358	excessNation(need) 0	excessTown(need) 8718	excessNation(reserve) 6289	excessTown(reserve) 22647

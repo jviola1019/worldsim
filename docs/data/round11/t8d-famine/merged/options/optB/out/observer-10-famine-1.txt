@@ -1,0 +1,36 @@
+NATION	observer-e10-famine-1	civ1	e10	towns 3	pop 525745	cap 300426	capShare 0.571	capLargest true	minTown 75106	slope -1.234
+NATION	observer-e10-famine-1	civ2	e10	towns 6	pop 1501260	cap 618773	capShare 0.412	capLargest true	minTown 88396	slope -1.049
+NATION	observer-e10-famine-1	civ3	e10	towns 4	pop 612392	cap 159063	capShare 0.260	capLargest false	minTown 95438	slope -0.657
+NATION	observer-e10-famine-1	civ4	e10	towns 3	pop 466336	cap 40551	capShare 0.087	capLargest false	minTown 40551	slope -1.688
+NATION	observer-e10-famine-1	civ5	e10	towns 2	pop 319498	cap 212999	capShare 0.667	capLargest true	minTown 106499	slope na
+NATION	observer-e10-famine-1	civ6	e10	towns 3	pop 151066	cap 82400	capShare 0.545	capLargest true	minTown 27467	slope -1.000
+NATION	observer-e10-famine-1	civ7	e10	towns 4	pop 98462	cap 47262	capShare 0.480	capLargest true	minTown 11815	slope -1.000
+NATION	observer-e10-famine-1	civ8	e10	towns 2	pop 6450	cap 4838	capShare 0.750	capLargest true	minTown 1613	slope na
+NATION	observer-e10-famine-1	civ9	e10	towns 3	pop 128980	cap 15174	capShare 0.118	capLargest false	minTown 15174	slope -1.415
+NATION	observer-e10-famine-1	civ10	e10	towns 3	pop 8714	cap 5304	capShare 0.609	capLargest true	minTown 758	slope -1.688
+WORST20	observer-e10-famine-1	civ2	1.205
+RUN	observer-e10-famine-1	years 50	famine50 331498	famine1-10 0	firstFamine 27	nations0 10	nations_end 10	nationPop0 3818903	shortShare0 0.1951	capShareMed 0.545	capLargestFrac 0.700	slopeMed -1.049	minTown0 758	worldPop_end 5857608	poolOverNeed_end 0.126
+NATION	observer-e10-famine-2	civ1	e10	towns 4	pop 834824	cap 82114	capShare 0.098	capLargest false	minTown 82114	slope -1.122
+NATION	observer-e10-famine-2	civ2	e10	towns 4	pop 898608	cap 431332	capShare 0.480	capLargest true	minTown 107833	slope -1.000
+NATION	observer-e10-famine-2	civ3	e10	towns 4	pop 770285	cap 75766	capShare 0.098	capLargest false	minTown 75766	slope -1.122
+NATION	observer-e10-famine-2	civ4	e10	towns 3	pop 345881	cap 188663	capShare 0.545	capLargest true	minTown 62887	slope -1.000
+NATION	observer-e10-famine-2	civ5	e10	towns 3	pop 530438	cap 244818	capShare 0.462	capLargest true	minTown 122409	slope -0.626
+NATION	observer-e10-famine-2	civ6	e10	towns 3	pop 682574	cap 372313	capShare 0.545	capLargest true	minTown 124104	slope -1.000
+NATION	observer-e10-famine-2	civ7	e10	towns 1	pop 118509	cap 118509	capShare 1.000	capLargest true	minTown 118509	slope na
+NATION	observer-e10-famine-2	civ8	e10	towns 3	pop 109514	cap 59735	capShare 0.545	capLargest true	minTown 19912	slope -1.000
+NATION	observer-e10-famine-2	civ9	e10	towns 2	pop 18557	cap 13918	capShare 0.750	capLargest true	minTown 4639	slope na
+NATION	observer-e10-famine-2	civ10	e10	towns 1	pop 8521	cap 8521	capShare 1.000	capLargest true	minTown 8521	slope na
+WORST20	observer-e10-famine-2	civ2	1.297
+RUN	observer-e10-famine-2	years 50	famine50 1032029	famine1-10 184	firstFamine 19	nations0 10	nations_end 10	nationPop0 4317711	shortShare0 0.4358	capShareMed 0.545	capLargestFrac 0.750	slopeMed -1.000	minTown0 4639	worldPop_end 6782920	poolOverNeed_end 0.035
+NATION	observer-e10-famine-3	civ1	e10	towns 3	pop 714325	cap 389632	capShare 0.545	capLargest true	minTown 129877	slope -1.000
+NATION	observer-e10-famine-3	civ2	e10	towns 4	pop 649382	cap 69577	capShare 0.107	capLargest false	minTown 57980	slope -1.365
+NATION	observer-e10-famine-3	civ3	e10	towns 3	pop 9656	cap 966	capShare 0.100	capLargest false	minTown 966	slope -1.563
+NATION	observer-e10-famine-3	civ4	e10	towns 2	pop 338037	cap 112679	capShare 0.333	capLargest false	minTown 112679	slope na
+NATION	observer-e10-famine-3	civ5	e10	towns 3	pop 379175	cap 206823	capShare 0.545	capLargest true	minTown 68941	slope -1.000
+NATION	observer-e10-famine-3	civ6	e10	towns 5	pop 1001538	cap 438630	capShare 0.438	capLargest true	minTown 87726	slope -1.000
+NATION	observer-e10-famine-3	civ7	e10	towns 4	pop 835447	cap 401015	capShare 0.480	capLargest true	minTown 100254	slope -1.000
+NATION	observer-e10-famine-3	civ8	e10	towns 3	pop 762530	cap 435731	capShare 0.571	capLargest true	minTown 108933	slope -1.234
+NATION	observer-e10-famine-3	civ9	e10	towns 1	pop 90341	cap 90341	capShare 1.000	capLargest true	minTown 90341	slope na
+NATION	observer-e10-famine-3	civ10	e10	towns 2	pop 26125	cap 19594	capShare 0.750	capLargest true	minTown 6531	slope na
+WORST20	observer-e10-famine-3	civ8	1.229
+RUN	observer-e10-famine-3	years 50	famine50 411930	famine1-10 0	firstFamine 19	nations0 10	nations_end 10	nationPop0 4806557	shortShare0 0.3833	capShareMed 0.545	capLargestFrac 0.667	slopeMed -1.000	minTown0 966	worldPop_end 7649421	poolOverNeed_end 0.138

@@ -1,0 +1,11 @@
+Round 11 famine v3 (a): start-fit probe, startfit-probe.tsv (3 era-10 worlds: observer-e10-famine-2, observer-e10-famine-4, realistic-e10-famine-3; 10 years; tree before the growth change)
+1. Year-0 land estimate (ownFoodYear) is set to need x (1 + foodReserveYears) = 1.6 need per nation (cover 1.000 by construction).
+2. Without the reserve term the same estimate covers 1.60 need, so the land-only basis overstates what a nation can feed.
+3. In-sim staffed production, years 1-10: prod/need median 1.232, mean 1.208, min 0.594, max 1.488 (n=300 nation-years).
+4. Only 6 of 300 nation-years produce under 0.9 need; the low ones are short towns.
+5. Staffed output (about 1.23 need) against the 1.60 need target means the land estimate is about 1.3x high (1.60/1.23).
+6. Staffed production follows population (workforce-bound), so changing the start-fit land basis would not change it.
+7. Basis change tested in the tree: startStaffedShare=1 and 0.75 both left staffed/target at 0.78, so the basis change was rejected and reverted.
+8. Pool over need: median 0.24 in years 1-10, so the reserve is not refilled from production in the first decade.
+9. Verdict: hypothesis (c) (change the start-fit basis) is killed; the population side (growth at partial adequacy) is the remaining target, which is (b).
+10. Not covered: era-7 worlds and small nations (two towns, about 4.7k people); the probe has no era-7 world, so the 1.23 median is an era-10 figure.

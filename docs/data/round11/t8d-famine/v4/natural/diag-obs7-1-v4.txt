@@ -1,0 +1,540 @@
+ROW	observer-e7-famine-1	year 0	civ1	bandPop 0	townPop 131157	nTowns 4	nBands 0	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.591	poolFactor NaN
+TOWN	observer-e7-famine-1	year 0	civ1	settlement1	pop 15739	foodStock 9443	cover 0.667	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 0	civ1	settlement2	pop 62956	foodStock 37774	cover 0.667	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 0	civ1	settlement3	pop 31478	foodStock 18887	cover 0.667	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 0	civ1	settlement4	pop 20985	foodStock 12591	cover 0.667	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 0	civ2	bandPop 0	townPop 85845	nTowns 3	nBands 0	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.617	poolFactor NaN
+TOWN	observer-e7-famine-1	year 0	civ2	settlement5	pop 46825	foodStock 28095	cover 0.667	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 0	civ2	settlement6	pop 23412	foodStock 14047	cover 0.667	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 0	civ2	settlement7	pop 15608	foodStock 9365	cover 0.667	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 0	civ3	bandPop 0	townPop 146014	nTowns 3	nBands 0	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.577	poolFactor NaN
+TOWN	observer-e7-famine-1	year 0	civ3	settlement8	pop 79644	foodStock 47786	cover 0.667	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 0	civ3	settlement9	pop 39822	foodStock 23893	cover 0.667	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 0	civ3	settlement10	pop 26548	foodStock 15929	cover 0.667	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 0	civ4	bandPop 0	townPop 158797	nTowns 3	nBands 0	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.403	poolFactor NaN
+TOWN	observer-e7-famine-1	year 0	civ4	settlement11	pop 90741	foodStock 54444	cover 0.667	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 0	civ4	settlement12	pop 45371	foodStock 27222	cover 0.667	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 0	civ4	settlement13	pop 22685	foodStock 13611	cover 0.667	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 0	civ5	bandPop 0	townPop 44846	nTowns 4	nBands 0	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 1.015	poolFactor NaN
+TOWN	observer-e7-famine-1	year 0	civ5	settlement14	pop 11499	foodStock 6899	cover 0.667	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 0	civ5	settlement15	pop 22998	foodStock 13799	cover 0.667	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 0	civ5	settlement16	pop 5749	foodStock 3450	cover 0.667	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 0	civ5	settlement17	pop 4600	foodStock 2760	cover 0.667	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 0	civ6	bandPop 0	townPop 105826	nTowns 4	nBands 0	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.473	poolFactor NaN
+TOWN	observer-e7-famine-1	year 0	civ6	settlement18	pop 52046	foodStock 31228	cover 0.667	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 0	civ6	settlement19	pop 26023	foodStock 15614	cover 0.667	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 0	civ6	settlement20	pop 17349	foodStock 10409	cover 0.667	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 0	civ6	settlement21	pop 10409	foodStock 6245	cover 0.667	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 0	civ7	bandPop 0	townPop 4742	nTowns 2	nBands 0	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.784	poolFactor NaN
+TOWN	observer-e7-famine-1	year 0	civ7	settlement22	pop 3161	foodStock 1897	cover 0.667	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 0	civ7	settlement23	pop 1581	foodStock 948	cover 0.667	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 0	civ8	bandPop 0	townPop 94616	nTowns 2	nBands 0	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.735	poolFactor NaN
+TOWN	observer-e7-famine-1	year 0	civ8	settlement24	pop 63077	foodStock 37846	cover 0.667	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 0	civ8	settlement25	pop 31539	foodStock 18923	cover 0.667	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 1	civ1	bandPop 0	townPop 133126	nTowns 4	nBands 0	yrProd 128022	yrUse 118851	yrNeed 118851	deficit 0	pool/reserve 0.499	poolFactor NaN
+TOWN	observer-e7-famine-1	year 1	civ1	settlement1	pop 16019	foodStock 7266	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 1	civ1	settlement2	pop 63805	foodStock 28953	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 1	civ1	settlement3	pop 31964	foodStock 16606	cover 0.577	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 1	civ1	settlement4	pop 21338	foodStock 9680	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 1	civ2	bandPop 0	townPop 87248	nTowns 3	nBands 0	yrProd 87811	yrUse 77836	yrNeed 77836	deficit 0	pool/reserve 0.572	poolFactor NaN
+TOWN	observer-e7-famine-1	year 1	civ2	settlement5	pop 47530	foodStock 21565	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 1	civ2	settlement6	pop 23820	foodStock 12779	cover 0.596	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 1	civ2	settlement7	pop 15899	foodStock 7546	cover 0.527	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 1	civ3	bandPop 0	townPop 147876	nTowns 3	nBands 0	yrProd 146210	yrUse 132177	yrNeed 132177	deficit 0	pool/reserve 0.534	poolFactor NaN
+TOWN	observer-e7-famine-1	year 1	civ3	settlement8	pop 80588	foodStock 36520	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 1	civ3	settlement9	pop 40355	foodStock 19005	cover 0.523	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 1	civ3	settlement10	pop 26933	foodStock 12302	cover 0.508	flowsBirths 88	flowsDeaths 56	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 1	civ4	bandPop 0	townPop 161192	nTowns 3	nBands 0	yrProd 172802	yrUse 143814	yrNeed 143814	deficit 0	pool/reserve 0.527	poolFactor NaN
+TOWN	observer-e7-famine-1	year 1	civ4	settlement11	pop 91837	foodStock 41660	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 1	civ4	settlement12	pop 46213	foodStock 20962	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 1	civ4	settlement13	pop 23143	foodStock 12109	cover 0.581	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 1	civ5	bandPop 0	townPop 45844	nTowns 4	nBands 0	yrProd 27687	yrUse 39029	yrNeed 39029	deficit 1	pool/reserve 0.278	poolFactor NaN
+TOWN	observer-e7-famine-1	year 1	civ5	settlement14	pop 11760	foodStock 5332	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 1	civ5	settlement15	pop 23482	foodStock 10649	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 1	civ5	settlement16	pop 5889	foodStock 2670	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 1	civ5	settlement17	pop 4713	foodStock 2137	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 1	civ6	bandPop 0	townPop 104339	nTowns 4	nBands 0	yrProd 105131	yrUse 95643	yrNeed 95643	deficit 0	pool/reserve 0.407	poolFactor NaN
+TOWN	observer-e7-famine-1	year 1	civ6	settlement18	pop 49703	foodStock 24972	cover 0.558	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 1	civ6	settlement19	pop 26413	foodStock 12148	cover 0.511	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 1	civ6	settlement20	pop 17628	foodStock 7997	cover 0.504	flowsBirths 59	flowsDeaths 35	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 1	civ6	settlement21	pop 10597	foodStock 4807	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 1	civ7	bandPop 0	townPop 4843	nTowns 2	nBands 0	yrProd 3226	yrUse 4309	yrNeed 4309	deficit 1	pool/reserve 0.139	poolFactor NaN
+TOWN	observer-e7-famine-1	year 1	civ7	settlement22	pop 3229	foodStock 1464	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 1	civ7	settlement23	pop 1614	foodStock 732	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 1	civ8	bandPop 0	townPop 96066	nTowns 2	nBands 0	yrProd 100377	yrUse 85750	yrNeed 85750	deficit 0	pool/reserve 0.732	poolFactor NaN
+TOWN	observer-e7-famine-1	year 1	civ8	settlement24	pop 64004	foodStock 29301	cover 0.509	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 1	civ8	settlement25	pop 32062	foodStock 16880	cover 0.585	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 2	civ1	bandPop 0	townPop 135097	nTowns 4	nBands 0	yrProd 153324	yrUse 120625	yrNeed 120625	deficit 0	pool/reserve 0.468	poolFactor NaN
+TOWN	observer-e7-famine-1	year 2	civ1	settlement1	pop 16297	foodStock 7393	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 2	civ1	settlement2	pop 64661	foodStock 32936	cover 0.566	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 2	civ1	settlement3	pop 32450	foodStock 15757	cover 0.540	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 2	civ1	settlement4	pop 21689	foodStock 9840	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 2	civ2	bandPop 0	townPop 86734	nTowns 3	nBands 0	yrProd 96319	yrUse 78529	yrNeed 78529	deficit 0	pool/reserve 0.537	poolFactor NaN
+TOWN	observer-e7-famine-1	year 2	civ2	settlement5	pop 48247	foodStock 22005	cover 0.507	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 2	civ2	settlement6	pop 22296	foodStock 11292	cover 0.563	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 2	civ2	settlement7	pop 16192	foodStock 8232	cover 0.565	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 2	civ3	bandPop 0	townPop 149755	nTowns 3	nBands 0	yrProd 165239	yrUse 133861	yrNeed 133861	deficit 0	pool/reserve 0.398	poolFactor NaN
+TOWN	observer-e7-famine-1	year 2	civ3	settlement8	pop 81545	foodStock 40835	cover 0.556	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 2	civ3	settlement9	pop 40892	foodStock 19864	cover 0.540	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 2	civ3	settlement10	pop 27318	foodStock 13926	cover 0.566	flowsBirths 89	flowsDeaths 57	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 2	civ4	bandPop 0	townPop 164123	nTowns 3	nBands 0	yrProd 191077	yrUse 149930	yrNeed 146277	deficit 0	pool/reserve 0.528	poolFactor NaN
+TOWN	observer-e7-famine-1	year 2	civ4	settlement11	pop 93455	foodStock 42394	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 2	civ4	settlement12	pop 47063	foodStock 21348	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 2	civ4	settlement13	pop 23604	foodStock 10986	cover 0.517	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 2	civ5	bandPop 0	townPop 46366	nTowns 4	nBands 0	yrProd 50010	yrUse 39714	yrNeed 39714	deficit 0	pool/reserve 0.196	poolFactor NaN
+TOWN	observer-e7-famine-1	year 2	civ5	settlement14	pop 12021	foodStock 5451	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 2	civ5	settlement15	pop 23968	foodStock 10870	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 2	civ5	settlement16	pop 5548	foodStock 2515	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 2	civ5	settlement17	pop 4829	foodStock 2189	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 2	civ6	bandPop 0	townPop 104396	nTowns 4	nBands 0	yrProd 116791	yrUse 94411	yrNeed 94411	deficit 0	pool/reserve 0.463	poolFactor NaN
+TOWN	observer-e7-famine-1	year 2	civ6	settlement18	pop 50338	foodStock 22844	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 2	civ6	settlement19	pop 26802	foodStock 12477	cover 0.517	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 2	civ6	settlement20	pop 16473	foodStock 7474	cover 0.504	flowsBirths 54	flowsDeaths 33	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 2	civ6	settlement21	pop 10783	foodStock 4892	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 2	civ7	bandPop 0	townPop 5419	nTowns 2	nBands 0	yrProd 3162	yrUse 4470	yrNeed 4470	deficit 1	pool/reserve 0.000	poolFactor NaN
+TOWN	observer-e7-famine-1	year 2	civ7	settlement22	pop 3770	foodStock 637	cover 0.188	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 2	civ7	settlement23	pop 1649	foodStock 93	cover 0.063	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 2	civ8	bandPop 0	townPop 97525	nTowns 2	nBands 0	yrProd 106662	yrUse 87060	yrNeed 87060	deficit 0	pool/reserve 0.643	poolFactor NaN
+TOWN	observer-e7-famine-1	year 2	civ8	settlement24	pop 64939	foodStock 29465	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 2	civ8	settlement25	pop 32586	foodStock 16479	cover 0.562	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 3	civ1	bandPop 0	townPop 137069	nTowns 4	nBands 0	yrProd 153644	yrUse 122399	yrNeed 122399	deficit 0	pool/reserve 0.495	poolFactor NaN
+TOWN	observer-e7-famine-1	year 3	civ1	settlement1	pop 16574	foodStock 7805	cover 0.523	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 3	civ1	settlement2	pop 65521	foodStock 29732	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 3	civ1	settlement3	pop 32935	foodStock 15843	cover 0.534	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 3	civ1	settlement4	pop 22039	foodStock 9999	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 3	civ2	bandPop 0	townPop 90073	nTowns 4	nBands 0	yrProd 96984	yrUse 78784	yrNeed 78784	deficit 0	pool/reserve 0.512	poolFactor NaN
+TOWN	observer-e7-famine-1	year 3	civ2	settlement5	pop 48973	foodStock 22220	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.02
+TOWN	observer-e7-famine-1	year 3	civ2	settlement6	pop 22683	foodStock 10841	cover 0.531	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.02
+TOWN	observer-e7-famine-1	year 3	civ2	settlement7	pop 16487	foodStock 8453	cover 0.570	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.02
+TOWN	observer-e7-famine-1	year 3	civ2	settlement27	pop 1930	foodStock 874	cover 0.503	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 3	civ3	bandPop 0	townPop 151644	nTowns 3	nBands 0	yrProd 170853	yrUse 135556	yrNeed 135556	deficit 0	pool/reserve 0.419	poolFactor NaN
+TOWN	observer-e7-famine-1	year 3	civ3	settlement8	pop 82512	foodStock 38130	cover 0.513	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 3	civ3	settlement9	pop 41430	foodStock 19683	cover 0.528	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 3	civ3	settlement10	pop 27703	foodStock 14342	cover 0.575	flowsBirths 90	flowsDeaths 58	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 3	civ4	bandPop 0	townPop 166993	nTowns 3	nBands 0	yrProd 196743	yrUse 153680	yrNeed 148884	deficit 0	pool/reserve 0.516	poolFactor NaN
+TOWN	observer-e7-famine-1	year 3	civ4	settlement11	pop 95084	foodStock 43133	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 3	civ4	settlement12	pop 47843	foodStock 21702	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 3	civ4	settlement13	pop 24066	foodStock 11781	cover 0.544	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 3	civ5	bandPop 0	townPop 47841	nTowns 5	nBands 0	yrProd 47238	yrUse 40360	yrNeed 40360	deficit 0	pool/reserve 0.032	poolFactor NaN
+TOWN	observer-e7-famine-1	year 3	civ5	settlement14	pop 12284	foodStock 5570	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 3	civ5	settlement15	pop 24456	foodStock 11091	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 3	civ5	settlement16	pop 5678	foodStock 2574	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 3	civ5	settlement17	pop 4946	foodStock 2242	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 3	civ5	settlement28	pop 478	foodStock 223	cover 0.519	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 3	civ6	bandPop 0	townPop 105866	nTowns 4	nBands 0	yrProd 115801	yrUse 94562	yrNeed 94562	deficit 0	pool/reserve 0.464	poolFactor NaN
+TOWN	observer-e7-famine-1	year 3	civ6	settlement18	pop 50976	foodStock 23133	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 3	civ6	settlement19	pop 27190	foodStock 12454	cover 0.509	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 3	civ6	settlement20	pop 16732	foodStock 7591	cover 0.504	flowsBirths 55	flowsDeaths 33	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 3	civ6	settlement21	pop 10968	foodStock 4976	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 3	civ7	bandPop 0	townPop 4741	nTowns 3	nBands 0	yrProd 3544	yrUse 4052	yrNeed 4645	deficit 1	pool/reserve 0.000	poolFactor NaN
+TOWN	observer-e7-famine-1	year 3	civ7	settlement22	pop 3437	foodStock 88	cover 0.028	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.29
+TOWN	observer-e7-famine-1	year 3	civ7	settlement23	pop 1172	foodStock 0	cover 0.000	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.30
+TOWN	observer-e7-famine-1	year 3	civ7	settlement26	pop 132	foodStock 44	cover 0.369	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 3	civ8	bandPop 0	townPop 98991	nTowns 2	nBands 0	yrProd 108604	yrUse 88376	yrNeed 88376	deficit 0	pool/reserve 0.576	poolFactor NaN
+TOWN	observer-e7-famine-1	year 3	civ8	settlement24	pop 65880	foodStock 29892	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 3	civ8	settlement25	pop 33111	foodStock 16507	cover 0.554	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 4	civ1	bandPop 0	townPop 138979	nTowns 4	nBands 0	yrProd 159755	yrUse 124167	yrNeed 124167	deficit 0	pool/reserve 0.488	poolFactor NaN
+TOWN	observer-e7-famine-1	year 4	civ1	settlement1	pop 16849	foodStock 7644	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 4	civ1	settlement2	pop 66385	foodStock 32997	cover 0.552	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 4	civ1	settlement3	pop 33357	foodStock 16250	cover 0.541	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 4	civ1	settlement4	pop 22388	foodStock 10157	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 4	civ2	bandPop 0	townPop 93262	nTowns 4	nBands 0	yrProd 102855	yrUse 81953	yrNeed 81953	deficit 0	pool/reserve 0.459	poolFactor NaN
+TOWN	observer-e7-famine-1	year 4	civ2	settlement5	pop 49707	foodStock 22553	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.03
+TOWN	observer-e7-famine-1	year 4	civ2	settlement6	pop 23074	foodStock 11950	cover 0.575	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.03
+TOWN	observer-e7-famine-1	year 4	civ2	settlement7	pop 15441	foodStock 8198	cover 0.590	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.03
+TOWN	observer-e7-famine-1	year 4	civ2	settlement27	pop 5039	foodStock 2281	cover 0.503	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.02
+ROW	observer-e7-famine-1	year 4	civ3	bandPop 0	townPop 150540	nTowns 3	nBands 0	yrProd 173893	yrUse 137261	yrNeed 137261	deficit 0	pool/reserve 0.401	poolFactor NaN
+TOWN	observer-e7-famine-1	year 4	civ3	settlement8	pop 80482	foodStock 40536	cover 0.560	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 4	civ3	settlement9	pop 41969	foodStock 19971	cover 0.529	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 4	civ3	settlement10	pop 28089	foodStock 14753	cover 0.584	flowsBirths 90	flowsDeaths 58	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 4	civ4	bandPop 0	townPop 165953	nTowns 3	nBands 0	yrProd 179316	yrUse 154596	yrNeed 151102	deficit 0	pool/reserve 0.394	poolFactor NaN
+TOWN	observer-e7-famine-1	year 4	civ4	settlement11	pop 92784	foodStock 42395	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 4	civ4	settlement12	pop 48638	foodStock 22061	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 4	civ4	settlement13	pop 24531	foodStock 11126	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 4	civ5	bandPop 0	townPop 48817	nTowns 5	nBands 0	yrProd 55213	yrUse 41608	yrNeed 41608	deficit 0	pool/reserve 0.105	poolFactor NaN
+TOWN	observer-e7-famine-1	year 4	civ5	settlement14	pop 12547	foodStock 5690	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 4	civ5	settlement15	pop 24945	foodStock 11314	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 4	civ5	settlement16	pop 5808	foodStock 2634	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 4	civ5	settlement17	pop 5063	foodStock 2295	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 4	civ5	settlement28	pop 454	foodStock 746	cover 1.827	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 4	civ6	bandPop 0	townPop 108661	nTowns 5	nBands 0	yrProd 115287	yrUse 96305	yrNeed 96305	deficit 0	pool/reserve 0.375	poolFactor NaN
+TOWN	observer-e7-famine-1	year 4	civ6	settlement18	pop 51616	foodStock 24175	cover 0.520	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 4	civ6	settlement19	pop 27578	foodStock 13397	cover 0.540	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 4	civ6	settlement20	pop 16990	foodStock 7708	cover 0.504	flowsBirths 55	flowsDeaths 34	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 4	civ6	settlement21	pop 11152	foodStock 5059	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 4	civ6	settlement29	pop 1326	foodStock 601	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 4	civ7	bandPop 0	townPop 4439	nTowns 3	nBands 0	yrProd 3316	yrUse 3184	yrNeed 4085	deficit 0	pool/reserve 0.000	poolFactor NaN
+TOWN	observer-e7-famine-1	year 4	civ7	settlement22	pop 3380	foodStock 76	cover 0.025	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.25
+TOWN	observer-e7-famine-1	year 4	civ7	settlement23	pop 917	foodStock 0	cover 0.000	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.61
+TOWN	observer-e7-famine-1	year 4	civ7	settlement26	pop 142	foodStock 50	cover 0.389	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 4	civ8	bandPop 0	townPop 97443	nTowns 2	nBands 0	yrProd 110669	yrUse 88569	yrNeed 88569	deficit 0	pool/reserve 0.594	poolFactor NaN
+TOWN	observer-e7-famine-1	year 4	civ8	settlement24	pop 63807	foodStock 29138	cover 0.507	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 4	civ8	settlement25	pop 33636	foodStock 15919	cover 0.526	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 5	civ1	bandPop 0	townPop 140950	nTowns 4	nBands 0	yrProd 157028	yrUse 125891	yrNeed 125891	deficit 0	pool/reserve 0.528	poolFactor NaN
+TOWN	observer-e7-famine-1	year 5	civ1	settlement1	pop 17124	foodStock 7769	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 5	civ1	settlement2	pop 67253	foodStock 30747	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 5	civ1	settlement3	pop 33836	foodStock 15467	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 5	civ1	settlement4	pop 22737	foodStock 10393	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 5	civ2	bandPop 0	townPop 94955	nTowns 5	nBands 0	yrProd 110272	yrUse 84226	yrNeed 84226	deficit 0	pool/reserve 0.565	poolFactor NaN
+TOWN	observer-e7-famine-1	year 5	civ2	settlement5	pop 50449	foodStock 22890	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.04
+TOWN	observer-e7-famine-1	year 5	civ2	settlement6	pop 23466	foodStock 10645	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.04
+TOWN	observer-e7-famine-1	year 5	civ2	settlement7	pop 14462	foodStock 6918	cover 0.532	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.04
+TOWN	observer-e7-famine-1	year 5	civ2	settlement27	pop 5245	foodStock 2375	cover 0.503	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.03
+TOWN	observer-e7-famine-1	year 5	civ2	settlement33	pop 1333	foodStock 666	cover 0.556	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 5	civ3	bandPop 0	townPop 149417	nTowns 3	nBands 0	yrProd 171198	yrUse 136259	yrNeed 136259	deficit 0	pool/reserve 0.409	poolFactor NaN
+TOWN	observer-e7-famine-1	year 5	civ3	settlement8	pop 78431	foodStock 43895	cover 0.622	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 5	civ3	settlement9	pop 42511	foodStock 21369	cover 0.559	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 5	civ3	settlement10	pop 28476	foodStock 15268	cover 0.596	flowsBirths 91	flowsDeaths 59	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 5	civ4	bandPop 0	townPop 168115	nTowns 3	nBands 0	yrProd 185619	yrUse 153646	yrNeed 150098	deficit 0	pool/reserve 0.397	poolFactor NaN
+TOWN	observer-e7-famine-1	year 5	civ4	settlement11	pop 93812	foodStock 42559	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 5	civ4	settlement12	pop 49307	foodStock 22367	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 5	civ4	settlement13	pop 24996	foodStock 11338	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 5	civ5	bandPop 0	townPop 49877	nTowns 6	nBands 0	yrProd 57186	yrUse 42489	yrNeed 42489	deficit 0	pool/reserve 0.201	poolFactor NaN
+TOWN	observer-e7-famine-1	year 5	civ5	settlement14	pop 12811	foodStock 5853	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 5	civ5	settlement15	pop 25437	foodStock 11623	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 5	civ5	settlement16	pop 5939	foodStock 2713	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 5	civ5	settlement17	pop 5180	foodStock 2366	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 5	civ5	settlement28	pop 468	foodStock 293	cover 0.695	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 5	civ5	settlement30	pop 43	foodStock 20	cover 0.505	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 5	civ6	bandPop 0	townPop 108914	nTowns 6	nBands 0	yrProd 129953	yrUse 98366	yrNeed 98366	deficit 0	pool/reserve 0.529	poolFactor NaN
+TOWN	observer-e7-famine-1	year 5	civ6	settlement18	pop 52260	foodStock 24518	cover 0.521	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 5	civ6	settlement19	pop 27965	foodStock 13756	cover 0.547	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 5	civ6	settlement20	pop 15868	foodStock 7253	cover 0.508	flowsBirths 51	flowsDeaths 31	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 5	civ6	settlement21	pop 11336	foodStock 5143	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 5	civ6	settlement29	pop 1361	foodStock 617	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 5	civ6	settlement31	pop 124	foodStock 55	cover 0.497	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 5	civ7	bandPop 0	townPop 4268	nTowns 3	nBands 0	yrProd 3514	yrUse 3151	yrNeed 3889	deficit 0	pool/reserve 0.000	poolFactor NaN
+TOWN	observer-e7-famine-1	year 5	civ7	settlement22	pop 3320	foodStock 248	cover 0.083	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.22
+TOWN	observer-e7-famine-1	year 5	civ7	settlement23	pop 724	foodStock 0	cover 0.000	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.80
+TOWN	observer-e7-famine-1	year 5	civ7	settlement26	pop 224	foodStock 64	cover 0.318	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 5	civ8	bandPop 0	townPop 101891	nTowns 3	nBands 0	yrProd 109191	yrUse 88517	yrNeed 88517	deficit 0	pool/reserve 0.565	poolFactor NaN
+TOWN	observer-e7-famine-1	year 5	civ8	settlement24	pop 64721	foodStock 29367	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 5	civ8	settlement25	pop 34163	foodStock 17084	cover 0.556	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 5	civ8	settlement32	pop 3008	foodStock 1363	cover 0.503	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 6	civ1	bandPop 0	townPop 142919	nTowns 4	nBands 0	yrProd 155356	yrUse 127668	yrNeed 127668	deficit 0	pool/reserve 0.469	poolFactor NaN
+TOWN	observer-e7-famine-1	year 6	civ1	settlement1	pop 17385	foodStock 7946	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 6	civ1	settlement2	pop 68127	foodStock 35086	cover 0.572	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 6	civ1	settlement3	pop 34321	foodStock 16209	cover 0.525	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 6	civ1	settlement4	pop 23087	foodStock 10553	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 6	civ2	bandPop 0	townPop 96220	nTowns 5	nBands 0	yrProd 110006	yrUse 86045	yrNeed 86045	deficit 0	pool/reserve 0.569	poolFactor NaN
+TOWN	observer-e7-famine-1	year 6	civ2	settlement5	pop 50978	foodStock 23654	cover 0.516	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.05
+TOWN	observer-e7-famine-1	year 6	civ2	settlement6	pop 23816	foodStock 11584	cover 0.540	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.05
+TOWN	observer-e7-famine-1	year 6	civ2	settlement7	pop 14722	foodStock 6993	cover 0.528	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.05
+TOWN	observer-e7-famine-1	year 6	civ2	settlement27	pop 5442	foodStock 2484	cover 0.507	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.04
+TOWN	observer-e7-famine-1	year 6	civ2	settlement33	pop 1263	foodStock 572	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.02
+ROW	observer-e7-famine-1	year 6	civ3	bandPop 0	townPop 154286	nTowns 4	nBands 0	yrProd 164400	yrUse 135466	yrNeed 135466	deficit 0	pool/reserve 0.426	poolFactor NaN
+TOWN	observer-e7-famine-1	year 6	civ3	settlement8	pop 79360	foodStock 42756	cover 0.599	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 6	civ3	settlement9	pop 43055	foodStock 22621	cover 0.584	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 6	civ3	settlement10	pop 28864	foodStock 13521	cover 0.520	flowsBirths 92	flowsDeaths 59	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 6	civ3	settlement34	pop 3007	foodStock 1363	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 6	civ4	bandPop 0	townPop 170714	nTowns 3	nBands 0	yrProd 181701	yrUse 155972	yrNeed 152369	deficit 0	pool/reserve 0.339	poolFactor NaN
+TOWN	observer-e7-famine-1	year 6	civ4	settlement11	pop 95333	foodStock 43249	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 6	civ4	settlement12	pop 49917	foodStock 22811	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 6	civ4	settlement13	pop 25464	foodStock 11550	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 6	civ5	bandPop 0	townPop 50901	nTowns 6	nBands 0	yrProd 54392	yrUse 43385	yrNeed 43385	deficit 0	pool/reserve 0.192	poolFactor NaN
+TOWN	observer-e7-famine-1	year 6	civ5	settlement14	pop 13075	foodStock 5974	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 6	civ5	settlement15	pop 25930	foodStock 11848	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 6	civ5	settlement16	pop 6071	foodStock 2773	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 6	civ5	settlement17	pop 5297	foodStock 2420	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 6	civ5	settlement28	pop 482	foodStock 306	cover 0.707	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 6	civ5	settlement30	pop 46	foodStock 22	cover 0.535	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 6	civ6	bandPop 0	townPop 110428	nTowns 6	nBands 0	yrProd 116360	yrUse 98645	yrNeed 98645	deficit 0	pool/reserve 0.505	poolFactor NaN
+TOWN	observer-e7-famine-1	year 6	civ6	settlement18	pop 52909	foodStock 24190	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 6	civ6	settlement19	pop 28354	foodStock 14271	cover 0.559	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 6	civ6	settlement20	pop 16110	foodStock 7364	cover 0.508	flowsBirths 52	flowsDeaths 31	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 6	civ6	settlement21	pop 11519	foodStock 5265	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 6	civ6	settlement29	pop 1395	foodStock 633	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 6	civ6	settlement31	pop 140	foodStock 63	cover 0.501	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 6	civ7	bandPop 0	townPop 4107	nTowns 3	nBands 0	yrProd 3121	yrUse 3115	yrNeed 3748	deficit 0	pool/reserve 0.000	poolFactor NaN
+TOWN	observer-e7-famine-1	year 6	civ7	settlement22	pop 3318	foodStock 107	cover 0.036	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.18
+TOWN	observer-e7-famine-1	year 6	civ7	settlement23	pop 481	foodStock 0	cover 0.000	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 1.00
+TOWN	observer-e7-famine-1	year 6	civ7	settlement26	pop 308	foodStock 62	cover 0.222	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 6	civ8	bandPop 0	townPop 102970	nTowns 3	nBands 0	yrProd 114248	yrUse 92218	yrNeed 92218	deficit 0	pool/reserve 0.550	poolFactor NaN
+TOWN	observer-e7-famine-1	year 6	civ8	settlement24	pop 65184	foodStock 29809	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 6	civ8	settlement25	pop 34690	foodStock 17045	cover 0.546	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 6	civ8	settlement32	pop 3096	foodStock 1403	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 7	civ1	bandPop 0	townPop 143996	nTowns 4	nBands 0	yrProd 153426	yrUse 129170	yrNeed 129170	deficit 0	pool/reserve 0.483	poolFactor NaN
+TOWN	observer-e7-famine-1	year 7	civ1	settlement1	pop 17639	foodStock 8063	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 7	civ1	settlement2	pop 69006	foodStock 31549	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 7	civ1	settlement3	pop 34807	foodStock 15982	cover 0.510	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 7	civ1	settlement4	pop 22543	foodStock 10304	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.26
+ROW	observer-e7-famine-1	year 7	civ2	bandPop 0	townPop 95276	nTowns 6	nBands 0	yrProd 103482	yrUse 85512	yrNeed 85512	deficit 0	pool/reserve 0.564	poolFactor NaN
+TOWN	observer-e7-famine-1	year 7	civ2	settlement5	pop 51726	foodStock 23645	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.05
+TOWN	observer-e7-famine-1	year 7	civ2	settlement6	pop 20358	foodStock 10262	cover 0.560	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.05
+TOWN	observer-e7-famine-1	year 7	civ2	settlement7	pop 14982	foodStock 7068	cover 0.524	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.05
+TOWN	observer-e7-famine-1	year 7	civ2	settlement27	pop 5632	foodStock 2551	cover 0.503	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.05
+TOWN	observer-e7-famine-1	year 7	civ2	settlement33	pop 1298	foodStock 623	cover 0.533	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.03
+TOWN	observer-e7-famine-1	year 7	civ2	settlement35	pop 1280	foodStock 580	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.02
+ROW	observer-e7-famine-1	year 7	civ3	bandPop 0	townPop 159154	nTowns 5	nBands 0	yrProd 171793	yrUse 141247	yrNeed 141247	deficit 0	pool/reserve 0.474	poolFactor NaN
+TOWN	observer-e7-famine-1	year 7	civ3	settlement8	pop 80298	foodStock 36475	cover 0.505	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 7	civ3	settlement9	pop 43603	foodStock 22084	cover 0.563	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 7	civ3	settlement10	pop 29255	foodStock 15753	cover 0.598	flowsBirths 92	flowsDeaths 60	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 7	civ3	settlement34	pop 3195	foodStock 1399	cover 0.486	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 7	civ3	settlement36	pop 2803	foodStock 1381	cover 0.547	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 7	civ4	bandPop 0	townPop 173340	nTowns 3	nBands 0	yrProd 191453	yrUse 157695	yrNeed 154726	deficit 0	pool/reserve 0.379	poolFactor NaN
+TOWN	observer-e7-famine-1	year 7	civ4	settlement11	pop 96876	foodStock 43950	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 7	civ4	settlement12	pop 50529	foodStock 23091	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 7	civ4	settlement13	pop 25935	foodStock 11782	cover 0.505	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 7	civ5	bandPop 0	townPop 51435	nTowns 6	nBands 0	yrProd 56056	yrUse 44086	yrNeed 44086	deficit 0	pool/reserve 0.238	poolFactor NaN
+TOWN	observer-e7-famine-1	year 7	civ5	settlement14	pop 13342	foodStock 6096	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 7	civ5	settlement15	pop 26425	foodStock 12075	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 7	civ5	settlement16	pop 5707	foodStock 2607	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 7	civ5	settlement17	pop 5415	foodStock 2474	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 7	civ5	settlement28	pop 495	foodStock 315	cover 0.706	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 7	civ5	settlement30	pop 50	foodStock 24	cover 0.528	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 7	civ6	bandPop 0	townPop 113339	nTowns 7	nBands 0	yrProd 118665	yrUse 100737	yrNeed 100737	deficit 0	pool/reserve 0.444	poolFactor NaN
+TOWN	observer-e7-famine-1	year 7	civ6	settlement18	pop 53563	foodStock 26429	cover 0.548	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 7	civ6	settlement19	pop 28745	foodStock 14107	cover 0.545	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 7	civ6	settlement20	pop 16353	foodStock 7475	cover 0.508	flowsBirths 52	flowsDeaths 32	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 7	civ6	settlement21	pop 11703	foodStock 5349	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 7	civ6	settlement29	pop 1429	foodStock 653	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 7	civ6	settlement31	pop 154	foodStock 70	cover 0.501	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 7	civ6	settlement37	pop 1393	foodStock 631	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 7	civ7	bandPop 0	townPop 3983	nTowns 3	nBands 0	yrProd 3414	yrUse 3003	yrNeed 3602	deficit 0	pool/reserve 0.000	poolFactor NaN
+TOWN	observer-e7-famine-1	year 7	civ7	settlement22	pop 3272	foodStock 294	cover 0.100	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.16
+TOWN	observer-e7-famine-1	year 7	civ7	settlement23	pop 329	foodStock 0	cover 0.000	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 1.00
+TOWN	observer-e7-famine-1	year 7	civ7	settlement26	pop 382	foodStock 107	cover 0.311	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 7	civ8	bandPop 0	townPop 104213	nTowns 3	nBands 0	yrProd 120479	yrUse 93095	yrNeed 93095	deficit 0	pool/reserve 0.674	poolFactor NaN
+TOWN	observer-e7-famine-1	year 7	civ8	settlement24	pop 65812	foodStock 30086	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 7	civ8	settlement25	pop 35219	foodStock 16467	cover 0.520	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 7	civ8	settlement32	pop 3182	foodStock 1442	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 8	civ1	bandPop 0	townPop 145416	nTowns 4	nBands 0	yrProd 162507	yrUse 130191	yrNeed 130191	deficit 0	pool/reserve 0.482	poolFactor NaN
+TOWN	observer-e7-famine-1	year 8	civ1	settlement1	pop 17892	foodStock 8179	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 8	civ1	settlement2	pop 69892	foodStock 34859	cover 0.554	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 8	civ1	settlement3	pop 34748	foodStock 17521	cover 0.560	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 8	civ1	settlement4	pop 22884	foodStock 10460	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.18
+ROW	observer-e7-famine-1	year 8	civ2	bandPop 0	townPop 96851	nTowns 6	nBands 0	yrProd 105937	yrUse 86397	yrNeed 86397	deficit 0	pool/reserve 0.563	poolFactor NaN
+TOWN	observer-e7-famine-1	year 8	civ2	settlement5	pop 52483	foodStock 23991	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.06
+TOWN	observer-e7-famine-1	year 8	civ2	settlement6	pop 20658	foodStock 10292	cover 0.554	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.06
+TOWN	observer-e7-famine-1	year 8	civ2	settlement7	pop 15244	foodStock 7426	cover 0.541	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.06
+TOWN	observer-e7-famine-1	year 8	civ2	settlement27	pop 5814	foodStock 2635	cover 0.503	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.05
+TOWN	observer-e7-famine-1	year 8	civ2	settlement33	pop 1333	foodStock 675	cover 0.563	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.04
+TOWN	observer-e7-famine-1	year 8	civ2	settlement35	pop 1318	foodStock 602	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.03
+ROW	observer-e7-famine-1	year 8	civ3	bandPop 0	townPop 159078	nTowns 6	nBands 0	yrProd 180054	yrUse 144173	yrNeed 144173	deficit 0	pool/reserve 0.466	poolFactor NaN
+TOWN	observer-e7-famine-1	year 8	civ3	settlement8	pop 81244	foodStock 42156	cover 0.577	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 8	civ3	settlement9	pop 44155	foodStock 22322	cover 0.562	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 8	civ3	settlement10	pop 27277	foodStock 13935	cover 0.568	flowsBirths 86	flowsDeaths 55	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 8	civ3	settlement34	pop 3280	foodStock 1658	cover 0.562	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 8	civ3	settlement36	pop 2876	foodStock 1304	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 8	civ3	settlement39	pop 246	foodStock 111	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 8	civ4	bandPop 0	townPop 169814	nTowns 3	nBands 0	yrProd 191484	yrUse 159934	yrNeed 154680	deficit 0	pool/reserve 0.401	poolFactor NaN
+TOWN	observer-e7-famine-1	year 8	civ4	settlement11	pop 92277	foodStock 42222	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 8	civ4	settlement12	pop 51128	foodStock 23367	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 8	civ4	settlement13	pop 26409	foodStock 11979	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 8	civ5	bandPop 0	townPop 52961	nTowns 7	nBands 0	yrProd 56123	yrUse 44899	yrNeed 44899	deficit 0	pool/reserve 0.237	poolFactor NaN
+TOWN	observer-e7-famine-1	year 8	civ5	settlement14	pop 13610	foodStock 6218	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 8	civ5	settlement15	pop 26924	foodStock 12303	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 8	civ5	settlement16	pop 5831	foodStock 2664	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 8	civ5	settlement17	pop 5534	foodStock 2528	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 8	civ5	settlement28	pop 510	foodStock 324	cover 0.706	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 8	civ5	settlement30	pop 56	foodStock 26	cover 0.520	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 8	civ5	settlement38	pop 498	foodStock 229	cover 0.511	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 8	civ6	bandPop 0	townPop 114908	nTowns 7	nBands 0	yrProd 123424	yrUse 102649	yrNeed 102649	deficit 0	pool/reserve 0.482	poolFactor NaN
+TOWN	observer-e7-famine-1	year 8	civ6	settlement18	pop 54223	foodStock 24791	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 8	civ6	settlement19	pop 29138	foodStock 14203	cover 0.542	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 8	civ6	settlement20	pop 16597	foodStock 7587	cover 0.508	flowsBirths 53	flowsDeaths 32	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 8	civ6	settlement21	pop 11888	foodStock 5434	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 8	civ6	settlement29	pop 1462	foodStock 668	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 8	civ6	settlement31	pop 171	foodStock 77	cover 0.502	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 8	civ6	settlement37	pop 1429	foodStock 648	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 8	civ7	bandPop 0	townPop 3977	nTowns 3	nBands 0	yrProd 3252	yrUse 3258	yrNeed 3572	deficit 1	pool/reserve 0.000	poolFactor NaN
+TOWN	observer-e7-famine-1	year 8	civ7	settlement22	pop 3317	foodStock 127	cover 0.043	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.12
+TOWN	observer-e7-famine-1	year 8	civ7	settlement23	pop 238	foodStock 0	cover 0.000	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 1.00
+TOWN	observer-e7-famine-1	year 8	civ7	settlement26	pop 423	foodStock 110	cover 0.289	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 8	civ8	bandPop 0	townPop 105688	nTowns 3	nBands 0	yrProd 112163	yrUse 94412	yrNeed 94412	deficit 0	pool/reserve 0.585	poolFactor NaN
+TOWN	observer-e7-famine-1	year 8	civ8	settlement24	pop 66670	foodStock 30478	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 8	civ8	settlement25	pop 35751	foodStock 17935	cover 0.557	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 8	civ8	settlement32	pop 3267	foodStock 1481	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 9	civ1	bandPop 0	townPop 147348	nTowns 4	nBands 0	yrProd 160534	yrUse 131653	yrNeed 131653	deficit 0	pool/reserve 0.543	poolFactor NaN
+TOWN	observer-e7-famine-1	year 9	civ1	settlement1	pop 18151	foodStock 8394	cover 0.514	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 9	civ1	settlement2	pop 70790	foodStock 32364	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 9	civ1	settlement3	pop 35180	foodStock 16083	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 9	civ1	settlement4	pop 23226	foodStock 10617	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.12
+ROW	observer-e7-famine-1	year 9	civ2	bandPop 0	townPop 98437	nTowns 6	nBands 0	yrProd 106331	yrUse 87819	yrNeed 87819	deficit 0	pool/reserve 0.566	poolFactor NaN
+TOWN	observer-e7-famine-1	year 9	civ2	settlement5	pop 53249	foodStock 24342	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.06
+TOWN	observer-e7-famine-1	year 9	civ2	settlement6	pop 20966	foodStock 9882	cover 0.524	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.06
+TOWN	observer-e7-famine-1	year 9	civ2	settlement7	pop 15509	foodStock 7494	cover 0.537	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.06
+TOWN	observer-e7-famine-1	year 9	civ2	settlement27	pop 5990	foodStock 2715	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.06
+TOWN	observer-e7-famine-1	year 9	civ2	settlement33	pop 1367	foodStock 697	cover 0.566	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.05
+TOWN	observer-e7-famine-1	year 9	civ2	settlement35	pop 1356	foodStock 646	cover 0.529	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.04
+ROW	observer-e7-famine-1	year 9	civ3	bandPop 0	townPop 161123	nTowns 6	nBands 0	yrProd 174452	yrUse 144011	yrNeed 144011	deficit 0	pool/reserve 0.450	poolFactor NaN
+TOWN	observer-e7-famine-1	year 9	civ3	settlement8	pop 82199	foodStock 43472	cover 0.588	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 9	civ3	settlement9	pop 44712	foodStock 22277	cover 0.554	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 9	civ3	settlement10	pop 27649	foodStock 13159	cover 0.529	flowsBirths 87	flowsDeaths 55	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 9	civ3	settlement34	pop 3362	foodStock 1779	cover 0.588	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 9	civ3	settlement36	pop 2948	foodStock 1336	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 9	civ3	settlement39	pop 252	foodStock 116	cover 0.510	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 9	civ4	bandPop 0	townPop 171103	nTowns 3	nBands 0	yrProd 201465	yrUse 158218	yrNeed 152974	deficit 0	pool/reserve 0.502	poolFactor NaN
+TOWN	observer-e7-famine-1	year 9	civ4	settlement11	pop 92489	foodStock 41963	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 9	civ4	settlement12	pop 51730	foodStock 23643	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 9	civ4	settlement13	pop 26884	foodStock 12195	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 9	civ5	bandPop 0	townPop 54005	nTowns 7	nBands 0	yrProd 57485	yrUse 46057	yrNeed 46057	deficit 0	pool/reserve 0.220	poolFactor NaN
+TOWN	observer-e7-famine-1	year 9	civ5	settlement14	pop 13880	foodStock 6342	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 9	civ5	settlement15	pop 27426	foodStock 12533	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 9	civ5	settlement16	pop 5955	foodStock 2721	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 9	civ5	settlement17	pop 5653	foodStock 2766	cover 0.544	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 9	civ5	settlement28	pop 524	foodStock 333	cover 0.706	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 9	civ5	settlement30	pop 54	foodStock 28	cover 0.585	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 9	civ5	settlement38	pop 513	foodStock 301	cover 0.653	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 9	civ6	bandPop 0	townPop 116484	nTowns 7	nBands 0	yrProd 118842	yrUse 104065	yrNeed 104065	deficit 0	pool/reserve 0.444	poolFactor NaN
+TOWN	observer-e7-famine-1	year 9	civ6	settlement18	pop 54891	foodStock 25097	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 9	civ6	settlement19	pop 29535	foodStock 13790	cover 0.519	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 9	civ6	settlement20	pop 16843	foodStock 7699	cover 0.508	flowsBirths 53	flowsDeaths 32	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 9	civ6	settlement21	pop 12074	foodStock 5519	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 9	civ6	settlement29	pop 1494	foodStock 683	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 9	civ6	settlement31	pop 182	foodStock 82	cover 0.502	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 9	civ6	settlement37	pop 1465	foodStock 664	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 9	civ7	bandPop 0	townPop 3939	nTowns 3	nBands 0	yrProd 3638	yrUse 3126	yrNeed 3528	deficit 0	pool/reserve 0.000	poolFactor NaN
+TOWN	observer-e7-famine-1	year 9	civ7	settlement22	pop 3295	foodStock 421	cover 0.142	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.12
+TOWN	observer-e7-famine-1	year 9	civ7	settlement23	pop 174	foodStock 0	cover 0.000	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 1.00
+TOWN	observer-e7-famine-1	year 9	civ7	settlement26	pop 470	foodStock 117	cover 0.277	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 9	civ8	bandPop 0	townPop 107070	nTowns 3	nBands 0	yrProd 118152	yrUse 95658	yrNeed 95658	deficit 0	pool/reserve 0.623	poolFactor NaN
+TOWN	observer-e7-famine-1	year 9	civ8	settlement24	pop 67432	foodStock 30827	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 9	civ8	settlement25	pop 36288	foodStock 18044	cover 0.553	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 9	civ8	settlement32	pop 3351	foodStock 1519	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 10	civ1	bandPop 0	townPop 149138	nTowns 4	nBands 0	yrProd 164285	yrUse 133334	yrNeed 133334	deficit 0	pool/reserve 0.557	poolFactor NaN
+TOWN	observer-e7-famine-1	year 10	civ1	settlement1	pop 18408	foodStock 8414	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 10	civ1	settlement2	pop 71705	foodStock 32782	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 10	civ1	settlement3	pop 35453	foodStock 16491	cover 0.517	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 10	civ1	settlement4	pop 23572	foodStock 10775	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.09
+ROW	observer-e7-famine-1	year 10	civ2	bandPop 0	townPop 99922	nTowns 6	nBands 0	yrProd 107063	yrUse 89225	yrNeed 89225	deficit 0	pool/reserve 0.549	poolFactor NaN
+TOWN	observer-e7-famine-1	year 10	civ2	settlement5	pop 54024	foodStock 24696	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.06
+TOWN	observer-e7-famine-1	year 10	civ2	settlement6	pop 21281	foodStock 9858	cover 0.515	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.06
+TOWN	observer-e7-famine-1	year 10	civ2	settlement7	pop 15775	foodStock 7437	cover 0.524	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.06
+TOWN	observer-e7-famine-1	year 10	civ2	settlement27	pop 6159	foodStock 2792	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.06
+TOWN	observer-e7-famine-1	year 10	civ2	settlement33	pop 1289	foodStock 696	cover 0.600	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.05
+TOWN	observer-e7-famine-1	year 10	civ2	settlement35	pop 1393	foodStock 663	cover 0.529	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.05
+ROW	observer-e7-famine-1	year 10	civ3	bandPop 0	townPop 163181	nTowns 6	nBands 0	yrProd 177668	yrUse 145857	yrNeed 145857	deficit 0	pool/reserve 0.443	poolFactor NaN
+TOWN	observer-e7-famine-1	year 10	civ3	settlement8	pop 83163	foodStock 43409	cover 0.580	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 10	civ3	settlement9	pop 45273	foodStock 22785	cover 0.559	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 10	civ3	settlement10	pop 28025	foodStock 13291	cover 0.527	flowsBirths 88	flowsDeaths 56	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 10	civ3	settlement34	pop 3443	foodStock 1772	cover 0.572	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 10	civ3	settlement36	pop 3018	foodStock 1369	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 10	civ3	settlement39	pop 259	foodStock 118	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 10	civ4	bandPop 0	townPop 173591	nTowns 3	nBands 0	yrProd 200589	yrUse 158480	yrNeed 155018	deficit 0	pool/reserve 0.534	poolFactor NaN
+TOWN	observer-e7-famine-1	year 10	civ4	settlement11	pop 93898	foodStock 42602	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 10	civ4	settlement12	pop 52329	foodStock 23918	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 10	civ4	settlement13	pop 27364	foodStock 12969	cover 0.527	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 10	civ5	bandPop 0	townPop 55061	nTowns 7	nBands 0	yrProd 54135	yrUse 46963	yrNeed 46963	deficit 0	pool/reserve 0.091	poolFactor NaN
+TOWN	observer-e7-famine-1	year 10	civ5	settlement14	pop 14152	foodStock 6467	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 10	civ5	settlement15	pop 27932	foodStock 12764	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 10	civ5	settlement16	pop 6081	foodStock 2778	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 10	civ5	settlement17	pop 5774	foodStock 2652	cover 0.510	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 10	civ5	settlement28	pop 538	foodStock 345	cover 0.713	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 10	civ5	settlement30	pop 55	foodStock 28	cover 0.557	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 10	civ5	settlement38	pop 529	foodStock 271	cover 0.570	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 10	civ6	bandPop 0	townPop 118075	nTowns 7	nBands 0	yrProd 126838	yrUse 105490	yrNeed 105490	deficit 0	pool/reserve 0.464	poolFactor NaN
+TOWN	observer-e7-famine-1	year 10	civ6	settlement18	pop 55568	foodStock 25406	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 10	civ6	settlement19	pop 29936	foodStock 14204	cover 0.527	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 10	civ6	settlement20	pop 17092	foodStock 7813	cover 0.508	flowsBirths 53	flowsDeaths 32	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 10	civ6	settlement21	pop 12262	foodStock 5605	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 10	civ6	settlement29	pop 1526	foodStock 697	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 10	civ6	settlement31	pop 192	foodStock 87	cover 0.503	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 10	civ6	settlement37	pop 1500	foodStock 680	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 10	civ7	bandPop 0	townPop 3967	nTowns 3	nBands 0	yrProd 3073	yrUse 3381	yrNeed 3566	deficit 1	pool/reserve 0.000	poolFactor NaN
+TOWN	observer-e7-famine-1	year 10	civ7	settlement22	pop 3349	foodStock 0	cover 0.000	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.09
+TOWN	observer-e7-famine-1	year 10	civ7	settlement23	pop 129	foodStock 0	cover 0.000	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 1.00
+TOWN	observer-e7-famine-1	year 10	civ7	settlement26	pop 490	foodStock 89	cover 0.202	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 10	civ8	bandPop 0	townPop 108619	nTowns 3	nBands 0	yrProd 116083	yrUse 97000	yrNeed 97000	deficit 0	pool/reserve 0.585	poolFactor NaN
+TOWN	observer-e7-famine-1	year 10	civ8	settlement24	pop 68357	foodStock 31253	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 10	civ8	settlement25	pop 36829	foodStock 18188	cover 0.549	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 10	civ8	settlement32	pop 3433	foodStock 1556	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 11	civ1	bandPop 0	townPop 150809	nTowns 4	nBands 0	yrProd 156181	yrUse 134905	yrNeed 134905	deficit 0	pool/reserve 0.472	poolFactor NaN
+TOWN	observer-e7-famine-1	year 11	civ1	settlement1	pop 18662	foodStock 8530	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 11	civ1	settlement2	pop 72634	foodStock 33207	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 11	civ1	settlement3	pop 35719	foodStock 16329	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 11	civ1	settlement4	pop 23795	foodStock 10877	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.06
+ROW	observer-e7-famine-1	year 11	civ2	bandPop 0	townPop 101648	nTowns 7	nBands 0	yrProd 111692	yrUse 90659	yrNeed 90659	deficit 0	pool/reserve 0.554	poolFactor NaN
+TOWN	observer-e7-famine-1	year 11	civ2	settlement5	pop 54807	foodStock 25054	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.06
+TOWN	observer-e7-famine-1	year 11	civ2	settlement6	pop 21603	foodStock 10068	cover 0.518	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.06
+TOWN	observer-e7-famine-1	year 11	civ2	settlement7	pop 16045	foodStock 8349	cover 0.578	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.06
+TOWN	observer-e7-famine-1	year 11	civ2	settlement27	pop 6323	foodStock 2910	cover 0.511	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.06
+TOWN	observer-e7-famine-1	year 11	civ2	settlement33	pop 1320	foodStock 683	cover 0.575	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.06
+TOWN	observer-e7-famine-1	year 11	civ2	settlement35	pop 1430	foodStock 703	cover 0.546	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.05
+TOWN	observer-e7-famine-1	year 11	civ2	settlement41	pop 120	foodStock 62	cover 0.576	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 11	civ3	bandPop 0	townPop 167645	nTowns 7	nBands 0	yrProd 181769	yrUse 149495	yrNeed 149495	deficit 0	pool/reserve 0.404	poolFactor NaN
+TOWN	observer-e7-famine-1	year 11	civ3	settlement8	pop 84134	foodStock 42705	cover 0.564	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 11	civ3	settlement9	pop 45837	foodStock 24258	cover 0.588	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 11	civ3	settlement10	pop 28402	foodStock 15117	cover 0.591	flowsBirths 88	flowsDeaths 57	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 11	civ3	settlement34	pop 3522	foodStock 1779	cover 0.561	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 11	civ3	settlement36	pop 3089	foodStock 1400	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 11	civ3	settlement39	pop 265	foodStock 139	cover 0.584	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 11	civ3	settlement40	pop 2396	foodStock 1112	cover 0.516	flowsBirths 9	flowsDeaths 4	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 11	civ4	bandPop 0	townPop 176124	nTowns 3	nBands 0	yrProd 192477	yrUse 163187	yrNeed 157271	deficit 0	pool/reserve 0.429	poolFactor NaN
+TOWN	observer-e7-famine-1	year 11	civ4	settlement11	pop 95341	foodStock 43256	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 11	civ4	settlement12	pop 52935	foodStock 24195	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 11	civ4	settlement13	pop 27849	foodStock 12633	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 11	civ5	bandPop 0	townPop 56132	nTowns 7	nBands 0	yrProd 59890	yrUse 47881	yrNeed 47881	deficit 0	pool/reserve 0.110	poolFactor NaN
+TOWN	observer-e7-famine-1	year 11	civ5	settlement14	pop 14429	foodStock 6593	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 11	civ5	settlement15	pop 28443	foodStock 12998	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 11	civ5	settlement16	pop 6207	foodStock 2836	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 11	civ5	settlement17	pop 5896	foodStock 2754	cover 0.519	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 11	civ5	settlement28	pop 552	foodStock 358	cover 0.719	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 11	civ5	settlement30	pop 60	foodStock 28	cover 0.514	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 11	civ5	settlement38	pop 544	foodStock 279	cover 0.569	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 11	civ6	bandPop 0	townPop 119682	nTowns 7	nBands 0	yrProd 123823	yrUse 106928	yrNeed 106928	deficit 0	pool/reserve 0.451	poolFactor NaN
+TOWN	observer-e7-famine-1	year 11	civ6	settlement18	pop 56253	foodStock 26200	cover 0.518	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 11	civ6	settlement19	pop 30341	foodStock 14081	cover 0.516	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 11	civ6	settlement20	pop 17343	foodStock 7928	cover 0.508	flowsBirths 54	flowsDeaths 33	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 11	civ6	settlement21	pop 12452	foodStock 5692	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 11	civ6	settlement29	pop 1558	foodStock 712	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 11	civ6	settlement31	pop 200	foodStock 91	cover 0.503	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 11	civ6	settlement37	pop 1534	foodStock 696	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 11	civ7	bandPop 0	townPop 3719	nTowns 3	nBands 0	yrProd 2924	yrUse 2865	yrNeed 3365	deficit 0	pool/reserve 0.000	poolFactor NaN
+TOWN	observer-e7-famine-1	year 11	civ7	settlement22	pop 3153	foodStock 0	cover 0.000	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.14
+TOWN	observer-e7-famine-1	year 11	civ7	settlement23	pop 53	foodStock 0	cover 0.000	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 1.00
+TOWN	observer-e7-famine-1	year 11	civ7	settlement26	pop 514	foodStock 38	cover 0.083	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.25
+ROW	observer-e7-famine-1	year 11	civ8	bandPop 0	townPop 110179	nTowns 3	nBands 0	yrProd 118711	yrUse 98399	yrNeed 98399	deficit 0	pool/reserve 0.553	poolFactor NaN
+TOWN	observer-e7-famine-1	year 11	civ8	settlement24	pop 69291	foodStock 31960	cover 0.512	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 11	civ8	settlement25	pop 37373	foodStock 19238	cover 0.572	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 11	civ8	settlement32	pop 3515	foodStock 1594	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 12	civ1	bandPop 0	townPop 152534	nTowns 4	nBands 0	yrProd 163143	yrUse 136503	yrNeed 136503	deficit 0	pool/reserve 0.455	poolFactor NaN
+TOWN	observer-e7-famine-1	year 12	civ1	settlement1	pop 18920	foodStock 8648	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 12	civ1	settlement2	pop 73577	foodStock 33638	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 12	civ1	settlement3	pop 36004	foodStock 16460	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 12	civ1	settlement4	pop 24033	foodStock 10986	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.04
+ROW	observer-e7-famine-1	year 12	civ2	bandPop 0	townPop 103278	nTowns 7	nBands 0	yrProd 111756	yrUse 92154	yrNeed 92154	deficit 0	pool/reserve 0.540	poolFactor NaN
+TOWN	observer-e7-famine-1	year 12	civ2	settlement5	pop 55599	foodStock 25416	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.06
+TOWN	observer-e7-famine-1	year 12	civ2	settlement6	pop 21932	foodStock 10865	cover 0.550	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.06
+TOWN	observer-e7-famine-1	year 12	civ2	settlement7	pop 16316	foodStock 8681	cover 0.591	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.06
+TOWN	observer-e7-famine-1	year 12	civ2	settlement27	pop 6482	foodStock 3081	cover 0.528	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.06
+TOWN	observer-e7-famine-1	year 12	civ2	settlement33	pop 1351	foodStock 675	cover 0.555	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.06
+TOWN	observer-e7-famine-1	year 12	civ2	settlement35	pop 1467	foodStock 695	cover 0.527	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.05
+TOWN	observer-e7-famine-1	year 12	civ2	settlement41	pop 131	foodStock 77	cover 0.651	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 12	civ3	bandPop 0	townPop 165466	nTowns 7	nBands 0	yrProd 178756	yrUse 148586	yrNeed 148586	deficit 0	pool/reserve 0.451	poolFactor NaN
+TOWN	observer-e7-famine-1	year 12	civ3	settlement8	pop 84666	foodStock 40022	cover 0.525	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 12	civ3	settlement9	pop 46406	foodStock 23967	cover 0.574	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 12	civ3	settlement10	pop 24880	foodStock 11934	cover 0.533	flowsBirths 74	flowsDeaths 50	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 12	civ3	settlement34	pop 3626	foodStock 1936	cover 0.593	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 12	civ3	settlement36	pop 3159	foodStock 1476	cover 0.519	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 12	civ3	settlement39	pop 271	foodStock 136	cover 0.556	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 12	civ3	settlement40	pop 2458	foodStock 1253	cover 0.566	flowsBirths 10	flowsDeaths 4	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 12	civ4	bandPop 0	townPop 178713	nTowns 3	nBands 0	yrProd 186032	yrUse 164367	yrNeed 159575	deficit 0	pool/reserve 0.317	poolFactor NaN
+TOWN	observer-e7-famine-1	year 12	civ4	settlement11	pop 96817	foodStock 43926	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 12	civ4	settlement12	pop 53557	foodStock 24479	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 12	civ4	settlement13	pop 28339	foodStock 13192	cover 0.517	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 12	civ5	bandPop 0	townPop 56733	nTowns 7	nBands 0	yrProd 57260	yrUse 48631	yrNeed 48631	deficit 0	pool/reserve 0.043	poolFactor NaN
+TOWN	observer-e7-famine-1	year 12	civ5	settlement14	pop 14711	foodStock 6722	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 12	civ5	settlement15	pop 28959	foodStock 13234	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 12	civ5	settlement16	pop 6336	foodStock 2895	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 12	civ5	settlement17	pop 5538	foodStock 2530	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 12	civ5	settlement28	pop 567	foodStock 353	cover 0.691	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 12	civ5	settlement30	pop 63	foodStock 29	cover 0.505	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 12	civ5	settlement38	pop 560	foodStock 282	cover 0.560	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 12	civ6	bandPop 0	townPop 121306	nTowns 7	nBands 0	yrProd 125822	yrUse 108382	yrNeed 108382	deficit 0	pool/reserve 0.431	poolFactor NaN
+TOWN	observer-e7-famine-1	year 12	civ6	settlement18	pop 56947	foodStock 26765	cover 0.522	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 12	civ6	settlement19	pop 30751	foodStock 14071	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 12	civ6	settlement20	pop 17597	foodStock 8044	cover 0.508	flowsBirths 54	flowsDeaths 33	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 12	civ6	settlement21	pop 12644	foodStock 5780	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 12	civ6	settlement29	pop 1590	foodStock 727	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 12	civ6	settlement31	pop 209	foodStock 94	cover 0.503	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 12	civ6	settlement37	pop 1568	foodStock 716	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 12	civ7	bandPop 0	townPop 2675	nTowns 2	nBands 0	yrProd 1825	yrUse 1834	yrNeed 2767	deficit 1	pool/reserve 0.000	poolFactor NaN
+TOWN	observer-e7-famine-1	year 12	civ7	settlement22	pop 2630	foodStock 0	cover 0.000	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.31
+TOWN	observer-e7-famine-1	year 12	civ7	settlement23	pop 45	foodStock 0	cover 0.000	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 1.00
+ROW	observer-e7-famine-1	year 12	civ8	bandPop 0	townPop 111622	nTowns 3	nBands 0	yrProd 119777	yrUse 99718	yrNeed 99718	deficit 0	pool/reserve 0.565	poolFactor NaN
+TOWN	observer-e7-famine-1	year 12	civ8	settlement24	pop 70234	foodStock 32108	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 12	civ8	settlement25	pop 37792	foodStock 18330	cover 0.539	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+TOWN	observer-e7-famine-1	year 12	civ8	settlement32	pop 3596	foodStock 1643	cover 0.508	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e7-famine-1	year 12	civ9	bandPop 0	townPop 566	nTowns 1	nBands 0	yrProd 340	yrUse 329	yrNeed 329	deficit 0	pool/reserve 0.000	poolFactor NaN
+TOWN	observer-e7-famine-1	year 12	civ9	settlement26	pop 566	foodStock 191	cover 0.375	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.18
