@@ -201,6 +201,8 @@ export interface Herd {
   subspeciesId: number;
   /** Civ that domesticated this herd (0 = wild). */
   owner: number;
+  /** Last month's fed share (1 = full meal): a herd that is not fed replaces less of itself as prey (ecology.preyReplaceable). */
+  fed?: number;
 }
 
 export interface Subspecies {
