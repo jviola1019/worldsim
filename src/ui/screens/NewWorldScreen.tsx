@@ -1,6 +1,6 @@
 import { normalizeReal, realWorld } from '../../powers/powerSet';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { applyMapShape, clampStartEra, eraPeopleDefault, MAX_START_ERA, START_VARIANTS, presetByKey, defaultConfig, PRESETS, randomizeConfig, WORLD_SIZES, randomSeedString, type WorldConfig } from '../../config/laws';
+import { applyMapShape, clampStartEra, eraPeopleDefault, MAX_START_ERA, START_VARIANTS, presetByKey, defaultConfig, PRESETS, randomizeConfig, WORLD_SIZES, randomSeedString, alienOff, fantasyBeforeAlien, type WorldConfig } from '../../config/laws';
 import { MAP_SHAPES, SHAPE_FAMILY_LABELS, mapShape, type MapShape, type MapShapeFamily } from '../../world/mapShapes';
 import { ERA_NAMES } from '../../technology/techData';
 import { SCENARIOS } from '../../scenarios/scenarios';
@@ -37,8 +37,10 @@ function keepStartRules(c: WorldConfig, start: StartKey): void {
 }
 
 /**
- * "Randomize settings": roll every setting on a copy, then keep the start's rules, the name, seed, size, map
- * shape and the chosen toggles. A Prehistoric Realistic roll starts empty, as Realistic does.
+ * "Randomize settings": roll the settings on a copy with randomizeConfig (geography, climate, era, peoples and the
+ * fantasy toggle; its map-shape knobs are rolled too, so the shape's name is no longer exact). The name, seed and
+ * size are kept, and keepStartRules re-applies the start's powers, pace and the real-world lock. A Prehistoric
+ * Realistic roll starts empty, as Realistic does.
  */
 export function randomizeForStart(cfg: WorldConfig, start: StartKey): WorldConfig {
   const c = structuredClone(cfg);
@@ -104,7 +106,7 @@ const mult = (v: number) => `${v.toFixed(1)}×`;
 export function NewWorldScreen({ scenarios, back, start }: { scenarios: boolean; back: () => void; start: (c: WorldConfig) => void }) {
   const [cfg, setCfg] = useState<WorldConfig>(() => {
     const c = defaultConfig();
-    if (scenarios) SCENARIOS[0].apply(c);
+    if (scenarios) { SCENARIOS[0].apply(c); c.settings.startEra = clampStartEra(c.settings.startEra); }
     else presetByKey('god')!.apply(c); // the highlighted default: hunter-gatherer bands and every power
     return c;
   });
@@ -162,15 +164,17 @@ export function NewWorldScreen({ scenarios, back, start }: { scenarios: boolean;
     c.scenario = undefined;
     c.settings.startCivs = eraPeopleDefault(startKey, c.settings.startEra);
   });
+  const fantasyBefore = useRef({ fantasy: false, fantasyCreatures: false }); // the fantasy toggles before the alien planet turned them on
   const toggleAlien = (on: boolean) => set((c) => {
     if (on) {
       const era = c.settings.startEra;
+      fantasyBefore.current = fantasyBeforeAlien(c);
       variant('alien').apply(c);
       if (era > 1) { c.settings.startEra = era; c.settings.startCivs = eraPeopleDefault('god', era); } // keep the chosen era
       return;
     }
-    c.gen.alien = c.settings.alien = false;
-    c.gen.fantasy = c.settings.fantasy = c.laws.fantasyCreatures = false; // undo what the toggle turned on
+    alienOff(c, startKey, fantasyBefore.current);
+    if (scenarios) c.settings.startCivs = cfg.settings.startCivs; // a scenario keeps its own peoples
   });
   const create = () => (needsEraConfirm(cfg, scenarioEra) ? setConfirming(true) : start(cfg));
   const real = realWorld(cfg.settings); // round 10 addendum: no fiction in Realistic or Observer worlds

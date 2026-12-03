@@ -46,7 +46,8 @@ function genInWorker(cfg: WorldConfig): Promise<WorldGenResult> {
   });
 }
 
-export async function createWorldAsync(cfg: WorldConfig): Promise<Simulation> {
+export async function createWorldAsync(input: WorldConfig): Promise<Simulation> {
+  const cfg = structuredClone(input); // the caller's config is not changed (clamped and normalized here)
   normalizeReal(cfg); // before the map is generated in the worker (fantasy and alien maps differ)
   cfg.settings.startEra = clampStartEra(cfg.settings.startEra);
   let gen: WorldGenResult;

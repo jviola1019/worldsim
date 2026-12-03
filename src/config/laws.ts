@@ -221,6 +221,19 @@ export const START_VARIANTS: StartVariant[] = [
   },
 ];
 
+/** The fantasy toggles as the player left them, recorded before the alien planet turns them on. */
+export function fantasyBeforeAlien(c: WorldConfig): { fantasy: boolean; fantasyCreatures: boolean } {
+  return { fantasy: c.settings.fantasy, fantasyCreatures: c.laws.fantasyCreatures };
+}
+
+/** Alien planet off: the start's peoples return to its era default and the fantasy toggles go back to `before`. */
+export function alienOff(c: WorldConfig, startKey: 'realistic' | 'god' | 'observer', before: { fantasy: boolean; fantasyCreatures: boolean }): void {
+  c.gen.alien = c.settings.alien = false;
+  c.gen.fantasy = c.settings.fantasy = before.fantasy;
+  c.laws.fantasyCreatures = before.fantasyCreatures;
+  c.settings.startCivs = eraPeopleDefault(startKey, c.settings.startEra);
+}
+
 /** Geography knobs a map shape may set; reset to defaults when a shape is chosen. */
 const SHAPE_KNOBS = ['landmass', 'oceanCoverage', 'fragmentation', 'mountains', 'rivers', 'climateVariation', 'temperature', 'moisture'] as const;
 
