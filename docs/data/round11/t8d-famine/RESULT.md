@@ -65,6 +65,21 @@ Aggregation change: the picked good is judged itself, and dependence comes from 
 - Results (vitest, full file, `final/causal2-8-after-*.txt`): HEAD (committed tree, pick seed int-trade-2, route 1, IRON, importer 4 to exporter 5, dep 0.565): 7/7 pass. Pre-cap tree (a26d8e0, pick seed int-trade, route 1, METAL, importer 5 to exporter 4, dep 1.0): #8 passes, #10 fails (`expected 246.4 <= research rate`, the loosened #10 assertion from a15549d; unchanged by this ruling).
 - The cap changes the pick (HEAD int-trade has no route active for 3 years; pre-cap int-trade has a METAL route), so the two trees test different worlds.
 
+### Changed after the merge (electricity 41e5679), rulings R-F4 and R-F5
+4. fossilFuel.test.ts "a strict-policy nation ... builds a plant" and "the same nation with no electricity stock ... still builds" (R-F4).
+   - Root cause (merged/failures-rootcause.md): the test found the nation by name (`c.name.includes('Liozar')`); the famine bootstrap renames nations, so the lookup threw. No nation starts strict: policy is set by government in years 1-3 (Liozar was strict from year 1 on round11). The test does not set the policy itself.
+   - Before: `const id = [...sim.w.civs.values()].find((c) => c.alive && c.name.includes('Liozar'))!.id;` before `sim.runYears(3)`.
+   - After (first test): `sim.runYears(3);` then `const id = [...sim.w.civs.values()].find((c) => c.alive && c.policies.environment === 'strict')!.id;` and `expect(civ.policies.environment).toBe('strict');`. The second test zeroes `ENERGY` in every nation before the run (the strict nation is only known after it), then picks it the same way. The asserted claim is unchanged: a strict-policy nation with fuel and no electricity builds a plant within 3 years.
+   - Passing: `npx vitest run tests/economy/fossilFuel.test.ts tests/population/explorers.test.ts` gives 11/11 (`t8d/rootcause/after-focused.txt`).
+5. explorers.test.ts "every sea route runs mostly over water" (R-F5).
+   - Before: `.toBeGreaterThan(0.6);` after `expect(water, ...)`. After: `.toBeGreaterThanOrEqual(0.6);`.
+   - Why: route 13 (islands world 5) is 5 tiles with 3 water, exactly 0.600, a real coastal hop; the strict bar rejected it.
+
+Gates after R-F4/R-F5 (merged/gate/): tsc exit 0; full vitest 80/80 files, 896/896 tests, no timeouts; npm run build exit 0; focused fossilFuel + explorers 11/11.
+
+### Worst nation after the merge (open item)
+The worst-nation y20 measure regressed from 0.607 (before the merge) to 0.352 (merged tree), below the 0.50 target. The worst nation is civ7 in observer-e7-famine-1 (era-7 observer start, 12-world batch). Not investigated in this round; recorded as an open item.
+
 ## Known limits
 - Landfit numbers are year-0, staffed with a 0.85 exponent, climate-adjusted, without forage labour [final/landfit-head.txt]. Town-level people above staffed own land: sum 2.25M, median 5.6% of a nation's people (6 worlds, 56 nations, HEAD).
 - The cap removes the last-found farm tiles in each town's radius; it does not choose the best tiles.
