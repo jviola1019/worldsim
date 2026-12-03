@@ -231,7 +231,7 @@ function decodeChecked(bytes: Uint8Array): WorldState {
   for (const [k, list] of [['outlet', 'outlets'], ['ai', 'ais'], ['league', 'leagues']] as const) {
     if (!isInt(w.ids[k])) w.ids[k] = Math.max(0, ...[...w[list].keys()].filter((id: unknown) => isInt(id)));
   }
-  // a save from before the atStart flag: an organization founded in the start year was the seeded start bloc (play founds later)
+  // a save from before the atStart flag (play founding writes false now): an org founded in the start year was the seeded bloc
   for (const o of w.orgs.values()) if (o.atStart === undefined && o.founded === w.meta.startYear) o.atStart = true;
   reconcileRealWorld(w as WorldState); // round 10 addendum: a save holding fiction never counts as Realistic or Observer
   return w as WorldState;

@@ -96,6 +96,26 @@ describe('The Long Standoff can reach its own goal (final audit fix)', () => {
   }, 300000);
 });
 
+describe('a save written after the atStart flag keeps a play-founded organization as a play founding', () => {
+  it('an organization founded in play, saved with the start year, loads as atStart false', async () => {
+    const { configFor } = await import('../../scripts/mode-audit');
+    const { createSimulation } = await import('../../src/sim/bootstrap');
+    const { scenarioObjectives } = await import('../../src/scenarios/scenarios');
+    const goal = scenarioObjectives('standoff').find((o) => o.id === 'org')!;
+    let played: { id: number } | undefined;
+    let host: { w: any } | undefined;
+    for (const w of ['audit-standoff-0', 'audit-standoff-1', 'audit-standoff-2']) {
+      const sim = createSimulation(configFor('standoff', w));
+      for (let years = 0; years < 60 && !goal.check(sim); years += 5) sim.runYears(5);
+      const org = [...sim.w.orgs.values()].find((o) => !o.atStart);
+      if (org) { org.founded = sim.w.meta.startYear; played = org; host = sim; break; } // the play-founded org, dated to the start year
+    }
+    expect(played, 'a world founds an organization in play').toBeDefined();
+    const back = decodeWorld(encodeWorld(host!.w));
+    expect(back.orgs.get(played!.id)!.atStart).toBe(false);
+  }, 300000);
+});
+
 describe('a save from before the atStart flag', () => {
   it('its start-year organization is loaded as the start bloc (not founded in play), a later one stays a play founding', () => {
     const sim = makeSim('atstart-migrate', 64, (c) => { c.settings.startEra = 4; c.settings.startCivs = 4; });
