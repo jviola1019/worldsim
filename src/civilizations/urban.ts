@@ -500,7 +500,8 @@ export function planConstruction(sim: Sim, s: Settlement, civ: Civ): void {
 
   // repair a failing standing building in place (repairs are never rushed: rush covers new building and renovation only)
   const failing = worstBuilding(sim, s);
-  if (failing !== null) cands.push({ type: m.bld[failing], score: BALANCE.repairScore, upgrade: failing, repair: true });
+  // repairs are paid from the nation's infrastructure budget: the score scales with its share against the default (capped at 1)
+  if (failing !== null) cands.push({ type: m.bld[failing], score: BALANCE.repairScore * Math.min(1, civ.budget.infrastructure / BALANCE.defaultInfraShare), upgrade: failing, repair: true });
 
   if (!cands.length) return;
   cands.sort((a, b) => b.score - a.score || a.type - b.type);

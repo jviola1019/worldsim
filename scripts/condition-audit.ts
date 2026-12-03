@@ -17,6 +17,7 @@ import type { Simulation } from '../src/sim/simulation';
 import { rushPropensity, rushPressure, condFactor, rushedShare, collapseHook, hasCondition } from '../src/civilizations/condition';
 import { transferHook } from '../src/civilizations/settlement';
 import { BLDF } from '../src/world/tilemap';
+import { BALANCE } from '../src/config/balance';
 import { saveCheckpoint, loadCheckpoint, checkpointPath } from './lib/checkpoint';
 
 const WORLDS = Number(process.argv[2] ?? 6);
@@ -32,8 +33,12 @@ const DEMOCRATIC = new Set(['democracy', 'federation', 'republic', 'constitution
 
 /** Acceptance bands, fixed before the run (spec 6.3). Do not edit to pass. */
 const BANDS = {
-  rushedCollapseShare: 0.5, // rushed buildings make up more than half of collapses
+  // owner decision 2026-12-03 (replaces "rushed buildings make up more than half of collapses": rushed buildings are
+  // 0.6-1.3 % of building-years, so a majority share would need 14-28 % rushed). Hazard per standing building-year.
+  rushedHazardRatio: 2,
   housingLossShare: 0.1, // no world loses more than 10 % of housing to condFactor alone
+  // owner decision 2026-12-03: funded cities (nation infra share at or above defaultInfraShare) hold Fair at the horizon
+  fundedCondition: 0.5,
 };
 
 interface Transfer { world: number; year: number; settlement: number; from: number; to: number; cause: string; propBefore: number; propAfter: number; crossesOne: boolean }
@@ -46,13 +51,15 @@ interface Acc {
   propDem: { sum: number; n: number };
   form: Record<string, { rushed: number; total: number }>;
   housingLossMax: number;
+  /** B5: condition of settlements in nations at or above defaultInfraShare, at the horizon (sum over settlements, count). */
+  funded: { sum: number; n: number };
   transfers: Transfer[];
   failures: Failure[];
   /** B1 diagnostics: rush starts, planning checks at propensity × pressure ≥ 1, building-years by RUSHED flag, repairs, rushed share over time. */
   diag: { rushStarts: number; planChecks: number; planRush: number; rushedBldYears: number; unrushedBldYears: number; repairs: number; rushedShare: { y: number; share: number }[] };
 }
 
-const fresh = (): Acc => ({ y: 0, collapse: { total: 0, rushed: 0 }, condSum: [], propAuth: { sum: 0, n: 0 }, propDem: { sum: 0, n: 0 }, form: {}, housingLossMax: 0, transfers: [], failures: [], diag: { rushStarts: 0, planChecks: 0, planRush: 0, rushedBldYears: 0, unrushedBldYears: 0, repairs: 0, rushedShare: [] } });
+const fresh = (): Acc => ({ y: 0, collapse: { total: 0, rushed: 0 }, condSum: [], propAuth: { sum: 0, n: 0 }, propDem: { sum: 0, n: 0 }, form: {}, housingLossMax: 0, funded: { sum: 0, n: 0 }, transfers: [], failures: [], diag: { rushStarts: 0, planChecks: 0, planRush: 0, rushedBldYears: 0, unrushedBldYears: 0, repairs: 0, rushedShare: [] } });
 
 function config(k: number) {
   const c = defaultConfig();
@@ -171,6 +178,11 @@ function runWorld(k: number): Acc {
     collapseHook.onCollapse = null;
     transferHook.onTransfer = null;
   }
+  // B5 at the horizon: settlements of nations whose budget funds infrastructure at or above the default share
+  for (const s of sim.w.settlements.values()) {
+    const civ = sim.w.civs.get(s.civId);
+    if (civ && civ.budget.infrastructure >= BALANCE.defaultInfraShare) { acc.funded.sum += s.cond ?? 1; acc.funded.n++; }
+  }
   return acc;
 }
 
@@ -185,17 +197,25 @@ const propAuth = worlds.reduce((a, w) => ({ sum: a.sum + w.propAuth.sum, n: a.n 
 const propDem = worlds.reduce((a, w) => ({ sum: a.sum + w.propDem.sum, n: a.n + w.propDem.n }), { sum: 0, n: 0 });
 const transfers = worlds.flatMap((w) => w.transfers);
 const failures = worlds.flatMap((w) => w.failures);
-const rushedShareOfCollapses = collapse.total ? collapse.rushed / collapse.total : null;
 const meanAuth = mean(propAuth.sum, propAuth.n);
 const meanDem = mean(propDem.sum, propDem.n);
 const housingWorst = Math.max(0, ...worlds.map((w) => w.housingLossMax));
 
+// B1 (owner 2026-12-03): collapse hazard per standing building-year (year-end sample), rushed against not rushed
+const yearsPooled = worlds.reduce((a, w) => ({ r: a.r + w.diag.rushedBldYears, u: a.u + w.diag.unrushedBldYears }), { r: 0, u: 0 });
+const hazardRushed = yearsPooled.r ? collapse.rushed / yearsPooled.r : null;
+const hazardUnrushed = yearsPooled.u ? (collapse.total - collapse.rushed) / yearsPooled.u : null;
+const hazardRatio = hazardRushed === null || hazardUnrushed === null ? null : hazardUnrushed > 0 ? hazardRushed / hazardUnrushed : hazardRushed > 0 ? Infinity : null;
+// B5 (owner 2026-12-03): per world, mean condition of funded settlements at the horizon
+const fundedWorlds = worlds.map((w) => w.funded.n ? w.funded.sum / w.funded.n : null);
+const fundedWithCities = fundedWorlds.filter((v): v is number => v !== null);
+
 const bands = [
   {
     id: 'B1',
-    text: 'rushed buildings make up more than half of collapses',
-    value: rushedShareOfCollapses === null ? 'no collapses' : `${(rushedShareOfCollapses * 100).toFixed(1)} % (${collapse.rushed} of ${collapse.total})`,
-    pass: rushedShareOfCollapses !== null && rushedShareOfCollapses > BANDS.rushedCollapseShare,
+    text: 'rushed buildings collapse at least 2x as often as unrushed ones (collapse hazard per standing building-year, rushed against not; owner 2026-12-03)',
+    value: hazardRatio === null ? 'n/a (no rushed or no unrushed building-years, or no collapses)' : `ratio ${hazardRatio.toFixed(2)} (rushed ${(hazardRushed! * 1000).toFixed(3)} vs unrushed ${(hazardUnrushed! * 1000).toFixed(3)} per 1,000 building-years; collapses ${collapse.rushed} rushed of ${collapse.total}; rushed building-years ${yearsPooled.r}, unrushed ${yearsPooled.u})`,
+    pass: hazardRatio !== null && hazardRatio >= BANDS.rushedHazardRatio,
   },
   {
     id: 'B2',
@@ -214,6 +234,12 @@ const bands = [
     text: 'no world loses more than 10 % of housing to condFactor alone',
     value: `worst world ${(housingWorst * 100).toFixed(2)} % (per world: ${worlds.map((w) => (w.housingLossMax * 100).toFixed(2)).join(', ')} %)`,
     pass: housingWorst <= BANDS.housingLossShare,
+  },
+  {
+    id: 'B5',
+    text: 'funded cities hold Fair: mean condition of settlements in nations at or above defaultInfraShare is at least 0.5 at the horizon, in every world (owner 2026-12-03)',
+    value: fundedWithCities.length === 0 ? 'n/a (no funded settlements)' : `per world: ${fundedWorlds.map((v) => (v === null ? 'none' : v.toFixed(3))).join(', ')} (settlements ${worlds.map((w) => w.funded.n).join(', ')})`,
+    pass: fundedWithCities.length > 0 && fundedWithCities.every((v) => v >= BANDS.fundedCondition),
   },
 ];
 

@@ -350,8 +350,8 @@ export const BALANCE = {
   condUnrest: 0.15,
   /** [S] Condition share below which the planner offers to repair a standing building (in place, flags kept). */
   condRepair: 0.5,
-  /** [S] Score of a repair in the planner's ranked wishes: level with a library, above a park, below crowded housing (3+) and a food shortage (2+). */
-  repairScore: 1.2,
+  /** [S] Score of a repair in the planner's ranked wishes, at the default infrastructure share (urban.ts scales it by share ÷ defaultInfraShare, capped at 1): above a park and a food shortage below a 6 % deficit (2 + 8 × deficit), below crowded housing (3+). Round 11 fix 3: 1.2 let funded cities fall to 0.40 at 150 years; 2.5 holds them at Fair. */
+  repairScore: 2.5,
   /** [S] Share of a building's labour a repair needs (it reworks the building, it does not rebuild it). */
   repairLabor: 0.3,
   /** [S] Share of a building's materials a repair needs. */
