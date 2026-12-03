@@ -131,3 +131,34 @@ describe('pandemic: a forced close', () => {
     expect(sim.w.events.some((e) => e.type === 'epidemic' && e.title.includes(d!.name))).toBe(true);
   });
 });
+
+describe('pandemic: the yearly system end to end', () => {
+  it('a pandemic drawn by pandemicYearly in a linked modern world burns out, closes, and logs one summary event', () => {
+    const sim = world('pan-yearly', 10);
+    const settlements = [...sim.w.settlements.values()];
+    expect(settlements.length).toBeGreaterThan(2);
+    // link every town to the next (a ring), so connectivity is 1 and the modern chance applies
+    settlements.forEach((s, i) => { s.links = [settlements[(i + 1) % settlements.length].id, settlements[(i + settlements.length - 1) % settlements.length].id]; });
+    expect(connectivity(sim)).toBe(1);
+    // the real yearly draw, not a forced start: pandemicYearly closes finished pandemics and draws new ones
+    let d: ReturnType<typeof startPandemic> = undefined;
+    for (let y = 0; y < 2000 && !d; y++) {
+      sim.year += 1;
+      pandemicYearly(sim);
+      d = [...sim.w.diseases.values()].find((x) => x.pandemic && x.ended === undefined);
+    }
+    expect(d, 'a world pandemic is drawn within 2000 years').toBeDefined();
+    const active = () => settlements.some((s) => s.epidemics.some((e) => e.diseaseId === d!.id));
+    expect(active()).toBe(true);
+    // let it run until it disappears from every town (monthly disease steps, no new draws)
+    for (let m = 0; m < 600 && active(); m++) for (const s of settlements) diseaseMonthly(sim, s, sim.w.civs.get(s.civId)!);
+    expect(active(), 'the pandemic burns out').toBe(false);
+    expect(d!.ended).toBeUndefined(); // it has not been closed yet: closing is the yearly system's job
+    pandemicYearly(sim);
+    expect(d!.ended).toBeDefined();
+    expect(d!.pandemic).toBe(true); // a pandemic that burns out on its own is not a forced close
+    const evs = sim.w.events.filter((e) => e.type === 'pandemic' && e.title.includes(d!.name));
+    expect(d!.totalDeaths).toBeGreaterThanOrEqual(20);
+    expect(evs.length).toBe(1);
+  }, 180000);
+});
