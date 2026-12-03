@@ -336,6 +336,16 @@ The references are in `docs/design/references/postcards/` (eras 1–5). Each pos
   - two cities never share an identical postcard (hash check);
   - text contrast is AA on every frame.
 - [ ] Extend `src/rendering/photos.ts` and `CivPhotos.tsx`. Keep the 50-year album.
+- **Owner answers (2026-12-03, verbatim):** "Both; should be as detailed as possible; frames should change based upon eras, should showcase a prominent skyline image of the city, including the nature around it. Each postcard should fully validate the overall city, showcase buildings in exact areas, if possible make two specific images, one that showcases street view and one with skyline that can be viewed in history every 50 years; make sure the menus are easy to use, can switch between types of images and exact cities and validate."
+  - **Art pipeline (question 2): both**, sprites authored in code and editor-made PNG sprite sheets, with as much detail as possible. (Controller reading of "Both"; confirm in 2.0.)
+  - **Two images per city:**
+    - a **skyline** view: prominent city silhouette plus the surrounding nature;
+    - a **street view**: buildings in their exact map positions, roads and lots as laid out.
+  - **Era frames:** the frame changes with the city's era.
+  - **Validation:** each image validates the whole city. Every building drawn sits where it stands on the map, and the nature drawn is what lies around the city tile. This extends the validation list above to positions, not only counts.
+  - **History:** both images are captured every 50 years and viewable in the album.
+  - **Menu:** easy to switch between image type (skyline / street) and between exact cities, keyboard and screen-reader operable (WCAG 2.2 AA), covered by e2e and a11y checks.
+  - **Sequence:** Part 1 merges to main first; this overhaul follows as the next step (controller reading of "Both" for the merge question; confirm in 2.0).
 
 ### 2.10 UI and UX architecture, tabs, settings, world creation
 - [ ] **Information architecture** (design-skills ux-strategy, interaction-design):
