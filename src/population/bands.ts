@@ -168,7 +168,9 @@ function mergeBand(sim: Sim, small: Band, large: Band): void {
   const smallCiv = w.civs.get(small.civId);
   const largeCiv = w.civs.get(large.civId);
   if (!smallCiv?.alive || !largeCiv) return;
-  if (smallCiv.bands.length === 0 && smallCiv.settlements.length === 0) {
+  // an emptied band is removed only later (bandMonthly), so count bands with living members
+  const living = smallCiv.bands.some((id) => (w.bands.get(id)?.members.length ?? 0) > 0);
+  if (!living && smallCiv.settlements.length === 0) {
     killCiv(sim, smallCiv, 'Merged into ' + largeCiv.name, largeCiv, { type: 'dispersal' });
     return;
   }

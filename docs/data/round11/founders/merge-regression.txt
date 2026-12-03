@@ -69,3 +69,18 @@ hash-c year0 ebcb8d42d23fa74d5413ea92642015136caea8a6da5f98aee0161eedf50c3b43 ye
 placed10 hash-a realistic placed 10 pop50 1 merges 1 warsEndedDead 0
 pair2 hash-a realistic bands before the setup step 2 (woman band 1, man band 2 set 2 tiles apart) bands at year50 0 pop50 0 merges 1 warsEndedDead 0
 DIFFERENCES: Observer hash-a, hash-b, hash-c: none (year 0, year 2, pop50 377, 348, 242 unchanged). placed10 (Realistic): pop50 3 -> 1, merges 2 -> 1. pair2 (Realistic): pop50 1 -> 0, bands at year 50 1 -> 0, merges 1 -> 1. The Realistic change comes from the leader rule (oldest member, not highest admin plus diplomacy), so the realistic history diverges.
+
+== FIX ROUND 5 (ruling R13: mergeBand ends a civ whose remaining bands have no living member, via killCiv; test: band-only tribe whose other band is empty) ==
+BEFORE (fix round 4 rows above, AFTER section):
+hash-a year0 51761060932864e47d0692ce8b23c15ec11e7eeaa4997ce3718a2331261c2ac5 year2 8817f65f92bf23d52a259f4f42a1bae31ffd07cbb0cb1e0b3564e60d182aa7e0 pop50 377 merges 0 warsEndedDead 0
+hash-b year0 8461ded5a75b8fe777d1a5c224cca21186205362b72ea838db426bdb77404099 year2 119dbab38c838e354bb93d8ed053a281b04d8e53122c3df0405fbe325750fe96 pop50 348 merges 0 warsEndedDead 0
+hash-c year0 ebcb8d42d23fa74d5413ea92642015136caea8a6da5f98aee0161eedf50c3b43 year2 ae345e29d35dd70ea6ae148f99a776177d1012aab6d6263d21a3735999091aef pop50 242 merges 0 warsEndedDead 0
+placed10 hash-a realistic placed 10 pop50 1 merges 1 warsEndedDead 0
+pair2 hash-a realistic bands before the setup step 2 (woman band 1, man band 2 set 2 tiles apart) bands at year50 0 pop50 0 merges 1 warsEndedDead 0
+AFTER (fix round 5, fix5-probe.txt):
+hash-a year0 51761060932864e47d0692ce8b23c15ec11e7eeaa4997ce3718a2331261c2ac5 year2 8817f65f92bf23d52a259f4f42a1bae31ffd07cbb0cb1e0b3564e60d182aa7e0 pop50 377 merges 0 warsEndedDead 0
+hash-b year0 8461ded5a75b8fe777d1a5c224cca21186205362b72ea838db426bdb77404099 year2 119dbab38c838e354bb93d8ed053a281b04d8e53122c3df0405fbe325750fe96 pop50 348 merges 0 warsEndedDead 0
+hash-c year0 ebcb8d42d23fa74d5413ea92642015136caea8a6da5f98aee0161eedf50c3b43 year2 ae345e29d35dd70ea6ae148f99a776177d1012aab6d6263d21a3735999091aef pop50 242 merges 0 warsEndedDead 0
+placed10 hash-a realistic placed 10 pop50 1 merges 1 warsEndedDead 0
+pair2 hash-a realistic bands before the setup step 2 (woman band 1, man band 2 set 2 tiles apart) bands at year50 0 pop50 0 merges 1 warsEndedDead 0
+DIFFERENCES: none against fix round 4. Observer hash-a/b/c unchanged (377, 348, 242). Realistic placed10 pop50 1 merges 1 and pair2 pop50 0 merges 1 unchanged.

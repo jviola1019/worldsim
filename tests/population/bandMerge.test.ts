@@ -241,6 +241,27 @@ describe('mergeSmallBands', () => {
     expect(ledgerResidual(sim, before)).toBeLessThan(1e-9);
   });
 
+  it('a band-only tribe whose ruler merges away while its other band is empty ends through killCiv, with no person created', () => {
+    const sim = realistic('merge-empty-band');
+    const { x, y } = dryRun(sim);
+    const ruler = spawnBand(sim, x, y, 'human', 1, undefined, true, { female: true, age: 45 })!;
+    const S = sim.w.civs.get(ruler.civId)!;
+    S.inst.hereditary = 1;
+    const empty = spawnBand(sim, x + 6, y, 'human', 1, S, true, { female: false, age: 30 })!;
+    // a death empties the band; it is not removed until bandMonthly, so it is still in S.bands
+    for (const id of empty.members) sim.w.persons.get(id)!.died = sim.year;
+    empty.members = [];
+    spawnBand(sim, x + 2, y, 'human', 3);
+    const personsBefore = sim.w.persons.size;
+    const before = snapLedger(sim);
+    mergeSmallBands(sim);
+    expect(S.alive).toBe(false);
+    expect(S.ending?.type).toBe('dispersal');
+    expect(S.fellCause).toMatch(/^Merged into /);
+    expect(sim.w.persons.size).toBe(personsBefore);
+    expect(ledgerResidual(sim, before)).toBeLessThan(1e-9);
+  });
+
   it('merged tribe ends through killCiv and leaves no relations', () => {
     const sim = realistic('merge-relations');
     const { x, y } = dryRun(sim);

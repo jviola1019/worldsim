@@ -146,7 +146,8 @@ export function createLeader(sim: Sim, civ: Civ, role: Person['role'] = 'ruler')
     if (best) return best;
   }
   // A civ with no capital (band-only) seats its oldest living member from its own bands, adults (25+) first.
-  // No person is created, so the population ledger still reconciles. Bands are never empty, so this finds one.
+  // No person is created, so the population ledger still reconciles. A band can be empty until bandMonthly removes it,
+  // so this may find none; mergeBand ends such a civ first.
   if (!cap) {
     let best: Person | undefined;
     for (const b of w.bands.values()) {
@@ -159,7 +160,7 @@ export function createLeader(sim: Sim, civ: Civ, role: Person['role'] = 'ruler')
     }
     if (best) return best;
   }
-  // shortcut: no living member of any band (unreachable from the merge path, which ends such a civ in killCiv); a bandless person is made here
+  // shortcut: a no-capital civ with no living band member gets an unledgered leader (createPerson, no ledger record), reachable only from non-merge callers; upgrade when a non-merge caller can reach it
   const religion = civ.stateReligion || cap?.religions[0]?.id || 0;
   const phon = phonOfCulture(sim, civ.cultureId);
   return createPerson(sim, {
