@@ -4,9 +4,24 @@
  */
 import { describe, it, expect } from 'vitest';
 import { countPeoples, peoplesLine } from '../../src/sim/peoples';
+import { applyPower } from '../../src/powers/powers';
 import { makeSim } from '../helpers';
 
 describe('nation and tribe count', () => {
+  it('a band is counted once, before and after the yearly census (round 11 founders)', () => {
+    const sim = makeSim('pc-3', 64, (c) => { c.settings.startEra = 1; c.settings.startCivs = 0; c.settings.empty = true; });
+    const m = sim.w.map;
+    let i = 0;
+    while (m.isWater(i)) i++;
+    const x = m.xOf(i), y = m.yOf(i);
+    applyPower(sim, 'spawn_human', x, y, 0, { selectedCiv: 0, person: { female: false, age: 'young' } });
+    applyPower(sim, 'spawn_human', x, y, 0, { selectedCiv: 0, person: { female: true, age: 'young' } });
+    const members = () => [...sim.w.bands.values()].reduce((a, b) => a + b.members.length, 0);
+    expect(countPeoples(sim.w).people).toBe(2);
+    sim.runYears(1); // every civ's census (civ.population) runs once a year and already includes its bands
+    expect(countPeoples(sim.w).people).toBe(members());
+  });
+
   it('primitive year 0 is tribes, not nations', () => {
     const sim = makeSim('pc-1', 64, (c) => { c.settings.startEra = 1; c.settings.startCivs = 5; });
     const c = countPeoples(sim.w);
