@@ -62,12 +62,8 @@ Other measured columns:
 
 ## Gate (this commit)
 
-- 
-px tsc --noEmit: exit 0, no output.
-- 
-px vitest run --maxWorkers=8: Test Files 81 passed (81), Tests 901 passed (901), exit 0.
-- 
-pm run build (tsc + vite build): built, exit 0.
-- 
-ode tools/param-registry.mjs: 133 parameters (E 19, S 103, C 9, T 2); docs/PARAMETERS.md regenerated.
-- 	ests/world/co2-airborne.test.ts: 2 tests (range 0.44-0.48; E x airborneFraction x unit ppm). Red before the change, green after.
+- `npx tsc --noEmit`: exit 0, no output.
+- `npx vitest run --maxWorkers=8`: Test Files 81 passed (81), Tests 901 passed (901), exit 0.
+- `npm run build` (tsc + vite build): built, exit 0.
+- `node tools/param-registry.mjs`: 133 parameters (E 19, S 103, C 9, T 2); `docs/PARAMETERS.md` regenerated.
+- `tests/world/co2-airborne.test.ts`: 2 tests (range 0.44-0.48; E x airborneFraction x unit ppm). Red before the change, green after.
