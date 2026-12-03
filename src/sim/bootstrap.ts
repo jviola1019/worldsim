@@ -17,7 +17,9 @@ import { BUILDINGS } from '../civilizations/buildings';
 import { getSites } from '../economy/production';
 import { findSite, placeBuilding } from '../civilizations/urban';
 import { hasUnlocked } from '../technology/research';
-import { cohortTotal } from '../population/demography';
+import { cohortTotal, workforceFromCohorts } from '../population/demography';
+import { BLDF } from '../world/tilemap';
+import { markSitesDirty } from '../economy/production';
 import { BALANCE } from '../config/balance';
 import { cropSuitability } from '../economy/production';
 import type { Sim } from './context';
@@ -88,7 +90,7 @@ export function seedLife(sim: Sim): void {
   if (st.startEra > 1) {
     // a nation founded later can claim tiles an earlier one farmed (territory is taken as each founds), so every
     // town is fitted to its land again once all nations stand
-    for (const civ of w.civs.values()) fitNationToLand(sim, civ);
+    for (const civ of w.civs.values()) { fitNationToLand(sim, civ); capFarmsToLabour(sim, civ); }
     // everyone nearby knows each other at the start of a developed world
     const civs = [...w.civs.values()];
     for (const a of civs) for (const b of civs) if (a.id < b.id) {
@@ -441,6 +443,30 @@ function layOutFarmland(sim: Sim, civ: Civ): void {
       if (tile === null) break;
       placeBuilding(sim, s, B.FARM, tile, tier);
     }
+  }
+}
+
+/**
+ * Round 11 (famine v7, owner decision "rule 2 + farm fit"): after the nation fit, a town keeps only the farm tiles its
+ * post-fit workforce can staff (BALANCE.farmLabor people per tile, the production.ts rule). The layout was made before
+ * the fit shrank the town, so the surplus tiles produce nothing and would be counted as food the town does not have.
+ * The removed tiles are the last ones found in the town's radius (the layout has no yield order to keep).
+ */
+function capFarmsToLabour(sim: Sim, civ: Civ): void {
+  const w = sim.w;
+  const labourPerTile = BALANCE.farmLabor * Math.max(0.03, 1 - clamp(civ.caps.farmMechanization, 0, 0.97));
+  for (const id of civ.settlements) {
+    const s = w.settlements.get(id)!;
+    if (s.mode !== 'cohort') continue;
+    const wf = workforceFromCohorts(s.cohorts, civ.caps.industry >= 0.5 ? 0.05 : 0.45);
+    const excess = getSites(sim, s).farms - Math.floor(wf / labourPerTile);
+    if (excess <= 0) continue;
+    const tiles: number[] = [];
+    w.map.forRadius(s.x, s.y, Math.max(2, s.radius + 1), (i) => {
+      if (w.map.settle[i] === s.id && w.map.bld[i] === B.FARM && !(w.map.bldFlags[i] & BLDF.PART)) tiles.push(i);
+    });
+    for (const t of tiles.slice(0, excess)) removeBuilding(sim, t);
+    markSitesDirty(sim, s.id);
   }
 }
 

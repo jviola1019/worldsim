@@ -11,7 +11,7 @@ import { clamp } from '../../src/core/math';
 import { coolingYieldMult } from '../../src/civilizations/endings';
 import { getSites } from '../../src/economy/production';
 import { Good } from '../../src/world/resources';
-import { cohortMonth, mortalitySchedule, healthIndices, emptyFlows } from '../../src/population/demography';
+import { cohortMonth, mortalitySchedule, healthIndices, emptyFlows, workforceFromCohorts } from '../../src/population/demography';
 import { tfrFor } from '../../src/population/demography';
 import { townFertility } from '../../src/civilizations/settlement';
 import { fertilityTransition } from '../../src/population/demography';
@@ -141,5 +141,27 @@ describe('a nation short of food has fewer births (round 11 famine v4)', () => {
       civ.acc.foodShort = 40;
       expect(townFertility(sim, s, civ, q0, 1), 'short by 40% of need: births times 0.6').toBeCloseTo(fed * 0.6, 9);
     } finally { civ.acc.foodNeed = saved.need; civ.acc.foodShort = saved.short; }
+  });
+});
+
+describe('a developed town has no more farm tiles than its workforce can staff (round 11 famine v7, farm fit)', () => {
+  it('the farm count of every cohort town is at most its post-fit workforce divided by farmLabor per tile (era 7/10 seeds)', () => {
+    let checked = 0;
+    for (const sim of SIMS) {
+      for (const civ of sim.w.civs.values()) {
+        if (!civ.alive) continue;
+        const mech = clamp(civ.caps.farmMechanization, 0, 0.97);
+        const labourPerTile = BALANCE.farmLabor * Math.max(0.03, 1 - mech);
+        for (const id of civ.settlements) {
+          const s = sim.w.settlements.get(id)!;
+          if (s.mode !== 'cohort') continue;
+          const wf = workforceFromCohorts(s.cohorts, civ.caps.industry >= 0.5 ? 0.05 : 0.45);
+          const farms = getSites(sim, s).farms;
+          checked++;
+          expect(farms * labourPerTile, `civ ${civ.id} town ${s.id} farms ${farms} workforce ${wf.toFixed(0)}`).toBeLessThanOrEqual(wf + 1e-6);
+        }
+      }
+    }
+    expect(checked).toBeGreaterThan(0);
   });
 });
