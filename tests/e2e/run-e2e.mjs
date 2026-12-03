@@ -560,8 +560,54 @@ async function dropHand(page, label, reduced = false) {
   await page.getByLabel('Stop using this power').click().catch(() => {});
 }
 
+/** Founders (round 11): the Humans picker is keyboard operable; two people placed by mouse join one band of 2.
+ *  Controller ruling R4: the map has no keyboard path for placing on a tile, so the taps are mouse clicks. */
+async function founders() {
+  const browser = await engine.launch();
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const page = await ctx.newPage();
+  await page.goto(url);
+  await page.getByText('New world').first().click();
+  await page.locator('button.preset', { hasText: /^Realistic/ }).click();
+  await page.getByText('Create world').click();
+  await page.waitForSelector('canvas.canvas', { timeout: 30000 });
+  const skip = page.getByText('Skip');
+  if (await skip.count()) await skip.click();
+  await page.getByLabel('Peoples').click();
+  await page.locator('.tool', { hasText: 'Humans' }).first().click();
+  const sexRadios = await page.getByRole('radiogroup', { name: 'Sex' }).getByRole('radio').count();
+  check('founders: the picker shows two labelled radio groups', sexRadios === 2 && (await page.getByRole('radiogroup', { name: 'Age' }).getByRole('radio').count()) === 4);
+  await page.getByLabel('Woman', { exact: true }).focus();
+  await page.keyboard.press('ArrowRight');
+  const manChosen = await page.getByLabel('Man', { exact: true }).isChecked();
+  check('founders: the arrow key chooses Man in the sex group', manChosen);
+  const vp = page.viewportSize();
+  const hud = () => page.locator('.world-card').innerText();
+  let at = null;
+  outer: for (const fy of [0.5, 0.4, 0.6, 0.3, 0.7]) for (const fxp of [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8]) {
+    await page.mouse.click(vp.width * fxp, vp.height * fy);
+    await page.waitForTimeout(150);
+    if (/1\s+tribe/.test(await hud())) { at = [vp.width * fxp, vp.height * fy]; break outer; }
+  }
+  check('founders: the first person founds one tribe', at !== null, (await hud()).replace(/\n/g, ' | '));
+  // the second click lands on the same tile, within the join radius: it joins the band (2 people, still 1 tribe)
+  const count = (t) => Number((t.match(/(\d+)\s+people/) ?? [])[1] ?? NaN);
+  const before = count(await hud());
+  if (at) await page.mouse.click(at[0], at[1]);
+  await page.waitForTimeout(300);
+  const h2 = (await hud()).replace(/\n/g, ' | ');
+  check('founders: a second person joins the band (one more person, still 1 tribe)', at !== null && count(h2) === before + 1 && /1\s+tribe/.test(h2), `before ${before}, ${h2}`);
+  // hand label: the hover hand names who is next (text, not colour alone)
+  await page.mouse.move(vp.width / 2, vp.height / 2);
+  await page.waitForTimeout(150);
+  check('founders: the hover hand shows the next person', (await page.locator('canvas.canvas').getAttribute('data-hand')) === 'on');
+  await page.getByLabel('Stop using this power').click().catch(() => {});
+  await browser.close();
+}
+
 await startScreen();
 await realistic();
+await founders();
 await narrow();
 await run('phone', { ...devices['iPhone 13'] });
 await run('desktop', { viewport: { width: 1280, height: 800 } });

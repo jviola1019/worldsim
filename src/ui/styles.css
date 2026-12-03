@@ -135,6 +135,12 @@ dialog.confirm p { margin: 0 0 var(--s5); font-size: var(--t-md); }
 .cat { flex: 1 0 40px; min-width: 40px; height: 44px; display: grid; place-items: center; border-radius: 8px; }
 .cat[aria-pressed=true] { background: var(--slate-2); box-shadow: inset 0 -3px 0 var(--brass); }
 .brush-row { display: flex; align-items: center; gap: 8px; padding: 0 6px 0 4px; color: var(--muted); font-size: 13px; min-width: 150px; }
+.founder-picker { justify-self: center; flex-wrap: wrap; justify-content: center; overflow: visible; }
+.founder-group { display: flex; align-items: center; gap: 2px; flex-wrap: wrap; color: var(--muted); font-size: 13px; }
+.founder-opt { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 4px 8px; border-radius: 8px; border: 2px solid transparent; color: var(--parchment); cursor: pointer; }
+.founder-opt:has(input:checked) { border-color: var(--brass); color: var(--brass); }
+.founder-band { min-height: 32px; padding: 4px 10px; border-radius: 8px; border: 2px solid var(--line); color: var(--parchment); font-size: 13px; }
+.founder-band[aria-pressed=true] { border-color: var(--brass); color: var(--brass); background: rgba(216,165,72,.12); }
 .active-tool { display: flex; align-items: center; gap: 8px; padding: 4px 10px; background: var(--brass); color: #2a1c06; border-radius: 999px; font-size: 13px; font-weight: 600; justify-self: center; }
 .active-tool button { width: var(--tap); height: var(--tap); display: grid; place-items: center; }
 .hint { justify-self: center; background: rgba(20,28,48,.92); border: 2px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 13px; color: var(--parchment); }

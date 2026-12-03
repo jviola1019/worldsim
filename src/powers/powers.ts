@@ -198,7 +198,9 @@ const people = (species: SpeciesKey, label: string): PowerDef => ({
   label,
   icon: species === 'human' ? 'ico.spawn_human' : `ico.spawn_${species}`,
   kind: 'tap',
-  desc: 'Place a band of hunter-gatherers. They forage, grow, wander and may settle and found a civilization.',
+  desc: species === 'human'
+    ? 'Tap dry land to place one person (choose a woman or man and an age), or a band of about 20 hunter-gatherers. They forage, grow, wander and may settle and found a civilization.'
+    : 'Place a band of hunter-gatherers. They forage, grow, wander and may settle and found a civilization.',
   apply: (sim, x, y, _r, ctx) => {
     const choice = species === 'human' && ctx.person && ctx.person !== 'band' ? ctx.person : undefined;
     if (choice) {

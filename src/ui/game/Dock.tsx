@@ -3,8 +3,10 @@ import { CATEGORIES, POWERS, POWER_BY_ID, type PowerCategory } from '../../power
 import { Icon } from '../shared';
 import type { WorldSettings } from '../../sim/types';
 import { powerAllowed, powerSetOf } from '../../powers/powerSet';
+import type { PersonChoice } from '../../population/bands';
+import { PICKER, showsPersonPicker } from './founders';
 
-export function Dock({ settings, noPeople = false, tool, setTool, brushSize, setBrushSize, openLaws, canUndo, onUndo }: { settings: WorldSettings; noPeople?: boolean; tool: string; setTool: (t: string) => void; brushSize: number; setBrushSize: (n: number) => void; openLaws: () => void; canUndo: boolean; onUndo: () => void }) {
+export function Dock({ settings, noPeople = false, tool, setTool, brushSize, setBrushSize, openLaws, canUndo, onUndo, one, band, onPerson }: { settings: WorldSettings; noPeople?: boolean; tool: string; setTool: (t: string) => void; brushSize: number; setBrushSize: (n: number) => void; openLaws: () => void; canUndo: boolean; onUndo: () => void; one: PersonChoice; band: boolean; onPerson: (c: Partial<PersonChoice> | 'band') => void }) {
   const [cat, setCat] = useState<PowerCategory | null>(null);
   const active = POWER_BY_ID[tool];
   // round 10: only the powers this world allows (Realistic: grounded; god mode: all)
@@ -16,7 +18,7 @@ export function Dock({ settings, noPeople = false, tool, setTool, brushSize, set
     <div class="dock">
       {grounded && !cat && (
         <div class="realism-note" role="note">
-          {noPeople ? 'No people yet: pick Humans in the Peoples tools and tap dry land near water to place the first band.' : 'Realistic: drop in people and animals. Nature does the rest.'}
+          {noPeople ? 'No people yet: pick Humans in the Peoples tools and tap dry land near water to place the first person.' : 'Realistic: drop in people and animals. Nature does the rest.'}
         </div>
       )}
       {active && (
@@ -26,6 +28,27 @@ export function Dock({ settings, noPeople = false, tool, setTool, brushSize, set
           <button aria-label="Stop using this power" onClick={() => setTool('inspect')}>
             <Icon id="ico.close" size={16} />
           </button>
+        </div>
+      )}
+      {showsPersonPicker(tool) && (
+        <div class="tool-row founder-picker" role="group" aria-label="Who to place">
+          <div class="founder-group" role="radiogroup" aria-label="Sex">
+            {PICKER.sex.map((o) => (
+              <label key={o.label} class="founder-opt">
+                <input type="radio" name="founder-sex" checked={!band && one.female === o.female} onChange={() => onPerson({ female: o.female })} />
+                {o.label}
+              </label>
+            ))}
+          </div>
+          <div class="founder-group" role="radiogroup" aria-label="Age">
+            {PICKER.age.map((o) => (
+              <label key={o.age} class="founder-opt">
+                <input type="radio" name="founder-age" checked={!band && one.age === o.age} onChange={() => onPerson({ age: o.age })} />
+                {o.label}
+              </label>
+            ))}
+          </div>
+          <button class="founder-band" aria-pressed={band} onClick={() => onPerson(band ? {} : 'band')}>{PICKER.band}</button>
         </div>
       )}
       {cat && (

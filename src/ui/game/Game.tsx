@@ -27,6 +27,8 @@ import { sound } from '../audio';
 import { Tutorial } from './Tutorial';
 import { scenarioObjectives } from '../../scenarios/scenarios';
 import { savePrefs } from '../screens/SettingsScreen';
+import { DEFAULT_PERSON, afterPlacement, handLabel, showsPersonPicker } from './founders';
+import type { PersonChoice } from '../../population/bands';
 
 export type Sheet = 'none' | 'inspect' | 'history' | 'stats' | 'laws' | 'menu' | 'overlays' | 'civs' | 'feed';
 
@@ -42,6 +44,9 @@ export function Game({ sim, prefs, exit, replaceSim }: { sim: Simulation; prefs:
   const [speed, setSpeed] = useState(1);
   const [tool, setTool] = useState('inspect');
   const [brushSize, setBrushSize] = useState(2);
+  // founders: the Humans picker. `one` is the next single person (its sex alternates per tap); `band` is the band of about 20
+  const [one, setOne] = useState<PersonChoice>(DEFAULT_PERSON);
+  const [band, setBand] = useState(false);
   const [sheet, setSheet] = useState<Sheet>('none');
   const [selection, setSelection] = useState<Selection | null>(null);
   const [following, setFollowing] = useState<Selection | null>(null);
@@ -63,8 +68,15 @@ export function Game({ sim, prefs, exit, replaceSim }: { sim: Simulation; prefs:
   const [ticker, setTicker] = useState<FeedPost | null>(null);
   const [tutorial, setTutorial] = useState(!prefs.tutorialSeen);
   const [objectivesDone, setObjectivesDone] = useState<string[]>([]);
-  const stateRef = useRef({ speed, tool, brushSize, selection, lastPaint: -1, sheet });
-  stateRef.current = { ...stateRef.current, speed, tool, brushSize, selection, sheet };
+  const stateRef = useRef({ speed, tool, brushSize, selection, lastPaint: -1, sheet, one, band });
+  stateRef.current = { ...stateRef.current, speed, tool, brushSize, selection, sheet, one, band };
+  const onPerson = (c: Partial<PersonChoice> | 'band') => {
+    if (c === 'band') return setBand(true);
+    setOne({ ...one, ...c });
+    setBand(false);
+  };
+  // founders: the hover hand says who the next tap places (text on the canvas, not colour alone)
+  const personLabel = showsPersonPicker(tool) ? handLabel(band ? 'band' : one) : '';
   const objectives = useMemo(() => scenarioObjectives(sim.w.meta.scenario), [sim]);
   sound.enabled = prefs.sound;
 
@@ -112,9 +124,17 @@ export function Game({ sim, prefs, exit, replaceSim }: { sim: Simulation; prefs:
       if (!p) return;
       const [tx, ty] = r.cam.screenToTile(sx, sy);
       const civSel = st.selection?.kind === 'civ' ? st.selection.id : st.selection?.kind === 'settlement' ? sim.w.settlements.get(st.selection.id)?.civId ?? 0 : 0;
-      const msg = applyPower(sim, p.id, tx, ty, p.kind === 'brush' ? st.brushSize : 1, { selectedCiv: civSel });
+      const person = showsPersonPicker(st.tool) ? (st.band ? 'band' : st.one) : undefined;
+      const msg = applyPower(sim, p.id, tx, ty, p.kind === 'brush' ? st.brushSize : 1, { selectedCiv: civSel, person });
       if (msg) toast(msg, true);
-      else sound.play(p.destructive ? 'boom' : 'power');
+      else {
+        sound.play(p.destructive ? 'boom' : 'power');
+        // founders: each successful one-person tap hands the next person the other sex
+        if (person && person !== 'band') {
+          stateRef.current.one = afterPlacement(person);
+          setOne(stateRef.current.one);
+        }
+      }
     };
     const input = new InputHandler(canvas, r.cam, {
       toolKind: () => {
@@ -151,7 +171,7 @@ export function Game({ sim, prefs, exit, replaceSim }: { sim: Simulation; prefs:
         const [tx, ty] = r.cam.screenToTile(sx, sy);
         const placing = !!p && isPlacingPower(p.id); // round 10 addendum: a placing tool shows the hand instead of a ring
         r.brush = { x: tx, y: ty, r: p?.kind === 'brush' ? stateRef.current.brushSize : 0.6, color: p?.destructive ? '#e2654e' : '#5fd0c4', visible: visible && !!p && !placing };
-        r.hand = { x: tx, y: ty, visible: visible && placing };
+        r.hand = { x: tx, y: ty, visible: visible && placing, label: r.hand.label };
       },
       onCamera: (panned) => { if (panned) setFollowing(null); }, // dragging the map stops following; zooming does not
     });
@@ -254,6 +274,9 @@ export function Game({ sim, prefs, exit, replaceSim }: { sim: Simulation; prefs:
     if (s?.kind === 'civ') r.overlay.focusCiv = s.id;
   };
 
+  // declared after the renderer effect, so the renderer exists when this runs
+  useEffect(() => { if (renderer.current) renderer.current.hand.label = personLabel; }, [personLabel, sim]);
+
   const focusOn = (x: number, y: number, zoomIn = true) => {
     const r = renderer.current;
     if (!r || x < 0) return;
@@ -293,6 +316,9 @@ export function Game({ sim, prefs, exit, replaceSim }: { sim: Simulation; prefs:
         setBrushSize={setBrushSize}
         openLaws={() => setSheet('laws')}
         canUndo={undo.canUndo}
+        one={one}
+        band={band}
+        onPerson={onPerson}
         onUndo={() => {
           if (undo.undo(sim)) {
             toast('Undid the last terrain edit');

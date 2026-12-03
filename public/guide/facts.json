@@ -1,16 +1,16 @@
 {
  "generated": "2026-12-03",
  "totals": {
-  "srcFiles": 152,
-  "srcLines": 44985,
-  "testFiles": 80,
-  "testCases": 565
+  "srcFiles": 153,
+  "srcLines": 45140,
+  "testFiles": 81,
+  "testCases": 577
  },
  "folders": [
   {
    "name": "rendering",
    "files": 34,
-   "lines": 19410,
+   "lines": 19431,
    "deps": {
     "sim": 14,
     "world": 10,
@@ -26,14 +26,15 @@
   },
   {
    "name": "ui",
-   "files": 25,
-   "lines": 3363,
+   "files": 26,
+   "lines": 3443,
    "deps": {
     "sim": 37,
     "persistence": 7,
     "config": 6,
     "core": 3,
     "powers": 8,
+    "population": 6,
     "rendering": 11,
     "history": 7,
     "scenarios": 3,
@@ -42,7 +43,6 @@
     "world": 7,
     "politics": 2,
     "ecology": 1,
-    "population": 3,
     "culture": 1,
     "economy": 2
    }
@@ -50,15 +50,15 @@
   {
    "name": "civilizations",
    "files": 10,
-   "lines": 2824,
+   "lines": 2835,
    "deps": {
     "world": 7,
     "sim": 21,
+    "politics": 3,
     "culture": 4,
     "core": 8,
     "technology": 5,
     "history": 6,
-    "politics": 2,
     "population": 6,
     "powers": 2,
     "config": 2,
@@ -103,7 +103,7 @@
   {
    "name": "population",
    "files": 10,
-   "lines": 1966,
+   "lines": 1981,
    "deps": {
     "sim": 20,
     "world": 3,
@@ -138,7 +138,7 @@
   {
    "name": "politics",
    "files": 4,
-   "lines": 1398,
+   "lines": 1424,
    "deps": {
     "population": 8,
     "sim": 7,
@@ -155,7 +155,7 @@
   {
    "name": "powers",
    "files": 4,
-   "lines": 1287,
+   "lines": 1289,
    "deps": {
     "sim": 11,
     "core": 2,
@@ -351,7 +351,7 @@
   {
    "path": "src/civilizations/civ.ts",
    "folder": "civilizations",
-   "lines": 287,
+   "lines": 298,
    "about": "Civilizations: creation (from bands, splits, secessions or presets), cultures and languages, identity (name, color, emblem), personality, and extinction (kept in history)."
   },
   {
@@ -645,7 +645,7 @@
   {
    "path": "src/politics/succession.ts",
    "folder": "politics",
-   "lines": 346,
+   "lines": 372,
    "about": "Leadership & succession."
   },
   {
@@ -657,7 +657,7 @@
   {
    "path": "src/population/bands.ts",
    "folder": "population",
-   "lines": 389,
+   "lines": 404,
    "about": "Nomadic bands (individual-level hunter-gatherer groups)."
   },
   {
@@ -717,7 +717,7 @@
   {
    "path": "src/powers/powers.ts",
    "folder": "powers",
-   "lines": 952,
+   "lines": 954,
    "about": "God powers. Every power mutates simulation state (terrain, climate, people, institutions, technology, relations...) — never just a label — and is recorded in WorldState.interventions so a timeline can be reproduced."
   },
   {
@@ -927,7 +927,7 @@
   {
    "path": "src/rendering/renderer.ts",
    "folder": "rendering",
-   "lines": 1115,
+   "lines": 1136,
    "about": "Frame renderer. Draws (back to front): cached world chunks (or the far-zoom overview), the overlay, animated tiles (volcanoes, fires, smoke, windmills), living things and agents, traffic derived from real infrastructure and trade, effects, labels, selection an"
   },
   {
@@ -1065,13 +1065,19 @@
   {
    "path": "src/ui/game/Dock.tsx",
    "folder": "ui",
-   "lines": 80,
+   "lines": 103,
    "about": ""
+  },
+  {
+   "path": "src/ui/game/founders.ts",
+   "folder": "ui",
+   "lines": 31,
+   "about": "Founders (round 11): the copy, alternation and hover label of the Humans picker."
   },
   {
    "path": "src/ui/game/Game.tsx",
    "folder": "ui",
-   "lines": 351,
+   "lines": 377,
    "about": ""
   },
   {
@@ -1457,7 +1463,7 @@
   },
   {
    "path": "tests/population/bandMerge.test.ts",
-   "cases": 8,
+   "cases": 16,
    "about": "Founders (round 11, Task 2): small human bands that meet within bandMergeRadius merge into the larger one; an emptied tribe ends as \"Merged into …\"."
   },
   {
@@ -1604,6 +1610,11 @@
    "path": "tests/ui/fonts.test.ts",
    "cases": 3,
    "about": "Round 10, Task 11: era typography."
+  },
+  {
+   "path": "tests/ui/founderPicker.test.ts",
+   "cases": 4,
+   "about": "Founders (round 11, task 3): the Humans picker and the hover hand's label."
   },
   {
    "path": "tests/ui/guide.test.ts",
