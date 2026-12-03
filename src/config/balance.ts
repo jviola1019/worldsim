@@ -312,8 +312,10 @@ export const BALANCE = {
   co2Forcing: 5.35,
   /** [S] Equilibrium warming per W/m^2 (~3 C per CO2 doubling, IPCC AR6 central). */
   climateSensitivity: 0.8,
-  /** [S] Emission units -> ppm conversion for the 128x128 reference world (scaled by map area). Recalibrated when industrial extraction made fossil supply ~10x larger. */
-  emissionToPpm: 6e-11,
+  /** [E] Share of emitted carbon that stays in the atmosphere (the rest goes to ocean and land). Global Carbon Budget 2024 (Friedlingstein et al., ESSD 17:965): 1960-2023 about 44 %; 2014-2023 5.2 of 10.8 GtC/yr, about 48 %. Range 0.44-0.48. */
+  airborneFraction: 0.45,
+  /** [C] Emission units -> ppm conversion for the 128x128 reference world (scaled by map area). Sources: NOAA GML Mauna Loa annual growth (co2_gr_mlo.txt, copy in docs/data/round11/co2/) 2020-25 annual increases 1.84-3.33 ppm/yr (mean 2.56); GCB 2023 growth 2.79 ppm (GCB 2024, ESSD 17:965). Fit: 6e-11 -> 6.9e-12 (x0.115) so era-10 starts average 2.46 ppm/yr over years 1-10 (4 fit-set seeds; was 46.6 with airborneFraction 1). See docs/data/round11/co2/RESULT.md. */
+  emissionToPpm: 6.9e-12,
   /** [E] Round 8: CO2 (ppm) the climate's own feedbacks (permafrost, forests, ice) can release in total. */
   feedbackPoolPpm: 300,
 
