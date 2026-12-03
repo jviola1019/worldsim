@@ -1,0 +1,3 @@
+121 captures in docs/images/design-review/before
+small text (<12px): 0  small touch targets (<44px): 2  low contrast (<AA): 0
+motion in use: transition 0.12s, 0.12s, 0.12s cubic-bezier(0.2, 0.8, 0.2, 1), cubic-bezier(0.2, 0.8, 0.2, 1), cubic-bezier(0.2, 0.8, 0.2, 1) | animation tick-in 0.25s | animation sheet-up 0.2s | animation sheet-in 0.2s
