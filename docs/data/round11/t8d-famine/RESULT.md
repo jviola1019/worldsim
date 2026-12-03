@@ -1,8 +1,8 @@
-# Round 11 famine: result (HEAD 05b6c26, option B; history sections below are labelled)
+# Round 11 famine: result (code commit 05b6c26, docs commit 6a6d4a4 on branch r11-famine-merged; option B; history sections below are labelled)
 
 Owner decision: "Rule 2 + farm fit". The famine targets are NOT met. Measured numbers only; source in brackets.
 
-## Current HEAD: 05b6c26 (option B, final2)
+## Current code: 05b6c26 (docs 6a6d4a4; option B, final2)
 Rulings: R-F8 option B (owner: "It beats current on every measure... A is clearly worse"). R-F9: finding [3] (fit before construction) is NOT applied. It breaks housing-to-pop (option A worst 0.227) and jobs (A worst 0.000), so the build-then-fit order stays.
 
 Owner choice (2026-12-02), quoted: option "Keep rule 2 + fix food (Recommended)": "Commit rule 2 now (it matches your 'no growth without food' and breaks nothing), then find why developed-start towns produce only 75-90% of the food they were sized for in the first decade, fix that, and remeasure against the same targets." Rule 2 is the deficit-scaled birth rule (8175db0).
@@ -14,12 +14,12 @@ Option probe B (docs/data/round11/t8d-famine/merged/options/options-table.md) us
 ### Acceptance (12 worlds, 50 years, 128 map), with history columns labelled
 Targets are unchanged. Numbers from docs/data/round11/t8d-famine/merged/final2/ (out/, advance/, housing-y0.txt, hash.txt, full-suite.txt, timeouts-alone.txt, build.txt).
 
-| Gate | Target | pre-wave 63949e3 (history) | option B probe (history, trailing refit) | HEAD 05b6c26 (final2) | Result |
+| Gate | Target | pre-wave 63949e3 (history) | option B probe (history, trailing refit) | code 05b6c26 (final2) | Result |
 |---|---|---|---|---|---|
 | Observer e10 famine sum (4 worlds) | <= 1.52M | 2,676,464 | 2,497,275 | 2,449,828 | NOT MET |
 | Realistic e10 famine sum (4 worlds) | <= 0.72M | 1,511,737 | 1,340,197 | 1,479,100 | NOT MET |
 | Worst nation, starvation-only, y20 (min over 12 worlds) | >= 50% of start | 0.352 | 0.987 | 0.777 (realistic-e7-famine-1 civ7) | met |
-| Start pop, observer e10 (4 worlds) | no loss vs 63949e3 | 18,149,510 | 17,969,497 (-1.0%) | 18,037,904 (-0.6%) | see note |
+| Start pop, observer e10 (4 worlds) | no loss vs 63949e3 | 18,149,510 | 17,969,497 (-1.0%) | 18,037,904 (-0.6%) | NOT MET (-0.6%) |
 | Start pop, observer e7 (2 worlds) | | 1,609,202 | 1,620,843 (+0.7%) | 1,625,592 (+1.0%) | |
 | Housing/pop e10 sum / median / worst | | 2.303 / 2.195 / 1.147 | 2.326 / 2.195 / 1.147 | 2.317 / 2.195 / 1.147 | |
 | Jobs/labour e10 sum / median / worst | | 0.828 / 0.873 / 0.212 | 0.836 / 0.873 / 0.212 | 0.833 / 0.873 / 0.212 | |
@@ -41,10 +41,11 @@ After the cap, three towns are still short of their reserve target with farms be
 
 ### R-F7 limits on the deficit rule
 - A fed town in a starving nation is also cut (the deficit ratio is nation-level).
+- The year-to-date shortage accumulates per town (production.ts:451, `civ.acc.foodShort`), so towns processed later in a month read a different ratio.
 - It stacks on tfrFor's own-adequacy term, so birth rates can be cut twice.
 - The year-to-date ratio is noisy early in the year.
 
-### Gate (HEAD 05b6c26)
+### Gate (code 05b6c26)
 - tsc: exit 0.
 - Full vitest (--maxWorkers=8): 897 passed, 2 failed of 899 (ethos "most settlements stand on or beside water" 246 s; refugia "hunting leaves refuge populations" timed out). Both rerun alone: 10/10 pass (gate/timeouts-alone.txt).
 - developedFood.test.ts: 10/10 pass.
@@ -53,7 +54,7 @@ After the cap, three towns are still short of their reserve target with farms be
 
 ### Changed tests (this round)
 - (a) startDiplomacy "The Long Standoff can reach its own goal": no longer end-to-end (organization added at the start year, see the history section below).
-- (b) developedFood own-land test: fixed by the own-land coverage test after the cap (ownFoodYear with the reserve).
+- (b) developedFood own-land test (tests/sim/developedFood.test.ts:47-61): checks ownFoodYear against foodNeedPerCapita only, without the reserve. The reserve is checked per town in the reserve test (lines 63-80).
 - (c) developedSpread tests: pin construction, not the grown world.
 - (d) causal2 #10 bound is a loosening (before: exact zero; after: at most one learnable tech and research-rate progress).
 
@@ -147,6 +148,10 @@ The worst-nation y20 measure regressed from 0.607 (before the merge) to 0.352 (m
 - Landfit numbers are year-0, staffed with a 0.85 exponent, climate-adjusted, without forage labour [final/landfit-head.txt]. Town-level people above staffed own land: sum 2.25M, median 5.6% of a nation's people (6 worlds, 56 nations, HEAD).
 - The cap removes the last-found farm tiles in each town's radius; it does not choose the best tiles.
 - Sample sizes: famine 12 worlds (observer e10 x4, realistic e10 x4, observer e7 x2, realistic e7 x2); advance 6 worlds per combo; natural era-1 3 seeds; all at 128 map.
+- Simplification: the farm cap (`staffableFarms`) ignores forage and pasture labour, which sort ahead of farms in production.
+- The fit assumes uniform farm potential, while the cap removes the last-found tiles in each town.
+- The top-up after the fit adds farms the fit did not see.
+- Open (owner, from the decision "find why developed-start towns produce only 75-90% of the food they were sized for in the first decade, fix that, and remeasure"): option B changes which food is counted (staffed farms), not the production shortfall. The cause of the shortfall is not diagnosed in round 11.
 - causal2 #8 was a test-design defect (root cause in `final/causal2-8-rootcause.md`); it is now fixed by the test change below, not by a code change.
 
 ## After merging electricity (41e5679)
