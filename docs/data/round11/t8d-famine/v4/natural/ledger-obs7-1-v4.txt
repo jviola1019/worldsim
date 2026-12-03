@@ -1,0 +1,95 @@
+LEDGER	observer:7:famine-1	year 0	civ1	population 131157.46180809187	townPop 131157	bandPop 0	nTowns 4	foodStock 41858	capital 1	
+LEDGER	observer:7:famine-1	year 0	civ2	population 85845	townPop 85845	bandPop 0	nTowns 3	foodStock 28615	capital 1	
+LEDGER	observer:7:famine-1	year 0	civ3	population 146013.99999999994	townPop 146014	bandPop 0	nTowns 3	foodStock 45464	capital 1	
+LEDGER	observer:7:famine-1	year 0	civ4	population 158796.61872641218	townPop 158797	bandPop 0	nTowns 3	foodStock 34516	capital 1	
+LEDGER	observer:7:famine-1	year 0	civ5	population 44846.24884904479	townPop 44846	bandPop 0	nTowns 4	foodStock 24588	capital 1	
+LEDGER	observer:7:famine-1	year 0	civ6	population 105826.47675486276	townPop 105826	bandPop 0	nTowns 4	foodStock 27018	capital 1	
+LEDGER	observer:7:famine-1	year 0	civ7	population 4741.683174604063	townPop 4742	bandPop 0	nTowns 2	foodStock 2006	capital 1	
+LEDGER	observer:7:famine-1	year 0	civ8	population 94615.99999999999	townPop 94616	bandPop 0	nTowns 2	foodStock 37546	capital 1	
+LEDGER	observer:7:famine-1	year 5	civ1	population 139630.3071929389	townPop 140950	bandPop 0	nTowns 4	foodStock 39782	capital 1	births=27288 deaths=17428 war=67
+LEDGER	observer:7:famine-1	year 5	civ2	population 94202.08258801342	townPop 94955	bandPop 0	nTowns 5	foodStock 28763	capital 1	births=15474 deaths=8115 immigration=3000
+LEDGER	observer:7:famine-1	year 5	civ3	population 152261.69918657304	townPop 149417	bandPop 0	nTowns 3	foodStock 33594	capital 1	births=28852 deaths=19449
+LEDGER	observer:7:famine-1	year 5	civ4	population 166205.24022360804	townPop 168115	bandPop 0	nTowns 3	foodStock 35610	capital 1	births=27520 deaths=12930 war=4803 emigration=468
+LEDGER	observer:7:famine-1	year 5	civ5	population 49427.06174389396	townPop 49877	bandPop 0	nTowns 6	foodStock 5374	capital 1	births=8574 deaths=3543 resolution=0
+LEDGER	observer:7:famine-1	year 5	civ6	population 110053.8715531771	townPop 108914	bandPop 0	nTowns 6	foodStock 31452	capital 1	births=20888 deaths=13425 emigration=3000 resolution=0
+LEDGER	observer:7:famine-1	year 5	civ7	population 4297.976659390836	townPop 4268	bandPop 0	nTowns 3	foodStock 0	capital 1	births=960 deaths=470 famine=989 war=432 immigration=468 resolution=0
+LEDGER	observer:7:famine-1	year 5	civ8	population 98160.48143580301	townPop 101891	bandPop 0	nTowns 3	foodStock 29963	capital 1	births=18763 deaths=11488
+LEDGER	observer:7:famine-1	year 10	civ1	population 147908.80303807973	townPop 149138	bandPop 0	nTowns 4	foodStock 44486	capital 1	births=55420 deaths=35596 war=1894
+LEDGER	observer:7:famine-1	year 10	civ2	population 99367.88393758996	townPop 99922	bandPop 0	nTowns 6	foodStock 29466	capital 1	births=31802 deaths=16482 war=4024 emigration=109 immigration=3000
+LEDGER	observer:7:famine-1	year 10	civ3	population 163008.4022914621	townPop 163181	bandPop 0	nTowns 6	foodStock 38971	capital 1	births=58624 deaths=39197 immigration=109
+LEDGER	observer:7:famine-1	year 10	civ4	population 171722.57869867244	townPop 173591	bandPop 0	nTowns 3	foodStock 49475	capital 1	births=54952 deaths=26127 war=13563 emigration=468
+LEDGER	observer:7:famine-1	year 10	civ5	population 54595.06795045935	townPop 55061	bandPop 0	nTowns 7	foodStock 2670	capital 1	births=17612 deaths=7398 resolution=0
+LEDGER	observer:7:famine-1	year 10	civ6	population 117823.73581835885	townPop 118075	bandPop 0	nTowns 7	foodStock 29504	capital 1	births=42568 deaths=27319 emigration=3000 resolution=0
+LEDGER	observer:7:famine-1	year 10	civ7	population 3947.6616558883115	townPop 3967	bandPop 0	nTowns 3	foodStock 0	capital 1	births=1812 deaths=835 famine=1771 war=447 immigration=468 resolution=0
+LEDGER	observer:7:famine-1	year 10	civ8	population 107841.79727719183	townPop 108619	bandPop 0	nTowns 3	foodStock 34052	capital 1	births=38427 deaths=23491 war=933
+LEDGER	observer:7:famine-1	year 15	civ1	population 156676.0663471062	townPop 157969	bandPop 0	nTowns 4	foodStock 36863	capital 1	births=84589 deaths=54404 war=3411 transferIn=513 transferOut=516
+LEDGER	observer:7:famine-1	year 15	civ2	population 107548.1040586837	townPop 108244	bandPop 0	nTowns 7	foodStock 32136	capital 1	births=48787 deaths=25255 war=4024 emigration=109 immigration=3000 resolution=0
+LEDGER	observer:7:famine-1	year 15	civ3	population 171479.27570186532	townPop 171680	bandPop 0	nTowns 8	foodStock 41128	capital 1	births=89507 deaths=59664 war=4286 immigration=109 resolution=0
+LEDGER	observer:7:famine-1	year 15	civ4	population 182108.81105604323	townPop 187272	bandPop 0	nTowns 4	foodStock 29018	capital 1	births=82707 deaths=39625 war=14093 emigration=468
+LEDGER	observer:7:famine-1	year 15	civ5	population 59536.53627209978	townPop 60025	bandPop 0	nTowns 7	foodStock 39	capital 1	births=27214 deaths=11559 emigration=477 resolution=0
+LEDGER	observer:7:famine-1	year 15	civ6	population 126034.91022155457	townPop 126303	bandPop 0	nTowns 7	foodStock 30979	capital 1	births=65166 deaths=41690 emigration=3000 resolution=0
+LEDGER	observer:7:famine-1	year 15	civ7	population 1921.6111189285607	townPop 1822	bandPop 0	nTowns 2	foodStock 0	capital 1	births=2361 deaths=1055 famine=3423 war=524 emigration=207 immigration=468 transferOut=513 resolution=0
+LEDGER	observer:7:famine-1	year 15	civ8	population 116146.49111378049	townPop 116976	bandPop 0	nTowns 3	foodStock 40311	capital 1	births=59036 deaths=36092 war=1061 immigration=477
+LEDGER	observer:7:famine-1	year 15	civ9	population 758.5870796133322	townPop 765	bandPop 0	nTowns 1	foodStock 114	capital 1	births=134 deaths=46 war=46 immigration=207 transferIn=516
+LEDGER	observer:7:famine-1	year 20	civ1	population 166861.01218835093	townPop 168333	bandPop 0	nTowns 4	foodStock 37551	capital 1	births=115086 deaths=74036 war=3872 transferIn=513 transferOut=516
+LEDGER	observer:7:famine-1	year 20	civ2	population 113117.10523728751	townPop 113814	bandPop 0	nTowns 7	foodStock 26885	capital 1	births=66526 deaths=34598 war=6849 emigration=109 immigration=3000 resolution=0
+LEDGER	observer:7:famine-1	year 20	civ3	population 182394.14104679288	townPop 182583	bandPop 0	nTowns 8	foodStock 42074	capital 1	births=121731 deaths=80964 war=4308 immigration=109 resolution=0
+LEDGER	observer:7:famine-1	year 20	civ4	population 200558.96501110672	townPop 202980	bandPop 0	nTowns 4	foodStock 5474	capital 1	births=112808 deaths=54064 war=14093 emigration=468
+LEDGER	observer:7:famine-1	year 20	civ5	population 61469.43883946782	townPop 61989	bandPop 0	nTowns 7	foodStock 2591	capital 1	births=37007 deaths=15667 famine=3211 war=87 emigration=900 resolution=0
+LEDGER	observer:7:famine-1	year 20	civ6	population 135414.03599779282	townPop 135711	bandPop 0	nTowns 7	foodStock 22437	capital 1	births=88723 deaths=56262 emigration=3000 immigration=423 resolution=0
+LEDGER	observer:7:famine-1	year 20	civ7	population 1657.7993220802268	townPop 1642	bandPop 0	nTowns 2	foodStock 0	capital 1	births=2803 deaths=1200 famine=3806 war=536 emigration=314 immigration=468 transferOut=513 resolution=0
+LEDGER	observer:7:famine-1	year 20	civ8	population 124446.63784308189	townPop 125310	bandPop 0	nTowns 3	foodStock 37341	capital 1	births=80865 deaths=49391 war=1261 immigration=477
+LEDGER	observer:7:famine-1	year 20	civ9	population 951.9954553746416	townPop 958	bandPop 0	nTowns 1	foodStock 153	capital 1	births=341 deaths=130 war=83 immigration=314 transferIn=516
+LEDGER	observer:7:famine-1	year 25	civ1	population 178282.68715792755	townPop 179872	bandPop 0	nTowns 4	foodStock 0	capital 1	births=147312 deaths=94637 war=3958 transferIn=513 transferOut=516
+LEDGER	observer:7:famine-1	year 25	civ2	population 121597.15544922533	townPop 122332	bandPop 0	nTowns 7	foodStock 35994	capital 1	births=85153 deaths=44546 war=7012 emigration=109 immigration=3000 resolution=0
+LEDGER	observer:7:famine-1	year 25	civ3	population 194060.4371707472	townPop 194264	bandPop 0	nTowns 8	foodStock 41700	capital 1	births=155540 deaths=103074 war=4325 immigration=109 resolution=0
+LEDGER	observer:7:famine-1	year 25	civ4	population 217153.19837944978	townPop 219731	bandPop 0	nTowns 4	foodStock 0	capital 1	births=145215 deaths=69720 war=14093 emigration=468
+LEDGER	observer:7:famine-1	year 25	civ5	population 64126.805393489805	townPop 64682	bandPop 0	nTowns 7	foodStock 56	capital 1	births=47509 deaths=20247 famine=5923 war=153 emigration=900 resolution=0
+LEDGER	observer:7:famine-1	year 25	civ6	population 145341.80569195695	townPop 145669	bandPop 0	nTowns 8	foodStock 3634	capital 1	births=113210 deaths=70790 emigration=3000 immigration=423 resolution=0
+LEDGER	observer:7:famine-1	year 25	civ7	population 1393.7770855357742	townPop 1417	bandPop 0	nTowns 2	foodStock 0	capital 1	births=3152 deaths=1332 famine=4183 war=536 emigration=380 immigration=468 transferOut=513 resolution=0
+LEDGER	observer:7:famine-1	year 25	civ8	population 133308.2648846103	townPop 134224	bandPop 0	nTowns 3	foodStock 29512	capital 1	births=104036 deaths=63547 war=1362 immigration=477
+LEDGER	observer:7:famine-1	year 25	civ9	population 970.1402260536133	townPop 927	bandPop 0	nTowns 1	foodStock 0	capital 1	births=542 deaths=228 famine=145 war=110 immigration=380 transferIn=516
+LEDGER	observer:7:famine-1	year 30	civ1	population 188138.9096563785	townPop 189913	bandPop 0	nTowns 4	foodStock 651	capital 1	births=181271 deaths=115945 famine=1989 war=4634 immigration=56 transferIn=513 transferOut=516
+LEDGER	observer:7:famine-1	year 30	civ2	population 130692.10460039035	townPop 131472	bandPop 0	nTowns 7	foodStock 26627	capital 1	births=105034 deaths=55211 war=7087 emigration=109 immigration=3000 resolution=0
+LEDGER	observer:7:famine-1	year 30	civ3	population 206477.7957800107	townPop 206454	bandPop 0	nTowns 9	foodStock 44474	capital 1	births=190876 deaths=125963 war=4340 immigration=109 resolution=0
+LEDGER	observer:7:famine-1	year 30	civ4	population 227511.37287208455	townPop 229771	bandPop 0	nTowns 4	foodStock 0	capital 1	births=179858 deaths=86742 war=21676 emigration=468
+LEDGER	observer:7:famine-1	year 30	civ5	population 66555.57550571777	townPop 67117	bandPop 0	nTowns 7	foodStock 59	capital 1	births=58433 deaths=24920 famine=6939 war=218 emigration=1350 resolution=0
+LEDGER	observer:7:famine-1	year 30	civ6	population 156173.00970216704	townPop 156530	bandPop 0	nTowns 8	foodStock 0	capital 1	births=138750 deaths=85372 war=547 emigration=3000 immigration=874 resolution=0
+LEDGER	observer:7:famine-1	year 30	civ7	population 1386.6419811554522	townPop 1410	bandPop 0	nTowns 2	foodStock 0	capital 1	births=3450 deaths=1465 famine=4237 war=643 emigration=391 immigration=468 transferOut=513 resolution=0
+LEDGER	observer:7:famine-1	year 30	civ8	population 142735.50472757133	townPop 143720	bandPop 0	nTowns 3	foodStock 40994	capital 1	births=128637 deaths=78569 war=1445 immigration=477
+LEDGER	observer:7:famine-1	year 30	civ9	population 873.901690923774	townPop 880	bandPop 0	nTowns 1	foodStock 133	capital 1	births=715 deaths=300 famine=275 war=112 emigration=56 immigration=391 transferIn=516
+LEDGER	observer:7:famine-1	year 35	civ1	population 203255.2785594893	townPop 205220	bandPop 0	nTowns 4	foodStock 20785	capital 1	births=217771 deaths=138725 famine=1989 war=5137 immigration=2134 transferIn=513 transferOut=516
+LEDGER	observer:7:famine-1	year 35	civ2	population 140323.61540313068	townPop 141117	bandPop 0	nTowns 7	foodStock 8115	capital 1	births=126226 deaths=66666 war=7179 emigration=109 immigration=3000 resolution=0
+LEDGER	observer:7:famine-1	year 35	civ3	population 219849.37029929904	townPop 220078	bandPop 0	nTowns 10	foodStock 35858	capital 1	births=228385 deaths=150066 war=4364 immigration=109 resolution=0
+LEDGER	observer:7:famine-1	year 35	civ4	population 211079.77846908115	townPop 211616	bandPop 0	nTowns 4	foodStock 0	capital 1	births=212921 deaths=102753 famine=30412 war=23031 emigration=2546
+LEDGER	observer:7:famine-1	year 35	civ5	population 64864.17038398203	townPop 65517	bandPop 0	nTowns 8	foodStock 49	capital 1	births=68943 deaths=29250 famine=17117 war=255 emigration=1650 resolution=0
+LEDGER	observer:7:famine-1	year 35	civ6	population 163705.94730617898	townPop 164130	bandPop 0	nTowns 8	foodStock 0	capital 1	births=164823 deaths=100021 famine=3869 war=601 emigration=3000 immigration=1174 resolution=0
+LEDGER	observer:7:famine-1	year 35	civ7	population 1518.1684374871588	townPop 1517	bandPop 0	nTowns 2	foodStock 0	capital 1	births=3730 deaths=1616 famine=4237 war=681 emigration=391 immigration=468 transferOut=513 resolution=0
+LEDGER	observer:7:famine-1	year 35	civ8	population 153020.58062652338	townPop 154102	bandPop 0	nTowns 3	foodStock 23332	capital 1	births=154756 deaths=94259 war=1487 immigration=477
+LEDGER	observer:7:famine-1	year 35	civ9	population 914.3994450757177	townPop 921	bandPop 0	nTowns 1	foodStock 140	capital 1	births=914 deaths=389 famine=345 war=112 emigration=56 immigration=391 transferIn=516
+LEDGER	observer:7:famine-1	year 40	civ1	population 206509.39387913398	townPop 206897	bandPop 0	nTowns 5	foodStock 0	capital 1	births=254775 deaths=162252 famine=16225 war=5265 immigration=4997 transferIn=519 transferOut=516
+LEDGER	observer:7:famine-1	year 40	civ2	population 150516.7830791627	townPop 151395	bandPop 0	nTowns 7	foodStock 41863	capital 1	births=148477 deaths=78537 war=7281 emigration=109 immigration=3000 resolution=0
+LEDGER	observer:7:famine-1	year 40	civ3	population 232691.8863001928	townPop 232913	bandPop 0	nTowns 10	foodStock 24548	capital 1	births=267749 deaths=175371 war=5589 immigration=109 resolution=0
+LEDGER	observer:7:famine-1	year 40	civ4	population 213452.52290797236	townPop 216357	bandPop 0	nTowns 4	foodStock 0	capital 1	births=245702 deaths=116844 famine=42745 war=23156 emigration=5399
+LEDGER	observer:7:famine-1	year 40	civ5	population 71189.74119437745	townPop 71842	bandPop 0	nTowns 8	foodStock 63	capital 1	births=80478 deaths=33598 famine=17868 war=255 emigration=1761 resolution=0
+LEDGER	observer:7:famine-1	year 40	civ6	population 176159.4756951949	townPop 176586	bandPop 0	nTowns 9	foodStock 17853	capital 1	births=192285 deaths=114452 famine=4758 war=601 emigration=3000 immigration=1284 resolution=0
+LEDGER	observer:7:famine-1	year 40	civ7	population 1404.28054063799	townPop 1426	bandPop 0	nTowns 1	foodStock 0	capital 1	births=3989 deaths=1770 famine=4384 war=708 emigration=391 immigration=468 transferOut=519 resolution=0
+LEDGER	observer:7:famine-1	year 40	civ8	population 164124.64122289844	townPop 164961	bandPop 0	nTowns 3	foodStock 17462	capital 1	births=182221 deaths=110539 war=1916 immigration=477
+LEDGER	observer:7:famine-1	year 40	civ9	population 802.7541636764487	townPop 810	bandPop 0	nTowns 1	foodStock 0	capital 1	births=1094 deaths=476 famine=518 war=112 emigration=66 immigration=391 transferIn=516
+LEDGER	observer:7:famine-1	year 45	civ1	population 215829.11378566694	townPop 216582	bandPop 0	nTowns 5	foodStock 0	capital 1	births=293195 deaths=185620 famine=22096 war=5268 immigration=5379 transferIn=519 transferOut=516
+LEDGER	observer:7:famine-1	year 45	civ2	population 161137.61871559455	townPop 162083	bandPop 0	nTowns 7	foodStock 48541	capital 1	births=171666 deaths=90623 war=7697 emigration=109 immigration=3000 resolution=0
+LEDGER	observer:7:famine-1	year 45	civ3	population 241344.02290389204	townPop 241587	bandPop 0	nTowns 10	foodStock 47875	capital 1	births=307752 deaths=201322 war=10966 immigration=109 resolution=0
+LEDGER	observer:7:famine-1	year 45	civ4	population 224226.99233918212	townPop 223255	bandPop 0	nTowns 4	foodStock 0	capital 1	births=279680 deaths=132616 famine=52809 war=23253 emigration=5726
+LEDGER	observer:7:famine-1	year 45	civ5	population 72958.22347196193	townPop 73630	bandPop 0	nTowns 8	foodStock 50	capital 1	births=91719 deaths=37823 famine=22825 war=255 emigration=2033 resolution=0
+LEDGER	observer:7:famine-1	year 45	civ6	population 190207.873752427	townPop 190582	bandPop 0	nTowns 9	foodStock 7876	capital 1	births=220882 deaths=129074 famine=4758 war=879 emigration=3000 immigration=1556 resolution=0
+LEDGER	observer:7:famine-1	year 45	civ7	population 1345.9630858234443	townPop 1353	bandPop 0	nTowns 1	foodStock 0	capital 1	births=4237 deaths=1896 famine=4578 war=708 emigration=391 immigration=468 transferOut=519 resolution=0
+LEDGER	observer:7:famine-1	year 45	civ8	population 171518.98653997423	townPop 172434	bandPop 0	nTowns 3	foodStock 11457	capital 1	births=210267 deaths=126729 war=6247 immigration=477
+LEDGER	observer:7:famine-1	year 45	civ9	population 663.5278092311391	townPop 644	bandPop 0	nTowns 1	foodStock 0	capital 1	births=1232 deaths=537 famine=722 war=112 emigration=121 immigration=391 transferIn=516
+LEDGER	observer:7:famine-1	year 50	civ1	population 221710.48856481188	townPop 217181	bandPop 0	nTowns 5	foodStock 0	capital 1	births=332017 deaths=209856 famine=35854 war=5337 immigration=6563 transferIn=519 transferOut=516
+LEDGER	observer:7:famine-1	year 50	civ2	population 172981.02280967534	townPop 174009	bandPop 0	nTowns 7	foodStock 35047	capital 1	births=195852 deaths=102820 war=7760 emigration=109 immigration=3000 resolution=0
+LEDGER	observer:7:famine-1	year 50	civ3	population 256148.533011493	townPop 256412	bandPop 0	nTowns 11	foodStock 40972	capital 1	births=349235 deaths=227627 disease=321 war=10999 immigration=109 resolution=1
+LEDGER	observer:7:famine-1	year 50	civ4	population 226202.35569231387	townPop 225167	bandPop 0	nTowns 5	foodStock 0	capital 1	births=313027 deaths=148281 famine=68747 war=23467 emigration=6899 immigration=5 transferIn=1204
+LEDGER	observer:7:famine-1	year 50	civ5	population 80078.86925077789	townPop 80704	bandPop 0	nTowns 8	foodStock 3753	capital 1	births=103566 deaths=42247 famine=22825 war=376 emigration=2221 resolution=0
+LEDGER	observer:7:famine-1	year 50	civ6	population 203731.78762829912	townPop 204224	bandPop 0	nTowns 10	foodStock 0	capital 1	births=250506 deaths=144049 famine=5189 disease=59 war=1565 emigration=3000 immigration=1744 resolution=1
+LEDGER	observer:7:famine-1	year 50	civ8	population 182742.6165475085	townPop 184047	bandPop 0	nTowns 3	foodStock 0	capital 1	births=238989 deaths=142777 war=7257 immigration=477
+LEDGER	observer:7:famine-1	year 50	civ9	population 600.97839548244	townPop 590	bandPop 0	nTowns 1	foodStock 0	capital 1	births=1366 deaths=590 famine=828 war=130 emigration=137 immigration=391 transferIn=516

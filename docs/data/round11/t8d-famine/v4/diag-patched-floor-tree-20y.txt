@@ -1,0 +1,459 @@
+ROW	observer-e1-hash-a	year 0	civ1	bandPop 24	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.000
+ROW	observer-e1-hash-a	year 0	civ2	bandPop 23	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.000
+ROW	observer-e1-hash-a	year 0	civ3	bandPop 18	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.000
+ROW	observer-e1-hash-a	year 0	civ4	bandPop 26	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.000
+ROW	observer-e1-hash-a	year 0	civ5	bandPop 25	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.000
+ROW	observer-e1-hash-a	year 1	civ1	bandPop 23	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-a	year 1	civ2	bandPop 25	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-a	year 1	civ3	bandPop 19	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-a	year 1	civ4	bandPop 28	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-a	year 1	civ5	bandPop 27	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-a	year 2	civ1	bandPop 0	townPop 23	nTowns 1	nBands 0	yrProd 22	yrUse 19	yrNeed 19	deficit 0	pool/reserve 0.217	poolFactor 0.765
+TOWN	observer-e1-hash-a	year 2	civ1	settlement1	pop 23	foodStock 11	cover 0.519	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-a	year 2	civ2	bandPop 26	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-a	year 2	civ3	bandPop 21	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-a	year 2	civ4	bandPop 28	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-a	year 2	civ5	bandPop 28	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-a	year 3	civ1	bandPop 0	townPop 25	nTowns 1	nBands 0	yrProd 26	yrUse 22	yrNeed 22	deficit 0	pool/reserve 0.073	poolFactor 0.722
+TOWN	observer-e1-hash-a	year 3	civ1	settlement1	pop 25	foodStock 11	cover 0.502	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-a	year 3	civ2	bandPop 29	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-a	year 3	civ3	bandPop 23	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-a	year 3	civ4	bandPop 27	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-a	year 3	civ5	bandPop 31	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-a	year 4	civ1	bandPop 0	townPop 26	nTowns 1	nBands 0	yrProd 25	yrUse 23	yrNeed 23	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-a	year 4	civ1	settlement1	pop 26	foodStock 10	cover 0.446	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-a	year 4	civ2	bandPop 30	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-a	year 4	civ3	bandPop 23	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-a	year 4	civ4	bandPop 29	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-a	year 4	civ5	bandPop 31	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-a	year 5	civ1	bandPop 0	townPop 27	nTowns 1	nBands 0	yrProd 27	yrUse 24	yrNeed 24	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-a	year 5	civ1	settlement1	pop 27	foodStock 10	cover 0.395	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-a	year 5	civ2	bandPop 30	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-a	year 5	civ3	bandPop 21	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-a	year 5	civ4	bandPop 30	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-a	year 5	civ5	bandPop 32	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-a	year 6	civ1	bandPop 0	townPop 28	nTowns 1	nBands 0	yrProd 27	yrUse 24	yrNeed 24	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-a	year 6	civ1	settlement1	pop 28	foodStock 9	cover 0.367	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-a	year 6	civ2	bandPop 31	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-a	year 6	civ3	bandPop 19	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-a	year 6	civ4	bandPop 0	townPop 31	nTowns 1	nBands 0	yrProd 17	yrUse 16	yrNeed 16	deficit 0	pool/reserve 0.762	poolFactor 0.929
+TOWN	observer-e1-hash-a	year 6	civ4	settlement2	pop 31	foodStock 15	cover 0.523	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-a	year 6	civ5	bandPop 32	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-a	year 7	civ1	bandPop 0	townPop 28	nTowns 1	nBands 0	yrProd 29	yrUse 25	yrNeed 25	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-a	year 7	civ1	settlement1	pop 28	foodStock 10	cover 0.378	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-a	year 7	civ2	bandPop 33	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-a	year 7	civ3	bandPop 19	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-a	year 7	civ4	bandPop 0	townPop 33	nTowns 1	nBands 0	yrProd 27	yrUse 29	yrNeed 29	deficit 1	pool/reserve 0.072	poolFactor 0.722
+TOWN	observer-e1-hash-a	year 7	civ4	settlement2	pop 33	foodStock 15	cover 0.502	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-a	year 7	civ5	bandPop 33	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-a	year 8	civ1	bandPop 0	townPop 30	nTowns 1	nBands 0	yrProd 30	yrUse 27	yrNeed 27	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-a	year 8	civ1	settlement1	pop 30	foodStock 9	cover 0.344	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-a	year 8	civ2	bandPop 35	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-a	year 8	civ3	bandPop 21	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-a	year 8	civ4	bandPop 0	townPop 33	nTowns 1	nBands 0	yrProd 29	yrUse 30	yrNeed 30	deficit 1	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-a	year 8	civ4	settlement2	pop 33	foodStock 11	cover 0.361	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-a	year 8	civ5	bandPop 32	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-a	year 9	civ1	bandPop 0	townPop 32	nTowns 1	nBands 0	yrProd 31	yrUse 28	yrNeed 28	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-a	year 9	civ1	settlement1	pop 32	foodStock 9	cover 0.322	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-a	year 9	civ2	bandPop 34	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-a	year 9	civ3	bandPop 21	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-a	year 9	civ4	bandPop 0	townPop 32	nTowns 1	nBands 0	yrProd 29	yrUse 29	yrNeed 29	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-a	year 9	civ4	settlement2	pop 32	foodStock 8	cover 0.268	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-a	year 9	civ5	bandPop 35	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-a	year 10	civ1	bandPop 0	townPop 34	nTowns 1	nBands 0	yrProd 34	yrUse 30	yrNeed 30	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-a	year 10	civ1	settlement1	pop 34	foodStock 10	cover 0.317	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-a	year 10	civ2	bandPop 37	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-a	year 10	civ3	bandPop 22	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-a	year 10	civ4	bandPop 0	townPop 34	nTowns 1	nBands 0	yrProd 30	yrUse 29	yrNeed 29	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-a	year 10	civ4	settlement2	pop 34	foodStock 6	cover 0.203	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-a	year 10	civ5	bandPop 36	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-a	year 11	civ1	bandPop 0	townPop 34	nTowns 1	nBands 0	yrProd 35	yrUse 31	yrNeed 31	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-a	year 11	civ1	settlement1	pop 34	foodStock 11	cover 0.345	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-a	year 11	civ2	bandPop 38	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-a	year 11	civ3	bandPop 23	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-a	year 11	civ4	bandPop 0	townPop 33	nTowns 1	nBands 0	yrProd 32	yrUse 30	yrNeed 30	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-a	year 11	civ4	settlement2	pop 33	foodStock 6	cover 0.197	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-a	year 11	civ5	bandPop 36	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-a	year 12	civ1	bandPop 0	townPop 33	nTowns 1	nBands 0	yrProd 34	yrUse 30	yrNeed 30	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-a	year 12	civ1	settlement1	pop 33	foodStock 11	cover 0.354	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-a	year 12	civ2	bandPop 0	townPop 37	nTowns 1	nBands 0	yrProd 27	yrUse 28	yrNeed 28	deficit 1	pool/reserve 0.517	poolFactor 0.855
+TOWN	observer-e1-hash-a	year 12	civ2	settlement3	pop 37	foodStock 17	cover 0.515	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-a	year 12	civ3	bandPop 24	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-a	year 12	civ4	bandPop 0	townPop 34	nTowns 1	nBands 0	yrProd 32	yrUse 30	yrNeed 30	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-a	year 12	civ4	settlement2	pop 34	foodStock 6	cover 0.183	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-a	year 12	civ5	bandPop 36	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-a	year 13	civ1	bandPop 0	townPop 35	nTowns 1	nBands 0	yrProd 34	yrUse 30	yrNeed 30	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-a	year 13	civ1	settlement1	pop 35	foodStock 11	cover 0.336	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-a	year 13	civ2	bandPop 0	townPop 39	nTowns 1	nBands 0	yrProd 34	yrUse 34	yrNeed 34	deficit 1	pool/reserve 0.069	poolFactor 0.721
+TOWN	observer-e1-hash-a	year 13	civ2	settlement3	pop 39	foodStock 18	cover 0.502	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-a	year 13	civ3	bandPop 24	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-a	year 13	civ4	bandPop 0	townPop 35	nTowns 1	nBands 0	yrProd 33	yrUse 31	yrNeed 31	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-a	year 13	civ4	settlement2	pop 35	foodStock 6	cover 0.178	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-a	year 13	civ5	bandPop 37	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-a	year 14	civ1	bandPop 0	townPop 36	nTowns 1	nBands 0	yrProd 36	yrUse 32	yrNeed 32	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-a	year 14	civ1	settlement1	pop 36	foodStock 11	cover 0.330	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-a	year 14	civ2	bandPop 0	townPop 41	nTowns 1	nBands 0	yrProd 39	yrUse 36	yrNeed 36	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-a	year 14	civ2	settlement3	pop 41	foodStock 16	cover 0.429	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-a	year 14	civ3	bandPop 26	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-a	year 14	civ4	bandPop 0	townPop 34	nTowns 1	nBands 0	yrProd 33	yrUse 31	yrNeed 31	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-a	year 14	civ4	settlement2	pop 34	foodStock 6	cover 0.182	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-a	year 14	civ5	bandPop 36	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-a	year 15	civ1	bandPop 0	townPop 37	nTowns 1	nBands 0	yrProd 37	yrUse 32	yrNeed 32	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-a	year 15	civ1	settlement1	pop 37	foodStock 11	cover 0.328	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-a	year 15	civ2	bandPop 0	townPop 42	nTowns 1	nBands 0	yrProd 41	yrUse 37	yrNeed 37	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-a	year 15	civ2	settlement3	pop 42	foodStock 14	cover 0.358	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-a	year 15	civ3	bandPop 26	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-a	year 15	civ4	bandPop 0	townPop 35	nTowns 1	nBands 0	yrProd 34	yrUse 32	yrNeed 32	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-a	year 15	civ4	settlement2	pop 35	foodStock 6	cover 0.186	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-a	year 15	civ5	bandPop 0	townPop 36	nTowns 1	nBands 0	yrProd 14	yrUse 16	yrNeed 16	deficit 1	pool/reserve 0.565	poolFactor 0.869
+TOWN	observer-e1-hash-a	year 15	civ5	settlement4	pop 36	foodStock 16	cover 0.502	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-a	year 16	civ1	bandPop 0	townPop 38	nTowns 1	nBands 0	yrProd 38	yrUse 34	yrNeed 34	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-a	year 16	civ1	settlement1	pop 38	foodStock 11	cover 0.307	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-a	year 16	civ2	bandPop 0	townPop 42	nTowns 1	nBands 0	yrProd 41	yrUse 38	yrNeed 38	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-a	year 16	civ2	settlement3	pop 42	foodStock 12	cover 0.323	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-a	year 16	civ3	bandPop 26	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-a	year 16	civ4	bandPop 0	townPop 35	nTowns 1	nBands 0	yrProd 34	yrUse 32	yrNeed 32	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-a	year 16	civ4	settlement2	pop 35	foodStock 6	cover 0.204	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-a	year 16	civ5	bandPop 0	townPop 36	nTowns 1	nBands 0	yrProd 28	yrUse 32	yrNeed 32	deficit 1	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-a	year 16	civ5	settlement4	pop 36	foodStock 16	cover 0.479	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-a	year 17	civ1	bandPop 0	townPop 39	nTowns 1	nBands 0	yrProd 39	yrUse 35	yrNeed 35	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-a	year 17	civ1	settlement1	pop 39	foodStock 11	cover 0.311	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-a	year 17	civ2	bandPop 0	townPop 43	nTowns 1	nBands 0	yrProd 43	yrUse 39	yrNeed 39	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-a	year 17	civ2	settlement3	pop 43	foodStock 12	cover 0.308	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-a	year 17	civ3	bandPop 24	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-a	year 17	civ4	bandPop 0	townPop 35	nTowns 1	nBands 0	yrProd 34	yrUse 32	yrNeed 32	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-a	year 17	civ4	settlement2	pop 35	foodStock 7	cover 0.208	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-a	year 17	civ5	bandPop 0	townPop 39	nTowns 1	nBands 0	yrProd 32	yrUse 33	yrNeed 33	deficit 1	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-a	year 17	civ5	settlement4	pop 39	foodStock 10	cover 0.276	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-a	year 18	civ1	bandPop 0	townPop 37	nTowns 1	nBands 0	yrProd 38	yrUse 34	yrNeed 34	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-a	year 18	civ1	settlement1	pop 37	foodStock 11	cover 0.327	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-a	year 18	civ2	bandPop 0	townPop 44	nTowns 1	nBands 0	yrProd 47	yrUse 39	yrNeed 39	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-a	year 18	civ2	settlement3	pop 44	foodStock 15	cover 0.379	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-a	year 18	civ3	bandPop 26	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-a	year 18	civ4	bandPop 0	townPop 37	nTowns 1	nBands 0	yrProd 35	yrUse 33	yrNeed 33	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-a	year 18	civ4	settlement2	pop 37	foodStock 7	cover 0.201	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-a	year 18	civ5	bandPop 0	townPop 39	nTowns 1	nBands 0	yrProd 37	yrUse 35	yrNeed 35	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-a	year 18	civ5	settlement4	pop 39	foodStock 8	cover 0.232	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-a	year 19	civ1	bandPop 0	townPop 36	nTowns 1	nBands 0	yrProd 37	yrUse 33	yrNeed 33	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-a	year 19	civ1	settlement1	pop 36	foodStock 11	cover 0.341	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-a	year 19	civ2	bandPop 0	townPop 46	nTowns 1	nBands 0	yrProd 51	yrUse 41	yrNeed 41	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-a	year 19	civ2	settlement3	pop 46	foodStock 19	cover 0.456	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-a	year 19	civ3	bandPop 27	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-a	year 19	civ4	bandPop 0	townPop 38	nTowns 1	nBands 0	yrProd 36	yrUse 34	yrNeed 34	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-a	year 19	civ4	settlement2	pop 38	foodStock 6	cover 0.186	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-a	year 19	civ5	bandPop 0	townPop 40	nTowns 1	nBands 0	yrProd 38	yrUse 36	yrNeed 36	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-a	year 19	civ5	settlement4	pop 40	foodStock 7	cover 0.208	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-a	year 20	civ1	bandPop 0	townPop 36	nTowns 1	nBands 0	yrProd 37	yrUse 33	yrNeed 33	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-a	year 20	civ1	settlement1	pop 36	foodStock 11	cover 0.340	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-a	year 20	civ2	bandPop 0	townPop 45	nTowns 1	nBands 0	yrProd 45	yrUse 41	yrNeed 41	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-a	year 20	civ2	settlement3	pop 45	foodStock 17	cover 0.414	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-a	year 20	civ3	bandPop 28	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-a	year 20	civ4	bandPop 0	townPop 38	nTowns 1	nBands 0	yrProd 37	yrUse 35	yrNeed 35	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-a	year 20	civ4	settlement2	pop 38	foodStock 6	cover 0.182	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-a	year 20	civ5	bandPop 0	townPop 39	nTowns 1	nBands 0	yrProd 38	yrUse 36	yrNeed 36	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-a	year 20	civ5	settlement4	pop 39	foodStock 7	cover 0.209	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-b	year 0	civ1	bandPop 21	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.000
+ROW	observer-e1-hash-b	year 0	civ2	bandPop 30	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.000
+ROW	observer-e1-hash-b	year 0	civ3	bandPop 18	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.000
+ROW	observer-e1-hash-b	year 0	civ4	bandPop 20	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.000
+ROW	observer-e1-hash-b	year 0	civ5	bandPop 21	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.000
+ROW	observer-e1-hash-b	year 1	civ1	bandPop 20	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-b	year 1	civ2	bandPop 29	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-b	year 1	civ3	bandPop 0	townPop 17	nTowns 1	nBands 0	yrProd 12	yrUse 10	yrNeed 10	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-b	year 1	civ3	settlement1	pop 17	foodStock 13	cover 0.834	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-b	year 1	civ4	bandPop 19	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-b	year 1	civ5	bandPop 22	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-b	year 2	civ1	bandPop 19	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-b	year 2	civ2	bandPop 31	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-b	year 2	civ3	bandPop 0	townPop 16	nTowns 1	nBands 0	yrProd 21	yrUse 14	yrNeed 14	deficit 0	pool/reserve 0.430	poolFactor 0.829
+TOWN	observer-e1-hash-b	year 2	civ3	settlement1	pop 16	foodStock 11	cover 0.755	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-b	year 2	civ4	bandPop 18	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-b	year 2	civ5	bandPop 23	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-b	year 3	civ1	bandPop 21	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-b	year 3	civ2	bandPop 32	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-b	year 3	civ3	bandPop 0	townPop 17	nTowns 1	nBands 0	yrProd 19	yrUse 13	yrNeed 13	deficit 0	pool/reserve 0.488	poolFactor 0.846
+TOWN	observer-e1-hash-b	year 3	civ3	settlement1	pop 17	foodStock 11	cover 0.707	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-b	year 3	civ4	bandPop 21	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-b	year 3	civ5	bandPop 24	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-b	year 4	civ1	bandPop 21	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-b	year 4	civ2	bandPop 34	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-b	year 4	civ3	bandPop 0	townPop 18	nTowns 1	nBands 0	yrProd 21	yrUse 15	yrNeed 15	deficit 0	pool/reserve 0.490	poolFactor 0.847
+TOWN	observer-e1-hash-b	year 4	civ3	settlement1	pop 18	foodStock 10	cover 0.635	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-b	year 4	civ4	bandPop 22	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-b	year 4	civ5	bandPop 25	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-b	year 5	civ1	bandPop 22	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-b	year 5	civ2	bandPop 35	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-b	year 5	civ3	bandPop 0	townPop 19	nTowns 1	nBands 0	yrProd 18	yrUse 15	yrNeed 15	deficit 0	pool/reserve 0.425	poolFactor 0.827
+TOWN	observer-e1-hash-b	year 5	civ3	settlement1	pop 19	foodStock 9	cover 0.556	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-b	year 5	civ4	bandPop 22	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-b	year 5	civ5	bandPop 27	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-b	year 6	civ1	bandPop 21	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-b	year 6	civ2	bandPop 36	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-b	year 6	civ3	bandPop 0	townPop 21	nTowns 1	nBands 0	yrProd 21	yrUse 16	yrNeed 16	deficit 0	pool/reserve 0.344	poolFactor 0.803
+TOWN	observer-e1-hash-b	year 6	civ3	settlement1	pop 21	foodStock 10	cover 0.533	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-b	year 6	civ4	bandPop 21	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-b	year 6	civ5	bandPop 29	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-b	year 7	civ1	bandPop 22	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-b	year 7	civ2	bandPop 38	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-b	year 7	civ3	bandPop 0	townPop 23	nTowns 1	nBands 0	yrProd 23	yrUse 18	yrNeed 18	deficit 0	pool/reserve 0.304	poolFactor 0.791
+TOWN	observer-e1-hash-b	year 7	civ3	settlement1	pop 23	foodStock 11	cover 0.513	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-b	year 7	civ4	bandPop 21	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-b	year 7	civ5	bandPop 29	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-b	year 8	civ1	bandPop 24	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-b	year 8	civ2	bandPop 37	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-b	year 8	civ3	bandPop 0	townPop 24	nTowns 1	nBands 0	yrProd 22	yrUse 20	yrNeed 20	deficit 0	pool/reserve 0.104	poolFactor 0.731
+TOWN	observer-e1-hash-b	year 8	civ3	settlement1	pop 24	foodStock 11	cover 0.502	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-b	year 8	civ4	bandPop 20	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-b	year 8	civ5	bandPop 29	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-b	year 9	civ1	bandPop 0	townPop 25	nTowns 1	nBands 0	yrProd 20	yrUse 20	yrNeed 20	deficit 0	pool/reserve 0.386	poolFactor 0.816
+TOWN	observer-e1-hash-b	year 9	civ1	settlement2	pop 25	foodStock 11	cover 0.502	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-b	year 9	civ2	bandPop 37	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-b	year 9	civ3	bandPop 0	townPop 26	nTowns 1	nBands 0	yrProd 27	yrUse 20	yrNeed 20	deficit 0	pool/reserve 0.144	poolFactor 0.743
+TOWN	observer-e1-hash-b	year 9	civ3	settlement1	pop 26	foodStock 13	cover 0.537	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-b	year 9	civ4	bandPop 21	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-b	year 9	civ5	bandPop 29	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-b	year 10	civ1	bandPop 0	townPop 25	nTowns 1	nBands 0	yrProd 23	yrUse 23	yrNeed 23	deficit 0	pool/reserve 0.011	poolFactor 0.703
+TOWN	observer-e1-hash-b	year 10	civ1	settlement2	pop 25	foodStock 11	cover 0.502	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-b	year 10	civ2	bandPop 0	townPop 37	nTowns 1	nBands 0	yrProd 27	yrUse 28	yrNeed 28	deficit 1	pool/reserve 1.099	poolFactor 1.000
+TOWN	observer-e1-hash-b	year 10	civ2	settlement3	pop 37	foodStock 19	cover 0.575	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-b	year 10	civ3	bandPop 0	townPop 27	nTowns 1	nBands 0	yrProd 31	yrUse 22	yrNeed 22	deficit 0	pool/reserve 0.198	poolFactor 0.760
+TOWN	observer-e1-hash-b	year 10	civ3	settlement1	pop 27	foodStock 15	cover 0.597	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-b	year 10	civ4	bandPop 20	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-b	year 10	civ5	bandPop 29	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-b	year 11	civ1	bandPop 0	townPop 26	nTowns 1	nBands 0	yrProd 24	yrUse 23	yrNeed 23	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-b	year 11	civ1	settlement2	pop 26	foodStock 9	cover 0.402	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-b	year 11	civ2	bandPop 0	townPop 37	nTowns 1	nBands 0	yrProd 35	yrUse 33	yrNeed 33	deficit 0	pool/reserve 0.622	poolFactor 0.887
+TOWN	observer-e1-hash-b	year 11	civ2	settlement3	pop 37	foodStock 17	cover 0.502	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-b	year 11	civ3	bandPop 0	townPop 30	nTowns 1	nBands 0	yrProd 27	yrUse 23	yrNeed 23	deficit 0	pool/reserve 0.116	poolFactor 0.735
+TOWN	observer-e1-hash-b	year 11	civ3	settlement1	pop 30	foodStock 14	cover 0.502	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-b	year 11	civ4	bandPop 19	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-b	year 11	civ5	bandPop 32	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-b	year 12	civ1	bandPop 0	townPop 27	nTowns 1	nBands 0	yrProd 26	yrUse 24	yrNeed 24	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-b	year 12	civ1	settlement2	pop 27	foodStock 9	cover 0.366	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-b	year 12	civ2	bandPop 0	townPop 36	nTowns 1	nBands 0	yrProd 36	yrUse 33	yrNeed 33	deficit 0	pool/reserve 0.317	poolFactor 0.795
+TOWN	observer-e1-hash-b	year 12	civ2	settlement3	pop 36	foodStock 16	cover 0.502	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-b	year 12	civ3	bandPop 0	townPop 30	nTowns 1	nBands 0	yrProd 27	yrUse 25	yrNeed 25	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-b	year 12	civ3	settlement1	pop 30	foodStock 13	cover 0.475	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-b	year 12	civ4	bandPop 20	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-b	year 12	civ5	bandPop 35	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-b	year 13	civ1	bandPop 0	townPop 25	nTowns 1	nBands 0	yrProd 27	yrUse 24	yrNeed 24	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-b	year 13	civ1	settlement2	pop 25	foodStock 9	cover 0.382	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-b	year 13	civ2	bandPop 0	townPop 37	nTowns 1	nBands 0	yrProd 35	yrUse 33	yrNeed 33	deficit 0	pool/reserve 0.033	poolFactor 0.710
+TOWN	observer-e1-hash-b	year 13	civ2	settlement3	pop 37	foodStock 17	cover 0.504	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-b	year 13	civ3	bandPop 0	townPop 28	nTowns 1	nBands 0	yrProd 30	yrUse 24	yrNeed 24	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-b	year 13	civ3	settlement1	pop 28	foodStock 14	cover 0.543	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-b	year 13	civ4	bandPop 21	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-b	year 13	civ5	bandPop 35	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-b	year 14	civ1	bandPop 0	townPop 25	nTowns 1	nBands 0	yrProd 25	yrUse 22	yrNeed 22	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-b	year 14	civ1	settlement2	pop 25	foodStock 8	cover 0.366	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-b	year 14	civ2	bandPop 0	townPop 37	nTowns 1	nBands 0	yrProd 39	yrUse 34	yrNeed 34	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-b	year 14	civ2	settlement3	pop 37	foodStock 16	cover 0.494	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-b	year 14	civ3	bandPop 0	townPop 27	nTowns 1	nBands 0	yrProd 26	yrUse 23	yrNeed 23	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-b	year 14	civ3	settlement1	pop 27	foodStock 12	cover 0.511	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-b	year 14	civ4	bandPop 23	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-b	year 14	civ5	bandPop 35	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-b	year 15	civ1	bandPop 0	townPop 25	nTowns 1	nBands 0	yrProd 26	yrUse 23	yrNeed 23	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-b	year 15	civ1	settlement2	pop 25	foodStock 8	cover 0.366	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-b	year 15	civ2	bandPop 0	townPop 38	nTowns 1	nBands 0	yrProd 35	yrUse 34	yrNeed 34	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-b	year 15	civ2	settlement3	pop 38	foodStock 13	cover 0.375	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-b	year 15	civ3	bandPop 0	townPop 27	nTowns 1	nBands 0	yrProd 24	yrUse 22	yrNeed 22	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-b	year 15	civ3	settlement1	pop 27	foodStock 10	cover 0.430	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-b	year 15	civ4	bandPop 23	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-b	year 15	civ5	bandPop 35	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-b	year 16	civ1	bandPop 0	townPop 26	nTowns 1	nBands 0	yrProd 25	yrUse 23	yrNeed 23	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-b	year 16	civ1	settlement2	pop 26	foodStock 8	cover 0.347	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-b	year 16	civ2	bandPop 0	townPop 39	nTowns 1	nBands 0	yrProd 39	yrUse 35	yrNeed 35	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-b	year 16	civ2	settlement3	pop 39	foodStock 12	cover 0.342	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-b	year 16	civ3	bandPop 0	townPop 28	nTowns 1	nBands 0	yrProd 26	yrUse 23	yrNeed 23	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-b	year 16	civ3	settlement1	pop 28	foodStock 10	cover 0.404	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-b	year 16	civ4	bandPop 21	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-b	year 16	civ5	bandPop 34	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-b	year 17	civ1	bandPop 0	townPop 27	nTowns 1	nBands 0	yrProd 28	yrUse 24	yrNeed 24	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-b	year 17	civ1	settlement2	pop 27	foodStock 8	cover 0.349	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-b	year 17	civ2	bandPop 0	townPop 41	nTowns 1	nBands 0	yrProd 42	yrUse 36	yrNeed 36	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-b	year 17	civ2	settlement3	pop 41	foodStock 14	cover 0.383	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-b	year 17	civ3	bandPop 0	townPop 29	nTowns 1	nBands 0	yrProd 27	yrUse 23	yrNeed 23	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-b	year 17	civ3	settlement1	pop 29	foodStock 10	cover 0.397	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-b	year 17	civ4	bandPop 21	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-b	year 17	civ5	bandPop 35	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-b	year 18	civ1	bandPop 0	townPop 27	nTowns 1	nBands 0	yrProd 27	yrUse 24	yrNeed 24	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-b	year 18	civ1	settlement2	pop 27	foodStock 9	cover 0.350	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-b	year 18	civ2	bandPop 0	townPop 41	nTowns 1	nBands 0	yrProd 44	yrUse 37	yrNeed 37	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-b	year 18	civ2	settlement3	pop 41	foodStock 16	cover 0.428	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-b	year 18	civ3	bandPop 0	townPop 31	nTowns 1	nBands 0	yrProd 31	yrUse 25	yrNeed 25	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-b	year 18	civ3	settlement1	pop 31	foodStock 13	cover 0.457	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-b	year 18	civ4	bandPop 22	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-b	year 18	civ5	bandPop 34	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-b	year 19	civ1	bandPop 0	townPop 27	nTowns 1	nBands 0	yrProd 28	yrUse 24	yrNeed 24	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-b	year 19	civ1	settlement2	pop 27	foodStock 9	cover 0.373	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-b	year 19	civ2	bandPop 0	townPop 41	nTowns 1	nBands 0	yrProd 39	yrUse 37	yrNeed 37	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-b	year 19	civ2	settlement3	pop 41	foodStock 13	cover 0.347	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-b	year 19	civ3	bandPop 0	townPop 31	nTowns 1	nBands 0	yrProd 30	yrUse 25	yrNeed 25	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-b	year 19	civ3	settlement1	pop 31	foodStock 13	cover 0.457	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-b	year 19	civ4	bandPop 24	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-b	year 19	civ5	bandPop 37	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-b	year 20	civ1	bandPop 0	townPop 27	nTowns 1	nBands 0	yrProd 28	yrUse 24	yrNeed 24	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-b	year 20	civ1	settlement2	pop 27	foodStock 10	cover 0.399	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-b	year 20	civ2	bandPop 0	townPop 41	nTowns 1	nBands 0	yrProd 40	yrUse 36	yrNeed 36	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-b	year 20	civ2	settlement3	pop 41	foodStock 12	cover 0.330	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-b	year 20	civ3	bandPop 0	townPop 31	nTowns 1	nBands 0	yrProd 30	yrUse 26	yrNeed 26	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-b	year 20	civ3	settlement1	pop 31	foodStock 13	cover 0.468	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-b	year 20	civ4	bandPop 25	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-b	year 20	civ5	bandPop 37	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-c	year 0	civ1	bandPop 27	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.000
+ROW	observer-e1-hash-c	year 0	civ2	bandPop 26	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.000
+ROW	observer-e1-hash-c	year 0	civ3	bandPop 20	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.000
+ROW	observer-e1-hash-c	year 0	civ4	bandPop 18	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.000
+ROW	observer-e1-hash-c	year 0	civ5	bandPop 30	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.000
+ROW	observer-e1-hash-c	year 1	civ1	bandPop 26	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-c	year 1	civ2	bandPop 26	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-c	year 1	civ3	bandPop 21	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-c	year 1	civ4	bandPop 16	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-c	year 1	civ5	bandPop 33	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-c	year 2	civ1	bandPop 25	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-c	year 2	civ2	bandPop 26	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-c	year 2	civ3	bandPop 21	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-c	year 2	civ4	bandPop 16	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-c	year 2	civ5	bandPop 34	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-c	year 3	civ1	bandPop 27	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-c	year 3	civ2	bandPop 26	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-c	year 3	civ3	bandPop 22	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-c	year 3	civ4	bandPop 16	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-c	year 3	civ5	bandPop 35	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-c	year 4	civ1	bandPop 28	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-c	year 4	civ2	bandPop 0	townPop 29	nTowns 1	nBands 0	yrProd 17	yrUse 19	yrNeed 19	deficit 1	pool/reserve 0.324	poolFactor 0.797
+TOWN	observer-e1-hash-c	year 4	civ2	settlement1	pop 29	foodStock 13	cover 0.502	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-c	year 4	civ3	bandPop 23	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-c	year 4	civ4	bandPop 16	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-c	year 4	civ5	bandPop 33	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-c	year 5	civ1	bandPop 29	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-c	year 5	civ2	bandPop 0	townPop 29	nTowns 1	nBands 0	yrProd 27	yrUse 26	yrNeed 26	deficit 0	pool/reserve 0.109	poolFactor 0.733
+TOWN	observer-e1-hash-c	year 5	civ2	settlement1	pop 29	foodStock 13	cover 0.484	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-c	year 5	civ3	bandPop 24	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-c	year 5	civ4	bandPop 16	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-c	year 5	civ5	bandPop 34	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-c	year 6	civ1	bandPop 29	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-c	year 6	civ2	bandPop 0	townPop 30	nTowns 1	nBands 0	yrProd 29	yrUse 26	yrNeed 26	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-c	year 6	civ2	settlement1	pop 30	foodStock 12	cover 0.444	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-c	year 6	civ3	bandPop 23	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-c	year 6	civ4	bandPop 17	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-c	year 6	civ5	bandPop 35	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-c	year 7	civ1	bandPop 31	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-c	year 7	civ2	bandPop 0	townPop 30	nTowns 1	nBands 0	yrProd 28	yrUse 27	yrNeed 27	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-c	year 7	civ2	settlement1	pop 30	foodStock 9	cover 0.335	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-c	year 7	civ3	bandPop 25	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-c	year 7	civ4	bandPop 17	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-c	year 7	civ5	bandPop 37	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-c	year 8	civ1	bandPop 28	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-c	year 8	civ2	bandPop 0	townPop 30	nTowns 1	nBands 0	yrProd 28	yrUse 27	yrNeed 27	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-c	year 8	civ2	settlement1	pop 30	foodStock 8	cover 0.281	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-c	year 8	civ3	bandPop 23	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-c	year 8	civ4	bandPop 17	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-c	year 8	civ5	bandPop 0	townPop 42	nTowns 1	nBands 0	yrProd 20	yrUse 19	yrNeed 19	deficit 0	pool/reserve 0.808	poolFactor 0.942
+TOWN	observer-e1-hash-c	year 8	civ5	settlement2	pop 42	foodStock 22	cover 0.587	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-c	year 9	civ1	bandPop 32	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-c	year 9	civ2	bandPop 0	townPop 29	nTowns 1	nBands 0	yrProd 29	yrUse 26	yrNeed 26	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-c	year 9	civ2	settlement1	pop 29	foodStock 8	cover 0.295	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-c	year 9	civ3	bandPop 23	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-c	year 9	civ4	bandPop 16	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-c	year 9	civ5	bandPop 0	townPop 44	nTowns 1	nBands 0	yrProd 47	yrUse 39	yrNeed 39	deficit 0	pool/reserve 0.489	poolFactor 0.847
+TOWN	observer-e1-hash-c	year 9	civ5	settlement2	pop 44	foodStock 22	cover 0.568	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-c	year 10	civ1	bandPop 34	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-c	year 10	civ2	bandPop 0	townPop 29	nTowns 1	nBands 0	yrProd 31	yrUse 26	yrNeed 26	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-c	year 10	civ2	settlement1	pop 29	foodStock 9	cover 0.361	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-c	year 10	civ3	bandPop 0	townPop 25	nTowns 1	nBands 0	yrProd 17	yrUse 16	yrNeed 16	deficit 0	pool/reserve 1.309	poolFactor 1.000
+TOWN	observer-e1-hash-c	year 10	civ3	settlement3	pop 25	foodStock 14	cover 0.619	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-c	year 10	civ4	bandPop 0	townPop 16	nTowns 1	nBands 0	yrProd 10	yrUse 10	yrNeed 10	deficit 0	pool/reserve 1.033	poolFactor 1.000
+TOWN	observer-e1-hash-c	year 10	civ4	settlement4	pop 16	foodStock 8	cover 0.539	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-c	year 10	civ5	bandPop 0	townPop 45	nTowns 1	nBands 0	yrProd 42	yrUse 40	yrNeed 40	deficit 0	pool/reserve 0.170	poolFactor 0.751
+TOWN	observer-e1-hash-c	year 10	civ5	settlement2	pop 45	foodStock 20	cover 0.502	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-c	year 11	civ1	bandPop 35	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-c	year 11	civ2	bandPop 0	townPop 30	nTowns 1	nBands 0	yrProd 27	yrUse 26	yrNeed 26	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-c	year 11	civ2	settlement1	pop 30	foodStock 7	cover 0.271	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-c	year 11	civ3	bandPop 0	townPop 27	nTowns 1	nBands 0	yrProd 25	yrUse 23	yrNeed 23	deficit 0	pool/reserve 0.802	poolFactor 0.941
+TOWN	observer-e1-hash-c	year 11	civ3	settlement3	pop 27	foodStock 12	cover 0.483	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-c	year 11	civ4	bandPop 0	townPop 16	nTowns 1	nBands 0	yrProd 16	yrUse 14	yrNeed 14	deficit 0	pool/reserve 0.598	poolFactor 0.879
+TOWN	observer-e1-hash-c	year 11	civ4	settlement4	pop 16	foodStock 7	cover 0.502	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-c	year 11	civ5	bandPop 0	townPop 46	nTowns 1	nBands 0	yrProd 41	yrUse 41	yrNeed 41	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-c	year 11	civ5	settlement2	pop 46	foodStock 18	cover 0.423	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-c	year 12	civ1	bandPop 36	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-c	year 12	civ2	bandPop 0	townPop 31	nTowns 1	nBands 0	yrProd 30	yrUse 28	yrNeed 28	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-c	year 12	civ2	settlement1	pop 31	foodStock 7	cover 0.265	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-c	year 12	civ3	bandPop 0	townPop 28	nTowns 1	nBands 0	yrProd 27	yrUse 25	yrNeed 25	deficit 0	pool/reserve 0.272	poolFactor 0.782
+TOWN	observer-e1-hash-c	year 12	civ3	settlement3	pop 28	foodStock 13	cover 0.520	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-c	year 12	civ4	bandPop 0	townPop 17	nTowns 1	nBands 0	yrProd 16	yrUse 15	yrNeed 15	deficit 0	pool/reserve 0.164	poolFactor 0.749
+TOWN	observer-e1-hash-c	year 12	civ4	settlement4	pop 17	foodStock 8	cover 0.502	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-c	year 12	civ5	bandPop 0	townPop 46	nTowns 1	nBands 0	yrProd 52	yrUse 41	yrNeed 41	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-c	year 12	civ5	settlement2	pop 46	foodStock 22	cover 0.525	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-c	year 13	civ1	bandPop 38	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-c	year 13	civ2	bandPop 0	townPop 31	nTowns 1	nBands 0	yrProd 30	yrUse 28	yrNeed 28	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-c	year 13	civ2	settlement1	pop 31	foodStock 7	cover 0.249	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-c	year 13	civ3	bandPop 0	townPop 29	nTowns 1	nBands 0	yrProd 27	yrUse 25	yrNeed 25	deficit 0	pool/reserve 0.045	poolFactor 0.713
+TOWN	observer-e1-hash-c	year 13	civ3	settlement3	pop 29	foodStock 13	cover 0.502	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-c	year 13	civ4	bandPop 0	townPop 16	nTowns 1	nBands 0	yrProd 16	yrUse 15	yrNeed 15	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-c	year 13	civ4	settlement4	pop 16	foodStock 7	cover 0.480	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-c	year 13	civ5	bandPop 0	townPop 47	nTowns 1	nBands 0	yrProd 46	yrUse 41	yrNeed 41	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-c	year 13	civ5	settlement2	pop 47	foodStock 19	cover 0.459	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-c	year 14	civ1	bandPop 37	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-c	year 14	civ2	bandPop 0	townPop 31	nTowns 1	nBands 0	yrProd 31	yrUse 27	yrNeed 27	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-c	year 14	civ2	settlement1	pop 31	foodStock 8	cover 0.269	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-c	year 14	civ3	bandPop 0	townPop 29	nTowns 1	nBands 0	yrProd 29	yrUse 26	yrNeed 26	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-c	year 14	civ3	settlement3	pop 29	foodStock 12	cover 0.458	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-c	year 14	civ4	bandPop 0	townPop 16	nTowns 1	nBands 0	yrProd 17	yrUse 14	yrNeed 14	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-c	year 14	civ4	settlement4	pop 16	foodStock 8	cover 0.533	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-c	year 14	civ5	bandPop 0	townPop 49	nTowns 1	nBands 0	yrProd 49	yrUse 43	yrNeed 43	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-c	year 14	civ5	settlement2	pop 49	foodStock 19	cover 0.422	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-c	year 15	civ1	bandPop 36	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-c	year 15	civ2	bandPop 0	townPop 30	nTowns 1	nBands 0	yrProd 30	yrUse 28	yrNeed 28	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-c	year 15	civ2	settlement1	pop 30	foodStock 7	cover 0.270	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-c	year 15	civ3	bandPop 0	townPop 30	nTowns 1	nBands 0	yrProd 28	yrUse 26	yrNeed 26	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-c	year 15	civ3	settlement3	pop 30	foodStock 10	cover 0.377	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-c	year 15	civ4	bandPop 0	townPop 15	nTowns 1	nBands 0	yrProd 21	yrUse 14	yrNeed 14	deficit 0	pool/reserve 0.487	poolFactor 0.846
+TOWN	observer-e1-hash-c	year 15	civ4	settlement4	pop 15	foodStock 8	cover 0.577	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-c	year 15	civ5	bandPop 0	townPop 44	nTowns 1	nBands 0	yrProd 48	yrUse 41	yrNeed 41	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-c	year 15	civ5	settlement2	pop 44	foodStock 18	cover 0.453	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-c	year 16	civ1	bandPop 38	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-c	year 16	civ2	bandPop 0	townPop 29	nTowns 1	nBands 0	yrProd 28	yrUse 26	yrNeed 26	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-c	year 16	civ2	settlement1	pop 29	foodStock 7	cover 0.265	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-c	year 16	civ3	bandPop 0	townPop 32	nTowns 1	nBands 0	yrProd 31	yrUse 27	yrNeed 27	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-c	year 16	civ3	settlement3	pop 32	foodStock 10	cover 0.347	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-c	year 16	civ4	bandPop 0	townPop 17	nTowns 1	nBands 0	yrProd 18	yrUse 14	yrNeed 14	deficit 0	pool/reserve 0.451	poolFactor 0.835
+TOWN	observer-e1-hash-c	year 16	civ4	settlement4	pop 17	foodStock 8	cover 0.502	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-c	year 16	civ5	bandPop 0	townPop 45	nTowns 1	nBands 0	yrProd 43	yrUse 40	yrNeed 40	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-c	year 16	civ5	settlement2	pop 45	foodStock 15	cover 0.383	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-c	year 17	civ1	bandPop 38	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-c	year 17	civ2	bandPop 0	townPop 29	nTowns 1	nBands 0	yrProd 29	yrUse 26	yrNeed 26	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-c	year 17	civ2	settlement1	pop 29	foodStock 7	cover 0.283	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-c	year 17	civ3	bandPop 0	townPop 34	nTowns 1	nBands 0	yrProd 34	yrUse 30	yrNeed 30	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-c	year 17	civ3	settlement3	pop 34	foodStock 11	cover 0.346	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-c	year 17	civ4	bandPop 0	townPop 16	nTowns 1	nBands 0	yrProd 16	yrUse 15	yrNeed 15	deficit 0	pool/reserve 0.126	poolFactor 0.738
+TOWN	observer-e1-hash-c	year 17	civ4	settlement4	pop 16	foodStock 7	cover 0.502	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-c	year 17	civ5	bandPop 0	townPop 45	nTowns 1	nBands 0	yrProd 44	yrUse 40	yrNeed 40	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-c	year 17	civ5	settlement2	pop 45	foodStock 14	cover 0.347	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-c	year 18	civ1	bandPop 38	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-c	year 18	civ2	bandPop 0	townPop 30	nTowns 1	nBands 0	yrProd 29	yrUse 27	yrNeed 27	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-c	year 18	civ2	settlement1	pop 30	foodStock 7	cover 0.261	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-c	year 18	civ3	bandPop 0	townPop 34	nTowns 1	nBands 0	yrProd 34	yrUse 31	yrNeed 31	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-c	year 18	civ3	settlement3	pop 34	foodStock 10	cover 0.336	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-c	year 18	civ4	bandPop 0	townPop 16	nTowns 1	nBands 0	yrProd 16	yrUse 14	yrNeed 14	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-c	year 18	civ4	settlement4	pop 16	foodStock 7	cover 0.465	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-c	year 18	civ5	bandPop 0	townPop 46	nTowns 1	nBands 0	yrProd 46	yrUse 41	yrNeed 41	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-c	year 18	civ5	settlement2	pop 46	foodStock 14	cover 0.336	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-c	year 19	civ1	bandPop 36	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-c	year 19	civ2	bandPop 0	townPop 29	nTowns 1	nBands 0	yrProd 28	yrUse 26	yrNeed 26	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-c	year 19	civ2	settlement1	pop 29	foodStock 7	cover 0.259	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-c	year 19	civ3	bandPop 0	townPop 35	nTowns 1	nBands 0	yrProd 35	yrUse 31	yrNeed 31	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-c	year 19	civ3	settlement3	pop 35	foodStock 10	cover 0.326	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-c	year 19	civ4	bandPop 0	townPop 15	nTowns 1	nBands 0	yrProd 15	yrUse 14	yrNeed 14	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-c	year 19	civ4	settlement4	pop 15	foodStock 6	cover 0.442	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-c	year 19	civ5	bandPop 0	townPop 45	nTowns 1	nBands 0	yrProd 47	yrUse 41	yrNeed 41	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-c	year 19	civ5	settlement2	pop 45	foodStock 15	cover 0.363	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-c	year 20	civ1	bandPop 37	townPop 0	nTowns 0	nBands 1	yrProd 0	yrUse 0	yrNeed 0	deficit 0	pool/reserve 0.000	poolFactor 0.700
+ROW	observer-e1-hash-c	year 20	civ2	bandPop 0	townPop 30	nTowns 1	nBands 0	yrProd 30	yrUse 27	yrNeed 27	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-c	year 20	civ2	settlement1	pop 30	foodStock 7	cover 0.264	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-c	year 20	civ3	bandPop 0	townPop 33	nTowns 1	nBands 0	yrProd 34	yrUse 30	yrNeed 30	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-c	year 20	civ3	settlement3	pop 33	foodStock 10	cover 0.352	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-c	year 20	civ4	bandPop 0	townPop 14	nTowns 1	nBands 0	yrProd 15	yrUse 13	yrNeed 13	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-c	year 20	civ4	settlement4	pop 14	foodStock 6	cover 0.448	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
+ROW	observer-e1-hash-c	year 20	civ5	bandPop 0	townPop 46	nTowns 1	nBands 0	yrProd 49	yrUse 41	yrNeed 41	deficit 0	pool/reserve 0.000	poolFactor 0.700
+TOWN	observer-e1-hash-c	year 20	civ5	settlement2	pop 46	foodStock 17	cover 0.403	flowsBirths 0	flowsDeaths 0	flowsFamine 0	unrest 0.00
