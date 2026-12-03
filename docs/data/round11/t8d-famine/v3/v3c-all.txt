@@ -1,0 +1,24 @@
+WORST20	observer-e10-famine-1	civ10	1.060
+RUN	observer-e10-famine-1	years 50	famine50 5525	famine1-10 1831	firstFamine 6	nations0 10	nations_end 10	nationPop0 3843054	shortShare0 0.2007	capShareMed 0.545	capLargestFrac 0.700	slopeMed -1.049	minTown0 1613	worldPop_end 5306508	poolOverNeed_end 0.206
+WORST20	observer-e10-famine-2	civ6	1.193
+RUN	observer-e10-famine-2	years 50	famine50 109637	famine1-10 0	firstFamine 31	nations0 10	nations_end 10	nationPop0 4333727	shortShare0 0.4370	capShareMed 0.545	capLargestFrac 0.750	slopeMed -1.000	minTown0 8521	worldPop_end 6146307	poolOverNeed_end 0.052
+WORST20	observer-e10-famine-3	civ3	0.883
+RUN	observer-e10-famine-3	years 50	famine50 30281	famine1-10 27553	firstFamine 3	nations0 10	nations_end 10	nationPop0 4879256	shortShare0 0.3915	capShareMed 0.545	capLargestFrac 0.667	slopeMed -1.000	minTown0 6531	worldPop_end 6812607	poolOverNeed_end 0.167
+WORST20	observer-e10-famine-4	civ8	1.195
+RUN	observer-e10-famine-4	years 50	famine50 17325	famine1-10 811	firstFamine 15	nations0 10	nations_end 10	nationPop0 5093473	shortShare0 0.3725	capShareMed 0.528	capLargestFrac 0.556	slopeMed -1.074	minTown0 22124	worldPop_end 7596478	poolOverNeed_end 0.181
+WORST20	realistic-e10-famine-1	civ10	1.027
+RUN	realistic-e10-famine-1	years 50	famine50 2956	famine1-10 2159	firstFamine 5	nations0 10	nations_end 10	nationPop0 3843054	shortShare0 0.2007	capShareMed 0.545	capLargestFrac 0.700	slopeMed -1.049	minTown0 1613	worldPop_end 4967425	poolOverNeed_end 0.245
+WORST20	realistic-e10-famine-2	civ2	1.155
+RUN	realistic-e10-famine-2	years 50	famine50 50029	famine1-10 0	firstFamine 27	nations0 10	nations_end 10	nationPop0 4333727	shortShare0 0.4370	capShareMed 0.545	capLargestFrac 0.750	slopeMed -1.000	minTown0 8521	worldPop_end 5765154	poolOverNeed_end 0.069
+WORST20	observer-e7-famine-2	civ4	0.421
+RUN	observer-e7-famine-2	years 50	famine50 8881	famine1-10 0	firstFamine 48	nations0 8	nations_end 9	nationPop0 837358	shortShare0 0.0252	capShareMed 0.513	capLargestFrac 0.500	slopeMed -1.202	minTown0 8692	worldPop_end 1245840	poolOverNeed_end 0.118
+WORST20	realistic-e7-famine-1	civ7	0.283
+RUN	realistic-e7-famine-1	years 50	famine50 3981	famine1-10 3116	firstFamine 3	nations0 8	nations_end 9	nationPop0 771843	shortShare0 0.0929	capShareMed 0.545	capLargestFrac 0.750	slopeMed -1.000	minTown0 1581	worldPop_end 869585	poolOverNeed_end 0.255
+WORST20	realistic-e7-famine-2	civ4	1.004
+RUN	realistic-e7-famine-2	years 50	famine50 72	famine1-10 0	firstFamine none	nations0 8	nations_end 8	nationPop0 837358	shortShare0 0.0252	capShareMed 0.513	capLargestFrac 0.500	slopeMed -1.202	minTown0 8692	worldPop_end 946628	poolOverNeed_end 0.285
+WORST20	realistic-e10-famine-3	civ3	0.770
+RUN	realistic-e10-famine-3	years 50	famine50 45348	famine1-10 33014	firstFamine 2	nations0 10	nations_end 9	nationPop0 4879256	shortShare0 0.3915	capShareMed 0.545	capLargestFrac 0.667	slopeMed -1.000	minTown0 6531	worldPop_end 6411707	poolOverNeed_end 0.213
+WORST20	realistic-e10-famine-4	civ9	1.170
+RUN	realistic-e10-famine-4	years 50	famine50 551	famine1-10 0	firstFamine 47	nations0 10	nations_end 11	nationPop0 5093473	shortShare0 0.3725	capShareMed 0.528	capLargestFrac 0.556	slopeMed -1.074	minTown0 22124	worldPop_end 7128636	poolOverNeed_end 0.186
+WORST20	observer-e7-famine-1	civ7	0.918
+RUN	observer-e7-famine-1	years 50	famine50 41199	famine1-10 1466	firstFamine 3	nations0 8	nations_end 8	nationPop0 771843	shortShare0 0.0929	capShareMed 0.545	capLargestFrac 0.750	slopeMed -1.000	minTown0 1581	worldPop_end 1112462	poolOverNeed_end 0.137

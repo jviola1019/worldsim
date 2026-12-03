@@ -224,6 +224,17 @@ function give(civ: Civ, g: number, amount: number): void {
   civ.acc.prod[g] += amount;
 }
 
+/** Working time per worker: automated, welfare-state economies supply fewer full-time-equivalent workers (industrial only). */
+export function workingHours(civ: Civ): number {
+  return civ.caps.industry >= 0.5 ? 1 - clamp(BALANCE.hoursPerAutomation * civ.caps.automation + 0.08 * clamp01(civ.caps.welfare), 0, 0.45) : 1;
+}
+
+/** Labour free for food and jobs in a settlement: workforce at working hours, less the garrison (the settlementEconomy rule). */
+export function freeLabour(sim: Sim, s: Settlement, civ: Civ): number {
+  const childLabor = civ.caps.industry >= 0.5 ? 0.05 : 0.45;
+  return Math.max(0, workforce(sim, s, childLabor) * workingHours(civ) - s.garrison);
+}
+
 function workforce(sim: Sim, s: Settlement, childLabor: number): number {
   if (s.mode === 'cohort') return workforceFromCohorts(s.cohorts, childLabor);
   let wf = 0;
@@ -246,17 +257,13 @@ export function settlementEconomy(sim: Sim, s: Settlement, civ: Civ, month: numb
   const needYear = pop * BALANCE.foodNeedPerCapita;
   const needMonth = needYear / 12;
   const industrial = caps.industry >= 0.5;
-  const childLabor = industrial ? 0.05 : 0.45;
   const access = s.capital ? 1 : clamp(s.access, 0.15, 1);
   const emp = s.employment;
   for (let k = 0; k < emp.length; k++) emp[k] = 0;
   const out = s.output;
   for (let k = 0; k < GOOD_COUNT; k++) out[k] *= 0.9; // decay of the annualized display value
 
-  // Working time falls as productivity rises (annual hours roughly halved 1870-2000): automated,
-  // welfare-state economies supply fewer full-time-equivalent workers per working-age person.
-  const hours = industrial ? 1 - clamp(BALANCE.hoursPerAutomation * caps.automation + 0.08 * clamp01(caps.welfare), 0, 0.45) : 1;
-  let free = Math.max(0, workforce(sim, s, childLabor) * hours - s.garrison);
+  let free = freeLabour(sim, s, civ); // working time and garrison as in freeLabour
   emp[SECTOR.MILITARY] = Math.min(s.garrison, free + s.garrison);
   const totalWorkers = free;
 
@@ -429,8 +436,8 @@ export function settlementEconomy(sim: Sim, s: Settlement, civ: Civ, month: numb
     out[Good.FOOD] -= cut * 12 * 0.1;
   }
   // draw from the national pool when low (famine relief / internal trade)
-  if (s.food < needMonth * 2 && civ.stock[Good.FOOD] > 0) {
-    const draw = Math.min(civ.stock[Good.FOOD] * access, needMonth * 3 - s.food);
+  if (s.food < reserve && civ.stock[Good.FOOD] > 0) {
+    const draw = Math.min(civ.stock[Good.FOOD] * access, Math.min(needMonth * 3, reserve - s.food));
     if (draw > 0) {
       civ.stock[Good.FOOD] -= draw;
       s.food += draw;
@@ -444,8 +451,8 @@ export function settlementEconomy(sim: Sim, s: Settlement, civ: Civ, month: numb
   civ.acc.foodShort += needMonth - eaten;
   const preservation = clamp01(caps.foodPreservation) * 0.7 + (s.bld[B.GRANARY] > 0 ? 0.25 : 0);
   s.food -= (s.food * BALANCE.foodSpoilage * (1 - clamp(preservation, 0, 0.9))) / 12;
-  if (s.food > reserve * (nationalShort ? 1 : 2)) {
-    const surplus = (s.food - reserve * (nationalShort ? 0.8 : 1.5)) * access * (nationalShort ? 0.8 : 0.5);
+  if (s.food > reserve * (nationalShort ? 1 : 1.5)) {
+    const surplus = (s.food - reserve * (nationalShort ? 0.8 : 1.2)) * access * (nationalShort ? 0.8 : 0.5);
     s.food -= surplus;
     civ.stock[Good.FOOD] += surplus;
   }

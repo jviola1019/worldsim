@@ -1,0 +1,6 @@
+current	obs10 2676464	real10 1511737	worst 0.352 (observer-e7-famine-1 civ7)	natural 349/261/305	advance 6/6 combos at 6/6	hash-lines 3
+  hashes t0=9723d1c3bd77a75..5cfb958af8 | t0=9ecd932fc9b0808..0432fbd213 | t0=459133455511d6b..d476fc7e1b
+optA	obs10 5142412	real10 3728366	worst 0.698 (realistic-e10-famine-2 civ5)	natural 349/261/305	advance 6/6 combos at 6/6	hash-lines 3
+  hashes t0=9723d1c3bd77a75..5cfb958af8 | t0=9ecd932fc9b0808..0432fbd213 | t0=459133455511d6b..d476fc7e1b
+optB	obs10 2497275	real10 1340197	worst 0.987 (realistic-e10-famine-4 civ5)	natural 349/261/305	advance 6/6 combos at 6/6	hash-lines 3
+  hashes t0=9723d1c3bd77a75..5cfb958af8 | t0=9ecd932fc9b0808..0432fbd213 | t0=459133455511d6b..d476fc7e1b

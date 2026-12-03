@@ -1,0 +1,60 @@
+﻿
+ RUN  v5.1.1 C:/Users/jviol/AppData/Local/Temp/claude/1a355c93242dd724/160e87cf-1706-4801-bec2-47571465e7ca/scratchpad/wt-famine
+
+ ❯ tests/ecology/refugia.test.ts (1 test | 1 failed) 190514ms
+   ❯ hunting leaves refuge populations (regression: total ungulate extinction stalled half of all worlds in the Medieval era) (1)
+     × seed modern-1: domesticable animals survive 300 years of foraging and nations domesticate them 190509ms
+ ❯ tests/civilizations/ethos.test.ts (9 tests | 1 failed) 555444ms
+   ❯ divergence and settlement (2)
+     × most settlements stand on or beside water (rivers, lakes, coasts) 246126ms
+node.exe : (node:36988) Warning: `--localstorage-file` was provided without a valid path
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ((node:36988) Wa...ut a valid path:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:35960) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/civilizations/ethos.test.ts > divergence and settlement > most settlements stand on or beside water 
+(rivers, lakes, coasts)
+TestTimeoutError: Test timed out in 240000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/civilizations/ethos.test.ts:145:3
+    143|   }, 300000);
+    144|
+    145|   it('most settlements stand on or beside water (rivers, lakes, coasts…
+       |   ^
+    146|     // Measured over 8 seeds x 250 years: 82.4% of settlements by wate…
+    147|     // water weighting in settling and expansion moved this by under o…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/ecology/refugia.test.ts > hunting leaves refuge populations (regression: total ungulate extinction 
+stalled half of all worlds in the Medieval era) > seed modern-1: domesticable animals survive 300 years of foraging 
+and nations domesticate them
+TestTimeoutError: Test timed out in 180000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/ecology/refugia.test.ts:5:3
+      3|
+      4| describe('hunting leaves refuge populations (regression: total ungulat…
+      5|   it('seed modern-1: domesticable animals survive 300 years of foragin…
+       |   ^
+      6|     const sim = makeSim('modern-1', 128);
+      7|     sim.runYears(300);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 78 passed (80)
+      Tests  2 failed | 897 passed (899)
+   Start at  04:52:39
+   Duration  967.28s (tests 88%, import 12%)
+
+    Isolate  80 workers spawned · ~2.69s startup each (spawn + environment, per file)
+             at least ~24.24s faster with isolate: false — reuses workers across files instead of one per file
+

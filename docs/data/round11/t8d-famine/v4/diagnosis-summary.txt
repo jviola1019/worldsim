@@ -1,0 +1,11 @@
+Round 11 famine v4 diagnosis (growth-floor tree, diagnosis.tsv; natural hash-a/b/c, years 0-20; advance worlds from v4 advance)
+1. Natural era-1 starts are bands at year 0 (5 nations, 1 band each); bands settle into one town each between years 5 and 15.
+2. Bands are not throttled: bandMonthly uses tfrFor without the pool factor. The loss comes only once a band has become a town.
+3. Every town nation-year after founding sits at pool/reserve 0.000 and poolFactor 0.700: 106 of 144 town nation-years in years 1-20.
+4. The pool never builds in a 30-200 person nation: surplus deposits need stock above 1.2 reserves, and spoilage is 0.35 a year.
+5. Deficit is rare in those nations: production below use in 9 of 144 town nation-years (6%). The floor therefore cut births in fed nations.
+6. Advance-audit world god e7 w1: leader population halves by year 50 (143k vs 270k base) and research falls to 2.2k vs 5.5k; the era is never reached.
+7. Advance-audit world realistic e10 w3 (growth-floor tree): leader population falls from 931k (y150) to 167k (y200); not reproduced under the deficit rule.
+8. Small era-7 nation (observer e7 w1, civ7, 4.7k people, 2 towns): food stock is 0 from year 5, famine deaths 3,806 by year 20 vs ordinary deaths 1,200, war and emigration small.
+9. Small-nation food: yearly production 0.75-0.9 of need in years 1-10 (3,226 vs 4,309 in year 1), while the start fit targets 1.6 need. Staffed output is not population-proportional here; the probe covers era-10 only.
+10. Realistic e7 w1 civ7 (2 towns) was absorbed by civ4 by year 5 (transferIn 4,336): a political merger, which the nation-loss metric counts as a loss.

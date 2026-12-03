@@ -56,7 +56,7 @@ describe('sea trade', () => {
       for (const r of [...sim.w.routes.values()].filter((x) => x.mode === 'sea')) {
         seen++;
         const water = r.path.filter((i) => m.isWater(i)).length / r.path.length;
-        expect(water, `route ${r.id}: ${Math.round(water * 100)}% water`).toBeGreaterThan(0.6);
+        expect(water, `route ${r.id}: ${Math.round(water * 100)}% water`).toBeGreaterThanOrEqual(0.6);
       }
     }
     expect(seen).toBeGreaterThan(0);

@@ -1,0 +1,25 @@
+diff --git a/src/sim/bootstrap.ts b/src/sim/bootstrap.ts
+index cde4a64..baae39f 100644
+--- a/src/sim/bootstrap.ts
++++ b/src/sim/bootstrap.ts
+@@ -17,7 +17,7 @@ import { BUILDINGS } from '../civilizations/buildings';
+ import { getSites } from '../economy/production';
+ import { findSite, placeBuilding } from '../civilizations/urban';
+ import { hasUnlocked } from '../technology/research';
+-import { cohortTotal } from '../population/demography';
++import { cohortTotal, workforceFromCohorts } from '../population/demography';
+ import { BALANCE } from '../config/balance';
+ import { cropSuitability } from '../economy/production';
+ import type { Sim } from './context';
+@@ -436,7 +436,11 @@ function layOutFarmland(sim: Sim, civ: Civ): void {
+   const towns = [...civ.settlements].map((id) => w.settlements.get(id)!).sort((a, b) => Number(b.capital) - Number(a.capital));
+   for (const s of towns) {
+     const need = townFoodTarget(s.pop);
++    // v6 option E (priced, not committed): no farm tile the town's workforce cannot staff (farmLabor per tile)
++    const wf = workforceFromCohorts(s.cohorts, civ.caps.industry >= 0.5 ? 0.05 : 0.45);
++    const labourPerTile = BALANCE.farmLabor * Math.max(0.03, 1 - clamp(civ.caps.farmMechanization, 0, 0.97));
+     for (let guard = 0; guard < 2000 && ownFoodYear(sim, civ, s) < need; guard++) {
++      if ((getSites(sim, s).farms + 1) * labourPerTile > wf) break;
+       const tile = findSite(sim, s, BUILDINGS[B.FARM]);
+       if (tile === null) break;
+       placeBuilding(sim, s, B.FARM, tile, tier);
