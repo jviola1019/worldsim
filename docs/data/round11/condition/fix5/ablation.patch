@@ -1,0 +1,34 @@
+diff --git a/src/civilizations/condition.ts b/src/civilizations/condition.ts
+index cb8c5d8..a487314 100644
+--- a/src/civilizations/condition.ts
++++ b/src/civilizations/condition.ts
+@@ -118,6 +118,7 @@ const RUSH_ETHOS: Record<string, number> = { expansionist: 1.3, traditionalist:
+  * city that changes hands follows its new rulers. Ethos scales it. No RNG.
+  */
+ export function rushPropensity(civ: Civ): number {
++  if (process.env.ABL_NORUSH) return 0; // ABLATION (fix5 diagnostic, not committed)
+   const i = civ.inst;
+   const base = Math.max(0, 0.4 + 0.6 * i.centralization + 0.5 * i.stateEconomy + 0.3 * i.militaryInfluence - 0.5 * i.ruleOfLaw - 0.3 * i.liberties - 0.3 * i.competition);
+   return base * (RUSH_ETHOS[civ.ethos?.key ?? ''] ?? 1);
+@@ -134,7 +135,9 @@ function rushTerms(sim: Sim, s: Settlement): { overflow: number; rebuild: number
+ 
+ /** Rush pressure: the largest of overflowing housing, a disaster's rebuild window and a capital booming above 3 %/yr. */
+ export function rushPressure(sim: Sim, s: Settlement): number {
++  if (process.env.ABL_NOY0 && sim.year < 1) return 0; // ABLATION (fix5 diagnostic, not committed)
+   const t = rushTerms(sim, s);
++  if (process.env.ABL_CAP) return Math.min(1, Math.max(t.overflow, t.rebuild, t.boom)); // ABLATION: pressure capped at 1
+   return Math.max(t.overflow, t.rebuild, t.boom);
+ }
+ 
+diff --git a/src/civilizations/urban.ts b/src/civilizations/urban.ts
+index ff129d1..ea1e000 100644
+--- a/src/civilizations/urban.ts
++++ b/src/civilizations/urban.ts
+@@ -315,6 +315,7 @@ export function findSite(sim: Sim, s: Settlement, def: BuildingDef, opts: { acce
+ /** Choose and start a construction project from measured needs. */
+ /** The planner's repair score: scaled by the nation's infrastructure share against the default, capped at the default score. */
+ export function repairCandidateScore(infraShare: number): number {
++  if (process.env.ABL_NOREPAIR) return 0; // ABLATION (fix5 diagnostic, not committed)
+   return BALANCE.repairScore * Math.min(1, infraShare / BALANCE.defaultInfraShare);
+ }
+ 
