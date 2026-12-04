@@ -1093,3 +1093,62 @@ Measured numbers only. Data: `docs/data/round11/condition/fix3/` (audits, sweeps
 - Repair at 2.5 outranks a food shortage with a deficit under 6 %. The advance audit holds (36/36), but no famine-specific check was run.
 - Three mode promises are 2/3 (industrial late and coal, islands sea trade). Not investigated.
 - The test's low share (0.05) was chosen after the 0.08 result (disclosed above).
+
+### Fix round 4 (4b): planning-test regression, R-C1 measured, round11 04f219c merged
+
+Measured numbers only. Data: `docs/data/round11/condition/fix4/` (scripts, probes, runners and every output; see "Reproduce" below). Labels: **pre-04f219c** is the r11-cond tree before the merge (condition `7224cdd`, round11 `fc59c08`; famine probe runs in `fix4/fc59c08` and `fix4/head`; `9f68554` has the same src as `7224cdd`). **post** is the merge `c9c6cca` (round11 `04f219c`).
+
+**Planning-test regression (step 1, systematic debugging).** `planning.test.ts` "keeps access" (5 checked, threshold > 5) was a fixture change, not a planner defect. The sample is `makeSim('plan-1', 96, startEra 6)` at 40 years. Access held on every checked site (`keepsAccess` false in 0 of 5 at merged HEAD; 0 of 26 at round11). The count drop comes from built-out cities: at year 40 most big cities have 0 to 2 buildable tiles inside their radius, so `findSite` returns null (151 of 156 calls). Bisection: the full condition set reproduces the 5; reverting one file at a time, `bootstrap.ts` restores 19 (its starting-stock hunk clears `rush` and `rushing`), `settlement.ts` 14, `urban.ts` 16. The mechanism by which the starting-stock change reduces buildable land was not traced (open, below). Access on other seeds at the pre-merge tree (`7224cdd` src): plan-2 83 checked, plan-3 31, plan-4 45, plan-5 58, plan-6 40, all with 0 violations.
+
+**Ruling R-C2 (committed `5e1488d`).** The sample is pooled over plan-1, plan-2 and plan-3: 5 + 83 + 31 = 119 sites; `bad == 0` on every seed; threshold `> 5` unchanged. Planning test file 9 of 9 passes (159.7 s).
+
+**CO2 cause (seed 1, observer era 10, 50 years, size 128).** `4bf2e34` reproduces the final2 file exactly (famine50 261,049); `e163597` (CO2 merge) gives 38,852.
+
+**Famine.** Final2 reference: observer e10 2,449,828; realistic e10 1,479,100; worst nation at year 20 = 0.777 (`realistic-e7-famine-1` civ7; the minimum over the 12 worlds). Each set is the same 12 worlds (observer e10 seeds 1 to 4; realistic e10 seeds 1 to 4; observer e7 seeds 1 and 2; realistic e7 seeds 1 and 2), 50 years, size 128.
+
+| set | observer e10 | realistic e10 | worst nation y20 (world) | start pop of that world |
+|---|---|---|---|---|
+| final2 (reference) | 2,449,828 | 1,479,100 | 0.777 (realistic-e7-1) | 769,311 |
+| round11 fc59c08 | 1,207,899 | 566,563 | 0.604 (realistic-e7-1) | 769,311 |
+| pre-04f219c (`9f68554`) | 618,104 | 941,874 | 0.570 (observer-e7-1) | 769,311 |
+| 04f219c | 1,244,863 | 624,177 | 0.903 (observer-e7-1) | 769,311 |
+| merged HEAD (`c9c6cca`) | 1,311,273 | 756,889 | 0.592 (observer-e7-1) | 769,311 |
+
+The CO2 confirmation fixes the cause of the observer e10 drop at `e163597` (38,852 on seed 1 against 261,049 at `4bf2e34`). The final2 e10 totals do not reproduce on this branch: merged HEAD is about half of final2 for observer e10 and about half for realistic e10. The worst nation at year 20 is below the 0.777 final2 value at merged HEAD (0.592), so the famine targets from final2 are not met on the merged tree. Famine NOT MET stands (the final2 summary already recorded NOT MET).
+
+**Condition audit (era 1, 6 × 300 years; era 7, 6 × 150 years; size 128, Observer era 1 / developed era 7).** B1 is the rushed collapse hazard ratio. Its numerator is the collapse events over the run; its denominator is the year-end standing building-year samples (the mixed count, stated in the audit header). B5 selects "funded" by the share at the horizon (endpoint selection, owner 2026-12-03).
+
+| set | band | pre-04f219c (`9f68554`) | merged HEAD (`c9c6cca`) |
+|---|---|---|---|
+| era 1 | B1 ratio | 9.56 PASS (rushed 9 of 73 collapses) | 5.62 PASS (rushed 11 of 84) |
+| era 1 | B2 | FAIL (n = 0 authoritarian, n = 0 democratic; cannot be evaluated) | FAIL (same) |
+| era 1 | B3 | PASS (12 failures, 0 transfers) | PASS (4 failures, 0 transfers) |
+| era 1 | B4 worst world | PASS 1.89 % | PASS 7.63 % (margin to 10 % is 2.4 points) |
+| era 1 | B5 min world | PASS 0.610 | PASS 0.647 |
+| era 7 | B1 ratio | 7.73 PASS (96 of 2,186 collapses) | 6.67 PASS (86 of 2,153) |
+| era 7 | B2 | PASS (authoritarian 0.547 vs democratic 0.268) | PASS (0.547 vs 0.261) |
+| era 7 | B3 | PASS (0 failures, 55 transfers) | PASS (2 failures, 33 transfers) |
+| era 7 | B4 worst world | PASS 3.56 % | PASS 3.74 % |
+| era 7 | B5 per world | **FAIL**: 0.620, 0.554, 0.523, 0.590, 0.500, **0.472** | **FAIL**: 0.571, **0.449**, 0.522, 0.526, 0.520, **0.496** |
+
+Era 7 B5 fails on the merged tree (two worlds below 0.5, against one at pre-04f219c). The fix3 audit passed B5 with a minimum of 0.534. The merge commit `25a4d91` without R-C1 fails too (0.474, 0.495, 0.531, 0.528, 0.598, 0.542, measured in `fix4/separate/`), so the drop is caused by the round11 merge, not by R-C1 alone. R-C1's effect on the mean is small (per-world mean 0.537 at pre-04f219c against 0.528 without R-C1). B2 at era 1 has no nations of either government form; the band is FAIL by its own definition, as in fix 3, and is not evaluated there.
+
+**Advance audit (default arguments).** Pre-04f219c 36/36 (god 4, 7, 10 at 6 worlds each; realistic 4, 7, 10 at 6 each). Merged HEAD 36/36 (god 18/18; realistic 18/18).
+
+**Hash probes (era 1 and era 7, `hash-probe.ts` and `hash-probe-era7.ts`).** Against the fix3 committed baselines:
+- Era 1 year 0 matches for all three seeds. Year 2 differs for all three at merged HEAD (`hash-a` also differed at pre-04f219c; the merge commit `25a4d91` and HEAD were identical on era 1 and era 7, so R-C1 does not change the hashes).
+- Era 7 year 0 and year 2 differ for all three seeds (the round11 developed-start changes).
+- Determinism: the era 1 probe rerun at merged HEAD is byte-identical to the first run (`gate/hash-era1-rerun.txt`).
+- The committed baselines are not updated in this round. The coordinator must decide whether the fix3 baselines are replaced.
+
+**Gate at merged HEAD (`c9c6cca`).** tsc exit 0. Named tests (planning, foodBeforeRepair, fundedCondition, startCondition) 4 files, 16 of 16 pass. Full vitest `--maxWorkers=4`: 92 of 93 files, **1022 of 1023 tests passed; 1 failed**: `tests/integration/causal.test.ts` "#4 war costs lives compared to peace (counterfactual)", precondition "a pair that would stay at peace" (undefined). The failure is not a timeout. Build exit 0. e2e 145 of 145 (own preview on 4173). a11y 88 of 88 (chromium, 0 moderate/minor). The e2e and a11y were run against my own preview (`--strictPort`).
+
+**Causal test (open).** The test builds `makeSim('int-war', 96, startEra 4)` and needs a pair of kingdoms that know each other and stay at peace for 8 years. Results: passes at `25a4d91`, `04f219c`, and fails at `9f68554` (round11 fc59c08 base plus condition with R-C1). Reverting `urban.ts` alone on the merged tree does not clear it, so on the merged tree the failure has another cause that was not isolated. Not ruled on; the test was not edited.
+
+**Open findings.**
+1. The built-out cities after the merge (0 to 2 buildable tiles in radius at year 40 in era 6): the bootstrap starting-stock change shifts the trajectory; not traced.
+2. Era 7 B5 fails in two worlds at merged HEAD.
+3. Causal test: one failure at merged HEAD, not isolated (above).
+4. Famine: final2 totals do not reproduce on this branch; the worst nation at year 20 is 0.592 against 0.777.
+
+**Reproduce.** `fix4/famine-run.sh <tree> <outdir>` (12 worlds, probe `fix4/measure.mts`); `fix4/chain.sh` (CO2 confirmation and the fc59c08 and pre-merge batches); `fix4/audit-run.sh <tree> <outdir>` (condition audits, era 1 and era 7); `fix4/chain2.sh` (hash probes and the advance audit); `fix4/chain4.sh` (post-merge batches). Probes `fix4/dbg-planning.mts`, `fix4/open-land.mts`, `fix4/filters.mts` reproduce the planning investigation. `fix4/committed-backup/` holds the fix3 audit files; the runs restore the committed files after each audit.
