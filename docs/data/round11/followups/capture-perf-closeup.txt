@@ -1,0 +1,2 @@
+max zoom (close-up on)             frames 34  median 183.4 ms  p95 500.0 ms  heap 22 MB  close-up chunks 8
+just below threshold (close-up off) frames 28  median 300.0 ms  p95 433.3 ms  heap 22 MB  close-up chunks 0

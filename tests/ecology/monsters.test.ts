@@ -47,6 +47,18 @@ describe('monsters can be slain', () => {
     expect(sim.w.monsters.has(m.id)).toBe(true);
   });
 
+  it('the same hamlet slays that giant when a strong neighbour lies within hunting range (its hunters go out)', () => {
+    const { sim, s } = fantasyTown('mon-2b', 150);
+    for (const o of sim.w.settlements.values()) if (o.id !== s.id) o.pop = 10;
+    const strong = [...sim.w.settlements.values()].find((o) => o.id !== s.id);
+    expect(strong, 'a second settlement to be the strong neighbour').toBeDefined();
+    strong!.pop = 2000; strong!.x = s.x + 3; strong!.y = s.y;
+    const m = spawnMonster(sim, 'giant', s.x + 1, s.y)!;
+    let months = 0;
+    while (sim.w.monsters.has(m.id) && months < 36) { m.x = s.x + 1.5; m.y = s.y + 0.5; monstersMonthly(sim); strong!.pop = Math.max(strong!.pop, 2000); months++; }
+    expect(sim.w.monsters.has(m.id), `after ${months} months hp ${Math.round(m.hp)}`).toBe(false);
+  });
+
   it('a wounded monster heals only when no settlement is fighting it', () => {
     const { sim } = fantasyTown('mon-3', 2000);
     // the spot farthest from every settlement, so no one is fighting it

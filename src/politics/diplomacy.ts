@@ -435,7 +435,7 @@ function organizationsYearly(sim: Sim, civ: Civ): void {
       if (friends.length >= 2 && sim.rng.chance(0.3)) {
         const phon = phonOfCulture(sim, civ.cultureId);
         const word = phon ? makeName(sim.rng, phon, 'word') : 'Concord';
-        const org: IntlOrg = { id: ++w.ids.org, name: `${word} ${sim.rng.pick(['League', 'Union', 'Compact', 'Council of Nations', 'Assembly'])}`, kind: 'league', founded: sim.year, founder: civ.id, members: [civ.id, ...friends.slice(0, 5)] };
+        const org: IntlOrg = { id: ++w.ids.org, name: `${word} ${sim.rng.pick(['League', 'Union', 'Compact', 'Council of Nations', 'Assembly'])}`, kind: 'league', founded: sim.year, founder: civ.id, members: [civ.id, ...friends.slice(0, 5)], atStart: false };
         w.orgs.set(org.id, org);
         logEvent(sim, { type: 'org_founded', cat: 'diplomacy', title: `The ${org.name} was founded`, civs: org.members, importance: 3 });
       }

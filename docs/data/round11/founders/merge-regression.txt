@@ -1,0 +1,86 @@
+Founders Task 2: Observer regression (default Observer world, era 1, 128x128, seeds hash-a/hash-b/hash-c)
+Probe: docs/data/round11/founders/merge-probe.ts (sha256 of encodeWorld with meta.createdAt zeroed; pop = boundaryPopulation at year 50)
+
+== BASE (3888c36, before any change) ==
+hash-a year0 51761060932864e47d0692ce8b23c15ec11e7eeaa4997ce3718a2331261c2ac5 year2 8817f65f92bf23d52a259f4f42a1bae31ffd07cbb0cb1e0b3564e60d182aa7e0 pop50 377
+hash-b year0 8461ded5a75b8fe777d1a5c224cca21186205362b72ea838db426bdb77404099 year2 119dbab38c838e354bb93d8ed053a281b04d8e53122c3df0405fbe325750fe96 pop50 348
+hash-c year0 ebcb8d42d23fa74d5413ea92642015136caea8a6da5f98aee0161eedf50c3b43 year2 ae345e29d35dd70ea6ae148f99a776177d1012aab6d6263d21a3735999091aef pop50 242
+
+== AFTER (Task 2 change: mergeSmallBands in bandsTick) ==
+hash-a year0 51761060932864e47d0692ce8b23c15ec11e7eeaa4997ce3718a2331261c2ac5 year2 8817f65f92bf23d52a259f4f42a1bae31ffd07cbb0cb1e0b3564e60d182aa7e0 pop50 377
+hash-b year0 8461ded5a75b8fe777d1a5c224cca21186205362b72ea838db426bdb77404099 year2 119dbab38c838e354bb93d8ed053a281b04d8e53122c3df0405fbe325750fe96 pop50 348
+hash-c year0 ebcb8d42d23fa74d5413ea92642015136caea8a6da5f98aee0161eedf50c3b43 year2 ae345e29d35dd70ea6ae148f99a776177d1012aab6d6263d21a3735999091aef pop50 242
+
+== DIFFERENCES ==
+None. Year-0 hashes identical (as required). Year-2 hashes identical. Population at year 50 identical (377, 348, 242).
+Not verified: whether the merge pass fired at all on these seeds (no merge count was logged). The unit tests (tests/population/bandMerge.test.ts) cover the merge behaviour itself.
+
+== FIX ROUND 1 (review base 5b442af; probe now also prints merges and warsEndedByDeath) ==
+BEFORE (5b442af, from the run above):
+hash-a year0 51761060932864e47d0692ce8b23c15ec11e7eeaa4997ce3718a2331261c2ac5 year2 8817f65f92bf23d52a259f4f42a1bae31ffd07cbb0cb1e0b3564e60d182aa7e0 pop50 377
+hash-b year0 8461ded5a75b8fe777d1a5c224cca21186205362b72ea838db426bdb77404099 year2 119dbab38c838e354bb93d8ed053a281b04d8e53122c3df0405fbe325750fe96 pop50 348
+hash-c year0 ebcb8d42d23fa74d5413ea92642015136caea8a6da5f98aee0161eedf50c3b43 year2 ae345e29d35dd70ea6ae148f99a776177d1012aab6d6263d21a3735999091aef pop50 242
+AFTER (fix round 1):
+hash-a year0 51761060932864e47d0692ce8b23c15ec11e7eeaa4997ce3718a2331261c2ac5 year2 8817f65f92bf23d52a259f4f42a1bae31ffd07cbb0cb1e0b3564e60d182aa7e0 pop50 377 merges 0 warsEndedByDeath 0
+hash-b year0 8461ded5a75b8fe777d1a5c224cca21186205362b72ea838db426bdb77404099 year2 119dbab38c838e354bb93d8ed053a281b04d8e53122c3df0405fbe325750fe96 pop50 348 merges 0 warsEndedByDeath 0
+hash-c year0 ebcb8d42d23fa74d5413ea92642015136caea8a6da5f98aee0161eedf50c3b43 year2 ae345e29d35dd70ea6ae148f99a776177d1012aab6d6263d21a3735999091aef pop50 242 merges 0 warsEndedByDeath 0
+DIFFERENCES: none in hashes (year 0 and year 2) or pop50. merges 0 and warsEndedByDeath 0 on all three seeds, so the fixes did not fire on these seeds.
+
+== FIX ROUND 2 (review base df36f08; merges and wars now counted from world state; new placed-person rows) ==
+BEFORE (df36f08 values, from the fix round 1 section; the counts there came from module counters that are now removed, so only hashes and pop50 are comparable):
+hash-a year0 51761060932864e47d0692ce8b23c15ec11e7eeaa4997ce3718a2331261c2ac5 year2 8817f65f92bf23d52a259f4f42a1bae31ffd07cbb0cb1e0b3564e60d182aa7e0 pop50 377
+hash-b year0 8461ded5a75b8fe777d1a5c224cca21186205362b72ea838db426bdb77404099 year2 119dbab38c838e354bb93d8ed053a281b04d8e53122c3df0405fbe325750fe96 pop50 348
+hash-c year0 ebcb8d42d23fa74d5413ea92642015136caea8a6da5f98aee0161eedf50c3b43 year2 ae345e29d35dd70ea6ae148f99a776177d1012aab6d6263d21a3735999091aef pop50 242
+AFTER (fix round 2, merge-probe-fix2.txt):
+﻿hash-a year0 51761060932864e47d0692ce8b23c15ec11e7eeaa4997ce3718a2331261c2ac5 year2 8817f65f92bf23d52a259f4f42a1bae31ffd07cbb0cb1e0b3564e60d182aa7e0 pop50 377 merges 0 warsEndedDead 0
+hash-b year0 8461ded5a75b8fe777d1a5c224cca21186205362b72ea838db426bdb77404099 year2 119dbab38c838e354bb93d8ed053a281b04d8e53122c3df0405fbe325750fe96 pop50 348 merges 0 warsEndedDead 0
+hash-c year0 ebcb8d42d23fa74d5413ea92642015136caea8a6da5f98aee0161eedf50c3b43 year2 ae345e29d35dd70ea6ae148f99a776177d1012aab6d6263d21a3735999091aef pop50 242 merges 0 warsEndedDead 0
+placed10 hash-a realistic placed 10 pop50 0 merges 0 warsEndedDead 0
+pair2 hash-a realistic bands before the setup step 2 (woman band 1, man band 2 set 2 tiles apart) bands at year50 1 pop50 1 merges 1 warsEndedDead 0
+DIFFERENCES: none in hashes (year 0 and year 2) or pop50 on hash-a, hash-b, hash-c. The succession fix (candidates must be in the civ being filled) did not change any Observer run here.
+The placed10 row (10 adults scattered within 6 tiles) saw no merge: its people never came within 2 tiles, and all died by year 50. The pair2 row shows the pass firing: two bands set 2 tiles apart on the tick before the year boundary merged (merges 1), leaving one band.
+
+== FIX ROUND 3 (review base a4727c8; createLeader seats a band-only civ's leader in its largest band; heir test rebuilt) ==
+BEFORE (fix round 2, merge-probe-fix2.txt):
+hash-a year0 51761060932864e47d0692ce8b23c15ec11e7eeaa4997ce3718a2331261c2ac5 year2 8817f65f92bf23d52a259f4f42a1bae31ffd07cbb0cb1e0b3564e60d182aa7e0 pop50 377 merges 0 warsEndedDead 0
+hash-b year0 8461ded5a75b8fe777d1a5c224cca21186205362b72ea838db426bdb77404099 year2 119dbab38c838e354bb93d8ed053a281b04d8e53122c3df0405fbe325750fe96 pop50 348 merges 0 warsEndedDead 0
+hash-c year0 ebcb8d42d23fa74d5413ea92642015136caea8a6da5f98aee0161eedf50c3b43 year2 ae345e29d35dd70ea6ae148f99a776177d1012aab6d6263d21a3735999091aef pop50 242 merges 0 warsEndedDead 0
+placed10 hash-a realistic placed 10 pop50 0 merges 0 warsEndedDead 0
+pair2 hash-a realistic bands before the setup step 2 (woman band 1, man band 2 set 2 tiles apart) bands at year50 1 pop50 1 merges 1 warsEndedDead 0
+AFTER (fix round 3, merge-probe-fix3.txt):
+hash-a year0 51761060932864e47d0692ce8b23c15ec11e7eeaa4997ce3718a2331261c2ac5 year2 8817f65f92bf23d52a259f4f42a1bae31ffd07cbb0cb1e0b3564e60d182aa7e0 pop50 377 merges 0 warsEndedDead 0
+hash-b year0 8461ded5a75b8fe777d1a5c224cca21186205362b72ea838db426bdb77404099 year2 119dbab38c838e354bb93d8ed053a281b04d8e53122c3df0405fbe325750fe96 pop50 348 merges 0 warsEndedDead 0
+hash-c year0 ebcb8d42d23fa74d5413ea92642015136caea8a6da5f98aee0161eedf50c3b43 year2 ae345e29d35dd70ea6ae148f99a776177d1012aab6d6263d21a3735999091aef pop50 242 merges 0 warsEndedDead 0
+placed10 hash-a realistic placed 10 pop50 3 merges 2 warsEndedDead 0
+pair2 hash-a realistic bands before the setup step 2 (woman band 1, man band 2 set 2 tiles apart) bands at year50 1 pop50 1 merges 1 warsEndedDead 0
+DIFFERENCES: Observer hash-a, hash-b, hash-c: none (year 0, year 2, pop50 unchanged). placed10 (Realistic): pop50 0 -> 3, merges 0 -> 2 (the leader fix changes a band-only civ's leader and so the realistic history). pair2: pop50 1 -> 1, merges 1 -> 1.
+
+== FIX ROUND 4 (review base 06a23aa; createLeader for a band-only civ seats its oldest living member of its own bands, never a new person; test: band-only tribe with only children) ==
+BEFORE (fix round 3, merge-probe-fix3.txt):
+hash-a year0 51761060932864e47d0692ce8b23c15ec11e7eeaa4997ce3718a2331261c2ac5 year2 8817f65f92bf23d52a259f4f42a1bae31ffd07cbb0cb1e0b3564e60d182aa7e0 pop50 377 merges 0 warsEndedDead 0
+hash-b year0 8461ded5a75b8fe777d1a5c224cca21186205362b72ea838db426bdb77404099 year2 119dbab38c838e354bb93d8ed053a281b04d8e53122c3df0405fbe325750fe96 pop50 348 merges 0 warsEndedDead 0
+hash-c year0 ebcb8d42d23fa74d5413ea92642015136caea8a6da5f98aee0161eedf50c3b43 year2 ae345e29d35dd70ea6ae148f99a776177d1012aab6d6263d21a3735999091aef pop50 242 merges 0 warsEndedDead 0
+placed10 hash-a realistic placed 10 pop50 3 merges 2 warsEndedDead 0
+pair2 hash-a realistic bands before the setup step 2 (woman band 1, man band 2 set 2 tiles apart) bands at year50 1 pop50 1 merges 1 warsEndedDead 0
+AFTER (fix round 4, fix4-probe.txt):
+hash-a year0 51761060932864e47d0692ce8b23c15ec11e7eeaa4997ce3718a2331261c2ac5 year2 8817f65f92bf23d52a259f4f42a1bae31ffd07cbb0cb1e0b3564e60d182aa7e0 pop50 377 merges 0 warsEndedDead 0
+hash-b year0 8461ded5a75b8fe777d1a5c224cca21186205362b72ea838db426bdb77404099 year2 119dbab38c838e354bb93d8ed053a281b04d8e53122c3df0405fbe325750fe96 pop50 348 merges 0 warsEndedDead 0
+hash-c year0 ebcb8d42d23fa74d5413ea92642015136caea8a6da5f98aee0161eedf50c3b43 year2 ae345e29d35dd70ea6ae148f99a776177d1012aab6d6263d21a3735999091aef pop50 242 merges 0 warsEndedDead 0
+placed10 hash-a realistic placed 10 pop50 1 merges 1 warsEndedDead 0
+pair2 hash-a realistic bands before the setup step 2 (woman band 1, man band 2 set 2 tiles apart) bands at year50 0 pop50 0 merges 1 warsEndedDead 0
+DIFFERENCES: Observer hash-a, hash-b, hash-c: none (year 0, year 2, pop50 377, 348, 242 unchanged). placed10 (Realistic): pop50 3 -> 1, merges 2 -> 1. pair2 (Realistic): pop50 1 -> 0, bands at year 50 1 -> 0, merges 1 -> 1. The Realistic change comes from the leader rule (oldest member, not highest admin plus diplomacy), so the realistic history diverges.
+
+== FIX ROUND 5 (ruling R13: mergeBand ends a civ whose remaining bands have no living member, via killCiv; test: band-only tribe whose other band is empty) ==
+BEFORE (fix round 4 rows above, AFTER section):
+hash-a year0 51761060932864e47d0692ce8b23c15ec11e7eeaa4997ce3718a2331261c2ac5 year2 8817f65f92bf23d52a259f4f42a1bae31ffd07cbb0cb1e0b3564e60d182aa7e0 pop50 377 merges 0 warsEndedDead 0
+hash-b year0 8461ded5a75b8fe777d1a5c224cca21186205362b72ea838db426bdb77404099 year2 119dbab38c838e354bb93d8ed053a281b04d8e53122c3df0405fbe325750fe96 pop50 348 merges 0 warsEndedDead 0
+hash-c year0 ebcb8d42d23fa74d5413ea92642015136caea8a6da5f98aee0161eedf50c3b43 year2 ae345e29d35dd70ea6ae148f99a776177d1012aab6d6263d21a3735999091aef pop50 242 merges 0 warsEndedDead 0
+placed10 hash-a realistic placed 10 pop50 1 merges 1 warsEndedDead 0
+pair2 hash-a realistic bands before the setup step 2 (woman band 1, man band 2 set 2 tiles apart) bands at year50 0 pop50 0 merges 1 warsEndedDead 0
+AFTER (fix round 5, fix5-probe.txt):
+hash-a year0 51761060932864e47d0692ce8b23c15ec11e7eeaa4997ce3718a2331261c2ac5 year2 8817f65f92bf23d52a259f4f42a1bae31ffd07cbb0cb1e0b3564e60d182aa7e0 pop50 377 merges 0 warsEndedDead 0
+hash-b year0 8461ded5a75b8fe777d1a5c224cca21186205362b72ea838db426bdb77404099 year2 119dbab38c838e354bb93d8ed053a281b04d8e53122c3df0405fbe325750fe96 pop50 348 merges 0 warsEndedDead 0
+hash-c year0 ebcb8d42d23fa74d5413ea92642015136caea8a6da5f98aee0161eedf50c3b43 year2 ae345e29d35dd70ea6ae148f99a776177d1012aab6d6263d21a3735999091aef pop50 242 merges 0 warsEndedDead 0
+placed10 hash-a realistic placed 10 pop50 1 merges 1 warsEndedDead 0
+pair2 hash-a realistic bands before the setup step 2 (woman band 1, man band 2 set 2 tiles apart) bands at year50 0 pop50 0 merges 1 warsEndedDead 0
+DIFFERENCES: none against fix round 4. Observer hash-a/b/c unchanged (377, 348, 242). Realistic placed10 pop50 1 merges 1 and pair2 pop50 0 merges 1 unchanged.

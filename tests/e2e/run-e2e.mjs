@@ -48,6 +48,7 @@ async function run(label, ctxOpts) {
   check(`${label}: HUD counts tribes at year 0`, !!t0 && Number(t0[1]) > Number(m0?.[1] ?? 0), hud0);
   const yearOf = async () => Number((await page.locator('.world-card .year').innerText()).replace(/\D/g, ''));
   const y0 = await yearOf();
+  // the speed bar has five buttons (TopBar.tsx), so nth(5) is absent and the fallback picks the last, fastest one
   await page.locator('.playback button').nth(5).click().catch(() => page.locator('.playback button').last().click());
   await page.waitForTimeout(8000);
   const y1 = await yearOf();
@@ -57,7 +58,7 @@ async function run(label, ctxOpts) {
   await page.locator('.cat').first().click();
   const tool = page.locator('.tool, .tools button').first();
   if (await tool.count()) { await tool.click(); check(`${label}: tool selectable`, (await page.locator('[aria-pressed=true]').count()) > 0); }
-  await page.keyboard.press('Escape').catch(() => {});
+  await page.keyboard.press('Escape').catch(() => {}); // cleanup: the sheet or power may already be closed, and no later check depends on it
   // layers + past borders
   await page.getByLabel('Map layers').click();
   await page.getByText('Past borders').click();
@@ -131,10 +132,10 @@ async function run(label, ctxOpts) {
   const box = await body.boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   const st0 = await body.evaluate((e) => e.scrollTop);
-  await page.mouse.wheel(0, 600).catch(() => {});
+  await page.mouse.wheel(0, 600);
   await page.waitForTimeout(300);
   let st1 = await body.evaluate((e) => e.scrollTop);
-  if (st1 === st0) { await body.focus().catch(() => {}); await page.keyboard.press('PageDown'); await page.waitForTimeout(300); st1 = await body.evaluate((e) => e.scrollTop); }
+  if (st1 === st0) { await body.focus(); await page.keyboard.press('PageDown'); await page.waitForTimeout(300); st1 = await body.evaluate((e) => e.scrollTop); }
   check(`${label}: feed scrolls as one list`, scrollers.length === 0 && st1 > st0, `inner scrollers: ${JSON.stringify(scrollers)}; scrollTop ${st0} → ${st1}`);
   if (posts >= 20) {
     await body.evaluate((e) => { e.scrollTop = e.scrollHeight; });
@@ -159,7 +160,7 @@ async function run(label, ctxOpts) {
   const showCap = page.getByText('Show capital');
   if (await showCap.count()) await showCap.first().click();
   await page.waitForTimeout(400);
-  await page.getByLabel('Close').first().click().catch(() => {});
+  await page.getByLabel('Close').first().click().catch(() => {}); // cleanup: the sheet or power may already be closed, and no later check depends on it
   const vp = page.viewportSize();
   await page.mouse.move(vp.width / 2, vp.height / 2);
   await zoom(page, noWheel ? 16 : 30, -300);
@@ -176,7 +177,7 @@ async function run(label, ctxOpts) {
     await page.waitForTimeout(400);
     const kind = await page.locator('aside.sheet').first().getAttribute('data-kind').catch(() => null);
     check(`${label}: tapping a person up close opens that person`, kind === 'person', `opened ${kind}`);
-    await page.getByLabel('Close').first().click().catch(() => {});
+    await page.getByLabel('Close').first().click().catch(() => {}); // cleanup: the sheet or power may already be closed, and no later check depends on it
   } else check(`${label}: tapping a person up close opens that person`, false, 'no real person on screen');
   // round 7: the capital's inspector lists jobs, homes, and streets and traffic
   // open the capital from its nation's panel
@@ -199,7 +200,7 @@ async function run(label, ctxOpts) {
   const anim = await page.locator('.sheet').first().evaluate((el) => { const cs = getComputedStyle(el); return { name: cs.animationName, dur: cs.animationDuration }; }).catch(() => ({ name: '?', dur: '?' }));
   if (reduced) check(`${label}: sheets do not animate under Reduce motion`, anim.name === 'none' || anim.dur === '0s', `${anim.name} ${anim.dur}`);
   else check(`${label}: sheets open with the 200 ms entrance`, anim.name !== 'none' && anim.dur === '0.2s', `${anim.name} ${anim.dur}`);
-  await page.getByLabel('Close').first().click().catch(() => {});
+  await page.getByLabel('Close').first().click().catch(() => {}); // cleanup: the sheet or power may already be closed, and no later check depends on it
   // round 7: a god power used through the real dock shows its effect where it lands, which moves and then ends
   // (under Reduce motion it is a still marker)
   await page.getByLabel('Disasters').click();
@@ -224,10 +225,11 @@ async function run(label, ctxOpts) {
   check(`${label}: an earthquake shows its effect and ring, then it ends`, fxNow.includes('fx.quake') && !fxLater.includes('fx.quake'), `now "${fxNow}", later "${fxLater}"`);
   if (reduced) check(`${label}: under Reduce motion the effect is a still marker`, changes <= 1, `${changes} of 3 samples changed`);
   else check(`${label}: the effect animates`, changes >= 2, `${changes} of 3 samples changed (last: ${prev})`);
-  await page.getByLabel('Stop using this power').click().catch(() => {});
-  await page.keyboard.press('Escape').catch(() => {});
+  await page.getByLabel('Stop using this power').click().catch(() => {}); // cleanup: the sheet or power may already be closed, and no later check depends on it
+  await page.keyboard.press('Escape').catch(() => {}); // cleanup: the sheet or power may already be closed, and no later check depends on it
+  // the Plague power, not a natural epidemic: the sim's epidemic events are covered by unit and audit tests, not this step
   await diseaseAndEruption(page, label, reduced);
-  // the close-up cache under a 1920x1080 screen is checked in its own developed world (cachePressure)
+  // the close-up chunk count on a 1920x1080 screen is checked in its own developed world (cachePressure); the 48-chunk cap itself is unit-tested (tests/rendering/cityLayer.test.ts), not driven here
   await zoom(page, noWheel ? 16 : 30, 300);
   // save
   await page.getByLabel('Menu').click();
@@ -236,16 +238,16 @@ async function run(label, ctxOpts) {
   const saved = await page.evaluate(() => new Promise((res) => { const r = indexedDB.open('epoch-saves'); r.onsuccess = () => { const db = r.result; res([...db.objectStoreNames].length); }; r.onerror = () => res(0); }));
   check(`${label}: IndexedDB save store exists`, saved > 0);
   // round 9: the load screen groups saves by device; this save started on this device
-  await page.getByLabel('Close').first().click().catch(() => {});
+  await page.getByLabel('Close').first().click().catch(() => {}); // cleanup: the sheet or power may already be closed, and no later check depends on it
   const menu2 = page.getByLabel('Menu');
   if (await menu2.count()) {
     await menu2.click();
     const leave = page.getByText('Leave to title');
     if (await leave.count()) {
       await leave.click();
-      await page.getByText(/^Load|Continue|Saved worlds/).first().click().catch(() => {});
+      await page.getByText(/^Load|Continue|Saved worlds/).first().click();
       await page.waitForTimeout(600);
-      const groupTitle = await page.locator('.device-title').first().innerText().catch(() => '');
+      const groupTitle = await page.locator('.device-title').first().innerText().catch(() => ''); // a missing title fails the check below, which names what it found
       check(`${label}: saves are grouped by the device they started on`, groupTitle.startsWith('Started on this device'), groupTitle || 'no device group');
     }
   }
@@ -279,6 +281,7 @@ async function run(label, ctxOpts) {
   const framer = await ctx.newPage();
   await framer.setContent(`<iframe src="${url}" style="width:800px;height:600px"></iframe>`);
   const frame = framer.frameLocator('iframe');
+  // a timeout here is not a failure by itself: 'refused' below reads the frame and fails if it did not refuse
   await frame.getByText('Open EPOCH in a new tab').waitFor({ timeout: 15000 }).catch(() => {});
   const refused = (await frame.getByText('Open EPOCH in a new tab').count()) === 1 && (await frame.getByText('New world').count()) === 0;
   check(`${label}: refuses to run inside a cross-origin frame`, refused);
@@ -325,7 +328,7 @@ async function realistic() {
   const skip = page.getByText('Skip');
   if (await skip.count()) await skip.click();
   const hud = await page.locator('.world-card').innerText();
-  const note = await page.locator('.realism-note').innerText().catch(() => '');
+  const note = await page.locator('.realism-note').innerText().catch(() => ''); // a missing note fails the check below (it is part of the expected text)
   const cats = await page.locator('.cat-row .cat').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')));
   await page.getByLabel('Peoples').click();
   const people = await page.locator('.tool-row .tool span').allInnerTexts();
@@ -368,20 +371,21 @@ async function startScreen() {
   const cards = await page.locator('[data-testid=starts] button.preset strong').allInnerTexts();
   check('new world: exactly three starts (Realistic, God mode, Observer)', JSON.stringify(cards) === JSON.stringify(['Realistic', 'God mode', 'Observer']), cards.join(', '));
   const era = page.getByRole('slider', { name: 'Start in era' });
-  const maxLabel = (await page.locator('[data-testid=era-max]').innerText().catch(() => '')).trim();
+  const maxLabel = (await page.locator('[data-testid=era-max]').innerText().catch(() => '')).trim(); // a missing label fails the check below
   check('new world: the era setting ends at Atomic & Space', maxLabel === 'Atomic & Space' && (await era.getAttribute('max').catch(() => null)) === '10', `"${maxLabel}"`);
   // era 1: no dialog, the world starts at once
   await page.getByText('Create world').click();
-  await page.waitForSelector('canvas.canvas', { timeout: 30000 }).catch(() => {});
+  await page.waitForSelector('canvas.canvas', { timeout: 30000 });
   check('new world: a Prehistoric start opens no dialog', (await page.locator('canvas.canvas').count()) === 1 && (await page.getByRole('dialog', { name: /^Start in the/ }).count()) === 0);
   await page.goto(url);
   await page.getByText('New world').first().click();
-  await era.fill('4').catch(() => {});
-  const peoples = await page.getByRole('slider', { name: 'Starting peoples' }).inputValue().catch(() => '');
+  await era.fill('4');
+  const peoples = await page.getByRole('slider', { name: 'Starting peoples' }).inputValue();
   check('new world: moving the era to 4 sets 8 starting peoples', peoples === '8', `peoples ${peoples}`);
   const create = page.getByRole('button', { name: 'Create world' });
   await create.click();
   const dlg = page.getByRole('dialog', { name: /^Start in the/ }); // the tutorial is a dialog too
+  // not a failure by itself: 'shown' below reports a dialog that did not open
   await dlg.waitFor({ timeout: 3000 }).catch(() => {});
   const shown = await dlg.isVisible().catch(() => false);
   const named = shown ? await dlg.getAttribute('aria-labelledby').then((id) => page.locator(`#${id}`).innerText()).catch(() => '') : '';
@@ -389,17 +393,21 @@ async function startScreen() {
   for (let k = 0; k < 4; k++) await page.keyboard.press('Tab');
   const trapped = await page.evaluate(() => !!document.activeElement?.closest('[role=dialog], dialog'));
   check('new world: Create world at era 4 asks first (dialog, title, focus on Cancel, focus stays inside)', shown && /Iron & Classical/.test(named) && first === 'Cancel' && trapped, `shown ${shown}, title "${named}", focus "${first}", trapped ${trapped}`);
+  // a native modal keeps focus inside by itself, so 'trapped' alone proves nothing: the component's own Tab handler must
+  // run (it calls preventDefault; a synthetic Tab that the dialog does not handle is left unprevented)
+  const ownTrap = await page.evaluate(() => { const ev = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }); document.querySelector('[data-testid=era-confirm]').dispatchEvent(ev); return ev.defaultPrevented; });
+  check('new world: the era dialog runs its own Tab trap', ownTrap);
   await page.keyboard.press('Escape');
   await page.waitForTimeout(300);
   const closed = (await dlg.count()) === 0 || !(await dlg.isVisible());
   const back = await page.evaluate(() => document.activeElement?.textContent?.trim());
   check('new world: Escape cancels: no world, focus back on Create world', closed && (await page.locator('canvas.canvas').count()) === 0 && back === 'Create world', `closed ${closed}, focus "${back}"`);
   await create.click();
-  await dlg.getByRole('button', { name: /^Start in Iron & Classical/ }).click().catch(() => {});
-  await page.waitForSelector('canvas.canvas', { timeout: 30000 }).catch(() => {});
+  await dlg.getByRole('button', { name: /^Start in Iron & Classical/ }).click();
+  await page.waitForSelector('canvas.canvas', { timeout: 30000 });
   const skip = page.getByText('Skip');
   if (await skip.count()) await skip.click();
-  const hud = await page.locator('.world-card').innerText().catch(() => '');
+  const hud = await page.locator('.world-card').innerText().catch(() => ''); // a missing HUD fails the check below (the regex does not match)
   check('new world: confirming starts the world in the Iron & Classical era', /Iron & Classical/.test(hud), hud.replace(/\n/g, ' | '));
   // Realistic: Alien planet is God mode only
   await page.goto(url);
@@ -410,6 +418,19 @@ async function startScreen() {
   await page.locator('[data-testid=starts] button.preset', { hasText: /^God mode/ }).click();
   const alienOn = (await alien.count()) === 1 && !(await alien.isDisabled());
   check('new world: Alien planet is off in Realistic and open in God mode', alienOff && alienOn, `realistic disabled ${alienOff}, god enabled ${alienOn}`);
+  // Alien planet off restores the fantasy toggle the player had before it was turned on (Randomize first, then each value by hand)
+  const fantasy = page.locator('[data-testid=fantasy-toggle] input');
+  await page.getByRole('button', { name: 'Randomize settings' }).click();
+  if (await alien.isChecked()) await alien.click(); // a randomized alien world: start from a plain one
+  for (const want of [true, false]) {
+    if ((await fantasy.isChecked()) !== want) await fantasy.click(); // set the toggle by hand, then turn the alien planet on and off
+    const before = await fantasy.isChecked();
+    await alien.click();
+    const alienSet = await alien.isChecked();
+    await alien.click();
+    const after = await fantasy.isChecked();
+    check(`new world: Alien planet off restores fantasy ${want} set before it`, alienSet && before === want && after === want, `alien on ${alienSet}, fantasy before ${before}, after ${after}`);
+  }
   check('new world: no page errors', errors.length === 0, errors.slice(0, 2).join(' | '));
   await browser.close();
 }
@@ -434,14 +455,15 @@ async function diseaseAndEruption(page, label, reduced) {
   const sick0 = Number(await attr('data-sick'));
   const pulses = [];
   for (let k = 0; k < 5; k++) { pulses.push(`${await attr('data-fx-motion')}|${await attr('data-sick-pulse')}`); await page.waitForTimeout(250); }
+  // the pall's frame ('f<n>;' in data-fx-motion); the ring radius is not compared, it changes as the ring grows
   check(`${label}: a plague shows the sickness pall and the sick-town marker (no skull)`, fx0.includes('fx.pall') && !fx0.includes('fx.skull') && sick0 >= 1, `fx "${fx0}", sick towns ${sick0}`);
   if (reduced) check(`${label}: under Reduce motion the pall and the marker are still`, pulses.every((x) => x === pulses[0]), pulses.join(' / '));
-  else check(`${label}: the pall drifts and the marker pulses`, new Set(pulses.map((x) => x.split('|')[0])).size >= 3 && new Set(pulses.map((x) => x.split('|')[1])).size >= 2, pulses.join(' / '));
+  else check(`${label}: the pall drifts and the marker pulses`, new Set(pulses.map((x) => (x.split('|')[0].match(/f\d+;/g) ?? []).join())).size >= 2 && new Set(pulses.map((x) => x.split('|')[1])).size >= 2, pulses.join(' / '));
   await page.waitForTimeout(3000);
   const fx1 = await attr('data-fx');
   check(`${label}: the pall ends`, !fx1.includes('fx.pall'), `later "${fx1}"`);
-  await page.getByLabel('Stop using this power').click().catch(() => {});
-  await page.keyboard.press('Escape').catch(() => {});
+  await page.getByLabel('Stop using this power').click().catch(() => {}); // cleanup: the sheet or power may already be closed, and no later check depends on it
+  await page.keyboard.press('Escape').catch(() => {}); // cleanup: the sheet or power may already be closed, and no later check depends on it
   // let time run until the town recovers (a divine plague lasts about a year)
   await page.getByLabel('Max', { exact: true }).click();
   let sick1 = sick0;
@@ -460,8 +482,8 @@ async function diseaseAndEruption(page, label, reduced) {
   check(`${label}: an eruption plays the ash column (not the generic explosion)`, fxE.includes('fx.eruption') && !fxE.includes('fx.explosion'), `fx "${fxE}"`);
   if (reduced) check(`${label}: under Reduce motion the eruption is one still`, samples.every((x) => x === samples[0]), samples.join(' / '));
   else check(`${label}: the eruption animates (5 samples)`, new Set(samples).size >= 4 && frames.size >= 2, samples.join(' / '));
-  await page.getByLabel('Stop using this power').click().catch(() => {});
-  await page.keyboard.press('Escape').catch(() => {});
+  await page.getByLabel('Stop using this power').click().catch(() => {}); // cleanup: the sheet or power may already be closed, and no later check depends on it
+  await page.keyboard.press('Escape').catch(() => {}); // cleanup: the sheet or power may already be closed, and no later check depends on it
 }
 
 /** The first entry in the Nations list that has a settlement (tribes, listed too, have none). */
@@ -495,7 +517,7 @@ async function cachePressure() {
   await page.locator('[data-testid=follow]').first().click();
   await page.waitForTimeout(300);
   await page.locator('[data-testid=follow]').first().click();
-  await page.getByLabel('Close').first().click().catch(() => {});
+  await page.getByLabel('Close').first().click().catch(() => {}); // cleanup: the sheet or power may already be closed, and no later check depends on it
   const canvas = page.locator('canvas.canvas');
   const attr = async (n) => (await canvas.getAttribute(n)) ?? '';
   const tilePx = async () => Number(await attr('data-tile-px'));
@@ -557,11 +579,63 @@ async function dropHand(page, label, reduced = false) {
   if (reduced) check(`${label}: the hand is one still frame`, samples.every((x) => x === m1 || x === '') && m1.includes('hand-still'), samples.join(' / '));
   else check(`${label}: the hand moves (descends, opens, lifts)`, m1 !== m2 && /hand\d/.test(m1 + m2), samples.join(' / '));
   check(`${label}: the dropped band is on the map (1 tribe)`, /1\s+tribe/.test(hud), hud.replace(/\n/g, ' | '));
+  await page.getByLabel('Stop using this power').click().catch(() => {}); // cleanup: the sheet or power may already be closed, and no later check depends on it
+}
+
+/** Founders (round 11): the Humans picker is keyboard operable; two people placed by mouse join one band of 2.
+ *  Controller ruling R4: the map has no keyboard path for placing on a tile, so the taps are mouse clicks. */
+async function founders() {
+  const browser = await engine.launch();
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const page = await ctx.newPage();
+  await page.goto(url);
+  await page.getByText('New world').first().click();
+  await page.locator('button.preset', { hasText: /^Realistic/ }).click();
+  await page.getByText('Create world').click();
+  await page.waitForSelector('canvas.canvas', { timeout: 30000 });
+  const skip = page.getByText('Skip');
+  if (await skip.count()) await skip.click();
+  await page.getByLabel('Peoples').click();
+  await page.locator('.tool', { hasText: 'Humans' }).first().click();
+  const sexRadios = await page.getByRole('radiogroup', { name: 'Sex' }).getByRole('radio').count();
+  check('founders: the picker shows two labelled radio groups', sexRadios === 2 && (await page.getByRole('radiogroup', { name: 'Age' }).getByRole('radio').count()) === 4);
+  await page.getByLabel('Woman', { exact: true }).focus();
+  await page.keyboard.press('ArrowRight');
+  const manChosen = await page.getByLabel('Man', { exact: true }).isChecked();
+  check('founders: the arrow key chooses Man in the sex group', manChosen);
+  const vp = page.viewportSize();
+  const hud = () => page.locator('.world-card').innerText();
+  // the people count in the HUD ("No people yet" is 0); a tap counts only when that number changes
+  const count = (t) => { const m = t.match(/(\d+)\s+people/); return m ? Number(m[1]) : 0; };
+  const live = () => page.locator('[aria-live=polite]', { hasText: 'Next:' }).innerText();
+  check('founders: the live text names the next person (a man, after the arrow key)', (await live()) === 'Next: a man, young adult', await live());
+  // stop at the first tap that changes the count: at most one person per search (a lagging HUD must not add more)
+  let at = null;
+  outer: for (const fy of [0.5, 0.4, 0.6, 0.3, 0.7]) for (const fxp of [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8]) {
+    const before = count(await hud());
+    await page.mouse.click(vp.width * fxp, vp.height * fy);
+    await page.waitForTimeout(300);
+    if (count(await hud()) !== before) { at = [vp.width * fxp, vp.height * fy]; break outer; }
+  }
+  const h1 = (await hud()).replace(/\n/g, ' | ');
+  check('founders: one tap places exactly one person (1 people, 1 tribe)', at !== null && count(h1) === 1 && /\b1\s+tribe\b/.test(h1), h1);
+  check('founders: after the placed man, the live text names a woman', (await live()) === 'Next: a woman, young adult', await live());
+  // the second click lands on the same tile, within the join radius: it joins the band
+  if (at) await page.mouse.click(at[0], at[1]);
+  await page.waitForTimeout(300);
+  const h2 = (await hud()).replace(/\n/g, ' | ');
+  check('founders: the join tap adds exactly one person to the band (2 people, 1 tribe)', at !== null && count(h2) === 2 && /\b1\s+tribe\b/.test(h2), h2);
+  // hand label: the hover hand names who is next (text, not colour alone)
+  await page.mouse.move(vp.width / 2, vp.height / 2);
+  await page.waitForTimeout(150);
+  check('founders: the hover hand shows the next person', (await page.locator('canvas.canvas').getAttribute('data-hand')) === 'on');
   await page.getByLabel('Stop using this power').click().catch(() => {});
+  await browser.close();
 }
 
 await startScreen();
 await realistic();
+await founders();
 await narrow();
 await run('phone', { ...devices['iPhone 13'] });
 await run('desktop', { viewport: { width: 1280, height: 800 } });

@@ -41,6 +41,8 @@ export const BALANCE = {
   individualMax: 150,
   /** [S] Size below which a cohort settlement returns to individual people (hysteresis with individualMax). */
   individualMin: 60,
+  /** [S] Founders: a person placed by hand joins a band or settlement whose centre is within this many tiles, else founds a tribe. */
+  founderJoinRadius: 3,
   /** [S] Famine: mortality multiplier slope (q * (1 + k * hunger * vulnerability)). Severe famine ~15-20%/yr deaths. */
   famineMortality: 6,
   /** [S] Starvation: additive annual death probability slope (k * hunger² * vulnerability); a 35% shortfall kills ~6%/yr of average adults. */
@@ -49,6 +51,10 @@ export const BALANCE = {
   maxEmigration: 0.06,
   /** [S] Members at which a wandering band splits in two (part may become a new tribe). */
   bandSplitSize: 90,
+  /** [S] Founders: human bands whose centres are within this many tiles (Euclidean) may merge, once a year. */
+  bandMergeRadius: 2,
+  /** [S] Founders: a band merges into a larger one only while it has fewer than this many members. */
+  bandMergeSize: 10,
 
   // ---------------- predators and prey (round 10 addendum, life audit)
   /** [S] Task 5 (owner option C): predators never hunt a prey herd below this share of its carrying capacity (a refuge: scarce prey is hard to find). Each pack takes at most what the herd can replace in a month (its logistic growth at its size, no more than its yield at half capacity), so one pack holds a herd at half its capacity or above; the refuge stops several packs together from stripping it (replaces the flat 2% a month cap, which was above most prey's real growth: herds and packs ratcheted down together; tests/ecology/predation.test.ts). */
@@ -61,6 +67,8 @@ export const BALANCE = {
   predatorDisperseAfter: 2,
   /** [S] Task 5: share of an omnivore's food (bears, wild boar) that it hunts; the rest it grazes. Both eat mostly plants; at a full predator's need a boar herd took more of a deer herd's yield than a wolf pack, and the wolves starved beside it. */
   omnivoreMeat: 0.2,
+  /** [E] Task 8 part C: a Nile crocodile's food need as a share of a warm-blooded predator's (ectotherm). Wild juvenile crocodiles eat 0.2-0.5% of body mass a day (Okavango) against wolves' about 6% (Minnesota winter): a tenth, rounded. */
+  crocodileUpkeep: 0.1,
   /** [S] Task 5 (owner option A, mature ecosystems): share of the world's herd limit (one herd per 30 tiles) that a natural world starts with, split between land and water by area, every herd at 60-100% of its carrying capacity on good habitat. An untouched planet's wildlife sits near capacity; before, a world started with about 20 herds and its herbivores multiplied 5 to 50 times over the first century, so predators placed at the start starved (life audit). Left below 1 so herds can still split and packs disperse. */
   wildFill: 0.7,
   /** [S] Round 11 review (F4/F5): most of each realm's herd cap the natural-world seeding fills, whatever the biodiversity. At biodiversity 1.8 the fill was 126% of the caps, so grazers took every slot and no land predator was placed; 0.85 leaves 15% for predators. Chosen, not calibrated (3 seeds at 1.8 checked); binds only above biodiversity about 1.21. */

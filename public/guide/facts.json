@@ -1,16 +1,16 @@
 {
- "generated": "2026-12-03",
+ "generated": "2026-12-04",
  "totals": {
-  "srcFiles": 153,
-  "srcLines": 45350,
-  "testFiles": 89,
-  "testCases": 620
+  "srcFiles": 154,
+  "srcLines": 45685,
+  "testFiles": 93,
+  "testCases": 674
  },
  "folders": [
   {
    "name": "rendering",
    "files": 34,
-   "lines": 19448,
+   "lines": 19469,
    "deps": {
     "sim": 14,
     "world": 10,
@@ -26,14 +26,15 @@
   },
   {
    "name": "ui",
-   "files": 25,
-   "lines": 3377,
+   "files": 26,
+   "lines": 3474,
    "deps": {
     "sim": 37,
     "persistence": 7,
     "config": 6,
     "core": 3,
     "powers": 8,
+    "population": 6,
     "rendering": 11,
     "history": 7,
     "scenarios": 3,
@@ -42,7 +43,6 @@
     "world": 7,
     "politics": 2,
     "ecology": 1,
-    "population": 3,
     "culture": 1,
     "economy": 2
    }
@@ -50,15 +50,15 @@
   {
    "name": "civilizations",
    "files": 11,
-   "lines": 3075,
+   "lines": 3100,
    "deps": {
     "world": 8,
     "sim": 24,
+    "politics": 3,
     "culture": 4,
     "core": 9,
     "technology": 5,
     "history": 7,
-    "politics": 2,
     "population": 8,
     "config": 4,
     "powers": 2,
@@ -68,7 +68,7 @@
   {
    "name": "sim",
    "files": 11,
-   "lines": 2799,
+   "lines": 2805,
    "deps": {
     "powers": 3,
     "culture": 5,
@@ -103,7 +103,7 @@
   {
    "name": "population",
    "files": 10,
-   "lines": 1865,
+   "lines": 1982,
    "deps": {
     "sim": 20,
     "world": 3,
@@ -138,7 +138,7 @@
   {
    "name": "politics",
    "files": 4,
-   "lines": 1398,
+   "lines": 1424,
    "deps": {
     "population": 8,
     "sim": 7,
@@ -155,7 +155,7 @@
   {
    "name": "powers",
    "files": 4,
-   "lines": 1276,
+   "lines": 1289,
    "deps": {
     "sim": 11,
     "core": 2,
@@ -220,13 +220,13 @@
   {
    "name": "ecology",
    "files": 2,
-   "lines": 901,
+   "lines": 908,
    "deps": {
     "powers": 1,
     "population": 2,
     "sim": 4,
     "world": 3,
-    "config": 1,
+    "config": 2,
     "core": 2,
     "history": 1,
     "civilizations": 2
@@ -250,7 +250,7 @@
   {
    "name": "config",
    "files": 2,
-   "lines": 657,
+   "lines": 678,
    "deps": {
     "sim": 1,
     "world": 3
@@ -259,7 +259,7 @@
   {
    "name": "persistence",
    "files": 4,
-   "lines": 652,
+   "lines": 654,
    "deps": {
     "sim": 4,
     "config": 3,
@@ -352,7 +352,7 @@
   {
    "path": "src/civilizations/civ.ts",
    "folder": "civilizations",
-   "lines": 288,
+   "lines": 299,
    "about": "Civilizations: creation (from bands, splits, secessions or presets), cultures and languages, identity (name, color, emblem), personality, and extinction (kept in history)."
   },
   {
@@ -388,7 +388,7 @@
   {
    "path": "src/civilizations/settlement.ts",
    "folder": "civilizations",
-   "lines": 408,
+   "lines": 409,
    "about": "Settlements: founding, the monthly cycle (economy -> demography -> construction -> health/migration), yearly upkeep (territory, education, access), transfer between civilizations and destruction."
   },
   {
@@ -400,19 +400,19 @@
   {
    "path": "src/civilizations/urban.ts",
    "folder": "civilizations",
-   "lines": 947,
+   "lines": 960,
    "about": "Urban development. Each settlement runs at most one construction project at a time, chosen by utility from its measured needs (housing pressure, food deficit, material shortages, unworked deposits, energy deficit, services per capita, threats, transport links)"
   },
   {
    "path": "src/config/balance.ts",
    "folder": "config",
-   "lines": 386,
+   "lines": 394,
    "about": "Balance parameters. Every gameplay coefficient lives here (not scattered as magic numbers) so it can be tuned, tested for sensitivity and adjusted at runtime from the developer panel."
   },
   {
    "path": "src/config/laws.ts",
    "folder": "config",
-   "lines": 271,
+   "lines": 284,
    "about": ""
   },
   {
@@ -478,13 +478,13 @@
   {
    "path": "src/ecology/ecology.ts",
    "folder": "ecology",
-   "lines": 794,
+   "lines": 800,
    "about": "Ecosystems: vegetation regrowth, animal herds (movement, grazing, logistic growth limited by local vegetation, predation, starvation, climate stress), human hunting, extinction, slow evolution into subspecies, and optional fantasy monsters."
   },
   {
    "path": "src/ecology/species.ts",
    "folder": "ecology",
-   "lines": 107,
+   "lines": 108,
    "about": "Animal species. Habitat suitability, diet and growth parameters are stylized; predator–prey coupling follows Lotka–Volterra-style dynamics (prey growth limited by vegetation, predators by prey encounters)."
   },
   {
@@ -628,7 +628,7 @@
   {
    "path": "src/persistence/serialize.ts",
    "folder": "persistence",
-   "lines": 349,
+   "lines": 351,
    "about": "World serialization (save format v1)."
   },
   {
@@ -652,7 +652,7 @@
   {
    "path": "src/politics/succession.ts",
    "folder": "politics",
-   "lines": 346,
+   "lines": 372,
    "about": "Leadership & succession."
   },
   {
@@ -664,13 +664,13 @@
   {
    "path": "src/population/bands.ts",
    "folder": "population",
-   "lines": 288,
+   "lines": 404,
    "about": "Nomadic bands (individual-level hunter-gatherer groups)."
   },
   {
    "path": "src/population/demography.ts",
    "folder": "population",
-   "lines": 418,
+   "lines": 417,
    "about": "Demography at two resolutions."
   },
   {
@@ -700,7 +700,7 @@
   {
    "path": "src/population/pandemic.ts",
    "folder": "population",
-   "lines": 165,
+   "lines": 167,
    "about": "Round 10 second addendum: world pandemics (design §6.2, research-notes §5)."
   },
   {
@@ -724,7 +724,7 @@
   {
    "path": "src/powers/powers.ts",
    "folder": "powers",
-   "lines": 941,
+   "lines": 954,
    "about": "God powers. Every power mutates simulation state (terrain, climate, people, institutions, technology, relations...) — never just a label — and is recorded in WorldState.interventions so a timeline can be reproduced."
   },
   {
@@ -934,7 +934,7 @@
   {
    "path": "src/rendering/renderer.ts",
    "folder": "rendering",
-   "lines": 1115,
+   "lines": 1136,
    "about": "Frame renderer. Draws (back to front): cached world chunks (or the far-zoom overview), the overlay, animated tiles (volcanoes, fires, smoke, windmills), living things and agents, traffic derived from real infrastructure and trade, effects, labels, selection an"
   },
   {
@@ -1006,7 +1006,7 @@
   {
    "path": "src/sim/peoples.ts",
    "folder": "sim",
-   "lines": 34,
+   "lines": 36,
    "about": "Round 10: who lives in the world, counted honestly."
   },
   {
@@ -1018,7 +1018,7 @@
   {
    "path": "src/sim/types.ts",
    "folder": "sim",
-   "lines": 1171,
+   "lines": 1175,
    "about": "EPOCH world state model."
   },
   {
@@ -1072,13 +1072,19 @@
   {
    "path": "src/ui/game/Dock.tsx",
    "folder": "ui",
-   "lines": 80,
+   "lines": 106,
    "about": ""
+  },
+  {
+   "path": "src/ui/game/founders.ts",
+   "folder": "ui",
+   "lines": 41,
+   "about": "Founders (round 11): the copy, alternation and hover label of the Humans picker."
   },
   {
    "path": "src/ui/game/Game.tsx",
    "folder": "ui",
-   "lines": 351,
+   "lines": 376,
    "about": ""
   },
   {
@@ -1174,7 +1180,7 @@
   {
    "path": "src/ui/screens/NewWorldScreen.tsx",
    "folder": "ui",
-   "lines": 337,
+   "lines": 341,
    "about": ""
   },
   {
@@ -1198,7 +1204,7 @@
   {
    "path": "src/ui/worldFactory.ts",
    "folder": "ui",
-   "lines": 60,
+   "lines": 61,
    "about": "Create a simulation, generating geography in a Web Worker when available."
   },
   {
@@ -1283,6 +1289,11 @@
    "about": "Round 5, P2: what societies value (ethos), the missions they pursue, how much they differ, and where they settle."
   },
   {
+   "path": "tests/civilizations/foodBeforeRepair.test.ts",
+   "cases": 4,
+   "about": ""
+  },
+  {
    "path": "tests/civilizations/fundedCondition.test.ts",
    "cases": 2,
    "about": ""
@@ -1334,7 +1345,7 @@
   },
   {
    "path": "tests/config/starts.test.ts",
-   "cases": 9,
+   "cases": 12,
    "about": "Round 10 second addendum: three starts, start era capped at Atomic & Space, old presets as variants."
   },
   {
@@ -1344,7 +1355,7 @@
   },
   {
    "path": "tests/ecology/monsters.test.ts",
-   "cases": 4,
+   "cases": 5,
    "about": "Round 10 (mode audit): \"Realms of Legend\" promises a monster can be slain by a settlement."
   },
   {
@@ -1354,7 +1365,7 @@
   },
   {
    "path": "tests/ecology/predation.test.ts",
-   "cases": 51,
+   "cases": 53,
    "about": "Round 10 addendum (life audit): predators coexist with their prey."
   },
   {
@@ -1494,8 +1505,13 @@
   },
   {
    "path": "tests/politics/startDiplomacy.test.ts",
-   "cases": 6,
+   "cases": 8,
    "about": "Round 10 (mode audit): developed worlds start with a diplomatic past."
+  },
+  {
+   "path": "tests/population/bandMerge.test.ts",
+   "cases": 16,
+   "about": "Founders (round 11, Task 2): small human bands that meet within bandMergeRadius merge into the larger one; an emptied tribe ends as \"Merged into …\"."
   },
   {
    "path": "tests/population/development.test.ts",
@@ -1504,7 +1520,7 @@
   },
   {
    "path": "tests/population/disease.test.ts",
-   "cases": 4,
+   "cases": 5,
    "about": ""
   },
   {
@@ -1513,13 +1529,18 @@
    "about": "Round 10 (mode audit): seafaring nations send explorers."
   },
   {
+   "path": "tests/population/founders.test.ts",
+   "cases": 9,
+   "about": "Founders (round 11): the player places one person at a time, a woman or a man in an age band."
+  },
+  {
    "path": "tests/population/ledger.test.ts",
    "cases": 9,
    "about": "Population accounting (R12.4): for the world and for every civilization, Δ boundary population == Σ signed ledger components exactly (up to float rounding), across every way people are created, moved, transferred or removed."
   },
   {
    "path": "tests/population/pandemic.test.ts",
-   "cases": 5,
+   "cases": 8,
    "about": "Round 10 second addendum (Task 4): world pandemics."
   },
   {
@@ -1529,7 +1550,7 @@
   },
   {
    "path": "tests/powers/realWorld.test.ts",
-   "cases": 5,
+   "cases": 6,
    "about": "Round 10 addendum: Realistic and Observer worlds contain only what could exist in the real world: no fantasy peoples or monsters, no god-only horrors, no alien land or wildlife, no exotic matter."
   },
   {
@@ -1589,7 +1610,7 @@
   },
   {
    "path": "tests/scripts/checkpoint.test.ts",
-   "cases": 4,
+   "cases": 6,
    "about": "Round 10 addendum: long scripts checkpoint every 100 years so a container restart cannot lose a run."
   },
   {
@@ -1648,6 +1669,11 @@
    "about": "Round 10, Task 11: era typography."
   },
   {
+   "path": "tests/ui/founderPicker.test.ts",
+   "cases": 9,
+   "about": "Founders (round 11, task 3): the Humans picker and the hover hand's label."
+  },
+  {
    "path": "tests/ui/guide.test.ts",
    "cases": 3,
    "about": "Round 8: the interactive code guide (public/guide/, served at /guide/) keeps the game's security policy and its facts stay in step with the code (regenerate with `node tools/guide-facts.mjs`)."
@@ -1669,7 +1695,7 @@
   },
   {
    "path": "tests/ui/peoples.test.ts",
-   "cases": 3,
+   "cases": 4,
    "about": "Round 10: the HUD's nation count is honest."
   },
   {
@@ -1711,7 +1737,7 @@
   },
   {
    "path": "scripts/condition-audit.ts",
-   "lines": 284,
+   "lines": 288,
    "about": "Round 11 building-condition audit (spec section 6.3)."
   },
   {
@@ -1721,7 +1747,7 @@
   },
   {
    "path": "scripts/disease-audit.ts",
-   "lines": 161,
+   "lines": 164,
    "about": "Round 10 second addendum (Task 4): disease audit."
   },
   {
@@ -1735,8 +1761,13 @@
    "about": "Round 10 addendum: events audit."
   },
   {
+   "path": "scripts/founders-audit.ts",
+   "lines": 260,
+   "about": "Round 11 founders audit (task 4): does founder count and spread decide whether a Realistic world grows?"
+  },
+  {
    "path": "scripts/lib/checkpoint.ts",
-   "lines": 37,
+   "lines": 40,
    "about": "Round 10 addendum: resumable long runs."
   },
   {
@@ -1775,8 +1806,13 @@
    "about": "Headless simulation runner: prints a world summary every N years."
   },
   {
+   "path": "scripts/state-hash.ts",
+   "lines": 32,
+   "about": "Round 11 follow-ups: a world-state hash probe."
+  },
+  {
    "path": "scripts/wild-audit.ts",
-   "lines": 70,
+   "lines": 69,
    "about": "Task 5 (owner options A + C, 2026-11-25): natural-world check."
   },
   {

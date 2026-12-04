@@ -136,9 +136,11 @@ export function spawnHerd(sim: Sim, key: string, x: number, y: number, count?: n
 
 /** Carrying capacity of a herd where it stands: room for its species, less for each rival herd of it within 5 tiles. */
 export function herdCapacity(sim: Sim, h: Herd, sp: SpeciesDef = SPECIES_BY_KEY[h.species]): number {
-  const rivals = countSpeciesNear(sim, h.x, h.y, 5, h.species, h);
-  return (sp.maxHerd * 1.3) / (1 + rivals * 0.5);
+  return herdCapacityOf(sp, countSpeciesNear(sim, h.x, h.y, 5, h.species, h));
 }
+
+/** A herd's room for `rivals` herds of its species within 5 tiles (the seeding and the monthly capacity share it). */
+export const herdCapacityOf = (sp: SpeciesDef, rivals: number): number => (sp.maxHerd * 1.3) / (1 + rivals * 0.5);
 
 /**
  * What predators may take from a prey herd in a month (task 5, owner option C): tied to what the herd can replace. A
@@ -155,7 +157,8 @@ export function preyReplaceable(sim: Sim, p: Herd): number {
   if (hab <= 0.2) return 0;
   const K = herdCapacity(sim, p, q);
   const n = Math.min(p.count, K / 2);
-  const surplus = ((n * q.growth * (0.6 + 0.8 * p.genes[4]) * hab * (1 - n / K)) / 12) * Math.min(1, (2 * p.count) / K);
+  // growth needs a fed herd (ecology's monthly update grows only at fed >= 0.75), so an unfed one replaces less
+  const surplus = ((n * q.growth * (0.6 + 0.8 * p.genes[4]) * hab * (1 - n / K)) / 12) * Math.min(1, (2 * p.count) / K) * Math.min(1, (p.fed ?? 1) / 0.75);
   return Math.max(0, Math.min(surplus, p.count - K * BALANCE.predationRefuge));
 }
 
@@ -165,6 +168,7 @@ export function preyReplaceable(sim: Sim, p: Herd): number {
  * crocodiles); a hunter with a prey list (`eats`: seals) takes only those species.
  */
 export function hunts(sp: SpeciesDef, q: SpeciesDef | undefined): boolean {
+  if (sp.diet === 'herbivore') return false; // grazers hunt nothing (a deer took deer's share before this guard)
   if (!q || q.diet !== 'herbivore' || q.flying) return false;
   if (sp.eats) return sp.eats.includes(q.key); // pre-review fix: seals eat fish, not whales
   return !!q.aquatic === !!sp.aquatic || (!!sp.fishes && q.key === 'fish');
@@ -200,14 +204,15 @@ export function preyShare(sim: Sim, p: Herd, h: Herd): number {
   const r = preyReplaceable(sim, p);
   if (r <= 0) return 0;
   const sp = SPECIES_BY_KEY[h.species];
-  const need = sp ? huntNeed(h, sp) : Math.max(0.5, h.count * BALANCE.preyPerPredator);
-  const reach = sp?.diet === 'omnivore' ? 2.5 : BALANCE.huntReach;
-  const counted = !!sp && h.owner === 0 && (p.x - h.x) ** 2 + (p.y - h.y) ** 2 <= reach * reach;
+  if (!sp || !hunts(sp, SPECIES_BY_KEY[p.species])) return 0; // only a hunter of this prey takes a share
+  const need = huntNeed(h, sp);
+  const reach = sp.diet === 'omnivore' ? 2.5 : BALANCE.huntReach;
+  const counted = h.owner === 0 && (p.x - h.x) ** 2 + (p.y - h.y) ** 2 <= reach * reach;
   return (r * need) / Math.max(need, huntDemand(sim, p) + (counted ? 0 : need));
 }
 
 /** Tiles a predator searches for prey standing in its habitat, and for a way home (design 6.3). */
-const HOME_SEARCH = 12;
+export const HOME_SEARCH = 12;
 /** Tiles a predator ranges for any prey of its realm once home has none (design 6.3). */
 const RANGE_SEARCH = 24;
 
@@ -520,6 +525,7 @@ export function herdsMonthly(sim: Sim): void {
       const herbFed = h.count * sp.graze > 0 ? got / (h.count * sp.graze) : 1;
       fed = sp.diet === 'omnivore' ? Math.max(fed * 0.5, herbFed) : herbFed;
     }
+    h.fed = fed; // read by preyReplaceable next month
     // logistic growth vs starvation and climate stress
     const capacity = herdCapacity(sim, h, sp);
     if (fed >= 0.75 && hab > 0.2) h.count += (h.count * sp.growth * (0.6 + 0.8 * h.genes[4]) * hab * (1 - h.count / capacity)) / 12;

@@ -2,7 +2,8 @@
  * Round 10 second addendum: three starts, start era capped at Atomic & Space, old presets as variants.
  */
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { PRESETS, START_VARIANTS, MAX_START_ERA, clampStartEra, eraPeopleDefault, presetByKey, defaultConfig, randomizeConfig } from '../../src/config/laws';
+import { PRESETS, START_VARIANTS, MAX_START_ERA, clampStartEra, eraPeopleDefault, presetByKey, defaultConfig, randomizeConfig, alienOff, fantasyBeforeAlien } from '../../src/config/laws';
+import { createWorldAsync } from '../../src/ui/worldFactory';
 import { SCENARIOS } from '../../src/scenarios/scenarios';
 import { makeSim } from '../helpers';
 import { TECH_BY_ID } from '../../src/technology/techData';
@@ -55,11 +56,21 @@ describe('starts', () => {
 
   it('createWorld clamps an over-cap era', () => {
     const c = defaultConfig(); c.gen.width = 64; c.gen.height = 64; c.gen.seed = 'cap-14';
-    c.settings.startEra = 14;
+    c.settings.startEra = 14; c.settings.startCivs = 10;
     const w = createSimulation(c).w;
     expect(w.meta.settings.startEra).toBeLessThanOrEqual(10);
     const eras = [...w.civs.values()].map((v) => v.era);
     expect(Math.max(...eras)).toBeLessThanOrEqual(10);
+    // the clamped era-10 start really holds developed nations (era 9 or later), not just a capped number
+    expect(eras.filter((e) => e >= 9).length).toBeGreaterThanOrEqual(9);
+  });
+
+  it('the era people defaults are the peoples of the variant stops (Age of Kingdoms 4, Industrializing 7, Modern 10)', () => {
+    for (const key of ['kingdoms', 'industrial', 'modern'] as const) {
+      const v = START_VARIANTS.find((x) => x.key === key)!;
+      const c = defaultConfig(); presetByKey('god')!.apply(c); v.apply(c);
+      expect(eraPeopleDefault('god', c.settings.startEra), key).toBe(c.settings.startCivs);
+    }
   });
 
   it('era people defaults', () => {
@@ -88,6 +99,33 @@ describe('starts', () => {
 
   it('developTo respects the world rules (no speculative tech when it is off)', () => {
     const sim = makeSim('starts-rules', 64, (c) => { c.settings.startEra = 12; c.settings.realism = 'plausible'; c.laws.speculativeTech = false; });
-    for (const civ of sim.w.civs.values()) for (const id of Object.keys(civ.techs)) if (civ.techs[id].known) expect(TECH_BY_ID.get(id)?.realism, id).not.toBe('speculative');
+    for (const civ of sim.w.civs.values()) for (const id of Object.keys(civ.techs)) if (civ.techs[id].known) {
+      expect(TECH_BY_ID.get(id), `known tech ${id} is in the catalogue`).toBeDefined(); // else the next check passes for nothing
+      expect(TECH_BY_ID.get(id)!.realism, id).not.toBe('speculative');
+    }
   });
 });
+
+describe('starts: the New World toggles and the caller config', () => {
+  it('turning the alien planet off restores the god-mode peoples and the fantasy toggles it found before', () => {
+    const c = defaultConfig(); presetByKey('god')!.apply(c);
+    c.settings.fantasy = true; c.gen.fantasy = true; c.laws.fantasyCreatures = true; // the player had fantasy on
+    const before = fantasyBeforeAlien(c);
+    START_VARIANTS.find((v) => v.key === 'alien')!.apply(c);
+    expect(c.settings.startCivs).toBe(6);
+    alienOff(c, 'god', before);
+    expect(c.settings.alien).toBe(false);
+    expect(c.settings.startCivs).toBe(5);
+    expect(c.settings.fantasy).toBe(true);
+    expect(c.laws.fantasyCreatures).toBe(true);
+  });
+
+  it('createWorldAsync clamps and normalizes a copy: the caller config is left as it was', async () => {
+    const c = defaultConfig(); c.gen.width = 64; c.gen.height = 64; c.gen.seed = 'copy-1';
+    c.settings.startEra = 14; c.settings.startCivs = 10;
+    const before = structuredClone(c);
+    await createWorldAsync(c);
+    expect(c).toEqual(before);
+  }, 120000);
+});
+

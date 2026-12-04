@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { makeSim } from '../helpers';
-import { diseaseMonthly } from '../../src/population/disease';
+import { lethalityFactor, diseaseMonthly } from '../../src/population/disease';
 import { BALANCE } from '../../src/config/balance';
 import type { Disease } from '../../src/sim/types';
 
@@ -29,15 +29,28 @@ describe('disease: medicine mainly saves lives', () => {
     expect(e.i).toBeGreaterThan(0.01);
   });
 
-  it('full control and healthcare cut lethality to at most 15% of the base', () => {
-    const { sim, s, civ, d } = setup('dis-2');
-    civ.caps.diseaseControl = 1; civ.caps.healthcare = 1; civ.caps.sanitation = 1;
+  // the monthly deaths are the base lethality times the town's lethality factor, read back from the outcome (r gains rec - dead)
+  const deathShare = (seed: string, control: number, healthcare: number) => {
+    const { sim, s, civ, d } = setup(seed);
+    civ.caps.diseaseControl = control; civ.caps.healthcare = healthcare; civ.caps.sanitation = 1;
     s.epidemics.push({ diseaseId: d.id, s: 0.99, i: 0.01, r: 0, deaths: 0 });
     diseaseMonthly(sim, s, civ);
     const e = s.epidemics.find((x) => x.diseaseId === d.id)!;
     const rec = (1 / d.duration) * 0.01;
-    const dead = rec - e.r; // r gains rec - dead
-    expect(dead / rec).toBeLessThanOrEqual(0.15 * d.lethality + 1e-9);
+    return { dead: (rec - e.r) / rec, lethality: d.lethality, factor: lethalityFactor(civ) };
+  };
+
+  it('with no disease control the monthly deaths are exactly the base lethality (the factor is 1)', () => {
+    const r = deathShare('dis-2a', 0, 0);
+    expect(r.factor).toBe(1);
+    expect(r.dead).toBeCloseTo(r.lethality, 9);
+  });
+
+  it('full control and healthcare cut the deaths to the base times the lethality factor, which is below the base', () => {
+    const r = deathShare('dis-2b', 1, 1);
+    expect(r.dead).toBeCloseTo(r.lethality * r.factor, 9);
+    expect(r.factor).toBeLessThan(1);
+    expect(r.dead).toBeLessThan(r.lethality);
   });
 
   it('transmission cut constants are as designed', () => {

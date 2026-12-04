@@ -404,17 +404,52 @@ describe('predators hunt at home first, then range, and go back (design 6.3)', (
     expect(bigcat.tx).toBeCloseTo(d.x, 5); expect(bigcat.ty).toBeCloseTo(d.y, 5);
   });
 
-  it('the second search keeps to the predator realm: a land cat ignores sea fish and a seal ignores deer', () => {
+  it('the second search keeps to the predator realm: a land cat ignores sea fish, and a seal ignores deer', () => {
     const sim = world('hunt-realm', true);
     const { m, bigcat } = cat(sim);
     pin(sim, bigcat, true);
     let sea = -1;
     for (let j = 0; j < m.n && sea < 0; j++) if (m.isWater(j) && Math.hypot(m.xOf(j) - bigcat.x, m.yOf(j) - bigcat.y) < 22) sea = j;
-    if (sea >= 0) {
-      const fish = spawnHerd(sim, 'fish', m.xOf(sea), m.yOf(sea), 200)!;
-      pickTarget(sim, bigcat);
-      expect(Math.hypot(bigcat.tx - fish.x, bigcat.ty - fish.y)).toBeGreaterThan(0.5);
-    }
+    // the scene must exist: a missing sea would make both checks below pass for nothing
+    expect(sea, 'a sea tile within 22 tiles of the cat').toBeGreaterThanOrEqual(0);
+    const fish = spawnHerd(sim, 'fish', m.xOf(sea), m.yOf(sea), 200)!;
+    pickTarget(sim, bigcat);
+    expect(Math.hypot(bigcat.tx - fish.x, bigcat.ty - fish.y)).toBeGreaterThan(0.5);
+    // the seal side: a deer herd on land beside the sea is no food for a seal (eats: fish only)
+    const seal = spawnHerd(sim, 'seal', m.xOf(sea), m.yOf(sea), 16)!;
+    const shore = (() => { let t = -1; m.forRadius(m.xOf(sea), m.yOf(sea), 2, (j) => { if (t < 0 && !m.isWater(j)) t = j; }); return t; })();
+    expect(shore, 'a land tile beside the sea').toBeGreaterThanOrEqual(0);
+    const deer2 = spawnHerd(sim, 'deer', m.xOf(shore), m.yOf(shore), 30)!;
+    pickTarget(sim, seal);
+    expect(Math.hypot(seal.tx - deer2.x, seal.ty - deer2.y)).toBeGreaterThan(0.5);
+    // deer are not aquatic, so the habitat rule alone would not catch a seal taking them; the eats list is the guard that
+    // fails without it (a whale is aquatic, so only the eats list keeps a seal off it)
+    expect(hunts(SPECIES_BY_KEY.seal, SPECIES_BY_KEY.whale), 'seal eats list excludes whales').toBe(false);
+  });
+
+  it('a prey herd that is not fed replaces less: a starving deer herd yields nothing, a fed one yields what it always did', () => {
+    const sim = world('prey-fed', true);
+    const m = sim.w.map;
+    const i = site(sim, (j) => m.terrain[j] === T.FOREST && m.temp[j] > 2 && m.temp[j] < 18);
+    const d = spawnHerd(sim, 'deer', m.xOf(i), m.yOf(i), 30)!;
+    const full = preyReplaceable(sim, d);
+    expect(full, 'the deer herd can replace something when fed').toBeGreaterThan(0);
+    d.fed = 1;
+    expect(preyReplaceable(sim, d)).toBeCloseTo(full, 12);
+    d.fed = 0.3;
+    expect(preyReplaceable(sim, d)).toBeLessThan(full);
+    d.fed = 0;
+    expect(preyReplaceable(sim, d)).toBe(0);
+  });
+
+  it('a herd that does not hunt (deer) takes no share of the kills of another herd', () => {
+    const sim = world('prey-share-realm', true);
+    const m = sim.w.map;
+    const i = site(sim, (j) => m.terrain[j] === T.FOREST && m.temp[j] > 2 && m.temp[j] < 18);
+    const prey = spawnHerd(sim, 'deer', m.xOf(i), m.yOf(i), 30)!;
+    const grazer = spawnHerd(sim, 'deer', m.xOf(i), m.yOf(i), 10)!;
+    expect(preyReplaceable(sim, prey), 'the prey can be replaced').toBeGreaterThan(0); // else the zero share is trivial
+    expect(preyShare(sim, prey, grazer)).toBe(0);
   });
 
   it('(c) with no prey within 24 it picks a habitat tile', () => {
@@ -460,28 +495,28 @@ describe('predators hunt at home first, then range, and go back (design 6.3)', (
     expect(month(50)).toBe(0); // a full herd: what it replaces in a month is a real meal for one cat (task 5: was 400 deer for 8 cats)
   });
 
-  it('with no prey anywhere a predator stays in its home range and starves slowly (24 months)', () => {
+  it('with no prey anywhere a predator stays near its home range and starves out within 24 months (the pack is gone by then)', () => {
     const sim = world('hunt-none', true);
-    const { m, bigcat } = cat(sim);
+    const { bigcat } = cat(sim);
     const hab = (h: { x: number; y: number }) => habitat(sim, SPECIES_BY_KEY.bigcat, tileAt(sim, h.x, h.y));
     expect(hab(bigcat)).toBeGreaterThanOrEqual(0.2);
     const x0 = bigcat.x, y0 = bigcat.y;
-    let maxD = 0, outside = 0, ticks = 0;
+    let maxD = 0, outside = 0, ticks = 0, goneMonth = -1;
     for (let mo = 0; mo < 24; mo++) {
       for (let t = 0; t < 10; t++) {
         sim.runTicks(1); ticks++;
         const h = sim.w.herds.get(bigcat.id);
-        if (!h) break;
+        if (!h) { if (goneMonth < 0) goneMonth = mo; continue; }
         maxD = Math.max(maxD, Math.hypot(h.x - x0, h.y - y0));
         if (hab(h) < 0.2) outside++;
+        expect(h.count, `no growth without food (month ${mo})`).toBeLessThan(3.0001);
       }
     }
-    const h = sim.w.herds.get(bigcat.id);
-    expect(m.w).toBeGreaterThan(0);
-    // 24 months with a 12-tile home search and no prey to chase: never across the map, and almost never out of habitat
+    // it does not wander across the map while it starves, and it is almost never out of habitat
     expect(maxD).toBeLessThan(30);
     expect(outside / ticks).toBeLessThan(0.1);
-    if (h) expect(h.count).toBeLessThan(3.0001); // it does not grow without food
+    // a pack with no prey starves out (the old version skipped this branch when the herd was gone, and hid it)
+    expect(goneMonth, 'the pack is gone within 24 months').toBeGreaterThanOrEqual(0);
   }, 120000);
 });
 

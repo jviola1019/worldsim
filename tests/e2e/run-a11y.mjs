@@ -21,7 +21,7 @@ const results = [];
 const minor = [];
 const check = (name, ok, info = '') => { results.push({ name, ok }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${info ? ' — ' + info : ''}`); };
 
-async function audit(page, label) {
+async function audit(page, label, selector = null) {
   // measure the settled page: an entrance animation (sheets fade in over 200 ms) would read as low contrast
   // on a slower machine (seen on CI: the Laws sheet was audited mid-fade)
   // only finite animations: the broadcast feed's on-air dot and ticker loop forever, and awaiting their
@@ -33,7 +33,7 @@ async function audit(page, label) {
     new Promise((r) => setTimeout(r, 3000)),
   ]));
   await page.evaluate(AXE);
-  const r = await page.evaluate((tags) => window.axe.run(document, { runOnly: { type: 'tag', values: tags }, resultTypes: ['violations'] }), TAGS);
+  const r = await page.evaluate(([tags, sel]) => window.axe.run(sel ? document.querySelector(sel) : document, { runOnly: { type: 'tag', values: tags }, resultTypes: ['violations'] }), [TAGS, selector]);
   const bad = r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
   for (const v of r.violations.filter((x) => !bad.includes(x))) minor.push({ where: label, id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.length, sample: v.nodes[0]?.target });
   check(`axe ${label}`, bad.length === 0, bad.map((v) => `${v.id} (${v.impact}, ${v.nodes.length}): ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')}`).join('; '));
@@ -77,7 +77,9 @@ async function run(label, ctxOpts) {
   // the era confirmation: axe on the open dialog, and Escape closes it
   await page.getByRole('slider', { name: 'Start in era' }).fill('7');
   await page.getByText('Create world').click();
-  await page.getByRole('dialog', { name: /^Start in the/ }).waitFor({ timeout: 5000 }).catch(() => {});
+  // a failed open must fail the run: without this check the audit and Escape step below pass on an empty page
+  const eraDialogOpened = await page.getByRole('dialog', { name: /^Start in the/ }).waitFor({ timeout: 5000 }).then(() => true, () => false);
+  check(`${label}: era confirmation dialog opened`, eraDialogOpened);
   await audit(page, `${label}: new world (era confirmation)`);
   await page.keyboard.press('Escape');
   await page.waitForTimeout(200);
@@ -87,6 +89,11 @@ async function run(label, ctxOpts) {
   await audit(page, `${label}: game HUD (god mode)`);
   await page.locator('.cat').first().click();
   await audit(page, `${label}: dock tools open`);
+  // founders: the Humans picker (two labelled radio groups, the band button, the live text) audited on its own
+  await page.getByLabel('Peoples').click();
+  await page.locator('.tool', { hasText: 'Humans' }).first().click();
+  await audit(page, `${label}: founders picker`, '.founder-picker');
+  await page.locator('.tool', { hasText: 'Inspect' }).first().click();
   await page.keyboard.press('Escape');
   for (const [name, sheet] of [['Map layers', 'layers'], ['Nations', 'nations'], ['History', 'history'], ['News feed', 'feed (carving)'], ['Statistics', 'statistics'], ['Menu', 'menu']]) {
     await page.getByLabel(name, { exact: true }).click();

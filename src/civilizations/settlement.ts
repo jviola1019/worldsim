@@ -250,7 +250,8 @@ const qScratch = new Float64Array(AGE_BANDS);
 export function townFertility(sim: Sim, s: Settlement, civ: Civ, q0: number, adequacy: number): number {
   // round 11 famine v4: a nation short of food this year (unmet need share, year to date) grows less
   const short = civ.acc.foodNeed > 0 ? clamp01(civ.acc.foodShort / civ.acc.foodNeed) : 0;
-  return tfrFor(civ, s, q0, adequacy, s.species) * birthPaceMult(sim.w.meta.settings, fertilityTransition(civ, s, q0)) * (1 - BALANCE.growthDeficitCut * short);
+  const transition = fertilityTransition(civ, s, q0); // once per settlement-month: tfrFor and the pace lever both use it
+  return tfrFor(civ, s, q0, adequacy, s.species, transition) * birthPaceMult(sim.w.meta.settings, transition) * (1 - BALANCE.growthDeficitCut * short);
 }
 
 /** The monthly cycle of one settlement. */

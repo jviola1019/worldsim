@@ -147,6 +147,8 @@ describe('Slow pace in a developed world', () => {
     // adopted (0.35 + 0.35, the most the tech tree gives); the lever then takes under 4%
     const modern = fixedTown(10, { education: 0.9, prosperity: 2, pop: 300000 }, 0.004, 0.7);
     expect(modern.standard).toBeLessThan(2.6); // through the transition
+    // margin: the measured ratio is 0.963 (the lever takes 3.7% in this town); the threshold is 0.95, so the margin is 1.3
+    // points. The town is fixed and the formula is deterministic, so this is a margin on the formula, not on a random draw.
     expect(modern.slow / modern.standard).toBeGreaterThan(0.95);
     // pre-modern: unschooled farming village with pre-modern child mortality (era 3)
     const early = fixedTown(3, { education: 0, prosperity: 1, pop: 2000 }, 0.06, 0);
