@@ -6,99 +6,98 @@ Worlds 6 x 150 years, Observer start at era 1, 128x128, seeds cond-a..cond-f.
 
 | Band | Requirement | Measured | Result |
 |---|---|---|---|
-| B1 | rushed buildings collapse at least 2x as often as unrushed ones (collapse hazard per standing building-year, rushed against not; owner 2026-12-03) | ratio 7.92 (rushed 4.322 vs unrushed 0.546 per 1,000 building-years; collapses 164 rushed of 2199; rushed building-years 37947, unrushed 3729893) | PASS |
-| B2 | mean rushPropensity of authoritarian, junta, one-party and dictatorship nations exceeds that of democracies | authoritarian 0.663 (n=7) vs democratic 0.234 (n=5094) | PASS |
-| B3 | at least one city failure or transfer across the worlds | 0 failures, 38 transfers | PASS |
-| B4 | no world loses more than 10 % of housing to condFactor alone | worst world 3.02 % (per world: 3.02, 1.62, 2.43, 1.70, 2.01, 2.41 %) | PASS |
-| B5 | funded cities hold Fair: mean condition of settlements in nations at or above defaultInfraShare is at least 0.5 at the horizon, in every world (owner 2026-12-03) | per world: 0.576, 0.617, 0.547, 0.640, 0.534, 0.567 (settlements 26, 34, 18, 28, 13, 20) | PASS |
+| B1 | rushed buildings collapse at least 2x as often as unrushed ones (collapse hazard per standing building-year, rushed against not; numerator = collapse events over the run, denominator = year-end samples; owner 2026-12-03) | n/a (no rushed or no unrushed building-years, or no collapses) | FAIL |
+| B2 | mean rushPropensity of authoritarian, junta, one-party and dictatorship nations exceeds that of democracies | authoritarian 0.548 (n=6) vs democratic 0.257 (n=5306) | PASS |
+| B3 | at least one city failure or transfer across the worlds | 1 failures, 36 transfers | PASS |
+| B4 | no world loses more than 10 % of housing to condFactor alone | worst world 1.02 % (per world: 0.56, 1.02, 0.75, 0.53, 0.42, 0.85 %) | PASS |
+| B5 | funded cities hold Fair: mean condition of settlements in nations at or above defaultInfraShare is at least 0.5 at the horizon, in every world (funded = share at the horizon, endpoint selection; owner 2026-12-03) | per world: 0.585, 0.603, 0.542, 0.662, 0.596, 0.541 (settlements 19, 23, 21, 38, 19, 12) | PASS |
 
 ## Collapses per century
 
-- all: 244.33 (2199 in 900 world-years)
-- rushed: 18.22
-- not rushed: 226.11
+- all: 123.11 (1108 in 900 world-years)
+- rushed: 0.00
+- not rushed: 123.11
 
 ## Rushed share by government form (mean over city-years)
 
 | Form | City-years | Mean rushed share |
 |---|---|---|
-| republic | 18745 | 1.16 % |
-| theocracy | 10620 | 1.21 % |
-| democracy | 10234 | 0.87 % |
-| federation | 4961 | 0.34 % |
-| monarchy | 4414 | 2.40 % |
-| oligarchy | 2185 | 1.98 % |
-| empire | 249 | 1.89 % |
-| city_state | 176 | 0.57 % |
-| tribe | 43 | 0.00 % |
-| junta | 21 | 5.16 % |
+| republic | 20340 | 0.00 % |
+| democracy | 12405 | 0.00 % |
+| theocracy | 6438 | 0.00 % |
+| federation | 3272 | 0.00 % |
+| oligarchy | 3020 | 0.00 % |
+| monarchy | 3003 | 0.00 % |
+| city_state | 306 | 0.00 % |
+| tribe | 66 | 0.00 % |
+| chiefdom | 53 | 0.00 % |
+| junta | 13 | 0.00 % |
 | dictatorship | 10 | 0.00 % |
-| band | 5 | 0.00 % |
+| band | 4 | 0.00 % |
 
 ## B1 diagnostics (all worlds)
 
-- rush_start events: 9
-- planning checks (settlement-years, sampled at year end): 51663; at propensity x pressure >= 1: 2372 (4.59 %)
-- standing building-years: rushed 37947, unrushed 3729893; rushed share 1.01 %
-- collapses per 1,000 building-years: rushed 4.322, unrushed 0.546, ratio 7.92
-- repairs completed: 74970
+- rush_start events: 0
+- planning checks (settlement-years, sampled at year end): 48930; at propensity x pressure >= 1: 0 (0.00 %)
+- standing building-years: rushed 0, unrushed 3822605; rushed share 0.00 %
+- collapses per 1,000 building-years: rushed n/a, unrushed 0.290, ratio n/a
+- repairs completed: 83540
 - rushed share of standing buildings by year (worlds pooled, every 50 years):
-  - y50: 1.21 %
-  - y100: 0.64 %
-  - y150: 0.49 %
+  - y50: 0.00 %
+  - y100: 0.00 %
+  - y150: 0.00 %
 
 ## Mean city condition over time (mean over worlds)
 
 | Year | Mean cond |
 |---|---|
-| 50 | 0.712 |
-| 100 | 0.595 |
-| 150 | 0.569 |
+| 50 | 0.733 |
+| 100 | 0.604 |
+| 150 | 0.594 |
 
 ## Transfers and city failures (propensity before and after)
 
-Transfers 38; propensity crosses 1 in 0.
+Transfers 36; propensity crosses 1 in 0.
 
 | World | Year | Settlement | From civ | To civ | Cause | Propensity before | Propensity after | Crosses 1 |
 |---|---|---|---|---|---|---|---|---|
-| 0 | 31 | 14 | 4 | 6 | Ceded in the peace of The Skeadreast Resource War | 0.328 | 0.375 | no |
-| 0 | 38 | 43 | 3 | 6 | Ceded in the peace of The Giakgrad Resource War | 0.320 | 0.326 | no |
-| 0 | 50 | 37 | 5 | 3 | Ceded in the peace of The Chordton Border War | 0.345 | 0.297 | no |
-| 1 | 28 | 5 | 1 | 6 | Ceded in the peace of The Theaflen Border War | 0.368 | 0.283 | no |
-| 1 | 55 | 27 | 8 | 5 | Ceded in the peace of The Vrerddam Resource War | 0.305 | 0.224 | no |
-| 1 | 55 | 38 | 8 | 5 | Ceded in the peace of The Vrerddam Resource War | 0.305 | 0.224 | no |
-| 1 | 55 | 41 | 8 | 5 | Ceded in the peace of The Vrerddam Resource War | 0.305 | 0.224 | no |
-| 1 | 63 | 27 | 5 | 9 | Secession | 0.217 | 0.314 | no |
-| 1 | 72 | 27 | 9 | 1 | Annexation after defeat | 0.347 | 0.242 | no |
-| 1 | 77 | 27 | 1 | 10 | Secession | 0.235 | 0.233 | no |
-| 1 | 97 | 43 | 7 | 11 | Secession | 0.177 | 0.179 | no |
-| 1 | 115 | 20 | 5 | 1 | Ceded in the peace of The Gliglesioth War of Revenge | 0.156 | 0.190 | no |
-| 1 | 122 | 20 | 1 | 12 | Secession | 0.189 | 0.192 | no |
-| 1 | 123 | 20 | 12 | 1 | Annexation after defeat | 0.192 | 0.189 | no |
-| 1 | 124 | 20 | 1 | 13 | Secession | 0.189 | 0.190 | no |
-| 1 | 125 | 20 | 13 | 1 | Annexation after defeat | 0.190 | 0.191 | no |
-| 1 | 130 | 20 | 1 | 14 | Secession | 0.194 | 0.196 | no |
-| 2 | 27 | 13 | 3 | 5 | Ceded in the peace of The Zhaikwe Border War | 0.293 | 0.442 | no |
-| 2 | 27 | 49 | 3 | 5 | Ceded in the peace of The Zhaikwe Border War | 0.293 | 0.442 | no |
-| 2 | 27 | 54 | 3 | 5 | Ceded in the peace of The Zhaikwe Border War | 0.293 | 0.442 | no |
-| 2 | 28 | 54 | 5 | 9 | Secession | 0.442 | 0.433 | no |
-| 2 | 40 | 37 | 5 | 4 | Ceded in the peace of The Cydeasia Border War | 0.394 | 0.323 | no |
-| 2 | 49 | 12 | 3 | 7 | Ceded in the peace of The Uixcast Border War | 0.232 | 0.215 | no |
-| 2 | 115 | 65 | 5 | 10 | Secession | 0.189 | 0.189 | no |
-| 3 | 14 | 42 | 6 | 7 | Ceded in the peace of The Suitatal Resource War | 0.492 | 0.482 | no |
-| 3 | 14 | 44 | 6 | 7 | Ceded in the peace of The Suitatal Resource War | 0.492 | 0.482 | no |
-| 3 | 65 | 60 | 5 | 4 | Ceded in the peace of The Caflend War of Revenge | 0.238 | 0.326 | no |
-| 3 | 92 | 35 | 6 | 7 | Ceded in the peace of The Tysiltvik Border War | 0.224 | 0.158 | no |
-| 3 | 92 | 48 | 6 | 7 | Ceded in the peace of The Tysiltvik Border War | 0.224 | 0.158 | no |
-| 3 | 92 | 66 | 6 | 7 | Ceded in the peace of The Tysiltvik Border War | 0.224 | 0.158 | no |
-| 4 | 87 | 24 | 8 | 7 | Annexation after defeat | 0.213 | 0.187 | no |
-| 4 | 88 | 24 | 7 | 9 | Secession | 0.187 | 0.184 | no |
-| 4 | 123 | 24 | 9 | 7 | Annexation after defeat | 0.272 | 0.087 | no |
-| 4 | 135 | 24 | 7 | 10 | Secession | 0.099 | 0.099 | no |
-| 5 | 86 | 25 | 7 | 9 | Joined the secession | 0.172 | 0.296 | no |
-| 5 | 86 | 26 | 7 | 9 | Secession | 0.172 | 0.296 | no |
-| 5 | 92 | 25 | 9 | 2 | Ceded in the peace of The Caifakhai War of Reunification | 0.306 | 0.296 | no |
-| 5 | 99 | 25 | 2 | 10 | Secession | 0.297 | 0.297 | no |
+| 0 | 108 | 33 | 2 | 3 | Ceded in the peace of The Goutiakrum Border War | 0.549 | 0.549 | no |
+| 1 | 89 | 26 | 8 | 9 | Secession | 0.168 | 0.175 | no |
+| 1 | 90 | 26 | 9 | 8 | Annexation after defeat | 0.175 | 0.165 | no |
+| 1 | 95 | 26 | 8 | 10 | Secession | 0.161 | 0.160 | no |
+| 2 | 8 | 28 | 5 | 4 | Ceded in the peace of The Byjeird Border War | 0.494 | 0.370 | no |
+| 2 | 17 | 27 | 8 | 1 | Ceded in the peace of The Phausvai Border War | 0.399 | 0.461 | no |
+| 2 | 39 | 59 | 5 | 4 | Ceded in the peace of The Tritleith Resource War | 0.284 | 0.267 | no |
+| 2 | 45 | 59 | 4 | 9 | Secession | 0.251 | 0.355 | no |
+| 2 | 46 | 59 | 9 | 4 | Annexation after defeat | 0.355 | 0.243 | no |
+| 3 | 15 | 41 | 4 | 9 | Secession | 0.514 | 0.503 | no |
+| 3 | 16 | 41 | 9 | 4 | Annexation after defeat | 0.503 | 0.505 | no |
+| 3 | 26 | 41 | 4 | 10 | Secession | 0.453 | 0.447 | no |
+| 3 | 40 | 34 | 3 | 4 | Ceded in the peace of The Broudal Border War | 0.368 | 0.358 | no |
+| 3 | 40 | 35 | 3 | 4 | Ceded in the peace of The Broudal Border War | 0.368 | 0.358 | no |
+| 3 | 45 | 34 | 4 | 11 | Joined the secession | 0.340 | 0.329 | no |
+| 3 | 45 | 35 | 4 | 11 | Secession | 0.340 | 0.329 | no |
+| 3 | 63 | 46 | 4 | 12 | Secession | 0.247 | 0.242 | no |
+| 3 | 70 | 55 | 4 | 13 | Secession | 0.220 | 0.217 | no |
+| 3 | 71 | 57 | 4 | 14 | Secession | 0.217 | 0.217 | no |
+| 3 | 72 | 57 | 14 | 4 | Annexation after defeat | 0.217 | 0.210 | no |
+| 3 | 76 | 57 | 4 | 15 | Secession | 0.202 | 0.201 | no |
+| 3 | 77 | 48 | 4 | 16 | Secession | 0.199 | 0.198 | no |
+| 3 | 77 | 57 | 15 | 4 | Annexation after defeat | 0.201 | 0.196 | no |
+| 3 | 82 | 64 | 4 | 17 | Secession | 0.187 | 0.188 | no |
+| 3 | 83 | 64 | 17 | 4 | Annexation after defeat | 0.188 | 0.183 | no |
+| 3 | 88 | 64 | 4 | 18 | Secession | 0.176 | 0.175 | no |
+| 3 | 107 | 67 | 4 | 19 | Secession | 0.165 | 0.163 | no |
+| 3 | 110 | 57 | 4 | 20 | Secession | 0.164 | 0.163 | no |
+| 4 | 33 | 15 | 3 | 8 | Ceded in the peace of The Tlestovrond Resource War | 0.235 | 0.356 | no |
+| 4 | 40 | 20 | 4 | 1 | Ceded in the peace of The Krebeidean Border War | 0.309 | 0.365 | no |
+| 4 | 40 | 39 | 4 | 1 | Ceded in the peace of The Krebeidean Border War | 0.309 | 0.365 | no |
+| 4 | 44 | 20 | 1 | 9 | Secession | 0.343 | 0.333 | no |
+| 4 | 56 | 20 | 9 | 4 | Annexation after defeat | 0.325 | 0.255 | no |
+| 4 | 89 | 26 | 6 | 4 | Annexation after defeat | 0.507 | 0.187 | no |
+| 4 | 89 | 27 | 6 | 4 | Annexation after defeat | 0.507 | 0.187 | no |
+| 5 | 133 | 48 | 4 | 9 | Secession | 0.170 | 0.166 | no |
 
 | World | Year | Settlement | Civ | Cause |
 |---|---|---|---|---|
+| 1 | 146 | 26 | 10 | (none logged) |
