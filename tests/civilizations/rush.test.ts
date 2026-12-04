@@ -108,7 +108,7 @@ describe('rushed construction (urban.ts planner)', () => {
     expect(m.bldFlags[tile] & BLDF.RUSHED).toBeTruthy();
   });
 
-  it('homelessness alone never rushes: pressure is capped at 1, so a 0.5-propensity nation does not rush (owner decision 2026-12-04)', () => {
+  it('homelessness alone never rushes a nation whose lean is ≤ 1: pressure is capped at 1, so a 0.5-propensity nation does not rush (owner decision 2026-12-04)', () => {
     const { sim, s, civ } = setup();
     s.pop = 1000;
     s.housing = 400; // homeless share 0.6: uncapped pressure 4
@@ -134,7 +134,7 @@ describe('rushed construction (urban.ts planner)', () => {
     expect(s.construction!.rush).toBe(true);
   });
 
-  it('a nation above propensity 1 rushes under full homelessness pressure', () => {
+  it('R-C7: a nation whose own lean is above 1 (command state) still rushes under full homelessness pressure', () => {
     const { sim, s, civ } = setup();
     s.pop = 1000;
     s.housing = 400;
@@ -336,6 +336,25 @@ describe('planner order and rush flags (fix round)', () => {
     s.rushing = false;
     expect(logRushChange(sim, s)).toBeUndefined();
     expect(s.rushingLogged).toBe(false);
+  });
+});
+
+describe('rushReason names the largest term, a tie going to the rebuild (final fix)', () => {
+  it('a capped overflow ties with a rebuild window: the feed says it rebuilds, not that the city overflows', () => {
+    const { sim, s } = setup();
+    s.pop = 1000;
+    s.housing = 800; // overflow 1 after the cap
+    s.rebuildUntil = sim.year + 5; // rebuild 1
+    expect(rushPressure(sim, s)).toBe(1);
+    expect(rushReason(sim, s)).toBe('it rebuilds');
+  });
+
+  it('a capital booming strictly above the overflow names the boom', () => {
+    const { sim, s } = setup();
+    s.capital = true;
+    s.housing = s.pop; // no overflow
+    s.popYearAgo = s.pop / 1.045; // growth 4.5 %/yr: boom 1.5
+    expect(rushReason(sim, s)).toBe('the capital booms');
   });
 });
 

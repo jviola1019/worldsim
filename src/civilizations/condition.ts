@@ -126,7 +126,7 @@ export function rushPropensity(civ: Civ): number {
 /** The three causes of rush pressure, each on the scale where 1 means "rush". */
 function rushTerms(sim: Sim, s: Settlement): { overflow: number; rebuild: number; boom: number } {
   return {
-    // homelessness alone cannot push a city past the rush line (owner decision 2026-12-04); the boom term is not capped
+    // homelessness alone cannot push a city past the rush line (owner decision 2026-12-04, R-C7: the nation's own lean, propensity from institutions and ethos, still can); the boom term is not capped
     overflow: Math.min(1, Math.max(0, s.pop - s.housing) / Math.max(1, s.pop) / 0.15),
     rebuild: sim.year <= (s.rebuildUntil ?? -1e9) ? 1 : 0,
     boom: s.capital && s.popYearAgo ? (s.pop / s.popYearAgo - 1) / 0.03 : 0,
@@ -142,11 +142,11 @@ export function rushPressure(sim: Sim, s: Settlement): number {
   return Math.max(t.overflow, t.rebuild, t.boom);
 }
 
-/** The cause the feed names for a rush: the largest of the rush terms. */
+/** The cause the feed names for a rush: the largest of the rush terms (ties: rebuild, then overflow). */
 export function rushReason(sim: Sim, s: Settlement): string {
   const t = rushTerms(sim, s);
-  if (t.overflow >= t.rebuild && t.overflow >= t.boom) return 'the city overflows';
-  return t.rebuild >= t.boom ? 'it rebuilds' : 'the capital booms';
+  if (t.rebuild >= t.boom && t.rebuild >= t.overflow) return 'it rebuilds';
+  return t.boom > t.overflow ? 'the capital booms' : 'the city overflows';
 }
 
 /** The standing building of this city in worst condition, below condRepair (ties: lowest tile index), or null. */
@@ -172,7 +172,8 @@ export function conditionLabel(c: number): string {
 
 /** The collapse headline: the building that fell by name, or a count when several fell. */
 export function collapseTitle(city: string, lost: number[]): string {
-  return lost.length === 1 ? `${BUILDINGS[lost[0]].name} collapse in ${city}` : `${lost.length} buildings collapse in ${city}`;
+  const name = BUILDINGS[lost[0]]?.name ?? 'A building'; // a stale or unknown id must not throw
+  return lost.length === 1 ? `${name} collapse in ${city}` : `${lost.length} buildings collapse in ${city}`;
 }
 
 /** Share of a city's standing buildings built under a rush order (RUSHED). Computed on read; no sim state. */

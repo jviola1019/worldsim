@@ -154,10 +154,10 @@ export function foundSettlement(sim: Sim, civ: Civ, x: number, y: number, o: New
   return s;
 }
 
-/** Move a settlement to another civilization (conquest, secession, treaty). */
 /** Audit hook (scripts/condition-audit.ts): told each transfer and its cause, quiet transfers included. Not read by the sim. */
 export const transferHook: { onTransfer: ((sid: number, cause: string) => void) | null } = { onTransfer: null };
 
+/** Move a settlement to another civilization (conquest, secession, treaty). */
 export function transferSettlement(sim: Sim, s: Settlement, to: Civ, cause: string, quiet = false): void {
   const w = sim.w;
   const from = w.civs.get(s.civId);

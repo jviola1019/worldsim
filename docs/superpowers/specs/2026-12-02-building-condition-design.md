@@ -45,9 +45,9 @@ Items marked **(proposal)** are my choices and can be changed. Every new coeffic
 
 - **When a city rushes:** `planConstruction` already picks one project per settlement. It marks the project `rush: true` when **pressure × propensity ≥ 1**.
 - **Pressure** is the largest of:
-  - homeless share ÷ 0.15;
+  - homeless share ÷ 0.15, **capped at 1** (owner ruling 2026-12-04, R-C7: homelessness alone cannot push a city past the rush line; the nation's own lean, its propensity from institutions and ethos, still can, so a nation above propensity 1 rushes under full homelessness pressure);
   - rebuilding within 5 years of a disaster, war damage or a sack;
-  - a capital growing faster than 3 %/yr.
+  - a capital growing faster than 3 %/yr (uncapped; not covered by the ruling).
 - **Propensity** comes from the city's **current** nation, read every time it plans:
   - It rises with `centralization`, `stateEconomy` and `militaryInfluence`.
   - It falls with `ruleOfLaw`, `liberties` and `competition`.

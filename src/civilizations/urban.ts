@@ -312,12 +312,12 @@ export function findSite(sim: Sim, s: Settlement, def: BuildingDef, opts: { acce
   return best >= 0 ? best : null;
 }
 
-/** Choose and start a construction project from measured needs. */
 /** The planner's repair score: scaled by the nation's infrastructure share against the default, capped at the default score. */
 export function repairCandidateScore(infraShare: number): number {
   return BALANCE.repairScore * Math.min(1, infraShare / BALANCE.defaultInfraShare);
 }
 
+/** Choose and start a construction project from measured needs. */
 export function planConstruction(sim: Sim, s: Settlement, civ: Civ): void {
   // a repair in flight yields only to a farm under a food deficit (ruling R-C1); any other project keeps the slot
   const repairing = s.construction?.repair === true;

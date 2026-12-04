@@ -233,4 +233,8 @@ describe('collapse headline copy', () => {
     expect(collapseTitle('Kesh', [B.TENEMENT])).toBe(`${BUILDINGS[B.TENEMENT].name} collapse in Kesh`);
     expect(collapseTitle('Kesh', [B.TENEMENT, B.HOUSE, B.HOUSE])).toBe('3 buildings collapse in Kesh');
   });
+
+  it('an unknown building id names no building instead of throwing (final fix)', () => {
+    expect(collapseTitle('Kesh', [987654])).toBe('A building collapse in Kesh');
+  });
 });
