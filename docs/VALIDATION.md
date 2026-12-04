@@ -1183,3 +1183,85 @@ Measured numbers only. Full report: `.superpowers/sdd/2026-12-02-building-condit
 **Gate at HEAD `5cec25f` plus the parked test.** tsc exit 0. Full vitest `--maxWorkers=4`: 93 files, 92 passed; 1022 tests passed, 1 failed (`causal.test.ts` #4), 1 expected fail (`startCondition.test.ts`, "houses its starting population", `it.fails`: 5 of 22 cities start homeless). Build exit 0. e2e 145/145 (port 4173, rebuilt dist). a11y 88/88 (chromium, 0 moderate/minor findings).
 
 **Owner decision needed.** Whether a developed start's generated homelessness should count as rush pressure. Capping pressure at 1 is the only tested option that meets the famine targets, and it breaks B1. Options and evidence are in `fix5-report.md`.
+
+### Task 7 (owner decisions of 2026-12-04; era-7 B5 diagnosis; re-measure at HEAD)
+
+Measured numbers only. Report: `.superpowers/sdd/2026-12-02-building-condition/task-7-report.md`. Data and probes: `docs/data/round11/condition/task7/` (`measure/`, `diag-runs/`, `era7-repair-diag.ts`, `zz-causal2-probe.test.ts`, `chain7.sh`, `famine-summary.py`).
+
+**Owner decision: rush pressure capped at 1.** The cap is on the whole `rushPressure` (overflow, rebuild and boom terms), not only homelessness. Commit `9a91f28` capped overflow only; the boom path (a capital at 3 %/yr growth) still reached 1.39 at propensity 0.8, so commit `153e1a3` capped the whole value. Test first (`tests/civilizations/rush.test.ts`): RED `expected 1.3888888888888915 to be 1` for the booming capital, and pressure 4 for the homeless case at propensity 0.5; GREEN after the cap. A nation above propensity 1 still rushes under full pressure (new test). The cap is a plain `Math.min(1, …)` with a comment and adds no coefficient, so PARAMETERS is unchanged.
+
+**causal #4 ("war costs lives", `tests/civilizations/causal.test.ts`).** Passes at HEAD.
+
+**Era-7 B5 diagnosis (systematic debugging; read-only diagnostic `task7/era7-repair-diag.ts`, six worlds, 150 years).** Mechanism, measured at the cap state before any fix:
+- A failing funded building is a repair candidate, but the planner walk in `planConstruction` (`src/civilizations/urban.ts`) stops after 8 affordable wishes that find no site (`siteTries >= 8`). In 19.5 % of planner calls where a repair was a candidate, the walk was exhausted before or at the repair, so the repair was never reached.
+- A further 12.0 % of those calls failed on affordability (`canAfford` uses 25 % of cost).
+- Funded repairs restore about 48 % of funded wear, in condition points. Repair throughput is therefore below wear throughput, and the cause is the walk cap and affordability, not the repair rate itself.
+- In the worst worlds the share of funded buildings below 0.5 rose to 34–37 % by year 150.
+
+`repairScore` scales with infrastructure share (2.5 × share ÷ 0.15), so a poor nation's repair scores zero and is not a candidate; this is by design and was not changed.
+
+**Fix attempt 1 (commit `6b20b64`, under TDD, `tests/civilizations/repairCap.test.ts`).** A repair already has its site, so it is still tried after the cap: `if (siteTries >= 8 && !c.repair) continue;` replaces `break`. RED at the pre-fix line (`break`): `AssertionError: expected null not to be null` (no repair chosen); GREEN at HEAD.
+
+**Fix attempt 2: not used.** Attempt 1 met the target in all six worlds, so the time box ended there.
+
+**Era-7 B5 (6 × 150, Observer, 96², funded = share at the horizon).**
+
+| world | cap only (total cap) | attempt 1 (HEAD) | target |
+|---|---|---|---|
+| 0 | 0.555 | 0.585 | ≥ 0.5 |
+| 1 | 0.516 | 0.603 | ≥ 0.5 |
+| 2 | 0.513 | 0.542 | ≥ 0.5 |
+| 3 | 0.448 | 0.662 | ≥ 0.5 |
+| 4 | 0.448 | 0.596 | ≥ 0.5 |
+| 5 | 0.534 | 0.541 | ≥ 0.5 |
+
+Cap only: FAIL (two worlds at 0.448). Attempt 1: PASS in all six; settlements per world 19, 23, 21, 38, 19, 12.
+
+**Famine (12 worlds, 50 years, size 128; `docs/data/round11/t8d-famine/v5/measure.mts`).**
+
+| set | observer e10 (≤ 1,520,000) | realistic e10 (≤ 720,000) | worst nation y20 (≥ 0.777) |
+|---|---|---|---|
+| HEAD (attempt 1) | 1,363,913 PASS | 618,151 PASS | 0.903 PASS |
+| total cap, no repair fix (baseline) | 1,194,937 | 515,022 | 0.903 |
+
+Attempt 1 raises observer e10 by 14 % and realistic e10 by 20 % over the baseline, and both stay under their targets.
+
+**Condition bands at HEAD.**
+
+| band | era 1 (6 × 300) | era 7 (6 × 150) |
+|---|---|---|
+| B1 rushed collapse hazard ≥ 2× | not evaluable (0 rushed collapses; 62 collapses) | not evaluable (0 rushed collapses) |
+| B2 authoritarian above democratic propensity | not evaluable (no authoritarian or democratic nations) | PASS (0.548 against 0.257) |
+| B3 failure or transfer | PASS (5 failures, 0 transfers) | PASS (1 failure, 36 transfers) |
+| B4 housing lost to condFactor ≤ 10 % | PASS (worst 4.65 %) | PASS (worst 1.02 %) |
+| B5 funded mean ≥ 0.5 | PASS (min 0.648; 0.718, 0.717, 0.648, 0.697, 0.703, 0.673) | PASS (min 0.541; see table above) |
+
+The audit script's verdict column still prints `FAIL` for the B1 and B2 rows that are not evaluable (`n/a`). The owner ruling of 2026-12-04 is "not evaluable", not FAIL, so the printed verdict is a script defect. It is recorded here and not changed in this task.
+
+**Advance (`scripts/advance-audit.ts`, default arguments).** 36/36 at HEAD: god 4, 7, 10 at 6/6 each; realistic 4, 7, 10 at 6/6 each.
+
+**Hash probes (`docs/data/round11/condition/hash-probe.ts` and `hash-probe-era7.ts`, sha256 of `encodeWorld`, two runs each, identical).**
+- Era 1: all six lines unchanged against the committed baseline (`hash-probe-era1-fix3.txt`).
+- Era 7, year 0: unchanged.
+- Era 7, year 2 (old → new):
+  - a: `63b0126afcc8b084c48e795c23c74125d3c686be8d65e107a889a487f48a8f9c` → `b19b266edd963b64258fdd7052ebda626fcc07fa295ec036c59109e7d74d32a6`
+  - b: `52d6dbb25553581958778034103d786549113bff466a12ec71f6c4527e3b1818` → `dba360af6116aaab76867ec5dda1f4ba9502d305cf6dca4ee762ab556f885c2e`
+  - c: `3fd6438f224fe0776bc88ec93ec97c69d956cff7c940e8c399080e9643780588` → `3eb420b5784aa3f5fb60ca5611534207ba10acabeef5a4e78665346424abf668`
+- Baseline replaced in `hash-probe-era7-fix3.txt`. Raw runs: `task7/measure/hash/`.
+
+**Gate at HEAD `6b20b64` (code); docs and data after it.**
+- tsc: exit 0.
+- Full vitest `--maxWorkers=4`: 94 files, 1025 passed, 2 failed, 1 expected fail (`it.fails`, "developed starts begin homeless", still parked), 1049 s. No timeouts; both failures are assertions.
+  - `tests/civilizations/fundedCondition.test.ts`, broke arm: the test expects share 0 to fall below 0.5, and it now reads 0.524. The helper pins the share before each year, but `politicsYearly` (called from `src/sim/civYearly.ts:72`) moves each budget 25 % of the gap toward target every year (`src/politics/government.ts:442`). Share 0 therefore does not stay 0 for 150 years, and the arm is not a clean broke nation. Passes at cap-only, fails with attempt 1. Not edited; owner ruling needed.
+  - `tests/integration/causal2.test.ts` #10: the cap changes the behaviour it measures, and the assertion is affected by a measurement defect (evidence: `task7/zz-causal2-probe.test.ts`). Not edited; owner ruling needed.
+- build: exit 0.
+- e2e (`npm run e2e` against own preview `http://localhost:4173/`, `URL` set): 145/145, exit 0.
+- a11y (`npm run a11y` against own preview `http://localhost:4173/`): **84 of 86 checks passed, exit 1**, 0 moderate/minor axe findings. The two failures are the keyboard-focus check ("keyboard focus is visible on every stop") on phone and desktop: one focusable DIV, "people years alive" (24 stops each), has no visible outline. This is the open a11y focus check recorded in the saves branch (`9b488c8`); the fix (`b7939d8`) is not on `r11-cond`, and this branch's commits touch no `src/ui` file (0 lines of diff), so the failure is inherited, not caused by Task 7. Not fixed here.
+
+**Open.**
+- Two vitest failures above (fundedCondition broke arm; causal2 #10). Neither was edited; both need an owner ruling. Which is right is not decided here.
+- a11y: 2 focus-outline failures on one DIV (inherited; see gate). The branch is not green on a11y.
+- Parked `it.fails` "developed starts begin homeless" stays parked (not fixed).
+- B1 era 1 and era 7 not evaluable (0 rushed collapses at the total cap); B2 era 1 not evaluable.
+- Audit script prints FAIL for not-evaluable rows (see above).
+- Repair throughput is still below wear throughput in the worst worlds (34–37 % below 0.5 by year 150 at the cap state); attempt 1 meets B5 but this has not been re-measured as a long-run property beyond the audit.
