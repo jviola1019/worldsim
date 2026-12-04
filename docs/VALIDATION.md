@@ -1188,7 +1188,7 @@ Measured numbers only. Full report: `.superpowers/sdd/2026-12-02-building-condit
 
 Measured numbers only. Report: `.superpowers/sdd/2026-12-02-building-condition/task-7-report.md`. Data and probes: `docs/data/round11/condition/task7/` (`measure/`, `diag-runs/`, `era7-repair-diag.ts`, `zz-causal2-probe.test.ts`, `chain7.sh`, `famine-summary.py`).
 
-**Owner decision: rush pressure capped at 1.** The cap is on the whole `rushPressure` (overflow, rebuild and boom terms), not only homelessness. Commit `9a91f28` capped overflow only; the boom path (a capital at 3 %/yr growth) still reached 1.39 at propensity 0.8, so commit `153e1a3` capped the whole value. Test first (`tests/civilizations/rush.test.ts`): RED `expected 1.3888888888888915 to be 1` for the booming capital, and pressure 4 for the homeless case at propensity 0.5; GREEN after the cap. A nation above propensity 1 still rushes under full pressure (new test). The cap is a plain `Math.min(1, …)` with a comment and adds no coefficient, so PARAMETERS is unchanged.
+**Owner decision (2026-12-04, R-C5): homelessness alone cannot push a city past the rush line.** The owner's words: "homelessness alone can't push a city past the rush line; a city's own lean (ethos) still can." The overflow term (homeless share ÷ 0.15) is capped at 1 (`src/civilizations/condition.ts`, commit `9a91f28`). The capital-boom term is **unchanged and uncapped**: the owner never ruled on it. Commit `153e1a3` had capped the whole `rushPressure`, which went beyond the ruling; fix round 2 (`22b2605`) reverted that to the homelessness-only cap. Tests (`tests/civilizations/rush.test.ts`): the homelessness case (homeless share 0.6, pressure uncapped 4, propensity 0.5) is RED at `expected 4 to be 1` with the cap removed and GREEN with it; a nation above propensity 1 still rushes under full pressure; a capital booming at +4.2 %/yr (pressure 1.389 uncapped, propensity 0.8) rushes, as before Task 7. The cap is a plain `Math.min(1, …)` with a comment and adds no coefficient, so PARAMETERS is unchanged.
 
 **causal #4 ("war costs lives", `tests/civilizations/causal.test.ts`).** Passes at HEAD.
 
@@ -1249,7 +1249,7 @@ The audit script's verdict column still prints `FAIL` for the B1 and B2 rows tha
   - c: `3fd6438f224fe0776bc88ec93ec97c69d956cff7c940e8c399080e9643780588` → `3eb420b5784aa3f5fb60ca5611534207ba10acabeef5a4e78665346424abf668`
 - Baseline replaced in `hash-probe-era7-fix3.txt`. Raw runs: `task7/measure/hash/`.
 
-**Gate at HEAD `6b20b64` (code); docs and data after it.**
+**Gate at HEAD `6b20b64` (code); docs and data after it.** *Superseded: the two failures listed here are closed in fix round 1 (fundedCondition fixture, causal2 #10 measurement) and fix round 2; see below.*
 - tsc: exit 0.
 - Full vitest `--maxWorkers=4`: 94 files, 1025 passed, 2 failed, 1 expected fail (`it.fails`, "developed starts begin homeless", still parked), 1049 s. No timeouts; both failures are assertions.
   - `tests/civilizations/fundedCondition.test.ts`, broke arm: the test expects share 0 to fall below 0.5, and it now reads 0.524. The helper pins the share before each year, but `politicsYearly` (called from `src/sim/civYearly.ts:72`) moves each budget 25 % of the gap toward target every year (`src/politics/government.ts:442`). Share 0 therefore does not stay 0 for 150 years, and the arm is not a clean broke nation. Passes at cap-only, fails with attempt 1. Not edited; owner ruling needed.
@@ -1267,6 +1267,8 @@ The audit script's verdict column still prints `FAIL` for the B1 and B2 rows tha
 - Repair throughput is still below wear throughput in the worst worlds (34–37 % below 0.5 by year 150 at the cap state); attempt 1 meets B5 but this has not been re-measured as a long-run property beyond the audit.
 
 ### Task 7, fix round 1 (owner rulings R-C3, R-C4; round11 merge; audit verdicts)
+
+*Superseded in part by fix round 2 below: the rush-cap wording and the band and famine numbers of this round are replaced there (the boom term is uncapped at HEAD).*
 
 Measured numbers only. Report: `.superpowers/sdd/2026-12-02-building-condition/task-7-report.md` ("Fix round 1").
 
@@ -1296,3 +1298,76 @@ Mechanism, measured (`task7/causal2-10-expression-probe.txt`, same clone and arm
 - The parked `it.fails` "developed starts begin homeless" stays parked.
 - B1 (both eras) and B2 (era 1) not evaluable (n = 0); not a FAIL.
 - The e2e reduced-motion eruption check is timing-sensitive (one failure in two runs at this HEAD); worth a sampling window that does not expire mid-check.
+
+### Task 7, fix round 2 (review findings; owner rulings R-C4b, R-C5; re-measure at `22b2605`)
+
+Measured numbers only. Report: `.superpowers/sdd/2026-12-02-building-condition/task-7-report.md` ("Fix round 2"). Data: `docs/data/round11/condition/task7/fix2/` (famine, advance, hash, diag, audit logs).
+
+**Owner decision, restated and corrected (R-C5).** The owner's words: "homelessness alone can't push a city past the rush line; a city's own lean (ethos) still can." The owner never ruled on the capital-boom term. Fix round 2 therefore caps only the homelessness (overflow) term at 1, as `9a91f28` did, and leaves the boom term uncapped, as before Task 7. The whole-pressure cap of `153e1a3` is reverted (`22b2605`). The fix round 1 wording "the cap is on the whole `rushPressure`" was wrong and is superseded.
+- Test (`rush.test.ts`), homelessness: homeless share 0.6 (uncapped pressure 4), propensity 0.5. RED with the cap removed: `AssertionError: expected 4 to be 1`. GREEN with the cap: passes.
+- Test, boom: "a booming capital rushes at propensity 0.8: the boom term is not capped". The capital grows +4.2 %/yr (`(1000/960 − 1) / 0.03` = 1.389 uncapped); it asserts that pressure and that the planner starts a rushed project, the pre-Task-7 behaviour. Rush and repair-cap files pass 25/25 at `22b2605`.
+- The earlier "3 %/yr" in this section was a wording error; the test's growth is +4.2 %/yr.
+
+**causal #10, R-C4b (`causal2.test.ts`, third test).** The defect was the one-sided skip in the baseline. The numerator and baseline now cover every learnable tech, including the research target the arm advanced. The no-contacts delta is the research rate, so the claim is tested at its boundary (337.51 − 93.72 = 243.79 against the research rate 243.79); the bound stays `≤ researchRate + 1e-6`, not widened. The test passes alone (`-t`, 1 of 1). The fix-round-1 "matched skip" version measured 0.0000, which narrowed the claim: it removed the tech a diffusion path would land on, and it is superseded.
+
+**Measured at `22b2605`.**
+
+Famine (12 runs, 50 years, size 128):
+
+| set | observer e10 (≤ 1,520,000) | realistic e10 (≤ 720,000) | worst nation y20 (≥ 0.777) |
+|---|---|---|---|
+| HEAD `22b2605` (homelessness cap; boom uncapped) | 1,382,086 PASS | 618,479 PASS | **0.776 MISS by 0.001** (`realistic-e7-famine-1`) |
+| fix round 1 (whole-pressure cap) | 1,363,913 | 618,151 | 0.903 |
+| total cap / rush-off ablation (fix round 5) | 1,194,937 | 515,022 | 0.903 |
+
+The reviewer's claim that the total cap equals the overflow-only and rush-off numbers does not hold at HEAD. HEAD is the overflow-only configuration, and its numbers differ from the total-cap and rush-off numbers (observer e10 +15.7 %, realistic e10 +20.1 %). The uncapped boom term is what changes them. The worst-nation target is missed by 0.001 in one run, and that run's value moved from 1.056 to 0.776 with the boom term uncapped. The target is not loosened; the miss is reported for the owner.
+
+Condition bands (audits regenerated at HEAD, `audit.md/json` and `audit-era7.md/json`):
+
+| band | era 1 (6 × 300) | era 7 (6 × 150) |
+|---|---|---|
+| B1 rushed collapse hazard ≥ 2× | not evaluable (n = 0 rushed collapses of 74; rushed building-years 2,110, unrushed 222,099) | not evaluable (n = 0 rushed collapses of 1,081; rushed building-years 795, unrushed 3,819,038) |
+| B2 authoritarian above democratic propensity | not evaluable (n = 0 authoritarian, n = 0 democratic) | PASS (0.548, n = 6, against 0.256, n = 5,315) |
+| B3 failure or transfer | PASS (6 failures, 0 transfers) | PASS (1 failure, 31 transfers) |
+| B4 housing lost to condFactor ≤ 10 % | PASS (worst 7.63 %; was 4.65 % at fix round 1) | PASS (worst 1.02 %) |
+| B5 funded mean ≥ 0.5 | PASS, min 0.513 (world 2, 23 settlements; was 0.648); per world 0.731, 0.708, 0.513, 0.691, 0.724, 0.685 | PASS, min 0.541; per world 0.585, 0.603, 0.749, 0.605, 0.596, 0.541 (settlements 19, 23, **1**, 39, 19, 12; world 2's value rests on one funded settlement) |
+
+B1 is not evaluable in either era, by the owner's rule: zero rushed collapses. The boom term now produces rushed buildings in both eras (2,110 and 795 rushed building-years), and none of them collapsed. Era 1 and era 7 were "0 rushed collapses" before this round too, with no rushed building-years at all. The script previously printed a ratio of 0.00 and FAIL in this case; it now reports not evaluable (`scripts/condition-audit.ts`, `na` when `collapse.rushed === 0`). That is a judgement applied to the owner's rule, and it is stated here.
+
+Advance: 36/36 at `22b2605` (god 4, 7, 10 at 6/6 each; realistic 4, 7, 10 at 6/6 each).
+
+Hash probes (two runs each, identical):
+- Era 1: all six lines unchanged against the committed baseline.
+- Era 7: year 0 unchanged for all three seeds. Year 2: seed a changed, `b19b266edd963b64258fdd7052ebda626fcc07fa295ec036c59109e7d74d32a6` → `3fcafe667ffc5b96700caf4e86a08bdb608f5b7f46a53c04ea6c620f6e96baec`; seeds b and c unchanged (`dba360af…`, `3eb420b5…`).
+- Baseline `hash-probe-era7-fix3.txt` replaced (old copy in `task7/fix2/hash-era7-old-fix1.txt`).
+
+**Repair-versus-wear reconciliation (diag, funded settlements, 6 worlds × 150 years, `task7/fix2/diag/`).** Totals at HEAD:
+- repairs started 29,018; completed 83,839 (funded windows);
+- standing funded building-years 1,131,547 (74.1 completed repairs per 1,000 building-years);
+- theoretical wear 3,363,071 condition points (2.97 per building-year);
+- restored points (sum of gains over the pre-repair sample) 6,192,802, restored per repair 73.9.
+
+The earlier "74,951 completed repairs" is a fix-4 post-run figure (`docs/data/round11/condition/fix4/post/`), not HEAD. The HEAD audit reports 83,764 completed repairs (all nations, `audit-era7.md`). The diag's funded count (83,839) is 75 higher although it is a subset: the two counters differ in method (works-counter deltas against the audit's own count), and this is not resolved.
+
+**This reconciliation does not close.** Restored points are 1.84 times the theoretical wear, and the average gain per repair is 73.9. A repair starts for a building below 127 and restores to 229, so a gain of at least about 102 is expected. An average of 73.9 suggests the pre-repair sample is taken late (after decay) or on another tile; this is a hypothesis, not isolated. The attempt-1 figure "funded repairs restore about 48 % of funded wear" is not reproduced by these numbers and is withdrawn until it is. Open.
+
+Per-category funded lines (last decade, y141–150, world 0; `diag-runs/` and `fix2/diag/`): food 5,067 buildings, condition 0.664, 5.8 % below 0.5; extraction 1,174, 0.532, 17.7 %; civic 4,523, 0.586, 8.7 %; energy 733, 0.744, 0.1 %. Extraction and civic are the weakest categories.
+
+**Side effect of the post-cap repair walk (minor, recorded).** An unaffordable repair candidate after the 8-site cap now records its demand in `civ.acc.want` (`src/civilizations/urban.ts`, the `canAfford` branch, top four wishes), so traders can see it. Before Task 7 a repair after the cap was never reached and added nothing. This is a behaviour change that the traders may react to; it is inside the measured HEAD numbers above, not separately measured.
+
+**Superseded.** The attempt-1 gate ("2 failed") and the fix-round-1 "open" items are closed by fix round 1; the whole-pressure cap wording of the Task 7 owner decision is replaced above; the fix-round-1 band table is replaced by the table above.
+
+**Gate at HEAD `22b2605` (docs and data after it).**
+- tsc: exit 0.
+- Full vitest `--maxWorkers=4`: 95 of 95 files; 1047 passed, 1 expected fail (`it.fails`, parked), 0 failed; 809 s; no timeouts.
+- build: exit 0.
+- e2e (`URL=http://localhost:4173/`, own preview): 145/145, exit 0 (no timing failure this run).
+- a11y (`URL=http://localhost:4173/`, own preview): 88/88, 0 moderate/minor findings, exit 0.
+- The preview on 4173 was stopped after the gate.
+
+**Open after fix round 2.**
+- Famine worst-nation target (≥ 0.777) missed by 0.001 in `realistic-e7-famine-1` (0.776), with the boom term uncapped. For the owner.
+- Repair-versus-wear reconciliation does not close (restored 1.84 × wear; gain 73.9 per repair against an expected ≥ 102); the 48 % in attempt 1 is withdrawn until reproduced.
+- Era 7 B5 world 2 rests on one funded settlement.
+- B1 not evaluable in both eras (zero rushed collapses with 795 and 2,110 rushed building-years).
+- The parked `it.fails` "developed starts begin homeless" stays parked.
