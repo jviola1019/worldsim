@@ -1,0 +1,41 @@
+﻿
+ RUN  v5.1.1 C:/Users/jviol/AppData/Local/Temp/claude/1a355c93242dd724/160e87cf-1706-4801-bec2-47571465e7ca/scratchpad/wt-cond
+
+ ❯ tests/civilizations/rush.test.ts (24 tests | 1 failed | 23 skipped) 5963ms
+   ❯ rushed construction (urban.ts planner) (10)
+     × homelessness alone never rushes: pressure is capped at 1, so a 0.5-propensity nation does not rush (owner decision 2026-12-04) 5960ms
+node.exe : 
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/civilizations/rush.test.ts > rushed construction (urban.ts planner) > homelessness alone never rushes: 
+pressure is capped at 1, so a 0.5-propensity nation does not rush (owner decision 2026-12-04)
+AssertionError: expected 4 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 4
+
+ ❯ tests/civilizations/rush.test.ts:117:34
+    115|     setInst(civ, { centralization: 1 / 6, stateEconomy: 0, militaryInf…
+    116|     expect(rushPropensity(civ)).toBeCloseTo(0.5, 10);
+    117|     expect(rushPressure(sim, s)).toBe(1);
+       |                                  ^
+    118|     planConstruction(sim, s, civ);
+    119|     expect(s.construction).not.toBeNull();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 23 skipped (24)
+   Start at  16:14:10
+   Duration  7.25s (tests 87%, transform 8%, import 5%)
+

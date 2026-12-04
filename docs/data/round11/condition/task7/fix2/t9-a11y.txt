@@ -1,0 +1,95 @@
+﻿
+> epoch-civilizations-unbound@0.1.0 a11y
+> node tests/e2e/run-a11y.mjs
+
+PASS  axe phone: title
+PASS  axe phone: settings
+PASS  axe phone: load
+PASS  axe phone: new world
+PASS  phone: era confirmation dialog opened
+PASS  axe phone: new world (era confirmation)
+PASS  phone: Escape closes the era confirmation
+PASS  axe phone: game HUD (god mode)
+PASS  axe phone: dock tools open
+PASS  axe phone: founders picker
+PASS  axe phone: layers
+PASS  phone: Escape closes layers
+PASS  axe phone: nations
+PASS  phone: Escape closes nations
+PASS  axe phone: history
+PASS  phone: Escape closes history
+PASS  axe phone: feed (carving)
+PASS  phone: Escape closes feed (carving)
+PASS  axe phone: statistics
+PASS  phone: Escape closes statistics
+PASS  axe phone: menu
+PASS  phone: Escape closes menu
+PASS  axe phone: laws
+PASS  axe phone: nation Overview
+PASS  axe phone: nation Feed
+PASS  axe phone: nation Album
+PASS  axe phone: nation History
+PASS  axe phone: nation Technology
+PASS  axe phone: nation Military
+PASS  axe phone: nation Economy
+PASS  axe phone: nation Culture
+PASS  axe phone: nation Diplomacy
+PASS  axe phone: nation Statistics
+PASS  axe phone: inspector (person)
+PASS  axe phone: inspector (settlement)
+PASS  phone: keyboard focus is visible on every stop — 24 stops; without a visible focus: []
+PASS  axe phone: game HUD (Realistic)
+PASS  axe phone: game HUD (Observer)
+PASS  axe phone: feed (scroll)
+PASS  axe phone: feed (broadsheet)
+PASS  axe phone: feed (broadcast)
+PASS  axe desktop: title
+PASS  axe desktop: settings
+PASS  axe desktop: load
+PASS  axe desktop: new world
+PASS  desktop: era confirmation dialog opened
+PASS  axe desktop: new world (era confirmation)
+PASS  desktop: Escape closes the era confirmation
+PASS  axe desktop: game HUD (god mode)
+PASS  axe desktop: dock tools open
+PASS  axe desktop: founders picker
+PASS  axe desktop: layers
+PASS  desktop: Escape closes layers
+PASS  axe desktop: nations
+PASS  desktop: Escape closes nations
+PASS  axe desktop: history
+PASS  desktop: Escape closes history
+PASS  axe desktop: feed (carving)
+PASS  desktop: Escape closes feed (carving)
+PASS  axe desktop: statistics
+PASS  desktop: Escape closes statistics
+PASS  axe desktop: menu
+PASS  desktop: Escape closes menu
+PASS  axe desktop: laws
+PASS  axe desktop: nation Overview
+PASS  axe desktop: nation Feed
+PASS  axe desktop: nation Album
+PASS  axe desktop: nation History
+PASS  axe desktop: nation Technology
+PASS  axe desktop: nation Military
+PASS  axe desktop: nation Economy
+PASS  axe desktop: nation Culture
+PASS  axe desktop: nation Diplomacy
+PASS  axe desktop: nation Statistics
+PASS  axe desktop: inspector (person)
+PASS  axe desktop: inspector (settlement)
+PASS  desktop: keyboard focus is visible on every stop — 24 stops; without a visible focus: []
+PASS  axe desktop: game HUD (Realistic)
+PASS  axe desktop: game HUD (Observer)
+PASS  axe desktop: feed (scroll)
+PASS  axe desktop: feed (broadsheet)
+PASS  axe desktop: feed (broadcast)
+PASS  reflow 320: feed has no sideways scroll — scrollWidth 320
+PASS  text spacing: feed clips no text — []
+PASS  reflow 320: nations has no sideways scroll — scrollWidth 320
+PASS  text spacing: nations clips no text — []
+PASS  reflow 320: statistics has no sideways scroll — scrollWidth 320
+PASS  text spacing: statistics clips no text — []
+
+88/88 accessibility checks passed (chromium); 0 moderate/minor findings in tools/output/a11y-chromium.json
+a11y exit 0

@@ -1,0 +1,94 @@
+== world 1 (cond-era7-b), era 7, 150 years, size 128, TICKS_PER_YEAR 120
+y1-10 funded settlement-years 87, mean cond 0.948, standing building-years 5171, below 0.5 0, wear(theory) 15848 bld-cond-yrs-equiv
+  all cities: repairs started 0 completed 0 cancelled 0; all cities: new projects started 1144 completed 2063 cancelled 7; busy 44.7% of settlement-months
+  new projects started while a failing building waited 0; chosen: 
+  funded idle months (no project) 522, of which a failing building waited 0
+  repairs completed by category: none; restored cond-pts per repair n/a (repairs with a pre-repair sample 0, missing 0, in funded cities 0); restored cond-pts total 0
+  by category (funded): food n1814 cond0.940 <0.5:0.0% | residential n1151 cond0.938 <0.5:0.0% | civic n1103 cond0.961 <0.5:0.0% | commerce n317 cond0.956 <0.5:0.0% | industry n304 cond0.958 <0.5:0.0% | extraction n282 cond0.962 <0.5:0.0% | military n176 cond0.966 <0.5:0.0% | transport n24 cond0.951 <0.5:0.0%
+y11-20 funded settlement-years 64, mean cond 0.861, standing building-years 3741, below 0.5 0, wear(theory) 11293 bld-cond-yrs-equiv
+  all cities: repairs started 0 completed 0 cancelled 0; all cities: new projects started 331 completed 368 cancelled 2; busy 26.7% of settlement-months
+  new projects started while a failing building waited 0; chosen: 
+  funded idle months (no project) 483, of which a failing building waited 0
+  repairs completed by category: none; restored cond-pts per repair n/a (repairs with a pre-repair sample 0, missing 0, in funded cities 0); restored cond-pts total 0
+  by category (funded): civic n1016 cond0.872 <0.5:0.0% | residential n939 cond0.826 <0.5:0.0% | food n922 cond0.830 <0.5:0.0% | commerce n290 cond0.865 <0.5:0.0% | military n272 cond0.906 <0.5:0.0% | extraction n138 cond0.903 <0.5:0.0% | industry n137 cond0.885 <0.5:0.0% | transport n27 cond0.845 <0.5:0.0%
+y21-30 funded settlement-years 72, mean cond 0.760, standing building-years 4176, below 0.5 0, wear(theory) 12423 bld-cond-yrs-equiv
+  all cities: repairs started 0 completed 0 cancelled 0; all cities: new projects started 210 completed 243 cancelled 2; busy 29.5% of settlement-months
+  new projects started while a failing building waited 0; chosen: 
+  funded idle months (no project) 598, of which a failing building waited 0
+  repairs completed by category: none; restored cond-pts per repair n/a (repairs with a pre-repair sample 0, missing 0, in funded cities 0); restored cond-pts total 0
+  by category (funded): civic n1113 cond0.757 <0.5:0.0% | food n1022 cond0.716 <0.5:0.0% | residential n982 cond0.709 <0.5:0.0% | military n347 cond0.810 <0.5:0.0% | commerce n342 cond0.757 <0.5:0.0% | extraction n172 cond0.803 <0.5:0.0% | industry n168 cond0.791 <0.5:0.0% | transport n30 cond0.718 <0.5:0.0%
+y31-40 funded settlement-years 92, mean cond 0.733, standing building-years 4555, below 0.5 0, wear(theory) 13254 bld-cond-yrs-equiv
+  all cities: repairs started 189 completed 963 cancelled 0; all cities: new projects started 190 completed 242 cancelled 2; busy 37.9% of settlement-months
+  new projects started while a failing building waited 22; chosen: Townhouses 8, Factory 8, Farmland 4, Walls 1, Tenements 1
+  funded idle months (no project) 641, of which a failing building waited 0
+  repairs completed by category: food 126, residential 105, civic 76, industry 57, extraction 33, military 4, commerce 3; restored cond-pts per repair 103.9 (repairs with a pre-repair sample 404, missing 0, in funded cities 0); restored cond-pts total 41988
+  by category (funded): civic n1257 cond0.678 <0.5:0.0% | food n1135 cond0.635 <0.5:0.0% | residential n952 cond0.625 <0.5:0.0% | military n430 cond0.742 <0.5:0.0% | commerce n369 cond0.662 <0.5:0.0% | industry n202 cond0.722 <0.5:0.0% | extraction n180 cond0.699 <0.5:0.0% | transport n30 cond0.601 <0.5:0.0%
+y41-50 funded settlement-years 122, mean cond 0.761, standing building-years 4791, below 0.5 433, wear(theory) 14167 bld-cond-yrs-equiv
+  all cities: repairs started 492 completed 1275 cancelled 0; all cities: new projects started 274 completed 357 cancelled 1; busy 48.5% of settlement-months
+  new projects started while a failing building waited 141; chosen: Tenements 55, Farmland 26, Factory 23, Walls 11, Steel mill 7, Townhouses 6, Workshop 3, Hospital 2, Bank 2, School 1, Lumber camp 1, Park 1
+  funded idle months (no project) 529, of which a failing building waited 172
+  repairs completed by category: civic 426, food 106, residential 106, industry 68, military 64, commerce 58, extraction 45, transport 3; restored cond-pts per repair 105.4 (repairs with a pre-repair sample 876, missing 0, in funded cities 200); restored cond-pts total 92344
+  by category (funded): civic n1356 cond0.683 <0.5:6.9% | food n1219 cond0.748 <0.5:9.4% | residential n930 cond0.709 <0.5:17.0% | military n455 cond0.668 <0.5:5.1% | commerce n370 cond0.683 <0.5:6.5% | industry n242 cond0.731 <0.5:4.5% | extraction n189 cond0.687 <0.5:3.7% | transport n30 cond0.721 <0.5:6.7%
+y51-60 funded settlement-years 130, mean cond 0.752, standing building-years 4876, below 0.5 274, wear(theory) 14602 bld-cond-yrs-equiv
+  all cities: repairs started 266 completed 339 cancelled 0; all cities: new projects started 170 completed 215 cancelled 0; busy 45.5% of settlement-months
+  new projects started while a failing building waited 54; chosen: Tenements 23, Factory 13, Farmland 8, Steel mill 4, School 2, Workshop 1, Townhouses 1, University 1, Lumber camp 1
+  funded idle months (no project) 631, of which a failing building waited 90
+  repairs completed by category: civic 125, military 76, food 37, industry 20, commerce 19, residential 17, extraction 16; restored cond-pts per repair 109.5 (repairs with a pre-repair sample 310, missing 0, in funded cities 86); restored cond-pts total 33960
+  by category (funded): civic n1360 cond0.770 <0.5:6.3% | food n1292 cond0.755 <0.5:5.4% | residential n890 cond0.750 <0.5:11.2% | military n491 cond0.760 <0.5:2.0% | commerce n353 cond0.769 <0.5:0.3% | industry n260 cond0.759 <0.5:2.7% | extraction n200 cond0.730 <0.5:0.0% | transport n30 cond0.785 <0.5:0.0%
+y61-70 funded settlement-years 130, mean cond 0.712, standing building-years 5031, below 0.5 192, wear(theory) 14718 bld-cond-yrs-equiv
+  all cities: repairs started 245 completed 754 cancelled 0; all cities: new projects started 170 completed 222 cancelled 0; busy 44.7% of settlement-months
+  new projects started while a failing building waited 38; chosen: Farmland 10, Tenements 8, Steel mill 4, Research laboratory 4, Factory 3, Mine 3, Arena 1, Barracks 1, Harbor 1, Lumber camp 1, Walls 1, School 1
+  funded idle months (no project) 732, of which a failing building waited 10
+  repairs completed by category: food 194, civic 112, residential 59, industry 53, military 40, extraction 24, commerce 19; restored cond-pts per repair 109.7 (repairs with a pre-repair sample 501, missing 0, in funded cities 7); restored cond-pts total 54963
+  by category (funded): civic n1388 cond0.701 <0.5:0.7% | food n1353 cond0.659 <0.5:5.3% | residential n906 cond0.642 <0.5:11.0% | military n516 cond0.741 <0.5:1.9% | commerce n374 cond0.716 <0.5:0.0% | industry n261 cond0.716 <0.5:0.0% | extraction n200 cond0.745 <0.5:0.0% | transport n33 cond0.696 <0.5:0.0%
+y71-80 funded settlement-years 130, mean cond 0.671, standing building-years 5319, below 0.5 239, wear(theory) 15629 bld-cond-yrs-equiv
+  all cities: repairs started 487 completed 1399 cancelled 0; all cities: new projects started 172 completed 240 cancelled 0; busy 46.1% of settlement-months
+  new projects started while a failing building waited 56; chosen: Tenements 20, Power station 16, Farmland 4, Walls 4, Research laboratory 3, Steel mill 2, School 2, Factory 2, Mine 1, Barracks 1, Bank 1
+  funded idle months (no project) 699, of which a failing building waited 106
+  repairs completed by category: civic 420, food 244, residential 85, industry 82, commerce 49, extraction 44, military 43, transport 1; restored cond-pts per repair 104.7 (repairs with a pre-repair sample 968, missing 0, in funded cities 133); restored cond-pts total 101350
+  by category (funded): civic n1505 cond0.646 <0.5:0.8% | food n1397 cond0.633 <0.5:7.4% | residential n905 cond0.575 <0.5:11.4% | military n562 cond0.698 <0.5:2.3% | commerce n421 cond0.689 <0.5:0.0% | industry n289 cond0.692 <0.5:0.0% | extraction n200 cond0.644 <0.5:3.5% | transport n40 cond0.652 <0.5:0.0%
+y81-90 funded settlement-years 130, mean cond 0.674, standing building-years 5473, below 0.5 261, wear(theory) 15921 bld-cond-yrs-equiv
+  all cities: repairs started 382 completed 769 cancelled 0; all cities: new projects started 79 completed 109 cancelled 0; busy 41.8% of settlement-months
+  new projects started while a failing building waited 26; chosen: Tenements 6, Power station 6, Farmland 5, Steel mill 2, Barracks 2, Apartment blocks 2, Park 1, Workshop 1, Factory 1
+  funded idle months (no project) 803, of which a failing building waited 145
+  repairs completed by category: civic 163, residential 128, food 107, military 82, industry 59, commerce 36, extraction 21; restored cond-pts per repair 104.4 (repairs with a pre-repair sample 596, missing 0, in funded cities 200); restored cond-pts total 62204
+  by category (funded): civic n1594 cond0.762 <0.5:1.5% | food n1421 cond0.730 <0.5:8.3% | residential n868 cond0.701 <0.5:10.5% | military n575 cond0.683 <0.5:2.6% | commerce n450 cond0.772 <0.5:0.2% | industry n320 cond0.754 <0.5:0.3% | extraction n200 cond0.651 <0.5:5.5% | transport n45 cond0.850 <0.5:0.0%
+y91-100 funded settlement-years 166, mean cond 0.629, standing building-years 8187, below 0.5 530, wear(theory) 24566 bld-cond-yrs-equiv
+  all cities: repairs started 265 completed 698 cancelled 0; all cities: new projects started 135 completed 168 cancelled 0; busy 41.3% of settlement-months
+  new projects started while a failing building waited 63; chosen: Apartment blocks 17, Factory 11, Farmland 10, Steel mill 6, Power station 6, Tenements 3, Workshop 3, Walls 2, Park 1, School 1, Barracks 1, Lumber camp 1
+  funded idle months (no project) 1108, of which a failing building waited 154
+  repairs completed by category: food 183, civic 116, residential 59, industry 43, military 37, extraction 34, commerce 18, transport 4; restored cond-pts per repair 104.6 (repairs with a pre-repair sample 494, missing 0, in funded cities 77); restored cond-pts total 51693
+  by category (funded): food n2392 cond0.643 <0.5:9.1% | civic n2387 cond0.705 <0.5:3.0% | residential n1170 cond0.667 <0.5:11.3% | military n774 cond0.749 <0.5:4.1% | industry n556 cond0.696 <0.5:4.9% | commerce n543 cond0.710 <0.5:1.5% | extraction n297 cond0.710 <0.5:14.1% | transport n68 cond0.768 <0.5:0.0%
+y101-110 funded settlement-years 215, mean cond 0.582, standing building-years 11900, below 0.5 891, wear(theory) 35347 bld-cond-yrs-equiv
+  all cities: repairs started 480 completed 1420 cancelled 0; all cities: new projects started 91 completed 126 cancelled 1; busy 44.7% of settlement-months
+  new projects started while a failing building waited 44; chosen: Farmland 13, Apartment blocks 7, Power station 5, Walls 4, School 3, Tenements 3, Factory 2, University 1, Harbor 1, Lumber camp 1, Mine 1, Fortress 1
+  funded idle months (no project) 1459, of which a failing building waited 226
+  repairs completed by category: civic 472, food 370, residential 60, extraction 58, industry 51, military 43, commerce 39, transport 3, energy 3; restored cond-pts per repair 105.7 (repairs with a pre-repair sample 1099, missing 0, in funded cities 267); restored cond-pts total 116205
+  by category (funded): food n3889 cond0.671 <0.5:8.3% | civic n3381 cond0.653 <0.5:4.7% | residential n1572 cond0.621 <0.5:11.2% | military n946 cond0.679 <0.5:6.3% | industry n865 cond0.669 <0.5:8.9% | commerce n653 cond0.651 <0.5:3.8% | extraction n487 cond0.689 <0.5:13.1% | transport n85 cond0.674 <0.5:9.4% | energy n22 cond0.979 <0.5:0.0%
+y111-120 funded settlement-years 217, mean cond 0.600, standing building-years 11583, below 0.5 1017, wear(theory) 34245 bld-cond-yrs-equiv
+  all cities: repairs started 447 completed 857 cancelled 0; all cities: new projects started 164 completed 192 cancelled 1; busy 43.8% of settlement-months
+  new projects started while a failing building waited 113; chosen: Power station 36, Farmland 25, Apartment blocks 10, Walls 8, Factory 8, School 4, Tenements 4, Steel mill 3, Workshop 3, Mine 3, Lumber camp 2, Barracks 2
+  funded idle months (no project) 1312, of which a failing building waited 317
+  repairs completed by category: civic 250, food 184, military 76, industry 72, residential 56, commerce 56, extraction 28, energy 10, transport 6; restored cond-pts per repair 108.7 (repairs with a pre-repair sample 738, missing 0, in funded cities 349); restored cond-pts total 80220
+  by category (funded): food n3987 cond0.695 <0.5:8.7% | civic n3240 cond0.711 <0.5:6.5% | residential n1111 cond0.602 <0.5:18.1% | industry n896 cond0.695 <0.5:9.0% | military n874 cond0.664 <0.5:9.2% | commerce n634 cond0.709 <0.5:6.3% | extraction n467 cond0.662 <0.5:10.7% | energy n294 cond0.948 <0.5:0.0% | transport n80 cond0.690 <0.5:12.5%
+y121-130 funded settlement-years 220, mean cond 0.613, standing building-years 11689, below 0.5 784, wear(theory) 34589 bld-cond-yrs-equiv
+  all cities: repairs started 313 completed 680 cancelled 0; all cities: new projects started 81 completed 86 cancelled 1; busy 38.0% of settlement-months
+  new projects started while a failing building waited 30; chosen: Farmland 13, Power station 7, Apartment blocks 4, Walls 3, Barracks 1, University 1, Arena 1
+  funded idle months (no project) 1569, of which a failing building waited 151
+  repairs completed by category: food 188, civic 131, residential 65, military 43, industry 37, commerce 36, extraction 25, transport 5; restored cond-pts per repair 106.9 (repairs with a pre-repair sample 530, missing 0, in funded cities 149); restored cond-pts total 56670
+  by category (funded): food n4129 cond0.685 <0.5:6.3% | civic n3259 cond0.715 <0.5:4.8% | military n892 cond0.699 <0.5:7.8% | industry n887 cond0.710 <0.5:8.0% | residential n846 cond0.660 <0.5:19.0% | commerce n636 cond0.745 <0.5:1.4% | energy n498 cond0.874 <0.5:0.0% | extraction n457 cond0.650 <0.5:10.3% | transport n85 cond0.680 <0.5:11.8%
+y131-140 funded settlement-years 221, mean cond 0.576, standing building-years 11845, below 0.5 710, wear(theory) 36007 bld-cond-yrs-equiv
+  all cities: repairs started 448 completed 1271 cancelled 0; all cities: new projects started 106 completed 132 cancelled 0; busy 39.9% of settlement-months
+  new projects started while a failing building waited 57; chosen: Power station 19, Farmland 16, Factory 9, Apartment blocks 7, Walls 4, Steel mill 1, Hospital 1
+  funded idle months (no project) 1523, of which a failing building waited 145
+  repairs completed by category: food 442, civic 288, industry 73, residential 52, extraction 46, military 42, commerce 32, energy 13, transport 2; restored cond-pts per repair 104.9 (repairs with a pre-repair sample 990, missing 0, in funded cities 191); restored cond-pts total 103813
+  by category (funded): food n4222 cond0.662 <0.5:5.1% | civic n3352 cond0.644 <0.5:5.0% | military n911 cond0.705 <0.5:5.7% | industry n852 cond0.654 <0.5:7.6% | residential n707 cond0.593 <0.5:21.5% | commerce n669 cond0.690 <0.5:0.7% | energy n595 cond0.785 <0.5:0.0% | extraction n440 cond0.629 <0.5:9.8% | transport n97 cond0.642 <0.5:11.3%
+y141-150 funded settlement-years 230, mean cond 0.574, standing building-years 12302, below 0.5 1193, wear(theory) 37502 bld-cond-yrs-equiv
+  all cities: repairs started 380 completed 772 cancelled 0; all cities: new projects started 57 completed 55 cancelled 0; busy 38.0% of settlement-months
+  new projects started while a failing building waited 29; chosen: Farmland 11, Power station 9, Apartment blocks 2, Factory 1, Steel mill 1, Lumber camp 1, School 1, Walls 1, Workshop 1, Harbor 1
+  funded idle months (no project) 1516, of which a failing building waited 274
+  repairs completed by category: civic 261, food 152, military 54, residential 43, commerce 41, industry 36, extraction 25, transport 10, energy 7; restored cond-pts per repair 107.4 (repairs with a pre-repair sample 629, missing 0, in funded cities 238); restored cond-pts total 67544
+  by category (funded): food n4317 cond0.688 <0.5:6.1% | civic n3538 cond0.640 <0.5:12.1% | military n966 cond0.664 <0.5:8.6% | industry n877 cond0.641 <0.5:11.1% | commerce n695 cond0.669 <0.5:5.0% | residential n691 cond0.493 <0.5:29.1% | energy n667 cond0.698 <0.5:0.1% | extraction n446 cond0.629 <0.5:15.2% | transport n105 cond0.617 <0.5:14.3%
+TOTAL funded: repairs started 4394 completed 11197 cancelled 0; new projects started 3374; lost-repair 673; idle funded months 14125, with a failing building waiting 1790; standing funded building-years 110639; theoretical wear 330112
+END: cumulative works.repaired over surviving settlements 11045
+DIAG DONE

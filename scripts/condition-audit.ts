@@ -221,9 +221,9 @@ const bands = [
   {
     id: 'B1',
     text: 'rushed buildings collapse at least 2x as often as unrushed ones (collapse hazard per standing building-year, rushed against not; numerator = collapse events over the run, denominator = year-end samples; owner 2026-12-03)',
-    value: hazardRatio === null ? `not evaluable (n = ${collapse.rushed} rushed collapses of ${collapse.total}; rushed building-years ${yearsPooled.r}, unrushed ${yearsPooled.u})` : `ratio ${hazardRatio.toFixed(2)} (rushed ${(hazardRushed! * 1000).toFixed(3)} vs unrushed ${(hazardUnrushed! * 1000).toFixed(3)} per 1,000 building-years; collapses ${collapse.rushed} rushed of ${collapse.total}; rushed building-years ${yearsPooled.r}, unrushed ${yearsPooled.u})`,
+    value: hazardRatio === null || collapse.rushed === 0 ? `not evaluable (n = ${collapse.rushed} rushed collapses of ${collapse.total}; rushed building-years ${yearsPooled.r}, unrushed ${yearsPooled.u})` : `ratio ${hazardRatio.toFixed(2)} (rushed ${(hazardRushed! * 1000).toFixed(3)} vs unrushed ${(hazardUnrushed! * 1000).toFixed(3)} per 1,000 building-years; collapses ${collapse.rushed} rushed of ${collapse.total}; rushed building-years ${yearsPooled.r}, unrushed ${yearsPooled.u})`,
     pass: hazardRatio !== null && hazardRatio >= BANDS.rushedHazardRatio,
-    na: hazardRatio === null, // no rushed or no unrushed building-years, or no collapses: not a FAIL (owner 2026-12-04)
+    na: hazardRatio === null || collapse.rushed === 0, // n = 0 rushed collapses (owner ruling 2026-12-04): not evaluable, never FAIL
   },
   {
     id: 'B2',
