@@ -121,17 +121,17 @@ describe('rushed construction (urban.ts planner)', () => {
     expect(s.rushing).toBe(false);
   });
 
-  it('a booming capital does not rush below propensity 1 either: the whole pressure is capped at 1 (owner decision 2026-12-04)', () => {
+  it('a booming capital rushes at propensity 0.8: the boom term is not capped (owner decision covers homelessness only, R-C5)', () => {
     const { sim, s, civ } = setup();
     s.pop = 1000;
-    s.housing = 1000; // no overflow: only the capital's growth (+4.2 % a year, uncapped pressure 1.4) counts
+    s.housing = 1000; // no overflow: only the capital's growth (+4.2 % a year, pressure 1.389 uncapped) counts
     s.capital = true;
     s.popYearAgo = 960;
     setInst(civ, { centralization: 2 / 3, stateEconomy: 0, militaryInfluence: 0, ruleOfLaw: 0, liberties: 0, competition: 0 });
     expect(rushPropensity(civ)).toBeCloseTo(0.8, 10);
-    expect(rushPressure(sim, s)).toBe(1);
+    expect(rushPressure(sim, s)).toBeCloseTo(1 / 0.72, 6); // (1000 / 960 - 1) / 0.03
     planConstruction(sim, s, civ);
-    expect(s.construction!.rush).toBeFalsy();
+    expect(s.construction!.rush).toBe(true);
   });
 
   it('a nation above propensity 1 rushes under full homelessness pressure', () => {

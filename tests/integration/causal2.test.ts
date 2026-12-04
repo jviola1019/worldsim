@@ -226,7 +226,8 @@ describe('#10 advanced technology stays unavailable without prerequisites or cre
     try { BALANCE.serendipity = 0; researchYearly(A, ca); researchYearly(B, cb); } finally { BALANCE.serendipity = keepSer; }
     const skipA = new Set([preA, ca.researchTarget]), skipB = new Set([preB, cb.researchTarget]);
     const pa0 = ids.reduce((a, id) => a + (skipA.has(id) ? 0 : snapA[id]), 0);
-    const pb0 = ids.reduce((a, id) => a + (skipB.has(id) ? 0 : snapB[id]), 0);
+    // baseline over the same full set as the numerator below (no skip): the arm's own research target is measured too
+    const pb0 = ids.reduce((a, id) => a + snapB[id], 0);
     // contacts → diffusion: progress on a learnable technology, or its discovery (discovery resets
     // progress to the base cost, which can be below the effective cost it had to reach)
     expect(progress(ca, skipA) - pa0 > 0 || ids.some((id) => ca.techs[id]?.known)).toBe(true);
@@ -234,8 +235,9 @@ describe('#10 advanced technology stays unavailable without prerequisites or cre
     // progress beyond the research rate (a diffusion path would add far more). Research may pick a target that then completes,
     // so the per-tech arithmetic of the contact arm is not repeated here (round 11 part 1.2: the target can complete in-step).
     expect(ids.filter((id) => cb.techs[id]?.known).length, 'no contacts: at most one learnable tech (own research)').toBeLessThanOrEqual(1);
-    // same skip set on both sides (R-C4, Task 7): the arm's own research target (here compass, which the research step
-    // filled by a full rate) is skipped in the numerator as in pb0; the old numerator counted its whole stored progress
-    expect(progress(cb, skipB) - pb0, 'no contacts: progress beyond the research rate').toBeLessThanOrEqual(cb.researchRate + 1e-6);
+    // R-C4b (Task 7 fix round 2): the numerator and baseline cover every learnable tech, including the research target the
+    // arm itself advanced (where a diffusion path would land). Its delta is its own research: the full rate, at most. The bound
+    // is the research rate with its 1e-6 float tolerance; a delta at the boundary passes, it is not widened.
+    expect(progress(cb, new Set()) - pb0, 'no contacts: progress beyond the research rate').toBeLessThanOrEqual(cb.researchRate + 1e-6);
   }, 120000);
 });

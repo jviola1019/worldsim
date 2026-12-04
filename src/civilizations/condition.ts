@@ -126,19 +126,20 @@ export function rushPropensity(civ: Civ): number {
 /** The three causes of rush pressure, each on the scale where 1 means "rush". */
 function rushTerms(sim: Sim, s: Settlement): { overflow: number; rebuild: number; boom: number } {
   return {
-    overflow: Math.max(0, s.pop - s.housing) / Math.max(1, s.pop) / 0.15,
+    // homelessness alone cannot push a city past the rush line (owner decision 2026-12-04); the boom term is not capped
+    overflow: Math.min(1, Math.max(0, s.pop - s.housing) / Math.max(1, s.pop) / 0.15),
     rebuild: sim.year <= (s.rebuildUntil ?? -1e9) ? 1 : 0,
     boom: s.capital && s.popYearAgo ? (s.pop / s.popYearAgo - 1) / 0.03 : 0,
   };
 }
 
 /**
- * Rush pressure: the largest of overflowing housing, a disaster's rebuild window and a capital booming above 3 %/yr,
- * capped at 1 (owner decision 2026-12-04): a city rushes only when its propensity is above 1, never on pressure alone.
+ * Rush pressure: the largest of overflowing housing (capped at 1, owner decision 2026-12-04), a disaster's rebuild window and
+ * a capital booming above 3 %/yr (uncapped, unchanged from before Task 7).
  */
 export function rushPressure(sim: Sim, s: Settlement): number {
   const t = rushTerms(sim, s);
-  return Math.min(1, Math.max(t.overflow, t.rebuild, t.boom));
+  return Math.max(t.overflow, t.rebuild, t.boom);
 }
 
 /** The cause the feed names for a rush: the largest of the rush terms. */
