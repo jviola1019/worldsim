@@ -1,0 +1,261 @@
+N2-clustered       founders-1  N    2 dies out  pop50 5 pop100 0 pop300 0 extinct 93 site river mouth ms 53222
+N10-clustered      founders-1  N   10 grows     pop50 61 pop100 152 pop300 6004.603719643919 extinct none site river mouth ms 72513
+N50-clustered      founders-1  N   50 grows     pop50 194 pop100 496 pop300 6043.379719542825 extinct none site river mouth ms 50863
+N100-clustered     founders-1  N  100 grows     pop50 483 pop100 1305 pop300 12889.341370351574 extinct none site river mouth ms 68659
+N2-regional        founders-1  N    2 dies out  pop50 1 pop100 0 pop300 0 extinct 54 site river mouth ms 922343
+N10-regional       founders-1  N   10 dies out  pop50 2 pop100 0 pop300 0 extinct 69 site river mouth ms 723066
+N50-regional       founders-1  N   50 grows     pop50 106 pop100 232 pop300 6152.69060491637 extinct none site river mouth ms 25004
+N100-regional      founders-1  N  100 grows     pop50 258 pop100 612 pop300 8865.955939334552 extinct none site river mouth ms 33017
+N2-scattered       founders-1  N    2 dies out  pop50 0 pop100 0 pop300 0 extinct 26 site river mouth ms 8320
+N10-scattered      founders-1  N   10 dies out  pop50 1 pop100 0 pop300 0 extinct 52 site river mouth ms 8811
+N50-scattered      founders-1  N   50 grows     pop50 70 pop100 82 pop300 3349.668450180412 extinct none site river mouth ms 21917
+N100-scattered     founders-1  N  100 grows     pop50 176 pop100 301 pop300 7827.470763170542 extinct none site river mouth ms 39214
+observer           founders-1  N  101 grows     pop50 298 pop100 707.7997401243929 pop300 38724.90609660399 extinct none site generated start ms 40621
+N2-clustered       founders-2  N    2 dies out  pop50 4 pop100 0 pop300 0 extinct 68 site river mouth ms 25374
+N10-clustered      founders-2  N   10 grows     pop50 45 pop100 135 pop300 443.66467237703307 extinct none site river mouth ms 26723
+N50-clustered      founders-2  N   50 grows     pop50 240 pop100 669 pop300 4471.5252568237265 extinct none site river mouth ms 43407
+N100-clustered     founders-2  N  100 grows     pop50 452 pop100 1145 pop300 9392.984151006392 extinct none site river mouth ms 66571
+N2-regional        founders-2  N    2 dies out  pop50 6 pop100 1 pop300 0 extinct 108 site river mouth ms 28973
+N10-regional       founders-2  N   10 dies out  pop50 17 pop100 19 pop300 0 extinct 219 site river mouth ms 21478
+N50-regional       founders-2  N   50 grows     pop50 92 pop100 105 pop300 1313.3234782517607 extinct none site river mouth ms 23873
+N100-regional      founders-2  N  100 grows     pop50 368 pop100 890 pop300 5917.9285212552695 extinct none site river mouth ms 43735
+N2-scattered       founders-2  N    2 dies out  pop50 0 pop100 0 pop300 0 extinct 49 site river mouth ms 19290
+N10-scattered      founders-2  N   10 dies out  pop50 1 pop100 0 pop300 0 extinct 55 site river mouth ms 19780
+N50-scattered      founders-2  N   50 grows     pop50 47 pop100 73 pop300 348.58236508072446 extinct none site river mouth ms 21946
+N100-scattered     founders-2  N  100 grows     pop50 155 pop100 238 pop300 3545.0167603225236 extinct none site river mouth ms 29670
+observer           founders-2  N  118 grows     pop50 326 pop100 880.9973647720727 pop300 48020.27891236683 extinct none site generated start ms 31839
+N2-clustered       founders-3  N    2 dies out  pop50 2 pop100 0 pop300 0 extinct 83 site river mouth ms 19155
+N10-clustered      founders-3  N   10 grows     pop50 41 pop100 87 pop300 1981.3479713138645 extinct none site river mouth ms 20641
+N50-clustered      founders-3  N   50 grows     pop50 214 pop100 541 pop300 4144.917399518554 extinct none site river mouth ms 28275
+N100-clustered     founders-3  N  100 grows     pop50 530 pop100 1226.1256065661642 pop300 10180.650696374072 extinct none site river mouth ms 39848
+N2-regional        founders-3  N    2 dies out  pop50 2 pop100 0 pop300 0 extinct 67 site river mouth ms 16747
+N10-regional       founders-3  N   10 dies out  pop50 8 pop100 6 pop300 0 extinct 133 site river mouth ms 16782
+N50-regional       founders-3  N   50 grows     pop50 129 pop100 297 pop300 4633.119363902172 extinct none site river mouth ms 30705
+N100-regional      founders-3  N  100 grows     pop50 251 pop100 543 pop300 4531.0882180898025 extinct none site river mouth ms 36236
+N2-scattered       founders-3  N    2 dies out  pop50 0 pop100 0 pop300 0 extinct 49 site river mouth ms 21392
+N10-scattered      founders-3  N   10 dies out  pop50 3 pop100 0 pop300 0 extinct 66 site river mouth ms 23112
+N50-scattered      founders-3  N   50 grows     pop50 61 pop100 137 pop300 5448.050505848258 extinct none site river mouth ms 43831
+N100-scattered     founders-3  N  100 grows     pop50 137 pop100 190 pop300 3567.9214335857887 extinct none site river mouth ms 31390
+observer           founders-3  N  112 grows     pop50 230 pop100 438.5763676092288 pop300 35479.395790861214 extinct none site generated start ms 33196
+N2-clustered       founders-4  N    2 dies out  pop50 4 pop100 0 pop300 0 extinct 87 site river mouth ms 21807
+N10-clustered      founders-4  N   10 grows     pop50 53 pop100 166 pop300 1463.9581855206206 extinct none site river mouth ms 27380
+N50-clustered      founders-4  N   50 grows     pop50 257 pop100 554 pop300 3377.4908697044652 extinct none site river mouth ms 43148
+N100-clustered     founders-4  N  100 grows     pop50 390 pop100 1009.9315262453584 pop300 13681.094198534394 extinct none site river mouth ms 66565
+N2-regional        founders-4  N    2 dies out  pop50 0 pop100 0 pop300 0 extinct 26 site river mouth ms 19849
+N10-regional       founders-4  N   10 dies out  pop50 8 pop100 5 pop300 0 extinct 136 site river mouth ms 15803
+N50-regional       founders-4  N   50 grows     pop50 72 pop100 124 pop300 1233.6023641920833 extinct none site river mouth ms 22578
+N100-regional      founders-4  N  100 grows     pop50 315 pop100 808 pop300 6836.1711516797595 extinct none site river mouth ms 47269
+N2-scattered       founders-4  N    2 dies out  pop50 2 pop100 0 pop300 0 extinct 78 site river mouth ms 18393
+N10-scattered      founders-4  N   10 dies out  pop50 6 pop100 1 pop300 0 extinct 109 site river mouth ms 19417
+N50-scattered      founders-4  N   50 grows     pop50 72 pop100 148 pop300 882 extinct none site river mouth ms 21448
+N100-scattered     founders-4  N  100 grows     pop50 154 pop100 229 pop300 2247.701651376181 extinct none site river mouth ms 25089
+observer           founders-4  N  119 grows     pop50 300 pop100 850.9834151260181 pop300 63262.16096388051 extinct none site generated start ms 28063
+N2-clustered       founders-5  N    2 dies out  pop50 1 pop100 0 pop300 0 extinct 53 site river mouth ms 18513
+N10-clustered      founders-5  N   10 grows     pop50 44 pop100 154 pop300 4432.483665461072 extinct none site river mouth ms 30221
+N50-clustered      founders-5  N   50 grows     pop50 190 pop100 484 pop300 3637.108607159999 extinct none site river mouth ms 26548
+N100-clustered     founders-5  N  100 grows     pop50 366 pop100 906 pop300 12226.789939261278 extinct none site river mouth ms 41830
+N2-regional        founders-5  N    2 dies out  pop50 1 pop100 0 pop300 0 extinct 56 site river mouth ms 16441
+N10-regional       founders-5  N   10 dies out  pop50 8 pop100 0 pop300 0 extinct 92 site river mouth ms 10680
+N50-regional       founders-5  N   50 grows     pop50 143 pop100 455 pop300 6164.37742745463 extinct none site river mouth ms 23140
+N100-regional      founders-5  N  100 grows     pop50 237 pop100 457 pop300 8478.551181135816 extinct none site river mouth ms 33976
+N2-scattered       founders-5  N    2 dies out  pop50 0 pop100 0 pop300 0 extinct 50 site river mouth ms 13618
+N10-scattered      founders-5  N   10 dies out  pop50 3 pop100 0 pop300 0 extinct 97 site river mouth ms 14697
+N50-scattered      founders-5  N   50 grows     pop50 80 pop100 72 pop300 907 extinct none site river mouth ms 17594
+N100-scattered     founders-5  N  100 grows     pop50 266 pop100 687 pop300 8506.775981359138 extinct none site river mouth ms 30937
+observer           founders-5  N  116 grows     pop50 306 pop100 877.2285667227302 pop300 59635.09621390135 extinct none site generated start ms 22346
+N2-clustered       founders-6  N    2 dies out  pop50 0 pop100 0 pop300 0 extinct 47 site coast (no river mouth on this map) ms 13300
+N10-clustered      founders-6  N   10 grows     pop50 28 pop100 28 pop300 397 extinct none site coast (no river mouth on this map) ms 14960
+N50-clustered      founders-6  N   50 grows     pop50 140 pop100 343 pop300 4164.644012012477 extinct none site coast (no river mouth on this map) ms 24012
+N100-clustered     founders-6  N  100 grows     pop50 282 pop100 703 pop300 4556.152013418932 extinct none site coast (no river mouth on this map) ms 22365
+N2-regional        founders-6  N    2 dies out  pop50 0 pop100 0 pop300 0 extinct 17 site coast (no river mouth on this map) ms 12559
+N10-regional       founders-6  N   10 dies out  pop50 14 pop100 7 pop300 0 extinct 210 site coast (no river mouth on this map) ms 12059
+N50-regional       founders-6  N   50 grows     pop50 110 pop100 133 pop300 1537.6663628376582 extinct none site coast (no river mouth on this map) ms 14071
+N100-regional      founders-6  N  100 grows     pop50 301 pop100 897 pop300 13474.358669343303 extinct none site coast (no river mouth on this map) ms 43178
+N2-scattered       founders-6  N    2 dies out  pop50 0 pop100 0 pop300 0 extinct 46 site coast (no river mouth on this map) ms 16841
+N10-scattered      founders-6  N   10 dies out  pop50 2 pop100 0 pop300 0 extinct 54 site coast (no river mouth on this map) ms 18655
+N50-scattered      founders-6  N   50 grows     pop50 63 pop100 157 pop300 7133.610453693904 extinct none site coast (no river mouth on this map) ms 34402
+N100-scattered     founders-6  N  100 grows     pop50 199 pop100 478 pop300 9887.279514268605 extinct none site coast (no river mouth on this map) ms 41502
+observer           founders-6  N  129 grows     pop50 276 pop100 719.4953219373537 pop300 58508.00287593843 extinct none site generated start ms 30418
+N2-clustered       founders-7  N    2 dies out  pop50 3 pop100 0 pop300 0 extinct 78 site river mouth ms 17810
+N10-clustered      founders-7  N   10 grows     pop50 41 pop100 91 pop300 3217.3278343711972 extinct none site river mouth ms 22079
+N50-clustered      founders-7  N   50 grows     pop50 169 pop100 534 pop300 7538.737807758381 extinct none site river mouth ms 33390
+N100-clustered     founders-7  N  100 grows     pop50 517 pop100 1426 pop300 20797.519811858183 extinct none site river mouth ms 56563
+N2-regional        founders-7  N    2 dies out  pop50 1 pop100 0 pop300 0 extinct 53 site river mouth ms 18242
+N10-regional       founders-7  N   10 dies out  pop50 11 pop100 1 pop300 0 extinct 105 site river mouth ms 17815
+N50-regional       founders-7  N   50 grows     pop50 115 pop100 153 pop300 3213.055169310108 extinct none site river mouth ms 29084
+N100-regional      founders-7  N  100 grows     pop50 322 pop100 886 pop300 11737.67387541905 extinct none site river mouth ms 58536
+N2-scattered       founders-7  N    2 dies out  pop50 3 pop100 0 pop300 0 extinct 82 site river mouth ms 19554
+N10-scattered      founders-7  N   10 grows     pop50 18 pop100 46 pop300 2251.641384294878 extinct none site river mouth ms 30413
+N50-scattered      founders-7  N   50 stalls    pop50 35 pop100 28 pop300 4 extinct none site river mouth ms 20805
+N100-scattered     founders-7  N  100 grows     pop50 141 pop100 294 pop300 6985.582469825655 extinct none site river mouth ms 29341
+observer           founders-7  N  117 grows     pop50 336 pop100 1173.4780179606755 pop300 88896.54683186965 extinct none site generated start ms 26544
+N2-clustered       founders-8  N    2 dies out  pop50 1 pop100 0 pop300 0 extinct 51 site river mouth ms 16040
+N10-clustered      founders-8  N   10 grows     pop50 37 pop100 126 pop300 1992.8437528944942 extinct none site river mouth ms 19192
+N50-clustered      founders-8  N   50 grows     pop50 189 pop100 471 pop300 5252.501151436145 extinct none site river mouth ms 16931
+N100-clustered     founders-8  N  100 grows     pop50 447 pop100 1173 pop300 8238.736031930428 extinct none site river mouth ms 25654
+N2-regional        founders-8  N    2 dies out  pop50 1 pop100 0 pop300 0 extinct 57 site river mouth ms 15220
+N10-regional       founders-8  N   10 dies out  pop50 9 pop100 7 pop300 0 extinct 144 site river mouth ms 15599
+N50-regional       founders-8  N   50 grows     pop50 88 pop100 137 pop300 1268.841822602907 extinct none site river mouth ms 18890
+N100-regional      founders-8  N  100 grows     pop50 246 pop100 510 pop300 7788.479143449656 extinct none site river mouth ms 28204
+N2-scattered       founders-8  N    2 dies out  pop50 0 pop100 0 pop300 0 extinct 30 site river mouth ms 14969
+N10-scattered      founders-8  N   10 dies out  pop50 3 pop100 1 pop300 0 extinct 108 site river mouth ms 15059
+N50-scattered      founders-8  N   50 grows     pop50 81 pop100 82 pop300 1397.2752883734295 extinct none site river mouth ms 17940
+N100-scattered     founders-8  N  100 grows     pop50 166 pop100 319 pop300 2733.865714042663 extinct none site river mouth ms 22363
+observer           founders-8  N  120 grows     pop50 354 pop100 1084.7978786301267 pop300 78883.99167793729 extinct none site generated start ms 19906
+N2-clustered       founders-9  N    2 dies out  pop50 3 pop100 0 pop300 0 extinct 65 site river mouth ms 10352
+N10-clustered      founders-9  N   10 grows     pop50 50 pop100 137 pop300 2032.6358302424987 extinct none site river mouth ms 19811
+N50-clustered      founders-9  N   50 grows     pop50 181 pop100 435 pop300 6881.332155048156 extinct none site river mouth ms 36159
+N100-clustered     founders-9  N  100 grows     pop50 428 pop100 1317 pop300 12646.488400880426 extinct none site river mouth ms 52138
+N2-regional        founders-9  N    2 dies out  pop50 1 pop100 0 pop300 0 extinct 53 site river mouth ms 16262
+N10-regional       founders-9  N   10 dies out  pop50 7 pop100 0 pop300 0 extinct 89 site river mouth ms 16733
+N50-regional       founders-9  N   50 grows     pop50 82 pop100 161 pop300 2356.8791333181002 extinct none site river mouth ms 20770
+N100-regional      founders-9  N  100 grows     pop50 295 pop100 572 pop300 6421.824330649478 extinct none site river mouth ms 29986
+N2-scattered       founders-9  N    2 dies out  pop50 0 pop100 0 pop300 0 extinct 9 site river mouth ms 15499
+N10-scattered      founders-9  N   10 dies out  pop50 8 pop100 0 pop300 0 extinct 95 site river mouth ms 14799
+N50-scattered      founders-9  N   50 dies out  pop50 15 pop100 0 pop300 0 extinct 88 site river mouth ms 14831
+N100-scattered     founders-9  N  100 grows     pop50 134 pop100 243 pop300 7113.645218685282 extinct none site river mouth ms 26310
+observer           founders-9  N  123 grows     pop50 294 pop100 766.9607203273072 pop300 63988.90777530193 extinct none site generated start ms 22235
+N2-clustered       founders-10 N    2 dies out  pop50 2 pop100 0 pop300 0 extinct 59 site river mouth ms 16476
+N10-clustered      founders-10 N   10 grows     pop50 49 pop100 99 pop300 4628.28056918455 extinct none site river mouth ms 25483
+N50-clustered      founders-10 N   50 grows     pop50 203 pop100 471 pop300 6119.3919896626885 extinct none site river mouth ms 32345
+N100-clustered     founders-10 N  100 grows     pop50 442 pop100 1384 pop300 10805.163151402703 extinct none site river mouth ms 38518
+N2-regional        founders-10 N    2 dies out  pop50 3 pop100 0 pop300 0 extinct 72 site river mouth ms 18634
+N10-regional       founders-10 N   10 dies out  pop50 12 pop100 7 pop300 0 extinct 141 site river mouth ms 17707
+N50-regional       founders-10 N   50 grows     pop50 164 pop100 455 pop300 8078.612193178259 extinct none site river mouth ms 32281
+N100-regional      founders-10 N  100 grows     pop50 343 pop100 884 pop300 11906.204785132864 extinct none site river mouth ms 48450
+N2-scattered       founders-10 N    2 dies out  pop50 0 pop100 0 pop300 0 extinct 44 site river mouth ms 16042
+N10-scattered      founders-10 N   10 dies out  pop50 4 pop100 0 pop300 0 extinct 82 site river mouth ms 15771
+N50-scattered      founders-10 N   50 grows     pop50 57 pop100 90 pop300 1427.943203929492 extinct none site river mouth ms 18245
+N100-scattered     founders-10 N  100 grows     pop50 126 pop100 205 pop300 3878.057512408935 extinct none site river mouth ms 22283
+observer           founders-10 N  120 grows     pop50 326 pop100 908.0772186112688 pop300 49836.09999046012 extinct none site generated start ms 25955
+N2-clustered       founders-11 N    2 dies out  pop50 1 pop100 0 pop300 0 extinct 58 site coast (no river mouth on this map) ms 15301
+N10-clustered      founders-11 N   10 dies out  pop50 22 pop100 13 pop300 0 extinct 153 site coast (no river mouth on this map) ms 17081
+N50-clustered      founders-11 N   50 grows     pop50 230 pop100 635 pop300 4332.819210826526 extinct none site coast (no river mouth on this map) ms 24351
+N100-clustered     founders-11 N  100 grows     pop50 423 pop100 1032 pop300 9319.1537596848 extinct none site coast (no river mouth on this map) ms 32181
+N2-regional        founders-11 N    2 dies out  pop50 3 pop100 0 pop300 0 extinct 77 site coast (no river mouth on this map) ms 16031
+N10-regional       founders-11 N   10 grows     pop50 26 pop100 76 pop300 1170.9986634378151 extinct none site coast (no river mouth on this map) ms 19448
+N50-regional       founders-11 N   50 grows     pop50 146 pop100 268 pop300 2823.111163274291 extinct none site coast (no river mouth on this map) ms 22463
+N100-regional      founders-11 N  100 grows     pop50 322 pop100 743.2354953137861 pop300 2928.691999278338 extinct none site coast (no river mouth on this map) ms 27084
+N2-scattered       founders-11 N    2 dies out  pop50 1 pop100 0 pop300 0 extinct 85 site coast (no river mouth on this map) ms 17444
+N10-scattered      founders-11 N   10 grows     pop50 41 pop100 102 pop300 929.3142340878319 extinct none site coast (no river mouth on this map) ms 19915
+N50-scattered      founders-11 N   50 grows     pop50 140 pop100 274 pop300 2749.350681591467 extinct none site coast (no river mouth on this map) ms 17822
+N100-scattered     founders-11 N  100 grows     pop50 377 pop100 835 pop300 5586.803577736207 extinct none site coast (no river mouth on this map) ms 28936
+observer           founders-11 N  126 grows     pop50 428 pop100 1350.3711593541473 pop300 79099.9506850953 extinct none site generated start ms 22092
+N2-clustered       founders-12 N    2 dies out  pop50 4 pop100 0 pop300 0 extinct 99 site river mouth ms 11222
+N10-clustered      founders-12 N   10 grows     pop50 42 pop100 133 pop300 3737.121863761058 extinct none site river mouth ms 14755
+N50-clustered      founders-12 N   50 grows     pop50 277 pop100 844 pop300 8086.82403582054 extinct none site river mouth ms 23123
+N100-clustered     founders-12 N  100 grows     pop50 480 pop100 1217 pop300 9544.610693430588 extinct none site river mouth ms 28861
+N2-regional        founders-12 N    2 dies out  pop50 0 pop100 0 pop300 0 extinct 49 site river mouth ms 11114
+N10-regional       founders-12 N   10 dies out  pop50 17 pop100 8 pop300 0 extinct 148 site river mouth ms 10451
+N50-regional       founders-12 N   50 grows     pop50 152 pop100 392 pop300 4026.826274689889 extinct none site river mouth ms 15544
+N100-regional      founders-12 N  100 grows     pop50 326 pop100 797 pop300 6622.384524217708 extinct none site river mouth ms 19028
+N2-scattered       founders-12 N    2 dies out  pop50 1 pop100 0 pop300 0 extinct 63 site river mouth ms 11646
+N10-scattered      founders-12 N   10 dies out  pop50 4 pop100 0 pop300 0 extinct 81 site river mouth ms 11314
+N50-scattered      founders-12 N   50 grows     pop50 59 pop100 103 pop300 2683.6457509368947 extinct none site river mouth ms 13552
+N100-scattered     founders-12 N  100 grows     pop50 142 pop100 238 pop300 1539.2447076117028 extinct none site river mouth ms 12368
+observer           founders-12 N  126 grows     pop50 343 pop100 973.7923197222722 pop300 77797.1906571817 extinct none site generated start ms 17182
+N2-clustered       founders-13 N    2 dies out  pop50 3 pop100 0 pop300 0 extinct 72 site river mouth ms 16598
+N10-clustered      founders-13 N   10 grows     pop50 85 pop100 226 pop300 2094.7041499835705 extinct none site river mouth ms 24806
+N50-clustered      founders-13 N   50 grows     pop50 177 pop100 383 pop300 3040.82451424147 extinct none site river mouth ms 27294
+N100-clustered     founders-13 N  100 grows     pop50 445 pop100 960 pop300 7264.769581727316 extinct none site river mouth ms 49314
+N2-regional        founders-13 N    2 dies out  pop50 1 pop100 0 pop300 0 extinct 54 site river mouth ms 23178
+N10-regional       founders-13 N   10 dies out  pop50 6 pop100 0 pop300 0 extinct 91 site river mouth ms 19312
+N50-regional       founders-13 N   50 grows     pop50 152 pop100 374 pop300 2299.5338942699946 extinct none site river mouth ms 30401
+N100-regional      founders-13 N  100 grows     pop50 278 pop100 667 pop300 3880.101023521667 extinct none site river mouth ms 41287
+N2-scattered       founders-13 N    2 dies out  pop50 0 pop100 0 pop300 0 extinct 42 site river mouth ms 22246
+N10-scattered      founders-13 N   10 dies out  pop50 5 pop100 0 pop300 0 extinct 70 site river mouth ms 21084
+N50-scattered      founders-13 N   50 grows     pop50 71 pop100 98 pop300 1274.5811290774554 extinct none site river mouth ms 23401
+N100-scattered     founders-13 N  100 grows     pop50 197 pop100 315 pop300 4703.355277713339 extinct none site river mouth ms 36298
+observer           founders-13 N  103 grows     pop50 242 pop100 596.8531088993889 pop300 41156.6105179409 extinct none site generated start ms 31818
+N2-clustered       founders-14 N    2 dies out  pop50 3 pop100 0 pop300 0 extinct 76 site river mouth ms 21249
+N10-clustered      founders-14 N   10 dies out  pop50 25 pop100 9 pop300 0 extinct 149 site river mouth ms 25449
+N50-clustered      founders-14 N   50 grows     pop50 230 pop100 674 pop300 4581.73685385094 extinct none site river mouth ms 51831
+N100-clustered     founders-14 N  100 grows     pop50 416 pop100 1190 pop300 10613.586217094966 extinct none site river mouth ms 84964
+N2-regional        founders-14 N    2 dies out  pop50 0 pop100 0 pop300 0 extinct 36 site river mouth ms 24289
+N10-regional       founders-14 N   10 dies out  pop50 8 pop100 4 pop300 0 extinct 181 site river mouth ms 26138
+N50-regional       founders-14 N   50 grows     pop50 79 pop100 204 pop300 4651.496761147782 extinct none site river mouth ms 35739
+N100-regional      founders-14 N  100 grows     pop50 313 pop100 749 pop300 15309.261823992829 extinct none site river mouth ms 70586
+N2-scattered       founders-14 N    2 dies out  pop50 1 pop100 0 pop300 0 extinct 52 site river mouth ms 23766
+N10-scattered      founders-14 N   10 dies out  pop50 2 pop100 0 pop300 0 extinct 66 site river mouth ms 24799
+N50-scattered      founders-14 N   50 stalls    pop50 44 pop100 31 pop300 61 extinct none site river mouth ms 21279
+N100-scattered     founders-14 N  100 grows     pop50 177 pop100 301 pop300 4289.165987157289 extinct none site river mouth ms 32803
+observer           founders-14 N  122 grows     pop50 299 pop100 786.4913131441645 pop300 50986.365254925666 extinct none site generated start ms 35925
+N2-clustered       founders-15 N    2 dies out  pop50 7 pop100 0 pop300 0 extinct 100 site river mouth ms 21695
+N10-clustered      founders-15 N   10 grows     pop50 23 pop100 38 pop300 205.60338564112666 extinct none site river mouth ms 19012
+N50-clustered      founders-15 N   50 grows     pop50 230 pop100 582 pop300 6950.480252764395 extinct none site river mouth ms 31091
+N100-clustered     founders-15 N  100 grows     pop50 505 pop100 1504.748488888713 pop300 20041.774741860034 extinct none site river mouth ms 48639
+N2-regional        founders-15 N    2 dies out  pop50 1 pop100 0 pop300 0 extinct 52 site river mouth ms 16010
+N10-regional       founders-15 N   10 dies out  pop50 7 pop100 0 pop300 0 extinct 89 site river mouth ms 15289
+N50-regional       founders-15 N   50 grows     pop50 132 pop100 326 pop300 5378.537463310655 extinct none site river mouth ms 28281
+N100-regional      founders-15 N  100 grows     pop50 328 pop100 866 pop300 8297.039737319248 extinct none site river mouth ms 30918
+N2-scattered       founders-15 N    2 dies out  pop50 0 pop100 0 pop300 0 extinct 30 site river mouth ms 16663
+N10-scattered      founders-15 N   10 dies out  pop50 3 pop100 0 pop300 0 extinct 64 site river mouth ms 15377
+N50-scattered      founders-15 N   50 grows     pop50 84 pop100 196 pop300 4896.013772859446 extinct none site river mouth ms 97891
+N100-scattered     founders-15 N  100 grows     pop50 139 pop100 156 pop300 1846.4598984782879 extinct none site river mouth ms 20179
+observer           founders-15 N  129 grows     pop50 333 pop100 989.4817465634682 pop300 80542.26057751208 extinct none site generated start ms 26138
+N2-clustered       founders-16 N    2 dies out  pop50 3 pop100 0 pop300 0 extinct 97 site river mouth ms 18965
+N10-clustered      founders-16 N   10 grows     pop50 31 pop100 105 pop300 3042.7517725729185 extinct none site river mouth ms 22542
+N50-clustered      founders-16 N   50 grows     pop50 243 pop100 646 pop300 8622.795380127835 extinct none site river mouth ms 37626
+N100-clustered     founders-16 N  100 grows     pop50 423 pop100 959 pop300 10082.222672423237 extinct none site river mouth ms 37648
+N2-regional        founders-16 N    2 dies out  pop50 0 pop100 0 pop300 0 extinct 25 site river mouth ms 112792
+N10-regional       founders-16 N   10 grows     pop50 20 pop100 32 pop300 2161 extinct none site river mouth ms 21385
+N50-regional       founders-16 N   50 grows     pop50 148 pop100 375 pop300 5393.343919748459 extinct none site river mouth ms 34331
+N100-regional      founders-16 N  100 grows     pop50 365 pop100 935 pop300 11571.912460406538 extinct none site river mouth ms 49995
+N2-scattered       founders-16 N    2 dies out  pop50 1 pop100 0 pop300 0 extinct 59 site river mouth ms 19693
+N10-scattered      founders-16 N   10 dies out  pop50 6 pop100 8 pop300 0 extinct 177 site river mouth ms 19397
+N50-scattered      founders-16 N   50 grows     pop50 86 pop100 113 pop300 837 extinct none site river mouth ms 20522
+N100-scattered     founders-16 N  100 grows     pop50 157 pop100 276 pop300 2797.3229774067813 extinct none site river mouth ms 24992
+observer           founders-16 N  125 grows     pop50 397 pop100 1204.1202637602232 pop300 73527.05980629325 extinct none site generated start ms 31925
+N2-clustered       founders-17 N    2 dies out  pop50 1 pop100 0 pop300 0 extinct 72 site river mouth ms 20298
+N10-clustered      founders-17 N   10 grows     pop50 72 pop100 227 pop300 4140.162410344633 extinct none site river mouth ms 29712
+N50-clustered      founders-17 N   50 grows     pop50 208 pop100 712 pop300 6956.594197226259 extinct none site river mouth ms 33996
+N100-clustered     founders-17 N  100 grows     pop50 427 pop100 1030 pop300 8842.575987335274 extinct none site river mouth ms 41080
+N2-regional        founders-17 N    2 dies out  pop50 0 pop100 0 pop300 0 extinct 31 site river mouth ms 17786
+N10-regional       founders-17 N   10 dies out  pop50 11 pop100 1 pop300 0 extinct 112 site river mouth ms 18839
+N50-regional       founders-17 N   50 grows     pop50 112 pop100 205 pop300 2905.4651104309205 extinct none site river mouth ms 27398
+N100-regional      founders-17 N  100 grows     pop50 262 pop100 480 pop300 3993.880785789801 extinct none site river mouth ms 28892
+N2-scattered       founders-17 N    2 dies out  pop50 0 pop100 0 pop300 0 extinct 46 site river mouth ms 18803
+N10-scattered      founders-17 N   10 dies out  pop50 0 pop100 0 pop300 0 extinct 50 site river mouth ms 17549
+N50-scattered      founders-17 N   50 grows     pop50 64 pop100 90 pop300 1628.163152413792 extinct none site river mouth ms 20157
+N100-scattered     founders-17 N  100 grows     pop50 131 pop100 179 pop300 1672.5424479808917 extinct none site river mouth ms 19980
+observer           founders-17 N   93 grows     pop50 203 pop100 485 pop300 41881.94837404692 extinct none site generated start ms 27584
+N2-clustered       founders-18 N    2 dies out  pop50 2 pop100 0 pop300 0 extinct 60 site river mouth ms 18027
+N10-clustered      founders-18 N   10 grows     pop50 52 pop100 69 pop300 536.0415602937198 extinct none site river mouth ms 20149
+N50-clustered      founders-18 N   50 grows     pop50 179 pop100 507.522567260295 pop300 2261.5502459743566 extinct none site river mouth ms 23874
+N100-clustered     founders-18 N  100 grows     pop50 383 pop100 841.8361263876727 pop300 9736.897558558914 extinct none site river mouth ms 35460
+N2-regional        founders-18 N    2 dies out  pop50 0 pop100 0 pop300 0 extinct 44 site river mouth ms 18351
+N10-regional       founders-18 N   10 grows     pop50 23 pop100 36 pop300 2084.400958839312 extinct none site river mouth ms 21733
+N50-regional       founders-18 N   50 grows     pop50 113 pop100 339 pop300 5315.4661939719845 extinct none site river mouth ms 28700
+N100-regional      founders-18 N  100 grows     pop50 298 pop100 660 pop300 5033.57957142458 extinct none site river mouth ms 38293
+N2-scattered       founders-18 N    2 dies out  pop50 0 pop100 0 pop300 0 extinct 12 site river mouth ms 18786
+N10-scattered      founders-18 N   10 dies out  pop50 4 pop100 0 pop300 0 extinct 72 site river mouth ms 17260
+N50-scattered      founders-18 N   50 grows     pop50 49 pop100 25 pop300 771.4004911723628 extinct none site river mouth ms 22902
+N100-scattered     founders-18 N  100 grows     pop50 162 pop100 269 pop300 5220.370420570357 extinct none site river mouth ms 29655
+observer           founders-18 N  104 grows     pop50 313 pop100 1054.6042588859807 pop300 91824.46281463327 extinct none site generated start ms 31366
+N2-clustered       founders-19 N    2 dies out  pop50 0 pop100 0 pop300 0 extinct 14 site river mouth ms 20623
+N10-clustered      founders-19 N   10 grows     pop50 25 pop100 68 pop300 1818.9644963068592 extinct none site river mouth ms 25469
+N50-clustered      founders-19 N   50 grows     pop50 208 pop100 612 pop300 7171.766113114339 extinct none site river mouth ms 38693
+N100-clustered     founders-19 N  100 grows     pop50 351 pop100 896 pop300 7935.798829556502 extinct none site river mouth ms 44778
+N2-regional        founders-19 N    2 dies out  pop50 0 pop100 0 pop300 0 extinct 46 site river mouth ms 21290
+N10-regional       founders-19 N   10 dies out  pop50 3 pop100 0 pop300 0 extinct 98 site river mouth ms 18545
+N50-regional       founders-19 N   50 grows     pop50 98 pop100 166 pop300 1674.454272464288 extinct none site river mouth ms 22225
+N100-regional      founders-19 N  100 grows     pop50 229 pop100 508 pop300 12710.221318647415 extinct none site river mouth ms 43884
+N2-scattered       founders-19 N    2 dies out  pop50 0 pop100 0 pop300 0 extinct 47 site river mouth ms 23842
+N10-scattered      founders-19 N   10 dies out  pop50 1 pop100 0 pop300 0 extinct 51 site river mouth ms 19691
+N50-scattered      founders-19 N   50 dies out  pop50 53 pop100 25 pop300 0 extinct 228 site river mouth ms 17710
+N100-scattered     founders-19 N  100 grows     pop50 159 pop100 265 pop300 3333.2160250285892 extinct none site river mouth ms 24288
+observer           founders-19 N  117 grows     pop50 348 pop100 933.9656409345716 pop300 46155.439097930044 extinct none site generated start ms 25912
+N2-clustered       founders-20 N    2 dies out  pop50 1 pop100 0 pop300 0 extinct 62 site river mouth ms 17496
+N10-clustered      founders-20 N   10 dies out  pop50 34 pop100 38 pop300 0 extinct 297 site river mouth ms 17495
+N50-clustered      founders-20 N   50 grows     pop50 268 pop100 586 pop300 4704.194493948722 extinct none site river mouth ms 27530
+N100-clustered     founders-20 N  100 grows     pop50 341 pop100 837.5000610620883 pop300 5131.185039670096 extinct none site river mouth ms 27710
+N2-regional        founders-20 N    2 dies out  pop50 0 pop100 0 pop300 0 extinct 47 site river mouth ms 17023
+N10-regional       founders-20 N   10 dies out  pop50 2 pop100 0 pop300 0 extinct 55 site river mouth ms 15897
+N50-regional       founders-20 N   50 grows     pop50 91 pop100 162 pop300 4951.087496517925 extinct none site river mouth ms 25158
+N100-regional      founders-20 N  100 grows     pop50 303 pop100 850 pop300 14239.511855057257 extinct none site river mouth ms 41607
+N2-scattered       founders-20 N    2 dies out  pop50 0 pop100 0 pop300 0 extinct 43 site river mouth ms 17064
+N10-scattered      founders-20 N   10 dies out  pop50 3 pop100 0 pop300 0 extinct 56 site river mouth ms 17111
+N50-scattered      founders-20 N   50 dies out  pop50 24 pop100 4 pop300 0 extinct 127 site river mouth ms 15199
+N100-scattered     founders-20 N  100 grows     pop50 115 pop100 211 pop300 1659.4924977987193 extinct none site river mouth ms 19484
+observer           founders-20 N  122 grows     pop50 326 pop100 975.47221859973 pop300 72552.38814828514 extinct none site generated start ms 28142
+done 260 runs in 8503.1 s

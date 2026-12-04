@@ -480,7 +480,7 @@ CPU time of the pixel work per refresh pass, in Node (not browser frame time):
 
 ## R11. Round 11 founders: how founder count and spread decide growth (2026-12-03)
 
-Command: `npx tsx scripts/founders-audit.ts 2,10,50,100 clustered,regional,scattered 20 300` (CHECKPOINT=out/founders-ckpt-2). Full table, limits and class rules: `docs/data/round11/founders/audit.md`; per-run records: `audit.json`; timing: `timing.txt`. 96 x 96 map, Realistic preset (natural wildlife, no starting civs), 20 seeds, 300 years, 260 runs in 8,503 s on a shared machine (one measurement; the run log is `docs/data/round11/founders/rerun.log`).
+Command: `npx tsx scripts/founders-audit.ts 2,10,50,100 clustered,regional,scattered 20 300` (CHECKPOINT=out/founders-ckpt-2). Full table, limits and class rules: `docs/data/round11/founders/audit.md`; per-run records: `audit.json`; timing: `timing.txt`. 96 x 96 map, Realistic preset (natural wildlife, no starting civs), 20 seeds, 300 years, 260 runs in 8,503 s on a shared machine (one measurement; the run log is `docs/data/round11/founders/rerun.txt`).
 
 These numbers are from the rerun at 25790fe. The first run (678993a) used `countPeoples`, which counted band members twice after the yearly census, so its populations were too high. The class counts (dies out, stalls, grows) came out the same in every cell. The reported populations changed, and so did three median extinction years, each by one year (N2 clustered 71 to 70, N10 scattered 69 to 68, N50 scattered 128 to 127), because extinction is read from the same count. The fix and its test: `src/sim/peoples.ts`, `tests/ui/peoples.test.ts`.
 
