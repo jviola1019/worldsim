@@ -30,7 +30,7 @@ import type { Favorite } from '../../sim/types';
 import { occupations, JOB_GROUPS, GROUP_LABEL, type JobGroup } from '../../economy/occupations';
 import { trafficOf, roadBonusOf, streetBand, STREET_SHARE, PARK_SHARE } from '../../economy/traffic';
 import { homeForms, wealthBuckets } from '../../rendering/cityBlocks';
-import { conditionLabel, rushedShare, hasCondition } from '../../civilizations/condition';
+import { conditionLabel, rushedShare, hasCondition, repairsQueued } from '../../civilizations/condition';
 import { bldTiles } from '../../civilizations/territory';
 import { eraToTier } from '../../civilizations/buildingTypes';
 
@@ -678,7 +678,7 @@ export function ConditionRows({ sim, s }: { sim: Simulation; s: Settlement }) {
   return (
     <div class="section" data-testid="condition">
       <h3>Buildings</h3>
-      <Kv rows={[['Condition', conditionLabel(s.cond)], ['Rushed share', pct(rushedShare(sim, s))]]} />
+      <Kv rows={[['Condition', conditionLabel(s.cond)], ['Rushed share', pct(rushedShare(sim, s))], ['Repairs queued', fmt(repairsQueued(sim, s))]]} />
     </div>
   );
 }

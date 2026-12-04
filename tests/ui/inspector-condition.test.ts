@@ -3,6 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { headlineFor } from '../../src/history/newspaper';
 import { isPostable } from '../../src/history/feed';
 import { ConditionRows } from '../../src/ui/panels/Inspector';
+import { repairsQueued } from '../../src/civilizations/condition';
 import { makeSim } from '../helpers';
 import { B } from '../../src/civilizations/buildingTypes';
 import type { HistoryEvent, Settlement } from '../../src/sim/types';
@@ -35,6 +36,15 @@ describe('inspector condition row', () => {
   it('shows the city tab Condition as a word and a percent', () => {
     const { sim, s } = cityWith(0.58, true);
     expect(textOf(ConditionRows({ sim: sim as never, s }))).toContain('Fair · 58 %');
+  });
+  it('counts repairs queued: standing buildings below the repair line, and shows the row', () => {
+    const { sim, s } = cityWith(0.3, true);
+    sim.w.map.cond[sim.w.map.idx(10, 10)] = Math.round(0.3 * 255);
+    expect(repairsQueued(sim as never, s)).toBe(1);
+    expect(textOf(ConditionRows({ sim: sim as never, s }))).toContain('Repairs queued');
+    const healthy = cityWith(0.58, true);
+    healthy.sim.w.map.cond[healthy.sim.w.map.idx(10, 10)] = Math.round(0.58 * 255);
+    expect(repairsQueued(healthy.sim as never, healthy.s)).toBe(0);
   });
   it('shows no Condition for a city with no standing buildings (never "Failing · 0 %")', () => {
     const { sim, s } = cityWith(1, false);

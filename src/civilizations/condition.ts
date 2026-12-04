@@ -176,6 +176,14 @@ export function collapseTitle(city: string, lost: number[]): string {
   return lost.length === 1 ? `${name} collapse in ${city}` : `${lost.length} buildings collapse in ${city}`;
 }
 
+/** Repairs queued: the standing buildings below condRepair, the planner's repair candidates (one underway until it restores). */
+export function repairsQueued(sim: Sim, s: Settlement): number {
+  const m = sim.w.map;
+  let n = 0;
+  for (const i of bldTiles(sim, s.id)) if (hasCondition(m, i) && m.cond[i] < BALANCE.condRepair * 255) n++;
+  return n;
+}
+
 /** Share of a city's standing buildings built under a rush order (RUSHED). Computed on read; no sim state. */
 export function rushedShare(sim: Sim, s: Settlement): number {
   const m = sim.w.map;
