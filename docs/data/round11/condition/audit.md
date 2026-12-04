@@ -6,8 +6,8 @@ Worlds 6 x 300 years, Observer start at era 1, 128x128, seeds cond-a..cond-f.
 
 | Band | Requirement | Measured | Result |
 |---|---|---|---|
-| B1 | rushed buildings collapse at least 2x as often as unrushed ones (collapse hazard per standing building-year, rushed against not; numerator = collapse events over the run, denominator = year-end samples; owner 2026-12-03) | n/a (no rushed or no unrushed building-years, or no collapses) | FAIL |
-| B2 | mean rushPropensity of authoritarian, junta, one-party and dictatorship nations exceeds that of democracies | n/a (authoritarian n=0, democratic n=0) | FAIL |
+| B1 | rushed buildings collapse at least 2x as often as unrushed ones (collapse hazard per standing building-year, rushed against not; numerator = collapse events over the run, denominator = year-end samples; owner 2026-12-03) | not evaluable (n = 0 rushed collapses of 62; rushed building-years 0, unrushed 217858) | not evaluable |
+| B2 | mean rushPropensity of authoritarian, junta, one-party and dictatorship nations exceeds that of democracies | not evaluable (n = 0 authoritarian, n = 0 democratic) | not evaluable |
 | B3 | at least one city failure or transfer across the worlds | 5 failures, 0 transfers | PASS |
 | B4 | no world loses more than 10 % of housing to condFactor alone | worst world 4.65 % (per world: 1.49, 0.36, 2.76, 0.55, 4.65, 0.06 %) | PASS |
 | B5 | funded cities hold Fair: mean condition of settlements in nations at or above defaultInfraShare is at least 0.5 at the horizon, in every world (funded = share at the horizon, endpoint selection; owner 2026-12-03) | per world: 0.718, 0.717, 0.648, 0.697, 0.703, 0.673 (settlements 35, 34, 15, 36, 32, 31) | PASS |

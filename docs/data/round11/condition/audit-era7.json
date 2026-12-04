@@ -7,14 +7,16 @@
     {
       "id": "B1",
       "text": "rushed buildings collapse at least 2x as often as unrushed ones (collapse hazard per standing building-year, rushed against not; numerator = collapse events over the run, denominator = year-end samples; owner 2026-12-03)",
-      "value": "n/a (no rushed or no unrushed building-years, or no collapses)",
-      "pass": false
+      "value": "not evaluable (n = 0 rushed collapses of 1108; rushed building-years 0, unrushed 3822605)",
+      "pass": false,
+      "na": true
     },
     {
       "id": "B2",
       "text": "mean rushPropensity of authoritarian, junta, one-party and dictatorship nations exceeds that of democracies",
       "value": "authoritarian 0.548 (n=6) vs democratic 0.257 (n=5306)",
-      "pass": true
+      "pass": true,
+      "na": false
     },
     {
       "id": "B3",

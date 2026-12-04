@@ -6,7 +6,7 @@ Worlds 6 x 150 years, Observer start at era 1, 128x128, seeds cond-a..cond-f.
 
 | Band | Requirement | Measured | Result |
 |---|---|---|---|
-| B1 | rushed buildings collapse at least 2x as often as unrushed ones (collapse hazard per standing building-year, rushed against not; numerator = collapse events over the run, denominator = year-end samples; owner 2026-12-03) | n/a (no rushed or no unrushed building-years, or no collapses) | FAIL |
+| B1 | rushed buildings collapse at least 2x as often as unrushed ones (collapse hazard per standing building-year, rushed against not; numerator = collapse events over the run, denominator = year-end samples; owner 2026-12-03) | not evaluable (n = 0 rushed collapses of 1108; rushed building-years 0, unrushed 3822605) | not evaluable |
 | B2 | mean rushPropensity of authoritarian, junta, one-party and dictatorship nations exceeds that of democracies | authoritarian 0.548 (n=6) vs democratic 0.257 (n=5306) | PASS |
 | B3 | at least one city failure or transfer across the worlds | 1 failures, 36 transfers | PASS |
 | B4 | no world loses more than 10 % of housing to condFactor alone | worst world 1.02 % (per world: 0.56, 1.02, 0.75, 0.53, 0.42, 0.85 %) | PASS |

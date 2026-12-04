@@ -1,0 +1,57 @@
+﻿
+ RUN  v5.1.1 C:/Users/jviol/AppData/Local/Temp/claude/1a355c93242dd724/160e87cf-1706-4801-bec2-47571465e7ca/scratchpad/wt-cond
+
+node.exe : (node:17768) Warning: `--localstorage-file` was provided without a valid path
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ((node:17768) Wa...ut a valid path:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:35396) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:34592) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ tests/civilizations/fundedCondition.test.ts (2 tests | 1 failed) 121898ms
+   ❯ funded cities hold Fair (band B5) (2)
+     × the same cities with no infrastructure money (share 0, a broke nation) fall below Fair 49709ms
+ ❯ tests/integration/causal2.test.ts (7 tests | 1 failed) 188802ms
+   ❯ #10 advanced technology stays unavailable without prerequisites or credible transfer (3)
+     × knowledge diffuses only from nations a civilization has contacted (mechanism, with control) 8478ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/civilizations/fundedCondition.test.ts > funded cities hold Fair (band B5) > the same cities with no 
+infrastructure money (share 0, a broke nation) fall below Fair
+AssertionError: expected 0.5240759887484796 to be less than 0.5
+ ❯ tests/civilizations/fundedCondition.test.ts:35:40
+     33|   }, 300000);
+     34|
+     35|   // the broke arm is share 0 (no infrastructure money, so no repair c…
+       |                                        ^
+     36|   // which was chosen after its result (fix round 3 review); 0 is fixe…
+     37|   it('the same cities with no infrastructure money (share 0, a broke n…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/integration/causal2.test.ts > #10 advanced technology stays unavailable without prerequisites or credible 
+transfer > knowledge diffuses only from nations a civilization has contacted (mechanism, with control)
+AssertionError: no contacts: progress beyond the research rate: expected 337.506662887089 to be less than or equal to 
+243.7890432471598
+ ❯ tests/integration/causal2.test.ts:237:93
+    235|     // so the per-tech arithmetic of the contact arm is not repeated h…
+    236|     expect(ids.filter((id) => cb.techs[id]?.known).length, 'no contact…
+    237|     expect(progress(cb, new Set()) - pb0, 'no contacts: progress beyon…
+       |                                                                                             ^
+    238|   }, 120000);
+    239| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 20 passed (22)
+      Tests  2 failed | 178 passed | 1 expected fail (181)
+   Start at  15:27:03
+   Duration  307.21s (tests 94%, import 6%)
+
