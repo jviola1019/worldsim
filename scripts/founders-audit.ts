@@ -215,6 +215,7 @@ for (const { cell, n, s } of cellsOrder) {
 }
 
 const obs = runs.filter((r) => r.arm === 'observer');
+const fallbackSeeds = [...new Set(runs.filter((r) => r.siteKind.startsWith('coast')).map((r) => r.seed))].sort((x, y) => Number(x.split('-')[1]) - Number(y.split('-')[1]));
 const headcounts = obs.map((r) => r.pop0);
 const md = [
   '# Founders audit (round 11, task 4)',
@@ -237,7 +238,9 @@ const md = [
   '## Limits',
   '',
   '- No genetics beyond the close-kin rule (demography.ts): a lone couple cannot produce children that pair, so N=2 cells are expected to die out by construction. This is the spec\'s rule, not a simulation gap.',
-  '- One map size (96 x 96) and one start-site rule (first river mouth in index order).',
+  `- One map size (${SIZE} x ${SIZE}). Start site: the first river mouth in index order, else the first coastal dry tile. ${fallbackSeeds.length} of ${SEEDS} seeds had no river mouth and used the coast fallback${fallbackSeeds.length ? ` (${fallbackSeeds.join(', ')})` : ''}.`,
+  '- Not recorded (deviation from the task brief): the year of the first settlement and of the first nation. The snapshots at years 50, 100 and 300 record settlements and nations counts instead.',
+  '- Founders are placed in the `young` age band (16 to 25), the AgeBand the brief calls young adult.',
   '- Realistic settings only (real-world rules, natural wildlife, no starting civilizations). Observer is the control.',
   '- Bands split at 90 members (the existing band split rule); band merges inside one civ are not counted as merges.',
   '- Merges are counted as civs ended by "Merged into" (killCiv cause); band merges inside one tribe are not counted.',

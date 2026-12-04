@@ -35,6 +35,11 @@ describe('nation and tribe count', () => {
     const c = countPeoples(sim.w);
     expect(c.nations).toBe(5);
     expect(c.tribes).toBe(0);
+    // the settlement term: people are the towns' populations plus any wandering band members
+    const towns = [...sim.w.settlements.values()].reduce((t, st) => t + st.pop, 0);
+    const wanderers = [...sim.w.bands.values()].reduce((t, b) => t + b.members.length, 0);
+    expect(towns).toBeGreaterThan(0);
+    expect(c.people).toBe(towns + wanderers);
   });
 
   it('reads in the singular and plural, leaving out zero parts (numbers kept with their word)', () => {

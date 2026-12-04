@@ -32,7 +32,9 @@ Population is countPeoples().people (living civs' people plus band members). Per
 ## Limits
 
 - No genetics beyond the close-kin rule (demography.ts): a lone couple cannot produce children that pair, so N=2 cells are expected to die out by construction. This is the spec's rule, not a simulation gap.
-- One map size (96 x 96) and one start-site rule (first river mouth in index order).
+- One map size (96 x 96). Start site: the first river mouth in index order, else the first coastal dry tile. 2 of 20 seeds had no river mouth and used the coast fallback (founders-6, founders-11).
+- Not recorded (deviation from the task brief): the year of the first settlement and of the first nation. The snapshots at years 50, 100 and 300 record settlements and nations counts instead.
+- Founders are placed in the `young` age band (16 to 25), the AgeBand the brief calls young adult.
 - Realistic settings only (real-world rules, natural wildlife, no starting civilizations). Observer is the control.
 - Bands split at 90 members (the existing band split rule); band merges inside one civ are not counted as merges.
 - Merges are counted as civs ended by "Merged into" (killCiv cause); band merges inside one tribe are not counted.
