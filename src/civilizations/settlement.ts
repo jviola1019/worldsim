@@ -296,9 +296,11 @@ export function settlementMonthly(sim: Sim, s: Settlement): void {
   const projects = 1 + Math.min(6, Math.floor(Math.sqrt(s.pop / 8000)));
   let builders = econ.builders;
   for (let k = 0; k < projects; k++) {
-    if (!s.construction) {
+    // a repair in flight is re-planned on the first project of the pass, so a food deficit can displace it (R-C1)
+    const repairing = s.construction?.repair === true;
+    if (!s.construction || (repairing && k === 0)) {
       // a planning pass that found nothing to build is not repeated for two months (it scans the town)
-      if (sim.w.tick < (s.planRetryTick ?? 0)) break;
+      if (!repairing && sim.w.tick < (s.planRetryTick ?? 0)) break;
       planConstruction(sim, s, civ);
       if (!s.construction) s.planRetryTick = sim.w.tick + 2 * TICKS_PER_MONTH;
     }

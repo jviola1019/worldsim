@@ -319,14 +319,16 @@ export function repairCandidateScore(infraShare: number): number {
 }
 
 export function planConstruction(sim: Sim, s: Settlement, civ: Civ): void {
-  if (s.construction) return;
+  // a repair in flight yields only to a farm under a food deficit (ruling R-C1); any other project keeps the slot
+  const repairing = s.construction?.repair === true;
+  if (s.construction && !repairing) return;
   const w = sim.w;
   const m = w.map;
   const caps = civ.caps;
   const sites = getSites(sim, s);
   const tier = eraToTier(civ.era);
   const pop = s.pop;
-  const cands: { type: number; score: number; upgrade?: number; repair?: boolean }[] = [];
+  let cands: { type: number; score: number; upgrade?: number; repair?: boolean }[] = [];
   let hungry = false; // a food deficit (ruling R-C1)
   const add = (type: number, score: number, upgrade?: number) => {
     if (score <= 0) return;
@@ -512,13 +514,18 @@ export function planConstruction(sim: Sim, s: Settlement, civ: Civ): void {
   const repairScore = repairCandidateScore(civ.budget.infrastructure);
   if (failing !== null && repairScore > 0) cands.push({ type: m.bld[failing], score: repairScore, upgrade: failing, repair: true });
 
+  // a repair in flight is displaced only by a farm, and only under a food deficit: no other wish gets a side effect
+  if (repairing) {
+    if (!hungry) return;
+    cands = cands.filter((c) => c.type === B.FARM && !c.repair);
+  }
   if (!cands.length) return;
   // ruling R-C1: with a food deficit, a repair ranks below every farm candidate. The cap is taken from the farms' final
   // scores (after the ethos and mission multipliers), so no multiplier can lift a repair above them.
   const farmFloor = hungry ? Math.min(Infinity, ...cands.filter((c) => c.type === B.FARM && !c.repair).map((c) => c.score)) : Infinity;
   const rank = (c: { score: number; repair?: boolean }) => c.repair && farmFloor < Infinity ? Math.min(c.score, farmFloor - 1e-6) : c.score;
   cands.sort((a, b) => rank(b) - rank(a) || a.type - b.type);
-  if (parkDue && canAfford(civ, BUILDINGS[B.PARK])) {
+  if (!repairing && parkDue && canAfford(civ, BUILDINGS[B.PARK])) {
     // a park's site: open land, else a brownfield (era-obsolete district), else the oldest huts or houses
     const def = BUILDINGS[B.PARK];
     let tile = findSite(sim, s, def);
@@ -562,6 +569,7 @@ export function planConstruction(sim: Sim, s: Settlement, civ: Civ): void {
       upgrade = tile !== null;
     }
     if (tile === null) continue;
+    if (repairing) cancelProject(sim, s); // the farm has a site: it displaces the repair (R-C1); the repair's paid progress is not refunded
     startProject(sim, s, civ, c.type, tile, upgrade, c.repair);
     return;
   }
