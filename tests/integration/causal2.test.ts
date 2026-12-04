@@ -234,6 +234,8 @@ describe('#10 advanced technology stays unavailable without prerequisites or cre
     // progress beyond the research rate (a diffusion path would add far more). Research may pick a target that then completes,
     // so the per-tech arithmetic of the contact arm is not repeated here (round 11 part 1.2: the target can complete in-step).
     expect(ids.filter((id) => cb.techs[id]?.known).length, 'no contacts: at most one learnable tech (own research)').toBeLessThanOrEqual(1);
-    expect(progress(cb, new Set()) - pb0, 'no contacts: progress beyond the research rate').toBeLessThanOrEqual(cb.researchRate + 1e-6);
+    // same skip set on both sides (R-C4, Task 7): the arm's own research target (here compass, which the research step
+    // filled by a full rate) is skipped in the numerator as in pb0; the old numerator counted its whole stored progress
+    expect(progress(cb, skipB) - pb0, 'no contacts: progress beyond the research rate').toBeLessThanOrEqual(cb.researchRate + 1e-6);
   }, 120000);
 });

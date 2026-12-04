@@ -2,10 +2,13 @@ import { describe, it, expect } from 'vitest';
 import { defaultConfig, presetByKey, eraPeopleDefault } from '../../src/config/laws';
 import { createSimulation } from '../../src/sim/bootstrap';
 import { BALANCE } from '../../src/config/balance';
+import { TICKS_PER_YEAR } from '../../src/core/time';
 
 // Owner decision 2026-12-03 (audit band B5): cities of a nation that funds infrastructure at the default share
 // hold Fair (mean condition >= 0.5); the same cities at a low share are allowed to fall below it.
-// Each nation's infrastructure share is pinned before every year, so the budget policy does not move it.
+// Each nation's infrastructure share is pinned before every tick. The yearly politics step (civYearly, once per civ a year)
+// moves the budget 25 % toward its target inside its own tick; pinning per year let that drift hold for a whole year
+// (R-C3: a fixture defect). Per tick, the drift lasts only that one tick, and every other tick sees the pinned share.
 function meanConditionAfter(share: number, years: number): number {
   const c = defaultConfig();
   presetByKey('observer')!.apply(c);
@@ -16,9 +19,9 @@ function meanConditionAfter(share: number, years: number): number {
   c.gen.width = 96;
   c.gen.height = 96;
   const sim = createSimulation(c);
-  for (let y = 0; y < years; y++) {
+  for (let t = 0; t < years * TICKS_PER_YEAR; t++) {
     for (const civ of sim.w.civs.values()) civ.budget.infrastructure = share;
-    sim.runYears(1);
+    sim.runTicks(1);
   }
   const ss = [...sim.w.settlements.values()];
   return ss.reduce((a, s) => a + (s.cond ?? 1), 0) / ss.length;

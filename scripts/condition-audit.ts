@@ -214,18 +214,23 @@ const hazardRatio = hazardRushed === null || hazardUnrushed === null ? null : ha
 const fundedWorlds = worlds.map((w) => w.funded.n ? w.funded.sum / w.funded.n : null);
 const fundedWithCities = fundedWorlds.filter((v): v is number => v !== null);
 
+// not evaluable (n = 0) is reported as such, never as FAIL (owner ruling 2026-12-04)
+const verdict = (b: { na?: boolean; pass: boolean }) => (b.na ? 'not evaluable' : b.pass ? 'PASS' : 'FAIL');
+
 const bands = [
   {
     id: 'B1',
     text: 'rushed buildings collapse at least 2x as often as unrushed ones (collapse hazard per standing building-year, rushed against not; numerator = collapse events over the run, denominator = year-end samples; owner 2026-12-03)',
-    value: hazardRatio === null ? 'n/a (no rushed or no unrushed building-years, or no collapses)' : `ratio ${hazardRatio.toFixed(2)} (rushed ${(hazardRushed! * 1000).toFixed(3)} vs unrushed ${(hazardUnrushed! * 1000).toFixed(3)} per 1,000 building-years; collapses ${collapse.rushed} rushed of ${collapse.total}; rushed building-years ${yearsPooled.r}, unrushed ${yearsPooled.u})`,
+    value: hazardRatio === null ? `not evaluable (n = ${collapse.rushed} rushed collapses of ${collapse.total}; rushed building-years ${yearsPooled.r}, unrushed ${yearsPooled.u})` : `ratio ${hazardRatio.toFixed(2)} (rushed ${(hazardRushed! * 1000).toFixed(3)} vs unrushed ${(hazardUnrushed! * 1000).toFixed(3)} per 1,000 building-years; collapses ${collapse.rushed} rushed of ${collapse.total}; rushed building-years ${yearsPooled.r}, unrushed ${yearsPooled.u})`,
     pass: hazardRatio !== null && hazardRatio >= BANDS.rushedHazardRatio,
+    na: hazardRatio === null, // no rushed or no unrushed building-years, or no collapses: not a FAIL (owner 2026-12-04)
   },
   {
     id: 'B2',
     text: 'mean rushPropensity of authoritarian, junta, one-party and dictatorship nations exceeds that of democracies',
-    value: meanAuth === null || meanDem === null ? `n/a (authoritarian n=${propAuth.n}, democratic n=${propDem.n})` : `authoritarian ${meanAuth.toFixed(3)} (n=${propAuth.n}) vs democratic ${meanDem.toFixed(3)} (n=${propDem.n})`,
+    value: meanAuth === null || meanDem === null ? `not evaluable (n = ${propAuth.n} authoritarian, n = ${propDem.n} democratic)` : `authoritarian ${meanAuth.toFixed(3)} (n=${propAuth.n}) vs democratic ${meanDem.toFixed(3)} (n=${propDem.n})`,
     pass: meanAuth !== null && meanDem !== null && meanAuth > meanDem,
+    na: meanAuth === null || meanDem === null,
   },
   {
     id: 'B3',
@@ -263,7 +268,7 @@ const per100 = (n: number) => (n / (WORLDS * YEARS)) * 100;
 const lines: string[] = [];
 lines.push('# Round 11 building-condition audit', '', `Worlds ${WORLDS} x ${YEARS} years, Observer start at era 1, ${SIZE}x${SIZE}, seeds cond-a..cond-f.`, '');
 lines.push('## Acceptance bands (fixed before the run)', '', '| Band | Requirement | Measured | Result |', '|---|---|---|---|');
-for (const b of bands) lines.push(`| ${b.id} | ${b.text} | ${b.value} | ${b.pass ? 'PASS' : 'FAIL'} |`);
+for (const b of bands) lines.push(`| ${b.id} | ${b.text} | ${b.value} | ${verdict(b)} |`);
 lines.push('', '## Collapses per century', '', `- all: ${per100(collapse.total).toFixed(2)} (${collapse.total} in ${WORLDS * YEARS} world-years)`, `- rushed: ${per100(collapse.rushed).toFixed(2)}`, `- not rushed: ${per100(collapse.total - collapse.rushed).toFixed(2)}`, '');
 lines.push('## Rushed share by government form (mean over city-years)', '', '| Form | City-years | Mean rushed share |', '|---|---|---|');
 for (const [f, v] of formRows) lines.push(`| ${f} | ${v.total} | ${(v.total ? (v.rushed / v.total) * 100 : 0).toFixed(2)} % |`);
@@ -284,4 +289,4 @@ lines.push('');
 mkdirSync(OUT, { recursive: true });
 writeFileSync(`${OUT}/audit${TAG}.md`, lines.join('\n'));
 writeFileSync(`${OUT}/audit${TAG}.json`, JSON.stringify({ worlds: WORLDS, years: YEARS, size: SIZE, startEra: START_ERA, bands, diag: d, collapse, propAuth: { ...propAuth, mean: meanAuth }, propDem: { ...propDem, mean: meanDem }, housingLossWorst: housingWorst, transfers, failures, byWorld: worlds.map((w) => ({ collapse: w.collapse, housingLossMax: w.housingLossMax })) }, null, 2));
-for (const b of bands) console.log(`${b.id} ${b.pass ? 'PASS' : 'FAIL'} ${b.text}: ${b.value}`);
+for (const b of bands) console.log(`${b.id} ${verdict(b)} ${b.text}: ${b.value}`);
