@@ -81,6 +81,28 @@ describe('save store ACID guarantees', () => {
     expect(meta.population).toBe(Math.round(pop));
   });
 
+  it('a meta write that fails after the data write leaves neither record and restores the stamp', async () => {
+    const sim = makeSim('acid-a1-abort', 48);
+    const w = sim.w;
+    const store = new SaveStore();
+    await store.open();
+    const origin = w.meta.origin;
+    const devices = w.meta.devices;
+    const realPut = IDBObjectStore.prototype.put;
+    let puts = 0;
+    vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(function (this: IDBObjectStore, ...args: Parameters<IDBObjectStore['put']>) {
+      if (++puts === 2) throw new DOMException('Quota exceeded', 'QuotaExceededError'); // 1st put: data, 2nd: meta
+      return realPut.apply(this, args);
+    });
+    await expect(store.save('s1', w)).rejects.toThrow();
+
+    expect(puts).toBe(2); // the data put was issued before the meta put failed
+    expect(w.meta.devices).toEqual(devices);
+    expect(w.meta.origin).toEqual(origin);
+    expect((await store.list()).find((m) => m.slot === 's1')).toBeUndefined();
+    await expect(store.load('s1')).rejects.toThrow('Save slot is empty');
+  });
+
   it('a size mismatch fails to load', async () => {
     const sim = makeSim('acid-c2', 48);
     const store = new SaveStore();
@@ -206,6 +228,16 @@ describe('save store ACID guarantees', () => {
     await store.open();
     await expect(store.requestPersistence()).resolves.toBe(false);
     expect(store.persisted).toBe(false);
+  });
+
+  it('a throwing persisted() probe is unknown (null), and does not ask', async () => {
+    const persist = vi.fn(async () => true);
+    vi.stubGlobal('navigator', { storage: { persisted: async () => { throw new Error('no probe'); }, persist } });
+    const store = new SaveStore();
+    await store.open();
+    await expect(store.requestPersistence()).resolves.toBeNull();
+    expect(store.persisted).toBeNull();
+    expect(persist).not.toHaveBeenCalled();
   });
 
   it('storage line with no navigator.storage', async () => {

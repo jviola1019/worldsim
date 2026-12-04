@@ -84,16 +84,22 @@ export class SaveStore {
   async requestPersistence(): Promise<boolean | null> {
     const storage = globalThis.navigator?.storage;
     if (!storage?.persist) return (this.persisted = null);
+    let kept: boolean;
     try {
-      if (await storage.persisted()) return (this.persisted = true);
-      if (!this.asked) {
-        this.asked = true;
-        this.persisted = await storage.persist();
-      }
-      return this.persisted;
+      kept = await storage.persisted();
     } catch {
-      return (this.persisted = false);
+      return (this.persisted = null); // the probe failed: unknown, and nothing was asked
     }
+    if (kept) return (this.persisted = true);
+    if (!this.asked) {
+      this.asked = true;
+      try {
+        this.persisted = await storage.persist();
+      } catch {
+        this.persisted = false; // denied or rejected
+      }
+    }
+    return this.persisted;
   }
 
   async list(): Promise<SlotMeta[]> {
