@@ -309,7 +309,11 @@ async function pipe(bytes: Uint8Array, stream: CompressionStream | Decompression
 
 /** Outer frame: "EPZ1" | u32 crc | u8 compressed? | payload. */
 export async function packWorld(w: WorldState): Promise<Uint8Array> {
-  const raw = encodeWorld(w);
+  return frameWorld(encodeWorld(w));
+}
+
+/** Frame already-encoded world bytes (gzip, CRC). Split out so a save can summarise the same encode it frames. */
+export async function frameWorld(raw: Uint8Array): Promise<Uint8Array> {
   const crc = crc32(raw);
   let body = raw;
   let compressed = 0;

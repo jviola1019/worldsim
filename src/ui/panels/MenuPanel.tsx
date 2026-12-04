@@ -3,7 +3,7 @@ import type { Simulation } from '../../sim/simulation';
 import { Simulation as SimClass } from '../../sim/simulation';
 import type { Renderer } from '../../rendering/renderer';
 import { store } from '../App';
-import { exportBlob, branchMeta, type SlotMeta } from '../../persistence/saves';
+import { exportBlob, branchMeta, storageLine, type SlotMeta } from '../../persistence/saves';
 import { unpackWorld, packWorld } from '../../persistence/serialize';
 import { Icon } from '../shared';
 import type { Favorite } from '../../sim/types';
@@ -12,8 +12,11 @@ import { favoritePosition } from '../../sim/favorites';
 export function MenuPanel({ sim, renderer, close, exit, toast, replaceSim, openFavorite }: { sim: Simulation; renderer: Renderer; close: () => void; exit: () => void; toast: (t: string, warn?: boolean) => void; replaceSim: (s: Simulation) => void; openFavorite?: (f: Favorite) => void }) {
   const [slots, setSlots] = useState<SlotMeta[]>([]);
   const [busy, setBusy] = useState(false);
+  const [persisted, setPersisted] = useState<boolean | null | undefined>(undefined); // undefined until the probe settles
   useEffect(() => {
     store.list().then(setSlots);
+    const probe = async (): Promise<boolean | null> => (await navigator.storage?.persisted?.()) ?? null;
+    probe().then(setPersisted, () => setPersisted(null));
   }, []);
   const slotKey = `world-${sim.w.meta.seed}-${sim.w.meta.name}`.replace(/\s+/g, '_');
   const save = async () => {
@@ -23,6 +26,8 @@ export function MenuPanel({ sim, renderer, close, exit, toast, replaceSim, openF
       await store.save(slotKey, sim.w, { thumbnail: renderer.thumbnail() });
       toast(`Saved “${sim.w.meta.name}” (year ${sim.year})`);
       setSlots(await store.list());
+      // a manual save is the only place the browser is asked; not awaited, so a browser prompt cannot hold Save
+      void store.requestPersistence().then(setPersisted);
     } catch (e) {
       toast(`Could not save: ${e instanceof Error ? e.message : e}`, true);
     } finally {
@@ -69,6 +74,7 @@ export function MenuPanel({ sim, renderer, close, exit, toast, replaceSim, openF
           <button onClick={exportFile}>Export world file</button>
           <button onClick={exit}>Leave to title</button>
         </div>
+        {persisted !== undefined && <p class="hint">{storageLine(persisted)}</p>}
         {openFavorite && (
           <div class="section" data-testid="favorites">
             <h3>Favourites</h3>

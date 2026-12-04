@@ -2,9 +2,9 @@
  "generated": "2026-12-04",
  "totals": {
   "srcFiles": 154,
-  "srcLines": 45685,
-  "testFiles": 93,
-  "testCases": 674
+  "srcLines": 45805,
+  "testFiles": 95,
+  "testCases": 698
  },
  "folders": [
   {
@@ -27,7 +27,7 @@
   {
    "name": "ui",
    "files": 26,
-   "lines": 3474,
+   "lines": 3480,
    "deps": {
     "sim": 37,
     "persistence": 7,
@@ -50,7 +50,7 @@
   {
    "name": "civilizations",
    "files": 11,
-   "lines": 3100,
+   "lines": 3104,
    "deps": {
     "world": 8,
     "sim": 24,
@@ -248,24 +248,24 @@
    }
   },
   {
-   "name": "config",
-   "files": 2,
-   "lines": 678,
-   "deps": {
-    "sim": 1,
-    "world": 3
-   }
-  },
-  {
    "name": "persistence",
    "files": 4,
-   "lines": 654,
+   "lines": 764,
    "deps": {
     "sim": 4,
     "config": 3,
     "powers": 1,
     "world": 2,
     "civilizations": 1
+   }
+  },
+  {
+   "name": "config",
+   "files": 2,
+   "lines": 678,
+   "deps": {
+    "sim": 1,
+    "world": 3
    }
   },
   {
@@ -358,7 +358,7 @@
   {
    "path": "src/civilizations/condition.ts",
    "folder": "civilizations",
-   "lines": 185,
+   "lines": 188,
    "about": "Building condition: which tiles carry a condition value (TileMap.cond), shared by the save migration and urban code."
   },
   {
@@ -400,7 +400,7 @@
   {
    "path": "src/civilizations/urban.ts",
    "folder": "civilizations",
-   "lines": 960,
+   "lines": 961,
    "about": "Urban development. Each settlement runs at most one construction project at a time, chosen by utility from its measured needs (housing pressure, food deficit, material shortages, unworked deposits, energy deficit, services per capita, threats, transport links)"
   },
   {
@@ -622,13 +622,13 @@
   {
    "path": "src/persistence/saves.ts",
    "folder": "persistence",
-   "lines": 185,
+   "lines": 291,
    "about": "Local-first save storage in IndexedDB."
   },
   {
    "path": "src/persistence/serialize.ts",
    "folder": "persistence",
-   "lines": 351,
+   "lines": 355,
    "about": "World serialization (save format v1)."
   },
   {
@@ -1150,7 +1150,7 @@
   {
    "path": "src/ui/panels/MenuPanel.tsx",
    "folder": "ui",
-   "lines": 94,
+   "lines": 100,
    "about": ""
   },
   {
@@ -1314,13 +1314,18 @@
    "about": "Round 11 pass 2 (review I3b): the power-shortage urgency reads the electricity asked for, served or not."
   },
   {
+   "path": "tests/civilizations/repairCap.test.ts",
+   "cases": 1,
+   "about": ""
+  },
+  {
    "path": "tests/civilizations/round8.test.ts",
    "cases": 12,
    "about": "Round 8: city composition, public-service jobs, climate mitigation, and the round-6 leftovers."
   },
   {
    "path": "tests/civilizations/rush.test.ts",
-   "cases": 17,
+   "cases": 20,
    "about": ""
   },
   {
@@ -1482,6 +1487,11 @@
    "path": "tests/modes/realEvents.test.ts",
    "cases": 3,
    "about": "Round 10 addendum (owner): \"realistic mode should include all technically possible scenarios and events\" and nothing that is not."
+  },
+  {
+   "path": "tests/persistence/acid.test.ts",
+   "cases": 20,
+   "about": "ACID guarantees of the save store (spec 2026-12-04-acid-saves): a failed save leaves the world's device history unchanged (A1), the summary is taken from the same instant as the bytes (C1), a damaged slot is detected on load (C2), autosave picks its slot insid"
   },
   {
    "path": "tests/persistence/condition-save.test.ts",
