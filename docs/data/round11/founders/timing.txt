@@ -1,0 +1,11 @@
+Timing run (round 11 task 4, Step 2). Command: npx tsx scripts/founders-audit.ts 10 clustered 2 300 (OUT set to a scratch folder outside the repo, no CHECKPOINT).
+Cell: N=10, clustered, 2 seeds (founders-1, founders-2), plus the Observer control on the same 2 seeds. 4 runs, 300 years each.
+Per run (ms, from the script log):
+  N10-clustered founders-1   37302 ms
+  observer      founders-1   36217 ms
+  N10-clustered founders-2   22487 ms
+  observer      founders-2   27923 ms
+Total for the 4 runs: 123.9 s (elapsed 131.7 s including tsx start-up). Mean 31.0 s per run.
+Estimate for the full matrix (240 Realistic + 20 Observer = 260 runs): about 8,060 s, roughly 2.2 h at this mean.
+Machine load: other heavy jobs share this machine, so this is a single measurement and not a quiet-machine benchmark.
+Decision: 6-hour cap not exceeded, so all 20 seeds per cell are kept (no reduction).

@@ -963,7 +963,8 @@ export class Renderer {
   }
 
   /** Round 10 addendum: with a placing tool on desktop, an open hand hovers over the tile under the pointer. */
-  hand = { x: 0, y: 0, visible: false };
+  /** label: founders, the text beside the hand ("next: woman, young adult"); '' draws none. */
+  hand = { x: 0, y: 0, visible: false, label: '' };
 
   private drawHoverHand(): void {
     const h = this.hand;
@@ -975,6 +976,26 @@ export class Renderer {
     ctx.save();
     ctx.globalAlpha = 0.8;
     this.atlas.draw(ctx, 'fx.hand', h.x * TILE + 4, h.y * TILE - 4 * this.unitScale, 1, undefined, false, false, this.unitScale);
+    ctx.restore();
+    if (h.label) this.drawHandLabel(h.x * TILE + 4, h.y * TILE - 4 * this.unitScale, h.label);
+  }
+
+  /** Founders: a dark tag beside the hand; the text carries the meaning, so colour is not the only cue. */
+  private drawHandLabel(x: number, y: number, text: string): void {
+    const ctx = this.ctx;
+    const k = this.unitScale;
+    ctx.save();
+    ctx.font = `${Math.round(12 * k)}px "Pixelify Sans", ui-monospace, monospace`;
+    const pad = 4 * k;
+    const w = ctx.measureText(text).width + pad * 2;
+    const h = 16 * k;
+    const left = x + 22 * k;
+    const top = y - h / 2 + 6 * k;
+    ctx.fillStyle = 'rgba(20,28,48,.92)';
+    ctx.fillRect(left, top, w, h);
+    ctx.fillStyle = '#ece2c8';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, left + pad, top + h / 2);
     ctx.restore();
   }
 

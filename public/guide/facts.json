@@ -1,16 +1,16 @@
 {
  "generated": "2026-12-04",
  "totals": {
-  "srcFiles": 152,
-  "srcLines": 44990,
-  "testFiles": 81,
-  "testCases": 579
+  "srcFiles": 153,
+  "srcLines": 45277,
+  "testFiles": 84,
+  "testCases": 614
  },
  "folders": [
   {
    "name": "rendering",
    "files": 34,
-   "lines": 19410,
+   "lines": 19431,
    "deps": {
     "sim": 14,
     "world": 10,
@@ -26,14 +26,15 @@
   },
   {
    "name": "ui",
-   "files": 25,
-   "lines": 3368,
+   "files": 26,
+   "lines": 3460,
    "deps": {
     "sim": 37,
     "persistence": 7,
     "config": 6,
     "core": 3,
     "powers": 8,
+    "population": 6,
     "rendering": 11,
     "history": 7,
     "scenarios": 3,
@@ -42,7 +43,6 @@
     "world": 7,
     "politics": 2,
     "ecology": 1,
-    "population": 3,
     "culture": 1,
     "economy": 2
    }
@@ -50,15 +50,15 @@
   {
    "name": "civilizations",
    "files": 10,
-   "lines": 2827,
+   "lines": 2838,
    "deps": {
     "world": 7,
     "sim": 21,
+    "politics": 3,
     "culture": 4,
     "core": 8,
     "technology": 5,
     "history": 6,
-    "politics": 2,
     "population": 6,
     "powers": 2,
     "config": 2,
@@ -68,7 +68,7 @@
   {
    "name": "sim",
    "files": 11,
-   "lines": 2778,
+   "lines": 2780,
    "deps": {
     "powers": 3,
     "culture": 5,
@@ -103,7 +103,7 @@
   {
    "name": "population",
    "files": 10,
-   "lines": 1866,
+   "lines": 1982,
    "deps": {
     "sim": 20,
     "world": 3,
@@ -138,7 +138,7 @@
   {
    "name": "politics",
    "files": 4,
-   "lines": 1398,
+   "lines": 1424,
    "deps": {
     "population": 8,
     "sim": 7,
@@ -155,7 +155,7 @@
   {
    "name": "powers",
    "files": 4,
-   "lines": 1276,
+   "lines": 1289,
    "deps": {
     "sim": 11,
     "core": 2,
@@ -261,7 +261,7 @@
   {
    "name": "config",
    "files": 2,
-   "lines": 634,
+   "lines": 640,
    "deps": {
     "sim": 1,
     "world": 3
@@ -351,7 +351,7 @@
   {
    "path": "src/civilizations/civ.ts",
    "folder": "civilizations",
-   "lines": 287,
+   "lines": 298,
    "about": "Civilizations: creation (from bands, splits, secessions or presets), cultures and languages, identity (name, color, emblem), personality, and extinction (kept in history)."
   },
   {
@@ -399,7 +399,7 @@
   {
    "path": "src/config/balance.ts",
    "folder": "config",
-   "lines": 350,
+   "lines": 356,
    "about": "Balance parameters. Every gameplay coefficient lives here (not scattered as magic numbers) so it can be tuned, tested for sensitivity and adjusted at runtime from the developer panel."
   },
   {
@@ -645,7 +645,7 @@
   {
    "path": "src/politics/succession.ts",
    "folder": "politics",
-   "lines": 346,
+   "lines": 372,
    "about": "Leadership & succession."
   },
   {
@@ -657,7 +657,7 @@
   {
    "path": "src/population/bands.ts",
    "folder": "population",
-   "lines": 288,
+   "lines": 404,
    "about": "Nomadic bands (individual-level hunter-gatherer groups)."
   },
   {
@@ -717,7 +717,7 @@
   {
    "path": "src/powers/powers.ts",
    "folder": "powers",
-   "lines": 941,
+   "lines": 954,
    "about": "God powers. Every power mutates simulation state (terrain, climate, people, institutions, technology, relations...) — never just a label — and is recorded in WorldState.interventions so a timeline can be reproduced."
   },
   {
@@ -927,7 +927,7 @@
   {
    "path": "src/rendering/renderer.ts",
    "folder": "rendering",
-   "lines": 1115,
+   "lines": 1136,
    "about": "Frame renderer. Draws (back to front): cached world chunks (or the far-zoom overview), the overlay, animated tiles (volcanoes, fires, smoke, windmills), living things and agents, traffic derived from real infrastructure and trade, effects, labels, selection an"
   },
   {
@@ -999,7 +999,7 @@
   {
    "path": "src/sim/peoples.ts",
    "folder": "sim",
-   "lines": 34,
+   "lines": 36,
    "about": "Round 10: who lives in the world, counted honestly."
   },
   {
@@ -1065,13 +1065,19 @@
   {
    "path": "src/ui/game/Dock.tsx",
    "folder": "ui",
-   "lines": 80,
+   "lines": 106,
    "about": ""
+  },
+  {
+   "path": "src/ui/game/founders.ts",
+   "folder": "ui",
+   "lines": 41,
+   "about": "Founders (round 11): the copy, alternation and hover label of the Humans picker."
   },
   {
    "path": "src/ui/game/Game.tsx",
    "folder": "ui",
-   "lines": 351,
+   "lines": 376,
    "about": ""
   },
   {
@@ -1456,6 +1462,11 @@
    "about": "Round 10 (mode audit): developed worlds start with a diplomatic past."
   },
   {
+   "path": "tests/population/bandMerge.test.ts",
+   "cases": 16,
+   "about": "Founders (round 11, Task 2): small human bands that meet within bandMergeRadius merge into the larger one; an emptied tribe ends as \"Merged into …\"."
+  },
+  {
    "path": "tests/population/development.test.ts",
    "cases": 10,
    "about": ""
@@ -1469,6 +1480,11 @@
    "path": "tests/population/explorers.test.ts",
    "cases": 4,
    "about": "Round 10 (mode audit): seafaring nations send explorers."
+  },
+  {
+   "path": "tests/population/founders.test.ts",
+   "cases": 9,
+   "about": "Founders (round 11): the player places one person at a time, a woman or a man in an age band."
   },
   {
    "path": "tests/population/ledger.test.ts",
@@ -1606,6 +1622,11 @@
    "about": "Round 10, Task 11: era typography."
   },
   {
+   "path": "tests/ui/founderPicker.test.ts",
+   "cases": 9,
+   "about": "Founders (round 11, task 3): the Humans picker and the hover hand's label."
+  },
+  {
    "path": "tests/ui/guide.test.ts",
    "cases": 3,
    "about": "Round 8: the interactive code guide (public/guide/, served at /guide/) keeps the game's security policy and its facts stay in step with the code (regenerate with `node tools/guide-facts.mjs`)."
@@ -1622,7 +1643,7 @@
   },
   {
    "path": "tests/ui/peoples.test.ts",
-   "cases": 3,
+   "cases": 4,
    "about": "Round 10: the HUD's nation count is honest."
   },
   {
@@ -1676,6 +1697,11 @@
    "path": "scripts/events-audit.ts",
    "lines": 89,
    "about": "Round 10 addendum: events audit."
+  },
+  {
+   "path": "scripts/founders-audit.ts",
+   "lines": 260,
+   "about": "Round 11 founders audit (task 4): does founder count and spread decide whether a Realistic world grows?"
   },
   {
    "path": "scripts/lib/checkpoint.ts",

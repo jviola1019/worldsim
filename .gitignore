@@ -8,3 +8,5 @@ tests/e2e/output/
 tools/output/
 .claude/worktrees/
 .superpowers/
+# audit checkpoints and scratch output (scripts/lib/checkpoint.ts)
+out/

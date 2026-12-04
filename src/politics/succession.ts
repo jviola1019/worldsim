@@ -23,6 +23,11 @@ function alive(p: Person | undefined): p is Person {
   return !!p && p.died === undefined;
 }
 
+/** A living person of this civ: the only candidates for its rule (a child who moved to another civ is not one). */
+function ofCiv(civ: Civ, p: Person | undefined): p is Person {
+  return alive(p) && p.civId === civ.id;
+}
+
 export function onNotableDeath(sim: Sim, p: Person): void {
   const w = sim.w;
   for (const r of p.reigns) if (r.end === undefined) r.end = sim.year;
@@ -76,7 +81,7 @@ export function pickHeir(sim: Sim, civ: Civ): Person | undefined {
   if (!isHereditary(civ)) return undefined;
   const ruler = sim.w.persons.get(civ.rulerId);
   if (!ruler) return undefined;
-  const kids = ruler.children.map((id) => sim.w.persons.get(id)).filter(alive);
+  const kids = ruler.children.map((id) => sim.w.persons.get(id)).filter((p): p is Person => ofCiv(civ, p));
   kids.sort((a, b) => a.born - b.born || a.id - b.id);
   const heir = kids[0];
   if (heir) {
@@ -91,16 +96,16 @@ export function pickSuccessor(sim: Sim, civ: Civ, dead?: Person): Person | undef
   if (isHereditary(civ)) {
     const prev = dead ?? w.persons.get(civ.rulerId);
     if (prev) {
-      const kids = prev.children.map((id) => w.persons.get(id)).filter(alive);
+      const kids = prev.children.map((id) => w.persons.get(id)).filter((p): p is Person => ofCiv(civ, p));
       kids.sort((a, b) => a.born - b.born || a.id - b.id);
       if (kids.length) return kids[0];
       const heir = w.persons.get(civ.heirId);
-      if (alive(heir)) return heir;
+      if (ofCiv(civ, heir)) return heir;
       const parents = [w.persons.get(prev.fatherId), w.persons.get(prev.motherId)].filter((x): x is Person => !!x);
       const sibs: Person[] = [];
       for (const par of parents) for (const id of par.children) {
         const s = w.persons.get(id);
-        if (alive(s) && s.id !== prev.id && !sibs.includes(s)) sibs.push(s);
+        if (ofCiv(civ, s) && s.id !== prev.id && !sibs.includes(s)) sibs.push(s);
       }
       sibs.sort((a, b) => a.born - b.born || a.id - b.id);
       if (sibs.length) return sibs[0];
@@ -129,7 +134,7 @@ export function createLeader(sim: Sim, civ: Civ, role: Person['role'] = 'ruler')
     let bestScore = -1;
     for (const id of cap.members) {
       const p = w.persons.get(id);
-      if (!alive(p)) continue;
+      if (!ofCiv(civ, p)) continue;
       const age = sim.year - p.born;
       if (age < 25) continue;
       const score = p.skills.admin + p.skills.diplomacy + Math.min(20, age - 25) * 0.15 + rng.float();
@@ -140,9 +145,25 @@ export function createLeader(sim: Sim, civ: Civ, role: Person['role'] = 'ruler')
     }
     if (best) return best;
   }
+  // A civ with no capital (band-only) seats its oldest living member from its own bands, adults (25+) first.
+  // No person is created, so the population ledger still reconciles. A band can be empty until bandMonthly removes it,
+  // so this may find none; mergeBand ends such a civ first.
+  if (!cap) {
+    let best: Person | undefined;
+    for (const b of w.bands.values()) {
+      if (b.civId !== civ.id) continue;
+      for (const id of b.members) {
+        const p = w.persons.get(id);
+        if (!ofCiv(civ, p) || p.bandId !== b.id) continue;
+        if (!best || rankAge(sim, p) > rankAge(sim, best) || (rankAge(sim, p) === rankAge(sim, best) && p.id < best.id)) best = p;
+      }
+    }
+    if (best) return best;
+  }
+  // shortcut: a civ with a cohort capital, or with no capital and no living band member, gets an unledgered leader (createPerson, no ledger record). mergeBand reaches it too, through handleVacancy and pickSuccessor, when a ruler merges away; upgrade when the leader can be drawn from the civ's own people
   const religion = civ.stateReligion || cap?.religions[0]?.id || 0;
   const phon = phonOfCulture(sim, civ.cultureId);
-  const p = createPerson(sim, {
+  return createPerson(sim, {
     born: sim.year - rng.int(32, 58),
     species: civ.species,
     civId: civ.id,
@@ -153,7 +174,12 @@ export function createLeader(sim: Sim, civ: Civ, role: Person['role'] = 'ruler')
     notable: true,
     family: phon ? makeName(rng, phon, 'family') : undefined,
   });
-  return p;
+}
+
+/** Adults (25 or over) rank above children; within each group the older person ranks higher. */
+function rankAge(sim: Sim, p: Person): number {
+  const age = sim.year - p.born;
+  return (age >= 25 ? 1000 : 0) + age;
 }
 
 export function crown(sim: Sim, civ: Civ, person: Person, how: 'founded' | 'inherited' | 'elected' | 'chosen' | 'seized'): void {

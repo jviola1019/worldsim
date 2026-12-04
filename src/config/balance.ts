@@ -41,6 +41,8 @@ export const BALANCE = {
   individualMax: 150,
   /** [S] Size below which a cohort settlement returns to individual people (hysteresis with individualMax). */
   individualMin: 60,
+  /** [S] Founders: a person placed by hand joins a band or settlement whose centre is within this many tiles, else founds a tribe. */
+  founderJoinRadius: 3,
   /** [S] Famine: mortality multiplier slope (q * (1 + k * hunger * vulnerability)). Severe famine ~15-20%/yr deaths. */
   famineMortality: 6,
   /** [S] Starvation: additive annual death probability slope (k * hunger² * vulnerability); a 35% shortfall kills ~6%/yr of average adults. */
@@ -49,6 +51,10 @@ export const BALANCE = {
   maxEmigration: 0.06,
   /** [S] Members at which a wandering band splits in two (part may become a new tribe). */
   bandSplitSize: 90,
+  /** [S] Founders: human bands whose centres are within this many tiles (Euclidean) may merge, once a year. */
+  bandMergeRadius: 2,
+  /** [S] Founders: a band merges into a larger one only while it has fewer than this many members. */
+  bandMergeSize: 10,
 
   // ---------------- predators and prey (round 10 addendum, life audit)
   /** [S] Task 5 (owner option C): predators never hunt a prey herd below this share of its carrying capacity (a refuge: scarce prey is hard to find). Each pack takes at most what the herd can replace in a month (its logistic growth at its size, no more than its yield at half capacity), so one pack holds a herd at half its capacity or above; the refuge stops several packs together from stripping it (replaces the flat 2% a month cap, which was above most prey's real growth: herds and packs ratcheted down together; tests/ecology/predation.test.ts). */
