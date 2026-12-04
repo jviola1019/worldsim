@@ -115,9 +115,16 @@ export class SaveStore {
    */
   private snapshot(w: WorldState, slot: string, extra: Partial<SlotMeta>) {
     const { origin, devices } = w.meta;
+    const restore = () => { w.meta.origin = origin; w.meta.devices = devices; };
     const device = currentDevice();
     stampDevice(w, device);
-    const raw = encodeWorld(w);
+    let raw: Uint8Array;
+    try {
+      raw = encodeWorld(w);
+    } catch (e) {
+      restore(); // an encode that throws must not leave the stamp behind either (A1)
+      throw saveFailure(e);
+    }
     const alive = [...w.civs.values()].filter((c) => c.alive);
     const meta: SlotMeta = {
       slot,
@@ -138,22 +145,29 @@ export class SaveStore {
       devicesSeen: w.meta.devices?.map((d) => ({ id: d.id, name: d.name })),
       ...extra,
     };
-    return { raw, meta, restore: () => { w.meta.origin = origin; w.meta.devices = devices; } };
+    return { raw, meta, restore };
   }
 
-  /** One strict readwrite transaction over both stores. Any failure aborts all of it (never data without its entry). */
-  private write(body: (tx: IDBTransaction) => void): Promise<void> {
+  /**
+   * One strict readwrite transaction over both stores. Any failure aborts all of it (never data without its entry).
+   * `fail` aborts with the real cause, so the caller sees that error rather than the generic abort message.
+   */
+  private write(body: (tx: IDBTransaction, fail: (e: unknown) => void) => void): Promise<void> {
     if (!this.db) return Promise.reject(new SaveError('Saving is unavailable: ' + (this.error || 'storage not open')));
     const tx = this.db.transaction(['meta', 'data'], 'readwrite', { durability: 'strict' });
     return new Promise<void>((res, rej) => {
+      let failure: SaveError | undefined;
+      const fail = (e: unknown) => {
+        failure ??= saveFailure(e);
+        tx.abort();
+      };
       tx.oncomplete = () => res();
       tx.onerror = () => rej(new SaveError('Save failed: ' + (tx.error?.message ?? 'storage error')));
-      tx.onabort = () => rej(new SaveError('Save aborted (storage full?)'));
+      tx.onabort = () => rej(failure ?? new SaveError('Save aborted (storage full?)'));
       try {
-        body(tx);
+        body(tx, fail);
       } catch (e) {
-        rej(saveFailure(e));
-        tx.abort();
+        fail(e);
       }
     });
   }
@@ -186,7 +200,7 @@ export class SaveStore {
     ])) as [SlotMeta | undefined, Uint8Array | ArrayBuffer | undefined, SlotMeta | undefined];
     if (!stored) throw new SaveError('Save slot is empty');
     const bytes = stored instanceof Uint8Array ? stored : new Uint8Array(stored);
-    if (meta && meta.bytes !== bytes.length) {
+    if (meta && typeof meta.bytes === 'number' && meta.bytes !== bytes.length) {
       const intact = otherMeta ? ` The other autosave (${other}, year ${otherMeta.year}) is intact.` : '';
       throw new SaveError('This save is damaged (size mismatch)' + intact);
     }
@@ -195,7 +209,7 @@ export class SaveStore {
 
   async remove(slot: string): Promise<void> {
     if (!this.db) return;
-    const tx = this.db.transaction(['meta', 'data'], 'readwrite');
+    const tx = this.db.transaction(['meta', 'data'], 'readwrite', { durability: 'strict' });
     tx.objectStore('meta').delete(slot);
     tx.objectStore('data').delete(slot);
     await new Promise<void>((res, rej) => {
@@ -213,16 +227,20 @@ export class SaveStore {
       const bytes = await frameWorld(s.raw); // awaited before the transaction opens: it would auto-commit otherwise
       s.meta.bytes = bytes.length;
       // the slot is chosen inside the transaction, so two tabs can never pick the same one (I1)
-      await this.write((tx) => {
+      await this.write((tx, fail) => {
         const metas = tx.objectStore('meta');
         const ra = metas.get('auto-a');
         const rb = metas.get('auto-b');
         rb.onsuccess = () => {
-          const a = ra.result as SlotMeta | undefined;
-          const b = rb.result as SlotMeta | undefined;
-          s.meta.slot = !a ? 'auto-a' : !b ? 'auto-b' : a.savedAt < b.savedAt ? 'auto-a' : 'auto-b';
-          tx.objectStore('data').put(bytes, s.meta.slot);
-          metas.put(s.meta);
+          try {
+            const a = ra.result as SlotMeta | undefined;
+            const b = rb.result as SlotMeta | undefined;
+            s.meta.slot = !a ? 'auto-a' : !b ? 'auto-b' : a.savedAt < b.savedAt ? 'auto-a' : 'auto-b';
+            tx.objectStore('data').put(bytes, s.meta.slot);
+            metas.put(s.meta);
+          } catch (e) {
+            fail(e); // a throw in a request callback would otherwise surface as the generic abort
+          }
         };
       });
     } catch (e) {

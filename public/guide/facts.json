@@ -2,9 +2,9 @@
  "generated": "2026-12-04",
  "totals": {
   "srcFiles": 153,
-  "srcLines": 45375,
+  "srcLines": 45393,
   "testFiles": 85,
-  "testCases": 629
+  "testCases": 634
  },
  "folders": [
   {
@@ -250,7 +250,7 @@
   {
    "name": "persistence",
    "files": 4,
-   "lines": 735,
+   "lines": 753,
    "deps": {
     "sim": 4,
     "config": 3,
@@ -615,7 +615,7 @@
   {
    "path": "src/persistence/saves.ts",
    "folder": "persistence",
-   "lines": 273,
+   "lines": 291,
    "about": "Local-first save storage in IndexedDB."
   },
   {
@@ -1443,7 +1443,7 @@
   },
   {
    "path": "tests/persistence/acid.test.ts",
-   "cases": 15,
+   "cases": 20,
    "about": "ACID guarantees of the save store (spec 2026-12-04-acid-saves): a failed save leaves the world's device history unchanged (A1), the summary is taken from the same instant as the bytes (C1), a damaged slot is detected on load (C2), autosave picks its slot insid"
   },
   {

@@ -15,7 +15,7 @@ export function MenuPanel({ sim, renderer, close, exit, toast, replaceSim, openF
   const [persisted, setPersisted] = useState<boolean | null | undefined>(undefined); // undefined until the probe settles
   useEffect(() => {
     store.list().then(setSlots);
-    const probe = async (): Promise<boolean | null> => navigator.storage?.persisted?.() ?? null;
+    const probe = async (): Promise<boolean | null> => (await navigator.storage?.persisted?.()) ?? null;
     probe().then(setPersisted, () => setPersisted(null));
   }, []);
   const slotKey = `world-${sim.w.meta.seed}-${sim.w.meta.name}`.replace(/\s+/g, '_');

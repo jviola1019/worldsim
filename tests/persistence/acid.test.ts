@@ -7,11 +7,33 @@
 import 'fake-indexeddb/auto';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { makeSim } from '../helpers';
-import { encodeWorld, packWorld } from '../../src/persistence/serialize';
+import { encodeWorld, packWorld, SaveError } from '../../src/persistence/serialize';
 import { SaveStore, storageLine, type SlotMeta } from '../../src/persistence/saves';
 import { ENGINE_VERSION, SAVE_VERSION } from '../../src/config/laws';
 
+// encodeWorld passes through unless a test queues a failure (the stamp-rollback test needs an encode that throws)
+vi.mock('../../src/persistence/serialize', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../src/persistence/serialize')>();
+  return { ...actual, encodeWorld: vi.fn(actual.encodeWorld) };
+});
+
 const DB = 'epoch-saves';
+
+/** Overwrite a slot's meta record in a raw transaction, bypassing SaveStore (simulates an old or damaged record). */
+async function rawPutMeta(meta: Partial<SlotMeta>): Promise<void> {
+  const db = await new Promise<IDBDatabase>((res, rej) => {
+    const r = indexedDB.open(DB);
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+  await new Promise<void>((res, rej) => {
+    const tx = db.transaction('meta', 'readwrite');
+    tx.objectStore('meta').put(meta);
+    tx.oncomplete = () => res();
+    tx.onerror = () => rej(tx.error);
+  });
+  db.close();
+}
 
 function deleteDb(): Promise<void> {
   return new Promise((res, rej) => {
@@ -118,7 +140,6 @@ describe('save store ACID guarantees', () => {
     await store.open();
     await store.autosave(makeSim('acid-i1-a', 48).w);
     const second = await store.autosave(makeSim('acid-i1-b', 48).w);
-    const other = (await store.list()).find((m) => m.slot === 'auto-a')!;
     expect(second.slot).toBe('auto-b');
 
     await rawPutData('auto-a', new Uint8Array(3));
@@ -126,7 +147,70 @@ describe('save store ACID guarantees', () => {
     expect(err).toBeInstanceOf(Error);
     expect((err as Error).message).toContain('auto-b');
     expect((err as Error).message).toContain(`year ${(await store.list()).find((m) => m.slot === 'auto-b')!.year}`);
-    expect(other.slot).toBe('auto-a');
+  });
+
+  it('an encode that throws in save leaves the device history unchanged and rejects with a SaveError', async () => {
+    const w = makeSim('acid-a1-encode', 48).w;
+    const store = new SaveStore();
+    await store.open();
+    const origin = w.meta.origin;
+    const devices = w.meta.devices;
+    vi.mocked(encodeWorld).mockImplementationOnce(() => { throw new Error('encode boom'); });
+
+    const err = await store.save('s1', w).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(SaveError);
+    expect((err as Error).message).toContain('encode boom');
+    expect(w.meta.devices).toEqual(devices);
+    expect(w.meta.origin).toEqual(origin);
+  });
+
+  it('an encode that throws in autosave leaves the device history unchanged and rejects with a SaveError', async () => {
+    const w = makeSim('acid-a1-encode-auto', 48).w;
+    const store = new SaveStore();
+    await store.open();
+    const origin = w.meta.origin;
+    const devices = w.meta.devices;
+    vi.mocked(encodeWorld).mockImplementationOnce(() => { throw new Error('encode boom'); });
+
+    const err = await store.autosave(w).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(SaveError);
+    expect(w.meta.devices).toEqual(devices);
+    expect(w.meta.origin).toEqual(origin);
+  });
+
+  it('a failing put inside the autosave slot handler reports the real error, not the abort message', async () => {
+    const store = new SaveStore();
+    await store.open();
+    await store.autosave(makeSim('acid-i1-handler-a', 48).w); // one record already exists, so the handler runs
+    const realPut = IDBObjectStore.prototype.put;
+    vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(function (this: IDBObjectStore, ...args: Parameters<IDBObjectStore['put']>) {
+      if (this.name === 'data') throw new DOMException('Quota exceeded', 'QuotaExceededError');
+      return realPut.apply(this, args);
+    });
+    const err = await store.autosave(makeSim('acid-i1-handler-b', 48).w).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(SaveError);
+    expect((err as Error).message).toContain('Quota exceeded');
+    expect((err as Error).message).not.toContain('storage full?');
+  });
+
+  it('removing a save opens a strict-durability transaction', async () => {
+    const store = new SaveStore();
+    await store.open();
+    await store.save('s1', makeSim('acid-d1-remove', 48).w);
+    const spy = vi.spyOn(IDBDatabase.prototype, 'transaction');
+    await store.remove('s1');
+    expect(spy).toHaveBeenCalledWith(['meta', 'data'], 'readwrite', { durability: 'strict' });
+  });
+
+  it('a meta record without a byte count still loads', async () => {
+    const store = new SaveStore();
+    await store.open();
+    await store.save('s1', makeSim('acid-c2-nobytes', 48).w);
+    const meta = (await store.list()).find((m) => m.slot === 's1')!;
+    const noBytes: Partial<SlotMeta> = { ...meta };
+    delete noBytes.bytes;
+    await rawPutMeta(noBytes);
+    await expect(store.load('s1')).resolves.toBeDefined();
   });
 
   it('two tabs autosaving at once use both slots', async () => {
@@ -190,7 +274,7 @@ describe('save store ACID guarantees', () => {
   });
 
   it('encoding a world is identical before and after a save', async () => {
-    vi.spyOn(Date, 'now').mockReturnValue(1_700_000_000_000); // device stamps use Date.now; fix it so the two saves match
+    vi.spyOn(Date, 'now').mockReturnValue(1_700_000_000_000); // holds with a fixed clock only: the device stamp time changes on every real save
     const sim = makeSim('acid-enc', 48);
     sim.w.meta.createdAt = 0;
     const store = new SaveStore();
