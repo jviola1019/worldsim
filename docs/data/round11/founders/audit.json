@@ -95,7 +95,7 @@
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 10,
+     "pop": 5,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -148,7 +148,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 120,
+     "pop": 61,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -158,7 +158,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 304,
+     "pop": 152,
      "nations": 0,
      "tribes": 2,
      "bands": 2,
@@ -168,7 +168,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 2317,
+     "pop": 1337,
      "nations": 3,
      "tribes": 8,
      "bands": 15,
@@ -178,7 +178,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 8563.05141110048,
+     "pop": 6004.603719643919,
      "nations": 13,
      "tribes": 14,
      "bands": 43,
@@ -201,7 +201,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 384,
+     "pop": 194,
      "nations": 0,
      "tribes": 2,
      "bands": 3,
@@ -211,7 +211,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 720,
+     "pop": 496,
      "nations": 3,
      "tribes": 1,
      "bands": 3,
@@ -221,7 +221,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 2863.2263768828398,
+     "pop": 1996.6241037512386,
      "nations": 4,
      "tribes": 2,
      "bands": 15,
@@ -231,7 +231,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 6418.330547033637,
+     "pop": 6043.379719542825,
      "nations": 7,
      "tribes": 0,
      "bands": 6,
@@ -254,7 +254,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 961,
+     "pop": 483,
      "nations": 0,
      "tribes": 6,
      "bands": 8,
@@ -264,7 +264,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 2193,
+     "pop": 1305,
      "nations": 6,
      "tribes": 11,
      "bands": 16,
@@ -274,7 +274,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 7027.678152429713,
+     "pop": 4812.993546303419,
      "nations": 14,
      "tribes": 16,
      "bands": 37,
@@ -284,7 +284,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 14683.538670548134,
+     "pop": 12889.341370351574,
      "nations": 30,
      "tribes": 16,
      "bands": 32,
@@ -303,11 +303,11 @@
    "n": 2,
    "siteKind": "river mouth",
    "pop0": 2,
-   "extinct": 55,
+   "extinct": 54,
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 2,
+     "pop": 1,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -360,7 +360,7 @@
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 4,
+     "pop": 2,
      "nations": 0,
      "tribes": 2,
      "bands": 2,
@@ -413,7 +413,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 213,
+     "pop": 106,
      "nations": 0,
      "tribes": 5,
      "bands": 5,
@@ -423,7 +423,7 @@
      "merges": 10
     },
     "100": {
-     "pop": 458,
+     "pop": 232,
      "nations": 0,
      "tribes": 4,
      "bands": 4,
@@ -433,7 +433,7 @@
      "merges": 10
     },
     "200": {
-     "pop": 2109,
+     "pop": 1482,
      "nations": 6,
      "tribes": 6,
      "bands": 11,
@@ -443,7 +443,7 @@
      "merges": 10
     },
     "300": {
-     "pop": 7109.174665370337,
+     "pop": 6152.69060491637,
      "nations": 14,
      "tribes": 9,
      "bands": 17,
@@ -466,7 +466,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 513,
+     "pop": 258,
      "nations": 0,
      "tribes": 10,
      "bands": 10,
@@ -476,7 +476,7 @@
      "merges": 15
     },
     "100": {
-     "pop": 1086,
+     "pop": 612,
      "nations": 2,
      "tribes": 8,
      "bands": 8,
@@ -486,7 +486,7 @@
      "merges": 16
     },
     "200": {
-     "pop": 4327.435965990365,
+     "pop": 3061.2909202681567,
      "nations": 12,
      "tribes": 14,
      "bands": 21,
@@ -496,7 +496,7 @@
      "merges": 16
     },
     "300": {
-     "pop": 10942.366871840914,
+     "pop": 8865.955939334552,
      "nations": 26,
      "tribes": 23,
      "bands": 34,
@@ -572,7 +572,7 @@
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 2,
+     "pop": 1,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -625,7 +625,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 139,
+     "pop": 70,
      "nations": 0,
      "tribes": 8,
      "bands": 8,
@@ -635,7 +635,7 @@
      "merges": 25
     },
     "100": {
-     "pop": 161,
+     "pop": 82,
      "nations": 0,
      "tribes": 3,
      "bands": 3,
@@ -645,7 +645,7 @@
      "merges": 27
     },
     "200": {
-     "pop": 1249,
+     "pop": 675,
      "nations": 1,
      "tribes": 4,
      "bands": 9,
@@ -655,7 +655,7 @@
      "merges": 27
     },
     "300": {
-     "pop": 4434.896363398806,
+     "pop": 3349.668450180412,
      "nations": 12,
      "tribes": 7,
      "bands": 18,
@@ -678,7 +678,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 352,
+     "pop": 176,
      "nations": 0,
      "tribes": 15,
      "bands": 15,
@@ -688,7 +688,7 @@
      "merges": 45
     },
     "100": {
-     "pop": 530,
+     "pop": 301,
      "nations": 1,
      "tribes": 9,
      "bands": 9,
@@ -698,7 +698,7 @@
      "merges": 47
     },
     "200": {
-     "pop": 2615.7457861391026,
+     "pop": 1504.4876442051614,
      "nations": 4,
      "tribes": 11,
      "bands": 18,
@@ -708,7 +708,7 @@
      "merges": 48
     },
     "300": {
-     "pop": 10435.812195631546,
+     "pop": 7827.470763170542,
      "nations": 21,
      "tribes": 27,
      "bands": 49,
@@ -731,7 +731,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 295,
+     "pop": 298,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -741,7 +741,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 704.728417609638,
+     "pop": 707.7997401243929,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -751,7 +751,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 4291.305941688669,
+     "pop": 4331.080420536953,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -761,7 +761,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 38317.11120991818,
+     "pop": 38724.90609660399,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -780,11 +780,11 @@
    "n": 2,
    "siteKind": "river mouth",
    "pop0": 2,
-   "extinct": 69,
+   "extinct": 68,
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 8,
+     "pop": 4,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -837,7 +837,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 91,
+     "pop": 45,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -847,7 +847,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 193,
+     "pop": 135,
      "nations": 1,
      "tribes": 1,
      "bands": 1,
@@ -857,7 +857,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 208,
+     "pop": 210,
      "nations": 2,
      "tribes": 0,
      "bands": 0,
@@ -867,7 +867,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 443.5297687439382,
+     "pop": 443.66467237703307,
      "nations": 2,
      "tribes": 0,
      "bands": 0,
@@ -890,7 +890,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 481,
+     "pop": 240,
      "nations": 0,
      "tribes": 4,
      "bands": 4,
@@ -900,7 +900,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 1179,
+     "pop": 669,
      "nations": 2,
      "tribes": 4,
      "bands": 9,
@@ -910,7 +910,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 2883.3283265249893,
+     "pop": 2359.9467969671964,
      "nations": 10,
      "tribes": 5,
      "bands": 10,
@@ -920,7 +920,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 4810.957596942196,
+     "pop": 4471.5252568237265,
      "nations": 14,
      "tribes": 5,
      "bands": 6,
@@ -943,7 +943,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 897,
+     "pop": 452,
      "nations": 0,
      "tribes": 6,
      "bands": 7,
@@ -953,7 +953,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 1862,
+     "pop": 1145,
      "nations": 4,
      "tribes": 5,
      "bands": 12,
@@ -963,7 +963,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 4742.504610434729,
+     "pop": 3807.3423915091125,
      "nations": 12,
      "tribes": 7,
      "bands": 15,
@@ -973,7 +973,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 10367.153275787015,
+     "pop": 9392.984151006392,
      "nations": 18,
      "tribes": 1,
      "bands": 15,
@@ -992,11 +992,11 @@
    "n": 2,
    "siteKind": "river mouth",
    "pop0": 2,
-   "extinct": 109,
+   "extinct": 108,
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 12,
+     "pop": 6,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -1006,7 +1006,7 @@
      "merges": 1
     },
     "100": {
-     "pop": 2,
+     "pop": 1,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -1045,11 +1045,11 @@
    "n": 10,
    "siteKind": "river mouth",
    "pop0": 10,
-   "extinct": 220,
+   "extinct": 219,
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 35,
+     "pop": 17,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -1059,7 +1059,7 @@
      "merges": 4
     },
     "100": {
-     "pop": 38,
+     "pop": 19,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -1102,7 +1102,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 183,
+     "pop": 92,
      "nations": 0,
      "tribes": 8,
      "bands": 8,
@@ -1112,7 +1112,7 @@
      "merges": 13
     },
     "100": {
-     "pop": 202,
+     "pop": 105,
      "nations": 1,
      "tribes": 2,
      "bands": 2,
@@ -1122,7 +1122,7 @@
      "merges": 15
     },
     "200": {
-     "pop": 449,
+     "pop": 364,
      "nations": 2,
      "tribes": 0,
      "bands": 2,
@@ -1132,7 +1132,7 @@
      "merges": 15
     },
     "300": {
-     "pop": 1570.2079095716183,
+     "pop": 1313.3234782517607,
      "nations": 3,
      "tribes": 1,
      "bands": 4,
@@ -1155,7 +1155,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 734,
+     "pop": 368,
      "nations": 0,
      "tribes": 10,
      "bands": 10,
@@ -1165,7 +1165,7 @@
      "merges": 19
     },
     "100": {
-     "pop": 1280,
+     "pop": 890,
      "nations": 5,
      "tribes": 5,
      "bands": 7,
@@ -1175,7 +1175,7 @@
      "merges": 20
     },
     "200": {
-     "pop": 3218.623053632891,
+     "pop": 2602.411159613828,
      "nations": 9,
      "tribes": 8,
      "bands": 9,
@@ -1185,7 +1185,7 @@
      "merges": 20
     },
     "300": {
-     "pop": 6310.913070429524,
+     "pop": 5917.9285212552695,
      "nations": 18,
      "tribes": 4,
      "bands": 7,
@@ -1204,7 +1204,7 @@
    "n": 2,
    "siteKind": "river mouth",
    "pop0": 2,
-   "extinct": 50,
+   "extinct": 49,
    "cls": "dies out",
    "snaps": {
     "50": {
@@ -1261,7 +1261,7 @@
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 2,
+     "pop": 1,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -1314,7 +1314,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 94,
+     "pop": 47,
      "nations": 0,
      "tribes": 9,
      "bands": 9,
@@ -1324,7 +1324,7 @@
      "merges": 22
     },
     "100": {
-     "pop": 124,
+     "pop": 73,
      "nations": 1,
      "tribes": 2,
      "bands": 2,
@@ -1334,7 +1334,7 @@
      "merges": 23
     },
     "200": {
-     "pop": 220.0433544746342,
+     "pop": 220.31373016855667,
      "nations": 2,
      "tribes": 0,
      "bands": 0,
@@ -1344,7 +1344,7 @@
      "merges": 23
     },
     "300": {
-     "pop": 348.10551925519303,
+     "pop": 348.58236508072446,
      "nations": 2,
      "tribes": 0,
      "bands": 0,
@@ -1367,7 +1367,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 315,
+     "pop": 155,
      "nations": 0,
      "tribes": 10,
      "bands": 10,
@@ -1377,7 +1377,7 @@
      "merges": 55
     },
     "100": {
-     "pop": 464,
+     "pop": 238,
      "nations": 1,
      "tribes": 7,
      "bands": 8,
@@ -1387,7 +1387,7 @@
      "merges": 56
     },
     "200": {
-     "pop": 1318,
+     "pop": 830,
      "nations": 4,
      "tribes": 8,
      "bands": 9,
@@ -1397,7 +1397,7 @@
      "merges": 57
     },
     "300": {
-     "pop": 4692.4382925211075,
+     "pop": 3545.0167603225236,
      "nations": 15,
      "tribes": 8,
      "bands": 19,
@@ -1420,7 +1420,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 322,
+     "pop": 326,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -1430,7 +1430,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 910.588413374257,
+     "pop": 880.9973647720727,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -1440,7 +1440,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 6197.627367461739,
+     "pop": 6251.6630901058015,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -1450,7 +1450,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 48056.13810730072,
+     "pop": 48020.27891236683,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -1469,11 +1469,11 @@
    "n": 2,
    "siteKind": "river mouth",
    "pop0": 2,
-   "extinct": 84,
+   "extinct": 83,
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 4,
+     "pop": 2,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -1526,7 +1526,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 80,
+     "pop": 41,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -1536,7 +1536,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 170,
+     "pop": 87,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -1546,7 +1546,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 644,
+     "pop": 373,
      "nations": 2,
      "tribes": 4,
      "bands": 5,
@@ -1556,7 +1556,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 2708.0035041447895,
+     "pop": 1981.3479713138645,
      "nations": 6,
      "tribes": 6,
      "bands": 13,
@@ -1579,7 +1579,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 428,
+     "pop": 214,
      "nations": 0,
      "tribes": 2,
      "bands": 4,
@@ -1589,7 +1589,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 972,
+     "pop": 541,
      "nations": 2,
      "tribes": 3,
      "bands": 7,
@@ -1599,7 +1599,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 1965.0159706697955,
+     "pop": 1614.562243567677,
      "nations": 3,
      "tribes": 4,
      "bands": 6,
@@ -1609,7 +1609,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 4566.322627436428,
+     "pop": 4144.917399518554,
      "nations": 13,
      "tribes": 6,
      "bands": 10,
@@ -1632,7 +1632,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 980,
+     "pop": 530,
      "nations": 1,
      "tribes": 5,
      "bands": 8,
@@ -1642,7 +1642,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 1889.1987769506513,
+     "pop": 1226.1256065661642,
      "nations": 3,
      "tribes": 4,
      "bands": 11,
@@ -1652,7 +1652,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 4606.791099695094,
+     "pop": 4170.387763523189,
      "nations": 11,
      "tribes": 5,
      "bands": 7,
@@ -1662,7 +1662,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 10493.572332591933,
+     "pop": 10180.650696374072,
      "nations": 20,
      "tribes": 4,
      "bands": 6,
@@ -1685,7 +1685,7 @@
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 4,
+     "pop": 2,
      "nations": 0,
      "tribes": 2,
      "bands": 2,
@@ -1734,11 +1734,11 @@
    "n": 10,
    "siteKind": "river mouth",
    "pop0": 10,
-   "extinct": 134,
+   "extinct": 133,
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 14,
+     "pop": 8,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -1748,7 +1748,7 @@
      "merges": 3
     },
     "100": {
-     "pop": 12,
+     "pop": 6,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -1791,7 +1791,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 255,
+     "pop": 129,
      "nations": 0,
      "tribes": 4,
      "bands": 4,
@@ -1801,7 +1801,7 @@
      "merges": 18
     },
     "100": {
-     "pop": 535,
+     "pop": 297,
      "nations": 1,
      "tribes": 2,
      "bands": 6,
@@ -1811,7 +1811,7 @@
      "merges": 18
     },
     "200": {
-     "pop": 1803.8871029714091,
+     "pop": 1450.9996052134552,
      "nations": 2,
      "tribes": 2,
      "bands": 7,
@@ -1821,7 +1821,7 @@
      "merges": 18
     },
     "300": {
-     "pop": 5440.0878365169365,
+     "pop": 4633.119363902172,
      "nations": 5,
      "tribes": 5,
      "bands": 13,
@@ -1844,7 +1844,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 496,
+     "pop": 251,
      "nations": 0,
      "tribes": 8,
      "bands": 8,
@@ -1854,7 +1854,7 @@
      "merges": 22
     },
     "100": {
-     "pop": 905,
+     "pop": 543,
      "nations": 2,
      "tribes": 4,
      "bands": 6,
@@ -1864,7 +1864,7 @@
      "merges": 22
     },
     "200": {
-     "pop": 2777.934842403659,
+     "pop": 2152.2990729284543,
      "nations": 10,
      "tribes": 3,
      "bands": 9,
@@ -1874,7 +1874,7 @@
      "merges": 22
     },
     "300": {
-     "pop": 4775.4577196186765,
+     "pop": 4531.0882180898025,
      "nations": 10,
      "tribes": 2,
      "bands": 6,
@@ -1893,7 +1893,7 @@
    "n": 2,
    "siteKind": "river mouth",
    "pop0": 2,
-   "extinct": 50,
+   "extinct": 49,
    "cls": "dies out",
    "snaps": {
     "50": {
@@ -1950,7 +1950,7 @@
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 6,
+     "pop": 3,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -2003,7 +2003,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 121,
+     "pop": 61,
      "nations": 0,
      "tribes": 7,
      "bands": 7,
@@ -2013,7 +2013,7 @@
      "merges": 23
     },
     "100": {
-     "pop": 240,
+     "pop": 137,
      "nations": 1,
      "tribes": 5,
      "bands": 5,
@@ -2023,7 +2023,7 @@
      "merges": 23
     },
     "200": {
-     "pop": 1847,
+     "pop": 1080,
      "nations": 4,
      "tribes": 5,
      "bands": 13,
@@ -2033,7 +2033,7 @@
      "merges": 23
     },
     "300": {
-     "pop": 6095.772637243663,
+     "pop": 5448.050505848258,
      "nations": 17,
      "tribes": 2,
      "bands": 12,
@@ -2056,7 +2056,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 272,
+     "pop": 137,
      "nations": 0,
      "tribes": 12,
      "bands": 12,
@@ -2066,7 +2066,7 @@
      "merges": 55
     },
     "100": {
-     "pop": 348,
+     "pop": 190,
      "nations": 1,
      "tribes": 5,
      "bands": 5,
@@ -2076,7 +2076,7 @@
      "merges": 57
     },
     "200": {
-     "pop": 1326,
+     "pop": 927,
      "nations": 4,
      "tribes": 4,
      "bands": 7,
@@ -2086,7 +2086,7 @@
      "merges": 58
     },
     "300": {
-     "pop": 4580.346975931291,
+     "pop": 3567.9214335857887,
      "nations": 8,
      "tribes": 7,
      "bands": 18,
@@ -2109,7 +2109,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 229,
+     "pop": 230,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -2119,7 +2119,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 436.39000138173014,
+     "pop": 438.5763676092288,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -2129,7 +2129,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 3699.744757179527,
+     "pop": 3730.5050638064195,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -2139,7 +2139,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 35098.75913875108,
+     "pop": 35479.395790861214,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -2158,11 +2158,11 @@
    "n": 2,
    "siteKind": "river mouth",
    "pop0": 2,
-   "extinct": 88,
+   "extinct": 87,
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 8,
+     "pop": 4,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -2215,7 +2215,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 105,
+     "pop": 53,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -2225,7 +2225,7 @@
      "merges": 1
     },
     "100": {
-     "pop": 335,
+     "pop": 166,
      "nations": 0,
      "tribes": 1,
      "bands": 3,
@@ -2235,7 +2235,7 @@
      "merges": 1
     },
     "200": {
-     "pop": 550,
+     "pop": 436,
      "nations": 1,
      "tribes": 1,
      "bands": 2,
@@ -2245,7 +2245,7 @@
      "merges": 1
     },
     "300": {
-     "pop": 1826.9392552671275,
+     "pop": 1463.9581855206206,
      "nations": 5,
      "tribes": 2,
      "bands": 7,
@@ -2268,7 +2268,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 513,
+     "pop": 257,
      "nations": 0,
      "tribes": 2,
      "bands": 4,
@@ -2278,7 +2278,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 935,
+     "pop": 554,
      "nations": 2,
      "tribes": 4,
      "bands": 7,
@@ -2288,7 +2288,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 2131.9873152149685,
+     "pop": 1873.0964050401112,
      "nations": 6,
      "tribes": 2,
      "bands": 5,
@@ -2298,7 +2298,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 3769.669076557631,
+     "pop": 3377.4908697044652,
      "nations": 7,
      "tribes": 1,
      "bands": 7,
@@ -2321,7 +2321,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 775,
+     "pop": 390,
      "nations": 0,
      "tribes": 5,
      "bands": 6,
@@ -2331,7 +2331,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 1608.9315262453583,
+     "pop": 1009.9315262453584,
      "nations": 3,
      "tribes": 6,
      "bands": 9,
@@ -2341,7 +2341,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 5222.34097414245,
+     "pop": 3994.4776224664997,
      "nations": 14,
      "tribes": 7,
      "bands": 19,
@@ -2351,7 +2351,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 15771.018062130624,
+     "pop": 13681.094198534394,
      "nations": 33,
      "tribes": 17,
      "bands": 36,
@@ -2423,11 +2423,11 @@
    "n": 10,
    "siteKind": "river mouth",
    "pop0": 10,
-   "extinct": 137,
+   "extinct": 136,
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 16,
+     "pop": 8,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -2437,7 +2437,7 @@
      "merges": 7
     },
     "100": {
-     "pop": 10,
+     "pop": 5,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -2480,7 +2480,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 142,
+     "pop": 72,
      "nations": 0,
      "tribes": 4,
      "bands": 4,
@@ -2490,7 +2490,7 @@
      "merges": 14
     },
     "100": {
-     "pop": 212,
+     "pop": 124,
      "nations": 1,
      "tribes": 2,
      "bands": 2,
@@ -2500,7 +2500,7 @@
      "merges": 14
     },
     "200": {
-     "pop": 591,
+     "pop": 544,
      "nations": 3,
      "tribes": 0,
      "bands": 1,
@@ -2510,7 +2510,7 @@
      "merges": 14
     },
     "300": {
-     "pop": 1294.7577071036276,
+     "pop": 1233.6023641920833,
      "nations": 2,
      "tribes": 0,
      "bands": 1,
@@ -2533,7 +2533,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 624,
+     "pop": 315,
      "nations": 0,
      "tribes": 7,
      "bands": 7,
@@ -2543,7 +2543,7 @@
      "merges": 16
     },
     "100": {
-     "pop": 1427,
+     "pop": 808,
      "nations": 2,
      "tribes": 7,
      "bands": 9,
@@ -2553,7 +2553,7 @@
      "merges": 16
     },
     "200": {
-     "pop": 3945.2925677737726,
+     "pop": 3146.198399566164,
      "nations": 13,
      "tribes": 7,
      "bands": 12,
@@ -2563,7 +2563,7 @@
      "merges": 16
     },
     "300": {
-     "pop": 7296.557118908842,
+     "pop": 6836.1711516797595,
      "nations": 23,
      "tribes": 2,
      "bands": 8,
@@ -2586,7 +2586,7 @@
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 4,
+     "pop": 2,
      "nations": 0,
      "tribes": 2,
      "bands": 2,
@@ -2639,7 +2639,7 @@
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 12,
+     "pop": 6,
      "nations": 0,
      "tribes": 3,
      "bands": 3,
@@ -2649,7 +2649,7 @@
      "merges": 1
     },
     "100": {
-     "pop": 2,
+     "pop": 1,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -2692,7 +2692,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 143,
+     "pop": 72,
      "nations": 0,
      "tribes": 13,
      "bands": 13,
@@ -2702,7 +2702,7 @@
      "merges": 19
     },
     "100": {
-     "pop": 250,
+     "pop": 148,
      "nations": 1,
      "tribes": 3,
      "bands": 3,
@@ -2712,7 +2712,7 @@
      "merges": 19
     },
     "200": {
-     "pop": 536,
+     "pop": 455,
      "nations": 3,
      "tribes": 1,
      "bands": 1,
@@ -2722,7 +2722,7 @@
      "merges": 19
     },
     "300": {
-     "pop": 1180,
+     "pop": 882,
      "nations": 4,
      "tribes": 3,
      "bands": 4,
@@ -2745,7 +2745,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 311,
+     "pop": 154,
      "nations": 0,
      "tribes": 18,
      "bands": 18,
@@ -2755,7 +2755,7 @@
      "merges": 51
     },
     "100": {
-     "pop": 353,
+     "pop": 229,
      "nations": 2,
      "tribes": 7,
      "bands": 6,
@@ -2765,7 +2765,7 @@
      "merges": 54
     },
     "200": {
-     "pop": 1241,
+     "pop": 811,
      "nations": 4,
      "tribes": 2,
      "bands": 7,
@@ -2775,7 +2775,7 @@
      "merges": 54
     },
     "300": {
-     "pop": 2629.922105270466,
+     "pop": 2247.701651376181,
      "nations": 8,
      "tribes": 0,
      "bands": 7,
@@ -2798,7 +2798,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 301,
+     "pop": 300,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -2808,7 +2808,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 851.4441240555082,
+     "pop": 850.9834151260181,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -2818,7 +2818,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 7146.755130521249,
+     "pop": 7199.875697645824,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -2828,7 +2828,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 62733.34961601358,
+     "pop": 63262.16096388051,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -2847,11 +2847,11 @@
    "n": 2,
    "siteKind": "river mouth",
    "pop0": 2,
-   "extinct": 54,
+   "extinct": 53,
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 2,
+     "pop": 1,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -2904,7 +2904,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 87,
+     "pop": 44,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -2914,7 +2914,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 309,
+     "pop": 154,
      "nations": 0,
      "tribes": 2,
      "bands": 2,
@@ -2924,7 +2924,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 1841,
+     "pop": 1242,
      "nations": 7,
      "tribes": 3,
      "bands": 8,
@@ -2934,7 +2934,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 5358.244498285508,
+     "pop": 4432.483665461072,
      "nations": 10,
      "tribes": 9,
      "bands": 17,
@@ -2957,7 +2957,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 381,
+     "pop": 190,
      "nations": 0,
      "tribes": 3,
      "bands": 3,
@@ -2967,7 +2967,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 820,
+     "pop": 484,
      "nations": 2,
      "tribes": 1,
      "bands": 6,
@@ -2977,7 +2977,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 2038.2851144730812,
+     "pop": 1629.5615300822008,
      "nations": 3,
      "tribes": 2,
      "bands": 7,
@@ -2987,7 +2987,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 4083.180140016717,
+     "pop": 3637.108607159999,
      "nations": 5,
      "tribes": 0,
      "bands": 8,
@@ -3010,7 +3010,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 773,
+     "pop": 366,
      "nations": 0,
      "tribes": 5,
      "bands": 6,
@@ -3020,7 +3020,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 1718,
+     "pop": 906,
      "nations": 1,
      "tribes": 9,
      "bands": 15,
@@ -3030,7 +3030,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 6721.647472279486,
+     "pop": 4906.037178234044,
      "nations": 13,
      "tribes": 19,
      "bands": 31,
@@ -3040,7 +3040,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 12955.197698989059,
+     "pop": 12226.789939261278,
      "nations": 15,
      "tribes": 5,
      "bands": 12,
@@ -3059,11 +3059,11 @@
    "n": 2,
    "siteKind": "river mouth",
    "pop0": 2,
-   "extinct": 57,
+   "extinct": 56,
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 2,
+     "pop": 1,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -3116,7 +3116,7 @@
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 17,
+     "pop": 8,
      "nations": 0,
      "tribes": 2,
      "bands": 2,
@@ -3169,7 +3169,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 288,
+     "pop": 143,
      "nations": 0,
      "tribes": 3,
      "bands": 3,
@@ -3179,7 +3179,7 @@
      "merges": 14
     },
     "100": {
-     "pop": 907,
+     "pop": 455,
      "nations": 0,
      "tribes": 7,
      "bands": 8,
@@ -3189,7 +3189,7 @@
      "merges": 14
     },
     "200": {
-     "pop": 3607.409117959343,
+     "pop": 2586.9151027358657,
      "nations": 9,
      "tribes": 5,
      "bands": 16,
@@ -3199,7 +3199,7 @@
      "merges": 14
     },
     "300": {
-     "pop": 7271.153124858395,
+     "pop": 6164.37742745463,
      "nations": 14,
      "tribes": 6,
      "bands": 17,
@@ -3222,7 +3222,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 471,
+     "pop": 237,
      "nations": 0,
      "tribes": 6,
      "bands": 6,
@@ -3232,7 +3232,7 @@
      "merges": 16
     },
     "100": {
-     "pop": 892,
+     "pop": 457,
      "nations": 1,
      "tribes": 5,
      "bands": 6,
@@ -3242,7 +3242,7 @@
      "merges": 16
     },
     "200": {
-     "pop": 4525.698108062998,
+     "pop": 2762.127446421738,
      "nations": 9,
      "tribes": 17,
      "bands": 29,
@@ -3252,7 +3252,7 @@
      "merges": 16
     },
     "300": {
-     "pop": 10281.480904980013,
+     "pop": 8478.551181135816,
      "nations": 19,
      "tribes": 15,
      "bands": 27,
@@ -3328,7 +3328,7 @@
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 6,
+     "pop": 3,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -3381,7 +3381,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 156,
+     "pop": 80,
      "nations": 0,
      "tribes": 6,
      "bands": 6,
@@ -3391,7 +3391,7 @@
      "merges": 18
     },
     "100": {
-     "pop": 122,
+     "pop": 72,
      "nations": 1,
      "tribes": 3,
      "bands": 3,
@@ -3401,7 +3401,7 @@
      "merges": 20
     },
     "200": {
-     "pop": 233,
+     "pop": 140,
      "nations": 2,
      "tribes": 2,
      "bands": 2,
@@ -3411,7 +3411,7 @@
      "merges": 20
     },
     "300": {
-     "pop": 1286,
+     "pop": 907,
      "nations": 6,
      "tribes": 3,
      "bands": 5,
@@ -3434,7 +3434,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 503,
+     "pop": 266,
      "nations": 1,
      "tribes": 6,
      "bands": 6,
@@ -3444,7 +3444,7 @@
      "merges": 23
     },
     "100": {
-     "pop": 1212,
+     "pop": 687,
      "nations": 2,
      "tribes": 8,
      "bands": 10,
@@ -3454,7 +3454,7 @@
      "merges": 23
     },
     "200": {
-     "pop": 4363.217545427524,
+     "pop": 3120.1098702483137,
      "nations": 10,
      "tribes": 12,
      "bands": 20,
@@ -3464,7 +3464,7 @@
      "merges": 23
     },
     "300": {
-     "pop": 10167.938265670275,
+     "pop": 8506.775981359138,
      "nations": 15,
      "tribes": 12,
      "bands": 29,
@@ -3487,7 +3487,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 305,
+     "pop": 306,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -3497,7 +3497,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 884.0506451752088,
+     "pop": 877.2285667227302,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -3507,7 +3507,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 6684.673411366148,
+     "pop": 6754.376422317584,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -3517,7 +3517,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 59202.1279214242,
+     "pop": 59635.09621390135,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -3536,7 +3536,7 @@
    "n": 2,
    "siteKind": "coast (no river mouth on this map)",
    "pop0": 2,
-   "extinct": 48,
+   "extinct": 47,
    "cls": "dies out",
    "snaps": {
     "50": {
@@ -3593,7 +3593,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 57,
+     "pop": 28,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -3603,7 +3603,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 56,
+     "pop": 28,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -3613,7 +3613,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 307,
+     "pop": 154,
      "nations": 0,
      "tribes": 1,
      "bands": 2,
@@ -3623,7 +3623,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 562,
+     "pop": 397,
      "nations": 1,
      "tribes": 0,
      "bands": 2,
@@ -3646,7 +3646,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 277,
+     "pop": 140,
      "nations": 0,
      "tribes": 2,
      "bands": 3,
@@ -3656,7 +3656,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 682,
+     "pop": 343,
      "nations": 0,
      "tribes": 3,
      "bands": 5,
@@ -3666,7 +3666,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 2112.8700366760504,
+     "pop": 1342.4239419706507,
      "nations": 5,
      "tribes": 7,
      "bands": 13,
@@ -3676,7 +3676,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 4902.479902081381,
+     "pop": 4164.644012012477,
      "nations": 14,
      "tribes": 6,
      "bands": 12,
@@ -3699,7 +3699,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 563,
+     "pop": 282,
      "nations": 0,
      "tribes": 3,
      "bands": 5,
@@ -3709,7 +3709,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 1109,
+     "pop": 703,
      "nations": 3,
      "tribes": 1,
      "bands": 7,
@@ -3719,7 +3719,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 2176.611048735902,
+     "pop": 1954.9430174774013,
      "nations": 5,
      "tribes": 1,
      "bands": 3,
@@ -3729,7 +3729,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 4732.584697072304,
+     "pop": 4556.152013418932,
      "nations": 6,
      "tribes": 1,
      "bands": 2,
@@ -3805,16 +3805,6 @@
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 28,
-     "nations": 0,
-     "tribes": 1,
-     "bands": 1,
-     "settlements": 0,
-     "owned": 0,
-     "maxEra": 1,
-     "merges": 2
-    },
-    "100": {
      "pop": 14,
      "nations": 0,
      "tribes": 1,
@@ -3824,8 +3814,18 @@
      "maxEra": 1,
      "merges": 2
     },
+    "100": {
+     "pop": 7,
+     "nations": 0,
+     "tribes": 1,
+     "bands": 1,
+     "settlements": 0,
+     "owned": 0,
+     "maxEra": 1,
+     "merges": 2
+    },
     "200": {
-     "pop": 2,
+     "pop": 1,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -3858,7 +3858,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 219,
+     "pop": 110,
      "nations": 0,
      "tribes": 7,
      "bands": 7,
@@ -3868,7 +3868,7 @@
      "merges": 10
     },
     "100": {
-     "pop": 265,
+     "pop": 133,
      "nations": 0,
      "tribes": 3,
      "bands": 3,
@@ -3878,7 +3878,7 @@
      "merges": 11
     },
     "200": {
-     "pop": 745,
+     "pop": 501,
      "nations": 3,
      "tribes": 0,
      "bands": 4,
@@ -3888,7 +3888,7 @@
      "merges": 11
     },
     "300": {
-     "pop": 2007.0854038538755,
+     "pop": 1537.6663628376582,
      "nations": 3,
      "tribes": 0,
      "bands": 7,
@@ -3911,7 +3911,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 598,
+     "pop": 301,
      "nations": 0,
      "tribes": 9,
      "bands": 9,
@@ -3921,7 +3921,7 @@
      "merges": 10
     },
     "100": {
-     "pop": 1787,
+     "pop": 897,
      "nations": 0,
      "tribes": 14,
      "bands": 18,
@@ -3931,7 +3931,7 @@
      "merges": 11
     },
     "200": {
-     "pop": 6286.40997632302,
+     "pop": 4688.438725369827,
      "nations": 20,
      "tribes": 10,
      "bands": 26,
@@ -3941,7 +3941,7 @@
      "merges": 11
     },
     "300": {
-     "pop": 15185.196370026868,
+     "pop": 13474.358669343303,
      "nations": 35,
      "tribes": 13,
      "bands": 28,
@@ -3960,7 +3960,7 @@
    "n": 2,
    "siteKind": "coast (no river mouth on this map)",
    "pop0": 2,
-   "extinct": 47,
+   "extinct": 46,
    "cls": "dies out",
    "snaps": {
     "50": {
@@ -4013,11 +4013,11 @@
    "n": 10,
    "siteKind": "coast (no river mouth on this map)",
    "pop0": 10,
-   "extinct": 55,
+   "extinct": 54,
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 6,
+     "pop": 2,
      "nations": 0,
      "tribes": 3,
      "bands": 3,
@@ -4070,7 +4070,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 126,
+     "pop": 63,
      "nations": 0,
      "tribes": 9,
      "bands": 9,
@@ -4080,7 +4080,7 @@
      "merges": 25
     },
     "100": {
-     "pop": 311,
+     "pop": 157,
      "nations": 0,
      "tribes": 4,
      "bands": 4,
@@ -4090,7 +4090,7 @@
      "merges": 25
     },
     "200": {
-     "pop": 1930.2098483798618,
+     "pop": 1234.9074569435643,
      "nations": 4,
      "tribes": 12,
      "bands": 12,
@@ -4100,7 +4100,7 @@
      "merges": 25
     },
     "300": {
-     "pop": 9270.416889169679,
+     "pop": 7133.610453693904,
      "nations": 30,
      "tribes": 13,
      "bands": 39,
@@ -4123,7 +4123,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 398,
+     "pop": 199,
      "nations": 0,
      "tribes": 15,
      "bands": 15,
@@ -4133,7 +4133,7 @@
      "merges": 46
     },
     "100": {
-     "pop": 951,
+     "pop": 478,
      "nations": 0,
      "tribes": 10,
      "bands": 10,
@@ -4143,7 +4143,7 @@
      "merges": 48
     },
     "200": {
-     "pop": 3759.154391578727,
+     "pop": 2556.254793056658,
      "nations": 10,
      "tribes": 6,
      "bands": 20,
@@ -4153,7 +4153,7 @@
      "merges": 49
     },
     "300": {
-     "pop": 11922.335052309376,
+     "pop": 9887.279514268605,
      "nations": 23,
      "tribes": 4,
      "bands": 32,
@@ -4176,7 +4176,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 275,
+     "pop": 276,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -4186,7 +4186,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 716.4058742452253,
+     "pop": 719.4953219373537,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -4196,7 +4196,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 5981.482088963088,
+     "pop": 6045.9456284480875,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -4206,7 +4206,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 57849.205353489495,
+     "pop": 58508.00287593843,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -4225,11 +4225,11 @@
    "n": 2,
    "siteKind": "river mouth",
    "pop0": 2,
-   "extinct": 79,
+   "extinct": 78,
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 6,
+     "pop": 3,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -4282,7 +4282,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 82,
+     "pop": 41,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -4292,7 +4292,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 184,
+     "pop": 91,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -4302,7 +4302,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 995,
+     "pop": 575,
      "nations": 1,
      "tribes": 7,
      "bands": 9,
@@ -4312,7 +4312,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 4346.173972442386,
+     "pop": 3217.3278343711972,
      "nations": 15,
      "tribes": 10,
      "bands": 18,
@@ -4335,7 +4335,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 337,
+     "pop": 169,
      "nations": 0,
      "tribes": 2,
      "bands": 2,
@@ -4345,7 +4345,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 1060,
+     "pop": 534,
      "nations": 0,
      "tribes": 5,
      "bands": 10,
@@ -4355,7 +4355,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 4325.034928745645,
+     "pop": 3250.218920833461,
      "nations": 10,
      "tribes": 8,
      "bands": 18,
@@ -4365,7 +4365,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 8582.351190078585,
+     "pop": 7538.737807758381,
      "nations": 15,
      "tribes": 9,
      "bands": 19,
@@ -4388,7 +4388,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 1031,
+     "pop": 517,
      "nations": 0,
      "tribes": 8,
      "bands": 9,
@@ -4398,7 +4398,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 2562,
+     "pop": 1426,
      "nations": 4,
      "tribes": 7,
      "bands": 18,
@@ -4408,7 +4408,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 9655.736280380894,
+     "pop": 7181.8057130381585,
      "nations": 20,
      "tribes": 19,
      "bands": 41,
@@ -4418,7 +4418,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 23233.078757150415,
+     "pop": 20797.519811858183,
      "nations": 40,
      "tribes": 12,
      "bands": 44,
@@ -4441,7 +4441,7 @@
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 2,
+     "pop": 1,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -4490,11 +4490,11 @@
    "n": 10,
    "siteKind": "river mouth",
    "pop0": 10,
-   "extinct": 106,
+   "extinct": 105,
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 22,
+     "pop": 11,
      "nations": 0,
      "tribes": 2,
      "bands": 2,
@@ -4504,7 +4504,7 @@
      "merges": 1
     },
     "100": {
-     "pop": 2,
+     "pop": 1,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -4547,7 +4547,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 192,
+     "pop": 115,
      "nations": 1,
      "tribes": 7,
      "bands": 7,
@@ -4557,7 +4557,7 @@
      "merges": 19
     },
     "100": {
-     "pop": 259,
+     "pop": 153,
      "nations": 2,
      "tribes": 2,
      "bands": 2,
@@ -4567,7 +4567,7 @@
      "merges": 20
     },
     "200": {
-     "pop": 1163.8038040870983,
+     "pop": 754.39857798306,
      "nations": 5,
      "tribes": 1,
      "bands": 7,
@@ -4577,7 +4577,7 @@
      "merges": 20
     },
     "300": {
-     "pop": 4289.234906481893,
+     "pop": 3213.055169310108,
      "nations": 9,
      "tribes": 2,
      "bands": 15,
@@ -4600,7 +4600,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 641,
+     "pop": 322,
      "nations": 0,
      "tribes": 11,
      "bands": 11,
@@ -4610,7 +4610,7 @@
      "merges": 25
     },
     "100": {
-     "pop": 1614,
+     "pop": 886,
      "nations": 3,
      "tribes": 10,
      "bands": 13,
@@ -4620,7 +4620,7 @@
      "merges": 27
     },
     "200": {
-     "pop": 5613.852465004778,
+     "pop": 4314.782460501406,
      "nations": 17,
      "tribes": 13,
      "bands": 23,
@@ -4630,7 +4630,7 @@
      "merges": 27
     },
     "300": {
-     "pop": 12714.0094129201,
+     "pop": 11737.67387541905,
      "nations": 28,
      "tribes": 2,
      "bands": 16,
@@ -4649,11 +4649,11 @@
    "n": 2,
    "siteKind": "river mouth",
    "pop0": 2,
-   "extinct": 83,
+   "extinct": 82,
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 6,
+     "pop": 3,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -4706,7 +4706,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 34,
+     "pop": 18,
      "nations": 0,
      "tribes": 4,
      "bands": 4,
@@ -4716,7 +4716,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 90,
+     "pop": 46,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -4726,7 +4726,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 903,
+     "pop": 455,
      "nations": 0,
      "tribes": 7,
      "bands": 8,
@@ -4736,7 +4736,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 3059.901808920218,
+     "pop": 2251.641384294878,
      "nations": 11,
      "tribes": 8,
      "bands": 14,
@@ -4759,7 +4759,7 @@
    "cls": "stalls",
    "snaps": {
     "50": {
-     "pop": 70,
+     "pop": 35,
      "nations": 0,
      "tribes": 8,
      "bands": 8,
@@ -4769,7 +4769,7 @@
      "merges": 21
     },
     "100": {
-     "pop": 56,
+     "pop": 28,
      "nations": 0,
      "tribes": 3,
      "bands": 3,
@@ -4789,7 +4789,7 @@
      "merges": 22
     },
     "300": {
-     "pop": 5,
+     "pop": 4,
      "nations": 1,
      "tribes": 0,
      "bands": 0,
@@ -4812,7 +4812,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 279,
+     "pop": 141,
      "nations": 0,
      "tribes": 12,
      "bands": 12,
@@ -4822,7 +4822,7 @@
      "merges": 52
     },
     "100": {
-     "pop": 569,
+     "pop": 294,
      "nations": 1,
      "tribes": 6,
      "bands": 6,
@@ -4832,7 +4832,7 @@
      "merges": 54
     },
     "200": {
-     "pop": 2560.2763581551117,
+     "pop": 1751.842293924488,
      "nations": 7,
      "tribes": 9,
      "bands": 13,
@@ -4842,7 +4842,7 @@
      "merges": 55
     },
     "300": {
-     "pop": 9274.955226602244,
+     "pop": 6985.582469825655,
      "nations": 21,
      "tribes": 17,
      "bands": 40,
@@ -4865,7 +4865,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 335,
+     "pop": 336,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -4875,7 +4875,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 1165.4926931807784,
+     "pop": 1173.4780179606755,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -4885,7 +4885,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 9255.860584953183,
+     "pop": 9352.030844845805,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -4895,7 +4895,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 87894.89197788149,
+     "pop": 88896.54683186965,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -4914,11 +4914,11 @@
    "n": 2,
    "siteKind": "river mouth",
    "pop0": 2,
-   "extinct": 52,
+   "extinct": 51,
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 2,
+     "pop": 1,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -4971,7 +4971,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 72,
+     "pop": 37,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -4981,7 +4981,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 208,
+     "pop": 126,
      "nations": 1,
      "tribes": 0,
      "bands": 1,
@@ -4991,7 +4991,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 916,
+     "pop": 662,
      "nations": 1,
      "tribes": 0,
      "bands": 5,
@@ -5001,7 +5001,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 1976.1470264780098,
+     "pop": 1992.8437528944942,
      "nations": 1,
      "tribes": 0,
      "bands": 0,
@@ -5024,7 +5024,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 381,
+     "pop": 189,
      "nations": 0,
      "tribes": 3,
      "bands": 4,
@@ -5034,7 +5034,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 810,
+     "pop": 471,
      "nations": 1,
      "tribes": 3,
      "bands": 6,
@@ -5044,7 +5044,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 2693.4090505854715,
+     "pop": 2196.4595960867205,
      "nations": 5,
      "tribes": 3,
      "bands": 8,
@@ -5054,7 +5054,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 5584.655430546103,
+     "pop": 5252.501151436145,
      "nations": 10,
      "tribes": 3,
      "bands": 6,
@@ -5077,7 +5077,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 893,
+     "pop": 447,
      "nations": 0,
      "tribes": 5,
      "bands": 8,
@@ -5087,7 +5087,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 1885,
+     "pop": 1173,
      "nations": 5,
      "tribes": 3,
      "bands": 11,
@@ -5097,7 +5097,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 3880.1257991095704,
+     "pop": 3574.042398257298,
      "nations": 11,
      "tribes": 4,
      "bands": 6,
@@ -5107,7 +5107,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 8929.012699023315,
+     "pop": 8238.736031930428,
      "nations": 14,
      "tribes": 6,
      "bands": 12,
@@ -5130,7 +5130,7 @@
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 2,
+     "pop": 1,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -5183,7 +5183,7 @@
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 19,
+     "pop": 9,
      "nations": 0,
      "tribes": 2,
      "bands": 2,
@@ -5193,7 +5193,7 @@
      "merges": 5
     },
     "100": {
-     "pop": 14,
+     "pop": 7,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -5236,7 +5236,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 177,
+     "pop": 88,
      "nations": 0,
      "tribes": 5,
      "bands": 5,
@@ -5246,7 +5246,7 @@
      "merges": 16
     },
     "100": {
-     "pop": 225,
+     "pop": 137,
      "nations": 1,
      "tribes": 3,
      "bands": 3,
@@ -5256,7 +5256,7 @@
      "merges": 17
     },
     "200": {
-     "pop": 582.7588085306394,
+     "pop": 471.31001065851444,
      "nations": 4,
      "tribes": 2,
      "bands": 2,
@@ -5266,7 +5266,7 @@
      "merges": 17
     },
     "300": {
-     "pop": 1262.6266190847057,
+     "pop": 1268.841822602907,
      "nations": 10,
      "tribes": 0,
      "bands": 0,
@@ -5289,7 +5289,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 490,
+     "pop": 246,
      "nations": 0,
      "tribes": 7,
      "bands": 7,
@@ -5299,7 +5299,7 @@
      "merges": 16
     },
     "100": {
-     "pop": 911,
+     "pop": 510,
      "nations": 1,
      "tribes": 7,
      "bands": 8,
@@ -5309,7 +5309,7 @@
      "merges": 17
     },
     "200": {
-     "pop": 3535.8183050969437,
+     "pop": 2693.724343149598,
      "nations": 11,
      "tribes": 9,
      "bands": 16,
@@ -5319,7 +5319,7 @@
      "merges": 17
     },
     "300": {
-     "pop": 8645.39481815675,
+     "pop": 7788.479143449656,
      "nations": 17,
      "tribes": 8,
      "bands": 16,
@@ -5338,7 +5338,7 @@
    "n": 2,
    "siteKind": "river mouth",
    "pop0": 2,
-   "extinct": 31,
+   "extinct": 30,
    "cls": "dies out",
    "snaps": {
     "50": {
@@ -5391,11 +5391,11 @@
    "n": 10,
    "siteKind": "river mouth",
    "pop0": 10,
-   "extinct": 109,
+   "extinct": 108,
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 6,
+     "pop": 3,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -5405,7 +5405,7 @@
      "merges": 3
     },
     "100": {
-     "pop": 2,
+     "pop": 1,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -5448,7 +5448,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 162,
+     "pop": 81,
      "nations": 0,
      "tribes": 6,
      "bands": 6,
@@ -5458,7 +5458,7 @@
      "merges": 27
     },
     "100": {
-     "pop": 127,
+     "pop": 82,
      "nations": 1,
      "tribes": 4,
      "bands": 4,
@@ -5468,7 +5468,7 @@
      "merges": 27
     },
     "200": {
-     "pop": 507,
+     "pop": 299,
      "nations": 2,
      "tribes": 2,
      "bands": 4,
@@ -5478,7 +5478,7 @@
      "merges": 27
     },
     "300": {
-     "pop": 1464.6237476840126,
+     "pop": 1397.2752883734295,
      "nations": 3,
      "tribes": 1,
      "bands": 1,
@@ -5501,7 +5501,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 331,
+     "pop": 166,
      "nations": 0,
      "tribes": 6,
      "bands": 6,
@@ -5511,7 +5511,7 @@
      "merges": 55
     },
     "100": {
-     "pop": 470,
+     "pop": 319,
      "nations": 4,
      "tribes": 1,
      "bands": 2,
@@ -5521,7 +5521,7 @@
      "merges": 55
     },
     "200": {
-     "pop": 1522,
+     "pop": 1228,
      "nations": 7,
      "tribes": 3,
      "bands": 5,
@@ -5531,7 +5531,7 @@
      "merges": 55
     },
     "300": {
-     "pop": 3114.3506955282346,
+     "pop": 2733.865714042663,
      "nations": 8,
      "tribes": 2,
      "bands": 5,
@@ -5554,7 +5554,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 349,
+     "pop": 354,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -5564,7 +5564,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 1086.8883302083325,
+     "pop": 1084.7978786301267,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -5574,7 +5574,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 8487.994768972712,
+     "pop": 8560.928655636126,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -5584,7 +5584,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 78067.44694784403,
+     "pop": 78883.99167793729,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -5603,11 +5603,11 @@
    "n": 2,
    "siteKind": "river mouth",
    "pop0": 2,
-   "extinct": 66,
+   "extinct": 65,
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 6,
+     "pop": 3,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -5660,7 +5660,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 99,
+     "pop": 50,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -5670,7 +5670,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 273,
+     "pop": 137,
      "nations": 0,
      "tribes": 2,
      "bands": 2,
@@ -5680,7 +5680,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 830,
+     "pop": 549,
      "nations": 2,
      "tribes": 2,
      "bands": 5,
@@ -5690,7 +5690,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 3073.779373946283,
+     "pop": 2032.6358302424987,
      "nations": 6,
      "tribes": 7,
      "bands": 17,
@@ -5713,7 +5713,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 358,
+     "pop": 181,
      "nations": 0,
      "tribes": 2,
      "bands": 3,
@@ -5723,7 +5723,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 813,
+     "pop": 435,
      "nations": 1,
      "tribes": 3,
      "bands": 6,
@@ -5733,7 +5733,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 3671.7631457993684,
+     "pop": 2559.7790669667393,
      "nations": 8,
      "tribes": 7,
      "bands": 20,
@@ -5743,7 +5743,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 7392.686635512093,
+     "pop": 6881.332155048156,
      "nations": 14,
      "tribes": 0,
      "bands": 9,
@@ -5766,7 +5766,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 855,
+     "pop": 428,
      "nations": 0,
      "tribes": 5,
      "bands": 6,
@@ -5776,7 +5776,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 2393,
+     "pop": 1317,
      "nations": 4,
      "tribes": 11,
      "bands": 18,
@@ -5786,7 +5786,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 7021.983629225245,
+     "pop": 5263.676618741038,
      "nations": 16,
      "tribes": 14,
      "bands": 29,
@@ -5796,7 +5796,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 12965.582599349322,
+     "pop": 12646.488400880426,
      "nations": 31,
      "tribes": 3,
      "bands": 6,
@@ -5819,7 +5819,7 @@
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 2,
+     "pop": 1,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -5868,11 +5868,11 @@
    "n": 10,
    "siteKind": "river mouth",
    "pop0": 10,
-   "extinct": 90,
+   "extinct": 89,
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 14,
+     "pop": 7,
      "nations": 0,
      "tribes": 4,
      "bands": 4,
@@ -5925,7 +5925,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 164,
+     "pop": 82,
      "nations": 0,
      "tribes": 5,
      "bands": 5,
@@ -5935,7 +5935,7 @@
      "merges": 15
     },
     "100": {
-     "pop": 317,
+     "pop": 161,
      "nations": 0,
      "tribes": 4,
      "bands": 4,
@@ -5945,7 +5945,7 @@
      "merges": 15
     },
     "200": {
-     "pop": 829.3501675589176,
+     "pop": 590.0740592886862,
      "nations": 3,
      "tribes": 3,
      "bands": 4,
@@ -5955,7 +5955,7 @@
      "merges": 15
     },
     "300": {
-     "pop": 3256.931681082648,
+     "pop": 2356.8791333181002,
      "nations": 7,
      "tribes": 6,
      "bands": 17,
@@ -5978,7 +5978,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 586,
+     "pop": 295,
      "nations": 0,
      "tribes": 12,
      "bands": 12,
@@ -5988,7 +5988,7 @@
      "merges": 16
     },
     "100": {
-     "pop": 872,
+     "pop": 572,
      "nations": 5,
      "tribes": 6,
      "bands": 6,
@@ -5998,7 +5998,7 @@
      "merges": 16
     },
     "200": {
-     "pop": 2816.8155777480374,
+     "pop": 2013.1217892798963,
      "nations": 10,
      "tribes": 7,
      "bands": 13,
@@ -6008,7 +6008,7 @@
      "merges": 16
     },
     "300": {
-     "pop": 7499.617099278603,
+     "pop": 6421.824330649478,
      "nations": 15,
      "tribes": 7,
      "bands": 18,
@@ -6027,7 +6027,7 @@
    "n": 2,
    "siteKind": "river mouth",
    "pop0": 2,
-   "extinct": 10,
+   "extinct": 9,
    "cls": "dies out",
    "snaps": {
     "50": {
@@ -6080,11 +6080,11 @@
    "n": 10,
    "siteKind": "river mouth",
    "pop0": 10,
-   "extinct": 96,
+   "extinct": 95,
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 16,
+     "pop": 8,
      "nations": 0,
      "tribes": 4,
      "bands": 4,
@@ -6137,7 +6137,7 @@
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 30,
+     "pop": 15,
      "nations": 0,
      "tribes": 8,
      "bands": 8,
@@ -6190,7 +6190,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 270,
+     "pop": 134,
      "nations": 0,
      "tribes": 17,
      "bands": 17,
@@ -6200,7 +6200,7 @@
      "merges": 53
     },
     "100": {
-     "pop": 478,
+     "pop": 243,
      "nations": 0,
      "tribes": 7,
      "bands": 7,
@@ -6210,7 +6210,7 @@
      "merges": 55
     },
     "200": {
-     "pop": 2691,
+     "pop": 1545,
      "nations": 4,
      "tribes": 10,
      "bands": 18,
@@ -6220,7 +6220,7 @@
      "merges": 55
     },
     "300": {
-     "pop": 8896.057439227105,
+     "pop": 7113.645218685282,
      "nations": 19,
      "tribes": 13,
      "bands": 30,
@@ -6243,7 +6243,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 288,
+     "pop": 294,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -6253,7 +6253,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 752.8728184585117,
+     "pop": 766.9607203273072,
      "nations": 4,
      "tribes": 0,
      "bands": 0,
@@ -6263,7 +6263,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 6821.775188318623,
+     "pop": 6890.402184105507,
      "nations": 4,
      "tribes": 0,
      "bands": 0,
@@ -6273,7 +6273,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 63360.633393537544,
+     "pop": 63988.90777530193,
      "nations": 4,
      "tribes": 0,
      "bands": 0,
@@ -6296,7 +6296,7 @@
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 4,
+     "pop": 2,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -6349,7 +6349,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 98,
+     "pop": 49,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -6359,7 +6359,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 199,
+     "pop": 99,
      "nations": 0,
      "tribes": 1,
      "bands": 2,
@@ -6369,7 +6369,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 1573,
+     "pop": 971,
      "nations": 4,
      "tribes": 3,
      "bands": 10,
@@ -6379,7 +6379,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 5815.6260712649,
+     "pop": 4628.28056918455,
      "nations": 12,
      "tribes": 7,
      "bands": 20,
@@ -6402,7 +6402,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 407,
+     "pop": 203,
      "nations": 0,
      "tribes": 2,
      "bands": 3,
@@ -6412,7 +6412,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 838,
+     "pop": 471,
      "nations": 2,
      "tribes": 3,
      "bands": 6,
@@ -6422,7 +6422,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 3128.909174104562,
+     "pop": 2295.043234922967,
      "nations": 6,
      "tribes": 1,
      "bands": 14,
@@ -6432,7 +6432,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 6517.599470916026,
+     "pop": 6119.3919896626885,
      "nations": 8,
      "tribes": 0,
      "bands": 7,
@@ -6455,7 +6455,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 918,
+     "pop": 442,
      "nations": 0,
      "tribes": 3,
      "bands": 7,
@@ -6465,7 +6465,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 2248,
+     "pop": 1384,
      "nations": 6,
      "tribes": 4,
      "bands": 15,
@@ -6475,7 +6475,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 5842.213097213129,
+     "pop": 4976.431976211663,
      "nations": 14,
      "tribes": 4,
      "bands": 14,
@@ -6485,7 +6485,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 10958.782918097435,
+     "pop": 10805.163151402703,
      "nations": 19,
      "tribes": 0,
      "bands": 3,
@@ -6504,11 +6504,11 @@
    "n": 2,
    "siteKind": "river mouth",
    "pop0": 2,
-   "extinct": 73,
+   "extinct": 72,
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 6,
+     "pop": 3,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -6561,7 +6561,7 @@
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 23,
+     "pop": 12,
      "nations": 0,
      "tribes": 4,
      "bands": 4,
@@ -6571,7 +6571,7 @@
      "merges": 3
     },
     "100": {
-     "pop": 14,
+     "pop": 7,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -6614,7 +6614,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 328,
+     "pop": 164,
      "nations": 0,
      "tribes": 5,
      "bands": 5,
@@ -6624,7 +6624,7 @@
      "merges": 13
     },
     "100": {
-     "pop": 773,
+     "pop": 455,
      "nations": 2,
      "tribes": 4,
      "bands": 5,
@@ -6634,7 +6634,7 @@
      "merges": 13
     },
     "200": {
-     "pop": 3546.3531556742805,
+     "pop": 2294.6617141025285,
      "nations": 9,
      "tribes": 6,
      "bands": 20,
@@ -6644,7 +6644,7 @@
      "merges": 13
     },
     "300": {
-     "pop": 9281.721817724589,
+     "pop": 8078.612193178259,
      "nations": 21,
      "tribes": 6,
      "bands": 21,
@@ -6667,7 +6667,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 679,
+     "pop": 343,
      "nations": 0,
      "tribes": 10,
      "bands": 10,
@@ -6677,7 +6677,7 @@
      "merges": 15
     },
     "100": {
-     "pop": 1646,
+     "pop": 884,
      "nations": 2,
      "tribes": 11,
      "bands": 14,
@@ -6687,7 +6687,7 @@
      "merges": 16
     },
     "200": {
-     "pop": 6609.670615158526,
+     "pop": 4646.142168267164,
      "nations": 25,
      "tribes": 15,
      "bands": 31,
@@ -6697,7 +6697,7 @@
      "merges": 17
     },
     "300": {
-     "pop": 12576.811505140451,
+     "pop": 11906.204785132864,
      "nations": 43,
      "tribes": 7,
      "bands": 12,
@@ -6769,11 +6769,11 @@
    "n": 10,
    "siteKind": "river mouth",
    "pop0": 10,
-   "extinct": 83,
+   "extinct": 82,
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 8,
+     "pop": 4,
      "nations": 0,
      "tribes": 3,
      "bands": 3,
@@ -6826,7 +6826,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 113,
+     "pop": 57,
      "nations": 0,
      "tribes": 9,
      "bands": 9,
@@ -6836,7 +6836,7 @@
      "merges": 26
     },
     "100": {
-     "pop": 162,
+     "pop": 90,
      "nations": 1,
      "tribes": 2,
      "bands": 2,
@@ -6846,7 +6846,7 @@
      "merges": 26
     },
     "200": {
-     "pop": 628,
+     "pop": 435,
      "nations": 4,
      "tribes": 3,
      "bands": 3,
@@ -6856,7 +6856,7 @@
      "merges": 26
     },
     "300": {
-     "pop": 1700.876261346026,
+     "pop": 1427.943203929492,
      "nations": 6,
      "tribes": 1,
      "bands": 4,
@@ -6879,7 +6879,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 253,
+     "pop": 126,
      "nations": 0,
      "tribes": 15,
      "bands": 14,
@@ -6889,7 +6889,7 @@
      "merges": 47
     },
     "100": {
-     "pop": 350,
+     "pop": 205,
      "nations": 1,
      "tribes": 5,
      "bands": 5,
@@ -6899,7 +6899,7 @@
      "merges": 47
     },
     "200": {
-     "pop": 1678,
+     "pop": 1045,
      "nations": 5,
      "tribes": 2,
      "bands": 11,
@@ -6909,7 +6909,7 @@
      "merges": 47
     },
     "300": {
-     "pop": 4266.634620151914,
+     "pop": 3878.057512408935,
      "nations": 12,
      "tribes": 1,
      "bands": 7,
@@ -6932,7 +6932,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 329,
+     "pop": 326,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -6942,7 +6942,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 895.0384955544624,
+     "pop": 908.0772186112688,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -6952,7 +6952,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 5778.147400096035,
+     "pop": 5840.688252997227,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -6962,7 +6962,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 49261.11238122282,
+     "pop": 49836.09999046012,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -6985,7 +6985,7 @@
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 2,
+     "pop": 1,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -7038,7 +7038,7 @@
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 43,
+     "pop": 22,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -7048,7 +7048,7 @@
      "merges": 1
     },
     "100": {
-     "pop": 26,
+     "pop": 13,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -7091,7 +7091,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 460,
+     "pop": 230,
      "nations": 0,
      "tribes": 3,
      "bands": 3,
@@ -7101,7 +7101,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 1100,
+     "pop": 635,
      "nations": 3,
      "tribes": 5,
      "bands": 7,
@@ -7111,7 +7111,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 2431.2127319667097,
+     "pop": 2276.032381938739,
      "nations": 6,
      "tribes": 0,
      "bands": 3,
@@ -7121,7 +7121,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 4320.725429756795,
+     "pop": 4332.819210826526,
      "nations": 6,
      "tribes": 0,
      "bands": 0,
@@ -7144,7 +7144,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 839,
+     "pop": 423,
      "nations": 0,
      "tribes": 6,
      "bands": 7,
@@ -7154,7 +7154,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 1820,
+     "pop": 1032,
      "nations": 2,
      "tribes": 7,
      "bands": 12,
@@ -7164,7 +7164,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 4907.696984656588,
+     "pop": 3868.256912583415,
      "nations": 10,
      "tribes": 9,
      "bands": 18,
@@ -7174,7 +7174,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 9894.005084888457,
+     "pop": 9319.1537596848,
      "nations": 12,
      "tribes": 4,
      "bands": 7,
@@ -7193,11 +7193,11 @@
    "n": 2,
    "siteKind": "coast (no river mouth on this map)",
    "pop0": 2,
-   "extinct": 78,
+   "extinct": 77,
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 6,
+     "pop": 3,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -7250,7 +7250,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 53,
+     "pop": 26,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -7260,7 +7260,7 @@
      "merges": 3
     },
     "100": {
-     "pop": 151,
+     "pop": 76,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -7270,7 +7270,7 @@
      "merges": 3
     },
     "200": {
-     "pop": 571,
+     "pop": 361,
      "nations": 2,
      "tribes": 1,
      "bands": 3,
@@ -7280,7 +7280,7 @@
      "merges": 3
     },
     "300": {
-     "pop": 1164.0590514627415,
+     "pop": 1170.9986634378151,
      "nations": 4,
      "tribes": 0,
      "bands": 0,
@@ -7303,7 +7303,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 290,
+     "pop": 146,
      "nations": 0,
      "tribes": 5,
      "bands": 5,
@@ -7313,7 +7313,7 @@
      "merges": 9
     },
     "100": {
-     "pop": 413,
+     "pop": 268,
      "nations": 2,
      "tribes": 2,
      "bands": 3,
@@ -7323,7 +7323,7 @@
      "merges": 9
     },
     "200": {
-     "pop": 1333.054203781213,
+     "pop": 1018.412704434548,
      "nations": 5,
      "tribes": 5,
      "bands": 5,
@@ -7333,7 +7333,7 @@
      "merges": 9
     },
     "300": {
-     "pop": 2860.7636799682227,
+     "pop": 2823.111163274291,
      "nations": 11,
      "tribes": 1,
      "bands": 1,
@@ -7356,7 +7356,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 641,
+     "pop": 322,
      "nations": 0,
      "tribes": 8,
      "bands": 8,
@@ -7366,7 +7366,7 @@
      "merges": 9
     },
     "100": {
-     "pop": 1132.0892886197723,
+     "pop": 743.2354953137861,
      "nations": 2,
      "tribes": 4,
      "bands": 7,
@@ -7376,7 +7376,7 @@
      "merges": 9
     },
     "200": {
-     "pop": 1788.7151677938657,
+     "pop": 1707.4785251445232,
      "nations": 8,
      "tribes": 2,
      "bands": 2,
@@ -7386,7 +7386,7 @@
      "merges": 10
     },
     "300": {
-     "pop": 2911.9509931231046,
+     "pop": 2928.691999278338,
      "nations": 9,
      "tribes": 0,
      "bands": 0,
@@ -7405,11 +7405,11 @@
    "n": 2,
    "siteKind": "coast (no river mouth on this map)",
    "pop0": 2,
-   "extinct": 86,
+   "extinct": 85,
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 3,
+     "pop": 1,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -7462,7 +7462,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 81,
+     "pop": 41,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -7472,7 +7472,7 @@
      "merges": 7
     },
     "100": {
-     "pop": 203,
+     "pop": 102,
      "nations": 0,
      "tribes": 2,
      "bands": 2,
@@ -7482,7 +7482,7 @@
      "merges": 7
     },
     "200": {
-     "pop": 498.5674653786165,
+     "pop": 499.289663287125,
      "nations": 2,
      "tribes": 0,
      "bands": 0,
@@ -7492,7 +7492,7 @@
      "merges": 7
     },
     "300": {
-     "pop": 925.3187079559705,
+     "pop": 929.3142340878319,
      "nations": 2,
      "tribes": 0,
      "bands": 0,
@@ -7515,7 +7515,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 277,
+     "pop": 140,
      "nations": 0,
      "tribes": 5,
      "bands": 5,
@@ -7525,7 +7525,7 @@
      "merges": 16
     },
     "100": {
-     "pop": 423,
+     "pop": 274,
      "nations": 2,
      "tribes": 3,
      "bands": 3,
@@ -7535,7 +7535,7 @@
      "merges": 17
     },
     "200": {
-     "pop": 1332,
+     "pop": 859,
      "nations": 4,
      "tribes": 3,
      "bands": 7,
@@ -7545,7 +7545,7 @@
      "merges": 17
     },
     "300": {
-     "pop": 3103.7197051767466,
+     "pop": 2749.350681591467,
      "nations": 10,
      "tribes": 3,
      "bands": 6,
@@ -7568,7 +7568,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 752,
+     "pop": 377,
      "nations": 0,
      "tribes": 8,
      "bands": 8,
@@ -7578,7 +7578,7 @@
      "merges": 14
     },
     "100": {
-     "pop": 1403,
+     "pop": 835,
      "nations": 3,
      "tribes": 9,
      "bands": 10,
@@ -7588,7 +7588,7 @@
      "merges": 14
     },
     "200": {
-     "pop": 3452.1114090265482,
+     "pop": 2715.907232800413,
      "nations": 13,
      "tribes": 7,
      "bands": 12,
@@ -7598,7 +7598,7 @@
      "merges": 14
     },
     "300": {
-     "pop": 6091.309352074004,
+     "pop": 5586.803577736207,
      "nations": 14,
      "tribes": 6,
      "bands": 8,
@@ -7621,7 +7621,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 421,
+     "pop": 428,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -7631,7 +7631,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 1353.2231509360608,
+     "pop": 1350.3711593541473,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -7641,7 +7641,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 9840.408940148887,
+     "pop": 9951.008383076169,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -7651,7 +7651,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 78270.0119989094,
+     "pop": 79099.9506850953,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -7670,11 +7670,11 @@
    "n": 2,
    "siteKind": "river mouth",
    "pop0": 2,
-   "extinct": 100,
+   "extinct": 99,
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 8,
+     "pop": 4,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -7727,7 +7727,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 83,
+     "pop": 42,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -7737,7 +7737,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 264,
+     "pop": 133,
      "nations": 0,
      "tribes": 2,
      "bands": 2,
@@ -7747,7 +7747,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 1173,
+     "pop": 772,
      "nations": 3,
      "tribes": 3,
      "bands": 8,
@@ -7757,7 +7757,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 4825.8101387497745,
+     "pop": 3737.121863761058,
      "nations": 8,
      "tribes": 3,
      "bands": 18,
@@ -7780,7 +7780,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 555,
+     "pop": 277,
      "nations": 0,
      "tribes": 1,
      "bands": 4,
@@ -7790,7 +7790,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 1611,
+     "pop": 844,
      "nations": 1,
      "tribes": 3,
      "bands": 14,
@@ -7800,7 +7800,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 4253.7991031767,
+     "pop": 3535.717386008362,
      "nations": 5,
      "tribes": 0,
      "bands": 11,
@@ -7810,7 +7810,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 8274.127359592516,
+     "pop": 8086.82403582054,
      "nations": 5,
      "tribes": 1,
      "bands": 4,
@@ -7833,7 +7833,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 954,
+     "pop": 480,
      "nations": 0,
      "tribes": 8,
      "bands": 8,
@@ -7843,7 +7843,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 1813,
+     "pop": 1217,
      "nations": 6,
      "tribes": 9,
      "bands": 10,
@@ -7853,7 +7853,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 5296.737768896326,
+     "pop": 4198.081752495991,
      "nations": 21,
      "tribes": 6,
      "bands": 18,
@@ -7863,7 +7863,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 10164.0560623085,
+     "pop": 9544.610693430588,
      "nations": 26,
      "tribes": 6,
      "bands": 11,
@@ -7882,7 +7882,7 @@
    "n": 2,
    "siteKind": "river mouth",
    "pop0": 2,
-   "extinct": 50,
+   "extinct": 49,
    "cls": "dies out",
    "snaps": {
     "50": {
@@ -7935,11 +7935,11 @@
    "n": 10,
    "siteKind": "river mouth",
    "pop0": 10,
-   "extinct": 149,
+   "extinct": 148,
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 32,
+     "pop": 17,
      "nations": 0,
      "tribes": 2,
      "bands": 2,
@@ -7949,7 +7949,7 @@
      "merges": 5
     },
     "100": {
-     "pop": 16,
+     "pop": 8,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -7992,7 +7992,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 302,
+     "pop": 152,
      "nations": 0,
      "tribes": 5,
      "bands": 5,
@@ -8002,7 +8002,7 @@
      "merges": 11
     },
     "100": {
-     "pop": 660,
+     "pop": 392,
      "nations": 2,
      "tribes": 5,
      "bands": 5,
@@ -8012,7 +8012,7 @@
      "merges": 11
     },
     "200": {
-     "pop": 2142.2294131164667,
+     "pop": 1558.6498594606433,
      "nations": 7,
      "tribes": 5,
      "bands": 10,
@@ -8022,7 +8022,7 @@
      "merges": 12
     },
     "300": {
-     "pop": 5013.085628716797,
+     "pop": 4026.826274689889,
      "nations": 13,
      "tribes": 6,
      "bands": 16,
@@ -8045,7 +8045,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 644,
+     "pop": 326,
      "nations": 0,
      "tribes": 8,
      "bands": 8,
@@ -8055,7 +8055,7 @@
      "merges": 10
     },
     "100": {
-     "pop": 1361,
+     "pop": 797,
      "nations": 3,
      "tribes": 5,
      "bands": 9,
@@ -8065,7 +8065,7 @@
      "merges": 11
     },
     "200": {
-     "pop": 3586.755685522785,
+     "pop": 2683.824387068389,
      "nations": 13,
      "tribes": 2,
      "bands": 14,
@@ -8075,7 +8075,7 @@
      "merges": 11
     },
     "300": {
-     "pop": 7105.706763714492,
+     "pop": 6622.384524217708,
      "nations": 18,
      "tribes": 2,
      "bands": 8,
@@ -8098,7 +8098,7 @@
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 2,
+     "pop": 1,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -8151,7 +8151,7 @@
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 8,
+     "pop": 4,
      "nations": 0,
      "tribes": 4,
      "bands": 4,
@@ -8204,7 +8204,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 118,
+     "pop": 59,
      "nations": 0,
      "tribes": 7,
      "bands": 7,
@@ -8214,7 +8214,7 @@
      "merges": 30
     },
     "100": {
-     "pop": 204,
+     "pop": 103,
      "nations": 0,
      "tribes": 3,
      "bands": 3,
@@ -8224,7 +8224,7 @@
      "merges": 33
     },
     "200": {
-     "pop": 1053,
+     "pop": 710,
      "nations": 3,
      "tribes": 1,
      "bands": 6,
@@ -8234,7 +8234,7 @@
      "merges": 33
     },
     "300": {
-     "pop": 3105.7873472342826,
+     "pop": 2683.6457509368947,
      "nations": 8,
      "tribes": 2,
      "bands": 6,
@@ -8257,7 +8257,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 281,
+     "pop": 142,
      "nations": 0,
      "tribes": 9,
      "bands": 9,
@@ -8267,7 +8267,7 @@
      "merges": 54
     },
     "100": {
-     "pop": 292,
+     "pop": 238,
      "nations": 3,
      "tribes": 2,
      "bands": 2,
@@ -8277,7 +8277,7 @@
      "merges": 57
     },
     "200": {
-     "pop": 705.8425405727556,
+     "pop": 609.4255449966129,
      "nations": 3,
      "tribes": 2,
      "bands": 2,
@@ -8287,7 +8287,7 @@
      "merges": 57
     },
     "300": {
-     "pop": 1809.7332823147322,
+     "pop": 1539.2447076117028,
      "nations": 6,
      "tribes": 3,
      "bands": 4,
@@ -8310,7 +8310,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 340,
+     "pop": 343,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -8320,7 +8320,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 960.2074512815536,
+     "pop": 973.7923197222722,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -8330,7 +8330,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 8064.717699573235,
+     "pop": 8148.686819679104,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -8340,7 +8340,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 77041.72308004188,
+     "pop": 77797.1906571817,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -8359,11 +8359,11 @@
    "n": 2,
    "siteKind": "river mouth",
    "pop0": 2,
-   "extinct": 73,
+   "extinct": 72,
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 6,
+     "pop": 3,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -8416,7 +8416,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 169,
+     "pop": 85,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -8426,7 +8426,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 385,
+     "pop": 226,
      "nations": 1,
      "tribes": 1,
      "bands": 3,
@@ -8436,7 +8436,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 982.9927758923268,
+     "pop": 992.7097169691166,
      "nations": 3,
      "tribes": 0,
      "bands": 0,
@@ -8446,7 +8446,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 2086.3657553007783,
+     "pop": 2094.7041499835705,
      "nations": 3,
      "tribes": 0,
      "bands": 0,
@@ -8469,7 +8469,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 353,
+     "pop": 177,
      "nations": 0,
      "tribes": 3,
      "bands": 3,
@@ -8479,7 +8479,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 604,
+     "pop": 383,
      "nations": 2,
      "tribes": 2,
      "bands": 4,
@@ -8489,7 +8489,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 1418,
+     "pop": 1235,
      "nations": 5,
      "tribes": 0,
      "bands": 4,
@@ -8499,7 +8499,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 3378.7171923907463,
+     "pop": 3040.82451424147,
      "nations": 6,
      "tribes": 1,
      "bands": 5,
@@ -8522,7 +8522,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 880,
+     "pop": 445,
      "nations": 0,
      "tribes": 5,
      "bands": 8,
@@ -8532,7 +8532,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 1438,
+     "pop": 960,
      "nations": 5,
      "tribes": 2,
      "bands": 7,
@@ -8542,7 +8542,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 3412.583470313389,
+     "pop": 3019.0444077256143,
      "nations": 9,
      "tribes": 1,
      "bands": 8,
@@ -8552,7 +8552,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 7665.181611011854,
+     "pop": 7264.769581727316,
      "nations": 13,
      "tribes": 2,
      "bands": 7,
@@ -8575,7 +8575,7 @@
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 2,
+     "pop": 1,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -8628,7 +8628,7 @@
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 14,
+     "pop": 6,
      "nations": 0,
      "tribes": 2,
      "bands": 2,
@@ -8681,7 +8681,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 299,
+     "pop": 152,
      "nations": 0,
      "tribes": 3,
      "bands": 4,
@@ -8691,7 +8691,7 @@
      "merges": 22
     },
     "100": {
-     "pop": 679,
+     "pop": 374,
      "nations": 1,
      "tribes": 2,
      "bands": 5,
@@ -8701,7 +8701,7 @@
      "merges": 22
     },
     "200": {
-     "pop": 1356.0189547717266,
+     "pop": 1256.850436542413,
      "nations": 6,
      "tribes": 0,
      "bands": 2,
@@ -8711,7 +8711,7 @@
      "merges": 22
     },
     "300": {
-     "pop": 2375.29492290896,
+     "pop": 2299.5338942699946,
      "nations": 6,
      "tribes": 0,
      "bands": 1,
@@ -8734,7 +8734,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 556,
+     "pop": 278,
      "nations": 0,
      "tribes": 7,
      "bands": 7,
@@ -8744,7 +8744,7 @@
      "merges": 23
     },
     "100": {
-     "pop": 1085,
+     "pop": 667,
      "nations": 4,
      "tribes": 6,
      "bands": 8,
@@ -8754,7 +8754,7 @@
      "merges": 24
     },
     "200": {
-     "pop": 2306.997447072193,
+     "pop": 2028.4143992275629,
      "nations": 12,
      "tribes": 4,
      "bands": 5,
@@ -8764,7 +8764,7 @@
      "merges": 24
     },
     "300": {
-     "pop": 4145.905416886069,
+     "pop": 3880.101023521667,
      "nations": 19,
      "tribes": 3,
      "bands": 4,
@@ -8783,7 +8783,7 @@
    "n": 2,
    "siteKind": "river mouth",
    "pop0": 2,
-   "extinct": 43,
+   "extinct": 42,
    "cls": "dies out",
    "snaps": {
     "50": {
@@ -8836,11 +8836,11 @@
    "n": 10,
    "siteKind": "river mouth",
    "pop0": 10,
-   "extinct": 71,
+   "extinct": 70,
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 10,
+     "pop": 5,
      "nations": 0,
      "tribes": 4,
      "bands": 4,
@@ -8893,7 +8893,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 144,
+     "pop": 71,
      "nations": 0,
      "tribes": 10,
      "bands": 10,
@@ -8903,7 +8903,7 @@
      "merges": 24
     },
     "100": {
-     "pop": 194,
+     "pop": 98,
      "nations": 0,
      "tribes": 5,
      "bands": 5,
@@ -8913,7 +8913,7 @@
      "merges": 26
     },
     "200": {
-     "pop": 575,
+     "pop": 324,
      "nations": 2,
      "tribes": 4,
      "bands": 5,
@@ -8923,7 +8923,7 @@
      "merges": 26
     },
     "300": {
-     "pop": 1542.4529562650278,
+     "pop": 1274.5811290774554,
      "nations": 6,
      "tribes": 1,
      "bands": 4,
@@ -8946,7 +8946,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 394,
+     "pop": 197,
      "nations": 0,
      "tribes": 16,
      "bands": 16,
@@ -8956,7 +8956,7 @@
      "merges": 49
     },
     "100": {
-     "pop": 547,
+     "pop": 315,
      "nations": 3,
      "tribes": 7,
      "bands": 7,
@@ -8966,7 +8966,7 @@
      "merges": 51
     },
     "200": {
-     "pop": 2623,
+     "pop": 1749,
      "nations": 9,
      "tribes": 7,
      "bands": 16,
@@ -8976,7 +8976,7 @@
      "merges": 51
     },
     "300": {
-     "pop": 4772.595083134115,
+     "pop": 4703.355277713339,
      "nations": 18,
      "tribes": 1,
      "bands": 1,
@@ -8999,7 +8999,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 237,
+     "pop": 242,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -9009,7 +9009,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 608.5277790095784,
+     "pop": 596.8531088993889,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -9019,7 +9019,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 4419.545810994605,
+     "pop": 4449.38171212311,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -9029,7 +9029,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 40827.859342670316,
+     "pop": 41156.6105179409,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -9052,7 +9052,7 @@
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 6,
+     "pop": 3,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -9101,7 +9101,7 @@
    "n": 10,
    "siteKind": "river mouth",
    "pop0": 10,
-   "extinct": 150,
+   "extinct": 149,
    "cls": "dies out",
    "snaps": {
     "50": {
@@ -9158,7 +9158,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 460,
+     "pop": 230,
      "nations": 0,
      "tribes": 4,
      "bands": 4,
@@ -9168,7 +9168,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 1172,
+     "pop": 674,
      "nations": 1,
      "tribes": 5,
      "bands": 9,
@@ -9178,7 +9178,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 2737.674706056444,
+     "pop": 2366.6532272875093,
      "nations": 8,
      "tribes": 1,
      "bands": 6,
@@ -9188,7 +9188,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 4697.9091172682265,
+     "pop": 4581.73685385094,
      "nations": 11,
      "tribes": 0,
      "bands": 2,
@@ -9211,7 +9211,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 825,
+     "pop": 416,
      "nations": 0,
      "tribes": 4,
      "bands": 6,
@@ -9221,7 +9221,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 2256,
+     "pop": 1190,
      "nations": 2,
      "tribes": 11,
      "bands": 17,
@@ -9231,7 +9231,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 6221.0898292048405,
+     "pop": 5084.8921050633635,
      "nations": 23,
      "tribes": 5,
      "bands": 19,
@@ -9241,7 +9241,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 11130.049188200834,
+     "pop": 10613.586217094966,
      "nations": 26,
      "tribes": 0,
      "bands": 9,
@@ -9260,7 +9260,7 @@
    "n": 2,
    "siteKind": "river mouth",
    "pop0": 2,
-   "extinct": 37,
+   "extinct": 36,
    "cls": "dies out",
    "snaps": {
     "50": {
@@ -9317,7 +9317,7 @@
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 17,
+     "pop": 8,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -9327,7 +9327,7 @@
      "merges": 4
     },
     "100": {
-     "pop": 7,
+     "pop": 4,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -9370,7 +9370,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 155,
+     "pop": 79,
      "nations": 0,
      "tribes": 5,
      "bands": 5,
@@ -9380,7 +9380,7 @@
      "merges": 19
     },
     "100": {
-     "pop": 404,
+     "pop": 204,
      "nations": 0,
      "tribes": 4,
      "bands": 4,
@@ -9390,7 +9390,7 @@
      "merges": 20
     },
     "200": {
-     "pop": 2187,
+     "pop": 1373,
      "nations": 5,
      "tribes": 10,
      "bands": 13,
@@ -9400,7 +9400,7 @@
      "merges": 20
     },
     "300": {
-     "pop": 5245.691839987827,
+     "pop": 4651.496761147782,
      "nations": 19,
      "tribes": 5,
      "bands": 10,
@@ -9423,7 +9423,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 596,
+     "pop": 313,
      "nations": 1,
      "tribes": 9,
      "bands": 9,
@@ -9433,7 +9433,7 @@
      "merges": 23
     },
     "100": {
-     "pop": 1399,
+     "pop": 749,
      "nations": 2,
      "tribes": 9,
      "bands": 12,
@@ -9443,7 +9443,7 @@
      "merges": 24
     },
     "200": {
-     "pop": 7142.108565144999,
+     "pop": 4839.170093066271,
      "nations": 12,
      "tribes": 27,
      "bands": 41,
@@ -9453,7 +9453,7 @@
      "merges": 24
     },
     "300": {
-     "pop": 17408.409454731627,
+     "pop": 15309.261823992829,
      "nations": 41,
      "tribes": 15,
      "bands": 34,
@@ -9472,11 +9472,11 @@
    "n": 2,
    "siteKind": "river mouth",
    "pop0": 2,
-   "extinct": 53,
+   "extinct": 52,
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 2,
+     "pop": 1,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -9529,7 +9529,7 @@
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 4,
+     "pop": 2,
      "nations": 0,
      "tribes": 2,
      "bands": 2,
@@ -9582,7 +9582,7 @@
    "cls": "stalls",
    "snaps": {
     "50": {
-     "pop": 89,
+     "pop": 44,
      "nations": 0,
      "tribes": 7,
      "bands": 7,
@@ -9592,7 +9592,7 @@
      "merges": 22
     },
     "100": {
-     "pop": 50,
+     "pop": 31,
      "nations": 1,
      "tribes": 1,
      "bands": 1,
@@ -9612,7 +9612,7 @@
      "merges": 22
     },
     "300": {
-     "pop": 62,
+     "pop": 61,
      "nations": 1,
      "tribes": 0,
      "bands": 0,
@@ -9635,7 +9635,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 349,
+     "pop": 177,
      "nations": 0,
      "tribes": 13,
      "bands": 13,
@@ -9645,7 +9645,7 @@
      "merges": 48
     },
     "100": {
-     "pop": 576,
+     "pop": 301,
      "nations": 1,
      "tribes": 7,
      "bands": 7,
@@ -9655,7 +9655,7 @@
      "merges": 49
     },
     "200": {
-     "pop": 2044.5544237868965,
+     "pop": 1535.2969978020017,
      "nations": 10,
      "tribes": 4,
      "bands": 8,
@@ -9665,7 +9665,7 @@
      "merges": 49
     },
     "300": {
-     "pop": 4709.619839761161,
+     "pop": 4289.165987157289,
      "nations": 18,
      "tribes": 1,
      "bands": 8,
@@ -9688,7 +9688,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 294,
+     "pop": 299,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -9698,7 +9698,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 782.9849718728148,
+     "pop": 786.4913131441645,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -9708,7 +9708,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 6128.033198100718,
+     "pop": 6191.644516731203,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -9718,7 +9718,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 50513.42865501508,
+     "pop": 50986.365254925666,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -9741,7 +9741,7 @@
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 14,
+     "pop": 7,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -9794,7 +9794,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 47,
+     "pop": 23,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -9804,7 +9804,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 76,
+     "pop": 38,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -9814,7 +9814,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 92,
+     "pop": 91,
      "nations": 1,
      "tribes": 0,
      "bands": 0,
@@ -9824,7 +9824,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 205.00313581655442,
+     "pop": 205.60338564112666,
      "nations": 1,
      "tribes": 0,
      "bands": 0,
@@ -9847,7 +9847,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 462,
+     "pop": 230,
      "nations": 0,
      "tribes": 4,
      "bands": 4,
@@ -9857,7 +9857,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 923,
+     "pop": 582,
      "nations": 2,
      "tribes": 4,
      "bands": 7,
@@ -9867,7 +9867,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 3270.63252400498,
+     "pop": 2410.932728707833,
      "nations": 8,
      "tribes": 7,
      "bands": 13,
@@ -9877,7 +9877,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 7575.981103531045,
+     "pop": 6950.480252764395,
      "nations": 22,
      "tribes": 1,
      "bands": 12,
@@ -9900,7 +9900,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 1005,
+     "pop": 505,
      "nations": 0,
      "tribes": 5,
      "bands": 8,
@@ -9910,7 +9910,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 2685.748488888713,
+     "pop": 1504.748488888713,
      "nations": 2,
      "tribes": 7,
      "bands": 22,
@@ -9920,7 +9920,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 9361.593516427321,
+     "pop": 7807.360092998119,
      "nations": 14,
      "tribes": 11,
      "bands": 28,
@@ -9930,7 +9930,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 21388.322151720353,
+     "pop": 20041.774741860034,
      "nations": 23,
      "tribes": 9,
      "bands": 22,
@@ -9953,7 +9953,7 @@
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 2,
+     "pop": 1,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -10006,7 +10006,7 @@
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 14,
+     "pop": 7,
      "nations": 0,
      "tribes": 2,
      "bands": 2,
@@ -10059,7 +10059,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 257,
+     "pop": 132,
      "nations": 0,
      "tribes": 7,
      "bands": 7,
@@ -10069,7 +10069,7 @@
      "merges": 16
     },
     "100": {
-     "pop": 515,
+     "pop": 326,
      "nations": 2,
      "tribes": 5,
      "bands": 5,
@@ -10079,7 +10079,7 @@
      "merges": 17
     },
     "200": {
-     "pop": 1977.9381144192125,
+     "pop": 1422.2314457358907,
      "nations": 8,
      "tribes": 3,
      "bands": 9,
@@ -10089,7 +10089,7 @@
      "merges": 17
     },
     "300": {
-     "pop": 6624.433993345195,
+     "pop": 5378.537463310655,
      "nations": 19,
      "tribes": 6,
      "bands": 20,
@@ -10112,7 +10112,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 646,
+     "pop": 328,
      "nations": 0,
      "tribes": 9,
      "bands": 9,
@@ -10122,7 +10122,7 @@
      "merges": 19
     },
     "100": {
-     "pop": 1277,
+     "pop": 866,
      "nations": 5,
      "tribes": 4,
      "bands": 7,
@@ -10132,7 +10132,7 @@
      "merges": 20
     },
     "200": {
-     "pop": 3396.376221137386,
+     "pop": 3081.9883866687796,
      "nations": 8,
      "tribes": 0,
      "bands": 6,
@@ -10142,7 +10142,7 @@
      "merges": 20
     },
     "300": {
-     "pop": 9086.48759513305,
+     "pop": 8297.039737319248,
      "nations": 8,
      "tribes": 2,
      "bands": 13,
@@ -10161,7 +10161,7 @@
    "n": 2,
    "siteKind": "river mouth",
    "pop0": 2,
-   "extinct": 31,
+   "extinct": 30,
    "cls": "dies out",
    "snaps": {
     "50": {
@@ -10214,11 +10214,11 @@
    "n": 10,
    "siteKind": "river mouth",
    "pop0": 10,
-   "extinct": 65,
+   "extinct": 64,
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 6,
+     "pop": 3,
      "nations": 0,
      "tribes": 3,
      "bands": 3,
@@ -10271,7 +10271,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 169,
+     "pop": 84,
      "nations": 0,
      "tribes": 9,
      "bands": 9,
@@ -10281,7 +10281,7 @@
      "merges": 17
     },
     "100": {
-     "pop": 391,
+     "pop": 196,
      "nations": 0,
      "tribes": 4,
      "bands": 5,
@@ -10291,7 +10291,7 @@
      "merges": 18
     },
     "200": {
-     "pop": 1961,
+     "pop": 1225,
      "nations": 5,
      "tribes": 6,
      "bands": 12,
@@ -10301,7 +10301,7 @@
      "merges": 18
     },
     "300": {
-     "pop": 5863.913585207852,
+     "pop": 4896.013772859446,
      "nations": 14,
      "tribes": 3,
      "bands": 18,
@@ -10324,7 +10324,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 274,
+     "pop": 139,
      "nations": 0,
      "tribes": 16,
      "bands": 16,
@@ -10334,7 +10334,7 @@
      "merges": 43
     },
     "100": {
-     "pop": 311,
+     "pop": 156,
      "nations": 0,
      "tribes": 6,
      "bands": 6,
@@ -10344,7 +10344,7 @@
      "merges": 46
     },
     "200": {
-     "pop": 987.8259304967023,
+     "pop": 746.8826210990778,
      "nations": 5,
      "tribes": 2,
      "bands": 5,
@@ -10354,7 +10354,7 @@
      "merges": 46
     },
     "300": {
-     "pop": 2274.5428914069175,
+     "pop": 1846.4598984782879,
      "nations": 7,
      "tribes": 3,
      "bands": 6,
@@ -10377,7 +10377,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 334,
+     "pop": 333,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -10387,7 +10387,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 992.365699738594,
+     "pop": 989.4817465634682,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -10397,7 +10397,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 8509.723022277954,
+     "pop": 8602.800733488515,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -10407,7 +10407,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 79691.08252484481,
+     "pop": 80542.26057751208,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -10426,11 +10426,11 @@
    "n": 2,
    "siteKind": "river mouth",
    "pop0": 2,
-   "extinct": 98,
+   "extinct": 97,
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 6,
+     "pop": 3,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -10483,7 +10483,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 62,
+     "pop": 31,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -10493,7 +10493,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 208,
+     "pop": 105,
      "nations": 0,
      "tribes": 1,
      "bands": 2,
@@ -10503,7 +10503,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 1146,
+     "pop": 675,
      "nations": 4,
      "tribes": 3,
      "bands": 8,
@@ -10513,7 +10513,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 3941.0688530994016,
+     "pop": 3042.7517725729185,
      "nations": 8,
      "tribes": 3,
      "bands": 15,
@@ -10536,7 +10536,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 481,
+     "pop": 243,
      "nations": 0,
      "tribes": 4,
      "bands": 4,
@@ -10546,7 +10546,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 1162,
+     "pop": 646,
      "nations": 2,
      "tribes": 5,
      "bands": 8,
@@ -10556,7 +10556,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 4497.57864020383,
+     "pop": 3305.5572979889757,
      "nations": 13,
      "tribes": 9,
      "bands": 21,
@@ -10566,7 +10566,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 9357.587816426274,
+     "pop": 8622.795380127835,
      "nations": 27,
      "tribes": 1,
      "bands": 12,
@@ -10589,7 +10589,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 795,
+     "pop": 423,
      "nations": 1,
      "tribes": 1,
      "bands": 6,
@@ -10599,7 +10599,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 1558,
+     "pop": 959,
      "nations": 2,
      "tribes": 4,
      "bands": 10,
@@ -10609,7 +10609,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 4979.30659357187,
+     "pop": 3744.992868128986,
      "nations": 9,
      "tribes": 8,
      "bands": 21,
@@ -10619,7 +10619,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 11051.474405186338,
+     "pop": 10082.222672423237,
      "nations": 17,
      "tribes": 2,
      "bands": 16,
@@ -10638,7 +10638,7 @@
    "n": 2,
    "siteKind": "river mouth",
    "pop0": 2,
-   "extinct": 26,
+   "extinct": 25,
    "cls": "dies out",
    "snaps": {
     "50": {
@@ -10695,7 +10695,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 40,
+     "pop": 20,
      "nations": 0,
      "tribes": 3,
      "bands": 3,
@@ -10705,7 +10705,7 @@
      "merges": 2
     },
     "100": {
-     "pop": 65,
+     "pop": 32,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -10715,7 +10715,7 @@
      "merges": 2
     },
     "200": {
-     "pop": 622,
+     "pop": 314,
      "nations": 0,
      "tribes": 5,
      "bands": 5,
@@ -10725,7 +10725,7 @@
      "merges": 2
     },
     "300": {
-     "pop": 3470,
+     "pop": 2161,
      "nations": 7,
      "tribes": 10,
      "bands": 22,
@@ -10748,7 +10748,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 296,
+     "pop": 148,
      "nations": 0,
      "tribes": 6,
      "bands": 6,
@@ -10758,7 +10758,7 @@
      "merges": 11
     },
     "100": {
-     "pop": 702,
+     "pop": 375,
      "nations": 1,
      "tribes": 6,
      "bands": 6,
@@ -10768,7 +10768,7 @@
      "merges": 11
     },
     "200": {
-     "pop": 2284.280430455782,
+     "pop": 1677.0475747701303,
      "nations": 9,
      "tribes": 7,
      "bands": 10,
@@ -10778,7 +10778,7 @@
      "merges": 11
     },
     "300": {
-     "pop": 6881.517029722029,
+     "pop": 5393.343919748459,
      "nations": 17,
      "tribes": 14,
      "bands": 22,
@@ -10801,7 +10801,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 726,
+     "pop": 365,
      "nations": 0,
      "tribes": 8,
      "bands": 8,
@@ -10811,7 +10811,7 @@
      "merges": 16
     },
     "100": {
-     "pop": 1766,
+     "pop": 935,
      "nations": 2,
      "tribes": 11,
      "bands": 14,
@@ -10821,7 +10821,7 @@
      "merges": 18
     },
     "200": {
-     "pop": 5534.3317630749225,
+     "pop": 4094.489339738065,
      "nations": 25,
      "tribes": 9,
      "bands": 25,
@@ -10831,7 +10831,7 @@
      "merges": 18
     },
     "300": {
-     "pop": 13191.129858214808,
+     "pop": 11571.912460406538,
      "nations": 39,
      "tribes": 12,
      "bands": 25,
@@ -10854,7 +10854,7 @@
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 2,
+     "pop": 1,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -10907,7 +10907,7 @@
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 12,
+     "pop": 6,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -10917,7 +10917,7 @@
      "merges": 2
     },
     "100": {
-     "pop": 16,
+     "pop": 8,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -10960,7 +10960,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 171,
+     "pop": 86,
      "nations": 0,
      "tribes": 8,
      "bands": 8,
@@ -10970,7 +10970,7 @@
      "merges": 28
     },
     "100": {
-     "pop": 227,
+     "pop": 113,
      "nations": 0,
      "tribes": 4,
      "bands": 4,
@@ -10980,7 +10980,7 @@
      "merges": 28
     },
     "200": {
-     "pop": 579,
+     "pop": 361,
      "nations": 2,
      "tribes": 3,
      "bands": 3,
@@ -10990,7 +10990,7 @@
      "merges": 28
     },
     "300": {
-     "pop": 1149,
+     "pop": 837,
      "nations": 5,
      "tribes": 3,
      "bands": 5,
@@ -11013,7 +11013,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 315,
+     "pop": 157,
      "nations": 0,
      "tribes": 12,
      "bands": 12,
@@ -11023,7 +11023,7 @@
      "merges": 58
     },
     "100": {
-     "pop": 431,
+     "pop": 276,
      "nations": 2,
      "tribes": 4,
      "bands": 4,
@@ -11033,7 +11033,7 @@
      "merges": 60
     },
     "200": {
-     "pop": 1458,
+     "pop": 1026,
      "nations": 6,
      "tribes": 4,
      "bands": 7,
@@ -11043,7 +11043,7 @@
      "merges": 60
     },
     "300": {
-     "pop": 3036.639742455424,
+     "pop": 2797.3229774067813,
      "nations": 13,
      "tribes": 1,
      "bands": 4,
@@ -11066,7 +11066,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 395,
+     "pop": 397,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -11076,7 +11076,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 1194.7474739089746,
+     "pop": 1204.1202637602232,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -11086,7 +11086,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 9318.20901641662,
+     "pop": 9389.718675053942,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -11096,7 +11096,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 72803.48636120396,
+     "pop": 73527.05980629325,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -11115,11 +11115,11 @@
    "n": 2,
    "siteKind": "river mouth",
    "pop0": 2,
-   "extinct": 73,
+   "extinct": 72,
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 2,
+     "pop": 1,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -11172,7 +11172,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 142,
+     "pop": 72,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -11182,7 +11182,7 @@
      "merges": 1
     },
     "100": {
-     "pop": 451,
+     "pop": 227,
      "nations": 0,
      "tribes": 3,
      "bands": 4,
@@ -11192,7 +11192,7 @@
      "merges": 1
     },
     "200": {
-     "pop": 1549.2117408163379,
+     "pop": 1041.2117408163379,
      "nations": 2,
      "tribes": 8,
      "bands": 8,
@@ -11202,7 +11202,7 @@
      "merges": 1
     },
     "300": {
-     "pop": 5128.372929753984,
+     "pop": 4140.162410344633,
      "nations": 18,
      "tribes": 9,
      "bands": 15,
@@ -11225,7 +11225,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 415,
+     "pop": 208,
      "nations": 0,
      "tribes": 3,
      "bands": 3,
@@ -11235,7 +11235,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 1421,
+     "pop": 712,
      "nations": 0,
      "tribes": 7,
      "bands": 12,
@@ -11245,7 +11245,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 3362.34135749211,
+     "pop": 2809.7260314845416,
      "nations": 11,
      "tribes": 5,
      "bands": 8,
@@ -11255,7 +11255,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 7592.458446477726,
+     "pop": 6956.594197226259,
      "nations": 21,
      "tribes": 3,
      "bands": 12,
@@ -11278,7 +11278,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 853,
+     "pop": 427,
      "nations": 0,
      "tribes": 4,
      "bands": 7,
@@ -11288,7 +11288,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 1832,
+     "pop": 1030,
      "nations": 3,
      "tribes": 7,
      "bands": 13,
@@ -11298,7 +11298,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 4743.217691950156,
+     "pop": 4148.160657220794,
      "nations": 16,
      "tribes": 4,
      "bands": 10,
@@ -11308,7 +11308,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 9143.134783755528,
+     "pop": 8842.575987335274,
      "nations": 23,
      "tribes": 0,
      "bands": 5,
@@ -11327,7 +11327,7 @@
    "n": 2,
    "siteKind": "river mouth",
    "pop0": 2,
-   "extinct": 32,
+   "extinct": 31,
    "cls": "dies out",
    "snaps": {
     "50": {
@@ -11384,7 +11384,7 @@
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 22,
+     "pop": 11,
      "nations": 0,
      "tribes": 2,
      "bands": 2,
@@ -11394,7 +11394,7 @@
      "merges": 4
     },
     "100": {
-     "pop": 2,
+     "pop": 1,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -11437,7 +11437,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 223,
+     "pop": 112,
      "nations": 0,
      "tribes": 5,
      "bands": 5,
@@ -11447,7 +11447,7 @@
      "merges": 18
     },
     "100": {
-     "pop": 408,
+     "pop": 205,
      "nations": 0,
      "tribes": 4,
      "bands": 5,
@@ -11457,7 +11457,7 @@
      "merges": 19
     },
     "200": {
-     "pop": 1651,
+     "pop": 1042,
      "nations": 4,
      "tribes": 8,
      "bands": 9,
@@ -11467,7 +11467,7 @@
      "merges": 20
     },
     "300": {
-     "pop": 3347.2574107538812,
+     "pop": 2905.4651104309205,
      "nations": 15,
      "tribes": 5,
      "bands": 7,
@@ -11490,7 +11490,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 522,
+     "pop": 262,
      "nations": 0,
      "tribes": 10,
      "bands": 10,
@@ -11500,7 +11500,7 @@
      "merges": 17
     },
     "100": {
-     "pop": 836,
+     "pop": 480,
      "nations": 3,
      "tribes": 6,
      "bands": 8,
@@ -11510,7 +11510,7 @@
      "merges": 18
     },
     "200": {
-     "pop": 2128.518661925913,
+     "pop": 1729.9510413928863,
      "nations": 9,
      "tribes": 2,
      "bands": 6,
@@ -11520,7 +11520,7 @@
      "merges": 20
     },
     "300": {
-     "pop": 4059.3866712043655,
+     "pop": 3993.880785789801,
      "nations": 11,
      "tribes": 0,
      "bands": 1,
@@ -11649,7 +11649,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 131,
+     "pop": 64,
      "nations": 0,
      "tribes": 9,
      "bands": 9,
@@ -11659,7 +11659,7 @@
      "merges": 27
     },
     "100": {
-     "pop": 178,
+     "pop": 90,
      "nations": 0,
      "tribes": 3,
      "bands": 3,
@@ -11669,7 +11669,7 @@
      "merges": 27
     },
     "200": {
-     "pop": 669,
+     "pop": 482,
      "nations": 3,
      "tribes": 2,
      "bands": 3,
@@ -11679,7 +11679,7 @@
      "merges": 27
     },
     "300": {
-     "pop": 1804.5918107086684,
+     "pop": 1628.163152413792,
      "nations": 8,
      "tribes": 1,
      "bands": 4,
@@ -11702,7 +11702,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 263,
+     "pop": 131,
      "nations": 0,
      "tribes": 9,
      "bands": 9,
@@ -11712,7 +11712,7 @@
      "merges": 53
     },
     "100": {
-     "pop": 262,
+     "pop": 179,
      "nations": 1,
      "tribes": 4,
      "bands": 4,
@@ -11722,7 +11722,7 @@
      "merges": 55
     },
     "200": {
-     "pop": 919.8983385419033,
+     "pop": 709.9536218613663,
      "nations": 4,
      "tribes": 0,
      "bands": 3,
@@ -11732,7 +11732,7 @@
      "merges": 56
     },
     "300": {
-     "pop": 1668.62329158604,
+     "pop": 1672.5424479808917,
      "nations": 4,
      "tribes": 0,
      "bands": 0,
@@ -11755,7 +11755,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 201,
+     "pop": 203,
      "nations": 4,
      "tribes": 0,
      "bands": 0,
@@ -11765,7 +11765,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 471,
+     "pop": 485,
      "nations": 4,
      "tribes": 0,
      "bands": 0,
@@ -11775,7 +11775,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 4370.502724146839,
+     "pop": 4425.258435155494,
      "nations": 4,
      "tribes": 0,
      "bands": 0,
@@ -11785,7 +11785,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 41374.36701815335,
+     "pop": 41881.94837404692,
      "nations": 4,
      "tribes": 0,
      "bands": 0,
@@ -11808,7 +11808,7 @@
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 4,
+     "pop": 2,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -11861,7 +11861,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 104,
+     "pop": 52,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -11871,7 +11871,7 @@
      "merges": 1
     },
     "100": {
-     "pop": 138,
+     "pop": 69,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -11881,7 +11881,7 @@
      "merges": 1
     },
     "200": {
-     "pop": 250,
+     "pop": 251,
      "nations": 1,
      "tribes": 0,
      "bands": 0,
@@ -11891,7 +11891,7 @@
      "merges": 1
     },
     "300": {
-     "pop": 534.857003678921,
+     "pop": 536.0415602937198,
      "nations": 1,
      "tribes": 0,
      "bands": 0,
@@ -11914,7 +11914,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 359,
+     "pop": 179,
      "nations": 0,
      "tribes": 3,
      "bands": 3,
@@ -11924,7 +11924,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 677.7817028439903,
+     "pop": 507.522567260295,
      "nations": 2,
      "tribes": 2,
      "bands": 3,
@@ -11934,7 +11934,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 1071.1638226061975,
+     "pop": 1074.37745972624,
      "nations": 3,
      "tribes": 0,
      "bands": 0,
@@ -11944,7 +11944,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 2254.0053293475266,
+     "pop": 2261.5502459743566,
      "nations": 3,
      "tribes": 0,
      "bands": 0,
@@ -11967,7 +11967,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 763,
+     "pop": 383,
      "nations": 0,
      "tribes": 3,
      "bands": 6,
@@ -11977,7 +11977,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 1379.3242628997368,
+     "pop": 841.8361263876727,
      "nations": 2,
      "tribes": 3,
      "bands": 9,
@@ -11987,7 +11987,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 4377.127935327236,
+     "pop": 3342.0500650020654,
      "nations": 6,
      "tribes": 9,
      "bands": 19,
@@ -11997,7 +11997,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 10210.746415441716,
+     "pop": 9736.897558558914,
      "nations": 15,
      "tribes": 4,
      "bands": 8,
@@ -12073,7 +12073,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 46,
+     "pop": 23,
      "nations": 0,
      "tribes": 2,
      "bands": 2,
@@ -12083,7 +12083,7 @@
      "merges": 5
     },
     "100": {
-     "pop": 72,
+     "pop": 36,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -12093,7 +12093,7 @@
      "merges": 5
     },
     "200": {
-     "pop": 864,
+     "pop": 538,
      "nations": 2,
      "tribes": 4,
      "bands": 6,
@@ -12103,7 +12103,7 @@
      "merges": 5
     },
     "300": {
-     "pop": 2148.3259489345,
+     "pop": 2084.400958839312,
      "nations": 6,
      "tribes": 0,
      "bands": 1,
@@ -12126,7 +12126,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 226,
+     "pop": 113,
      "nations": 0,
      "tribes": 4,
      "bands": 4,
@@ -12136,7 +12136,7 @@
      "merges": 10
     },
     "100": {
-     "pop": 675,
+     "pop": 339,
      "nations": 0,
      "tribes": 4,
      "bands": 5,
@@ -12146,7 +12146,7 @@
      "merges": 10
     },
     "200": {
-     "pop": 2287.3122106618794,
+     "pop": 1917.0040530175452,
      "nations": 4,
      "tribes": 1,
      "bands": 7,
@@ -12156,7 +12156,7 @@
      "merges": 10
     },
     "300": {
-     "pop": 5725.358669614727,
+     "pop": 5315.4661939719845,
      "nations": 4,
      "tribes": 0,
      "bands": 7,
@@ -12179,7 +12179,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 594,
+     "pop": 298,
      "nations": 0,
      "tribes": 8,
      "bands": 8,
@@ -12189,7 +12189,7 @@
      "merges": 9
     },
     "100": {
-     "pop": 930,
+     "pop": 660,
      "nations": 4,
      "tribes": 5,
      "bands": 6,
@@ -12199,7 +12199,7 @@
      "merges": 10
     },
     "200": {
-     "pop": 2709.2167920361494,
+     "pop": 2315.8267578835625,
      "nations": 15,
      "tribes": 5,
      "bands": 7,
@@ -12209,7 +12209,7 @@
      "merges": 10
     },
     "300": {
-     "pop": 5357.284655627262,
+     "pop": 5033.57957142458,
      "nations": 20,
      "tribes": 1,
      "bands": 5,
@@ -12285,7 +12285,7 @@
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 8,
+     "pop": 4,
      "nations": 0,
      "tribes": 3,
      "bands": 3,
@@ -12338,7 +12338,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 99,
+     "pop": 49,
      "nations": 0,
      "tribes": 9,
      "bands": 9,
@@ -12348,7 +12348,7 @@
      "merges": 23
     },
     "100": {
-     "pop": 42,
+     "pop": 25,
      "nations": 1,
      "tribes": 2,
      "bands": 2,
@@ -12358,7 +12358,7 @@
      "merges": 23
     },
     "200": {
-     "pop": 316,
+     "pop": 201,
      "nations": 2,
      "tribes": 0,
      "bands": 2,
@@ -12368,7 +12368,7 @@
      "merges": 23
     },
     "300": {
-     "pop": 997.2982550752697,
+     "pop": 771.4004911723628,
      "nations": 1,
      "tribes": 1,
      "bands": 5,
@@ -12391,7 +12391,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 325,
+     "pop": 162,
      "nations": 0,
      "tribes": 14,
      "bands": 14,
@@ -12401,7 +12401,7 @@
      "merges": 52
     },
     "100": {
-     "pop": 443,
+     "pop": 269,
      "nations": 2,
      "tribes": 6,
      "bands": 6,
@@ -12411,7 +12411,7 @@
      "merges": 54
     },
     "200": {
-     "pop": 1949.388396001495,
+     "pop": 1317.0338297422272,
      "nations": 8,
      "tribes": 6,
      "bands": 9,
@@ -12421,7 +12421,7 @@
      "merges": 54
     },
     "300": {
-     "pop": 6750.136217185116,
+     "pop": 5220.370420570357,
      "nations": 20,
      "tribes": 15,
      "bands": 28,
@@ -12444,7 +12444,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 307,
+     "pop": 313,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -12454,7 +12454,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 1037.354477289192,
+     "pop": 1054.6042588859807,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -12464,7 +12464,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 9102.303045976048,
+     "pop": 9210.554456891876,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -12474,7 +12474,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 90874.61741336071,
+     "pop": 91824.46281463327,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -12550,7 +12550,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 48,
+     "pop": 25,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -12560,7 +12560,7 @@
      "merges": 1
     },
     "100": {
-     "pop": 135,
+     "pop": 68,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -12570,7 +12570,7 @@
      "merges": 1
     },
     "200": {
-     "pop": 792.1395406399639,
+     "pop": 631.0167649698394,
      "nations": 3,
      "tribes": 1,
      "bands": 2,
@@ -12580,7 +12580,7 @@
      "merges": 1
     },
     "300": {
-     "pop": 2016.4385048600682,
+     "pop": 1818.9644963068592,
      "nations": 5,
      "tribes": 1,
      "bands": 3,
@@ -12603,7 +12603,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 415,
+     "pop": 208,
      "nations": 0,
      "tribes": 2,
      "bands": 4,
@@ -12613,7 +12613,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 1121,
+     "pop": 612,
      "nations": 1,
      "tribes": 2,
      "bands": 8,
@@ -12623,7 +12623,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 3880.168337986036,
+     "pop": 3068.780332959979,
      "nations": 11,
      "tribes": 1,
      "bands": 13,
@@ -12633,7 +12633,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 7473.227016216604,
+     "pop": 7171.766113114339,
      "nations": 10,
      "tribes": 0,
      "bands": 6,
@@ -12656,7 +12656,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 702,
+     "pop": 351,
      "nations": 0,
      "tribes": 4,
      "bands": 5,
@@ -12666,7 +12666,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 1488,
+     "pop": 896,
      "nations": 3,
      "tribes": 5,
      "bands": 10,
@@ -12676,7 +12676,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 4767.317799731269,
+     "pop": 3496.6787342089087,
      "nations": 11,
      "tribes": 7,
      "bands": 23,
@@ -12686,7 +12686,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 7908.502753041008,
+     "pop": 7935.798829556502,
      "nations": 17,
      "tribes": 0,
      "bands": 0,
@@ -12705,7 +12705,7 @@
    "n": 2,
    "siteKind": "river mouth",
    "pop0": 2,
-   "extinct": 47,
+   "extinct": 46,
    "cls": "dies out",
    "snaps": {
     "50": {
@@ -12758,11 +12758,11 @@
    "n": 10,
    "siteKind": "river mouth",
    "pop0": 10,
-   "extinct": 99,
+   "extinct": 98,
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 6,
+     "pop": 3,
      "nations": 0,
      "tribes": 3,
      "bands": 3,
@@ -12815,7 +12815,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 196,
+     "pop": 98,
      "nations": 0,
      "tribes": 5,
      "bands": 5,
@@ -12825,7 +12825,7 @@
      "merges": 15
     },
     "100": {
-     "pop": 331,
+     "pop": 166,
      "nations": 0,
      "tribes": 4,
      "bands": 4,
@@ -12835,7 +12835,7 @@
      "merges": 16
     },
     "200": {
-     "pop": 558,
+     "pop": 432,
      "nations": 3,
      "tribes": 2,
      "bands": 2,
@@ -12845,7 +12845,7 @@
      "merges": 16
     },
     "300": {
-     "pop": 2101.177469878209,
+     "pop": 1674.454272464288,
      "nations": 6,
      "tribes": 2,
      "bands": 8,
@@ -12868,7 +12868,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 442,
+     "pop": 229,
      "nations": 1,
      "tribes": 9,
      "bands": 9,
@@ -12878,7 +12878,7 @@
      "merges": 14
     },
     "100": {
-     "pop": 1003,
+     "pop": 508,
      "nations": 1,
      "tribes": 8,
      "bands": 9,
@@ -12888,7 +12888,7 @@
      "merges": 15
     },
     "200": {
-     "pop": 5656.258751601828,
+     "pop": 3730.8455261036793,
      "nations": 15,
      "tribes": 15,
      "bands": 34,
@@ -12898,7 +12898,7 @@
      "merges": 15
     },
     "300": {
-     "pop": 14631.176679174858,
+     "pop": 12710.221318647415,
      "nations": 44,
      "tribes": 14,
      "bands": 32,
@@ -12974,7 +12974,7 @@
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 2,
+     "pop": 1,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -13027,7 +13027,7 @@
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 94,
+     "pop": 53,
      "nations": 1,
      "tribes": 7,
      "bands": 7,
@@ -13037,7 +13037,7 @@
      "merges": 37
     },
     "100": {
-     "pop": 41,
+     "pop": 25,
      "nations": 1,
      "tribes": 3,
      "bands": 3,
@@ -13047,7 +13047,7 @@
      "merges": 37
     },
     "200": {
-     "pop": 4,
+     "pop": 2,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -13080,7 +13080,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 318,
+     "pop": 159,
      "nations": 0,
      "tribes": 11,
      "bands": 11,
@@ -13090,7 +13090,7 @@
      "merges": 54
     },
     "100": {
-     "pop": 490,
+     "pop": 265,
      "nations": 1,
      "tribes": 5,
      "bands": 6,
@@ -13100,7 +13100,7 @@
      "merges": 56
     },
     "200": {
-     "pop": 1493,
+     "pop": 1138,
      "nations": 5,
      "tribes": 1,
      "bands": 6,
@@ -13110,7 +13110,7 @@
      "merges": 57
     },
     "300": {
-     "pop": 4117.986929213361,
+     "pop": 3333.2160250285892,
      "nations": 7,
      "tribes": 4,
      "bands": 12,
@@ -13133,7 +13133,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 345,
+     "pop": 348,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -13143,7 +13143,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 928.1841203867027,
+     "pop": 933.9656409345716,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -13153,7 +13153,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 5618.194463688302,
+     "pop": 5663.707007486317,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -13163,7 +13163,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 46187.865509175754,
+     "pop": 46155.439097930044,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -13182,11 +13182,11 @@
    "n": 2,
    "siteKind": "river mouth",
    "pop0": 2,
-   "extinct": 63,
+   "extinct": 62,
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 2,
+     "pop": 1,
      "nations": 0,
      "tribes": 1,
      "bands": 1,
@@ -13239,7 +13239,7 @@
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 67,
+     "pop": 34,
      "nations": 0,
      "tribes": 2,
      "bands": 2,
@@ -13249,7 +13249,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 36,
+     "pop": 38,
      "nations": 1,
      "tribes": 1,
      "bands": 1,
@@ -13259,7 +13259,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 13,
+     "pop": 12,
      "nations": 1,
      "tribes": 0,
      "bands": 0,
@@ -13292,7 +13292,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 532,
+     "pop": 268,
      "nations": 0,
      "tribes": 4,
      "bands": 4,
@@ -13302,7 +13302,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 1174,
+     "pop": 586,
      "nations": 0,
      "tribes": 7,
      "bands": 10,
@@ -13312,7 +13312,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 2889.1099561631386,
+     "pop": 2387.222127584802,
      "nations": 8,
      "tribes": 2,
      "bands": 8,
@@ -13322,7 +13322,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 4844.157467698131,
+     "pop": 4704.194493948722,
      "nations": 12,
      "tribes": 0,
      "bands": 2,
@@ -13345,7 +13345,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 683,
+     "pop": 341,
      "nations": 0,
      "tribes": 4,
      "bands": 5,
@@ -13355,7 +13355,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 1242.3901800323858,
+     "pop": 837.5000610620883,
      "nations": 4,
      "tribes": 5,
      "bands": 6,
@@ -13365,7 +13365,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 2936.7282348472772,
+     "pop": 2296.1009772802217,
      "nations": 8,
      "tribes": 6,
      "bands": 11,
@@ -13375,7 +13375,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 5426.754276996282,
+     "pop": 5131.185039670096,
      "nations": 14,
      "tribes": 1,
      "bands": 5,
@@ -13447,11 +13447,11 @@
    "n": 10,
    "siteKind": "river mouth",
    "pop0": 10,
-   "extinct": 56,
+   "extinct": 55,
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 4,
+     "pop": 2,
      "nations": 0,
      "tribes": 2,
      "bands": 2,
@@ -13504,7 +13504,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 180,
+     "pop": 91,
      "nations": 0,
      "tribes": 7,
      "bands": 7,
@@ -13514,7 +13514,7 @@
      "merges": 12
     },
     "100": {
-     "pop": 317,
+     "pop": 162,
      "nations": 0,
      "tribes": 5,
      "bands": 5,
@@ -13524,7 +13524,7 @@
      "merges": 13
     },
     "200": {
-     "pop": 1807.4438312037264,
+     "pop": 1058.5279400120976,
      "nations": 3,
      "tribes": 6,
      "bands": 12,
@@ -13534,7 +13534,7 @@
      "merges": 13
     },
     "300": {
-     "pop": 6290.394431350606,
+     "pop": 4951.087496517925,
      "nations": 18,
      "tribes": 7,
      "bands": 21,
@@ -13557,7 +13557,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 605,
+     "pop": 303,
      "nations": 0,
      "tribes": 6,
      "bands": 7,
@@ -13567,7 +13567,7 @@
      "merges": 19
     },
     "100": {
-     "pop": 1600,
+     "pop": 850,
      "nations": 1,
      "tribes": 10,
      "bands": 11,
@@ -13577,7 +13577,7 @@
      "merges": 19
     },
     "200": {
-     "pop": 6823.034058846166,
+     "pop": 4987.678587677878,
      "nations": 21,
      "tribes": 8,
      "bands": 27,
@@ -13587,7 +13587,7 @@
      "merges": 19
     },
     "300": {
-     "pop": 15710.26254536749,
+     "pop": 14239.511855057257,
      "nations": 34,
      "tribes": 9,
      "bands": 27,
@@ -13606,7 +13606,7 @@
    "n": 2,
    "siteKind": "river mouth",
    "pop0": 2,
-   "extinct": 44,
+   "extinct": 43,
    "cls": "dies out",
    "snaps": {
     "50": {
@@ -13663,7 +13663,7 @@
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 6,
+     "pop": 3,
      "nations": 0,
      "tribes": 3,
      "bands": 3,
@@ -13712,11 +13712,11 @@
    "n": 50,
    "siteKind": "river mouth",
    "pop0": 50,
-   "extinct": 128,
+   "extinct": 127,
    "cls": "dies out",
    "snaps": {
     "50": {
-     "pop": 48,
+     "pop": 24,
      "nations": 0,
      "tribes": 10,
      "bands": 9,
@@ -13726,7 +13726,7 @@
      "merges": 20
     },
     "100": {
-     "pop": 8,
+     "pop": 4,
      "nations": 0,
      "tribes": 2,
      "bands": 2,
@@ -13769,7 +13769,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 230,
+     "pop": 115,
      "nations": 0,
      "tribes": 11,
      "bands": 11,
@@ -13779,7 +13779,7 @@
      "merges": 53
     },
     "100": {
-     "pop": 422,
+     "pop": 211,
      "nations": 0,
      "tribes": 6,
      "bands": 6,
@@ -13789,7 +13789,7 @@
      "merges": 53
     },
     "200": {
-     "pop": 725,
+     "pop": 529,
      "nations": 3,
      "tribes": 2,
      "bands": 3,
@@ -13799,7 +13799,7 @@
      "merges": 53
     },
     "300": {
-     "pop": 1845.8830128840161,
+     "pop": 1659.4924977987193,
      "nations": 6,
      "tribes": 0,
      "bands": 3,
@@ -13822,7 +13822,7 @@
    "cls": "grows",
    "snaps": {
     "50": {
-     "pop": 321,
+     "pop": 326,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -13832,7 +13832,7 @@
      "merges": 0
     },
     "100": {
-     "pop": 963.8291382717579,
+     "pop": 975.47221859973,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -13842,7 +13842,7 @@
      "merges": 0
     },
     "200": {
-     "pop": 7850.886276297696,
+     "pop": 7954.8381580076675,
      "nations": 5,
      "tribes": 0,
      "bands": 0,
@@ -13852,7 +13852,7 @@
      "merges": 0
     },
     "300": {
-     "pop": 71734.55279120062,
+     "pop": 72552.38814828514,
      "nations": 5,
      "tribes": 0,
      "bands": 0,

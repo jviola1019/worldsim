@@ -1,4 +1,4 @@
-﻿Timing run (round 11 task 4, Step 2). Command: npx tsx scripts/founders-audit.ts 10 clustered 2 300 (OUT set to a scratch folder outside the repo, no CHECKPOINT).
+Timing run (round 11 task 4, Step 2). Command: npx tsx scripts/founders-audit.ts 10 clustered 2 300 (OUT set to a scratch folder outside the repo, no CHECKPOINT).
 Cell: N=10, clustered, 2 seeds (founders-1, founders-2), plus the Observer control on the same 2 seeds. 4 runs, 300 years each.
 Per run (ms, from the script log):
   N10-clustered founders-1   37302 ms

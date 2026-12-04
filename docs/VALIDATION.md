@@ -480,19 +480,21 @@ CPU time of the pixel work per refresh pass, in Node (not browser frame time):
 
 ## R11. Round 11 founders: how founder count and spread decide growth (2026-12-03)
 
-Command: `npx tsx scripts/founders-audit.ts 2,10,50,100 clustered,regional,scattered 20 300` (CHECKPOINT=out/founders-ckpt). Full table, limits and class rules: `docs/data/round11/founders/audit.md`; per-run records: `audit.json`; timing: `timing.txt`. 96 x 96 map, Realistic preset (natural wildlife, no starting civs), 20 seeds, 300 years, 260 runs in 5,306 s on a shared machine (one measurement).
+Command: `npx tsx scripts/founders-audit.ts 2,10,50,100 clustered,regional,scattered 20 300` (CHECKPOINT=out/founders-ckpt-2). Full table, limits and class rules: `docs/data/round11/founders/audit.md`; per-run records: `audit.json`; timing: `timing.txt`. 96 x 96 map, Realistic preset (natural wildlife, no starting civs), 20 seeds, 300 years, 260 runs; the per-run times sum to 8,503 s on a shared machine (one measurement).
+
+These numbers are from the rerun at 25790fe. The first run (678993a) used `countPeoples`, which counted band members twice after the yearly census, so its populations were too high. The classes (dies out, stalls, grows) came out the same in both runs; only the reported populations changed. The fix and its test: `src/sim/peoples.ts`, `tests/ui/peoples.test.ts`.
 
 Plain words:
 - **Two founders always died out** (20 of 20 in each spread). This is the close-kin rule (a lone couple cannot raise children who pair), not a simulation gap.
 - **Ten founders** grew in 17 of 20 runs when clustered, but in only 3 of 20 when regional and 2 of 20 when scattered. Dying out was the common outcome in the other two spreads (17 of 20 regional, 18 of 20 scattered).
 - **Fifty founders** grew in every clustered and regional run. Scattered founders grew in 15 of 20, died out in 3 and stalled in 2.
-- **One hundred founders** grew in all 60 runs. Spread still changed the size: median population at year 300 was 10,430 clustered, 8,866 regional and 4,636 scattered.
-- **Observer control** (start headcount 93 to 129, median 120): all 20 grew, median population at year 300 of 60,968.
-- The stalls class never occurred in any cell. Tribes ended by merging (the "Merged into" cause) at year 300, median: 0 for every clustered cell; 15 (regional) and 23 (scattered) at N=50; 17 (regional) and 54 (scattered) at N=100.
+- **One hundred founders** grew in all 60 runs. Spread still changed the size: median population at year 300 was 9,910 clustered, 8,043 regional and 3,723 scattered.
+- **Observer control** (start headcount 93 to 129, median 120): all 20 grew, median population at year 300 of 61,449.
+- The stalls class occurred only for 50 scattered founders (2 of 20). Tribes ended by merging (the "Merged into" cause) at year 300, median: 0 for every clustered cell; 15 (regional) and 23 (scattered) at N=50; 17 (regional) and 54 (scattered) at N=100.
 
 Limits: one map size; Realistic settings only; the close-kin rule is the only genetics; band merges inside one civ are not counted as merges. These are simulation outputs under these rules and do not predict real founder events.
 
-Gate on branch r11-founders (2026-12-03), logs outside the repo: `npx tsc --noEmit` exit 0; `npx vitest run` 84 files, 938 tests passed (709 s, load from other jobs on the machine); `npm run build` exit 0; `npm run e2e` exit 1 (the Realistic checks pass; the founders check "the picker shows two labelled radio groups" fails and then `getByLabel('Woman')` times out); `npm run a11y` exit 1 (8 axe checks pass, then `axe.run arguments are invalid` at "dock tools open"). Neither e2e failure has been diagnosed. Task 3 recorded e2e 142/142 and a11y 86/86 at 6ea5b9b, before the round-11 merge d7c6e1d; whether the round-11 merge or the environment caused these is not established.
+Gate on branch r11-founders at 25790fe (2026-12-03), logs outside the repo: `npx tsc --noEmit` exit 0; `npx vitest run` 936 passed and 2 skipped, with two files timing out under load from other jobs (explorers, ethos) that pass alone (2 files, 13 of 13 tests); `npm run build` exit 0; `npm run e2e` 142 of 142 and `npm run a11y` 86 of 86 on this worktree's own port 4191. The earlier e2e and a11y failures came from two causes. A port clash meant another worktree's preview on 4173 was tested. Once that was fixed, the join tap's exactly-2 check failed because of the double count above.
 
 ## R6. Round 6: close-up cities, planning rule, design review (2026-11-19)
 
