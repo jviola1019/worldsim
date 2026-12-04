@@ -49,8 +49,11 @@ function req<T>(r: IDBRequest<T>): Promise<T> {
 
 export class SaveStore {
   private db: IDBDatabase | null = null;
+  private asked = false;
   available = false;
   error = '';
+  /** Whether the browser keeps saves under pressure; null when unknown or unsupported. */
+  persisted: boolean | null = null;
 
   async open(): Promise<boolean> {
     try {
@@ -75,6 +78,22 @@ export class SaveStore {
       this.error = e instanceof Error ? e.message : String(e);
     }
     return this.available;
+  }
+
+  /** Ask the browser to keep saves (once per store, from a manual save only). Never throws. */
+  async requestPersistence(): Promise<boolean | null> {
+    const storage = globalThis.navigator?.storage;
+    if (!storage?.persist) return (this.persisted = null);
+    try {
+      if (await storage.persisted()) return (this.persisted = true);
+      if (!this.asked) {
+        this.asked = true;
+        this.persisted = await storage.persist();
+      }
+      return this.persisted;
+    } catch {
+      return (this.persisted = false);
+    }
   }
 
   async list(): Promise<SlotMeta[]> {
@@ -210,6 +229,12 @@ export class SaveStore {
 
 function saveFailure(e: unknown): SaveError {
   return e instanceof SaveError ? e : new SaveError('Save failed: ' + (e instanceof Error ? e.message : String(e)));
+}
+
+export function storageLine(persisted: boolean | null): string {
+  if (persisted === true) return 'Saves are kept until you delete them.';
+  if (persisted === false) return 'The browser may clear saves when space is low. Export important worlds.';
+  return 'This browser does not say whether saves are kept. Export important worlds.';
 }
 
 export async function exportBlob(w: WorldState): Promise<Blob> {

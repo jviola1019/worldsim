@@ -8,7 +8,7 @@ import 'fake-indexeddb/auto';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { makeSim } from '../helpers';
 import { encodeWorld, packWorld } from '../../src/persistence/serialize';
-import { SaveStore, type SlotMeta } from '../../src/persistence/saves';
+import { SaveStore, storageLine, type SlotMeta } from '../../src/persistence/saves';
 import { ENGINE_VERSION, SAVE_VERSION } from '../../src/config/laws';
 
 const DB = 'epoch-saves';
@@ -43,6 +43,7 @@ describe('save store ACID guarantees', () => {
   });
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
   it('a failed save leaves the world\'s device history unchanged', async () => {
@@ -177,5 +178,47 @@ describe('save store ACID guarantees', () => {
     await store.save('s1', sim.w);
     const after = encodeWorld(sim.w);
     expect(after).toEqual(before);
+  });
+
+  it('persist is asked once on the first manual save', async () => {
+    const persist = vi.fn(async () => true);
+    vi.stubGlobal('navigator', { storage: { persisted: async () => false, persist } });
+    const store = new SaveStore();
+    await store.open();
+    await store.requestPersistence();
+    await store.requestPersistence();
+    expect(persist).toHaveBeenCalledTimes(1);
+    expect(store.persisted).toBe(true);
+  });
+
+  it('autosave never asks for persistence', async () => {
+    const persist = vi.fn(async () => true);
+    vi.stubGlobal('navigator', { storage: { persisted: async () => false, persist } });
+    const store = new SaveStore();
+    await store.open();
+    await store.autosave(makeSim('acid-p-auto', 48).w);
+    expect(persist).not.toHaveBeenCalled();
+  });
+
+  it('persist rejection does not fail the save', async () => {
+    vi.stubGlobal('navigator', { storage: { persisted: async () => false, persist: async () => { throw new Error('denied'); } } });
+    const store = new SaveStore();
+    await store.open();
+    await expect(store.requestPersistence()).resolves.toBe(false);
+    expect(store.persisted).toBe(false);
+  });
+
+  it('storage line with no navigator.storage', async () => {
+    vi.stubGlobal('navigator', {});
+    const store = new SaveStore();
+    await store.open();
+    await expect(store.requestPersistence()).resolves.toBeNull();
+    expect(store.persisted).toBeNull();
+  });
+
+  it('storageLine copy', () => {
+    expect(storageLine(true)).toBe('Saves are kept until you delete them.');
+    expect(storageLine(false)).toBe('The browser may clear saves when space is low. Export important worlds.');
+    expect(storageLine(null)).toBe('This browser does not say whether saves are kept. Export important worlds.');
   });
 });
