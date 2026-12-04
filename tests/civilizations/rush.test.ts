@@ -108,6 +108,29 @@ describe('rushed construction (urban.ts planner)', () => {
     expect(m.bldFlags[tile] & BLDF.RUSHED).toBeTruthy();
   });
 
+  it('homelessness alone never rushes: pressure is capped at 1, so a 0.5-propensity nation does not rush (owner decision 2026-12-04)', () => {
+    const { sim, s, civ } = setup();
+    s.pop = 1000;
+    s.housing = 400; // homeless share 0.6: uncapped pressure 4
+    setInst(civ, { centralization: 1 / 6, stateEconomy: 0, militaryInfluence: 0, ruleOfLaw: 0, liberties: 0, competition: 0 });
+    expect(rushPropensity(civ)).toBeCloseTo(0.5, 10);
+    expect(rushPressure(sim, s)).toBe(1);
+    planConstruction(sim, s, civ);
+    expect(s.construction).not.toBeNull();
+    expect(s.construction!.rush).toBeFalsy();
+    expect(s.rushing).toBe(false);
+  });
+
+  it('a nation above propensity 1 rushes under full homelessness pressure', () => {
+    const { sim, s, civ } = setup();
+    s.pop = 1000;
+    s.housing = 400;
+    setInst(civ, COMMAND);
+    expect(rushPropensity(civ)).toBeGreaterThan(1);
+    planConstruction(sim, s, civ);
+    expect(s.construction!.rush).toBe(true);
+  });
+
   it('a transferred city follows its new government at the next project', () => {
     const { sim, s, civ } = setup();
     setInst(civ, COMMAND);

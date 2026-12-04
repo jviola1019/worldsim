@@ -126,7 +126,8 @@ export function rushPropensity(civ: Civ): number {
 /** The three causes of rush pressure, each on the scale where 1 means "rush". */
 function rushTerms(sim: Sim, s: Settlement): { overflow: number; rebuild: number; boom: number } {
   return {
-    overflow: Math.max(0, s.pop - s.housing) / Math.max(1, s.pop) / 0.15,
+    // capped at 1 (owner decision 2026-12-04): homelessness alone never rushes; a nation's own propensity above 1 still can
+    overflow: Math.min(1, Math.max(0, s.pop - s.housing) / Math.max(1, s.pop) / 0.15),
     rebuild: sim.year <= (s.rebuildUntil ?? -1e9) ? 1 : 0,
     boom: s.capital && s.popYearAgo ? (s.pop / s.popYearAgo - 1) / 0.03 : 0,
   };
