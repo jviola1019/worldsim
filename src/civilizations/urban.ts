@@ -534,7 +534,8 @@ export function planConstruction(sim: Sim, s: Settlement, civ: Civ): void {
   let siteTries = 0;
   let wishes = 0;
   for (const c of cands) {
-    if (siteTries >= 8) break;
+    // the cap bounds the search for new sites; a repair has its site already, so it is still tried after the cap (Task 7)
+    if (siteTries >= 8 && !c.repair) continue;
     const def = BUILDINGS[c.type];
     if (!canAfford(civ, def)) {
       // record the unmet need so traders can supply it (top wishes only)
