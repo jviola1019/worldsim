@@ -193,8 +193,8 @@ const f0 = (x: number) => String(Math.round(x));
 const cellsOrder = [...NS.flatMap((n) => SPREADS.map((s) => ({ cell: `N${n}-${s}`, n, s }))), { cell: 'observer', n: 0, s: 'observer' }];
 const rows: string[] = [];
 const summary: Record<string, unknown> = {};
-rows.push('| Cell | N | Spread | Runs | Dies out | Stalls | Grows | Extinction year (median, dead runs) | Population y50 median (p25-p75) | Population y100 median (p25-p75) | Population y300 median (p25-p75) | Nations y300 (median) | Merged-away tribes y300 (median) | Highest era (median) |');
-rows.push('|---|---|---|---|---|---|---|---|---|---|---|---|---|---|');
+rows.push('| Cell | N | Spread | Runs | Dies out | Stalls | Grows | Extinction year (median, dead runs) | Population y50 median (p25-p75) | Population y100 median (p25-p75) | Population y300 median (p25-p75) | Nations y300 (median) | Merged-away tribes y300 (median) | Highest era (median) | Runs with 2+ tribes at y50 | Runs with 2+ bands at y50 |');
+rows.push('|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|');
 for (const { cell, n, s } of cellsOrder) {
   const rs = runs.filter((r) => r.cell === cell);
   if (!rs.length) continue;
@@ -210,7 +210,9 @@ for (const { cell, n, s } of cellsOrder) {
   const nations = pct(at(300, (x) => x.nations), 0.5);
   const merged = pct(at(300, (x) => x.merges), 0.5);
   const era = pct(rs.map((r) => r.maxEra), 0.5);
-  rows.push(`| ${cell} | ${head} | ${s} | ${R} | ${cnt('dies out')}/${R} | ${cnt('stalls')}/${R} | ${cnt('grows')}/${R} | ${dead.length ? f0(pct(dead, 0.5)) : 'none'} | ${band(50)} | ${band(100)} | ${band(300)} | ${f0(nations)} | ${f0(merged)} | ${f0(era)} |`);
+  const tribes2 = rs.filter((r) => r.snaps[50].tribes >= 2).length;
+  const bands2 = rs.filter((r) => r.snaps[50].bands >= 2).length;
+  rows.push(`| ${cell} | ${head} | ${s} | ${R} | ${cnt('dies out')}/${R} | ${cnt('stalls')}/${R} | ${cnt('grows')}/${R} | ${dead.length ? f0(pct(dead, 0.5)) : 'none'} | ${band(50)} | ${band(100)} | ${band(300)} | ${f0(nations)} | ${f0(merged)} | ${f0(era)} | ${tribes2}/${R} | ${bands2}/${R} |`);
   summary[cell] = { runs: R, diesOut: cnt('dies out'), stalls: cnt('stalls'), grows: cnt('grows') };
 }
 
@@ -237,7 +239,10 @@ const md = [
   '',
   '## Limits',
   '',
-  '- No genetics beyond the close-kin rule (demography.ts): a lone couple cannot produce children that pair, so N=2 cells are expected to die out by construction. This is the spec\'s rule, not a simulation gap.',
+  '- Tribes and bands at year 50 are the snapshot counts: a tribe is a living civ with no settlement (countPeoples), a band is a band in the world. The two columns count the runs with at least two of them.',
+  '- Close-kin rule (demography.ts: a lone couple cannot raise children who pair). N=2 clustered: 18 of 20 runs have one tribe and 0 have two or more at year 50, so the founders stay in one band. The rule is the attribution for these deaths; the snapshots do not trace the cause. N=2 regional and scattered: 1 of 20 runs in each has two or more tribes at year 50, and 9 (regional) and 14 (scattered) are already dead by year 50. The snapshots cannot show whether those two people ever met, so these deaths are not attributed to the close-kin rule or to spread.',
+  '- Spread effects are confounded with groups not meeting. Groups have no pull toward each other (controller ruling R10), so founders placed apart stay in separate tribes. At N=10, 1 of 20 clustered runs, 14 of 20 regional and 11 of 20 scattered have two or more tribes at year 50. The audit does not separate spread from that effect.',
+  '- The audit measures founders plus the merge-radius rule (founderJoinRadius 3 at placing; bandMergeRadius 2, bandMergeSize 10), not spread alone. Whether groups should seek each other out is an open owner question for Part 2.',
   `- One map size (${SIZE} x ${SIZE}). Start site: the first river mouth in index order, else the first coastal dry tile. ${fallbackSeeds.length} of ${SEEDS} seeds had no river mouth and used the coast fallback${fallbackSeeds.length ? ` (${fallbackSeeds.join(', ')})` : ''}.`,
   '- Not recorded (deviation from the task brief): the year of the first settlement and of the first nation. The snapshots at years 50, 100 and 300 record settlements and nations counts instead.',
   '- Founders are placed in the `young` age band (16 to 25), the AgeBand the brief calls young adult.',

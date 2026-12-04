@@ -160,7 +160,7 @@ export function createLeader(sim: Sim, civ: Civ, role: Person['role'] = 'ruler')
     }
     if (best) return best;
   }
-  // shortcut: a no-capital civ with no living band member gets an unledgered leader (createPerson, no ledger record), reachable only from non-merge callers; upgrade when a non-merge caller can reach it
+  // shortcut: a civ with a cohort capital, or with no capital and no living band member, gets an unledgered leader (createPerson, no ledger record). mergeBand reaches it too, through handleVacancy and pickSuccessor, when a ruler merges away; upgrade when the leader can be drawn from the civ's own people
   const religion = civ.stateReligion || cap?.religions[0]?.id || 0;
   const phon = phonOfCulture(sim, civ.cultureId);
   return createPerson(sim, {
