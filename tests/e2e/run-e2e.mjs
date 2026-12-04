@@ -132,8 +132,8 @@ async function run(label, ctxOpts) {
   const box = await body.boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   const st0 = await body.evaluate((e) => e.scrollTop);
-  await page.mouse.wheel(0, 600);
-  await page.waitForTimeout(300);
+  // mobile WebKit has no mouse wheel: the PageDown fallback below scrolls there
+  if (!noWheel) { await page.mouse.wheel(0, 600); await page.waitForTimeout(300); }
   let st1 = await body.evaluate((e) => e.scrollTop);
   if (st1 === st0) { await body.focus(); await page.keyboard.press('PageDown'); await page.waitForTimeout(300); st1 = await body.evaluate((e) => e.scrollTop); }
   check(`${label}: feed scrolls as one list`, scrollers.length === 0 && st1 > st0, `inner scrollers: ${JSON.stringify(scrollers)}; scrollTop ${st0} → ${st1}`);
