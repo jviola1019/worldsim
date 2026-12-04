@@ -1,0 +1,3 @@
+﻿probe-a y120 herds=136 settlements=37 events=808 hash=defce4256b66b399
+probe-b y120 herds=136 settlements=40 events=1046 hash=e404fadf8feea68f
+probe-c y120 herds=136 settlements=33 events=883 hash=93aa7eaeb99d3229

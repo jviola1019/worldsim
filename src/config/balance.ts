@@ -61,6 +61,8 @@ export const BALANCE = {
   predatorDisperseAfter: 2,
   /** [S] Task 5: share of an omnivore's food (bears, wild boar) that it hunts; the rest it grazes. Both eat mostly plants; at a full predator's need a boar herd took more of a deer herd's yield than a wolf pack, and the wolves starved beside it. */
   omnivoreMeat: 0.2,
+  /** [E] Task 8 part C: a Nile crocodile's food need as a share of a warm-blooded predator's (ectotherm). Wild juvenile crocodiles eat 0.2-0.5% of body mass a day (Okavango) against wolves' about 6% (Minnesota winter): a tenth, rounded. */
+  crocodileUpkeep: 0.1,
   /** [S] Task 5 (owner option A, mature ecosystems): share of the world's herd limit (one herd per 30 tiles) that a natural world starts with, split between land and water by area, every herd at 60-100% of its carrying capacity on good habitat. An untouched planet's wildlife sits near capacity; before, a world started with about 20 herds and its herbivores multiplied 5 to 50 times over the first century, so predators placed at the start starved (life audit). Left below 1 so herds can still split and packs disperse. */
   wildFill: 0.7,
   /** [S] Round 11 review (F4/F5): most of each realm's herd cap the natural-world seeding fills, whatever the biodiversity. At biodiversity 1.8 the fill was 126% of the caps, so grazers took every slot and no land predator was placed; 0.85 leaves 15% for predators. Chosen, not calibrated (3 seeds at 1.8 checked); binds only above biodiversity about 1.21. */

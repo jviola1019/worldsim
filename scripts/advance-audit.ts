@@ -84,7 +84,7 @@ for (let k = 0; k < WORLDS; k++) {
     if (ckPath && y % 50 === 0 && y < HORIZON) saveCheckpoint(ckPath, sim, acc);
   }
   const alive = [...sim.w.civs.values()].filter((x) => x.alive && x.settlements.length);
-  const res = `world ${k} (${c.gen.seed}, pace ${c.settings.pace}, ${HORIZON} y): start era ${startEra} (${ERA_NAMES[startEra]}), leader gains an era ${acc.gain >= 0 ? `in year ${acc.gain}` : 'NEVER'} · final max era ${Math.max(0, ...alive.map((x) => x.era))} · starting nations that gained an era ${acc.gainedIds.length}/${acc.startIds.length} · nations alive ${alive.length} · world pop ${Math.round(acc.pop0).toLocaleString('en-US')} → ${Math.round(boundaryPopulation(sim)).toLocaleString('en-US')} · pandemics logged ${sim.w.events.filter((e) => e.type === 'pandemic').length}`;
+  const res = `world ${k} (${c.gen.seed}, pace ${c.settings.pace ?? 'standard (God mode sets no pace)'}, ${HORIZON} y): start era ${startEra} (${ERA_NAMES[startEra]}), leader gains an era ${acc.gain >= 0 ? `in year ${acc.gain}` : 'NEVER'} · final max era ${Math.max(0, ...alive.map((x) => x.era))} · starting nations that gained an era ${acc.gainedIds.length}/${acc.startIds.length} · nations alive ${alive.length} · world pop ${Math.round(acc.pop0).toLocaleString('en-US')} → ${Math.round(boundaryPopulation(sim)).toLocaleString('en-US')} · pandemics logged ${sim.w.events.filter((e) => e.type === 'pandemic').length}`;
   results.push(res);
   console.log(res);
   console.log(acc.lines.join('\n'));

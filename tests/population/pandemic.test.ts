@@ -5,7 +5,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { makeSim } from '../helpers';
-import { connectivity, pandemicChance, drawSeverity, startPandemic, closePandemics, pandemicYearly } from '../../src/population/pandemic';
+import { connectivity, pandemicChance, drawSeverity, startPandemic, closePandemics, pandemicYearly, worldProtection } from '../../src/population/pandemic';
 import { diseaseMonthly } from '../../src/population/disease';
 import { BALANCE } from '../../src/config/balance';
 import { Rng } from '../../src/core/rng';
@@ -97,4 +97,68 @@ describe('pandemic: spread and summary', () => {
     expect(evs[0].title).toContain(d!.name);
     expect(evs[0].title).toMatch(/%/);
   });
+});
+
+describe('pandemic: the stored reproduction numbers', () => {
+  it('drawnR0 is the drawn R; r0 is the base value after dividing out world protection', () => {
+    const sim = world('pan-6', 4);
+    const [a] = [...sim.w.settlements.values()];
+    a.pop = 10000;
+    const d = startPandemic(sim, { r0: 3, lethality: 0.2, targetShare: 0.1 });
+    expect(d!.drawnR0).toBe(3);
+    expect(d!.r0).toBeCloseTo(3 / Math.max(0.05, worldProtection(sim).trans), 10);
+  });
+});
+
+describe('pandemic: a forced close', () => {
+  it('a pandemic still active after its maximum years is closed and stops counting as a pandemic, so its later deaths are logged', () => {
+    const sim = world('pan-5', 4);
+    const [a] = [...sim.w.settlements.values()];
+    for (const id of [...sim.w.settlements.keys()]) if (id !== a.id) sim.w.settlements.delete(id);
+    a.links = [];
+    a.pop = 10000; a.epidemics = []; a.immunity = {};
+    for (const c of sim.w.civs.values()) { c.caps.diseaseControl = 0; c.caps.healthcare = 0; c.caps.sanitation = 0; }
+    const d = startPandemic(sim, { r0: 3, lethality: 0.3, targetShare: 0.2 });
+    expect(d).toBeDefined();
+    sim.year = d!.emerged + 25; // past the 20-year limit while the outbreak is still burning
+    closePandemics(sim);
+    expect(d!.ended).toBeDefined();
+    expect(d!.pandemic).toBe(false);
+    // the outbreak keeps killing after the forced close: those deaths must now be logged (as an ordinary epidemic)
+    const deathsAtClose = d!.totalDeaths;
+    for (let m = 0; m < 120 && a.epidemics.some((e) => e.diseaseId === d!.id); m++) diseaseMonthly(sim, a, sim.w.civs.get(a.civId)!);
+    expect(d!.totalDeaths).toBeGreaterThan(deathsAtClose);
+    expect(sim.w.events.some((e) => e.type === 'epidemic' && e.title.includes(d!.name))).toBe(true);
+  });
+});
+
+describe('pandemic: the yearly system end to end', () => {
+  it('a pandemic drawn by pandemicYearly in a linked modern world burns out, closes, and logs one summary event', () => {
+    const sim = world('pan-yearly', 10);
+    const settlements = [...sim.w.settlements.values()];
+    expect(settlements.length).toBeGreaterThan(2);
+    // link every town to the next (a ring), so connectivity is 1 and the modern chance applies
+    settlements.forEach((s, i) => { s.links = [settlements[(i + 1) % settlements.length].id, settlements[(i + settlements.length - 1) % settlements.length].id]; });
+    expect(connectivity(sim)).toBe(1);
+    // the real yearly draw, not a forced start: pandemicYearly closes finished pandemics and draws new ones
+    let d: ReturnType<typeof startPandemic> = undefined;
+    for (let y = 0; y < 2000 && !d; y++) {
+      sim.year += 1;
+      pandemicYearly(sim);
+      d = [...sim.w.diseases.values()].find((x) => x.pandemic && x.ended === undefined);
+    }
+    expect(d, 'a world pandemic is drawn within 2000 years').toBeDefined();
+    const active = () => settlements.some((s) => s.epidemics.some((e) => e.diseaseId === d!.id));
+    expect(active()).toBe(true);
+    // let it run until it disappears from every town (monthly disease steps, no new draws)
+    for (let m = 0; m < 600 && active(); m++) for (const s of settlements) diseaseMonthly(sim, s, sim.w.civs.get(s.civId)!);
+    expect(active(), 'the pandemic burns out').toBe(false);
+    expect(d!.ended).toBeUndefined(); // it has not been closed yet: closing is the yearly system's job
+    pandemicYearly(sim);
+    expect(d!.ended).toBeDefined();
+    expect(d!.pandemic).toBe(true); // a pandemic that burns out on its own is not a forced close
+    const evs = sim.w.events.filter((e) => e.type === 'pandemic' && e.title.includes(d!.name));
+    expect(d!.totalDeaths).toBeGreaterThanOrEqual(20);
+    expect(evs.length).toBe(1);
+  }, 180000);
 });

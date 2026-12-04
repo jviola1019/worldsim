@@ -80,7 +80,7 @@ export function drawSeverity(rng: Rng): Severity {
   return { r0, lethality, targetShare };
 }
 
-function worldPopulation(sim: Sim): number {
+export function worldPopulation(sim: Sim): number {
   let n = 0;
   for (const s of sim.w.settlements.values()) n += s.pop;
   for (const b of sim.w.bands.values()) n += b.members.length;
@@ -113,7 +113,7 @@ export function startPandemic(sim: Sim, sev: Severity): Disease | undefined {
   const d = emergeNovel(sim, best, w.civs.get(best.civId)!, {
     r0: sev.r0 / Math.max(0.05, prot.trans),
     lethality: Math.min(MAX_LETHALITY, sev.lethality / Math.max(0.05, prot.leth)),
-    pandemic: true, worldPop: worldPopulation(sim), targetShare: sev.targetShare,
+    pandemic: true, worldPop: worldPopulation(sim), targetShare: sev.targetShare, drawnR0: sev.r0,
   });
   infect(sim, best, d, 0.002);
   return d;
@@ -130,6 +130,8 @@ export function closePandemics(sim: Sim): void {
     for (const s of w.settlements.values()) if (s.pop >= MIN_POP && s.epidemics.some((e) => e.diseaseId === d.id)) { active = true; break; }
     if (active && sim.year - d.emerged < MAX_YEARS) continue;
     d.ended = sim.year;
+    // a forced close (still burning after MAX_YEARS) turns the outbreak into an ordinary one: its later deaths are logged as an epidemic
+    if (active) d.pandemic = false;
     if (d.totalDeaths < 20) continue; // it never took hold: no world event
     const reached = [...w.settlements.values()].filter((s) => s.immunity[d.id] !== undefined || s.epidemics.some((e) => e.diseaseId === d.id));
     const civs = [...new Set(reached.map((s) => s.civId))];

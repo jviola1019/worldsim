@@ -77,7 +77,9 @@ async function run(label, ctxOpts) {
   // the era confirmation: axe on the open dialog, and Escape closes it
   await page.getByRole('slider', { name: 'Start in era' }).fill('7');
   await page.getByText('Create world').click();
-  await page.getByRole('dialog', { name: /^Start in the/ }).waitFor({ timeout: 5000 }).catch(() => {});
+  // a failed open must fail the run: without this check the audit and Escape step below pass on an empty page
+  const eraDialogOpened = await page.getByRole('dialog', { name: /^Start in the/ }).waitFor({ timeout: 5000 }).then(() => true, () => false);
+  check(`${label}: era confirmation dialog opened`, eraDialogOpened);
   await audit(page, `${label}: new world (era confirmation)`);
   await page.keyboard.press('Escape');
   await page.waitForTimeout(200);

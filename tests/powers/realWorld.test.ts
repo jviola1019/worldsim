@@ -3,8 +3,8 @@
  * fantasy peoples or monsters, no god-only horrors, no alien land or wildlife, no exotic matter. Enforced
  * in the simulation (creation and load), not only on the New World screen.
  */
-import { describe, it, expect } from 'vitest';
-import { defaultConfig, PRESETS, START_VARIANTS, type WorldConfig } from '../../src/config/laws';
+import { describe, it, expect, vi } from 'vitest';
+import { defaultConfig, PRESETS, START_VARIANTS, randomizeConfig, type WorldConfig } from '../../src/config/laws';
 import { SCENARIOS } from '../../src/scenarios/scenarios';
 import { createSimulation } from '../../src/sim/bootstrap';
 import { realWorld, normalizeReal } from '../../src/powers/powerSet';
@@ -113,4 +113,32 @@ describe('real-world lock', () => {
     expect(JSON.stringify(real)).toBe(once);
     expect(real.settings.fantasy || real.gen.fantasy || real.laws.fantasyCreatures || real.settings.alien || real.gen.alien).toBe(false);
   });
+});
+
+// the 'Randomize settings' button rolls the fictional toggles too: a rolled Realistic world must still hold no fiction
+// (createWorldAsync applies normalizeReal before the map is made, so the roll is checked through that path)
+describe('real-world lock: randomized settings', () => {
+  for (let seed = 1; seed <= 6; seed++) {
+    it(`a random roll on Realistic (roll ${seed}) holds no fiction at creation or after 5 years`, () => {
+      let x = seed * 7919;
+      const spy = vi.spyOn(Math, 'random').mockImplementation(() => ((x = (x * 1664525 + 1013904223) >>> 0) / 4294967296));
+      try {
+        const c = defaultConfig();
+        c.name = 'Roll';
+        c.gen.seed = 'roll-' + seed;
+        c.gen.width = 64;
+        c.gen.height = 64;
+        PRESETS.find((p) => p.key === 'realistic')!.apply(c);
+        randomizeConfig(c);
+        normalizeReal(c);
+        expect(realWorld(c.settings)).toBe(true);
+        const sim = createSimulation(c);
+        expect(fiction(sim.w)).toEqual([]);
+        sim.runYears(5);
+        expect(fiction(sim.w)).toEqual([]);
+      } finally {
+        spy.mockRestore();
+      }
+    }, 120000);
+  }
 });

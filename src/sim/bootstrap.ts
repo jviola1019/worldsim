@@ -27,7 +27,7 @@ import type { WorldConfig } from '../config/laws';
 import { Simulation } from './simulation';
 import { createWorldState } from './world';
 import { SPECIES_BY_KEY, SPECIES, MONSTERS, type SpeciesDef } from '../ecology/species';
-import { habitat, spawnHerd, spawnMonster, herdsNear, preyShare, huntNeed, hunts, herdCaps } from '../ecology/ecology';
+import { habitat, spawnHerd, spawnMonster, herdsNear, preyShare, huntNeed, hunts, herdCaps, herdCapacityOf, HOME_SEARCH } from '../ecology/ecology';
 import { spawnBand } from '../population/bands';
 import { TERRAIN, isWaterTerrain } from '../world/terrain';
 import { createCiv, createCulture } from '../civilizations/civ';
@@ -153,7 +153,7 @@ function seedWildlife(sim: Sim): void {
       const x = m.xOf(i) + 0.5, y = m.yOf(i) + 0.5;
       if (placed.some((o) => Math.hypot(o.x - x, o.y - y) < 2)) continue; // a herd to a place
       const rivals = placed.filter((o) => o.key === sp.key && Math.hypot(o.x - x, o.y - y) <= 5).length;
-      const capacity = Math.min(sp.maxHerd, (sp.maxHerd * 1.3) / (1 + rivals * 0.5));
+      const capacity = Math.min(sp.maxHerd, herdCapacityOf(sp, rivals));
       spawnAt(sp, i, Math.max(sp.start[0], Math.round(capacity * rng.range(0.6, 1))));
       n++;
     }
@@ -167,7 +167,7 @@ function seedWildlife(sim: Sim): void {
   seed(Math.round(limit * fill * ((m.n - land) / m.n)), (i) => m.isWater(i), (i) => SPECIES_BY_KEY[m.terrain[i] === 0 && rng.chance(0.3) ? 'whale' : 'fish']);
   // predators at about 1% of the prey biomass of their realm around them; no random draws
   const predators = allowed.filter((s) => s.diet === 'predator');
-  const R = 12;
+  const R = HOME_SEARCH;
   for (let y = 2; y < m.h; y += 4)
     for (let x = 2; x < m.w; x += 4) {
       if (total() >= limit) return;
@@ -193,7 +193,7 @@ function seedWildlife(sim: Sim): void {
       // and no more than its territory can feed now: a full-sized pack's share of what the prey there replaces each
       // month (the hunters already there, wolves, cats and bears, take theirs)
       sim.cache.herdGrid = undefined;
-      const spot = { id: 0, species: sp.key, x: x + 0.5, y: y + 0.5, tx: x + 0.5, ty: y + 0.5, count: sp.start[1], hunger: 0, genes: [], subspeciesId: 0, owner: 0 } as Herd;
+      const spot: Herd = { id: 0, species: sp.key, x: x + 0.5, y: y + 0.5, tx: x + 0.5, ty: y + 0.5, count: sp.start[1], hunger: 0, genes: [0.5, 0.5, 0.5, 0.5, 0.5], subspeciesId: 0, owner: 0 };
       const fed = herdsNear(sim, spot.x, spot.y, BALANCE.huntReach).reduce((s, o) => {
         const q = SPECIES_BY_KEY[o.species];
         return hunts(sp, q) && !!q!.aquatic === !!sp.aquatic ? s + preyShare(sim, o, spot) : s;

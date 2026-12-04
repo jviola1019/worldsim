@@ -187,6 +187,13 @@ Each entry gives the mechanism, its assumption, its evidence class (see [PARAMET
   - **Limit:** no ports-of-call network and no piracy.
 - **Monsters** (fantasy worlds only) [C].
   - **Mechanism:** a settlement deals 0.5 × defence a month to a monster at its gates (defence = garrison + 1% of people). Monsters heal only away from a fight.
+  - **Limit [S] (round 11 follow-ups, no behaviour change):** a monster hunt ignores war, hostility and reachability (a town can hunt across water), and hunters are never lost. Real costs (losses, war, sea crossings) are a Part 2 economy candidate.
+- **Pandemic inequality (historical, documented only).**
+  - **Mechanism:** a world pandemic's drawn R and lethality are divided by the world's mean protection (population-weighted), so a town's protection sets its share of the drawn severity. A pre-industrial nation faces about 1.61× the drawn lethality and a modern one about 0.73× (measured in `docs/data/round10/pandemic-asymmetry.txt`, 64² era-10 world, 200 seeded pandemics each).
+  - **Basis:** the historical pattern, in which the best-protected societies lost least to 1918-type pandemics. Not a fairness claim.
+  - **Action:** none this round. Revisit only if play shows it to be unfair.
+- **Pandemic bookkeeping (round 11 follow-ups).**
+  - **Mechanism:** a pandemic keeps its drawn R in `drawnR0`; `r0` is the base value after dividing out protection. A pandemic still burning after 20 years is force-closed: its summary is logged and it becomes an ordinary epidemic, so its later deaths are logged as an outbreak.
 - **Realistic: real world only (addendum).**
   - **Mechanism:** Realistic and Observer worlds can never hold fantasy peoples, monsters, god-only horrors, alien land or wildlife, or exotic matter. This is enforced when the world is created and when a save loads.
   - **Technology:** every science-based technology is allowed in Realistic, era 15 included (superhuman AI, molecular manufacturing, megastructures, terraforming, mind uploading, antimatter drives). Whether each is achievable in reality is uncertain, but none is supernatural.

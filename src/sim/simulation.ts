@@ -126,7 +126,7 @@ export class Simulation implements Sim {
     climateYearly(this);
     catastrophesYearly(this);
     risksWorldYearly(this);
-    if (w.laws.diseases) pandemicYearly(this); // world pandemics, gated like the local model
+    pandemicYearly(this); // world pandemics (pandemicYearly checks the diseases law)
     horrorsYearly(this);
     techLeadYearly(this);
     notablesYearly(this);

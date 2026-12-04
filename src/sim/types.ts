@@ -201,6 +201,8 @@ export interface Herd {
   subspeciesId: number;
   /** Civ that domesticated this herd (0 = wild). */
   owner: number;
+  /** Last month's fed share (1 = full meal): a herd that is not fed replaces less of itself as prey (ecology.preyReplaceable). */
+  fed?: number;
 }
 
 export interface Subspecies {
@@ -858,8 +860,10 @@ export interface Religion {
 export interface Disease {
   id: number;
   name: string;
-  /** Basic reproduction factor at baseline density/sanitation. */
+  /** Base reproduction factor at baseline density/sanitation (a pandemic's is divided by world protection; its drawn R is drawnR0). */
   r0: number;
+  /** A pandemic's drawn reproduction number (R as the severity draw states it, before dividing by world protection). */
+  drawnR0?: number;
   /** Case fatality fraction. */
   lethality: number;
   /** Mean duration in months. */

@@ -6,6 +6,7 @@
 import { describe, it, expect } from 'vitest';
 import { makeSim } from '../helpers';
 import type { Simulation } from '../../src/sim/simulation';
+import { encodeWorld, decodeWorld } from '../../src/persistence/serialize';
 
 const live = (sim: Simulation) => [...sim.w.relations.values()].filter((r) => sim.w.civs.get(r.a)?.alive && sim.w.civs.get(r.b)?.alive && r.contact > -1e8);
 const treaties = (sim: Simulation, kind: string) => [...sim.w.treaties.values()].filter((t) => t.kind === kind && t.active);
@@ -82,14 +83,48 @@ describe('The Long Standoff can reach its own goal (final audit fix)', () => {
     // worlds 0-2 that founds one counts
     const goal = scenarioObjectives('standoff').find((o) => o.id === 'org')!;
     const reached: string[] = [];
+    // every world is run (no break at the first success): the old single-world check could pass for one lucky world
     for (const w of ['audit-standoff-0', 'audit-standoff-1', 'audit-standoff-2']) {
       const sim = createSimulation(configFor('standoff', w));
       expect(sim.w.orgs.size, w).toBe(0); // founding one is the scenario's goal
       expect([...sim.w.relations.values()].some((r) => r.opinion > 30 && r.trust > 0.5), w).toBe(true);
       let years = 0;
       while (!goal.check(sim) && years < 60) { sim.runYears(5); years += 5; }
-      if (goal.check(sim)) { reached.push(w); break; }
+      if (goal.check(sim)) reached.push(w);
     }
-    expect(reached.length, 'a world that founds an organization within 60 years').toBe(1);
+    expect(reached.length, `worlds that found an organization within 60 years (${reached.join(', ')})`).toBeGreaterThanOrEqual(2);
   }, 300000);
 });
+
+describe('a save written after the atStart flag keeps a play-founded organization as a play founding', () => {
+  it('an organization founded in play, saved with the start year, loads as atStart false', async () => {
+    const { configFor } = await import('../../scripts/mode-audit');
+    const { createSimulation } = await import('../../src/sim/bootstrap');
+    const { scenarioObjectives } = await import('../../src/scenarios/scenarios');
+    const goal = scenarioObjectives('standoff').find((o) => o.id === 'org')!;
+    let played: { id: number } | undefined;
+    let host: { w: any } | undefined;
+    for (const w of ['audit-standoff-0', 'audit-standoff-1', 'audit-standoff-2']) {
+      const sim = createSimulation(configFor('standoff', w));
+      for (let years = 0; years < 60 && !goal.check(sim); years += 5) sim.runYears(5);
+      const org = [...sim.w.orgs.values()].find((o) => !o.atStart);
+      if (org) { org.founded = sim.w.meta.startYear; played = org; host = sim; break; } // the play-founded org, dated to the start year
+    }
+    expect(played, 'a world founds an organization in play').toBeDefined();
+    const back = decodeWorld(encodeWorld(host!.w));
+    expect(back.orgs.get(played!.id)!.atStart).toBe(false);
+  }, 300000);
+});
+
+describe('a save from before the atStart flag', () => {
+  it('its start-year organization is loaded as the start bloc (not founded in play), a later one stays a play founding', () => {
+    const sim = makeSim('atstart-migrate', 64, (c) => { c.settings.startEra = 4; c.settings.startCivs = 4; });
+    const y = sim.w.meta.startYear;
+    sim.w.orgs.set(9001, { id: 9001, name: 'Old Pact', kind: 'alliance', founded: y, founder: 0, members: [0, 1] } as never); // no atStart: an old save
+    sim.w.orgs.set(9002, { id: 9002, name: 'Played Pact', kind: 'alliance', founded: y + 3, founder: 0, members: [0, 1] } as never);
+    const back = decodeWorld(encodeWorld(sim.w));
+    expect(back.orgs.get(9001)!.atStart).toBe(true);
+    expect(back.orgs.get(9002)!.atStart).toBeUndefined();
+  });
+});
+

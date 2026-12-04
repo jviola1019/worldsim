@@ -10,8 +10,9 @@ import { createSimulation } from '../../src/sim/bootstrap';
 describe('explorers', () => {
   // Round 10 second addendum, task 4 (world pandemics) changed histories: audit world 0 no longer logs an exploration
   // within 40 years (it still meets 10 more nations). Re-measured over 36 worlds (0 to 35): a world both logs an
-  // exploration and gains more than 2 contacts in 30 of 36 before the change and 29 of 36 after, so the rate is unchanged.
-  // The test now asks it of at least half of worlds 0 to 7 (5 of 8 after the change).
+  // exploration and gains more than 2 contacts in 30 of 36 before the change and 29 of 36 after. The no-exploration
+  // count moved from 1 of 36 worlds to 6 of 36, so the 'rate unchanged' claim of the first note was wrong; the contact
+  // count held. The test asks it of at least half of worlds 0 to 7 (5 of 8 after the change).
   it('island sailors go exploring and meet other nations (most worlds)', () => {
     let ok = 0;
     for (let i = 0; i < 8; i++) {
@@ -34,6 +35,8 @@ describe('explorers', () => {
 // round 10 addendum: the scenario's own 200-year horizon (was 120). Round 10 task 3 (disease) changed histories:
 // audit world 1 no longer builds a sea route within 200 years. Re-measured over six worlds (0 to 5) the first sea
 // route came at years 67, none, 42, none, 147 and 30, so sea trade appears in 4 of 6 within the horizon.
+// Margin: the threshold of 3 is two worlds below the measured 5 of 6 (mode audit, fc59c08); the 900 s beforeAll is the
+// six 200-year runs. Kept as is: a single world moves the count by one.
 describe('sea trade', () => {
   const sims: ReturnType<typeof createSimulation>[] = [];
   beforeAll(() => {

@@ -11,13 +11,17 @@
  * Per band it reports world-years, outbreaks (new natural pathogens), logged epidemics, pandemics drawn and
  * logged per world-century, disease deaths as a share of the population per century, the largest events, and
  * how nations ended (pandemic endings in particular). A pandemic is credited to the band it emerged in.
+ * The pandemic lines print `R drawn`: the reproduction number drawn for that pandemic (`drawnR0`, else the base `r0`).
+ * Earlier outputs (docs/data/round10/disease-audit-*.txt) printed the base r0 under that name.
+ * A pandemic that is force-closed (its `pandemic` flag cleared by closePandemics) is no longer counted as a pandemic:
+ * its later deaths are logged as an ordinary epidemic, so it drops out of the pandemic counts and death shares here.
  */
 import { defaultConfig, presetByKey, eraPeopleDefault } from '../src/config/laws';
 import { createSimulation } from '../src/sim/bootstrap';
 import { ERA_NAMES } from '../src/technology/techData';
 import type { Simulation } from '../src/sim/simulation';
 import { saveCheckpoint, loadCheckpoint, checkpointPath } from './lib/checkpoint';
-import { connectivity } from '../src/population/pandemic';
+import { connectivity, worldPopulation as worldPop } from '../src/population/pandemic';
 
 const WORLDS = Number(process.argv[2] ?? 6);
 const YEARS = Number(process.argv[3] ?? 600);
@@ -45,7 +49,6 @@ const worldLines: string[] = [];
 let biggestEpidemic: Acc['maxEpidemic'] = null;
 
 const leadEra = (sim: Simulation) => { let e = 1; for (const c of sim.w.civs.values()) if (c.alive) e = Math.max(e, c.era); return e; };
-const worldPop = (sim: Simulation) => { let n = 0; for (const s of sim.w.settlements.values()) n += s.pop; for (const b of sim.w.bands.values()) n += b.members.length; return n; };
 
 for (let k = 0; k < WORLDS; k++) {
   const seed = `disease-${k}`;
@@ -104,7 +107,7 @@ for (let k = 0; k < WORLDS; k++) {
         acc.endedSeen.push(d.id);
         acc.pandemics.push({
           id: d.id, world: seed, band: acc.bandOfPandemic[d.id] ?? band, emerged: d.emerged, ended: d.ended, deaths: Math.round(d.totalDeaths),
-          share: d.totalDeaths / Math.max(1, d.worldPop ?? 1), target: d.targetShare ?? 0, r0: d.r0, lethality: d.lethality,
+          share: d.totalDeaths / Math.max(1, d.worldPop ?? 1), target: d.targetShare ?? 0, r0: d.drawnR0 ?? d.r0, lethality: d.lethality,
           reach: [...sim.w.settlements.values()].filter((s) => s.immunity[d.id] !== undefined).length / Math.max(1, sim.w.settlements.size),
         });
       }
@@ -156,5 +159,5 @@ const ratios = ended.filter((p) => p.target > 0).map((p) => p.share / p.target).
 console.log(`\nrealised vs drawn severity (${ended.length} finished pandemics):`);
 console.log(`  drawn to kill >= 1% of the world: ${severeT} (${f(severeT / Math.max(1, ended.length))}); realised >= 1%: ${severeR} (${f(severeR / Math.max(1, ended.length))})`);
 console.log(`  realised / drawn share: median ${f(ratios[Math.floor(ratios.length / 2)] ?? NaN, 3)}, quartiles ${f(ratios[Math.floor(ratios.length / 4)] ?? NaN, 3)}-${f(ratios[Math.floor((3 * ratios.length) / 4)] ?? NaN, 3)}`);
-console.log('\nevery finished pandemic (world, band, years, r0, lethality, drawn share, realised share, share of towns reached, deaths):');
-for (const p of ended) console.log(`  ${p.world} ${p.band.padEnd(14)} ${p.emerged}-${p.ended} r0 ${f(p.r0)} lethality ${f(p.lethality, 4)} drawn ${pct(p.target)} realised ${pct(p.share)} reach ${f(p.reach)} deaths ${p.deaths.toLocaleString('en-US')}`);
+console.log('\nevery finished pandemic (world, band, years, R drawn, lethality, drawn share, realised share, share of towns reached, deaths):');
+for (const p of ended) console.log(`  ${p.world} ${p.band.padEnd(14)} ${p.emerged}-${p.ended} R drawn ${f(p.r0)} lethality ${f(p.lethality, 4)} drawn ${pct(p.target)} realised ${pct(p.share)} reach ${f(p.reach)} deaths ${p.deaths.toLocaleString('en-US')}`);
