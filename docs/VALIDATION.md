@@ -1152,3 +1152,34 @@ Era 7 B5 fails on the merged tree (two worlds below 0.5, against one at pre-04f2
 4. Famine: final2 totals do not reproduce on this branch; the worst nation at year 20 is 0.592 against 0.777.
 
 **Reproduce.** `fix4/famine-run.sh <tree> <outdir>` (12 worlds, probe `fix4/measure.mts`); `fix4/chain.sh` (CO2 confirmation and the fc59c08 and pre-merge batches); `fix4/audit-run.sh <tree> <outdir>` (condition audits, era 1 and era 7); `fix4/chain2.sh` (hash probes and the advance audit); `fix4/chain4.sh` (post-merge batches). Probes `fix4/dbg-planning.mts`, `fix4/open-land.mts`, `fix4/filters.mts` reproduce the planning investigation. `fix4/committed-backup/` holds the fix3 audit files; the runs restore the committed files after each audit.
+
+### Fix round 5 (the last round): famine regression located, rush parked for the owner
+
+Measured numbers only. Full report: `.superpowers/sdd/2026-12-02-building-condition/fix5-report.md`. Data: `docs/data/round11/condition/fix5/` (probes, ablation patch, outputs, audits, hash runs, advance runs).
+
+**Root cause (systematic debugging; the brief's hypothesis tested).** The rush trigger (`pressure × propensity ≥ 1`, pressure = homeless share ÷ 0.15) fires at developed starts: the bootstrap stops at a project-count cap, so 12 of 25 cities in observer-e7-1 start with pop above housing, and two cities per start would rush their first project (`rush-start.mts`). A rush changes the RNG stream and the trajectory. With rush disabled, observer-e7-1 matches 04f219c row for row for 20 years (pop, cities, farms, starts). Rejected: repair (disabling it leaves the targets missed), built-out cities without farm sites (open land at HEAD is the same or higher), and the starting-stock hunk (year-0 state identical).
+
+**Famine (12 worlds, 50 years, size 128).**
+
+| set | observer e10 (≤ 1,520,000) | realistic e10 (≤ 720,000) | worst nation y20 (≥ 0.777) |
+|---|---|---|---|
+| final2 reference | 2,449,828 | 1,479,100 | 0.777 |
+| 04f219c | 1,244,863 | 624,177 | 0.903 |
+| HEAD `5cec25f` | 1,311,273 | 756,889 | 0.592 |
+| rush disabled (ablation) | 1,194,937 | 515,022 | 0.903 |
+| pressure capped at 1 (ablation) | 1,194,937 | 515,022 | 0.903 |
+| no repair (ablation) | 1,373,454 | 721,947 | 0.715 |
+| no rush in year 0 (ablation) | 1,311,273 | 756,889 | 0.733 |
+| bootstrap builds to housing (experiment, not committed) | 2,287,687 | 971,199 | 0.927 |
+
+**Condition bands (HEAD).** Era 1 (6 × 300): B1 5.62 PASS, B2 FAIL (n/a), B3 PASS, B4 7.63 % PASS, B5 min 0.647 PASS. Era 7 (6 × 150): B1 6.67 PASS, B2 PASS (0.547 vs 0.261), B3 PASS, B4 3.74 % PASS, **B5 FAIL** (0.571, 0.449, 0.522, 0.526, 0.520, 0.496). With the rush pressure capped at 1: era-7 B1 FAIL (no rushed collapses) and B5 still FAIL (min 0.448). Era-7 B5 is therefore not caused by overflow rush.
+
+**Causal #4 ("war costs lives").** Behaviour changed, not the fixture: at HEAD all 6 known pairs are at war by year 30 (7 wars before year 30; 3 at 04f219c). With rush disabled, 7 known pairs stay at peace and the precondition holds. Not fixed; parked with the rush decision.
+
+**Hash baselines (replaced; deterministic, two runs identical).** Era 1: year 0 unchanged for all three seeds; year 2 changed (`hash-probe-era1-fix3.txt`). Era 7: all six lines changed (`hash-probe-era7-fix3.txt`). Old values are in git history and `fix5/hash/old-*.txt`.
+
+**Advance audit (default arguments).** 36/36 at HEAD (god 4, 7, 10 at 6/6; realistic 4, 7, 10 at 6/6).
+
+**Gate at HEAD `5cec25f` plus the parked test.** tsc exit 0. Full vitest `--maxWorkers=4`: 93 files, 92 passed; 1022 tests passed, 1 failed (`causal.test.ts` #4), 1 expected fail (`startCondition.test.ts`, "houses its starting population", `it.fails`: 5 of 22 cities start homeless). Build exit 0. e2e 145/145 (port 4173, rebuilt dist). a11y 88/88 (chromium, 0 moderate/minor findings).
+
+**Owner decision needed.** Whether a developed start's generated homelessness should count as rush pressure. Capping pressure at 1 is the only tested option that meets the famine targets, and it breaks B1. Options and evidence are in `fix5-report.md`.
