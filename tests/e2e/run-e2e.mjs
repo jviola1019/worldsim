@@ -48,6 +48,7 @@ async function run(label, ctxOpts) {
   check(`${label}: HUD counts tribes at year 0`, !!t0 && Number(t0[1]) > Number(m0?.[1] ?? 0), hud0);
   const yearOf = async () => Number((await page.locator('.world-card .year').innerText()).replace(/\D/g, ''));
   const y0 = await yearOf();
+  // the speed bar has five buttons (TopBar.tsx), so nth(5) is absent and the fallback picks the last, fastest one
   await page.locator('.playback button').nth(5).click().catch(() => page.locator('.playback button').last().click());
   await page.waitForTimeout(8000);
   const y1 = await yearOf();
