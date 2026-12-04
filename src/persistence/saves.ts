@@ -10,7 +10,7 @@
  * and the game still runs; export/import to files keeps working.
  */
 import type { WorldState } from '../sim/types';
-import { packWorld, unpackWorld, SaveError } from './serialize';
+import { encodeWorld, frameWorld, packWorld, unpackWorld, SaveError } from './serialize';
 import { ENGINE_VERSION, SAVE_VERSION } from '../config/laws';
 import { currentDevice, stampDevice } from './device';
 
@@ -84,12 +84,16 @@ export class SaveStore {
     return all.sort((a, b) => b.savedAt - a.savedAt);
   }
 
-  async save(slot: string, w: WorldState, extra: Partial<SlotMeta> = {}): Promise<SlotMeta> {
-    if (!this.db) throw new SaveError('Saving is unavailable: ' + (this.error || 'storage not open'));
+  /**
+   * Stamp the device, then encode and summarise the world at one instant, so the slot's summary always
+   * describes its bytes (C1). `restore` undoes the stamp when the write fails (A1).
+   */
+  private snapshot(w: WorldState, slot: string, extra: Partial<SlotMeta>) {
+    const { origin, devices } = w.meta;
     const device = currentDevice();
     stampDevice(w, device);
-    const bytes = await packWorld(w);
-    const pop = [...w.civs.values()].filter((c) => c.alive).reduce((a, c) => a + c.population, 0);
+    const raw = encodeWorld(w);
+    const alive = [...w.civs.values()].filter((c) => c.alive);
     const meta: SlotMeta = {
       slot,
       name: w.meta.name,
@@ -98,9 +102,9 @@ export class SaveStore {
       savedAt: Date.now(),
       engineVersion: ENGINE_VERSION,
       saveVersion: SAVE_VERSION,
-      bytes: bytes.length,
-      population: Math.round(pop),
-      civs: [...w.civs.values()].filter((c) => c.alive).length,
+      bytes: 0, // filled in once the bytes are framed
+      population: Math.round(alive.reduce((a, c) => a + c.population, 0)),
+      civs: alive.length,
       branchOf: w.meta.branchOf?.name,
       deviceId: device.id,
       deviceName: device.name,
@@ -109,28 +113,59 @@ export class SaveStore {
       devicesSeen: w.meta.devices?.map((d) => ({ id: d.id, name: d.name })),
       ...extra,
     };
-    const tx = this.db.transaction(['meta', 'data'], 'readwrite');
-    try {
-      tx.objectStore('data').put(bytes, slot);
-      tx.objectStore('meta').put(meta);
-    } catch (e) {
-      tx.abort(); // all-or-nothing: never data without its slot entry, or a slot entry for old data
-      throw e instanceof SaveError ? e : new SaveError('Save failed: ' + (e instanceof Error ? e.message : String(e)));
-    }
-    await new Promise<void>((res, rej) => {
+    return { raw, meta, restore: () => { w.meta.origin = origin; w.meta.devices = devices; } };
+  }
+
+  /** One strict readwrite transaction over both stores. Any failure aborts all of it (never data without its entry). */
+  private write(body: (tx: IDBTransaction) => void): Promise<void> {
+    if (!this.db) return Promise.reject(new SaveError('Saving is unavailable: ' + (this.error || 'storage not open')));
+    const tx = this.db.transaction(['meta', 'data'], 'readwrite', { durability: 'strict' });
+    return new Promise<void>((res, rej) => {
       tx.oncomplete = () => res();
-      tx.onerror = () => rej(tx.error ?? new SaveError('Save failed'));
-      tx.onabort = () => rej(tx.error ?? new SaveError('Save aborted (storage full?)'));
+      tx.onerror = () => rej(new SaveError('Save failed: ' + (tx.error?.message ?? 'storage error')));
+      tx.onabort = () => rej(new SaveError('Save aborted (storage full?)'));
+      try {
+        body(tx);
+      } catch (e) {
+        rej(saveFailure(e));
+        tx.abort();
+      }
     });
-    return meta;
+  }
+
+  async save(slot: string, w: WorldState, extra: Partial<SlotMeta> = {}): Promise<SlotMeta> {
+    if (!this.db) throw new SaveError('Saving is unavailable: ' + (this.error || 'storage not open'));
+    const s = this.snapshot(w, slot, extra);
+    try {
+      const bytes = await frameWorld(s.raw);
+      s.meta.bytes = bytes.length;
+      await this.write((tx) => {
+        tx.objectStore('data').put(bytes, slot);
+        tx.objectStore('meta').put(s.meta);
+      });
+    } catch (e) {
+      s.restore();
+      throw saveFailure(e);
+    }
+    return s.meta;
   }
 
   async load(slot: string): Promise<WorldState> {
     if (!this.db) throw new SaveError('Saving is unavailable');
-    const tx = this.db.transaction('data', 'readonly');
-    const bytes = (await req(tx.objectStore('data').get(slot))) as Uint8Array | undefined;
-    if (!bytes) throw new SaveError('Save slot is empty');
-    return unpackWorld(bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes as ArrayBuffer));
+    const other = slot === 'auto-a' ? 'auto-b' : slot === 'auto-b' ? 'auto-a' : undefined;
+    const tx = this.db.transaction(['meta', 'data'], 'readonly');
+    const [meta, stored, otherMeta] = (await Promise.all([
+      req(tx.objectStore('meta').get(slot)),
+      req(tx.objectStore('data').get(slot)),
+      other ? req(tx.objectStore('meta').get(other)) : undefined,
+    ])) as [SlotMeta | undefined, Uint8Array | ArrayBuffer | undefined, SlotMeta | undefined];
+    if (!stored) throw new SaveError('Save slot is empty');
+    const bytes = stored instanceof Uint8Array ? stored : new Uint8Array(stored);
+    if (meta && meta.bytes !== bytes.length) {
+      const intact = otherMeta ? ` The other autosave (${other}, year ${otherMeta.year}) is intact.` : '';
+      throw new SaveError('This save is damaged (size mismatch)' + intact);
+    }
+    return unpackWorld(bytes);
   }
 
   async remove(slot: string): Promise<void> {
@@ -147,12 +182,34 @@ export class SaveStore {
 
   /** Autosave alternates between two slots so one good copy always survives. */
   async autosave(w: WorldState, thumbnail?: string): Promise<SlotMeta> {
-    const metas = await this.list();
-    const a = metas.find((m) => m.slot === 'auto-a');
-    const b = metas.find((m) => m.slot === 'auto-b');
-    const slot = !a ? 'auto-a' : !b ? 'auto-b' : a.savedAt < b.savedAt ? 'auto-a' : 'auto-b';
-    return this.save(slot, w, { autosave: true, thumbnail });
+    if (!this.db) throw new SaveError('Saving is unavailable: ' + (this.error || 'storage not open'));
+    const s = this.snapshot(w, '', { autosave: true, thumbnail });
+    try {
+      const bytes = await frameWorld(s.raw); // awaited before the transaction opens: it would auto-commit otherwise
+      s.meta.bytes = bytes.length;
+      // the slot is chosen inside the transaction, so two tabs can never pick the same one (I1)
+      await this.write((tx) => {
+        const metas = tx.objectStore('meta');
+        const ra = metas.get('auto-a');
+        const rb = metas.get('auto-b');
+        rb.onsuccess = () => {
+          const a = ra.result as SlotMeta | undefined;
+          const b = rb.result as SlotMeta | undefined;
+          s.meta.slot = !a ? 'auto-a' : !b ? 'auto-b' : a.savedAt < b.savedAt ? 'auto-a' : 'auto-b';
+          tx.objectStore('data').put(bytes, s.meta.slot);
+          metas.put(s.meta);
+        };
+      });
+    } catch (e) {
+      s.restore();
+      throw saveFailure(e);
+    }
+    return s.meta;
   }
+}
+
+function saveFailure(e: unknown): SaveError {
+  return e instanceof SaveError ? e : new SaveError('Save failed: ' + (e instanceof Error ? e.message : String(e)));
 }
 
 export async function exportBlob(w: WorldState): Promise<Blob> {
