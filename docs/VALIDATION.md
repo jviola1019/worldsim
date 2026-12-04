@@ -1265,3 +1265,34 @@ The audit script's verdict column still prints `FAIL` for the B1 and B2 rows tha
 - B1 era 1 and era 7 not evaluable (0 rushed collapses at the total cap); B2 era 1 not evaluable.
 - Audit script prints FAIL for not-evaluable rows (see above).
 - Repair throughput is still below wear throughput in the worst worlds (34–37 % below 0.5 by year 150 at the cap state); attempt 1 meets B5 but this has not been re-measured as a long-run property beyond the audit.
+
+### Task 7, fix round 1 (owner rulings R-C3, R-C4; round11 merge; audit verdicts)
+
+Measured numbers only. Report: `.superpowers/sdd/2026-12-02-building-condition/task-7-report.md` ("Fix round 1").
+
+**Merge.** `r11-cond` merged `round11` `bea1469` (ACID saves, the focus-outline fix `b7939d8`, follow-ups, founders) as merge commit `597c04f`. The only conflict was `public/guide/facts.json`, regenerated with `tools/guide-facts.mjs`; `tools/param-registry.mjs` left `docs/PARAMETERS.md` unchanged (155 parameters). The merge brought no change to the eruption or effect code. The a11y focus failures inherited on this branch (below) are cleared by the merged fix.
+
+**R-C3, fundedCondition broke arm (fixture defect, not code).** `politicsYearly` (`src/sim/civYearly.ts:72`) moves each budget 25 % of the gap toward its target once a year, on one tick per civ (`src/politics/government.ts:442`). The helper pinned the share before each `runYears(1)`, so the drift held for a whole year and share 0 was never held. The helper now pins the share before every tick (`tests/civilizations/fundedCondition.test.ts`). Measured with the share held per tick (`task7/fundedCondition-arm-values.txt`): broke arm (share 0) mean condition 0.229 across 27 settlements; funded arm (default 0.15) 0.720. Pinned share range in the broke arm 0 to 0.048, the top being the value left after the one politics tick each year. The bound (< 0.5 for the broke arm, ≥ 0.5 for the funded arm) is unchanged. Before the fix the broke arm read 0.5241 (the assertion failed). After it, the test passes (`fundedCondition.test.ts`, 2 of 2).
+
+**R-C4, causal2 #10 (`tests/integration/causal2.test.ts`, third test, "knowledge diffuses only from nations a civilization has contacted").** Exact failing assertion before the fix:
+`no contacts: progress beyond the research rate: expected 337.506662887089 to be less than or equal to 243.7890432471598` (line 237).
+Mechanism, measured (`task7/causal2-10-expression-probe.txt`, same clone and arm order as the test): the no-contacts arm's own research target (compass, a learnable tech with 93.72 stored progress) went from 93.72 to 337.51, which is exactly 93.72 plus the research rate. The numerator `progress(cb, new Set())` counted that tech's whole stored progress, while the baseline `pb0` skipped it. With the matched skip set (`progress(cb, skipB)`) the delta is 0.0000, against the research rate 243.79. This was a measurement defect, not a diffusion failure. The fix uses the same skip set on both sides and comments why. The claim is unchanged: with no contacts, learnable progress moves no more than the research rate. Evidence: before the fix, the test failed alone (`task7/causal2-10-alone-before-fix.txt`); after the fix it passes in the full suite (below).
+
+**Audit verdicts.** `scripts/condition-audit.ts` prints "not evaluable (n = …)" for B1 and B2 when n = 0 (owner ruling), instead of FAIL. The regenerated audits at HEAD (`audit.md/json`, `audit-era7.md/json`; logs `task7/merge-head/`) have the same band values as before the merge: era 1 B3 5 failures and 0 transfers, B4 4.65 %, B5 min 0.648; era 7 B2 0.548 against 0.257, B3 1 failure and 36 transfers, B4 1.02 %, B5 min 0.541 (per world 0.585, 0.603, 0.542, 0.662, 0.596, 0.541). B1 era 7 "not evaluable (n = 0 rushed collapses of 1108)"; era 1 "not evaluable (n = 0 rushed collapses of 62)". Era 1 B2 "not evaluable (n = 0 authoritarian, n = 0 democratic)".
+
+**Re-measure at the merged HEAD.** The merge brought sim-affecting changes (founders, follow-ups), so the famine set, advance and hash probes were re-run.
+- Famine (12 runs, 50 years): observer e10 1,363,913 (≤ 1.52 M); realistic e10 618,151 (≤ 0.72 M); worst nation y20 0.903 (≥ 0.777). Unchanged from attempt 1.
+- Advance: 36/36 (god 4, 7, 10 at 6/6 each; realistic 4, 7, 10 at 6/6 each). Unchanged.
+- Hash probes (two runs each, identical): era 1 lines and era 7 lines match the committed baselines exactly (`hash-probe-era1-fix3.txt`, `hash-probe-era7-fix3.txt`); no baseline replaced.
+
+**Gate at the merged HEAD (code `0b33883`; the data commit follows).**
+- tsc: exit 0.
+- Full vitest `--maxWorkers=4`: 95 of 95 files; 1047 passed, 1 expected fail (`it.fails`, parked), 0 failed; 877 s; no timeouts.
+- build: exit 0.
+- e2e (`URL=http://localhost:4173/`, own preview): first run 144/145, the failing check "under Reduce motion the eruption is one still" (samples changed on the fourth read, within the 1.4 s sampling window; a timing check the merge does not touch). Rerun on the same preview: 145/145, exit 0. Recorded as a timing flake, not fixed.
+- a11y (`URL=http://localhost:4173/`, own preview): 88/88, 0 moderate/minor findings, exit 0. The two focus failures on this branch (inherited) are cleared by the merged focus fix (`b7939d8`).
+
+**Open after fix round 1.**
+- The parked `it.fails` "developed starts begin homeless" stays parked.
+- B1 (both eras) and B2 (era 1) not evaluable (n = 0); not a FAIL.
+- The e2e reduced-motion eruption check is timing-sensitive (one failure in two runs at this HEAD); worth a sampling window that does not expire mid-check.
