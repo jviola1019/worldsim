@@ -1,0 +1,713 @@
+{
+  "worlds": 6,
+  "years": 150,
+  "size": 128,
+  "startEra": 7,
+  "bands": [
+    {
+      "id": "B1",
+      "text": "rushed buildings collapse at least 2x as often as unrushed ones (collapse hazard per standing building-year, rushed against not; numerator = collapse events over the run, denominator = year-end samples; owner 2026-12-03)",
+      "value": "ratio 7.73 (rushed 4.248 vs unrushed 0.549 per 1,000 building-years; collapses 96 rushed of 2186; rushed building-years 22601, unrushed 3803567)",
+      "pass": true
+    },
+    {
+      "id": "B2",
+      "text": "mean rushPropensity of authoritarian, junta, one-party and dictatorship nations exceeds that of democracies",
+      "value": "authoritarian 0.547 (n=6) vs democratic 0.268 (n=5370)",
+      "pass": true
+    },
+    {
+      "id": "B3",
+      "text": "at least one city failure or transfer across the worlds",
+      "value": "0 failures, 55 transfers",
+      "pass": true
+    },
+    {
+      "id": "B4",
+      "text": "no world loses more than 10 % of housing to condFactor alone",
+      "value": "worst world 3.56 % (per world: 1.43, 3.56, 2.93, 1.39, 1.60, 2.23 %)",
+      "pass": true
+    },
+    {
+      "id": "B5",
+      "text": "funded cities hold Fair: mean condition of settlements in nations at or above defaultInfraShare is at least 0.5 at the horizon, in every world (funded = share at the horizon, endpoint selection; owner 2026-12-03)",
+      "value": "per world: 0.620, 0.554, 0.523, 0.590, 0.500, 0.472 (settlements 20, 22, 4, 31, 17, 12)",
+      "pass": false
+    }
+  ],
+  "diag": {
+    "rushStarts": 9,
+    "planChecks": 50442,
+    "planRush": 3325,
+    "rushedBldYears": 22601,
+    "unrushedBldYears": 3803567,
+    "repairs": 75728
+  },
+  "collapse": {
+    "total": 2186,
+    "rushed": 96
+  },
+  "propAuth": {
+    "sum": 3.2838254847487454,
+    "n": 6,
+    "mean": 0.5473042474581242
+  },
+  "propDem": {
+    "sum": 1438.2620534450791,
+    "n": 5370,
+    "mean": 0.26783278462664417
+  },
+  "housingLossWorst": 0.03560411652291051,
+  "transfers": [
+    {
+      "world": 0,
+      "year": 48,
+      "settlement": 27,
+      "from": 7,
+      "to": 3,
+      "propBefore": 0.4462151169772418,
+      "propAfter": 0.5371867320121081,
+      "crossesOne": false,
+      "cause": "Ceded in the peace of The Goulaesh Border War"
+    },
+    {
+      "world": 0,
+      "year": 53,
+      "settlement": 29,
+      "from": 7,
+      "to": 3,
+      "propBefore": 0.43010925302647013,
+      "propAfter": 0.54629727317997,
+      "crossesOne": false,
+      "cause": "Ceded in the peace of The Raefaekraek Border War"
+    },
+    {
+      "world": 0,
+      "year": 53,
+      "settlement": 31,
+      "from": 7,
+      "to": 3,
+      "propBefore": 0.43010925302647013,
+      "propAfter": 0.54629727317997,
+      "crossesOne": false,
+      "cause": "Ceded in the peace of The Raefaekraek Border War"
+    },
+    {
+      "world": 0,
+      "year": 53,
+      "settlement": 54,
+      "from": 7,
+      "to": 3,
+      "propBefore": 0.43010925302647013,
+      "propAfter": 0.54629727317997,
+      "crossesOne": false,
+      "cause": "Ceded in the peace of The Raefaekraek Border War"
+    },
+    {
+      "world": 0,
+      "year": 98,
+      "settlement": 51,
+      "from": 8,
+      "to": 9,
+      "propBefore": 0.11083945694966033,
+      "propAfter": 0.10665243533781912,
+      "crossesOne": false,
+      "cause": "Secession"
+    },
+    {
+      "world": 0,
+      "year": 110,
+      "settlement": 27,
+      "from": 3,
+      "to": 7,
+      "propBefore": 0.5295733674913954,
+      "propAfter": 0.23489860609161284,
+      "crossesOne": false,
+      "cause": "Ceded in the peace of The Tukfiatiak Border War"
+    },
+    {
+      "world": 1,
+      "year": 32,
+      "settlement": 2,
+      "from": 1,
+      "to": 9,
+      "propBefore": 0.31718675904009497,
+      "propAfter": 0.48613107944810247,
+      "crossesOne": false,
+      "cause": "Secession"
+    },
+    {
+      "world": 1,
+      "year": 36,
+      "settlement": 2,
+      "from": 9,
+      "to": 8,
+      "propBefore": 0.45678619763768735,
+      "propAfter": 0.29651316174431686,
+      "crossesOne": false,
+      "cause": "Annexation after defeat"
+    },
+    {
+      "world": 1,
+      "year": 108,
+      "settlement": 61,
+      "from": 1,
+      "to": 10,
+      "propBefore": 0.13665273052136254,
+      "propAfter": 0.13605443012668164,
+      "crossesOne": false,
+      "cause": "Secession"
+    },
+    {
+      "world": 1,
+      "year": 110,
+      "settlement": 61,
+      "from": 10,
+      "to": 1,
+      "propBefore": 0.13585904944918595,
+      "propAfter": 0.13480286197830582,
+      "crossesOne": false,
+      "cause": "Annexation after defeat"
+    },
+    {
+      "world": 1,
+      "year": 131,
+      "settlement": 44,
+      "from": 8,
+      "to": 11,
+      "propBefore": 0.096227353276755,
+      "propAfter": 0.09436381490025553,
+      "crossesOne": false,
+      "cause": "Secession"
+    },
+    {
+      "world": 1,
+      "year": 133,
+      "settlement": 61,
+      "from": 1,
+      "to": 12,
+      "propBefore": 0.11755589054210727,
+      "propAfter": 0.12297227828948487,
+      "crossesOne": false,
+      "cause": "Secession"
+    },
+    {
+      "world": 1,
+      "year": 134,
+      "settlement": 33,
+      "from": 7,
+      "to": 13,
+      "propBefore": 0.1381706419636005,
+      "propAfter": 0.13725734977026546,
+      "crossesOne": false,
+      "cause": "Secession"
+    },
+    {
+      "world": 1,
+      "year": 150,
+      "settlement": 44,
+      "from": 11,
+      "to": 5,
+      "propBefore": 0.134157204959753,
+      "propAfter": 0.5127846757062964,
+      "crossesOne": false,
+      "cause": "Annexation after defeat"
+    },
+    {
+      "world": 2,
+      "year": 23,
+      "settlement": 43,
+      "from": 3,
+      "to": 6,
+      "propBefore": 0.3055085273953194,
+      "propAfter": 0.410338469410483,
+      "crossesOne": false,
+      "cause": "Ceded in the peace of The Traenaehae Border War"
+    },
+    {
+      "world": 2,
+      "year": 25,
+      "settlement": 29,
+      "from": 4,
+      "to": 5,
+      "propBefore": 0.3248671615794948,
+      "propAfter": 0.34629695769400537,
+      "crossesOne": false,
+      "cause": "Ceded in the peace of The Zirndal Border War"
+    },
+    {
+      "world": 2,
+      "year": 31,
+      "settlement": 43,
+      "from": 6,
+      "to": 9,
+      "propBefore": 0.3860544780931078,
+      "propAfter": 0.3824918809371047,
+      "crossesOne": false,
+      "cause": "Secession"
+    },
+    {
+      "world": 2,
+      "year": 49,
+      "settlement": 36,
+      "from": 6,
+      "to": 3,
+      "propBefore": 0.34957732374021694,
+      "propAfter": 0.2300821136636192,
+      "crossesOne": false,
+      "cause": "Ceded in the peace of The Chaegrad Border War"
+    },
+    {
+      "world": 2,
+      "year": 49,
+      "settlement": 56,
+      "from": 6,
+      "to": 3,
+      "propBefore": 0.34957732374021694,
+      "propAfter": 0.2300821136636192,
+      "crossesOne": false,
+      "cause": "Ceded in the peace of The Chaegrad Border War"
+    },
+    {
+      "world": 2,
+      "year": 50,
+      "settlement": 26,
+      "from": 8,
+      "to": 1,
+      "propBefore": 0.2825506741737144,
+      "propAfter": 0.3140772654614669,
+      "crossesOne": false,
+      "cause": "Annexation after defeat"
+    },
+    {
+      "world": 2,
+      "year": 50,
+      "settlement": 27,
+      "from": 8,
+      "to": 1,
+      "propBefore": 0.2825506741737144,
+      "propAfter": 0.3140772654614669,
+      "crossesOne": false,
+      "cause": "Annexation after defeat"
+    },
+    {
+      "world": 2,
+      "year": 51,
+      "settlement": 27,
+      "from": 1,
+      "to": 10,
+      "propBefore": 0.3140772654614669,
+      "propAfter": 0.3131138541403682,
+      "crossesOne": false,
+      "cause": "Secession"
+    },
+    {
+      "world": 2,
+      "year": 53,
+      "settlement": 36,
+      "from": 3,
+      "to": 11,
+      "propBefore": 0.22393198890334773,
+      "propAfter": 0.22235200349037412,
+      "crossesOne": false,
+      "cause": "Joined the secession"
+    },
+    {
+      "world": 2,
+      "year": 53,
+      "settlement": 56,
+      "from": 3,
+      "to": 11,
+      "propBefore": 0.22393198890334773,
+      "propAfter": 0.22235200349037412,
+      "crossesOne": false,
+      "cause": "Secession"
+    },
+    {
+      "world": 2,
+      "year": 54,
+      "settlement": 43,
+      "from": 9,
+      "to": 3,
+      "propBefore": 0.3741845562011802,
+      "propAfter": 0.22130104747944315,
+      "crossesOne": false,
+      "cause": "Annexation after defeat"
+    },
+    {
+      "world": 2,
+      "year": 65,
+      "settlement": 25,
+      "from": 7,
+      "to": 6,
+      "propBefore": 0.13574681529582583,
+      "propAfter": 0.3241852173895371,
+      "crossesOne": false,
+      "cause": "Annexation after defeat"
+    },
+    {
+      "world": 2,
+      "year": 68,
+      "settlement": 57,
+      "from": 4,
+      "to": 2,
+      "propBefore": 0.40116507530354034,
+      "propAfter": 0.4695089768829152,
+      "crossesOne": false,
+      "cause": "Ceded in the peace of The Baebaor War of Revenge"
+    },
+    {
+      "world": 2,
+      "year": 77,
+      "settlement": 37,
+      "from": 4,
+      "to": 2,
+      "propBefore": 0.410160009802759,
+      "propAfter": 0.467389632754169,
+      "crossesOne": false,
+      "cause": "Ceded in the peace of The Zoastail War of Revenge"
+    },
+    {
+      "world": 2,
+      "year": 94,
+      "settlement": 28,
+      "from": 4,
+      "to": 2,
+      "propBefore": 0.4124635377076121,
+      "propAfter": 0.4786711570566068,
+      "crossesOne": false,
+      "cause": "Ceded in the peace of The Bashadoa War of Revenge"
+    },
+    {
+      "world": 2,
+      "year": 122,
+      "settlement": 64,
+      "from": 1,
+      "to": 12,
+      "propBefore": 0.2233567057741678,
+      "propAfter": 0.22228251674682495,
+      "crossesOne": false,
+      "cause": "Secession"
+    },
+    {
+      "world": 2,
+      "year": 124,
+      "settlement": 29,
+      "from": 5,
+      "to": 4,
+      "propBefore": 0.15215192540639583,
+      "propAfter": 0.4158055240250246,
+      "crossesOne": false,
+      "cause": "Ceded in the peace of The Zheibesh Border War"
+    },
+    {
+      "world": 3,
+      "year": 61,
+      "settlement": 56,
+      "from": 1,
+      "to": 4,
+      "propBefore": 0.19483707384541638,
+      "propAfter": 0.24982157636492683,
+      "crossesOne": false,
+      "cause": "Ceded in the peace of The Kistir Border War"
+    },
+    {
+      "world": 3,
+      "year": 64,
+      "settlement": 60,
+      "from": 5,
+      "to": 9,
+      "propBefore": 0.16576366050615882,
+      "propAfter": 0.17307752956849623,
+      "crossesOne": false,
+      "cause": "Secession"
+    },
+    {
+      "world": 3,
+      "year": 89,
+      "settlement": 51,
+      "from": 5,
+      "to": 11,
+      "propBefore": 0.14875186211910688,
+      "propAfter": 0.1474802247863904,
+      "crossesOne": false,
+      "cause": "Secession"
+    },
+    {
+      "world": 3,
+      "year": 89,
+      "settlement": 57,
+      "from": 4,
+      "to": 10,
+      "propBefore": 0.17747022009754318,
+      "propAfter": 0.17676541408443866,
+      "crossesOne": false,
+      "cause": "Secession"
+    },
+    {
+      "world": 3,
+      "year": 145,
+      "settlement": 36,
+      "from": 4,
+      "to": 12,
+      "propBefore": 0.15408568520722962,
+      "propAfter": 0.15847914544082028,
+      "crossesOne": false,
+      "cause": "Secession"
+    },
+    {
+      "world": 4,
+      "year": 50,
+      "settlement": 39,
+      "from": 2,
+      "to": 1,
+      "propBefore": 0.45687214570318674,
+      "propAfter": 0.5732933716463855,
+      "crossesOne": false,
+      "cause": "Ceded in the peace of The Hasteik Border War"
+    },
+    {
+      "world": 4,
+      "year": 50,
+      "settlement": 45,
+      "from": 2,
+      "to": 1,
+      "propBefore": 0.45687214570318674,
+      "propAfter": 0.5732933716463855,
+      "crossesOne": false,
+      "cause": "Ceded in the peace of The Hasteik Border War"
+    },
+    {
+      "world": 4,
+      "year": 51,
+      "settlement": 39,
+      "from": 1,
+      "to": 9,
+      "propBefore": 0.5732933716463855,
+      "propAfter": 0.44297550694473603,
+      "crossesOne": false,
+      "cause": "Secession"
+    },
+    {
+      "world": 4,
+      "year": 52,
+      "settlement": 39,
+      "from": 9,
+      "to": 1,
+      "propBefore": 0.44297550694473603,
+      "propAfter": 0.5800534767843786,
+      "crossesOne": false,
+      "cause": "Annexation after defeat"
+    },
+    {
+      "world": 4,
+      "year": 53,
+      "settlement": 39,
+      "from": 1,
+      "to": 10,
+      "propBefore": 0.5800534767843786,
+      "propAfter": 0.4487546424410201,
+      "crossesOne": false,
+      "cause": "Secession"
+    },
+    {
+      "world": 4,
+      "year": 54,
+      "settlement": 45,
+      "from": 1,
+      "to": 11,
+      "propBefore": 0.5833810351733262,
+      "propAfter": 0.4384595170699908,
+      "crossesOne": false,
+      "cause": "Secession"
+    },
+    {
+      "world": 4,
+      "year": 55,
+      "settlement": 45,
+      "from": 11,
+      "to": 1,
+      "propBefore": 0.4384595170699908,
+      "propAfter": 0.5901715340630019,
+      "crossesOne": false,
+      "cause": "Annexation after defeat"
+    },
+    {
+      "world": 4,
+      "year": 71,
+      "settlement": 33,
+      "from": 1,
+      "to": 5,
+      "propBefore": 0.5921918491206557,
+      "propAfter": 0.240106466449687,
+      "crossesOne": false,
+      "cause": "Ceded in the peace of The Doakchax Border War"
+    },
+    {
+      "world": 4,
+      "year": 71,
+      "settlement": 34,
+      "from": 1,
+      "to": 5,
+      "propBefore": 0.5921918491206557,
+      "propAfter": 0.240106466449687,
+      "crossesOne": false,
+      "cause": "Ceded in the peace of The Doakchax Border War"
+    },
+    {
+      "world": 4,
+      "year": 71,
+      "settlement": 45,
+      "from": 1,
+      "to": 5,
+      "propBefore": 0.5921918491206557,
+      "propAfter": 0.240106466449687,
+      "crossesOne": false,
+      "cause": "Ceded in the peace of The Doakchax Border War"
+    },
+    {
+      "world": 4,
+      "year": 72,
+      "settlement": 33,
+      "from": 5,
+      "to": 12,
+      "propBefore": 0.240106466449687,
+      "propAfter": 0.1696690879131181,
+      "crossesOne": false,
+      "cause": "Secession"
+    },
+    {
+      "world": 4,
+      "year": 72,
+      "settlement": 34,
+      "from": 5,
+      "to": 12,
+      "propBefore": 0.240106466449687,
+      "propAfter": 0.1696690879131181,
+      "crossesOne": false,
+      "cause": "Joined the secession"
+    },
+    {
+      "world": 4,
+      "year": 77,
+      "settlement": 38,
+      "from": 1,
+      "to": 13,
+      "propBefore": 0.581264697796614,
+      "propAfter": 0.44783696381375687,
+      "crossesOne": false,
+      "cause": "Secession"
+    },
+    {
+      "world": 4,
+      "year": 95,
+      "settlement": 50,
+      "from": 1,
+      "to": 14,
+      "propBefore": 0.5614352229756827,
+      "propAfter": 0.429254389529435,
+      "crossesOne": false,
+      "cause": "Secession"
+    },
+    {
+      "world": 4,
+      "year": 96,
+      "settlement": 50,
+      "from": 14,
+      "to": 1,
+      "propBefore": 0.429254389529435,
+      "propAfter": 0.5622080100153141,
+      "crossesOne": false,
+      "cause": "Annexation after defeat"
+    },
+    {
+      "world": 4,
+      "year": 97,
+      "settlement": 50,
+      "from": 1,
+      "to": 15,
+      "propBefore": 0.5622080100153141,
+      "propAfter": 0.4286645161087609,
+      "crossesOne": false,
+      "cause": "Secession"
+    },
+    {
+      "world": 4,
+      "year": 106,
+      "settlement": 38,
+      "from": 13,
+      "to": 12,
+      "propBefore": 0.47271540580955485,
+      "propAfter": 0.1982238250403131,
+      "crossesOne": false,
+      "cause": "Annexation after defeat"
+    },
+    {
+      "world": 5,
+      "year": 41,
+      "settlement": 29,
+      "from": 7,
+      "to": 4,
+      "propBefore": 0.385608288048057,
+      "propAfter": 0.2661093539359092,
+      "crossesOne": false,
+      "cause": "Ceded in the peace of The Fathoas War of Revenge"
+    },
+    {
+      "world": 5,
+      "year": 149,
+      "settlement": 46,
+      "from": 4,
+      "to": 9,
+      "propBefore": 0.17552850089580338,
+      "propAfter": 0.17265339913137223,
+      "crossesOne": false,
+      "cause": "Secession"
+    }
+  ],
+  "failures": [],
+  "byWorld": [
+    {
+      "collapse": {
+        "total": 408,
+        "rushed": 5
+      },
+      "housingLossMax": 0.014347439253422523
+    },
+    {
+      "collapse": {
+        "total": 427,
+        "rushed": 13
+      },
+      "housingLossMax": 0.03560411652291051
+    },
+    {
+      "collapse": {
+        "total": 477,
+        "rushed": 14
+      },
+      "housingLossMax": 0.029300637875565694
+    },
+    {
+      "collapse": {
+        "total": 321,
+        "rushed": 37
+      },
+      "housingLossMax": 0.013886470783038729
+    },
+    {
+      "collapse": {
+        "total": 241,
+        "rushed": 15
+      },
+      "housingLossMax": 0.016008974280469657
+    },
+    {
+      "collapse": {
+        "total": 312,
+        "rushed": 12
+      },
+      "housingLossMax": 0.02231916739531714
+    }
+  ]
+}
