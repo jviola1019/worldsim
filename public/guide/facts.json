@@ -4,7 +4,7 @@
   "srcFiles": 154,
   "srcLines": 45825,
   "testFiles": 96,
-  "testCases": 703
+  "testCases": 704
  },
  "folders": [
   {
@@ -1490,7 +1490,7 @@
   },
   {
    "path": "tests/modes/realEvents.test.ts",
-   "cases": 3,
+   "cases": 4,
    "about": "Round 10 addendum (owner): \"realistic mode should include all technically possible scenarios and events\" and nothing that is not."
   },
   {
@@ -1772,7 +1772,7 @@
   },
   {
    "path": "scripts/events-audit.ts",
-   "lines": 89,
+   "lines": 92,
    "about": "Round 10 addendum: events audit."
   },
   {
@@ -1784,6 +1784,11 @@
    "path": "scripts/lib/checkpoint.ts",
    "lines": 40,
    "about": "Round 10 addendum: resumable long runs."
+  },
+  {
+   "path": "scripts/lib/eventsWorld.ts",
+   "lines": 47,
+   "about": "Round 11 Part 1.3: the world each events-audit mode starts from, shared by scripts/events-audit.ts and tests/modes/realEvents.test.ts so the test checks the same build the audit runs."
   },
   {
    "path": "scripts/life-audit.ts",
