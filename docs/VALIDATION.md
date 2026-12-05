@@ -171,6 +171,10 @@ Round 10 speed (95 ms/sim-year, multi-seed `msPerYear`) was measured at 96² wit
 - Round-10 `final2` does not reproduce at `acb0d6b`; the state that produced it is unknown, so the round-10-to-`acb0d6b` gap is open.
 - The ecology range `acb0d6b → a1d6353` is not split into its commits.
 - Modern-2 electricity and the other merges were not A/B'd on modern-2 (only modern-3 and realistic-1).
+- **Multi-seed outcomes, round 11 against round 10** (20 seeds × 600 years, 96², `docs/data/round11/audits/ms-compare.txt`): 2 of 20 worlds end at era 6 (round 10: all 20 reach era 7); population −6.1 %, nations alive −5.8 %, fallen −12.9 %, annexations −12.8 %, religions −8.4 %, wars −1.8 %. Not attributed to a merge; the per-merge A/Bs above cover only modern-3 and realistic-1.
+- **Left by ruling in the ACID saves work** (`r11-acid` final review, "can wait"): `restore()` can leave an `origin: undefined` key on a slot; a later storage-persistence probe that throws can overwrite a known answer; a stale probe from mount can overwrite a grant; MenuPanel's persistence call has no component test (no DOM test library).
+- **Tests not written in the follow-ups work:** the real `pandemicYearly` draw has no test of its own (the forced-close test covers closing); the lethality guard is documented, not tested; the Alien-planet toggle is tested through its pure helpers and e2e, not a component test.
+- **Commit trailers:** some round-11 commits on the condition and follow-ups branches name a different model in the co-author line than the one that wrote them. History was not rewritten.
 - The working ledger and raw logs stayed in the git-ignored `.superpowers/sdd/2026-12-04-audits/`; the tables this section cites (`merge-ab-table.txt`, `mode-compare.txt`, `ms-compare.txt`) are copied into `docs/data/round11/audits/`.
 
 ## R11 Part 1.5 follow-ups (2026-12-03)
