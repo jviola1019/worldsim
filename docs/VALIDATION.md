@@ -6,6 +6,173 @@
 | Environment | Cloud container: 4 vCPU Intel Xeon @ 2.10 GHz, 15 GB RAM, Node 22.23.4, Playwright 1.63 with Chromium (and, since round 9, WebKit; no Firefox), Linux. **Not** a phone. |
 | Commands | `npm ci`, `npm run typecheck`, `npm test`, `npm run build`, `npm run e2e`, `node tools/viewports.mjs`, `npm run bench -- <size> <years>`, `npm run stats -- <seeds> <years> <size>`. Probe scripts are listed under each section. |
 
+## R11 Part 1.3 audits (2026-12-04)
+
+Re-runs of every audit on the merged round-11 code (founders, ACID saves, building condition), in worktree `r11-audits` off `f1b053a`. Data in `docs/data/round11/audits/` (`.txt`). Measured numbers only; no coefficient was tuned. Sources of each shift are named in the last table. Seeds, sizes and commands are in each heading.
+
+| Gate | Result |
+|---|---|
+| `npx tsc --noEmit` | exit 0 |
+| `tests/modes/realEvents.test.ts` (red, then green) | red: module missing; green: 4/4 |
+| Full suite (`npx vitest run --maxWorkers=4`) | see "Gate" at the end of this section |
+
+### Events audit (new `empty` and `era10` modes, `scripts/events-audit.ts`)
+
+The builder is shared with the test (`scripts/lib/eventsWorld.ts`). `empty` is Realistic with startEra 1 and no nations, plus one placed band of 20; `era10` is Realistic at era 10 with 6 nations. Command: `npx tsx scripts/events-audit.ts empty` (6 × 1,000 years, 96²) and `... era10` (6 × 300, 96²); `CHECKPOINT=.superpowers/sdd/2026-12-04-audits/ck` set for both.
+
+| Per world-year | `empty` (6 × 1,000) | `era10` (6 × 300) |
+|---|---|---|
+| Fiction at the end (monsters, horror settlements, fictional endings) | 0, 0, 0 | 0, 0, 0 |
+| Natural disasters (earthquake / storm / flood / eruption) | 31 / 31 / 0 / 2 (0.0052 / 0.0052 per world-year) | 74 / 36 / 1 / 0 (0.0411 / 0.0200) |
+| Geomagnetic storms; airbursts | 34 (0.0057); 9 | 12 (0.0067); 4 |
+| Epidemic events (type `epidemic`) | 1,357 (0.2262) | 56 (0.0311) |
+| **Pandemic events (type `pandemic`)** | **13 (0.0022)** | **60 (0.0333)** |
+| AI events (`ai_launched`, `ai_incident`) | 0 | 119 (0.0661); 0 |
+| Nuclear events (`nuclear_state`) | 0 | 0 |
+| Cyberattacks | 0 | 28 (0.0156) |
+| How nations ended | dispersal 119, conquest 69, demographic collapse 11, civil war 9, famine 1 | conquest 3, civil war 1 |
+
+- **Round-10 comparison.** `docs/data/round10/events-audit.txt` was a start-era-11 (Digital) run, not era 10, so the era-10 rows are not comparable with it. Its own output had no `pandemic` event and one `epidemic`.
+- **Open owner question (STATUS 9–11, "no pandemics in modern starts").** The `era10` run logs 60 `pandemic` events in 1,800 world-years. What that event count means (outbreak start, or each year an outbreak is active) is not yet checked against the disease code, so the answer is not written here. Flagged in STATUS.
+- **Natural disasters in `empty`.** The `empty` run logs 71 `disaster` events in all; the natural ones (no human cause) are 31 earthquakes, 31 storms and 2 eruptions, which is the table's count.
+- Full tables: `docs/data/round11/audits/events-empty.txt`, `docs/data/round11/audits/events-era10.txt`.
+
+### Life audit (`scripts/life-audit.ts`)
+
+| Run | Result | Round 10 |
+|---|---|---|
+| 3 maps × 100 years, 96² (`life-audit.ts 3 100 96`) | 149/153 meet the expectation | 149/153 |
+| 6 maps × 100 years, 96² (`life-audit.ts 6 100 96`, the multi-map cells) | **291/298** | not run |
+
+The script varies the map by seed count, so the six-map run is the multi-map cell; there is no separate map-list option. The 3-map misses changed: round 10 had crocodile (life-1), bigcat (life-1), humans desert (life-2, now meets) and mammoth (life-2); round 11 has crocodile home (jungle 19 °C, life-0, declines), crocodile home (jungle 20 °C, life-1, dies), bigcat home (forest 12 °C, life-1, dies) and mammoth home (snow −7 °C, life-2, declines). The six-map misses add crocodile home in jungle (life-3 and life-4, both die) and mammoth home on tundra (life-5, declines). **Crocodiles placed on jungle ground that the expectation says they can live on die or decline in 4 of 7 misses.** This is a finding for the owner, not a tuned value.
+
+### Pace calibration (`scripts/pace-calibrate.ts 1600 slow`, five seeds, 128²)
+
+| Seed | City year, round 10 | City year, round 11 | Town, r10 / r11 | Village, r10 / r11 |
+|---|---|---|---|---|
+| pace-a | 829 | 1,040 | 616 / 639 | 132 / 125 |
+| pace-b | 1,035 | 840 | 804 / 492 | 58 / 126 |
+| pace-c | 1,056 | 803 | 743 / 521 | 61 / 117 |
+| pace-d | 954 | 780 | 612 / 560 | 147 / 124 |
+| pace-e | 1,056 | 1,023 | 808 / 775 | 139 / 49 |
+
+- The round-10 window was 829–1,056. Round 11 has **two cities before 829** (803, 780); round 10 had none.
+- **Bands:** the peak band count was 113 (pace-c, year 800), against 28 documented in round 10. Re-documented with these numbers, not tuned.
+- **Cause of the pace-c drift (A/B on one seed, five states, `docs/data/round11/audits/bands-*` and `ab-*-pace-c.txt`).** The round-10 commit `563a06d` reproduces the round-10 pace-c exactly (village 61, town 743, city 1,056), so the round-10 numbers are sound. Along the first-parent history, pace-c changes at: the Part 1.1 ecology range (`acb0d6b`, village 145 / town 525 / city 778, to `a1d6353`, village 56 / town 725 / city 948); the famine merge (`41e5679` to `4bf2e34`: town 725 to 717, city 948 to 939); and the **follow-ups merge** (`e163597` to `84c5b6d`: village 56 to 139, town 717 to 547, city 939 to 876, bands 0 to 93 at year 800). The electricity merge (`a1d6353` to `41e5679`) and the CO₂ merge (`4bf2e34` to `e163597`) each leave this start's history byte-identical in these outputs. The founders merge then takes the band count to 0 (`84c5b6d` to `04f219c`: city 876 to 780). Founders also move pace-d (city 800 to 855), so founders is not a one-way cause. The follow-ups merge bundles six commits (predation fed state, pandemic R, starts, a refactor), so it is named as a merge, not a commit.
+- **The other four seeds were not A/B'd.** Their shifts are labelled "not causally traced". A single seed's history changes with any change in the random stream, so one seed's shift is not a trend.
+
+### Balance (`scripts/modernization.ts`, 4 × 1,000 years, 128²; `tools/balance-compare.mjs docs/data/round10 final2- docs/data/round11/audits r11-`)
+
+| World | Milestones in both | Unemployment 700–1,000 | Food short (y1000) | Warming (y1000, °C) | Population (y1000) |
+|---|---|---|---|---|---|
+| modern-1 | 12 | 6% → 3% | 0% → 6% | 6.86 → 6.10 | |
+| modern-2 | 12 | 6% → 3% | 0% → 0% | 7.83 → 6.46 | |
+| modern-3 | 11 | 9% → 13% | 0% → 0% | 6.35 → 4.52 | 3.44 M → 2.81 M |
+| realistic-1 (Observer preset, as in round 10) | 11 | 15% → 10% | 0% → 0% | 5.30 → 5.48 | 6.13 M → 6.23 M |
+
+Means over the four worlds: unemployment 8.9% → 7.3%; warming 6.58 → 5.64 °C. The largest milestone shifts: realistic-1 Digital 866 → 714 (−17.6%) and Near Future 987 → 826 (−16.3%); modern-3 Prehistoric 2 → 1 (a one-year difference, not a shift).
+
+Round-10 `final2` does not reproduce on `acb0d6b`, the round-10 main: `acb0d6b` gives modern-3 warming 5.36 (final2 6.35) and realistic-1 6.05 (final2 5.30). So the round-10 numbers came from a state between `acb0d6b` and this branch that is not recorded, and the round-10-to-`acb0d6b` gap is open.
+
+### Balance A/B by merge (`docs/data/round11/audits/ab-*-modern-3.txt`, `ab-*-realistic-1.txt`; table in `.superpowers/sdd/2026-12-04-audits/merge-ab-table.txt`)
+
+Each merge is run against its first parent on the same seed (modern-3 and realistic-1, 1,000 years, 128²). Warming and population at year 1,000:
+
+| Merge (first parent → merge) | modern-3 warming | modern-3 population | realistic-1 warming | realistic-1 population |
+|---|---|---|---|---|
+| Part 1.1 ecology range (`acb0d6b` → `a1d6353`) | 5.36 → 4.57 | 3.22 M → 3.30 M | 6.05 → 7.59 | 7.35 M → 5.74 M |
+| **Electricity** (`a1d6353` → `41e5679`) | 4.57 → **13.27** | 3.30 M → **2.18 M** | 7.59 → **15.93** | 5.74 M → **2.14 M** |
+| Famine (`41e5679` → `4bf2e34`) | 13.27 → 14.11 | 2.18 M → 2.17 M | 15.93 → 16.40 | 2.14 M → 1.36 M |
+| **CO₂ calibration** (`4bf2e34` → `e163597`) | 14.11 → **4.98** | 2.17 M → **3.07 M** | 16.40 → **6.35** | 1.36 M → **5.16 M** |
+| Follow-ups (`e163597` → `84c5b6d`) | 4.98 → 4.54 | 3.07 M → 3.60 M | 6.35 → 6.16 | 5.16 M → 5.55 M |
+| Founders (`84c5b6d` → `04f219c`) | 4.54 → 5.56 | 3.60 M → 2.86 M | 6.16 → 6.06 | 5.55 M → 6.52 M |
+| Condition (`9f8a532` → `981f92a`) | 5.56 → 4.52 | 2.86 M → 2.81 M | 6.06 → 5.48 | 6.52 M → 6.23 M |
+
+Modern-2 (warming 7.83 round 10, 6.46 now): the CO₂ merge alone is 15.05 → 6.22 on that seed (`ab-co2-*-modern-2.txt`). Its other merges were not A/B'd.
+
+### Advance (`scripts/advance-audit.ts`, defaults: 6 worlds, 128², horizon 150 Standard / 300 Slow)
+
+36/36. God 4, 7 and 10 each 6/6; realistic 4, 7 and 10 each 6/6 (leader gains an era in years 67–127). Round 10 was 36/36. Files: `advance-{god,realistic}-e{4,7,10}.txt`.
+
+### Mode audit (`scripts/mode-audit.ts <mode> 6`, 17 modes, 6 seeds each)
+
+44 promise lines; **38 all-pass** at HEAD (round 10: 39 of the 40 lines that exist in both). Six lines changed; each with its cause:
+
+| Promise | Round 10 | Round 11 | Cause |
+|---|---|---|---|
+| space_race / race (two rivals launch) | 3/6 | 5/6 | At `991d845` (post-CO₂) 4/6 (`docs/data/round11/mode-audit/co2-all-6.txt`): the CO₂ merge gave +1. The further +1 came after it; not A/B'd. |
+| space_race / station | 4/6 | 6/6 | At `991d845` already 6/6. |
+| industrial / late | 3/6 | 5/6 | At `991d845` already 5/6 (CO₂ state); the merge that moved it was not A/B'd. |
+| industrial / coal | 4/6 | 3/6 | At `991d845` 4/6; the drop to 3/6 came after; not traced. |
+| kingdoms / temples | 6/6 | 5/6 | At `991d845` already 5/6; not traced further. |
+| islands / sea_trade | 6/6 | 5/6 | At `991d845` already 5/6 (islands4 stays 6/6); not traced further. |
+
+Fantasy / slay (monster slain) is unchanged from round 10 (5/6), but it was 3/6 at `991d845`; a later merge restored it, not traced. Full comparison: `.superpowers/sdd/2026-12-04-audits/mode-compare.txt`.
+
+### Slow birth lever recheck (`docs/data/round10/t8a-probes/lever-by-era.ts`, 1-year probe, 128², one seed)
+
+The method is the round-10 probe, run unchanged on this code. "Above 0.65" is how far the mean birth lever sits above its full Slow value (0.65, before the demographic transition); the lever moves towards 1.0 (no Slow effect) as the transition rises, so a larger number is a weaker lever.
+
+| Era | Round 10 mean lever | Round 11 mean lever | Round 11 above 0.65 |
+|---|---|---|---|
+| 4 (Iron & Classical) | 0.653 | 0.652 | +0.3% |
+| 5 | 0.672 | 0.670 | +3.1% |
+| 6 (Medieval) | 0.701 | 0.708 | +8.9% |
+| 7 | 0.759 | 0.752 | +15.7% |
+| 8 | 0.807 | 0.817 | +25.7% |
+| 9 | 0.848 | 0.842 | +29.5% |
+| 10 | 0.886 | 0.863 | +32.8% |
+
+The lever still fades across the transition, and its shape matches round 10. In eras 4–6 the lever sits 0.3–8.9% above 0.65 (round 10: 0.5–7.8%), so the classical and medieval fade is still there and about as large. Measured on one world-seed only; it is not a multi-world result.
+
+### Shifts beyond ±15% against round 10, with their causes
+
+| Metric | Round 10 → round 11 | Cause (evidence) |
+|---|---|---|
+| Warming, modern-3 (6.35 → 4.52, −29%) | Electricity (+8.7 °C, A/B) then CO₂ (−9.1 °C, A/B) | Merge A/B table above |
+| Warming, modern-2 (7.83 → 6.46, −17%) | CO₂ (15.05 → 6.22 on the seed, A/B) | CO₂ merge |
+| Population, modern-3 (3.44 M → 2.81 M, −18%) | Electricity (−34%, A/B) and CO₂ (+42%, A/B) | Merge A/B table |
+| Unemployment, modern-3 (9% → 13%) | not separately traced; moves with electricity (0%) and CO₂ (1%) | merge A/B table, unemployment column of the run files |
+| Realistic-1 Digital (866 → 714, −18%) | Part 1.1 range (to 685), electricity (723), CO₂ (686), follow-ups (750), founders (753), condition (714) | Merge A/B table, year series in the run files |
+| Pace band count (28 → 113) | pace-c follow-ups merge (0 → 93 at year 800); founders then to 0 | Pace section above; other seeds not traced |
+| Pace city years (pace-b, pace-c, pace-d: −18% to −24%) | pace-c follow-ups (−63 years); other seeds not traced | Pace section above |
+| Mode promise counts (6 lines) | see the mode table | Post-CO₂ evidence (`991d845`) and not traced further |
+
+The famine merge's own step is small on these two worlds (warming +0.8 °C and population −0.5% on modern-3; warming +0.5 °C on realistic-1). Predation fed-state is part of the follow-ups merge, which is measured only as a whole, so no separate effect is claimed for it. Condition's own effect is the step `9f8a532 → 981f92a` (warming −1.0 °C, GDP per capita 8.2 → 3.3 in modern-3).
+
+### Large-map performance and F2 (`docs/data/round11/audits/perf-probe.ts`)
+
+Machine: Windows 11, 16 logical cores, 15.4 GB RAM (2.9 GB free during the run), Node v25.8.2. The probe ran alone (no other heavy job) after the queues finished. Standard preset `default` and Realistic (Observer preset, as `scripts/modernization.ts` runs it) at the largest map the game offers, 320² (`WORLD_SIZES`: huge). Seed `perf-probe`.
+
+| Run | World created | Years 0–3 | Years 97–100 | Herds (start → year 100) |
+|---|---|---|---|---|
+| 320², default | 2.37 s | 731 ms/sim-year (6.10 ms/tick) | 706 ms/sim-year (5.88 ms/tick) | 2,653 → 3,413 |
+| 320², realistic (Observer) | 2.46 s | 749 ms/sim-year (6.24 ms/tick) | 678 ms/sim-year (5.65 ms/tick) | 2,653 → 3,413 |
+
+The two presets give identical herd counts and identical F2 counts. Both start the same five bands on the same seed, and the presets differ only in power set and realism, which do not change how bands hunt herds in these 100 years. This is recorded as observed; no run of the realistic preset with a changed power set was made to test it further.
+
+**F2 (cooldown after a stay).** The herd tick calls `pickTarget` on each herd that has arrived (`d < 0.3`), on half the herds each tick, so an arrived herd is re-picked about every other tick. The probe replays the herd tick's call condition before each step (exact for the herd tick): 22,745 arrived re-picks and 6,072 timer re-picks per sim-year at 320². Each arrived re-pick draws 1.69 random numbers, so a cooldown **would change the random stream**: about 38,000 draws per sim-year would stop. The cost, measured by timing `pickTarget` on 200 arrived herds (a throwaway copy of the state), is 0.0049 ms per call (default) and 0.0054 ms (realistic), which is about **20% (default) and 23% (realistic)** of the year's time if every call costs the same. This is an estimate from sampled per-call timing, not a profile. A 96² smoke test gave 23% on 22 herds.
+
+Round 10 speed (95 ms/sim-year, multi-seed `msPerYear`) was measured at 96² with less load, and round 11's 131 ms/sim-year was measured with four heavy jobs running. The +37% is not a speed change and is not reported as one.
+
+### Gate
+
+| Check | Result |
+|---|---|
+| `npx tsc --noEmit` | exit 0 (`docs/data/round11/audits/gate-tsc.txt`) |
+| `tests/modes/realEvents.test.ts` | 4/4 passed; the new `empty` test was red before the builder existed and green after (`docs/data/round11/audits/gate-realevents.txt`) |
+| Full suite, `npx vitest run --maxWorkers=4` | Test Files 96 passed (96); Tests 1053 passed, 1 expected fail (1054); duration 771.86 s (`docs/data/round11/audits/gate-vitest-full.txt`) |
+
+### Open items from Part 1.3
+
+- Pandemic events in era-10 Realistic starts (60 in 1,800 world-years): meaning and rate to check against the disease code (the STATUS owner question).
+- Crocodile home in jungle: 4 of the 7 misses in the 6-map life audit. Not tuned.
+- Pace: the other four seeds' shifts are not traced; a multi-seed A/B is needed before a claim.
+- Round-10 `final2` does not reproduce at `acb0d6b`; the state that produced it is unknown, so the round-10-to-`acb0d6b` gap is open.
+- The ecology range `acb0d6b → a1d6353` is not split into its commits.
+- Modern-2 electricity and the other merges were not A/B'd on modern-2 (only modern-3 and realistic-1).
+- `report.md` (the brief's path) was refused by the environment's file-write policy, so the ledger is `.superpowers/sdd/2026-12-04-audits/progress.txt` and the table files are in the same folder.
+
 ## R11 Part 1.5 follow-ups (2026-12-03)
 
 Round 11 follow-up work from the round-10 reviews (`followups-brief.md`; report in the git-ignored `.superpowers/sdd/2026-12-03-followups/`). Measured numbers only; gate counts are recorded in the report.
