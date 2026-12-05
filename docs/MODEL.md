@@ -122,7 +122,7 @@ Design for phase P5. Code: `military/weapons.ts`, `military/nuclear.ts`, `techno
 |---|---|---|
 | Leapfrogging | A technology in a leapfrog category (communication, energy, computing, medicine, economy, transport) can diffuse from a contact that uses it even when the receiver lacks one generation of prerequisites. The missing prerequisites become *known but skipped*, so the stage is never built, and adoption of the new technology is faster for latecomers with no legacy infrastructure. An example is going straight to mobile telephony or solar power. Prerequisites stay known, so the invariant "every known technology has its prerequisites known" still holds. | Evidence-informed (direction: latecomer advantage, Gerschenkron) |
 | Institutional sclerosis | A long-lived, uncontested regime builds *sclerosis*: interest groups entrench, corruption grows, and the regime is the technological leader. Sclerosis lowers research and adoption speed by up to 35%. Revolutions, defeats and crises reset it. | Evidence-informed (direction: Olson, *The Rise and Decline of Nations*) |
-| Measurement | `WorldState.endings.techLead` records the technology leader and every change of lead. `scripts/endings-rarity.ts` reports lead changes per run. | Measurement |
+| Measurement | `WorldState.endings.techLead` records the technology leader and every change of lead. No script reports lead changes yet; `tests/integration/endings.test.ts` checks the record. `scripts/endings-census.ts` counts endings per run. | Measurement |
 
 ### Endings
 

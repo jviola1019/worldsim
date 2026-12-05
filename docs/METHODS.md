@@ -17,7 +17,7 @@ EPOCH is a **stylized simulation, not a forecasting model**. Its experiments est
 | **An interrupted long run resumes identically** (round 10 addendum) | `scripts/lib/checkpoint.ts` saves the world through the save format (RNG synced first, written atomically) every 100 years; `pace-calibrate`, `modernization` and `events-audit` resume from it | `tests/scripts/checkpoint.test.ts`; resumed and uninterrupted outputs compared byte for byte |
 | **Invariants hold every year** | The population ledger balances (births − deaths ± migration); every state value is finite; GDP = C + I + G + NX | `scripts/multi-seed.ts` (fields `ledgerOk`, `finiteOk`, `gdpOk`); unit tests |
 
-**Provenance:** each round's raw outputs live in `docs/data/roundN/`, written by the scripts below at the commit recorded in that round's VALIDATION section. The session ledger records the exact commit of each measurement batch.
+**Provenance:** each round's raw outputs live in `docs/data/round<N>/` (for example `docs/data/round11/`), written by the scripts below at the commit recorded in that round's VALIDATION section. The session ledger records the exact commit of each measurement batch.
 
 ## 2. Experiment designs
 
@@ -104,4 +104,4 @@ Three seeds, 100 years each. Each drop goes on land that is naturally that biome
    CHECKPOINT=<dir> npx tsx scripts/events-audit.ts 6 300 96 11
    node tools/balance-compare.mjs docs/data/<prev> final- <your output dir> final-
    ```
-3. Outputs should match `docs/data/roundN/` byte for byte, apart from the wall-clock seconds on each file's first line.
+3. Outputs should match `docs/data/round<N>/` byte for byte, apart from the wall-clock seconds on each file's first line.

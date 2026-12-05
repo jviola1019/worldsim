@@ -15,10 +15,10 @@ Letters `T`, `U` and `V` mark team-color slots, which are tinted per civilizatio
 
 `npm run sprites:sheet` renders every registered sprite (all frames, labelled, grouped by family) into
 [`docs/images/sprites/contact-sheet.png`](images/sprites/contact-sheet.png). Options: `--split` also writes one
-PNG per family to `tools/output/`, `--prefix veh.` limits the sheet, `--scale 6` magnifies, and
+PNG per family to `tools/output/` (git-ignored; the folder is created when the tool runs), `--prefix veh.` limits the sheet, `--scale 6` magnifies, and
 `--tint '#3a7bd5'` shows team-color slots in a civilization color. It runs in node with no browser (the labels use a
 small original bitmap font in `tools/pixel-font.ts`). The older `npm run sprites -- [prefix] [scale]` still writes
-unlabelled grids to `tools/output/`.
+unlabelled grids to `tools/output/` (git-ignored; the folder is created when the tool runs).
 
 ## Families
 
