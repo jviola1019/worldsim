@@ -5,7 +5,10 @@
 // --paused is the control: the same world and camera cycle, but the sim is paused before the cycle starts,
 // so only rendering runs. Comparing it with an unpaused run separates renderer growth from world growth.
 // Every minute the HUD's population and nation count are logged as a world-size proxy (no sim state is read).
-// Pass (up to 30 minutes): no pageerror or crash, and mean(last 5 minutes) < 1.10 × mean(first 5).
+// Gates (up to 30 minutes), plus no pageerror or crash. Controller ruling, pending owner confirmation:
+//   --paused (leak gate): mean(last 5 minutes) < 1.10 × mean(first 5) of heapMB.
+//   unpaused (per-person gate): the same ratio on heapMB per million people (the HUD population).
+// Both ratios are printed in every run with a readable population proxy; raw heap is always printed.
 // Runs under 10 minutes skip the leak check (logged). Longer runs (e.g. --minutes 120) check only the crash and pageerror conditions.
 // Exit 1 on fail.
 import os from 'node:os';
@@ -89,7 +92,14 @@ async function step() {
   return name;
 }
 
-const heapSamples = [];
+const heapSamples = []; // { heapMB, peopleM } per minute
+/** HUD population text ("8.6M", "950K", "12,345") in millions; null when unreadable */
+function millions(str) {
+  const m = /^([\d.,]+)([KkMB]?)$/.exec(str ?? '');
+  if (!m) return null;
+  const v = Number(m[1].replace(/,/g, ''));
+  return { '': v / 1e6, K: v / 1e3, k: v / 1e3, M: v, B: v * 1e3 }[m[2]];
+}
 const t0 = Date.now();
 let failReason = '';
 let tier = '';
@@ -105,11 +115,11 @@ try {
     await cdp.send('HeapProfiler.collectGarbage');
     const { usedSize } = await cdp.send('Runtime.getHeapUsage');
     const heapMB = usedSize / 1048576;
-    heapSamples.push(heapMB);
     // world-size proxy from the HUD text ("Atomic & Space · 8.0M people · 10 nations", with non-breaking spaces); a save-size proxy is not reachable from the page
     const hud = await page.locator('.world-card').innerText().catch(() => '');
     const people = (hud.match(/([\d.,]+[MBKk]?)\s+people/) ?? [])[1] ?? '?';
     const nations = (hud.match(/(\d+)\s+nations?/) ?? [])[1] ?? '?';
+    heapSamples.push({ heapMB, peopleM: millions(people) });
     console.log(`minute=${m} heapMB=${heapMB.toFixed(1)} tier=${tier} people=${people} nations=${nations}`);
     if (errors.length) throw new Error(`pageerror: ${errors[0]}`);
   }
@@ -119,17 +129,39 @@ try {
 
 if (!failReason && errors.length) failReason = `pageerror: ${errors[0]}`;
 const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
-if (!failReason && minutes <= 30 && heapSamples.length >= 10) {
-  const first = mean(heapSamples.slice(0, 5)), last = mean(heapSamples.slice(-5));
-  if (!(last < 1.1 * first)) failReason = `heap grew: mean last 5 ${last.toFixed(1)} MB >= 1.10 x mean first 5 ${first.toFixed(1)} MB`;
-  else console.log(`heap first5=${first.toFixed(1)} MB last5=${last.toFixed(1)} MB ratio=${(last / first).toFixed(3)}`);
-} else if (!failReason && minutes < 10) {
+const ratio = (xs) => mean(xs.slice(-5)) / mean(xs.slice(0, 5));
+let gateName = '';
+if (!failReason && minutes < 10) {
   console.log(`leak check skipped: ${minutes} min run (needs 10 minute samples); pass on crash and pageerror only`);
 } else if (!failReason && minutes <= 30) {
-  failReason = `only ${heapSamples.length} heap samples (need 10 for the leak check)`;
+  if (heapSamples.length < 10) {
+    failReason = `only ${heapSamples.length} heap samples (need 10 for the leak check)`;
+  } else {
+    // raw heap is always printed; the gate is the paused leak check, or the per-million-people gate when the sim runs
+    const heap = heapSamples.map((x) => x.heapMB);
+    const hr = ratio(heap);
+    console.log(`heap first5=${mean(heap.slice(0, 5)).toFixed(1)} MB last5=${mean(heap.slice(-5)).toFixed(1)} MB ratio=${hr.toFixed(3)}`);
+    const readable = heapSamples.every((x) => x.peopleM !== null && x.peopleM > 0);
+    let pr = NaN;
+    if (readable) {
+      const per = heapSamples.map((x) => x.heapMB / x.peopleM);
+      pr = ratio(per);
+      console.log(`heap per million people first5=${mean(per.slice(0, 5)).toFixed(3)} last5=${mean(per.slice(-5)).toFixed(3)} ratio=${pr.toFixed(3)}`);
+    } else {
+      console.log('population proxy unreadable in some minutes: per-million-people ratio not computed');
+    }
+    if (paused) {
+      gateName = 'paused leak gate: heap mean(last 5) < 1.10 x mean(first 5)';
+      if (!(hr < 1.1)) failReason = `heap grew: mean last 5 ${mean(heap.slice(-5)).toFixed(1)} MB >= 1.10 x mean first 5 ${mean(heap.slice(0, 5)).toFixed(1)} MB`;
+    } else {
+      gateName = 'unpaused gate: heap per million people mean(last 5) < 1.10 x mean(first 5)';
+      if (!readable) failReason = 'population proxy unreadable; per-million-people gate cannot run';
+      else if (!(pr < 1.1)) failReason = `heap per million people grew: ratio ${pr.toFixed(3)} >= 1.10`;
+    }
+  }
 }
 
-const passReason = minutes < 10 ? 'no pageerror or crash (leak check skipped under 10 min)' : minutes <= 30 ? 'no pageerror or crash; heap mean(last 5) < 1.10 x mean(first 5)' : 'no pageerror or crash (leak check off above 30 min)';
+const passReason = minutes < 10 ? 'no pageerror or crash (leak check skipped under 10 min)' : minutes <= 30 ? `no pageerror or crash; ${gateName}` : 'no pageerror or crash (leak check off above 30 min)';
 console.log(failReason ? `RESULT fail reason=${failReason}` : `RESULT pass reason=${passReason}`);
 await context.close();
 await browser.close();

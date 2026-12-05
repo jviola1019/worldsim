@@ -42,7 +42,12 @@ jobs:
       - name: Tier bench (record only)
         continue-on-error: true
         run: set -o pipefail; node benchmarks/tier-bench.mjs desktop | tee tier-desktop.txt
-      - name: Soak (fails the job on fail)
+      # leak gate: the paused sim, so only rendering runs (heap mean last 5 < 1.10 x first 5)
+      - name: Soak, paused leak gate (fails the job on fail)
+        run: set -o pipefail; node benchmarks/soak.mjs --minutes "$SOAK_MINUTES" --paused | tee soak30-paused.txt
+      # per-person gate: the sim runs; heap per million people (mean last 5 < 1.10 x first 5). Runs even if the leak gate failed.
+      - name: Soak, unpaused per-person gate (fails the job on fail)
+        if: always()
         run: set -o pipefail; node benchmarks/soak.mjs --minutes "$SOAK_MINUTES" | tee soak30.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -56,4 +61,5 @@ jobs:
           name: frame-soak-results
           path: |
             tier-desktop.txt
+            soak30-paused.txt
             soak30.txt

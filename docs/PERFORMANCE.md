@@ -110,6 +110,12 @@ Measured on the dev machine (Windows 11, AMD Ryzen 9 5900HX, 16 logical cores; N
 
 **Tile sizes (stderr, not in the files):** desktop far 3.2, mid 9.4, close 43.3 px per tile (same in both desktop modes); phone far 1.2, mid 8.6, close 40.1. The desktop "far" tier is above the renderer's far threshold of 2.6 px per tile, because the minimum zoom is clamped by the map fit.
 
+**Soak gates (controller ruling, pending owner confirmation).** The owner's "30-minute heap growth under 10%" cannot hold for a world that grows 2.4 times at Fast speed, so it is applied as two gates, both with the rule "mean of the last 5 minutes < 1.10 × the mean of the first 5", plus no pageerror or crash:
+1. **Leak gate (`--paused`):** the sim is paused and only rendering runs; the rule is applied to heap MB.
+2. **Per-person gate (unpaused, Fast):** the rule is applied to heap MB per million people (the HUD population).
+
+Each soak prints both ratios when the population proxy is readable; the RESULT line reflects the mode's gate. The rule is a controller ruling and is not yet confirmed by the owner.
+
 ### Desktop, GPU-backed (budget evidence) — `baseline-desktop-gpu.txt`
 
 ```
@@ -247,7 +253,9 @@ Same camera cycle, the sim running. This run has the population and nation colum
 {open('docs/data/round11/perf/baseline-soak30-proxy.txt',encoding='utf8').read().rstrip(chr(10))}
 ```
 
-**Result: fail** (`RESULT fail`, exit 1). Heap rose from 15.6 MB (first 5 minutes) to 25.1 MB (last 5), a ratio of 1.61 against the 1.10 limit. No pageerror or crash.
+**Result under the leak gate: not applicable** (this run is unpaused; the heap ratio of 1.61 is printed, not gated). Heap rose from 15.6 MB (first 5 minutes) to 25.1 MB (last 5). No pageerror or crash.
+
+**Result under the per-person gate: pass** (re-evaluated from the file, the same arithmetic as `soak.mjs`). Heap per million people went from 1.25 MB at minute 1 to 0.97 MB at minute 30; the mean of the first 5 minutes is 1.169 and of the last 5 is 1.015, a ratio of 0.869 against the 1.10 limit. The file as recorded said `RESULT fail` because the script at that time gated on raw heap; the per-person gate is the controller's rule for this mode.
 
 **Heap against world growth:** heap rose 1.6 times while population rose 2.4 times (10.6M to 25.7M), so heap per million people fell from 1.25 MB to 0.97 MB; this run is not a control, because the world and the renderer change together and its GPU launch differs from the software-GL paused control.
 
