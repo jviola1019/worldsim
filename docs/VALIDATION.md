@@ -1376,7 +1376,7 @@ Per-category funded lines (last decade, y141–150, world 0; `diag-runs/` and `f
 
 Measured at HEAD `c91210a` (the R-C1 fix, the minors and R-C7 wording, and the Repairs queued row). Raw output: `docs/data/round11/condition/final/`. Summary: `.superpowers/sdd/2026-12-02-building-condition/final-fix-report.md` (git-ignored).
 
-**R-C1, an in-flight repair yields to a farm under a food deficit (`6f83182`).** Before: `planConstruction` returned on any project in flight, and `settlement.ts` skipped planning while one ran, so a repair started before a deficit held the slot and the farm never started. RED on HEAD: `foodRepair.test.ts` fails with `expected 2 to be 10` (hut repair holds the slot). GREEN after the fix. A repair is re-planned on the first project of each pass; only a non-repair farm with a site displaces it under a deficit. The displaced repair's paid progress is not refunded (see open items).
+**R-C1, an in-flight repair yields to a farm under a food deficit (`6f83182`).** Before: `planConstruction` returned on any project in flight, and `settlement.ts` skipped planning while one ran, so a repair started before a deficit held the slot and the farm never started. RED on HEAD: `foodRepair.test.ts` fails with `expected 2 to be 10` (hut repair holds the slot). GREEN after the fix. A repair is re-planned on the first project of each pass; only a non-repair farm with a site displaces it under a deficit. The displaced repair's paid progress is not refunded (see open items). The repairing-and-hungry path now reaches `findSite`, which draws from `sim.rng`: deterministic, but a new random-stream consumption path, and planning runs once per pass for a settlement with a repair in flight.
 
 **Bootstrap (`src/sim/bootstrap.ts:330`).** No guard added and no test needed: `completeNow` completes every bootstrap project at once (clearing `s.construction`) before the next planning call, and new buildings start at condition 255, so no repair can be in flight or failing there. Year-0 hashes are unchanged by R-C1 (below).
 
@@ -1401,10 +1401,10 @@ Famine v5 (12 worlds, 50 years, `final/famine/`, summary `final/famine-summary.t
 |---|---|---|---|
 | observer e10 famine50 sum (4 worlds) | 1,382,086 | 1,064,956 | met (≤ 1.52 M) |
 | realistic e10 famine50 sum (4 worlds) | 618,479 | 529,290 | met (≤ 0.72 M) |
-| worst nation y20, era 7 (`observer-e7-famine-1`) | 0.832 | 0.714 | — |
+| worst nation y20, era 7 (`observer-e7-famine-1`) | 0.832 | 0.714 | **missed** (≥ 0.777) |
 | worst nation y20, era 7 (`realistic-e7-famine-1`) | 0.776 | 0.618 | **missed (target ≥ 0.777)** |
 
-The era-10 per-run worst values are unchanged. The era-7 worst-nation result is worse than before. Attribution: `22b2605` and `c91210a` differ in simulation only by R-C1 (the minors change feed text and the Inspector row displays only). So **R-C1 causes the era-7 famine shift.** Its mechanism is that displaced repairs lose their paid progress, so condition falls. This is an open owner decision (see below). It is not tuned here.
+The era-10 per-run worst values are unchanged. The era-7 worst-nation result is worse than before. Attribution: `22b2605` and `c91210a` differ in simulation only by R-C1 (the minors change feed text and the Inspector row displays only). So **R-C1 causes the era-7 famine shift** (attribution by A/B: the only simulation difference). The mechanism is not traced. One hypothesis, untested, is that displaced repairs lose their paid progress, so condition falls; a single world's worst nation can also move by trajectory divergence after any changed decision. This is an open owner decision (see below). It is not tuned here.
 
 Condition audits (6 worlds each; `final/audit-era1.*`, `final/audit-era7.*`; checkpoints on):
 
@@ -1429,7 +1429,7 @@ Advance audit (`final/advance/`, 6 sets × 6 worlds): **36/36**, every world gai
 - The preview on 4173 was stopped afterwards; port 4173 verified free.
 
 **Open after the fix wave.**
-- **Owner decision needed:** R-C1 displaces repairs and drops their paid progress with no refund. This lowers the era-7 worst nation to 0.618 (target ≥ 0.777). The options are a refund, a deferred displacement, or a ruling that the worst-nation target is superseded. Not changed here.
+- **Owner decision needed:** R-C1 displaces repairs and drops their paid progress with no refund. The era-7 worst nation falls to 0.618 (`realistic-e7-famine-1`) and 0.714 (`observer-e7-famine-1`), both under the controller's regression line ≥ 0.777 (ruling R-C6/R-C9). The owner's acceptance line from the famine work, no nation losing more than 50 % of its start population by year 20 (≥ 0.5), holds in every run. The mechanism behind the drop is untraced (the no-refund cause is a hypothesis). The options are a refund, a deferred displacement, or a ruling that the worst-nation target is superseded. Not changed here.
 - `s.rushing` lags: it is set only by a non-repair `startProject` and cleared only by `completeNow`. It is not cleared on normal completion or on transfer. Disclosed, not fixed (rush_end logging can trail).
 - Fire spread ignores `disasterMult` (deferred gap).
 - `src/rendering/cityLayer.ts:417` scaffolds the whole block (deferred).
