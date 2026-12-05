@@ -1,7 +1,7 @@
 // Soak: a Large world in era 10 at Fast speed, the camera cycling far, mid, close (capital), then a
 // pan 3 chunk-widths right and 3 down at close zoom, one step every 20 s. Heap is sampled every minute
 // after a forced GC (HeapProfiler.collectGarbage, Runtime.getHeapUsage).
-//   npm run build && npx vite preview --port 4196 --strictPort &   node benchmarks/soak.mjs --minutes 30 [--profile desktop] [--paused]
+//   npm run build && npx vite preview --port 4196 --strictPort &   node benchmarks/soak.mjs --minutes 30 [--profile desktop] [--paused] [--gpu]
 // --paused is the control: the same world and camera cycle, but the sim is paused before the cycle starts,
 // so only rendering runs. Comparing it with an unpaused run separates renderer growth from world growth.
 // Every minute the HUD's population and nation count are logged as a world-size proxy (no sim state is read).
@@ -29,19 +29,26 @@ const profile = profileName === 'phone' ? phone : desktop;
 const STEP_MS = 20000;
 const CHUNK_TILES = 16; // sim/context CHUNK, the map chunk the close cache is keyed on
 
-const browser = await chromium.launch();
+const gpu = process.argv.includes('--gpu'); // D3D11 ANGLE flags, as in tier-bench: without them headless draws with SwiftShader
+const browser = await chromium.launch(gpu ? { headless: true, args: ['--use-angle=d3d11', '--enable-gpu-rasterization', '--ignore-gpu-blocklist'] } : {});
 const { context, page, errors } = await openPage(browser, profile);
 const cdp = await context.newCDPSession(page);
-await startWorld(page);
 const vp = page.viewportSize();
 const cx = vp.width / 2, cy = vp.height / 2;
-await page.mouse.move(cx, cy);
-if (paused) {
-  await page.getByLabel('Paused').click();
-  await page.waitForTimeout(1000);
-  if ((await page.getByLabel('Paused').getAttribute('aria-pressed')) !== 'true') throw new Error('could not pause the sim');
+try {
+  await startWorld(page);
+  await page.mouse.move(cx, cy);
+  if (paused) {
+    await page.getByLabel('Paused').click();
+    await page.waitForTimeout(1000);
+    if ((await page.getByLabel('Paused').getAttribute('aria-pressed')) !== 'true') throw new Error('could not pause the sim');
+  }
+} catch (e) {
+  console.log(`RESULT fail reason=setup: ${String(e.message).split(String.fromCharCode(10))[0]}`);
+  await browser.close();
+  process.exit(1);
 }
-console.log(`machine=${os.cpus()[0].model} cores=${os.cpus().length} profile=${profileName} minutes=${minutes} sim=${paused ? 'paused' : 'running'}`);
+console.log(`machine=${os.cpus()[0].model} cores=${os.cpus().length} profile=${profileName} minutes=${minutes} sim=${paused ? 'paused' : 'running'} launch=${gpu ? 'gpu (d3d11 flags)' : 'default'}`);
 
 /** Left-drag pans the map at the inspect tool, in drags of at most 400 px. dx/dy are the camera moves. */
 async function panCamera(dx, dy) {

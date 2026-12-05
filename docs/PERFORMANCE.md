@@ -106,7 +106,7 @@ Measured on the dev machine (Windows 11, AMD Ryzen 9 5900HX, 16 logical cores; N
 
 **Which mode is the budget evidence: the GPU-backed desktop run.** Default headless Chromium here draws WebGL with SwiftShader (software). The probe that found this read the renderer string of a fresh WebGL context. With `--use-angle=d3d11 --enable-gpu-rasterization --ignore-gpu-blocklist` the same probe reads an NVIDIA GPU. The GPU run is closest to a player. The WebGL string shows the GPU process is active, but it does not prove the 2D game canvas is GPU-accelerated; `chrome://gpu` was not readable in headless mode.
 
-**Emulation, not hardware.** The phone rows are emulated: 412×823, DPR 1.75, touch, and CDP CPU throttling ×4 on this desktop CPU. Label them "emulated (412×823, ×4 CPU)". They were measured with the default (software) launch in the first run and were not re-run in GPU mode. Nothing here is a physical phone.
+**Emulation, not hardware.** The phone rows are emulated: 412×823, DPR 1.75, touch, and CDP CPU throttling ×4 on this desktop CPU. Label them "emulated (412×823, ×4 CPU)". They were measured with the default launch in the first run, software GL (inferred from the default launch; not recorded in that run), and were not re-run in GPU mode. Nothing here is a physical phone.
 
 **Tile sizes (stderr, not in the files):** desktop far 3.2, mid 9.4, close 43.3 px per tile (same in both desktop modes); phone far 1.2, mid 8.6, close 40.1. The desktop "far" tier is above the renderer's far threshold of 2.6 px per tile, because the minimum zoom is clamped by the map fit.
 
@@ -121,9 +121,9 @@ renderer=ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Laptop GPU (0x000024DD) Direct3D
 profile=desktop emulated desktop 1920×1080
 ```
 
-### Desktop, default launch (software GL) — `baseline-desktop.txt`
+### Desktop, default launch — `baseline-desktop.txt`
 
-Two runs of the same configuration. Their close and mid numbers differ by more than the tier-to-tier gaps, so run-to-run variance is large. First run (commit `cef8bae`):
+Two runs of the same configuration. Their close and mid numbers differ by more than the tier-to-tier gaps, so run-to-run variance is large. First run (commit `cef8bae`, software GL (inferred from the default launch; not recorded in that run)):
 
 ```
 tier=far p50=33.3 p95=33.4 max=116.8 fps=34.4 frames=344
@@ -131,7 +131,7 @@ tier=mid p50=50.0 p95=66.7 max=133.4 fps=18.7 frames=187
 tier=close p50=16.7 p95=33.4 max=116.6 fps=41.5 frames=415
 ```
 
-Rerun (the file in `data/round11/perf/`, with the renderer line added):
+Rerun (the file in `data/round11/perf/`; its `renderer=` line records SwiftShader, the software GL):
 
 ```
 tier=far p50=33.3 p95=33.4 max=116.6 fps=34.2 frames=342
@@ -142,7 +142,7 @@ renderer=ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE))
 profile=desktop emulated desktop 1920×1080
 ```
 
-### Phone, emulated (412×823, ×4 CPU; default launch, software GL) — `baseline-phone.txt`
+### Phone, emulated (412×823, ×4 CPU) — `baseline-phone.txt` — software GL (inferred from the default launch; not recorded in that run)
 
 ```
 tier=far p50=33.3 p95=83.3 max=416.6 fps=27.0 frames=270
@@ -154,7 +154,7 @@ profile=phone emulated (412×823, ×4 CPU)
 
 On the desktop, mid is the slowest tier in every run (fps 18.7 to 26.9). This was recorded, not investigated; it is a question for the zoom-tier work.
 
-### Soak, unpaused (30 minutes, software GL) — `baseline-soak30.txt`
+### Soak, unpaused (30 minutes) — `baseline-soak30.txt` — software GL (inferred from the default launch; not recorded in that run)
 
 The world simulates during this run. This file predates the world-size proxy, so it has no population column.
 
@@ -195,7 +195,7 @@ RESULT fail reason=heap grew: mean last 5 24.1 MB >= 1.10 x mean first 5 15.6 MB
 
 **Result: fail** (`RESULT fail`, exit 1). Heap rose from 15.6 MB (mean of the first 5 minutes) to 24.1 MB (mean of the last 5), a ratio of 1.55 against the 1.10 limit. No pageerror or crash.
 
-### Soak, paused control (30 minutes, software GL) — `baseline-soak30-paused.txt`
+### Soak, paused control (30 minutes) — `baseline-soak30-paused.txt` — software GL (inferred from the default launch; not recorded in that run)
 
 Same world setup and camera cycle, with the sim paused before the cycle starts, so only rendering runs.
 
@@ -237,6 +237,18 @@ RESULT pass reason=no pageerror or crash; heap mean(last 5) < 1.10 x mean(first 
 
 **Result: pass** (`RESULT pass`, exit 0). Heap stayed between 11.8 and 12.5 MB (first 5 mean 12.0, last 5 mean 12.3, ratio 1.03). The population stayed at 8.6M and 10 nations.
 
-**What the comparison shows:** with the sim paused, the same camera work shows no heap growth over 30 minutes, so the renderer path shows none here. The unpaused run's rise (15.6 to 24.1 MB) happened while the world was simulating. That points to simulation state, not the renderer, but the unpaused run did not log the population proxy, so this is an inference, not a measurement. A new unpaused run with the proxy would be needed to correlate population with heap.
+**What the comparison shows:** with the sim paused and population flat at 8.6M, the same camera work shows no heap growth, so the rendering path shows none here. With the sim running, heap grows as population grows (see the proxy run above: heap rose 1.6 times while population rose 2.4 times), which is consistent with heap tracking simulated world state. That is still an inference: the proxy run is GPU-backed and the paused control is software GL, so the two are not matched, and no run holds population fixed while the sim runs.
+
+### Soak, unpaused with world-size proxy, GPU-backed (30 minutes) — `baseline-soak30-proxy.txt`
+
+Same camera cycle, the sim running. This run has the population and nation columns from the HUD, and its own launch line (`launch=gpu (d3d11 flags)`).
+
+```
+{open('docs/data/round11/perf/baseline-soak30-proxy.txt',encoding='utf8').read().rstrip(chr(10))}
+```
+
+**Result: fail** (`RESULT fail`, exit 1). Heap rose from 15.6 MB (first 5 minutes) to 25.1 MB (last 5), a ratio of 1.61 against the 1.10 limit. No pageerror or crash.
+
+**Heap against world growth:** heap rose 1.6 times while population rose 2.4 times (10.6M to 25.7M), so heap per million people fell from 1.25 MB to 0.97 MB; this run is not a control, because the world and the renderer change together and its GPU launch differs from the software-GL paused control.
 
 The readout placement check (Show frame rate on, 412×823 and 1920×1080) is in the task report. It is not part of these numbers.
