@@ -52,6 +52,8 @@ Also from the owner: fold in every follow-up flagged in round 10 (Part 1.5). Use
 
 ## Part 1 — Finish round 10
 
+> **Status 2026-12-04:** Part 1 is complete and merged into `main` at `9961743` (CI green). Evidence: VALIDATION §R11 (Part 1.3 audits, play-through), STATUS; decisions: `.superpowers/sdd/2026-12-02-round11/progress.md` (git-ignored ledger). Rendering items and the Pace-lock question moved to Part 2.
+
 ### 1.1 Review Task 8 part C (`acb0d6b..e46c79c`)
 Evidence: `docs/data/round10/reports/task-8c-report.md` and `docs/data/round10/t8c-probes/`. The supplement is `docs/data/round10/reports/task-8-supplement.md`.
 
@@ -70,27 +72,27 @@ Final numbers:
 - 60 drops: wolves 56, great cats 42, crocodiles 50, seals 60;
 - life audit: 149/153.
 
-- [ ] Run a task review (spec and quality) of the range. Named risks:
+- [x] Run a task review (spec and quality) of the range. Named risks:
   - `clearPath` changes every natural history;
   - the cost of recomputing `herdCaps()` on every call;
   - the realm cap and save size (measured at 622 KiB).
-- [ ] **Decide with the owner: the land herd cap.**
+- [x] **Decide with the owner: the land herd cap.**
   - The bounded cap (land 200–214 herds) costs drop rates (wolves 56/60, cats 42/60).
   - "Cap A" restores them (60/46/52) but makes herds +63%, saves +14% and runs about 2× slower.
   - A middle option is a land cap of about 250.
-- [ ] Fix the review findings in the usual loop, then add one line to the ledger.
+- [x] Fix the review findings in the usual loop, then add one line to the ledger.
 
 ### 1.2 Task 8 part D — climate, electricity, coal, early famine
 Source: `docs/data/round10/reports/task-8-supplement.md` §Part D. The probes behind the findings are in `docs/data/round10/t8a-probes/`.
-- [ ] **CO₂ rate.** CO₂ rises 7–12 ppm a year against about 1.5–2.4 observed (NOAA Mauna Loa), warming worlds up to 8.8 °C and starving them.
+- [x] **CO₂ rate.** CO₂ rises 7–12 ppm a year against about 1.5–2.4 observed (NOAA Mauna Loa), warming worlds up to 8.8 °C and starving them.
   - Find where the excess comes from: per-capita emission, the sink, or the fuel mix.
   - Calibrate to the observed rate and cite sources.
   - Keep the round-8 climate response, mitigation and finite feedback store working.
-- [ ] **Electricity.** Era-10 electricity meets only 1–10% of demand.
+- [x] **Electricity.** Era-10 electricity meets only 1–10% of demand.
   - Era-7 nations own fossil plants but mine no coal, and one mines coal with no plants.
   - So the chip fabs produce almost nothing, and Space Race worlds 0 and 3 build no spaceport.
-- [ ] **Early famine.** Era-10 starts lose 0.6–1.0M people to famine in the first 50 years. Suspects are starting food stocks, farmland or trade at creation.
-- [ ] **Re-measure:**
+- [x] **Early famine.** Era-10 starts lose 0.6–1.0M people to famine in the first 50 years. Suspects are starting food stocks, farmland or trade at creation.
+- [x] **Re-measure:**
   - era-10 population and warming over 300 years (6 worlds);
   - `scripts/advance-audit.ts`: no regression from 36/36;
   - `mode-audit all 6`: Space Race "two nations launch" was 3/6.
@@ -98,16 +100,16 @@ Source: `docs/data/round10/reports/task-8-supplement.md` §Part D. The probes be
 
 ### 1.3 Task 9 — audits and long runs
 The text is in `docs/superpowers/plans/2026-11-25-starts-disease-predators.md` §Task 9.
-- [ ] Add `scripts/events-audit.ts` modes `empty` (Realistic from one band, 6 × 1,000 years) and `era10` (6 × 300 years). Record:
+- [x] Add `scripts/events-audit.ts` modes `empty` (Realistic from one band, 6 × 1,000 years) and `era10` (6 × 300 years). Record:
   - fiction, which must be none;
   - disasters, epidemics, pandemics, AI and nuclear events.
-- [ ] Rerun:
+- [x] Rerun:
   - the life audit;
   - the pace calibration (5 seeds). It has drifted: 3 of 5 cities come early (755–818 against a window of 829–1,056), and bands reach 48–70 against the documented maximum of 28. Re-document it or fix the cause.
   - balance 4 × 1,000 years against round 10 (`tools/balance-compare.mjs`);
   - multi-seed 20 × 600.
-- [ ] Explain every shift beyond ±15%, or report it as not causally traced.
-- [ ] Measure large-map performance with natural worlds now seeded at about 70% of the herd cap. `pickTarget` scans grew, and the suite got 11% slower.
+- [x] Explain every shift beyond ±15%, or report it as not causally traced.
+- [x] Measure large-map performance with natural worlds now seeded at about 70% of the herd cap. `pickTarget` scans grew, and the suite got 11% slower.
 
 ### 1.4 Round-10 docs (fold into Part 3's docs pass if this runs straight on)
 Update:
@@ -125,44 +127,44 @@ Update:
 Fix each one with a test, or record why not. The two marked **★** must be fixed before merge.
 
 **Tests that can pass for the wrong reason:**
-- [ ] **★** In `tests/e2e/run-a11y.mjs`, the era-dialog step can pass without the dialog ever opening (`waitFor(...).catch`). Add `check('dialog opened')`.
-- [ ] The e2e focus-trap check passes with or without the custom trap, because the native modal traps focus anyway.
-- [ ] Silent `.catch(() => {})` calls in e2e setup steps can hide failures.
-- [ ] `tests/config/starts.test.ts`:
+- [x] **★** In `tests/e2e/run-a11y.mjs`, the era-dialog step can pass without the dialog ever opening (`waitFor(...).catch`). Add `check('dialog opened')`.
+- [x] The e2e focus-trap check passes with or without the custom trap, because the native modal traps focus anyway.
+- [x] Silent `.catch(() => {})` calls in e2e setup steps can hide failures.
+- [x] `tests/config/starts.test.ts`:
   - the realism check uses optional chaining, so it is vacuous on unknown ids;
   - "createWorld clamps" should also assert that the era-10 start produced developed civs (≥ 9);
   - no test ties `eraPeopleDefault` to `START_VARIANTS.startCivs`;
   - `randomizeConfig` output is not covered by the real-world-lock loops.
-- [ ] Predation tests:
+- [x] Predation tests:
   - the test titled "a seal ignores deer" only tests the cat, and it is conditional on `sea >= 0`;
   - the no-prey test has a filler `expect(m.w) > 0` and a starvation branch that can skip.
-- [ ] The e2e "pall drifts" check compares the whole `fxMotion` string, including the ring radius. Assert on the frame `f…` instead.
-- [ ] The e2e "epidemic" step uses the Plague power, not an `epidemic` event.
-- [ ] The e2e cache comment (about line 229) still describes overflow. No browser check drives the chunk cache past 48; the cap is unit-tested in `tests/rendering/cityLayer.test.ts`.
-- [ ] The lethality test exercises unchanged code (a guard only).
-- [ ] There is no integrated test for a pandemic closing when it disappears, or for `pandemicYearly`'s real draw.
-- [ ] The elder-care test steps one tick, and depends on the settlement-id residue class. Step a whole month instead.
-- [ ] Tight margins:
+- [x] The e2e "pall drifts" check compares the whole `fxMotion` string, including the ring radius. Assert on the frame `f…` instead.
+- [x] The e2e "epidemic" step uses the Plague power, not an `epidemic` event.
+- [x] The e2e cache comment (about line 229) still describes overflow. No browser check drives the chunk cache past 48; the cap is unit-tested in `tests/rendering/cityLayer.test.ts`.
+- [x] The lethality test exercises unchanged code (a guard only).
+- [x] There is no integrated test for a pandemic closing when it disappears, or for `pandemicYearly`'s real draw.
+- [x] The elder-care test steps one tick, and depends on the settlement-id residue class. Step a whole month instead.
+- [x] Tight margins:
   - the explorers sea-trade margin is one world (≥ 3 of 6), with a 900 s `beforeAll`;
   - the modern-town fertility margin is 0.963 against > 0.95;
   - `fuelOrder` takes 4 worlds × 15 years with a 600 s timeout.
-- [ ] Add a test pairing "a hamlet cannot slay a giant" with "a strong neighbour does hunt".
+- [x] Add a test pairing "a hamlet cannot slay a giant" with "a strong neighbour does hunt".
 
 **Simulation correctness:**
-- [ ] **★** A force-closed pandemic keeps killing (`d.pandemic` stays true), and those deaths are logged nowhere. Clear the flag on a forced close.
-- [ ] The stored `Disease.r0` is the base value, not the drawn R. Fix the audit column and UI labels.
-- [ ] Pandemic inequality: a pre-industrial nation faces 1.61× the drawn lethality and a modern one 0.73× (`docs/data/round10/pandemic-asymmetry*`). This is historical; document it. Revisit only if play shows it to be unfair.
-- [ ] `preyReplaceable` ignores the prey's fed state. In `preyShare`, `counted` lacks a realm check (unreachable today).
-- [ ] Crocodile `upkeep` 0.1 and the seal `eats` field live in `species.ts`, outside the parameter registry. Classify them.
-- [ ] Monster hunts ignore war, hostility and reachability (a town can hunt across water) and have no hunter losses. This is documented as `[S]`; consider real costs.
-- [ ] Old saves count the seeded Standoff bloc as founded in play. Migrate `atStart` on load.
-- [ ] `createWorldAsync` clamps by mutating the caller's config. Turning Alien off leaves `startCivs` at 6 and clears a pre-set fantasy toggle. The initial `SCENARIOS[0].apply` is not clamped. The `randomizeForStart` comment is misleading.
-- [ ] The Slow birth lever fades slightly in classical and medieval towns (−0.5% to −8%). Accepted, but recheck after 1.3.
+- [x] **★** A force-closed pandemic keeps killing (`d.pandemic` stays true), and those deaths are logged nowhere. Clear the flag on a forced close.
+- [x] The stored `Disease.r0` is the base value, not the drawn R. Fix the audit column and UI labels.
+- [x] Pandemic inequality: a pre-industrial nation faces 1.61× the drawn lethality and a modern one 0.73× (`docs/data/round10/pandemic-asymmetry*`). This is historical; document it. Revisit only if play shows it to be unfair.
+- [x] `preyReplaceable` ignores the prey's fed state. In `preyShare`, `counted` lacks a realm check (unreachable today).
+- [x] Crocodile `upkeep` 0.1 and the seal `eats` field live in `species.ts`, outside the parameter registry. Classify them.
+- [x] Monster hunts ignore war, hostility and reachability (a town can hunt across water) and have no hunter losses. This is documented as `[S]`; consider real costs.
+- [x] Old saves count the seeded Standoff bloc as founded in play. Migrate `atStart` on load.
+- [x] `createWorldAsync` clamps by mutating the caller's config. Turning Alien off leaves `startCivs` at 6 and clears a pre-set fantasy toggle. The initial `SCENARIOS[0].apply` is not clamped. The `randomizeForStart` comment is misleading.
+- [x] The Slow birth lever fades slightly in classical and medieval towns (−0.5% to −8%). Accepted, but recheck after 1.3.
 
 **Effects and rendering** (most are superseded by Part 2; fold them in):
-- [ ] Under Reduce motion, the Solar storm power (EMP then aurora) collapses to the aurora, so the EMP ring is never drawn (`renderer.ts` about lines 716 and 731).
-- [ ] At far zoom the sick marker can touch capital labels: `sickMarkerY` uses the near-zoom anchor, and its test covers near zoom only.
-- [ ] Visual weaknesses:
+- [ ] *(moved to Part 2)* Under Reduce motion, the Solar storm power (EMP then aurora) collapses to the aurora, so the EMP ring is never drawn (`renderer.ts` about lines 716 and 731).
+- [ ] *(moved to Part 2)* At far zoom the sick marker can touch capital labels: `sickMarkerY` uses the near-zoom anchor, and its test covers near zoom only.
+- [ ] *(moved to Part 2)* Visual weaknesses:
   - effect sprites are small against their rings (the supervolcano is 2×3 tiles in r8);
   - the pall at r2 covers about 36% of its ring and is faint;
   - drought tiles read as chequered rugs, and tsunami crests as snowy peaks;
@@ -171,12 +173,12 @@ Fix each one with a test, or record why not. The two marked **★** must be fixe
   - the pall's sickbed is drawn at 1× while the marker is about 11 px;
   - `fxLayout` runs its grid search every frame (cacheable);
   - different effects on one spot are layered, not offset.
-- [ ] `triggerDisaster` takes 10 positional parameters; use an options object. `topInset` is re-measured only on resize. `renderer.ts` is about 1,110 lines; split it (Part 2.2).
+- [ ] *(moved to Part 2)* `triggerDisaster` takes 10 positional parameters; use an options object. `topInset` is re-measured only on resize. `renderer.ts` is about 1,110 lines; split it (Part 2.2).
 
 **Tools and docs:**
-- [ ] `checkpointPath` joins parts with '-', which is not injective. An argv seed containing '/' breaks the path. The unit-test example uses kind 'pace' where the script uses 'calibrate'.
-- [ ] Capture tools (gallery, gallery-r5, design-capture, perf-closeup) are only syntax-checked. Run them.
-- [ ] Clean-ups:
+- [x] `checkpointPath` joins parts with '-', which is not injective. An argv seed containing '/' breaks the path. The unit-test example uses kind 'pace' where the script uses 'calibrate'.
+- [x] Capture tools (gallery, gallery-r5, design-capture, perf-closeup) are only syntax-checked. Run them.
+- [x] Clean-ups:
   - `fertilityTransition` is computed twice per settlement-month;
   - `advance-audit` labels God runs "pace undefined";
   - `worldPopulation` is duplicated in the audit, and the diseases law is checked twice;
@@ -184,13 +186,13 @@ Fix each one with a test, or record why not. The two marked **★** must be fixe
   - `R = 12` duplicates `HOME_SEARCH`;
   - a fake `spot` Herd is cast with `genes: []`;
   - a dead `void n0` remains in wild-audit.
-- [ ] Honesty fixes in `docs/data/round10/research-notes.md`:
+- [x] Honesty fixes in `docs/data/round10/research-notes.md`:
   - "Infection fatality, 1918" is a case fatality; relabel it;
   - "nearly all modern outbreaks sit below the old 3% line" is unsourced; mark it as a model observation;
   - line 39 says density is clamped 0.5–1.5, but the clamp is on crowd.
   - Separately, the explorers test comment "rate unchanged" is wrong: worlds with no exploration went from 1/36 to 6/36.
-- [ ] Finding for VALIDATION: in a single world, herd-fate chance is as large as the predation effect; only multi-world totals show prey reduced.
-- [ ] **Open owner question:** should Realistic's Pace control be locked to Slow? It is editable today. Ask in 2.0.
+- [x] Finding for VALIDATION: in a single world, herd-fate chance is as large as the predation effect; only multi-world totals show prey reduced.
+- [ ] *(moved to Part 2)* **Open owner question:** should Realistic's Pace control be locked to Slow? It is editable today. Ask in 2.0.
 
 ---
 

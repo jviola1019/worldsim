@@ -10,10 +10,10 @@
 
 ## Current plan
 **Round 11 (2026-12-02 plan `docs/superpowers/plans/2026-12-02-round11-vscode.md`; start prompt `docs/handoff/VSCODE-PROMPT.md`).**
-- **Part 1 (finish round 10) is done** on branch `round11`: the round-10 review, CO₂ calibration, electricity, famine, follow-ups, founders, ACID saves, building condition, the audits and the docs pass. The owner authorized merging `round11` into `main` after the full documentation and game audit.
+- **Part 1 (finish round 10) is done and merged** (2026-12-04): the round-10 review, CO₂ calibration, electricity, famine, follow-ups, founders, ACID saves, building condition, the audits, the docs pass, the play-through fixes and the package upgrades. Results: VALIDATION §R11 (Part 1.3, play-through).
 - **Part 2 is next:** the overhaul (WorldBox-style art with zoom tiers, validated city layouts, weather at designed rates, currencies, postcards true to the map, simpler world creation, WCAG 2.2 AA, a frame-rate and soak budget). Start it with brainstorming and the owner's questions.
 - **Open owner questions for 2.0:** should founder groups seek each other out; should Realistic's Pace be locked to Slow; does modern research stall in developed starts (STATUS 9); should the worst-nation 0.777 line bind (STATUS, round 11 famine); should rush propensity be ethos-only (condition ledger R-C7); bump ENGINE_VERSION (F15); the 0.004 CO₂ decay term double-counts the sink.
-- **State:** `main` = `acb0d6b`, the reviewed round-10 work. Evidence and ledger copies are in `docs/data/round10/reports/`; round-11 data in `docs/data/round11/`.
+- **State:** `main`, `claude/epoch-civilizations-unbound-dap8pc` and `round11` = `9961743` (round 11 Part 1, reviewed, CI green). Part 2 work continues on `round11`. Round-10 evidence: `docs/data/round10/reports/`; round-11 data: `docs/data/round11/`.
 
 Round 10 (2026-11-20 to 24) covers:
 - **Honest nation count** (`sim/peoples.ts`): bands are tribes; a nation needs a settlement.
