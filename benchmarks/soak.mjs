@@ -25,7 +25,7 @@ const minutes = Number(arg('minutes', 30));
 const profileName = arg('profile', 'desktop');
 const paused = process.argv.includes('--paused');
 if (!Number.isInteger(minutes) || minutes < 1 || !['desktop', 'phone'].includes(profileName)) {
-  console.error('usage: soak.mjs --minutes N [--profile desktop|phone] [--paused]');
+  console.error('usage: soak.mjs --minutes N [--profile desktop|phone] [--paused] [--gpu]');
   process.exit(2);
 }
 const profile = profileName === 'phone' ? phone : desktop;

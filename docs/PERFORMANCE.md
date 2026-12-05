@@ -110,7 +110,7 @@ Measured on the dev machine (Windows 11, AMD Ryzen 9 5900HX, 16 logical cores; N
 
 **Tile sizes (stderr, not in the files):** desktop far 3.2, mid 9.4, close 43.3 px per tile (same in both desktop modes); phone far 1.2, mid 8.6, close 40.1. The desktop "far" tier is above the renderer's far threshold of 2.6 px per tile, because the minimum zoom is clamped by the map fit.
 
-**Soak gates (controller ruling, pending owner confirmation).** The owner's "30-minute heap growth under 10%" cannot hold for a world that grows 2.4 times at Fast speed, so it is applied as two gates, both with the rule "mean of the last 5 minutes < 1.10 × the mean of the first 5", plus no pageerror or crash:
+**Soak gates (controller ruling, pending owner confirmation).** The owner's "30-minute heap growth under 10%" did not hold in the one unpaused run measured (population ×2.4), so it is applied as two gates, both with the rule "mean of the last 5 minutes < 1.10 × the mean of the first 5", plus no pageerror or crash:
 1. **Leak gate (`--paused`):** the sim is paused and only rendering runs; the rule is applied to heap MB.
 2. **Per-person gate (unpaused, Fast):** the rule is applied to heap MB per million people (the HUD population).
 
