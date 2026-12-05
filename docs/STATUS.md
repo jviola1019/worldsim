@@ -7,17 +7,17 @@ This report tracks completion against the requirements (R-IDs from [REQUIREMENTS
 - **Experimental:** works, but balance or behavior is not yet validated.
 - **Missing:** not implemented.
 
-Last verified 2026-12-04 (round 11, Part 1.3 audits). Each row names the round whose gate it comes from; the round-10 figures are kept where no later gate ran.
+Last verified 2026-12-04 (round 11, play-through and package upgrades). Each row names the round whose gate it comes from; the round-10 figures are kept where no later gate ran.
 
 | Check | Result |
 |---|---|
 | Typecheck | `tsc`: exit 0 after the round-11 audits merge (`docs/data/round11/audits/gate-tsc.txt`) |
-| Unit tests | `npx vitest run`: 96 files, **1053 passed, 1 expected fail** after the round-11 audits merge (VALIDATION §R11 Part 1.3). |
+| Unit tests | `npx vitest run`: 97 files, **1058 passed, 1 expected fail** after the play-through fixes and upgrades (VALIDATION §R11 play-through). |
 | Build | `vite build`: exit 0 at round 11 (`f1b053a`; VALIDATION §10). |
-| E2E | **145/145** at round 11 (`c91210a`; VALIDATION §10 final-review fix wave). The browser split is not recorded for that run. Emulation only, not a physical device. |
-| Accessibility | `npm run a11y` (axe-core): **88/88** at round 11 (`c91210a`). Automated and scripted checks only: no screen reader, no physical device. |
+| E2E | **145/145 on Chromium and 145/145 on WebKit** after the upgrades (VALIDATION §R11 play-through). Emulation only, not a physical device. |
+| Accessibility | `npm run a11y` (axe-core): **88/88 in Chromium and WebKit**, 0 moderate/minor findings. Automated and scripted checks only: no screen reader, no physical device. |
 | Design floors | 6/6 device profiles; 121 captures with 0 violations |
-| Dependencies | Round-10 check (2026-11-25): `npm audit` 0 vulnerabilities; `npm outdated`: only vitest 5.1.2, held (SECURITY, outdated packages). Not re-checked in round 11. |
+| Dependencies | Round 11 (2026-12-04): `npm audit` 0 vulnerabilities; vitest 5.1.2, vite 8.4.1, @types/node 26.6.11 and fake-indexeddb 6.2.9 upgraded; all direct dependencies on their latest releases (SECURITY, outdated packages). |
 | GitHub Actions | CI (now with a WebKit e2e step), then Pages after a green CI (`workflow_run`); weekly long run (VALIDATION §R7–§R9) |
 | Multi-seed invariants | 20 seeds × 600 years: **20/20** (round-10 code) |
 | Game modes | 17 modes audited in round 11 Part 1.3 (`scripts/mode-audit.ts`, 6 seeds each): 38 of 44 promise lines all-pass at HEAD; six lines moved, not all traced (VALIDATION §R11 Part 1.3). |
@@ -44,7 +44,7 @@ Evidence for every figure is in [VALIDATION.md](VALIDATION.md); performance is i
 | R14 | Art and asset manifest | Complete | Sprite pack (venues, ports, airports, ethos housing, era vehicles, job characters); [contact sheet](images/sprites/contact-sheet.png). |
 | R15 | Architecture, determinism, performance | Partial | Determinism complete (the round-trip and digest tests include every round-5 entity). Multi-seed cost: median 32 ms per simulated year on 96². **Physical iPhone performance is unverified.** |
 | R16 | Persistence and security | Complete | Validating decoder, now including the round-5 fields. 92-threat audit with CSP, frame check, validated preferences and pinned CI (SECURITY.md). |
-| R17 | Tests, benchmarks, docs, CI | Partial | 1,053 tests in 96 files and 145 e2e checks at round 11 (see the table above); CI on every push; weekly long run; ERD and data dictionary. Missing: Firefox and physical-device runs. |
+| R17 | Tests, benchmarks, docs, CI | Partial | 1,058 tests in 97 files and 145 e2e checks at round 11 (see the table above); CI on every push; weekly long run; ERD and data dictionary. Missing: Firefox and physical-device runs. |
 
 ## Round 6 (close-up cities, planning rule, design review)
 
@@ -57,6 +57,10 @@ Evidence for every figure is in [VALIDATION.md](VALIDATION.md); performance is i
 | Save determinism with fires (nuclear strike, rain) | Fixed (pre-existing bug) | `fire-determinism.test.ts` |
 | Duplicate league names | Fixed (pre-existing bug) | sports uniqueness test |
 | Final whole-branch review | 1 critical and 3 important findings fixed with tests (close-up cache thrash at large screens, reduce-motion weather, 2×2 access, a doc correction) | VALIDATION §R6 |
+
+## Round 11 play-through (2026-12-04)
+
+- **Fixed (VALIDATION §R11 play-through):** epidemics froze in towns under 30 people (a plagued town stayed sick for ever); save slots counted tribes as nations; the tutorial did not fit Realistic or Observer; a plural; the tool hint under the founder picker. **Routed to Part 2:** chunk seams on the map, a headline hidden under the tool controls on desktop, small-town pictures, "years alive" counted from the band's placement.
 
 ## Round 11 Part 1.3 audits (2026-12-04)
 

@@ -1670,3 +1670,55 @@ Advance audit (`final/advance/`, 6 sets × 6 worlds): **36/36**, every world gai
 - `src/rendering/cityLayer.ts:417` scaffolds the whole block (deferred).
 - Soak: not run (routed to round-11 Part 1.3 and Part 2.12).
 - The repair-versus-wear reconciliation and the parked `it.fails` test are unchanged from fix round 2.
+
+## R11 play-through, CI audit and package upgrades (2026-12-04)
+
+Owner step 4 ("audit full documentation/game"), the game half, plus the two standing to-dos. Chromium (Playwright) on the production build, desktop 1280×800 and phone 390×844. This is emulation, not a physical device.
+
+### Play-through
+- **Realistic, from one placed band (27 people, year 5):** 153 people at year 101, first nations between years 151 and 183, 15 nations and 3.4k people at year 294. One world only; the calibration window (villages in years 49–126) comes from five seeds (§R11 Part 1.3), so this is not a miss of it.
+- **God mode at era 7 (Early Industrial):** the "Start in the Early Industrial era?" prompt shows; 956k people at year 0, 1.8M at year 46 (about 1.4% a year).
+- **Save and load:** a manual save at year 332 lists in the Load screen and loads back to the same year, people and nations. Console: 0 errors and 0 warnings over the session.
+
+### Bugs found and fixed (each with a test written to fail first)
+| Bug | Cause | Fix and test |
+|---|---|---|
+| A plagued town stayed "sick" for ever (marker, inspector; migrants avoided it) | `diseaseMonthly` returned for towns under 30 people before the epidemic step, so an epidemic in a town the plague shrank below 30 froze | The floor now gates new diseases only (`161fb84`). Probe of 8 plagued towns: 2 stuck (31 months, never) before, all clear by month 10 after. `tests/population/disease.test.ts` "a 25-person town with 3% infected recovers within two years". Towns of 30 or more draw the same random numbers as before. Found through the WebKit e2e failure "the sick-town marker goes when the town recovers". |
+| Save slots said "21 nations" for a world showing "16 nations, 5 tribes" | The slot summary counted every living people | It uses `countPeoples` (the HUD's rule) (`38a6e2f`); `tests/persistence/acid.test.ts` (red: 5 vs 1) |
+| The welcome card told a Realistic player to "press play and watch" an empty world, and Observer players to pick a power | One tutorial for every start | `tutorialSteps(set)` (`38a6e2f`); `tests/ui/tutorial.test.ts` |
+| "1 divine interventions recorded" | Plural not handled | `38a6e2f` |
+| The tool hint showed through the founder picker on phones | The hint's fixed slot sits under the taller picker | No hint while the picker is open (`d98ea06`) |
+
+### Found, not fixed (routed to Part 2)
+- **Chunk seams:** faint lines along render-chunk edges across the map at the overview zoom, and darker blocks in the sea while chunks draw. Part 2.1 (art and zoom tiers).
+- **Headline under the tool controls (desktop):** a news headline card sits behind the active-tool pill and the founder picker and cannot be read while they are open. Part 2 layout and WCAG work.
+- **City pictures** at small towns are a few huts in large, soft pixels. Part 2.5 (postcards).
+- **"Years alive"** counts from the band's placement (year 5), not from the first settlement (about year 150–180). Minor; for the Part 2 inspector pass.
+
+### e2e made deterministic (`161fb84`, `d98ea06`)
+- The sick-town check follows the plagued towns by id (`data-sick-ids`) in sim time, not 20 s of wall time.
+- The pall end is polled (effect time is frame time capped at 0.1 s a frame, `Game.tsx`), not judged after a fixed 3 s.
+- The Reduce-motion hand is judged on its own `hand…` segment of the motion string (CI run on `4bf2e34` failed when another effect's ring ended mid-sampling).
+- The feed-scroll check waits until the list overflows its sheet.
+- Not changed: the Reduce-motion eruption check still compares the whole motion string; its likeliest trigger (the pall outliving a fixed wait) is removed, so it is a residual risk.
+- The a11y count of 87 at `bea1469` is not reproduced: 88/88 in every run since (four runs in this section).
+
+### GitHub Actions audit (standing to-do 1)
+- **CI on `round11`:** 4 failures since the last audit. `84c5b6d`, `04f219c` and `bea1469`: "Mouse wheel is not supported in mobile WebKit", fixed in `9f8a532`. `4bf2e34`: the Reduce-motion hand flake, fixed in `d98ea06`. Every push since `9f8a532` is green.
+- **Pages:** last deploy 2026-12-02 from the main branch (success); `round11` does not deploy (by design: Pages follows a green CI on the main branch).
+- **Long run:** last scheduled run 2026-11-30 on the main branch (success); the next is due on the Monday schedule.
+- **No skipped jobs.** Action versions: all on their latest releases except `actions/setup-node` (v7.1.0 → v7.2.0, pinned by SHA `8fccf15`); CI's Playwright 1.65.1 → 1.65.2.
+
+### Package upgrades (standing to-do 2)
+- `npm audit`: 0 vulnerabilities before and after.
+- Upgraded (exact pins): vitest 5.1.1 → 5.1.2, vite 8.3.8 → 8.4.1, @types/node 26.6.10 → 26.6.11, fake-indexeddb 6.2.8 → 6.2.9. Everything else was already latest.
+
+### Gate after the upgrades (HEAD with the upgrades)
+| Check | Result |
+|---|---|
+| `npx tsc --noEmit` | exit 0 |
+| `npx vitest run --maxWorkers=4` | 97 files; 1058 passed, 1 expected fail (1059) |
+| `npm run build` | exit 0 |
+| e2e | Chromium 145/145, WebKit 145/145 |
+| a11y | Chromium 88/88, WebKit 88/88; 0 moderate/minor findings |
+| `node tools/viewports.mjs` | 0 offscreen, 0 small targets, 0 errors, 0 text < 12 px, 0 targets < 44 px, 0 contrast < AA on every profile |

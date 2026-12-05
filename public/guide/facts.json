@@ -2,15 +2,15 @@
  "generated": "2026-12-05",
  "totals": {
   "srcFiles": 154,
-  "srcLines": 45825,
-  "testFiles": 96,
-  "testCases": 704
+  "srcLines": 45849,
+  "testFiles": 97,
+  "testCases": 709
  },
  "folders": [
   {
    "name": "rendering",
    "files": 34,
-   "lines": 19469,
+   "lines": 19472,
    "deps": {
     "sim": 14,
     "world": 10,
@@ -27,9 +27,9 @@
   {
    "name": "ui",
    "files": 26,
-   "lines": 3480,
+   "lines": 3498,
    "deps": {
-    "sim": 37,
+    "sim": 38,
     "persistence": 7,
     "config": 6,
     "core": 3,
@@ -103,7 +103,7 @@
   {
    "name": "population",
    "files": 10,
-   "lines": 1982,
+   "lines": 1984,
    "deps": {
     "sim": 20,
     "world": 3,
@@ -250,9 +250,9 @@
   {
    "name": "persistence",
    "files": 4,
-   "lines": 764,
+   "lines": 765,
    "deps": {
-    "sim": 4,
+    "sim": 5,
     "config": 3,
     "powers": 1,
     "world": 2,
@@ -622,7 +622,7 @@
   {
    "path": "src/persistence/saves.ts",
    "folder": "persistence",
-   "lines": 291,
+   "lines": 292,
    "about": "Local-first save storage in IndexedDB."
   },
   {
@@ -682,7 +682,7 @@
   {
    "path": "src/population/disease.ts",
    "folder": "population",
-   "lines": 170,
+   "lines": 172,
    "about": "Abstract public-health model."
   },
   {
@@ -934,7 +934,7 @@
   {
    "path": "src/rendering/renderer.ts",
    "folder": "rendering",
-   "lines": 1136,
+   "lines": 1139,
    "about": "Frame renderer. Draws (back to front): cached world chunks (or the far-zoom overview), the overlay, animated tiles (volcanoes, fires, smoke, windmills), living things and agents, traffic derived from real infrastructure and trade, effects, labels, selection an"
   },
   {
@@ -1084,7 +1084,7 @@
   {
    "path": "src/ui/game/Game.tsx",
    "folder": "ui",
-   "lines": 376,
+   "lines": 378,
    "about": ""
   },
   {
@@ -1096,7 +1096,7 @@
   {
    "path": "src/ui/game/Tutorial.tsx",
    "folder": "ui",
-   "lines": 28,
+   "lines": 44,
    "about": ""
   },
   {
@@ -1495,7 +1495,7 @@
   },
   {
    "path": "tests/persistence/acid.test.ts",
-   "cases": 20,
+   "cases": 21,
    "about": "ACID guarantees of the save store (spec 2026-12-04-acid-saves): a failed save leaves the world's device history unchanged (A1), the summary is taken from the same instant as the bytes (C1), a damaged slot is detected on load (C2), autosave picks its slot insid"
   },
   {
@@ -1535,7 +1535,7 @@
   },
   {
    "path": "tests/population/disease.test.ts",
-   "cases": 5,
+   "cases": 6,
    "about": ""
   },
   {
@@ -1717,6 +1717,11 @@
    "path": "tests/ui/targetSize.test.ts",
    "cases": 1,
    "about": "Round 10 addendum (CI #73/#75, axe target-size on WebKit desktop): clickable chips were about 22 px tall on a fine pointer (2 px padding, 13 px text), under WCAG 2.5.8's 24 px minimum where chips sit side by side (a ruler's family links in the person inspector"
+  },
+  {
+   "path": "tests/ui/tutorial.test.ts",
+   "cases": 3,
+   "about": ""
   },
   {
    "path": "tests/world/catastrophes.test.ts",

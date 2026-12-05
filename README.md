@@ -284,7 +284,7 @@ TypeScript 7, Vite 8, Preact 11, Canvas2D, Vitest 5. Runtime dependencies: Preac
 | `npm run dev` / `npm run dev:lan` | Dev server on localhost / also on your LAN (for phones) |
 | `npm run build` | Type-check and build the static site into `dist/` |
 | `npm run preview` / `npm run preview:lan` | Serve the built site on port 4173 |
-| `npm test` | 1,053 unit, integration, counterfactual, round-trip, map-preset and security tests in 96 files (about 13 minutes with 4 workers in the round-11 gate) |
+| `npm test` | 1,058 unit, integration, counterfactual, round-trip, map-preset and security tests in 97 files (about 13 minutes with 4 workers in the round-11 gate) |
 | `npm run e2e` | Browser test on the production build (iPhone 13 emulation and desktop), 145 checks; `BROWSER=webkit npm run e2e` runs them on WebKit (Safari's engine) on phone, desktop and Reduce motion, including the close-up city, people up close, follow and favourites, saves by device, jobs, map effects, the code guide, feed, city pictures, album, CSP and framing; needs `npm run preview` running |
 | `node tools/viewports.mjs` | Layout check on 6 device sizes, failing on text under 12 px, touch targets under 44 px or contrast below WCAG AA |
 | `node tools/design-capture.mjs` | Design-review captures of every screen on 5 devices, with measurements |

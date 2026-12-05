@@ -65,7 +65,7 @@ Three ideas run through the whole code:
 
 The project is TypeScript built with **Vite**. The interface uses **Preact** (a small React). The map is drawn with **Canvas 2D**. Tests use **Vitest** (unit) and **Playwright** (browser).
 
-**Size** (from `node tools/guide-facts.mjs`, round 11): 154 source files, 45,825 lines, and 96 test files plus the browser e2e runner (704 test cases counted from the source; the run count is in VALIDATION). About 42% of the lines are pixel art defined as code (`src/rendering/art/`).
+**Size** (from `node tools/guide-facts.mjs`, round 11): 154 source files, 45,849 lines, and 97 test files plus the browser e2e runner (704 test cases counted from the source; the run count is in VALIDATION). About 42% of the lines are pixel art defined as code (`src/rendering/art/`).
 
 ```mermaid
 flowchart TB
@@ -527,7 +527,7 @@ Panels read the simulation directly and refresh as it runs. Input (`ui/input.ts`
 
 ## 18. Tests, scripts and tools
 
-### Tests (`tests/`, 96 test files; `npm test`)
+### Tests (`tests/`, 97 test files; `npm test`)
 
 | Suite | What it proves |
 |---|---|
