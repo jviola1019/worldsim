@@ -1,5 +1,6 @@
-tier=far p50=33.3 p95=33.4 max=116.8 fps=34.4 frames=344
-tier=mid p50=50.0 p95=66.7 max=133.4 fps=18.7 frames=187
-tier=close p50=16.7 p95=33.4 max=116.6 fps=41.5 frames=415
+tier=far p50=33.3 p95=33.4 max=116.6 fps=34.2 frames=342
+tier=mid p50=50.0 p95=50.1 max=166.7 fps=21.3 frames=213
+tier=close p50=16.7 p95=16.8 max=133.4 fps=56.9 frames=569
 machine=AMD Ryzen 9 5900HX with Radeon Graphics         cores=16
+renderer=ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver) launch=default
 profile=desktop emulated desktop 1920×1080

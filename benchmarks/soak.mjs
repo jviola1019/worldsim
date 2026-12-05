@@ -1,9 +1,12 @@
 // Soak: a Large world in era 10 at Fast speed, the camera cycling far, mid, close (capital), then a
 // pan 3 chunk-widths right and 3 down at close zoom, one step every 20 s. Heap is sampled every minute
 // after a forced GC (HeapProfiler.collectGarbage, Runtime.getHeapUsage).
-//   npm run build && npx vite preview --port 4196 --strictPort &   node benchmarks/soak.mjs --minutes 30 [--profile desktop]
+//   npm run build && npx vite preview --port 4196 --strictPort &   node benchmarks/soak.mjs --minutes 30 [--profile desktop] [--paused]
+// --paused is the control: the same world and camera cycle, but the sim is paused before the cycle starts,
+// so only rendering runs. Comparing it with an unpaused run separates renderer growth from world growth.
+// Every minute the HUD's population and nation count are logged as a world-size proxy (no sim state is read).
 // Pass (up to 30 minutes): no pageerror or crash, and mean(last 5 minutes) < 1.10 × mean(first 5).
-// Longer runs (e.g. --minutes 120) check only the crash and pageerror conditions.
+// Runs under 10 minutes skip the leak check (logged). Longer runs (e.g. --minutes 120) check only the crash and pageerror conditions.
 // Exit 1 on fail.
 import os from 'node:os';
 import { createRequire } from 'node:module';
@@ -17,8 +20,9 @@ const { chromium } = pw;
 const arg = (name, dflt) => { const k = process.argv.indexOf(`--${name}`); return k > 0 ? process.argv[k + 1] : dflt; };
 const minutes = Number(arg('minutes', 30));
 const profileName = arg('profile', 'desktop');
+const paused = process.argv.includes('--paused');
 if (!Number.isInteger(minutes) || minutes < 1 || !['desktop', 'phone'].includes(profileName)) {
-  console.error('usage: soak.mjs --minutes N [--profile desktop|phone]');
+  console.error('usage: soak.mjs --minutes N [--profile desktop|phone] [--paused]');
   process.exit(2);
 }
 const profile = profileName === 'phone' ? phone : desktop;
@@ -32,7 +36,12 @@ await startWorld(page);
 const vp = page.viewportSize();
 const cx = vp.width / 2, cy = vp.height / 2;
 await page.mouse.move(cx, cy);
-console.log(`machine=${os.cpus()[0].model} cores=${os.cpus().length} profile=${profileName} minutes=${minutes}`);
+if (paused) {
+  await page.getByLabel('Paused').click();
+  await page.waitForTimeout(1000);
+  if ((await page.getByLabel('Paused').getAttribute('aria-pressed')) !== 'true') throw new Error('could not pause the sim');
+}
+console.log(`machine=${os.cpus()[0].model} cores=${os.cpus().length} profile=${profileName} minutes=${minutes} sim=${paused ? 'paused' : 'running'}`);
 
 /** Left-drag pans the map at the inspect tool, in drags of at most 400 px. dx/dy are the camera moves. */
 async function panCamera(dx, dy) {
@@ -90,7 +99,11 @@ try {
     const { usedSize } = await cdp.send('Runtime.getHeapUsage');
     const heapMB = usedSize / 1048576;
     heapSamples.push(heapMB);
-    console.log(`minute=${m} heapMB=${heapMB.toFixed(1)} tier=${tier}`);
+    // world-size proxy from the HUD text ("Atomic & Space · 8.0M people · 10 nations", with non-breaking spaces); a save-size proxy is not reachable from the page
+    const hud = await page.locator('.world-card').innerText().catch(() => '');
+    const people = (hud.match(/([\d.,]+[MBKk]?)\s+people/) ?? [])[1] ?? '?';
+    const nations = (hud.match(/(\d+)\s+nations?/) ?? [])[1] ?? '?';
+    console.log(`minute=${m} heapMB=${heapMB.toFixed(1)} tier=${tier} people=${people} nations=${nations}`);
     if (errors.length) throw new Error(`pageerror: ${errors[0]}`);
   }
 } catch (e) {
@@ -103,11 +116,14 @@ if (!failReason && minutes <= 30 && heapSamples.length >= 10) {
   const first = mean(heapSamples.slice(0, 5)), last = mean(heapSamples.slice(-5));
   if (!(last < 1.1 * first)) failReason = `heap grew: mean last 5 ${last.toFixed(1)} MB >= 1.10 x mean first 5 ${first.toFixed(1)} MB`;
   else console.log(`heap first5=${first.toFixed(1)} MB last5=${last.toFixed(1)} MB ratio=${(last / first).toFixed(3)}`);
+} else if (!failReason && minutes < 10) {
+  console.log(`leak check skipped: ${minutes} min run (needs 10 minute samples); pass on crash and pageerror only`);
 } else if (!failReason && minutes <= 30) {
   failReason = `only ${heapSamples.length} heap samples (need 10 for the leak check)`;
 }
 
-console.log(failReason ? `RESULT fail reason=${failReason}` : `RESULT pass reason=${minutes <= 30 ? 'no pageerror or crash; heap mean(last 5) < 1.10 x mean(first 5)' : 'no pageerror or crash (leak check off above 30 min)'}`);
+const passReason = minutes < 10 ? 'no pageerror or crash (leak check skipped under 10 min)' : minutes <= 30 ? 'no pageerror or crash; heap mean(last 5) < 1.10 x mean(first 5)' : 'no pageerror or crash (leak check off above 30 min)';
+console.log(failReason ? `RESULT fail reason=${failReason}` : `RESULT pass reason=${passReason}`);
 await context.close();
 await browser.close();
 process.exit(failReason ? 1 : 0);

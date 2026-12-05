@@ -1,0 +1,33 @@
+machine=AMD Ryzen 9 5900HX with Radeon Graphics         cores=16 profile=desktop minutes=30 sim=paused
+minute=1 heapMB=11.8 tier=close people=8.6M nations=10
+minute=2 heapMB=12.1 tier=far people=8.6M nations=10
+minute=3 heapMB=12.0 tier=pan people=8.6M nations=10
+minute=4 heapMB=12.0 tier=mid people=8.6M nations=10
+minute=5 heapMB=11.9 tier=pan people=8.6M nations=10
+minute=6 heapMB=12.0 tier=close people=8.6M nations=10
+minute=7 heapMB=12.3 tier=far people=8.6M nations=10
+minute=8 heapMB=12.0 tier=pan people=8.6M nations=10
+minute=9 heapMB=12.1 tier=mid people=8.6M nations=10
+minute=10 heapMB=12.0 tier=pan people=8.6M nations=10
+minute=11 heapMB=12.1 tier=close people=8.6M nations=10
+minute=12 heapMB=12.4 tier=far people=8.6M nations=10
+minute=13 heapMB=12.0 tier=pan people=8.6M nations=10
+minute=14 heapMB=12.2 tier=mid people=8.6M nations=10
+minute=15 heapMB=12.1 tier=pan people=8.6M nations=10
+minute=16 heapMB=12.3 tier=close people=8.6M nations=10
+minute=17 heapMB=12.4 tier=far people=8.6M nations=10
+minute=18 heapMB=12.1 tier=pan people=8.6M nations=10
+minute=19 heapMB=12.2 tier=mid people=8.6M nations=10
+minute=20 heapMB=12.1 tier=pan people=8.6M nations=10
+minute=21 heapMB=12.2 tier=close people=8.6M nations=10
+minute=22 heapMB=12.5 tier=far people=8.6M nations=10
+minute=23 heapMB=12.1 tier=pan people=8.6M nations=10
+minute=24 heapMB=12.2 tier=mid people=8.6M nations=10
+minute=25 heapMB=12.1 tier=pan people=8.6M nations=10
+minute=26 heapMB=12.3 tier=close people=8.6M nations=10
+minute=27 heapMB=12.5 tier=far people=8.6M nations=10
+minute=28 heapMB=12.1 tier=pan people=8.6M nations=10
+minute=29 heapMB=12.3 tier=mid people=8.6M nations=10
+minute=30 heapMB=12.2 tier=pan people=8.6M nations=10
+heap first5=12.0 MB last5=12.3 MB ratio=1.026
+RESULT pass reason=no pageerror or crash; heap mean(last 5) < 1.10 x mean(first 5)

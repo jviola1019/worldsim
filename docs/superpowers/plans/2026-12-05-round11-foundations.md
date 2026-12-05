@@ -99,7 +99,7 @@
 - [ ] **Step 1: Write `tier-bench.mjs`.**
   - Setup follows `tools/perf-closeup.mjs`: New world, era 10 slider, map size "Large" (256²; use the New World map-size control), Create, confirm the era dialog, skip the tutorial.
   - Fast speed for 6 s, then normal speed.
-  - **Far:** zoom out fully. **Mid:** about 8 px per tile (wheel until `data-tilePx` is in 6–10). **Close:** "Show capital", then zoom in until `data-tilePx` ≥ 40.
+  - **Far:** zoom out fully. **Mid:** about 8 px per tile (wheel until `data-tile-px` is in 6–10). **Close:** "Show capital", then zoom in until `data-tile-px` ≥ 40.
   - For each tier, wait 2 s, then sample in-page rAF deltas for 10 s and compute p50, p95, max and fps.
   - Phone runs apply `Emulation.setCPUThrottlingRate { rate: 4 }` via CDP.
 
@@ -155,7 +155,7 @@
   - wait for year ≥ 30 at Fast, then pause;
   - stop motion with `reduceMotion` on.
 
-  At five zooms (`data-tilePx` ≈ 2, 8, 23, 40, 96) centred on the first nation's capital, it saves canvas PNGs to a named directory and prints `zoom=<z> sha256=<hash>`.
+  At five zooms (`data-tile-px` ≈ 2, 8, 23, 40, 96) centred on the first nation's capital, it saves canvas PNGs to a named directory and prints `zoom=<z> sha256=<hash>`.
 
   Capture the before set: `node tools/render-shots.mjs before`.
 
@@ -212,7 +212,7 @@
   - **`unpainted` rule:** for each visible chunk rectangle, count it when neither the overview (far), nor a cached terrain chunk, nor the overview patch fallback (`renderer.ts:262`) drew. Publish the count each frame.
 
 - [ ] **Step 3: Add the e2e check.**
-  - Zoom to `data-tilePx` ≈ 20, then send 10 alternating small wheel steps (about ±0.3 px each).
+  - Zoom to `data-tile-px` ≈ 20, then send 10 alternating small wheel steps (about ±0.3 px each).
   - Collect `data-tier` after each step. Expected: at most 1 change.
   - Do the same at about 2.6.
   - Then pan for 5 s at close zoom and assert `data-unpainted` stayed 0 at every 250 ms sample.

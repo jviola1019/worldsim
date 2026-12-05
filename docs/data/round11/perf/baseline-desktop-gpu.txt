@@ -1,0 +1,6 @@
+tier=far p50=16.7 p95=33.4 max=83.3 fps=43.0 frames=430
+tier=mid p50=33.3 p95=50.0 max=99.9 fps=26.9 frames=269
+tier=close p50=16.7 p95=16.8 max=83.3 fps=58.5 frames=585
+machine=AMD Ryzen 9 5900HX with Radeon Graphics         cores=16
+renderer=ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Laptop GPU (0x000024DD) Direct3D11 vs_5_0 ps_5_0, D3D11) launch=gpu (d3d11 flags)
+profile=desktop emulated desktop 1920×1080
