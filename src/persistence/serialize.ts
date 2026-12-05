@@ -15,6 +15,7 @@ import { validFavorites } from '../sim/favorites';
 import type { WorldState } from '../sim/types';
 import { TileMap } from '../world/tilemap';
 import { TERRAIN } from '../world/terrain';
+import { hasCondition } from '../civilizations/condition';
 import { SAVE_VERSION } from '../config/laws';
 import { migrate } from './migrations';
 
@@ -152,8 +153,11 @@ function decodeChecked(bytes: Uint8Array): WorldState {
     throw new SaveError('Save header is corrupted');
   }
   if (!isObj(parsed)) throw new SaveError('Save header is corrupted');
+  const origVersion = parsed.saveVersion ?? 0; // synthLayers only count if a migration added them (read before migrate)
   parsed = migrate(parsed);
   if (!isObj(parsed) || !isObj(parsed.state) || !Array.isArray(parsed.table)) throw new SaveError('Save header is incomplete');
+  const synth: unknown = origVersion < 2 ? parsed.synthLayers ?? [] : [];
+  if (!Array.isArray(synth) || !synth.every((k) => k === 'cond')) throw new SaveError('Save synthesised layers are invalid');
   const st = parsed.state;
   // --- map size bounds every allocation below
   const [W, H] = Array.isArray(st.mapSize) ? st.mapSize : [];
@@ -176,7 +180,7 @@ function decodeChecked(bytes: Uint8Array): WorldState {
     if (e.offset + byteLen(e) > binLen) throw new SaveError('Save data is truncated');
     seen.add(e.key);
   }
-  for (const f of fields) if (!seen.has('map.' + f)) throw new SaveError(`Save is missing map layer "${f}"`);
+  for (const f of fields) if (!seen.has('map.' + f) && !synth.includes(f)) throw new SaveError(`Save is missing map layer "${f}"`);
   // --- state shape
   if (!isInt(st.tick) || !Array.isArray(st.rng) || st.rng.length !== 4 || !st.rng.every((v: unknown) => isInt(v))) throw new SaveError('Save clock or random state is invalid');
   if (!isObj(st.meta) || !isObj(st.laws) || !isObj(st.ids) || !isObj(st.climate) || !isObj(st.milestones) || !isObj(st.stats)) throw new SaveError('Save state is incomplete');
@@ -205,6 +209,7 @@ function decodeChecked(bytes: Uint8Array): WorldState {
     else knowledge.set(Number(e.key.slice(5)), arr as Uint32Array);
   }
   for (let i = 0; i < n; i++) if (map.terrain[i] >= TERRAIN.length) throw new SaveError('Save contains unknown terrain');
+  if (synth.includes('cond')) for (let i = 0; i < n; i++) if (hasCondition(map, i)) map.cond[i] = 255; // v1 saves: standing buildings at full condition
   const w: any = {
     meta: st.meta,
     laws: st.laws,

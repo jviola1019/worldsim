@@ -17,6 +17,7 @@ import { logEvent } from '../history/events';
 import { deriveGovForm, civDisplayName } from '../politics/govforms';
 import { TRAIT_BY_KEY } from '../population/traits';
 import { revealAround } from './knowledge';
+import { BALANCE } from '../config/balance';
 
 export const CIV_COLORS = [
   '#d64545', '#3f7fd6', '#e0b13a', '#3faa5c', '#9b4fd1', '#e07b39', '#2fb3b3', '#d14f9b', '#8a9c2e', '#5560c8',
@@ -163,7 +164,7 @@ export function createCiv(sim: Sim, o: NewCiv): Civ {
     treasury: 0,
     debt: 0,
     taxRate: 0.06,
-    budget: { admin: 0.25, military: 0.22, infrastructure: 0.15, education: 0.05, health: 0.05, research: 0.05, welfare: 0.03, religion: 0.2 },
+    budget: { admin: 0.25, military: 0.22, infrastructure: BALANCE.defaultInfraShare, education: 0.05, health: 0.05, research: 0.05, welfare: 0.03, religion: 0.2 },
     moneySupply: 0,
     priceLevel: 1,
     inflation: 0,

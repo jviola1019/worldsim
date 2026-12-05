@@ -30,6 +30,8 @@ import type { Favorite } from '../../sim/types';
 import { occupations, JOB_GROUPS, GROUP_LABEL, type JobGroup } from '../../economy/occupations';
 import { trafficOf, roadBonusOf, streetBand, STREET_SHARE, PARK_SHARE } from '../../economy/traffic';
 import { homeForms, wealthBuckets } from '../../rendering/cityBlocks';
+import { conditionLabel, rushedShare, hasCondition, repairsQueued } from '../../civilizations/condition';
+import { bldTiles } from '../../civilizations/territory';
 import { eraToTier } from '../../civilizations/buildingTypes';
 
 export type Selection = { kind: 'settlement' | 'civ' | 'person' | 'army' | 'herd' | 'band' | 'tile' | 'religion'; id: number };
@@ -670,6 +672,17 @@ function JobsList({ s, civ }: { s: Settlement; civ: Civ | undefined }) {
   );
 }
 
+/** Condition and rushed share of a city's standing buildings. Hidden for a city with none (its cond is a placeholder). */
+export function ConditionRows({ sim, s }: { sim: Simulation; s: Settlement }) {
+  if (s.cond === undefined || !bldTiles(sim, s.id).some((i) => hasCondition(sim.w.map, i))) return null;
+  return (
+    <div class="section" data-testid="condition">
+      <h3>Buildings</h3>
+      <Kv rows={[['Condition', conditionLabel(s.cond)], ['Rushed share', pct(rushedShare(sim, s))], ['Repairs queued', fmt(repairsQueued(sim, s))]]} />
+    </div>
+  );
+}
+
 /** Homes by form, streets and traffic at their era's rates, and what the city has built (round 7). */
 function CityLife({ sim, s, civ }: { sim: Simulation; s: Settlement; civ: Civ | undefined }) {
   const tier = civ ? eraToTier(civ.era) : 0;
@@ -680,6 +693,7 @@ function CityLife({ sim, s, civ }: { sim: Simulation; s: Settlement; civ: Civ | 
   const works = s.works;
   return (
     <>
+      <ConditionRows sim={sim} s={s} />
       {homes.length > 0 && (
         <div class="section" data-testid="homes">
           <h3>Homes</h3>
@@ -699,7 +713,7 @@ function CityLife({ sim, s, civ }: { sim: Simulation; s: Settlement; civ: Civ | 
       {works && (
         <div class="section" data-testid="works">
           <h3>Building works since founding</h3>
-          <Kv rows={[['New districts', fmt(works.built)], ['Built up (denser homes)', fmt(works.builtUp)], ['Renovated', fmt(works.renovated)], ['Redeveloped for a new use', fmt(works.redeveloped)]]} />
+          <Kv rows={[['New districts', fmt(works.built)], ['Built up (denser homes)', fmt(works.builtUp)], ['Renovated', fmt(works.renovated)], ['Redeveloped for a new use', fmt(works.redeveloped)], ['Repaired', fmt(works.repaired ?? 0)]]} />
         </div>
       )}
     </>

@@ -347,6 +347,44 @@ export const BALANCE = {
   /** [S] Round 10: how much more readily a world pandemic pathogen crosses a link between towns than a local outbreak (travellers and trade). Not fitted: set so pandemics reach most linked towns, as 1918 and COVID-19 reached nearly everywhere; the disease audit reports the reach. */
   pandemicLinkSpread: 10,
 
+  // ---------------- building condition (civilizations/condition.ts)
+  /** [S] Condition a standing building loses per year at the default infrastructure budget: 255/80, so a new building is poor (below condPoor) after about 50 years with no upkeep (building-condition spec §2). */
+  condWearYear: 255 / 80,
+  /** [S] Wear multiplier for a building completed under a rush order (its RUSHED flag): built badly, it wears twice as fast. */
+  condRushWear: 2,
+  /** [S] Share of full condition below which a building is DAMAGED and its city loses housing and output (condFloor at zero, linear). Stylized; no data behind 0.35. */
+  condPoor: 0.35,
+  /** [S] Share of full condition below which a building can collapse; the collapse chance is condCollapseRate per year. */
+  condCollapse: 0.12,
+  /** [S] Yearly chance that a building below condCollapse collapses (the footprint is removed, a few residents die). */
+  condCollapseRate: 0.02,
+  /** [S] Housing and output at zero condition, as a share of full (linear from condPoor). Stylized: the spec's 60 %, no data behind it. */
+  condFloor: 0.6,
+  /** [S] Share of a collapsed house's housing that its residents lose as dead (individual mode rounds up to whole persons). */
+  condCollapseDeath: 0.02,
+  /** [S] Infrastructure budget share at which wear is unchanged; civ.ts newCiv reads it as its default budget, so the two cannot drift apart. */
+  defaultInfraShare: 0.15,
+  /** [S] Disaster damage multiplier gained at zero condition: a roll is ×(1 + condDisaster × (1 − cond/255)), so 2.5 at zero. */
+  condDisaster: 1.5,
+  /** [S] Unrest a city settles at per unit of poorShare (steady state of the monthly unrest update). */
+  condUnrest: 0.15,
+  /** [S] Condition share below which the planner offers to repair a standing building (in place, flags kept). */
+  condRepair: 0.5,
+  /** [S] Score of a repair in the planner's ranked wishes, at the default infrastructure share (urban.ts scales it by share ÷ defaultInfraShare, capped at 1): above a park and a food shortage below a 6 % deficit (2 + 8 × deficit), below crowded housing (3+). Round 11 fix 3: 1.2 let funded cities fall to 0.40 at 150 years; 2.5 holds them at Fair. */
+  repairScore: 2.5,
+  /** [S] Share of a building's labour a repair needs (it reworks the building, it does not rebuild it). */
+  repairLabor: 0.3,
+  /** [S] Share of a building's materials a repair needs. */
+  repairCost: 0.25,
+  /** [S] Condition a repaired building is restored to (share of full). */
+  repairRestore: 0.9,
+  /** [S] Share of normal labour a rushed project needs (builders are pushed harder). A rushed farm upgrade compounds with the farm upgrade's 0.4 labour share (0.4 x rushLabor). */
+  rushLabor: 0.5,
+  /** [S] Share of normal materials a rushed project draws; speed comes from labour, and the cost of haste is the faster wear (condRushWear). */
+  rushMaterials: 0.7,
+  /** [S] Condition a rushed building starts at (share of full): built badly, below a new building. */
+  rushStart: 0.55,
+
   // ---------------- pacing
   /** [T] Most simulation ticks run per rendered frame (adaptive cap; performance only, no effect on history). */
   maxTicksPerFrame: 40,

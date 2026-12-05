@@ -1,0 +1,153 @@
+
+> epoch-civilizations-unbound@0.1.0 e2e
+> node tests/e2e/run-e2e.mjs
+
+engine: chromium
+PASS  new world: exactly three starts (Realistic, God mode, Observer) — Realistic, God mode, Observer
+PASS  new world: the era setting ends at Atomic & Space — "Atomic & Space"
+PASS  new world: a Prehistoric start opens no dialog
+PASS  new world: moving the era to 4 sets 8 starting peoples — peoples 8
+PASS  new world: Create world at era 4 asks first (dialog, title, focus on Cancel, focus stays inside) — shown true, title "Start in the Iron & Classical era?", focus "Cancel", trapped true
+PASS  new world: the era dialog runs its own Tab trap
+PASS  new world: Escape cancels: no world, focus back on Create world — closed true, focus "Create world"
+PASS  new world: confirming starts the world in the Iron & Classical era — New World | Year 0 | Bloom | Iron & Classical · 183k people · 8 nations
+PASS  new world: Alien planet is off in Realistic and open in God mode — realistic disabled true, god enabled true
+PASS  new world: Alien planet off restores fantasy true set before it — alien on true, fantasy before true, after true
+PASS  new world: Alien planet off restores fantasy false set before it — alien on true, fantasy before false, after false
+PASS  new world: no page errors
+PASS  realistic: Slow pace is chosen — true
+PASS  realistic: empty at year 0 with a hint to place the first humans — New World | Year 0 | Bloom | No people yet / No people yet: pick Humans in the Peoples tools and tap dry land near water to place a person.
+PASS  realistic: only grounded tools — Nature,Peoples / Inspect,Humans
+PASS  realistic: the dock offers only Peoples and Nature — Nature,Peoples
+PASS  realistic: every real animal can be placed (24), elephants and seals included — 24 animals
+PASS  realistic: an open hand hovers under the pointer while placing — on
+PASS  realistic: switching to Inspect by keyboard hides the hand — off
+PASS  realistic: dropping humans plays the hand, which then ends — now "fx.hand", later ""
+PASS  realistic: the hand moves (descends, opens, lifts) — hand0y-12; / hand1y-10; / hand1y-10; / hand2y-13; / hand2y-26;
+PASS  realistic: the dropped band is on the map (1 tribe) — New World | Year 0 | Deepwinter | Prehistoric · 1 people · 1 tribe
+PASS  realistic (Reduce motion): an open hand hovers under the pointer while placing — on
+PASS  realistic (Reduce motion): switching to Inspect by keyboard hides the hand — off
+PASS  realistic (Reduce motion): dropping humans plays the hand, which then ends — now "fx.hand", later ""
+PASS  realistic (Reduce motion): the hand is one still frame — hand-still; / hand-still; / hand-still; / hand-still; / hand-still;
+PASS  realistic (Reduce motion): the dropped band is on the map (1 tribe) — New World | Year 0 | Ember | Prehistoric · 1 people · 1 tribe
+PASS  founders: the picker shows two labelled radio groups
+PASS  founders: the arrow key chooses Man in the sex group
+PASS  founders: the live text names the next person (a man, after the arrow key) — Next: a man, young adult
+PASS  founders: one tap places exactly one person (1 people, 1 tribe) — New World | Year 0 | Highsun | Prehistoric · 1 people · 1 tribe
+PASS  founders: after the placed man, the live text names a woman — Next: a woman, young adult
+PASS  founders: the join tap adds exactly one person to the band (2 people, 1 tribe) — New World | Year 0 | Harvest | Prehistoric · 2 people · 1 tribe
+PASS  founders: the hover hand shows the next person
+PASS  narrow 320: HUD card clear of the speed controls, whole, no sideways scroll — {"overlap":false,"sw":320,"cut":false}
+PASS  phone: production CSP is in force — meta CSP present
+PASS  phone: HUD counts tribes at year 0 — New World | Year 0 | Thaw | Prehistoric · 115 people · 5 tribes
+PASS  phone: time advances at max speed — year 0 → 24
+PASS  phone: tool selectable
+PASS  phone: past-borders layer opens
+PASS  phone: nations list renders flags — 6 flags
+PASS  phone: nation overview shows key figures and city pictures — 6 figures, 2 pictures
+PASS  phone: aerial photo shows the close-up city blocks — 2 blocks
+PASS  phone: album tab opens
+PASS  phone: nation tabs on one row, arrow keys, header actions — {"tabs":{"rows":1,"swipes":true},"nextSel":"true","nextFocus":"History","homeSel":"true","head":[true,true]}
+PASS  phone: the Feed tab shows its first post — {"visible":116,"height":116,"offset":74}
+PASS  phone: news feed shows posts — 6 posts (post medium-carving)
+PASS  phone: feed sheet wears its medium — {"sheet":"carving","frame":"carving","bg":"rgb(63, 52, 42)"}
+PASS  phone: feed scrolls as one list — inner scrollers: []; scrollTop 0 → 600
+PASS  phone: switching whose news resets the scroll and the medium — {"top":0,"sheet":"carving","frame":"carving"}
+PASS  phone: close-up city blocks drawn when zoomed in — 1 close-up chunks on screen
+PASS  phone: zoomed in, people are drawn up close — 40 people
+PASS  phone: tapping a person up close opens that person — opened person
+PASS  phone: settlement shows its jobs and its streets and traffic — 7 job rows, traffic panel 1
+PASS  phone: follow and favourite from the panel — follow true, favourite true
+PASS  phone: sheets open with the 200 ms entrance — sheet-up 0.2s
+PASS  phone: an earthquake shows its effect and ring, then it ends — now "fx.quake", later ""
+PASS  phone: the effect animates — 3 of 3 samples changed (last: r100f1;)
+PASS  phone: a plague shows the sickness pall and the sick-town marker (no skull) — fx "fx.pall", sick towns 1
+PASS  phone: the pall drifts and the marker pulses — r43f172;|0.56 / r49f173;|0.66 / r55f174;|0.85 / r62f175;|0.95 / r68f176;|0.89
+PASS  phone: the pall ends — later ""
+PASS  phone: the sick-town marker goes when the town recovers — sick towns 1 → 0
+PASS  phone: an eruption plays the ash column (not the generic explosion) — fx "fx.eruption"
+PASS  phone: the eruption animates (5 samples) — r49f0; / r56f0; / r61f1; / r68f1; / r73f2;
+PASS  phone: IndexedDB save store exists
+PASS  phone: saves are grouped by the device they started on — Started on this device (iPhone · Safari)
+PASS  phone: no CSP violations
+PASS  phone: self-hosted Pixelify Sans loaded
+PASS  phone: no console errors
+PASS  phone: CSP blocks an injected inline script
+PASS  phone: refuses to run inside a cross-origin frame
+PASS  desktop: production CSP is in force — meta CSP present
+PASS  desktop: HUD counts tribes at year 0 — New World | Year 0 | Thaw | Prehistoric · 126 people · 5 tribes
+PASS  desktop: time advances at max speed — year 0 → 15
+PASS  desktop: tool selectable
+PASS  desktop: past-borders layer opens
+PASS  desktop: nations list renders flags — 6 flags
+PASS  desktop: nation overview shows key figures and city pictures — 6 figures, 2 pictures
+PASS  desktop: aerial photo shows the close-up city blocks — 2 blocks
+PASS  desktop: album tab opens
+PASS  desktop: nation tabs on one row, arrow keys, header actions — {"tabs":{"rows":1,"swipes":true},"nextSel":"true","nextFocus":"History","homeSel":"true","head":[true,true]}
+PASS  desktop: the Feed tab shows its first post — {"visible":140,"height":140,"offset":74}
+PASS  desktop: news feed shows posts — 4 posts (post medium-carving)
+PASS  desktop: feed sheet wears its medium — {"sheet":"carving","frame":"carving","bg":"rgb(63, 52, 42)"}
+PASS  desktop: feed scrolls as one list — inner scrollers: []; scrollTop 0 → 241
+PASS  desktop: switching whose news resets the scroll and the medium — {"top":0,"sheet":"carving","frame":"carving"}
+PASS  desktop: close-up city blocks drawn when zoomed in — 1 close-up chunks on screen
+PASS  desktop: zoomed in, people are drawn up close — 40 people
+PASS  desktop: tapping a person up close opens that person — opened person
+PASS  desktop: settlement shows its jobs and its streets and traffic — 7 job rows, traffic panel 1
+PASS  desktop: follow and favourite from the panel — follow true, favourite true
+PASS  desktop: sheets open with the 200 ms entrance — sheet-in 0.2s
+PASS  desktop: an earthquake shows its effect and ring, then it ends — now "fx.quake", later ""
+PASS  desktop: the effect animates — 3 of 3 samples changed (last: r99f1;)
+PASS  desktop: a plague shows the sickness pall and the sick-town marker (no skull) — fx "fx.pall", sick towns 1
+PASS  desktop: the pall drifts and the marker pulses — r43f168;|0.91 / r49f169;|0.94 / r54f170;|0.85 / r60f171;|0.68 / r65f172;|0.57
+PASS  desktop: the pall ends — later ""
+PASS  desktop: the sick-town marker goes when the town recovers — sick towns 1 → 0
+PASS  desktop: an eruption plays the ash column (not the generic explosion) — fx "fx.eruption"
+PASS  desktop: the eruption animates (5 samples) — r49f0; / r55f0; / r61f1; / r67f1; / r73f1;
+PASS  desktop: IndexedDB save store exists
+PASS  desktop: saves are grouped by the device they started on — Started on this device (Windows PC · Chrome)
+PASS  desktop: no CSP violations
+PASS  desktop: self-hosted Pixelify Sans loaded
+PASS  desktop: no console errors
+PASS  desktop: the code guide draws its map and charts with no errors — 23 folders, 5 bars, 0 errors 
+PASS  desktop: CSP blocks an injected inline script
+PASS  desktop: refuses to run inside a cross-origin frame
+PASS  desktop: close-up settles on a 1920x1080 screen (no thrash) — 14 drawn, 0 pending, redraws 14 -> 14, at 21.1 px per tile
+PASS  reduced: production CSP is in force — meta CSP present
+PASS  reduced: HUD counts tribes at year 0 — New World | Year 0 | Thaw | Prehistoric · 112 people · 5 tribes
+PASS  reduced: time advances at max speed — year 0 → 15
+PASS  reduced: tool selectable
+PASS  reduced: past-borders layer opens
+PASS  reduced: nations list renders flags — 5 flags
+PASS  reduced: nation overview shows key figures and city pictures — 6 figures, 2 pictures
+PASS  reduced: aerial photo shows the close-up city blocks — 2 blocks
+PASS  reduced: album tab opens
+PASS  reduced: nation tabs on one row, arrow keys, header actions — {"tabs":{"rows":1,"swipes":true},"nextSel":"true","nextFocus":"History","homeSel":"true","head":[true,true]}
+PASS  reduced: the Feed tab shows its first post — {"visible":116,"height":116,"offset":74}
+PASS  reduced: news feed shows posts — 3 posts (post medium-carving)
+PASS  reduced: feed sheet wears its medium — {"sheet":"carving","frame":"carving","bg":"rgb(63, 52, 42)"}
+PASS  reduced: feed scrolls as one list — inner scrollers: []; scrollTop 0 → 45
+PASS  reduced: switching whose news resets the scroll and the medium — {"top":0,"sheet":"carving","frame":"carving"}
+PASS  reduced: close-up city blocks drawn when zoomed in — 1 close-up chunks on screen
+PASS  reduced: zoomed in, people are drawn up close — 40 people
+PASS  reduced: tapping a person up close opens that person — opened person
+PASS  reduced: settlement shows its jobs and its streets and traffic — 7 job rows, traffic panel 1
+PASS  reduced: follow and favourite from the panel — follow true, favourite true
+PASS  reduced: sheets do not animate under Reduce motion — none 0s
+PASS  reduced: an earthquake shows its effect and ring, then it ends — now "fx.quake", later ""
+PASS  reduced: under Reduce motion the effect is a still marker — 0 of 3 samples changed
+PASS  reduced: a plague shows the sickness pall and the sick-town marker (no skull) — fx "fx.pall", sick towns 1
+PASS  reduced: under Reduce motion the pall and the marker are still — r96f0;|0.90 / r96f0;|0.90 / r96f0;|0.90 / r96f0;|0.90 / r96f0;|0.90
+PASS  reduced: the pall ends — later ""
+PASS  reduced: the sick-town marker goes when the town recovers — sick towns 1 → 0
+PASS  reduced: an eruption plays the ash column (not the generic explosion) — fx "fx.eruption"
+PASS  reduced: under Reduce motion the eruption is one still — r128f2; / r128f2; / r128f2; / r128f2; / r128f2;
+PASS  reduced: IndexedDB save store exists
+PASS  reduced: saves are grouped by the device they started on — Started on this device (Windows PC · Chrome)
+PASS  reduced: no CSP violations
+PASS  reduced: self-hosted Pixelify Sans loaded
+PASS  reduced: no console errors
+PASS  reduced: CSP blocks an injected inline script
+PASS  reduced: refuses to run inside a cross-origin frame
+
+145/145 checks passed
+E2E_EXIT=0

@@ -1,0 +1,28 @@
+
+ RUN  v5.1.1 C:/Users/jviol/AppData/Local/Temp/claude/1a355c93242dd724/160e87cf-1706-4801-bec2-47571465e7ca/scratchpad/wt-cond
+
+ ❯ tests/civilizations/fundedCondition.test.ts (2 tests | 1 failed) 92646ms
+   ❯ funded cities hold Fair (band B5) (2)
+     × a nation at the default infrastructure share keeps its cities at Fair (mean >= 0.5) after 150 years 48039ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/civilizations/fundedCondition.test.ts > funded cities hold Fair (band B5) > a nation at the default infrastructure share keeps its cities at Fair (mean >= 0.5) after 150 years
+AssertionError: expected 0.39638190705907644 to be greater than or equal to 0.5
+ ❯ tests/civilizations/fundedCondition.test.ts:29:64
+     27| describe('funded cities hold Fair (band B5)', () => {
+     28|   it('a nation at the default infrastructure share keeps its cities at…
+     29|     expect(meanConditionAfter(BALANCE.defaultInfraShare, 150)).toBeGre…
+       |                                                                ^
+     30|   }, 300000);
+     31|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  12:20:06
+   Duration  94.16s (tests 99%, transform 1%)
+
+RED_EXIT 1

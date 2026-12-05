@@ -45,9 +45,9 @@ Items marked **(proposal)** are my choices and can be changed. Every new coeffic
 
 - **When a city rushes:** `planConstruction` already picks one project per settlement. It marks the project `rush: true` when **pressure × propensity ≥ 1**.
 - **Pressure** is the largest of:
-  - homeless share ÷ 0.15;
+  - homeless share ÷ 0.15, **capped at 1** (owner ruling 2026-12-04, R-C7: homelessness alone cannot push a city past the rush line; the nation's own lean, its propensity from institutions and ethos, still can, so a nation above propensity 1 rushes under full homelessness pressure);
   - rebuilding within 5 years of a disaster, war damage or a sack;
-  - a capital growing faster than 3 %/yr.
+  - a capital growing faster than 3 %/yr (uncapped; not covered by the ruling).
 - **Propensity** comes from the city's **current** nation, read every time it plans:
   - It rises with `centralization`, `stateEconomy` and `militaryInfluence`.
   - It falls with `ruleOfLaw`, `liberties` and `competition`.
@@ -104,10 +104,11 @@ The intended story in play:
    - rush propensity before and after each transfer.
 
    Its acceptance bands **(proposal)**, set before the run:
-   - rushed buildings make up most collapses;
+   - ~~rushed buildings make up most collapses~~ **Changed by the owner on 2026-12-03 (B1):** rushed buildings collapse at least 2x as often as non-rushed ones (collapse hazard per standing building-year, rushed against not). Reason: rushed buildings are a small share of building-years (0.6-1.3 % measured on the era-7 set before the repair change; 1.0-1.4 % after it), so a majority of collapses would need 14-28 % rushed.
    - authoritarian and command nations rush more than democracies;
    - at least one city failure or transfer appears across the 6 worlds;
-   - no world loses more than 10 % of housing to condition alone in 300 years.
+   - no world loses more than 10 % of housing to condition alone in 300 years;
+   - **Added by the owner on 2026-12-03 (B5):** funded cities hold Fair. The mean condition of settlements in nations at or above the default infrastructure share is at least 0.5 at the horizon, in every world, reported per world.
 4. **Regression:** the full suite, advance-audit, mode-audit and the life audit, compared with the round-11 baseline.
 5. **Performance:** the yearly pass covers only tile lists. The frame budget and soak are measured with the plan's soak harness.
 6. **UI:** a Playwright screenshot of the inspector condition row; an axe pass; keyboard reachability.

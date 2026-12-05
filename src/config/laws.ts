@@ -4,7 +4,7 @@ import { DEFAULT_GEN } from '../world/worldgen';
 import { mapShape, type MapShape } from '../world/mapShapes';
 
 export const ENGINE_VERSION = '0.1.0';
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
 export function defaultLaws(): WorldLaws {
   return {

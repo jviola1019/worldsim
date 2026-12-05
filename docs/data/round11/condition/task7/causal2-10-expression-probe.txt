@@ -1,0 +1,13 @@
+researchRate 243.7890
+preTarget  postTarget compass
+test expression (progress(cb, new Set()) - pb0): 337.5067
+matched skip set (progress(cb, skipB) - pb0): 0.0000
+chariots: start 155.02 end 155.02
+standing_army: start 17.30 end 17.30
+urban_planning: start 171.17 end 171.17
+fortifications: start 0.00 end 0.00
+siege_engines: start 0.00 end 0.00
+coinage: start 0.00 end 0.00
+classical_medicine: start 46.55 end 46.55
+cavalry_tactics: start 0.00 end 0.00
+compass: start 93.72 end 337.51 (skipped by the arm)

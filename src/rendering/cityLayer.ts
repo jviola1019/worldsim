@@ -407,6 +407,19 @@ export class CityLayer {
       if (l.kind === 'house' && tier >= 6 && h % 4 === 0 && l.w >= 9) this.atlas.draw(ctx, 'lot.pool.0', ox + l.x + 2, oy + l.y + 3);
       if ((l.kind === 'house' || l.kind === 'apartment') && tier >= 5 && h % 3 === 0) this.atlas.draw(ctx, `lot.car.h.${h % 3}`, ox + l.x + l.w - 3, oy + l.y + l.h - 1);
     }
+    // worn: a 25 % dark wash over the roofs and crack lines; a repair in progress: scaffold poles and bars round each home
+    if (plan.worn) {
+      ctx.fillStyle = 'rgba(0,0,0,0.25)';
+      for (const w of plan.wash ?? []) ctx.fillRect(ox + w.x, oy + w.y, w.w, w.h);
+      ctx.fillStyle = '#2b2622';
+      for (const k of plan.cracks ?? []) ctx.fillRect(ox + k.x, oy + k.y, 1, 3);
+    }
+    if (plan.scaffold) for (const l of plan.lots) {
+      ctx.fillStyle = '#a0743f';
+      ctx.fillRect(ox + l.x, oy + l.y, 1, l.h);
+      ctx.fillRect(ox + l.x + l.w - 1, oy + l.y, 1, l.h);
+      ctx.fillRect(ox + l.x, oy + l.y + (l.h >> 1), l.w, 1);
+    }
     for (const t of plan.trees) this.atlas.draw(ctx, `lot.tree.${t.size}`, ox + t.x, oy + t.y + 3 + t.size * 2);
     // street furniture on paved streets
     if (tier >= 5) for (const s of plan.streets) if (s.sidewalk) {

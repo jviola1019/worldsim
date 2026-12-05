@@ -36,6 +36,7 @@ export const BLDF = {
   HISTORIC: 1 << 4, // protected landmark (survives modernization)
   DAMAGED: 1 << 5,
   ABANDONED: 1 << 6,
+  RUSHED: 1 << 7, // built under a rush order (lower condition, see civilizations/condition.ts)
 } as const;
 
 export class TileMap {
@@ -71,6 +72,8 @@ export class TileMap {
   bld: Uint8Array;
   /** Building flags & tier (see BLDF). */
   bldFlags: Uint8Array;
+  /** Building condition 0..255 on anchor tiles (255 = new; see civilizations/condition.ts). */
+  cond: Uint8Array;
   /** Local pollution 0..255. */
   pollution: Uint8Array;
   /** Fire intensity 0..255 (0 = not burning). */
@@ -98,6 +101,7 @@ export class TileMap {
     this.infra = new Uint16Array(n);
     this.bld = new Uint8Array(n);
     this.bldFlags = new Uint8Array(n);
+    this.cond = new Uint8Array(n);
     this.pollution = new Uint8Array(n);
     this.fire = new Uint8Array(n);
     this.hazard = new Uint8Array(n);
@@ -106,7 +110,7 @@ export class TileMap {
   /** Names of all typed-array fields, used by serialization. */
   static readonly FIELDS = [
     'elev', 'terrain', 'moist', 'temp', 'fert', 'veg', 'river', 'flow', 'dep', 'depAmt',
-    'owner', 'settle', 'infra', 'bld', 'bldFlags', 'pollution', 'fire', 'hazard',
+    'owner', 'settle', 'infra', 'bld', 'bldFlags', 'cond', 'pollution', 'fire', 'hazard',
   ] as const;
 
   idx(x: number, y: number): number {

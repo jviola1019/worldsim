@@ -43,6 +43,10 @@ export interface BlockContext {
   ineq?: number;
   /** Round 7: the settlement's park districts as a share of its city districts, in 2% steps (0–25). */
   parks?: number;
+  /** Round 11: the anchor is DAMAGED (condition below condPoor): roofs darken and crack. */
+  worn?: boolean;
+  /** Round 11: a repair is under way on this building: scaffolding goes up. */
+  scaffold?: boolean;
 }
 
 /** Round 7: the forms homes take past huts and caves (drawn with the lot sprites, sized by plot). */
@@ -85,6 +89,12 @@ export interface BlockPlan {
   /** Grounds of civic and industrial blocks: sports fields, car parks, work yards, courtyards. */
   features: Feature[];
   trees: { x: number; y: number; size: 0 | 1 | 2 }[];
+  worn?: boolean;
+  scaffold?: boolean;
+  /** Round 11: the roof wash of a worn block: the top half of each home lot. */
+  wash?: { x: number; y: number; w: number; h: number }[];
+  /** Round 11: crack lines on a worn block's home lots (from the tile hash). */
+  cracks?: { x: number; y: number }[];
 }
 
 /** Paved, cobbled, dirt, sidewalk and lane-mark colours (also used by the e2e pixel samplers). */
@@ -174,6 +184,8 @@ export function blockContext(sim: Sim, i: number): BlockContext | null {
     h: hash3(x, y, 61),
     ...(civ ? wealthBuckets(civ.econ.livingStandard, civ.econ.inequality) : { wealth: 0, ineq: 0 }),
     parks: s ? parkStep(s.bld) : 0,
+    worn: (m.bldFlags[i] & BLDF.DAMAGED) !== 0,
+    scaffold: !!s?.construction && (!!s.construction.repair || !!s.construction.rush) && s.construction.tile === i,
   };
 }
 
@@ -194,6 +206,7 @@ export function blockSignature(c: BlockContext): number {
   for (const k of c.nb) s = (s * 5 + KINDS.indexOf(k)) | 0;
   s = (s * 7 + c.road) | 0;
   s = (s * 17 + (c.wealth ?? 0) * 5 + (c.ineq ?? 0)) | 0;
+  s = (s * 4 + (c.worn ? 1 : 0) + (c.scaffold ? 2 : 0)) | 0;
   return (s * 31 + (c.parks ?? 0)) >>> 0;
 }
 
@@ -324,7 +337,7 @@ function groundFor(c: BlockContext, yard: Lot['yard']): string {
 }
 
 export function composeBlock(c: BlockContext): BlockPlan {
-  const plan: BlockPlan = { ground: '', streets: [], edges: [], lots: [], features: [], trees: [] };
+  const plan: BlockPlan = { ground: '', streets: [], edges: [], lots: [], features: [], trees: [], worn: !!c.worn, scaffold: !!c.scaffold };
   const st = streetFor(c.tier);
   const grid = c.tier >= 5;
   // E and S streets are owned by this block; W and N streets belong to the neighbour on that side.
@@ -401,10 +414,22 @@ export function composeBlock(c: BlockContext): BlockPlan {
     const th = hash3(c.h, t, 43);
     plan.trees.push({ x: ux0 + (th % Math.max(1, W)), y: uy0 + ((th >> 8) % Math.max(1, H)), size: ((th >> 16) % 3) as 0 | 1 | 2 });
   }
+  // worn: a roof wash on each home lot, and 2 or 3 crack lines on home lots, placed from the tile hash
+  if (c.worn) {
+    const homes = plan.lots.filter((l) => HOME_KINDS.has(l.kind));
+    plan.wash = homes.map((l) => ({ x: l.x, y: l.y, w: l.w, h: l.h >> 1 }));
+    const cracks: { x: number; y: number }[] = [];
+    const n = 2 + (rnd(c, 70) < 0.5 ? 1 : 0);
+    for (let k = 0; homes.length && k < n; k++) {
+      const l = homes[Math.floor(rnd(c, 71 + k * 3) * homes.length)];
+      cracks.push({ x: l.x + 1 + Math.floor(rnd(c, 72 + k * 3) * Math.max(1, l.w - 2)), y: l.y + 1 + Math.floor(rnd(c, 73 + k * 3) * Math.max(1, l.h - 4)) });
+    }
+    if (cracks.length) plan.cracks = cracks;
+  }
   return plan;
 }
 
-const HOME_KINDS = new Set<LotKind>(['hut', 'house', 'rowhouse', 'apartment', 'tower']);
+export const HOME_KINDS = new Set<LotKind>(['hut', 'house', 'rowhouse', 'apartment', 'tower']);
 const FIELD_CIVIC = new Set<number>([B.SCHOOL, B.UNIVERSITY, B.LIBRARY]);
 const PARK_CIVIC = new Set<number>([B.HOSPITAL, B.LAB, B.DATA_CENTER]);
 

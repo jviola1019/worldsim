@@ -1,0 +1,36 @@
+
+ RUN  v5.1.1 C:/Users/jviol/AppData/Local/Temp/claude/1a355c93242dd724/160e87cf-1706-4801-bec2-47571465e7ca/scratchpad/wt-cond
+
+ ❯ tests/civilizations/ethos.test.ts (9 tests | 1 failed) 529459ms
+   ❯ divergence and settlement (2)
+     × most settlements stand on or beside water (rivers, lakes, coasts) 246098ms
+(node:41668) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:43300) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/civilizations/ethos.test.ts > divergence and settlement > most settlements stand on or beside water (rivers, lakes, coasts)
+TestTimeoutError: Test timed out in 240000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/civilizations/ethos.test.ts:145:3
+    143|   }, 300000);
+    144|
+    145|   it('most settlements stand on or beside water (rivers, lakes, coasts…
+       |   ^
+    146|     // Measured over 8 seeds x 250 years: 82.4% of settlements by wate…
+    147|     // water weighting in settling and expansion moved this by under o…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 84 passed (85)
+      Tests  1 failed | 943 passed (944)
+   Start at  10:55:15
+   Duration  967.25s (tests 89%, import 11%)
+
+    Isolate  85 workers spawned · ~2.56s startup each (spawn + environment, per file)
+             at least ~24.63s faster with isolate: false — reuses workers across files instead of one per file
+
+VITEST_EXIT 1

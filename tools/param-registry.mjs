@@ -5,7 +5,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const src = readFileSync('src/config/balance.ts', 'utf8');
-const lines = src.split('\n');
+const lines = src.split(/\r?\n/); // CRLF working copies (core.autocrlf) keep a \r on each line
 const start = lines.findIndex((l) => l.startsWith('export const BALANCE'));
 const rows = [];
 let section = 'General';

@@ -1,0 +1,167 @@
+
+== world 0 (cond-a), start era 1, 300 years
+year 0: 0 standing buildings; cond histogram (bins of 32): 
+trajectory:
+  y 25: standing     7, mean cond 0.828, poor 0.00 %, below repair 0.00 %, rushed 0.00 %, cohort alive 0/0 (poor n/a %)
+  y 50: standing     8, mean cond 0.697, poor 0.00 %, below repair 0.00 %, rushed 0.00 %, cohort alive 0/0 (poor n/a %)
+  y 75: standing    11, mean cond 0.746, poor 0.00 %, below repair 0.00 %, rushed 0.00 %, cohort alive 0/0 (poor n/a %)
+  y100: standing    21, mean cond 0.762, poor 0.00 %, below repair 0.00 %, rushed 0.00 %, cohort alive 0/0 (poor n/a %)
+  y125: standing    33, mean cond 0.768, poor 0.00 %, below repair 0.00 %, rushed 0.00 %, cohort alive 0/0 (poor n/a %)
+  y150: standing    45, mean cond 0.757, poor 0.00 %, below repair 0.00 %, rushed 0.00 %, cohort alive 0/0 (poor n/a %)
+  y175: standing    79, mean cond 0.767, poor 0.00 %, below repair 1.27 %, rushed 0.00 %, cohort alive 0/0 (poor n/a %)
+  y200: standing   139, mean cond 0.753, poor 1.44 %, below repair 5.76 %, rushed 0.00 %, cohort alive 0/0 (poor n/a %)
+  y225: standing   189, mean cond 0.605, poor 16.93 %, below repair 29.63 %, rushed 0.00 %, cohort alive 0/0 (poor n/a %)
+  y250: standing   288, mean cond 0.660, poor 19.44 %, below repair 22.92 %, rushed 2.08 %, cohort alive 0/0 (poor n/a %)
+  y275: standing   389, mean cond 0.662, poor 7.71 %, below repair 10.03 %, rushed 1.29 %, cohort alive 0/0 (poor n/a %)
+  y300: standing   557, mean cond 0.713, poor 7.00 %, below repair 12.39 %, rushed 1.44 %, cohort alive 0/0 (poor n/a %)
+cohort (buildings standing at year 0) first reaches half poor: never
+nations (end):
+  2 monarchy: infra 20.1 % vs default 15 % → wear ×0.83, settlements 8
+  3 oligarchy: infra 15.8 % vs default 15 % → wear ×0.97, settlements 9
+  4 chiefdom: infra 21.0 % vs default 15 % → wear ×0.80, settlements 6
+  5 oligarchy: infra 14.3 % vs default 15 % → wear ×1.02, settlements 9
+rushed share of standing building-years: 1.04 %
+repairs (rise > 50 in a year, tile proxy): 515; works.repaired counter: 434; below-repair building-years: 5212; settlement-years with a failing building: 1125; of which repairing: 170 (chosen repair projects in progress at year end)
+worst housing loss to condFactor this run: 1.22 %
+planning state (settlement-years 4974): propensity median 0.502, p90 0.860, max 0.868; pressure median 0.000, p90 0.794, max 6.667; product median 0.000, p90 0.559, max 5.790
+
+== world 1 (cond-b), start era 1, 300 years
+year 0: 0 standing buildings; cond histogram (bins of 32): 
+trajectory:
+  y 25: standing     6, mean cond 0.832, poor 0.00 %, below repair 0.00 %, rushed 0.00 %, cohort alive 0/0 (poor n/a %)
+  y 50: standing     7, mean cond 0.654, poor 0.00 %, below repair 0.00 %, rushed 0.00 %, cohort alive 0/0 (poor n/a %)
+  y 75: standing    12, mean cond 0.726, poor 0.00 %, below repair 0.00 %, rushed 8.33 %, cohort alive 0/0 (poor n/a %)
+  y100: standing    32, mean cond 0.808, poor 0.00 %, below repair 3.13 %, rushed 9.38 %, cohort alive 0/0 (poor n/a %)
+  y125: standing    36, mean cond 0.750, poor 0.00 %, below repair 2.78 %, rushed 8.33 %, cohort alive 0/0 (poor n/a %)
+  y150: standing    47, mean cond 0.731, poor 0.00 %, below repair 0.00 %, rushed 8.51 %, cohort alive 0/0 (poor n/a %)
+  y175: standing    70, mean cond 0.763, poor 0.00 %, below repair 0.00 %, rushed 7.14 %, cohort alive 0/0 (poor n/a %)
+  y200: standing   107, mean cond 0.757, poor 0.93 %, below repair 0.93 %, rushed 1.87 %, cohort alive 0/0 (poor n/a %)
+  y225: standing   166, mean cond 0.721, poor 0.60 %, below repair 9.04 %, rushed 1.20 %, cohort alive 0/0 (poor n/a %)
+  y250: standing   268, mean cond 0.686, poor 10.07 %, below repair 21.64 %, rushed 0.75 %, cohort alive 0/0 (poor n/a %)
+  y275: standing   374, mean cond 0.681, poor 9.89 %, below repair 15.24 %, rushed 2.41 %, cohort alive 0/0 (poor n/a %)
+  y300: standing   516, mean cond 0.751, poor 0.00 %, below repair 0.58 %, rushed 1.16 %, cohort alive 0/0 (poor n/a %)
+cohort (buildings standing at year 0) first reaches half poor: never
+nations (end):
+  1 tribe: infra 16.5 % vs default 15 % → wear ×0.95, settlements 6
+  2 tribe: infra 21.0 % vs default 15 % → wear ×0.80, settlements 7
+  3 oligarchy: infra 15.1 % vs default 15 % → wear ×1.00, settlements 10
+  4 chiefdom: infra 17.8 % vs default 15 % → wear ×0.91, settlements 5
+  5 monarchy: infra 16.6 % vs default 15 % → wear ×0.95, settlements 9
+rushed share of standing building-years: 2.52 %
+repairs (rise > 50 in a year, tile proxy): 597; works.repaired counter: 533; below-repair building-years: 2863; settlement-years with a failing building: 630; of which repairing: 98 (chosen repair projects in progress at year end)
+worst housing loss to condFactor this run: 0.54 %
+planning state (settlement-years 5429): propensity median 0.691, p90 0.935, max 0.974; pressure median 0.000, p90 0.722, max 8.333; product median 0.000, p90 0.509, max 3.499
+
+== world 2 (cond-c), start era 1, 300 years
+year 0: 0 standing buildings; cond histogram (bins of 32): 
+trajectory:
+  y 25: standing     4, mean cond 0.777, poor 0.00 %, below repair 0.00 %, rushed 0.00 %, cohort alive 0/0 (poor n/a %)
+  y 50: standing     8, mean cond 0.778, poor 0.00 %, below repair 0.00 %, rushed 0.00 %, cohort alive 0/0 (poor n/a %)
+  y 75: standing    12, mean cond 0.707, poor 0.00 %, below repair 0.00 %, rushed 0.00 %, cohort alive 0/0 (poor n/a %)
+  y100: standing    29, mean cond 0.821, poor 0.00 %, below repair 0.00 %, rushed 0.00 %, cohort alive 0/0 (poor n/a %)
+  y125: standing    41, mean cond 0.743, poor 0.00 %, below repair 2.44 %, rushed 2.44 %, cohort alive 0/0 (poor n/a %)
+  y150: standing    61, mean cond 0.751, poor 0.00 %, below repair 1.64 %, rushed 1.64 %, cohort alive 0/0 (poor n/a %)
+  y175: standing    78, mean cond 0.732, poor 0.00 %, below repair 1.28 %, rushed 1.28 %, cohort alive 0/0 (poor n/a %)
+  y200: standing   114, mean cond 0.761, poor 1.75 %, below repair 3.51 %, rushed 0.88 %, cohort alive 0/0 (poor n/a %)
+  y225: standing   187, mean cond 0.734, poor 3.21 %, below repair 7.49 %, rushed 0.53 %, cohort alive 0/0 (poor n/a %)
+  y250: standing   283, mean cond 0.711, poor 3.53 %, below repair 8.83 %, rushed 0.35 %, cohort alive 0/0 (poor n/a %)
+  y275: standing   384, mean cond 0.677, poor 7.29 %, below repair 15.63 %, rushed 1.56 %, cohort alive 0/0 (poor n/a %)
+  y300: standing   493, mean cond 0.691, poor 6.69 %, below repair 10.14 %, rushed 3.45 %, cohort alive 0/0 (poor n/a %)
+cohort (buildings standing at year 0) first reaches half poor: never
+nations (end):
+  1 tribe: infra 16.4 % vs default 15 % → wear ×0.95, settlements 7
+  2 oligarchy: infra 14.7 % vs default 15 % → wear ×1.01, settlements 9
+  3 monarchy: infra 21.0 % vs default 15 % → wear ×0.80, settlements 10
+  4 monarchy: infra 14.7 % vs default 15 % → wear ×1.01, settlements 9
+  5 chiefdom: infra 13.9 % vs default 15 % → wear ×1.04, settlements 5
+rushed share of standing building-years: 1.32 %
+repairs (rise > 50 in a year, tile proxy): 576; works.repaired counter: 534; below-repair building-years: 2978; settlement-years with a failing building: 730; of which repairing: 137 (chosen repair projects in progress at year end)
+worst housing loss to condFactor this run: 1.90 %
+planning state (settlement-years 6256): propensity median 0.472, p90 0.697, max 0.730; pressure median 0.000, p90 0.720, max 6.667; product median 0.000, p90 0.424, max 3.620
+
+== world 3 (cond-d), start era 1, 300 years
+year 0: 0 standing buildings; cond histogram (bins of 32): 
+trajectory:
+  y 25: standing     5, mean cond 0.828, poor 0.00 %, below repair 0.00 %, rushed 0.00 %, cohort alive 0/0 (poor n/a %)
+  y 50: standing     8, mean cond 0.700, poor 0.00 %, below repair 0.00 %, rushed 0.00 %, cohort alive 0/0 (poor n/a %)
+  y 75: standing    12, mean cond 0.748, poor 0.00 %, below repair 0.00 %, rushed 16.67 %, cohort alive 0/0 (poor n/a %)
+  y100: standing    24, mean cond 0.775, poor 0.00 %, below repair 0.00 %, rushed 8.33 %, cohort alive 0/0 (poor n/a %)
+  y125: standing    46, mean cond 0.770, poor 2.17 %, below repair 4.35 %, rushed 4.35 %, cohort alive 0/0 (poor n/a %)
+  y150: standing    68, mean cond 0.741, poor 0.00 %, below repair 0.00 %, rushed 2.94 %, cohort alive 0/0 (poor n/a %)
+  y175: standing   100, mean cond 0.758, poor 0.00 %, below repair 3.00 %, rushed 2.00 %, cohort alive 0/0 (poor n/a %)
+  y200: standing   128, mean cond 0.696, poor 6.25 %, below repair 11.72 %, rushed 1.56 %, cohort alive 0/0 (poor n/a %)
+  y225: standing   195, mean cond 0.656, poor 11.28 %, below repair 24.10 %, rushed 2.05 %, cohort alive 0/0 (poor n/a %)
+  y250: standing   292, mean cond 0.648, poor 16.10 %, below repair 27.40 %, rushed 3.42 %, cohort alive 0/0 (poor n/a %)
+  y275: standing   435, mean cond 0.635, poor 18.62 %, below repair 22.76 %, rushed 2.30 %, cohort alive 0/0 (poor n/a %)
+  y300: standing   713, mean cond 0.720, poor 6.45 %, below repair 14.59 %, rushed 1.96 %, cohort alive 0/0 (poor n/a %)
+cohort (buildings standing at year 0) first reaches half poor: never
+nations (end):
+  1 oligarchy: infra 15.7 % vs default 15 % → wear ×0.98, settlements 9
+  2 oligarchy: infra 19.5 % vs default 15 % → wear ×0.85, settlements 10
+  3 tribe: infra 13.8 % vs default 15 % → wear ×1.04, settlements 7
+  4 monarchy: infra 15.5 % vs default 15 % → wear ×0.98, settlements 11
+  5 oligarchy: infra 16.4 % vs default 15 % → wear ×0.95, settlements 10
+rushed share of standing building-years: 2.70 %
+repairs (rise > 50 in a year, tile proxy): 529; works.repaired counter: 385; below-repair building-years: 7066; settlement-years with a failing building: 1210; of which repairing: 70 (chosen repair projects in progress at year end)
+worst housing loss to condFactor this run: 1.60 %
+planning state (settlement-years 6149): propensity median 0.521, p90 0.658, max 0.924; pressure median 0.000, p90 0.724, max 6.108; product median 0.000, p90 0.443, max 3.978
+
+== world 4 (cond-e), start era 1, 300 years
+year 0: 0 standing buildings; cond histogram (bins of 32): 
+trajectory:
+  y 25: standing     5, mean cond 0.768, poor 0.00 %, below repair 0.00 %, rushed 0.00 %, cohort alive 0/0 (poor n/a %)
+  y 50: standing     7, mean cond 0.718, poor 0.00 %, below repair 0.00 %, rushed 14.29 %, cohort alive 0/0 (poor n/a %)
+  y 75: standing    12, mean cond 0.796, poor 0.00 %, below repair 0.00 %, rushed 16.67 %, cohort alive 0/0 (poor n/a %)
+  y100: standing    23, mean cond 0.752, poor 8.70 %, below repair 13.04 %, rushed 8.70 %, cohort alive 0/0 (poor n/a %)
+  y125: standing    37, mean cond 0.728, poor 5.41 %, below repair 5.41 %, rushed 2.70 %, cohort alive 0/0 (poor n/a %)
+  y150: standing    53, mean cond 0.680, poor 9.43 %, below repair 11.32 %, rushed 1.89 %, cohort alive 0/0 (poor n/a %)
+  y175: standing    70, mean cond 0.664, poor 12.86 %, below repair 12.86 %, rushed 1.43 %, cohort alive 0/0 (poor n/a %)
+  y200: standing    99, mean cond 0.666, poor 8.08 %, below repair 12.12 %, rushed 1.01 %, cohort alive 0/0 (poor n/a %)
+  y225: standing   153, mean cond 0.724, poor 1.31 %, below repair 9.15 %, rushed 1.31 %, cohort alive 0/0 (poor n/a %)
+  y250: standing   208, mean cond 0.672, poor 6.25 %, below repair 15.38 %, rushed 3.37 %, cohort alive 0/0 (poor n/a %)
+  y275: standing   303, mean cond 0.679, poor 12.87 %, below repair 15.84 %, rushed 2.97 %, cohort alive 0/0 (poor n/a %)
+  y300: standing   501, mean cond 0.731, poor 6.79 %, below repair 10.38 %, rushed 3.19 %, cohort alive 0/0 (poor n/a %)
+cohort (buildings standing at year 0) first reaches half poor: never
+nations (end):
+  1 oligarchy: infra 20.3 % vs default 15 % → wear ×0.82, settlements 9
+  2 oligarchy: infra 21.1 % vs default 15 % → wear ×0.80, settlements 10
+  3 tribe: infra 20.4 % vs default 15 % → wear ×0.82, settlements 5
+  4 chiefdom: infra 14.9 % vs default 15 % → wear ×1.00, settlements 7
+  5 monarchy: infra 15.7 % vs default 15 % → wear ×0.98, settlements 9
+rushed share of standing building-years: 3.12 %
+repairs (rise > 50 in a year, tile proxy): 443; works.repaired counter: 396; below-repair building-years: 3665; settlement-years with a failing building: 988; of which repairing: 220 (chosen repair projects in progress at year end)
+worst housing loss to condFactor this run: 4.11 %
+planning state (settlement-years 5589): propensity median 0.529, p90 0.833, max 0.861; pressure median 0.000, p90 1.657, max 6.667; product median 0.000, p90 0.783, max 4.315
+
+== world 5 (cond-f), start era 1, 300 years
+year 0: 0 standing buildings; cond histogram (bins of 32): 
+trajectory:
+  y 25: standing     7, mean cond 0.852, poor 0.00 %, below repair 0.00 %, rushed 0.00 %, cohort alive 0/0 (poor n/a %)
+  y 50: standing    10, mean cond 0.791, poor 0.00 %, below repair 0.00 %, rushed 0.00 %, cohort alive 0/0 (poor n/a %)
+  y 75: standing    24, mean cond 0.839, poor 0.00 %, below repair 0.00 %, rushed 0.00 %, cohort alive 0/0 (poor n/a %)
+  y100: standing    38, mean cond 0.745, poor 0.00 %, below repair 0.00 %, rushed 0.00 %, cohort alive 0/0 (poor n/a %)
+  y125: standing    68, mean cond 0.802, poor 0.00 %, below repair 0.00 %, rushed 0.00 %, cohort alive 0/0 (poor n/a %)
+  y150: standing    94, mean cond 0.731, poor 0.00 %, below repair 0.00 %, rushed 0.00 %, cohort alive 0/0 (poor n/a %)
+  y175: standing   126, mean cond 0.749, poor 0.00 %, below repair 2.38 %, rushed 0.00 %, cohort alive 0/0 (poor n/a %)
+  y200: standing   178, mean cond 0.740, poor 0.56 %, below repair 5.62 %, rushed 0.00 %, cohort alive 0/0 (poor n/a %)
+  y225: standing   237, mean cond 0.643, poor 11.39 %, below repair 21.10 %, rushed 0.00 %, cohort alive 0/0 (poor n/a %)
+  y250: standing   369, mean cond 0.643, poor 18.16 %, below repair 28.18 %, rushed 1.36 %, cohort alive 0/0 (poor n/a %)
+  y275: standing   598, mean cond 0.701, poor 9.03 %, below repair 15.05 %, rushed 1.00 %, cohort alive 0/0 (poor n/a %)
+  y300: standing   894, mean cond 0.720, poor 4.25 %, below repair 12.75 %, rushed 1.79 %, cohort alive 0/0 (poor n/a %)
+cohort (buildings standing at year 0) first reaches half poor: never
+nations (end):
+  1 monarchy: infra 21.4 % vs default 15 % → wear ×0.79, settlements 10
+  2 chiefdom: infra 16.6 % vs default 15 % → wear ×0.95, settlements 7
+  3 oligarchy: infra 16.0 % vs default 15 % → wear ×0.97, settlements 9
+  4 oligarchy: infra 20.0 % vs default 15 % → wear ×0.83, settlements 10
+  5 monarchy: infra 14.7 % vs default 15 % → wear ×1.01, settlements 10
+rushed share of standing building-years: 1.22 %
+repairs (rise > 50 in a year, tile proxy): 718; works.repaired counter: 620; below-repair building-years: 7557; settlement-years with a failing building: 1341; of which repairing: 234 (chosen repair projects in progress at year end)
+worst housing loss to condFactor this run: 0.97 %
+planning state (settlement-years 6858): propensity median 0.504, p90 0.750, max 0.884; pressure median 0.000, p90 0.717, max 6.667; product median 0.000, p90 0.389, max 2.654
+
+== all worlds (6): planning decisions 35255; propensity median 0.521, p90 0.835, max 0.974; pressure median 0.000, p90 0.726, max 8.333; product median 0.000, p90 0.479, max 5.790
+what-if threshold product >= 1: 4.30 % of planning decisions would rush (rule is 1)
+what-if threshold product >= 0.75: 5.45 % of planning decisions would rush (rule is 1)
+what-if threshold product >= 0.5: 9.33 % of planning decisions would rush (rule is 1)
+worst housing world: 4 at 4.11 %

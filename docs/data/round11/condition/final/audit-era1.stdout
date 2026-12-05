@@ -1,0 +1,5 @@
+B1 not evaluable rushed buildings collapse at least 2x as often as unrushed ones (collapse hazard per standing building-year, rushed against not; numerator = collapse events over the run, denominator = year-end samples; owner 2026-12-03): not evaluable (n = 0 rushed collapses of 75; rushed building-years 2039, unrushed 222583)
+B2 not evaluable mean rushPropensity of authoritarian, junta, one-party and dictatorship nations exceeds that of democracies: not evaluable (n = 0 authoritarian, n = 0 democratic)
+B3 PASS at least one city failure or transfer across the worlds: 4 failures, 0 transfers
+B4 PASS no world loses more than 10 % of housing to condFactor alone: worst world 8.54 % (per world: 1.12, 0.80, 8.54, 1.56, 3.45, 0.03 %)
+B5 PASS funded cities hold Fair: mean condition of settlements in nations at or above defaultInfraShare is at least 0.5 at the horizon, in every world (funded = share at the horizon, endpoint selection; owner 2026-12-03): per world: 0.737, 0.664, 0.665, 0.697, 0.676, 0.622 (settlements 26, 33, 33, 25, 22, 33)

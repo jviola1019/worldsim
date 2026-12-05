@@ -76,22 +76,28 @@ describe('what counts as open land', () => {
 
 describe('the planner follows the rule', () => {
   it('every site findSite chooses for a city building keeps access to open land', () => {
-    const sim = makeSim('plan-1', 96, (c) => { c.settings.startEra = 6; });
-    sim.runYears(40);
+    // Ruling R-C2: the sample is pooled over three seeds because plan-1 alone is too small. Its merged cities are built out
+    // by year 40 (fix4-report.md), so findSite returns null almost everywhere. The property (bad == 0) is checked on each seed.
     let checked = 0;
-    for (const s of sim.w.settlements.values()) {
-      if (s.pop < 2000) continue;
-      // industry and energy are exempt (their yards give access); homes, shops and civic buildings follow the rule
-      for (const b of [B.HOUSE, B.APARTMENT, B.MARKET, B.SCHOOL, B.TEMPLE, B.HOSPITAL]) {
-        const def = BUILDINGS[b];
-        const tile = findSite(sim, s, def);
-        if (tile === null) continue;
-        checked++;
-        expect(keepsAccess(sim, tile), `${def.key} at ${tile}`).toBe(true);
+    for (const seed of ['plan-1', 'plan-2', 'plan-3']) {
+      const sim = makeSim(seed, 96, (c) => { c.settings.startEra = 6; });
+      sim.runYears(40);
+      let seedChecked = 0;
+      for (const s of sim.w.settlements.values()) {
+        if (s.pop < 2000) continue;
+        // industry and energy are exempt (their yards give access); homes, shops and civic buildings follow the rule
+        for (const b of [B.HOUSE, B.APARTMENT, B.MARKET, B.SCHOOL, B.TEMPLE, B.HOSPITAL]) {
+          const def = BUILDINGS[b];
+          const tile = findSite(sim, s, def);
+          if (tile === null) continue;
+          seedChecked++;
+          expect(keepsAccess(sim, tile), `${seed} ${def.key} at ${tile}`).toBe(true);
+        }
       }
+      checked += seedChecked;
     }
     expect(checked).toBeGreaterThan(5);
-  }, 120000);
+  }, 240000);
 
   it('large cities have parks', () => {
     const sim = makeSim('plan-parks', 96, (c) => { c.settings.startEra = 6; });

@@ -1,0 +1,121 @@
+== mode-audit (defaults)
+
+## realistic (preset, 250 years, 3 seeds)
+  empty      3/3  starts empty at year 0, with wildlife and no people
+  life_only  3/3  you can place humans and animals, and nothing else
+  tech       3/3  every science-based technology is possible
+  village    3/3  the people you placed settle a village
+  real       3/3  nothing fictional ever appears
+  seed 0: {"era":1,"nations":10,"tribes":10,"wars":13,"settlements":22,"pop":4309,"year":250}
+  seed 1: {"era":1,"nations":7,"tribes":1,"wars":20,"settlements":17,"pop":2148,"year":250}
+  seed 2: {"era":1,"nations":6,"tribes":7,"wars":1,"settlements":9,"pop":2015,"year":250}
+
+## observer (preset, 150 years, 3 seeds)
+  peoples    3/3  five peoples at the start, left to themselves
+  no_powers  3/3  no powers at all
+  village    3/3  villages appear
+  real       3/3  nothing fictional ever appears
+  seed 0: {"era":1,"nations":5,"tribes":0,"wars":0,"settlements":23,"pop":2166,"year":150}
+  seed 1: {"era":1,"nations":5,"tribes":0,"wars":1,"settlements":23,"pop":2381,"year":150}
+  seed 2: {"era":1,"nations":5,"tribes":0,"wars":0,"settlements":22,"pop":2396,"year":150}
+
+## primitive (preset, 150 years, 3 seeds)
+  bands      3/3  starts with wandering bands only (no towns)
+  village    3/3  a first village appears
+  seed 0: {"era":1,"nations":5,"tribes":0,"wars":0,"settlements":23,"pop":2798,"year":150}
+  seed 1: {"era":1,"nations":4,"tribes":0,"wars":0,"settlements":17,"pop":1728,"year":150}
+  seed 2: {"era":1,"nations":5,"tribes":0,"wars":0,"settlements":20,"pop":2525,"year":150}
+
+## kingdoms (preset, 100 years, 3 seeds)
+  kingdoms   3/3  ≥ 5 nations with towns at start, Bronze-to-Iron era
+  temples    3/3  temples stand at start
+  rivalry    3/3  a war within 100 years (rivalries)
+  seed 0: {"era":5,"nations":8,"tribes":0,"wars":26,"settlements":104,"pop":1005083,"year":100}
+  seed 1: {"era":5,"nations":10,"tribes":0,"wars":50,"settlements":98,"pop":721355,"year":100}
+  seed 2: {"era":5,"nations":8,"tribes":0,"wars":36,"settlements":106,"pop":925429,"year":100}
+
+## industrial (preset, 120 years, 3 seeds)
+  industrial 3/3  every nation starts in the Early Industrial era
+  late       3/3  someone reaches the Late Industrial era within 120 years
+  coal       3/3  coal-rich nations industrialise first (rank correlation of coal with industrial-tech adoption > 0)
+  seed 0: {"era":8,"nations":8,"tribes":0,"wars":46,"settlements":55,"pop":2375994,"year":120}
+  seed 1: {"era":8,"nations":9,"tribes":0,"wars":47,"settlements":53,"pop":2700099,"year":120}
+  seed 2: {"era":8,"nations":8,"tribes":0,"wars":32,"settlements":49,"pop":2866612,"year":120}
+
+## modern (preset, 60 years, 3 seeds)
+  atomic     3/3  nation-states in the atomic age at start
+  alliances  3/3  alliances or defensive pacts form
+  borders    3/3  tense borders: a border dispute or war
+  seed 0: {"era":10,"nations":10,"tribes":0,"wars":9,"settlements":38,"pop":5415779,"year":60}
+  seed 1: {"era":10,"nations":10,"tribes":0,"wars":4,"settlements":41,"pop":7760454,"year":60}
+  seed 2: {"era":10,"nations":9,"tribes":0,"wars":6,"settlements":48,"pop":5847774,"year":60}
+
+## collapse (preset, 150 years, 3 seeds)
+  ruins      3/3  ruins of a fallen age at start
+  lost       3/3  knowledge was lost at start
+  relearn    3/3  lost knowledge is re-learned
+  survivors  3/3  scattered survivors: ≥ 6 small nations
+  seed 0: {"era":5,"nations":12,"tribes":0,"wars":57,"settlements":107,"pop":764484,"year":150}
+  seed 1: {"era":5,"nations":8,"tribes":0,"wars":40,"settlements":84,"pop":641594,"year":150}
+  seed 2: {"era":4,"nations":10,"tribes":0,"wars":30,"settlements":102,"pop":796345,"year":150}
+
+## alien (preset, 100 years, 3 seeds)
+  biomes     3/3  alien biomes (violet meadows, crystal)
+  beasts     3/3  alien wildlife
+  species    3/3  several intelligent species
+  seed 0: {"era":1,"nations":6,"tribes":0,"wars":0,"settlements":14,"pop":825,"year":100}
+  seed 1: {"era":1,"nations":6,"tribes":0,"wars":1,"settlements":14,"pop":984,"year":100}
+  seed 2: {"era":1,"nations":6,"tribes":0,"wars":0,"settlements":14,"pop":1079,"year":100}
+
+## random (preset, 150 years, 3 seeds)
+  runs       3/3  a randomised world runs to its horizon
+  seed 0: {"era":7,"nations":6,"tribes":0,"wars":14,"settlements":115,"pop":3631532,"year":150}
+  seed 1: {"era":5,"nations":13,"tribes":0,"wars":72,"settlements":119,"pop":1267052,"year":150}
+  seed 2: {"era":2,"nations":8,"tribes":0,"wars":11,"settlements":38,"pop":4036,"year":150}
+
+## cradles (scenario, 400 years, 3 seeds)
+  rivers     3/3  a dry world: people start near rivers
+  agri       3/3  objective: agriculture
+  writing    3/3  objective: writing
+  city       3/3  objective: a settlement of 10,000
+  seed 0: {"era":4,"nations":6,"tribes":0,"wars":5,"settlements":61,"pop":504552,"year":400}
+  seed 1: {"era":5,"nations":5,"tribes":0,"wars":12,"settlements":67,"pop":699721,"year":400}
+  seed 2: {"era":4,"nations":7,"tribes":0,"wars":14,"settlements":73,"pop":621619,"year":400}
+
+## islands (scenario, 200 years, 3 seeds)
+  sail       3/3  objective: ocean navigation
+  sea_trade  2/3  objective: a sea trade route
+  seed 0: {"era":6,"nations":8,"tribes":0,"wars":63,"settlements":93,"pop":1532067,"year":200}
+  seed 1: {"era":5,"nations":10,"tribes":0,"wars":38,"settlements":94,"pop":1225736,"year":200}
+  seed 2: {"era":6,"nations":8,"tribes":0,"wars":44,"settlements":79,"pop":1026301,"year":200}
+
+## islands4 (scenario, 200 years, 3 seeds)
+  sail       3/3  objective: ocean navigation
+  sea_trade  3/3  objective: a sea trade route
+  seed 0: {"era":7,"nations":10,"tribes":0,"wars":65,"settlements":82,"pop":1409947,"year":200}
+  seed 1: {"era":7,"nations":9,"tribes":0,"wars":79,"settlements":84,"pop":1525658,"year":200}
+  seed 2: {"era":7,"nations":12,"tribes":0,"wars":73,"settlements":92,"pop":1736858,"year":200}
+
+## standoff (scenario, 110 years, 3 seeds)
+  org        3/3  objective: an international organization
+  no_nukes   3/3  objective: 100 years without a nuclear strike
+  brink      3/3  on the brink: at least one war or crisis
+  seed 0: {"era":11,"nations":6,"tribes":0,"wars":1,"settlements":54,"pop":4024950,"year":110}
+  seed 1: {"era":11,"nations":6,"tribes":0,"wars":12,"settlements":61,"pop":3993655,"year":110}
+  seed 2: {"era":11,"nations":6,"tribes":0,"wars":22,"settlements":51,"pop":4253249,"year":110}
+
+## space_race (scenario, 150 years, 3 seeds)
+  race       3/3  objective: two rival nations launch rockets into space
+  station    3/3  objective: a space station
+  seed 0: {"era":12,"nations":5,"tribes":0,"wars":0,"settlements":57,"pop":2469085,"year":150,"colony":null}
+  seed 1: {"era":11,"nations":5,"tribes":0,"wars":0,"settlements":52,"pop":2486359,"year":150,"colony":null}
+  seed 2: {"era":11,"nations":5,"tribes":0,"wars":5,"settlements":66,"pop":4688193,"year":150,"colony":null}
+
+## fantasy (scenario, 200 years, 3 seeds)
+  peoples    3/3  four peoples share the land
+  monsters   3/3  monsters roam
+  slay       2/3  objective: a monster slain
+  seed 0: {"era":2,"nations":8,"tribes":0,"wars":8,"settlements":38,"pop":9239,"year":200}
+  seed 1: {"era":2,"nations":8,"tribes":0,"wars":2,"settlements":33,"pop":16700,"year":200}
+  seed 2: {"era":2,"nations":7,"tribes":0,"wars":0,"settlements":30,"pop":16000,"year":200}
+DONE

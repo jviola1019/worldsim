@@ -24,6 +24,8 @@ import { huntHerds, localHeat } from '../ecology/ecology';
 import { workforceFromCohorts } from '../population/demography';
 import { logEvent } from '../history/events';
 import { coolingYieldMult } from '../civilizations/endings';
+// import cycle production -> condition -> urban -> production: safe only because every use is inside a function
+import { condFactor } from '../civilizations/condition';
 
 // ---------------------------------------------------------------- sites cache
 
@@ -367,7 +369,7 @@ export function settlementEconomy(sim: Sim, s: Settlement, civ: Civ, month: numb
     const a = Math.min(free, jobs);
     free -= a;
     emp[BUILDINGS[type].sector] += a;
-    return a / jobs;
+    return (a / jobs) * condFactor(s); // condition cuts output, not headcount: workers still staff a run-down building
   };
   // energy first for workers: power buildings are staffed before anything else (same order as produceEnergy)...
   // fossil plants are staffed only as far as the nation's fuel can run them (round 11, 8d): an idle plant took the

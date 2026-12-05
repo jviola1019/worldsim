@@ -1,16 +1,16 @@
 {
  "generated": "2026-12-04",
  "totals": {
-  "srcFiles": 153,
-  "srcLines": 45393,
-  "testFiles": 85,
-  "testCases": 634
+  "srcFiles": 154,
+  "srcLines": 45805,
+  "testFiles": 95,
+  "testCases": 698
  },
  "folders": [
   {
    "name": "rendering",
    "files": 34,
-   "lines": 19431,
+   "lines": 19469,
    "deps": {
     "sim": 14,
     "world": 10,
@@ -27,7 +27,7 @@
   {
    "name": "ui",
    "files": 26,
-   "lines": 3466,
+   "lines": 3480,
    "deps": {
     "sim": 37,
     "persistence": 7,
@@ -39,7 +39,7 @@
     "history": 7,
     "scenarios": 3,
     "technology": 6,
-    "civilizations": 5,
+    "civilizations": 7,
     "world": 7,
     "politics": 2,
     "ecology": 1,
@@ -49,26 +49,26 @@
   },
   {
    "name": "civilizations",
-   "files": 10,
-   "lines": 2838,
+   "files": 11,
+   "lines": 3104,
    "deps": {
-    "world": 7,
-    "sim": 21,
+    "world": 8,
+    "sim": 24,
     "politics": 3,
     "culture": 4,
-    "core": 8,
+    "core": 9,
     "technology": 5,
-    "history": 6,
-    "population": 6,
+    "history": 7,
+    "population": 8,
+    "config": 4,
     "powers": 2,
-    "config": 2,
     "economy": 4
    }
   },
   {
    "name": "sim",
    "files": 11,
-   "lines": 2780,
+   "lines": 2805,
    "deps": {
     "powers": 3,
     "culture": 5,
@@ -90,13 +90,13 @@
   {
    "name": "world",
    "files": 8,
-   "lines": 2524,
+   "lines": 2536,
    "deps": {
     "sim": 7,
     "core": 12,
     "population": 5,
     "history": 2,
-    "civilizations": 4,
+    "civilizations": 5,
     "config": 1
    }
   },
@@ -121,14 +121,14 @@
   {
    "name": "economy",
    "files": 6,
-   "lines": 1637,
+   "lines": 1639,
    "deps": {
     "sim": 12,
     "world": 7,
     "config": 2,
     "core": 4,
     "history": 3,
-    "civilizations": 11,
+    "civilizations": 12,
     "media": 1,
     "ecology": 1,
     "population": 1,
@@ -175,12 +175,12 @@
   {
    "name": "military",
    "files": 3,
-   "lines": 1180,
+   "lines": 1182,
    "deps": {
     "sim": 12,
     "core": 3,
     "world": 8,
-    "civilizations": 12,
+    "civilizations": 13,
     "population": 10,
     "history": 3,
     "media": 1,
@@ -235,7 +235,7 @@
   {
    "name": "history",
    "files": 6,
-   "lines": 896,
+   "lines": 900,
    "deps": {
     "sim": 13,
     "civilizations": 1,
@@ -250,18 +250,19 @@
   {
    "name": "persistence",
    "files": 4,
-   "lines": 753,
+   "lines": 764,
    "deps": {
     "sim": 4,
     "config": 3,
     "powers": 1,
-    "world": 2
+    "world": 2,
+    "civilizations": 1
    }
   },
   {
    "name": "config",
    "files": 2,
-   "lines": 640,
+   "lines": 678,
    "deps": {
     "sim": 1,
     "world": 3
@@ -351,8 +352,14 @@
   {
    "path": "src/civilizations/civ.ts",
    "folder": "civilizations",
-   "lines": 298,
+   "lines": 299,
    "about": "Civilizations: creation (from bands, splits, secessions or presets), cultures and languages, identity (name, color, emblem), personality, and extinction (kept in history)."
+  },
+  {
+   "path": "src/civilizations/condition.ts",
+   "folder": "civilizations",
+   "lines": 188,
+   "about": "Building condition: which tiles carry a condition value (TileMap.cond), shared by the save migration and urban code."
   },
   {
    "path": "src/civilizations/endings.ts",
@@ -381,7 +388,7 @@
   {
    "path": "src/civilizations/settlement.ts",
    "folder": "civilizations",
-   "lines": 379,
+   "lines": 409,
    "about": "Settlements: founding, the monthly cycle (economy -> demography -> construction -> health/migration), yearly upkeep (territory, education, access), transfer between civilizations and destruction."
   },
   {
@@ -393,13 +400,13 @@
   {
    "path": "src/civilizations/urban.ts",
    "folder": "civilizations",
-   "lines": 914,
+   "lines": 961,
    "about": "Urban development. Each settlement runs at most one construction project at a time, chosen by utility from its measured needs (housing pressure, food deficit, material shortages, unworked deposits, energy deficit, services per capita, threats, transport links)"
   },
   {
    "path": "src/config/balance.ts",
    "folder": "config",
-   "lines": 356,
+   "lines": 394,
    "about": "Balance parameters. Every gameplay coefficient lives here (not scattered as magic numbers) so it can be tuned, tested for sensitivity and adjusted at runtime from the developer panel."
   },
   {
@@ -495,7 +502,7 @@
   {
    "path": "src/economy/production.ts",
    "folder": "economy",
-   "lines": 900,
+   "lines": 902,
    "about": "Settlement economy (monthly): labour allocation, food, materials, industry, energy, services and household consumption — all in physical units that flow through the settlement's food store and the civilization's national market stock."
   },
   {
@@ -543,7 +550,7 @@
   {
    "path": "src/history/feed.ts",
    "folder": "history",
-   "lines": 264,
+   "lines": 265,
    "about": "The civilization feed: what people of the time read, heard or scrolled."
   },
   {
@@ -555,7 +562,7 @@
   {
    "path": "src/history/newspaper.ts",
    "folder": "history",
-   "lines": 39,
+   "lines": 42,
    "about": "Era-appropriate headlines generated by deterministic templates from actual recorded events (no free-form narrative): ancient chronicles, broadsheets, modern news and futuristic feeds."
   },
   {
@@ -591,7 +598,7 @@
   {
    "path": "src/military/war.ts",
    "folder": "military",
-   "lines": 546,
+   "lines": 548,
    "about": "Warfare. ARMIES are raised from settlements' working-age people (reducing labour), equipped from the national ARMS stock and paid from the military budget."
   },
   {
@@ -609,7 +616,7 @@
   {
    "path": "src/persistence/migrations.ts",
    "folder": "persistence",
-   "lines": 33,
+   "lines": 39,
    "about": "Save-format migrations."
   },
   {
@@ -621,7 +628,7 @@
   {
    "path": "src/persistence/serialize.ts",
    "folder": "persistence",
-   "lines": 350,
+   "lines": 355,
    "about": "World serialization (save format v1)."
   },
   {
@@ -873,13 +880,13 @@
   {
    "path": "src/rendering/cityBlocks.ts",
    "folder": "rendering",
-   "lines": 482,
+   "lines": 507,
    "about": "Close-up city blocks (round 6)."
   },
   {
    "path": "src/rendering/cityLayer.ts",
    "folder": "rendering",
-   "lines": 423,
+   "lines": 436,
    "about": "Close-up city layer (round 6)."
   },
   {
@@ -957,7 +964,7 @@
   {
    "path": "src/sim/bootstrap.ts",
    "folder": "sim",
-   "lines": 554,
+   "lines": 558,
    "about": "Seeding a new world: wildlife, optional fantasy monsters, and starting peoples."
   },
   {
@@ -969,7 +976,7 @@
   {
    "path": "src/sim/conceptFx.ts",
    "folder": "sim",
-   "lines": 266,
+   "lines": 267,
    "about": "Round 7: the one place that decides what every concept shows on the map."
   },
   {
@@ -1011,7 +1018,7 @@
   {
    "path": "src/sim/types.ts",
    "folder": "sim",
-   "lines": 1155,
+   "lines": 1175,
    "about": "EPOCH world state model."
   },
   {
@@ -1131,7 +1138,7 @@
   {
    "path": "src/ui/panels/Inspector.tsx",
    "folder": "ui",
-   "lines": 812,
+   "lines": 826,
    "about": ""
   },
   {
@@ -1215,7 +1222,7 @@
   {
    "path": "src/world/environment.ts",
    "folder": "world",
-   "lines": 391,
+   "lines": 399,
    "about": "Environment & climate."
   },
   {
@@ -1245,7 +1252,7 @@
   {
    "path": "src/world/tilemap.ts",
    "folder": "world",
-   "lines": 210,
+   "lines": 214,
    "about": "TileMap: the geographic state of the world in data-oriented typed arrays (one array per attribute, index = y * w + x)."
   },
   {
@@ -1262,6 +1269,16 @@
    "about": "Round 7: buildings are built up, renovated and redeveloped; new towns start in their era's homes; road networks share trunk lines."
   },
   {
+   "path": "tests/civilizations/condition-effects.test.ts",
+   "cases": 6,
+   "about": ""
+  },
+  {
+   "path": "tests/civilizations/condition.test.ts",
+   "cases": 15,
+   "about": ""
+  },
+  {
    "path": "tests/civilizations/construction.test.ts",
    "cases": 0,
    "about": ""
@@ -1270,6 +1287,16 @@
    "path": "tests/civilizations/ethos.test.ts",
    "cases": 9,
    "about": "Round 5, P2: what societies value (ethos), the missions they pursue, how much they differ, and where they settle."
+  },
+  {
+   "path": "tests/civilizations/foodBeforeRepair.test.ts",
+   "cases": 4,
+   "about": ""
+  },
+  {
+   "path": "tests/civilizations/fundedCondition.test.ts",
+   "cases": 2,
+   "about": ""
   },
   {
    "path": "tests/civilizations/modern-civ.test.ts",
@@ -1287,9 +1314,29 @@
    "about": "Round 11 pass 2 (review I3b): the power-shortage urgency reads the electricity asked for, served or not."
   },
   {
+   "path": "tests/civilizations/repairCap.test.ts",
+   "cases": 1,
+   "about": ""
+  },
+  {
    "path": "tests/civilizations/round8.test.ts",
    "cases": 12,
    "about": "Round 8: city composition, public-service jobs, climate mitigation, and the round-6 leftovers."
+  },
+  {
+   "path": "tests/civilizations/rush.test.ts",
+   "cases": 20,
+   "about": ""
+  },
+  {
+   "path": "tests/civilizations/startCondition.test.ts",
+   "cases": 1,
+   "about": ""
+  },
+  {
+   "path": "tests/civilizations/transferHook.test.ts",
+   "cases": 1,
+   "about": ""
   },
   {
    "path": "tests/config/parameters.test.ts",
@@ -1447,6 +1494,11 @@
    "about": "ACID guarantees of the save store (spec 2026-12-04-acid-saves): a failed save leaves the world's device history unchanged (A1), the summary is taken from the same instant as the bytes (C1), a damaged slot is detected on load (C2), autosave picks its slot insid"
   },
   {
+   "path": "tests/persistence/condition-save.test.ts",
+   "cases": 5,
+   "about": ""
+  },
+  {
    "path": "tests/persistence/device.test.ts",
    "cases": 8,
    "about": "Round 9: saves are accounted to the device that made them."
@@ -1518,7 +1570,7 @@
   },
   {
    "path": "tests/rendering/cityBlocks.test.ts",
-   "cases": 17,
+   "cases": 22,
    "about": "Round 6: close-up city blocks."
   },
   {
@@ -1637,6 +1689,11 @@
    "about": "Round 8: the interactive code guide (public/guide/, served at /guide/) keeps the game's security policy and its facts stay in step with the code (regenerate with `node tools/guide-facts.mjs`)."
   },
   {
+   "path": "tests/ui/inspector-condition.test.ts",
+   "cases": 4,
+   "about": "Round 11 (building condition): the inspector's Condition and Rushed rows, and the feed's condition posts."
+  },
+  {
    "path": "tests/ui/mediumTheme.test.ts",
    "cases": 3,
    "about": "Round 10: each news medium themes the whole feed panel."
@@ -1687,6 +1744,16 @@
    "path": "scripts/advance-audit.ts",
    "lines": 93,
    "about": "Round 10 second addendum (Task 8f): do developed starts advance?"
+  },
+  {
+   "path": "scripts/condition-audit.ts",
+   "lines": 288,
+   "about": "Round 11 building-condition audit (spec section 6.3)."
+  },
+  {
+   "path": "scripts/condition-diagnose.ts",
+   "lines": 141,
+   "about": "Round 11 building-condition diagnosis (fix round 2 of Task 6)."
   },
   {
    "path": "scripts/disease-audit.ts",

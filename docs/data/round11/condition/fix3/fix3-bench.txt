@@ -1,0 +1,14 @@
+
+> epoch-civilizations-unbound@0.1.0 bench
+> tsx benchmarks/sim-bench.ts
+
+map 128x128: worldgen+bootstrap 458 ms
+years    0-100: 139.6 ms/year (1.16 ms/tick) · pop 1037 · era 1 · settlements 14 · heap 45 MB
+years  100-200: 159.0 ms/year (1.33 ms/tick) · pop 8177 · era 2 · settlements 25 · heap 73 MB
+years  200-300: 168.0 ms/year (1.40 ms/tick) · pop 79824 · era 3 · settlements 35 · heap 63 MB
+years  300-400: 193.1 ms/year (1.61 ms/tick) · pop 508848 · era 4 · settlements 58 · heap 77 MB
+years  400-500: 306.5 ms/year (2.55 ms/tick) · pop 1608492 · era 6 · settlements 77 · heap 103 MB
+years  500-600: 372.5 ms/year (3.10 ms/tick) · pop 2306807 · era 7 · settlements 95 · heap 108 MB
+years  600-700: 424.1 ms/year (3.53 ms/tick) · pop 3002044 · era 9 · settlements 95 · heap 87 MB
+years  700-800: 457.7 ms/year (3.81 ms/tick) · pop 2901151 · era 10 · settlements 94 · heap 136 MB
+BENCH_EXIT 0

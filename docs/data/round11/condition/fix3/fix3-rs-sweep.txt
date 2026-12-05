@@ -1,0 +1,9 @@
+RS=1.2 b5-a share=0.15 y25: n=27 mean=0.761 | y50: n=28 mean=0.679 | y75: n=28 mean=0.529 | y100: n=28 mean=0.474 | y125: n=28 mean=0.428 | y150: n=28 mean=0.396
+RS=1.2 b5-b share=0.15 y25: n=37 mean=0.780 | y50: n=39 mean=0.611 | y75: n=39 mean=0.394 | y100: n=40 mean=0.339 | y125: n=40 mean=0.356 | y150: n=40 mean=0.480
+RS=2.5 b5-a share=0.15 y25: n=28 mean=0.766 | y50: n=28 mean=0.747 | y75: n=28 mean=0.618 | y100: n=28 mean=0.593 | y125: n=28 mean=0.613 | y150: n=28 mean=0.625
+RS=2.5 b5-b share=0.15 y25: n=37 mean=0.780 | y50: n=39 mean=0.689 | y75: n=39 mean=0.565 | y100: n=39 mean=0.536 | y125: n=39 mean=0.665 | y150: n=39 mean=0.715
+RS=3.5 b5-a share=0.15 y25: n=29 mean=0.765 | y50: n=29 mean=0.760 | y75: n=29 mean=0.643 | y100: n=29 mean=0.603 | y125: n=29 mean=0.691 | y150: n=29 mean=0.715
+RS=3.5 b5-b share=0.15 y25: n=36 mean=0.780 | y50: n=37 mean=0.745 | y75: n=37 mean=0.619 | y100: n=37 mean=0.623 | y125: n=37 mean=0.679 | y150: n=37 mean=0.701
+RS=5 b5-a share=0.15 y25: n=26 mean=0.764 | y50: n=26 mean=0.763 | y75: n=26 mean=0.659 | y100: n=27 mean=0.648 | y125: n=27 mean=0.702 | y150: n=27 mean=0.727
+RS=5 b5-b share=0.15 y25: n=36 mean=0.777 | y50: n=37 mean=0.728 | y75: n=37 mean=0.603 | y100: n=37 mean=0.591 | y125: n=37 mean=0.657 | y150: n=37 mean=0.686
+SWEEP_DONE

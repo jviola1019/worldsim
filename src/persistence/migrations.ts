@@ -17,6 +17,12 @@ const MIGRATIONS: Record<number, Migration> = {
     h.saveVersion = 1;
     return h;
   },
+  // v1 -> v2: the cond layer did not exist; decodeWorld fills it at full condition on built anchors
+  1: (h) => {
+    h.synthLayers = ['cond'];
+    h.saveVersion = 2;
+    return h;
+  },
 };
 
 export function migrate(h: any): any {

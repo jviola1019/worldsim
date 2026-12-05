@@ -22,6 +22,8 @@ import { planConstruction, progressConstruction, placeBuilding, removeBuilding, 
 import { recomputeTerritory, setTileSettlement, territoryTiles } from './territory';
 import { revealAround } from './knowledge';
 import { logEvent } from '../history/events';
+import type { HistoryEvent } from '../sim/types';
+import { conditionYearly, rushReason } from './condition';
 import { markOverlay, markTile } from '../sim/context';
 import { protectRulingFamily, crown, createLeader } from '../politics/succession';
 import { TICKS_PER_MONTH, monthOf } from '../core/time';
@@ -152,6 +154,9 @@ export function foundSettlement(sim: Sim, civ: Civ, x: number, y: number, o: New
   return s;
 }
 
+/** Audit hook (scripts/condition-audit.ts): told each transfer and its cause, quiet transfers included. Not read by the sim. */
+export const transferHook: { onTransfer: ((sid: number, cause: string) => void) | null } = { onTransfer: null };
+
 /** Move a settlement to another civilization (conquest, secession, treaty). */
 export function transferSettlement(sim: Sim, s: Settlement, to: Civ, cause: string, quiet = false): void {
   const w = sim.w;
@@ -167,9 +172,11 @@ export function transferSettlement(sim: Sim, s: Settlement, to: Civ, cause: stri
   }
   s.capital = false;
   transfer(sim, s.civId, to.id, residents(s));
+  transferHook.onTransfer?.(s.id, cause);
   s.civId = to.id;
   s.occupiedBy = 0;
   s.loyalty = 0.4;
+  s.transferredYear = sim.year;
   if (s.construction) cancelProject(sim, s);
   to.settlements.push(s.id);
   if (!to.capital) {
@@ -289,9 +296,11 @@ export function settlementMonthly(sim: Sim, s: Settlement): void {
   const projects = 1 + Math.min(6, Math.floor(Math.sqrt(s.pop / 8000)));
   let builders = econ.builders;
   for (let k = 0; k < projects; k++) {
-    if (!s.construction) {
+    // a repair in flight is re-planned on the first project of the pass, so a food deficit can displace it (R-C1)
+    const repairing = s.construction?.repair === true;
+    if (!s.construction || (repairing && k === 0)) {
       // a planning pass that found nothing to build is not repeated for two months (it scans the town)
-      if (sim.w.tick < (s.planRetryTick ?? 0)) break;
+      if (!repairing && sim.w.tick < (s.planRetryTick ?? 0)) break;
       planConstruction(sim, s, civ);
       if (!s.construction) s.planRetryTick = sim.w.tick + 2 * TICKS_PER_MONTH;
     }
@@ -308,15 +317,22 @@ export function settlementMonthly(sim: Sim, s: Settlement): void {
   localBeliefMonthly(sim, s, civ);
   if (month === 0) s.health = clamp01((lifeExpectancy(q) - 18) / 65);
   if (month % 3 === 1 && (econ.adequacy < 0.75 || s.unrest > 0.6 || s.pop > s.housing * 1.4)) emigrate(sim, s, civ, econ.adequacy);
-  s.unrest = clamp01(s.unrest * 0.97 + (econ.adequacy < 0.85 ? (0.85 - econ.adequacy) * 0.08 : 0));
+  s.unrest = nextUnrest(s.unrest, econ.adequacy, s.poorShare ?? 0);
   // 5. yearly upkeep (first month of the year for this settlement)
   if (month === 0) settlementYearly(sim, s, civ);
   // 6. collapse
   if (s.pop < 1) destroySettlement(sim, s, 'abandoned');
 }
 
+/** Monthly unrest: decays 3 % a month, rises under 85 % food adequacy, and settles near condUnrest × poorShare (poor buildings). */
+export function nextUnrest(unrest: number, adequacy: number, poorShare: number): number {
+  return clamp01(unrest * 0.97 + (adequacy < 0.85 ? (0.85 - adequacy) * 0.08 : 0) + BALANCE.condUnrest * poorShare * 0.03);
+}
+
 function settlementYearly(sim: Sim, s: Settlement, civ: Civ): void {
   recomputeTerritory(sim, s);
+  conditionYearly(sim, s, civ);
+  logRushChange(sim, s);
   recomputeHousing(s);
   // education converges slowly toward what literacy, schools and spending allow
   // mass schooling systems serve far more pupils per school site than a medieval cathedral school
@@ -337,6 +353,22 @@ function settlementYearly(sim: Sim, s: Settlement, civ: Civ): void {
   revealAround(sim, civ, s.x, s.y, s.radius + 4);
   if (s.flows.famine > s.pop * 0.05 && s.pop > 50)
     logEvent(sim, { type: 'famine', cat: 'demography', title: `Famine struck ${s.name}`, civs: [civ.id], settlements: [s.id], x: s.x, y: s.y, importance: 2, causes: famineCauses(sim, s) });
+  s.popYearAgo = s.pop; // read by rushPressure's capital growth term next year
+}
+
+/**
+ * Feed post when a city starts or ends a rushed building programme. The flag is compared with the last logged value,
+ * so a city gets at most one such post a year. Returns the event logged, if any.
+ */
+export function logRushChange(sim: Sim, s: Settlement): HistoryEvent | undefined {
+  const rushing = s.rushing === true;
+  if (rushing === (s.rushingLogged === true)) return undefined;
+  s.rushingLogged = rushing;
+  const base = { cat: 'economy' as const, civs: [s.civId], settlements: [s.id], x: s.x, y: s.y, importance: 1 };
+  if (rushing) return logEvent(sim, { type: 'rush_start', title: `${s.name} rushes new buildings as ${rushReason(sim, s)}`, ...base });
+  const newRulers = s.transferredYear !== undefined && sim.year - s.transferredYear <= 1;
+  const title = newRulers ? `${s.name}'s new rulers halt the rushed building programme` : `${s.name} ends its rushed building programme`;
+  return logEvent(sim, { type: 'rush_end', title, ...base });
 }
 
 function famineCauses(sim: Sim, s: Settlement) {

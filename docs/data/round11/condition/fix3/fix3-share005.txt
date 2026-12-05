@@ -1,0 +1,2 @@
+b5-a share=0.05 y25: n=29 mean=0.683 | y50: n=29 mean=0.581 | y75: n=29 mean=0.481 | y100: n=29 mean=0.415 | y125: n=29 mean=0.376 | y150: n=29 mean=0.357
+b5-b share=0.05 y25: n=35 mean=0.708 | y50: n=37 mean=0.526 | y75: n=37 mean=0.371 | y100: n=37 mean=0.328 | y125: n=36 mean=0.342 | y150: n=37 mean=0.352

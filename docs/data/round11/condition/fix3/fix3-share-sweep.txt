@@ -1,0 +1,5 @@
+share=0.03 b5-a share=0.03 y25: n=27 mean=0.663 | y50: n=27 mean=0.652 | y75: n=27 mean=0.600 | y100: n=28 mean=0.568 | y125: n=28 mean=0.584 | y150: n=28 mean=0.603
+share=0.03 b5-b share=0.03 y25: n=35 mean=0.702 | y50: n=37 mean=0.600 | y75: n=37 mean=0.573 | y100: n=38 mean=0.600 | y125: n=38 mean=0.631 | y150: n=38 mean=0.641
+share=0 b5-a share=0 y25: n=28 mean=0.641 | y50: n=28 mean=0.627 | y75: n=28 mean=0.589 | y100: n=28 mean=0.652 | y125: n=28 mean=0.583 | y150: n=28 mean=0.622
+share=0 b5-b share=0 y25: n=33 mean=0.674 | y50: n=36 mean=0.604 | y75: n=36 mean=0.603 | y100: n=37 mean=0.626 | y125: n=38 mean=0.605 | y150: n=38 mean=0.629
+SHARE_DONE

@@ -1,0 +1,41 @@
+
+ RUN  v5.1.1 C:/Users/jviol/AppData/Local/Temp/claude/1a355c93242dd724/160e87cf-1706-4801-bec2-47571465e7ca/scratchpad/wt-cond
+
+ ❯ tests/integration/causal.test.ts (9 tests | 1 failed) 139162ms
+   ❯ integration: causal chains (5)
+     × #4 war costs lives compared to peace (counterfactual) 8376ms
+(node:44812) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:39444) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/integration/causal.test.ts > integration: causal chains > #4 war costs lives compared to peace (counterfactual)
+AssertionError: precondition: a pair that would stay at peace: expected undefined to be truthy
+
+- Expected:
+true
+
++ Received:
+undefined
+
+ ❯ tests/integration/causal.test.ts:97:69
+     95|       if (d < bd) { bd = d; x = a; y = b; }
+     96|     }
+     97|     expect(x && y, 'precondition: a pair that would stay at peace').to…
+       |                                                                     ^
+     98|     const A = clone(kbase), B = clone(kbase);
+     99|     expect(B.digest()).toBe(A.digest());
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 92 passed (93)
+      Tests  1 failed | 1022 passed (1023)
+   Start at  20:37:58
+   Duration  822.01s (tests 93%, import 7%)
+
+    Isolate  93 workers spawned · ~496ms startup each (spawn + environment, per file)
+             at least ~11.04s faster with isolate: false — reuses workers across files instead of one per file
+

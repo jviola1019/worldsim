@@ -1,0 +1,9 @@
+
+ RUN  v5.1.1 C:/Users/jviol/AppData/Local/Temp/claude/1a355c93242dd724/160e87cf-1706-4801-bec2-47571465e7ca/scratchpad/wt-cond
+
+
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  11:11:39
+   Duration  326.51s (tests 100%)
+

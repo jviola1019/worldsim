@@ -19,6 +19,7 @@ import { markTile, markOverlay } from '../sim/context';
 import { PARK_SHARE, streetBand } from '../economy/traffic';
 import { B, eraToTier, type BuildingId } from './buildingTypes';
 import { BUILDINGS, RESIDENTIAL, type BuildingDef } from './buildings';
+import { condFactor, hasCondition, rushPropensity, rushPressure, worstBuilding } from './condition';
 import { BLDF, type TileMap } from '../world/tilemap';
 import { TERRAIN, T, isWaterTerrain } from '../world/terrain';
 import { Good, GOOD_COUNT, DEPOSITS, Deposit, type GoodKey } from '../world/resources';
@@ -46,6 +47,7 @@ export function placeBuilding(sim: Sim, s: Settlement, type: number, tile: numbe
     markTile(sim, t);
     addBldTile(sim, s.id, t);
   }
+  m.cond[tile] = 255;
   s.bld[type]++;
   if (def?.category === 'residential') s.housing += def.housing;
   markSitesDirty(sim, s.id);
@@ -72,6 +74,7 @@ export function removeBuilding(sim: Sim, tile: number, ruins = false): void {
   const s = w.settlements.get(m.settle[anchor]);
   if (s) {
     s.bld[type] = Math.max(0, s.bld[type] - 1);
+    // removal subtracts raw housing from a condition-scaled total; the yearly recomputeHousing corrects it
     if (def?.category === 'residential') s.housing = Math.max(0, s.housing - def.housing);
     markSitesDirty(sim, s.id);
   }
@@ -106,7 +109,7 @@ function footprintTiles(sim: Sim, tile: number, fp: number): number[] {
 export function recomputeHousing(s: Settlement): void {
   let h = 0;
   for (const def of RESIDENTIAL) h += s.bld[def.id] * def.housing;
-  s.housing = h;
+  s.housing = h * condFactor(s);
 }
 
 // ------------------------------------------------------------------ planning
@@ -309,16 +312,24 @@ export function findSite(sim: Sim, s: Settlement, def: BuildingDef, opts: { acce
   return best >= 0 ? best : null;
 }
 
+/** The planner's repair score: scaled by the nation's infrastructure share against the default, capped at the default score. */
+export function repairCandidateScore(infraShare: number): number {
+  return BALANCE.repairScore * Math.min(1, infraShare / BALANCE.defaultInfraShare);
+}
+
 /** Choose and start a construction project from measured needs. */
 export function planConstruction(sim: Sim, s: Settlement, civ: Civ): void {
-  if (s.construction) return;
+  // a repair in flight yields only to a farm under a food deficit (ruling R-C1); any other project keeps the slot
+  const repairing = s.construction?.repair === true;
+  if (s.construction && !repairing) return;
   const w = sim.w;
   const m = w.map;
   const caps = civ.caps;
   const sites = getSites(sim, s);
   const tier = eraToTier(civ.era);
   const pop = s.pop;
-  const cands: { type: number; score: number; upgrade?: number }[] = [];
+  let cands: { type: number; score: number; upgrade?: number; repair?: boolean }[] = [];
+  let hungry = false; // a food deficit (ruling R-C1)
   const add = (type: number, score: number, upgrade?: number) => {
     if (score <= 0) return;
     const def = BUILDINGS[type];
@@ -348,6 +359,7 @@ export function planConstruction(sim: Sim, s: Settlement, civ: Civ): void {
     const national = civ.acc.foodNeed > 0 ? civ.acc.foodShort / civ.acc.foodNeed : 0;
     const deficit = Math.max(local, national > 0.05 && freeLand > 0 ? national * 0.8 : 0);
     if (deficit > 0) add(B.FARM, 2 + deficit * 8);
+    hungry = deficit > 0;
     // no free land and real hunger: redevelop an outlying surplus district into farmland
     if (deficit > 0.2 && freeLand < 2 && hasUnlocked(civ, B.FARM)) {
       const site = redevelopForFarm(sim, s);
@@ -495,9 +507,25 @@ export function planConstruction(sim: Sim, s: Settlement, civ: Civ): void {
   const farmUpgrade = oldFarm(sim, s, tier);
   if (farmUpgrade !== null) cands.push({ type: B.FARM, score: 1.3, upgrade: farmUpgrade });
 
+  // repair a failing standing building in place (repairs are never rushed: rush covers new building and renovation only)
+  const failing = worstBuilding(sim, s);
+  // repairs are paid from the nation's infrastructure budget: the score scales with its share against the default (capped at 1).
+  // Repairs bypass add() and its score <= 0 guard, so the zero-score repair of a broke nation is not added.
+  const repairScore = repairCandidateScore(civ.budget.infrastructure);
+  if (failing !== null && repairScore > 0) cands.push({ type: m.bld[failing], score: repairScore, upgrade: failing, repair: true });
+
+  // a repair in flight is displaced only by a farm, and only under a food deficit: no other wish gets a side effect
+  if (repairing) {
+    if (!hungry) return;
+    cands = cands.filter((c) => c.type === B.FARM && !c.repair);
+  }
   if (!cands.length) return;
-  cands.sort((a, b) => b.score - a.score || a.type - b.type);
-  if (parkDue && canAfford(civ, BUILDINGS[B.PARK])) {
+  // ruling R-C1: with a food deficit, a repair ranks below every farm candidate. The cap is taken from the farms' final
+  // scores (after the ethos and mission multipliers), so no multiplier can lift a repair above them.
+  const farmFloor = hungry ? Math.min(Infinity, ...cands.filter((c) => c.type === B.FARM && !c.repair).map((c) => c.score)) : Infinity;
+  const rank = (c: { score: number; repair?: boolean }) => c.repair && farmFloor < Infinity ? Math.min(c.score, farmFloor - 1e-6) : c.score;
+  cands.sort((a, b) => rank(b) - rank(a) || a.type - b.type);
+  if (!repairing && parkDue && canAfford(civ, BUILDINGS[B.PARK])) {
     // a park's site: open land, else a brownfield (era-obsolete district), else the oldest huts or houses
     const def = BUILDINGS[B.PARK];
     let tile = findSite(sim, s, def);
@@ -513,7 +541,8 @@ export function planConstruction(sim: Sim, s: Settlement, civ: Civ): void {
   let siteTries = 0;
   let wishes = 0;
   for (const c of cands) {
-    if (siteTries >= 8) break;
+    // the cap bounds the search for new sites; a repair has its site already, so it is still tried after the cap (Task 7)
+    if (siteTries >= 8 && !c.repair) continue;
     const def = BUILDINGS[c.type];
     if (!canAfford(civ, def)) {
       // record the unmet need so traders can supply it (top wishes only)
@@ -540,7 +569,8 @@ export function planConstruction(sim: Sim, s: Settlement, civ: Civ): void {
       upgrade = tile !== null;
     }
     if (tile === null) continue;
-    startProject(sim, s, civ, c.type, tile, upgrade);
+    if (repairing) cancelProject(sim, s); // the farm has a site: it displaces the repair (R-C1); the repair's paid progress is not refunded
+    startProject(sim, s, civ, c.type, tile, upgrade, c.repair);
     return;
   }
 }
@@ -755,15 +785,25 @@ export function atWar(sim: Sim, civ: Civ): boolean {
   return false;
 }
 
-function startProject(sim: Sim, s: Settlement, civ: Civ, type: number, tile: number, upgrade: boolean): void {
+function startProject(sim: Sim, s: Settlement, civ: Civ, type: number, tile: number, upgrade: boolean, repair = false): void {
   const def = BUILDINGS[type];
   const need = new Array(GOOD_COUNT).fill(0);
   for (const [g, amt] of Object.entries(def.cost)) need[Good[g as GoodKey]] = amt as number;
+  // the government's rush decision for this project (re-read each time, so a conquered city follows its new rulers)
+  const rush = !repair && rushPropensity(civ) * rushPressure(sim, s) >= 1;
+  if (!repair) s.rushing = rush; // a repair is never rushed, so it does not end a rush programme
   // later tiers of farms & upgrades are cheaper (improving existing land); so is renovating a district as the same type
-  const renovate = upgrade && def.category === 'residential' && sim.w.map.bld[tile] === type;
-  const laborMult = (type === B.FARM && upgrade) || renovate ? 0.4 : 1;
-  if (renovate) for (let g = 0; g < need.length; g++) need[g] *= BALANCE.renovateCost;
-  s.construction = { type, tile, progress: 0, need, labor: def.labor * laborMult, upgrade, ...(renovate ? { renovate } : {}) };
+  const renovate = upgrade && !repair && def.category === 'residential' && sim.w.map.bld[tile] === type;
+  let laborMult = (type === B.FARM && upgrade) || renovate ? 0.4 : 1;
+  let costMult = 1;
+  if (renovate) costMult *= BALANCE.renovateCost;
+  if (repair) { laborMult = BALANCE.repairLabor; costMult = BALANCE.repairCost; }
+  if (rush) { laborMult *= BALANCE.rushLabor; costMult *= BALANCE.rushMaterials; }
+  for (let g = 0; g < need.length; g++) need[g] *= costMult;
+  s.construction = {
+    type, tile, progress: 0, need, labor: def.labor * laborMult, upgrade,
+    ...(renovate ? { renovate } : {}), ...(repair ? { repair } : {}), ...(rush ? { rush } : {}),
+  };
   if (!upgrade) {
     // scaffolding is visible while the district is built
     const m = sim.w.map;
@@ -781,7 +821,8 @@ export function progressConstruction(sim: Sim, s: Settlement, civ: Civ, builders
   if (!job) return;
   const m = sim.w.map;
   // the site may have been lost (conquest, disaster)
-  if (m.settle[job.tile] !== s.id || (!job.upgrade && m.bld[job.tile] !== B.CONSTRUCTION)) {
+  // (a repair whose building collapsed meanwhile is cancelled: there is nothing left to restore)
+  if (m.settle[job.tile] !== s.id || (!job.upgrade && m.bld[job.tile] !== B.CONSTRUCTION) || (job.repair && (!hasCondition(m, job.tile) || m.bld[job.tile] !== job.type))) {
     cancelProject(sim, s);
     return;
   }
@@ -844,6 +885,15 @@ export function cancelProject(sim: Sim, s: Settlement): void {
 function completeProject(sim: Sim, s: Settlement, civ: Civ): void {
   const job = s.construction!;
   const m = sim.w.map;
+  if (job.repair) {
+    // a repair only restores condition: no removal or re-placement, so the flags and the counts stay
+    m.cond[job.tile] = Math.round(BALANCE.repairRestore * 255);
+    const works = worksOf(s);
+    works.repaired = (works.repaired ?? 0) + 1;
+    markTile(sim, job.tile);
+    s.construction = null;
+    return;
+  }
   const eraTier = eraToTier(civ.era);
   const tier = eraTier; // a renovated district is rebuilt in the current era's style, like a new one
   const prevType = m.bld[job.tile];
@@ -879,6 +929,11 @@ function completeProject(sim: Sim, s: Settlement, civ: Civ): void {
   else if (prevType && BUILDINGS[prevType].category === 'residential' && BUILDINGS[job.type].category === 'residential') works.builtUp++;
   else if (prevType && prevType !== job.type) works.redeveloped++;
   placeBuilding(sim, s, job.type, job.tile, tier);
+  // a rushed building starts below a new one and keeps RUSHED (placeBuilding clears the flags)
+  if (job.rush) {
+    m.cond[job.tile] = Math.round(BALANCE.rushStart * 255);
+    m.bldFlags[job.tile] |= BLDF.RUSHED;
+  }
   s.construction = null;
   // historic status for old landmarks elsewhere in the city
   markHistoric(sim, s, eraTier);

@@ -1,0 +1,2 @@
+broke (share 0, per-tick pin): mean 0.2291 settlements 27 share range 0..0.04779940603714521
+funded (default 0.15, per-tick pin): mean 0.7204 settlements 27 share range 0.13572760884552762..0.16029940189795125

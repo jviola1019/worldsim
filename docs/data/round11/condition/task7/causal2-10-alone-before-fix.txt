@@ -1,0 +1,35 @@
+﻿
+ RUN  v5.1.1 C:/Users/jviol/AppData/Local/Temp/claude/1a355c93242dd724/160e87cf-1706-4801-bec2-47571465e7ca/scratchpad/wt-cond
+
+ ❯ tests/integration/causal2.test.ts (7 tests | 1 failed | 6 skipped) 7713ms
+   ❯ #10 advanced technology stays unavailable without prerequisites or credible transfer (3)
+     × knowledge diffuses only from nations a civilization has contacted (mechanism, with control) 7708ms
+node.exe : 
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/integration/causal2.test.ts > #10 advanced technology stays unavailable without prerequisites or credible 
+transfer > knowledge diffuses only from nations a civilization has contacted (mechanism, with control)
+AssertionError: no contacts: progress beyond the research rate: expected 337.506662887089 to be less than or equal to 
+243.7890432471598
+ ❯ tests/integration/causal2.test.ts:237:93
+    235|     // so the per-tech arithmetic of the contact arm is not repeated h…
+    236|     expect(ids.filter((id) => cb.techs[id]?.known).length, 'no contact…
+    237|     expect(progress(cb, new Set()) - pb0, 'no contacts: progress beyon…
+       |                                                                                             ^
+    238|   }, 120000);
+    239| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 skipped (7)
+   Start at  15:34:44
+   Duration  16.94s (import 51%, tests 47%, transform 3%)
+
