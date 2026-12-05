@@ -80,7 +80,9 @@ export function infect(sim: Sim, s: Settlement, d: Disease, fraction: number): v
 
 export function diseaseMonthly(sim: Sim, s: Settlement, civ: Civ): void {
   const w = sim.w;
-  if (!w.laws.diseases || s.pop < 30) return;
+  if (!w.laws.diseases) return;
+  // hamlets under 30 people raise no new diseases, but an epidemic already there runs its course (it used to freeze)
+  if (s.pop < 30 && !s.epidemics.length) return;
   const rng = sim.rng;
   const caps = civ.caps;
   // emergence
@@ -88,7 +90,7 @@ export function diseaseMonthly(sim: Sim, s: Settlement, civ: Civ): void {
   const livestock = 1 + (s.bld[B.PASTURE] > 0 ? 0.8 : 0);
   const sanitation = clamp01(caps.sanitation);
   const pEmerge = (BALANCE.pathogenEmergence / 12) * density * livestock * (1.3 - sanitation) * (1 + s.links.length * 0.1);
-  if (rng.float() < pEmerge) {
+  if (s.pop >= 30 && rng.float() < pEmerge) {
     const d = emergeNovel(sim, s, civ);
     infect(sim, s, d, 0.002);
   }

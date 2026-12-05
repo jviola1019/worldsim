@@ -74,3 +74,16 @@ describe('disease: epidemic logging threshold', () => {
     expect(finish('dis-4', 30)).toBe(0);
   });
 });
+
+describe('disease: an epidemic in a town under 30 people still runs its course', () => {
+  // round 11: the size floor stops new diseases emerging in hamlets; it used to freeze an epidemic already there, so a
+  // plague that shrank a town below 30 left it "sick" for ever (marker, inspector, migrants avoiding it)
+  it('a 25-person town with 3% infected recovers within two years', () => {
+    const { sim, s, civ, d } = setup('dis-small');
+    s.pop = 25;
+    s.epidemics.push({ diseaseId: d.id, s: 0.9, i: 0.03, r: 0.07, deaths: 0 });
+    for (let m = 0; m < 24; m++) diseaseMonthly(sim, s, civ);
+    expect(s.epidemics.find((e) => e.diseaseId === d.id)).toBeUndefined();
+    expect(s.immunity[d.id]).toBeGreaterThan(0);
+  });
+});

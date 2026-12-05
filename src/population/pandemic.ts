@@ -26,7 +26,7 @@ import { emergeNovel, infect, transmissionFactor, lethalityFactor } from './dise
 import { logEvent } from '../history/events';
 import { emitFx, STATE_FX } from '../sim/conceptFx';
 
-/** Smallest town the local model runs in (`diseaseMonthly` skips smaller ones). */
+/** Smallest town a pandemic seeds or counts as active in (`diseaseMonthly` raises no new disease below it, but lets an epidemic finish). */
 const MIN_POP = 30;
 /** A pandemic is "severe" (1918-scale) at this world death share. */
 const SEVERE = 0.01;

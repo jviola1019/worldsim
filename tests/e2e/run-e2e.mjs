@@ -129,6 +129,9 @@ async function run(label, ctxOpts) {
     return (oy === 'auto' || oy === 'scroll') && e.scrollHeight > e.clientHeight + 1 && !e.classList.contains('sheet-body');
   }).map((e) => e.className), sheetSel);
   const body = page.locator(`${sheetSel} .sheet-body`);
+  // the feed may still be filling: wait until the list is taller than the sheet, or scrolling can't move it
+  const sizes = () => body.evaluate((e) => `${e.scrollHeight}/${e.clientHeight}`);
+  for (let k = 0; k < 20 && !(await body.evaluate((e) => e.scrollHeight > e.clientHeight + 1)); k++) await page.waitForTimeout(250);
   const box = await body.boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   const st0 = await body.evaluate((e) => e.scrollTop);
@@ -136,7 +139,7 @@ async function run(label, ctxOpts) {
   if (!noWheel) { await page.mouse.wheel(0, 600); await page.waitForTimeout(300); }
   let st1 = await body.evaluate((e) => e.scrollTop);
   if (st1 === st0) { await body.focus(); await page.keyboard.press('PageDown'); await page.waitForTimeout(300); st1 = await body.evaluate((e) => e.scrollTop); }
-  check(`${label}: feed scrolls as one list`, scrollers.length === 0 && st1 > st0, `inner scrollers: ${JSON.stringify(scrollers)}; scrollTop ${st0} → ${st1}`);
+  check(`${label}: feed scrolls as one list`, scrollers.length === 0 && st1 > st0, `inner scrollers: ${JSON.stringify(scrollers)}; scrollTop ${st0} → ${st1}; height ${await sizes()}`);
   if (posts >= 20) {
     await body.evaluate((e) => { e.scrollTop = e.scrollHeight; });
     await page.waitForTimeout(800);
@@ -453,23 +456,30 @@ async function diseaseAndEruption(page, label, reduced) {
   await page.waitForTimeout(400);
   const fx0 = await attr('data-fx');
   const sick0 = Number(await attr('data-sick'));
+  const plagued = (await attr('data-sick-ids')).split(',').filter(Boolean);
   const pulses = [];
   for (let k = 0; k < 5; k++) { pulses.push(`${await attr('data-fx-motion')}|${await attr('data-sick-pulse')}`); await page.waitForTimeout(250); }
   // the pall's frame ('f<n>;' in data-fx-motion); the ring radius is not compared, it changes as the ring grows
   check(`${label}: a plague shows the sickness pall and the sick-town marker (no skull)`, fx0.includes('fx.pall') && !fx0.includes('fx.skull') && sick0 >= 1, `fx "${fx0}", sick towns ${sick0}`);
   if (reduced) check(`${label}: under Reduce motion the pall and the marker are still`, pulses.every((x) => x === pulses[0]), pulses.join(' / '));
   else check(`${label}: the pall drifts and the marker pulses`, new Set(pulses.map((x) => (x.split('|')[0].match(/f\d+;/g) ?? []).join())).size >= 2 && new Set(pulses.map((x) => x.split('|')[1])).size >= 2, pulses.join(' / '));
-  await page.waitForTimeout(3000);
-  const fx1 = await attr('data-fx');
+  // effect time is frame time capped at 0.1 s a frame (Game.tsx), so on slow frames the 3 s pall outlasts 3 s of wall time: poll
+  let fx1 = await attr('data-fx');
+  for (let k = 0; k < 60 && fx1.includes('fx.pall'); k++) { await page.waitForTimeout(250); fx1 = await attr('data-fx'); }
   check(`${label}: the pall ends`, !fx1.includes('fx.pall'), `later "${fx1}"`);
   await page.getByLabel('Stop using this power').click().catch(() => {}); // cleanup: the sheet or power may already be closed, and no later check depends on it
   await page.keyboard.press('Escape').catch(() => {}); // cleanup: the sheet or power may already be closed, and no later check depends on it
   // let time run until the town recovers (a divine plague lasts about a year)
   await page.getByLabel('Max', { exact: true }).click();
-  let sick1 = sick0;
-  for (let k = 0; k < 40 && sick1 > 0; k++) { await page.waitForTimeout(500); sick1 = Number(await attr('data-sick')); }
+  // follow the plagued towns only (natural outbreaks elsewhere also show the marker), and wait in sim time, not
+  // wall time (WebKit runs fewer ticks per second): fail only if a plagued town is still marked 2 sim years on
+  const simYear = async () => Number((await page.locator('.world-card .year').innerText()).replace(/\D/g, ''));
+  const stillSick = async () => { const now = (await attr('data-sick-ids')).split(','); return plagued.filter((id) => now.includes(id)); };
+  const yStart = await simYear();
+  let left = await stillSick(), yNow = yStart;
+  for (let k = 0; k < 240 && left.length && yNow < yStart + 2; k++) { await page.waitForTimeout(500); left = await stillSick(); yNow = await simYear(); }
   await page.getByLabel('Paused', { exact: true }).click();
-  check(`${label}: the sick-town marker goes when the town recovers`, sick1 === 0, `sick towns ${sick0} → ${sick1}`);
+  check(`${label}: the sick-town marker goes when the town recovers`, plagued.length > 0 && left.length === 0, `plagued towns [${plagued}] still marked [${left}] (year ${yStart} → ${yNow})`);
   // an eruption a little way off: the ash column rises (sprite frames and ring change), or one still under Reduce motion
   await openDisasters();
   await page.locator('.tool', { hasText: 'Eruption' }).first().click();
@@ -576,7 +586,9 @@ async function dropHand(page, label, reduced = false) {
   const later = (await canvas.getAttribute('data-fx')) ?? '';
   const hud = await page.locator('.world-card').innerText();
   check(`${label}: dropping humans plays the hand, which then ends`, fx.includes('fx.hand') && !later.includes('fx.hand'), `now "${fx}", later "${later}"`);
-  if (reduced) check(`${label}: the hand is one still frame`, samples.every((x) => x === m1 || x === '') && m1.includes('hand-still'), samples.join(' / '));
+  // a slow runner can take the first sample after the hand has gone: judge the samples taken while it showed
+  const shown = samples.filter(Boolean);
+  if (reduced) check(`${label}: the hand is one still frame`, shown.length > 0 && shown.every((x) => x === shown[0]) && shown[0].includes('hand-still'), samples.join(' / '));
   else check(`${label}: the hand moves (descends, opens, lifts)`, m1 !== m2 && /hand\d/.test(m1 + m2), samples.join(' / '));
   check(`${label}: the dropped band is on the map (1 tribe)`, /1\s+tribe/.test(hud), hud.replace(/\n/g, ' | '));
   await page.getByLabel('Stop using this power').click().catch(() => {}); // cleanup: the sheet or power may already be closed, and no later check depends on it
