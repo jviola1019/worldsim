@@ -33,7 +33,7 @@ The builder is shared with the test (`scripts/lib/eventsWorld.ts`). `empty` is R
 | How nations ended | dispersal 119, conquest 69, demographic collapse 11, civil war 9, famine 1 | conquest 3, civil war 1 |
 
 - **Round-10 comparison.** `docs/data/round10/events-audit.txt` was a start-era-11 (Digital) run, not era 10, so the era-10 rows are not comparable with it. Its own output had no `pandemic` event and one `epidemic`.
-- **Open owner question (STATUS 9–11, "no pandemics in modern starts").** The `era10` run logs 60 `pandemic` events in 1,800 world-years. What that event count means (outbreak start, or each year an outbreak is active) is not yet checked against the disease code, so the answer is not written here. Flagged in STATUS.
+- **Answer to the owner question (STATUS 10, "no pandemics in modern starts").** One `pandemic` event is logged per closed world pandemic that killed at least 20 people (`src/population/pandemic.ts:124-154`, `closePandemics`). It is not one event per year of activity. The `era10` run's 60 events in 1,800 world-years are 3.3 per world-century, against a design target of 4–5 per century scaled by connectivity (`pandemic.ts:1-19`). Pandemics below 20 deaths are not logged, so 3.3 is a lower bound on the draws. Pandemics now occur in developed starts; round 10's "none" was measured before the world-pandemic draw existed (second addendum, §R10).
 - **Natural disasters in `empty`.** The `empty` run logs 71 `disaster` events in all; the natural ones (no human cause) are 31 earthquakes, 31 storms and 2 eruptions, which is the table's count.
 - Full tables: `docs/data/round11/audits/events-empty.txt`, `docs/data/round11/audits/events-era10.txt`.
 
@@ -165,7 +165,7 @@ Round 10 speed (95 ms/sim-year, multi-seed `msPerYear`) was measured at 96² wit
 
 ### Open items from Part 1.3
 
-- Pandemic events in era-10 Realistic starts (60 in 1,800 world-years): meaning and rate to check against the disease code (the STATUS owner question).
+- Pandemic events in era-10 Realistic starts: checked against `pandemic.ts` (one event per closed pandemic with at least 20 deaths; 3.3 per world-century, a lower bound). Answered in the bullet above.
 - Crocodile home in jungle: 4 of the 7 misses in the 6-map life audit. Not tuned.
 - Pace: the other four seeds' shifts are not traced; a multi-seed A/B is needed before a claim.
 - Round-10 `final2` does not reproduce at `acb0d6b`; the state that produced it is unknown, so the round-10-to-`acb0d6b` gap is open.
@@ -320,7 +320,7 @@ Plan: [`superpowers/plans/2026-11-25-realistic-life-hand.md`](superpowers/plans/
 | Humans on desert, mountain, snow and tundra | Walk off to livable land in every world |
 | Grazers and sea animals at home | Grow |
 | Grazers and sea animals at hostile sites | Decline, die or leave |
-| **Misses** | All 9 land-predator home drops die out: a pack's 5-tile reach covers one prey herd, and packs do not range between herds (STATUS 11). All 3 seals placed at the warm edge of their range decline |
+| **Misses** | All 9 land-predator home drops die out: a pack's 5-tile reach covers one prey herd, and packs do not range between herds (STATUS 11). All 3 seals placed at the warm edge of their range decline. *(Superseded by the second addendum below: predators persist, 56/60 wolves and 42/60 great cats at 100 years.)* |
 
 #### Events audit (`scripts/events-audit.ts 6 300 96 11`; `events-audit.txt`)
 
@@ -329,7 +329,7 @@ Six developed worlds under Realistic rules, 300 years each, starting in era 11.
 - **Rare catastrophes match their documented rates:** geomagnetic storms 12 in 1,800 world-years (12 expected at 1/150); Tunguska-class airbursts 2 (2.25 expected at 1/800).
 - **Regional disasters:** 0.057 per world-year, a stylized rate far below whole-Earth frequencies (research notes §3).
 - **Modern events that occurred** (earlier run on the same rules): AI systems and incidents, cyberattacks, nuclear states, space stations, chemical attacks, climate tipping points, financial crises.
-- **Not observed:** pandemics (no epidemics at all), nuclear strikes, AI takeover.
+- **Not observed:** pandemics (no epidemics at all), nuclear strikes, AI takeover. *(Superseded: pandemics now occur in developed starts; see the second addendum below.)*
 - **Finding:** the worlds never left era 11 (STATUS 9–10, open questions for the owner).
 
 #### Game modes on the final code (`mode-audit2.txt`, 3 worlds per mode; Realistic and Realms of Legend also with 6, `mode-audit-realistic-fantasy-6.txt`)
@@ -337,7 +337,7 @@ Six developed worlds under Realistic rules, 300 years each, starting in era 11.
   - starts empty, places life only, allows every science-based technology, and nothing fictional appears: all 3/3;
   - the dropped band settles a village within 250 years in 5/6.
 - **Observer:** 4 of 4 promises in 3 of 3 worlds.
-- **Promises met only sometimes:**
+- **Promises met only sometimes:** *(Superseded by the mode audit of the second addendum below, 6 seeds, `mode-audit-3.txt`.)*
   - coal-rich nations industrialise first: 1/3 (was 2/3);
   - Long Standoff organization: 1/3 (3/5 in a 5-world run);
   - a monster slain: 2/6;
@@ -391,7 +391,7 @@ Target (METHODS §2.4): a first village after about 100 years (every seed within
 - Every seed meets both targets: villages in years 58–147 (median 132) and cities in years 829–1,056 (median 1,035). No band died out.
 - Saves stay small. The largest checkpoint was 16 MB (pace-a, year 800). Before 563a06d, pace-a's year-700 save could not be encoded, and pace-c's year-800 save was 488 MB.
 - After the fix, pace-b and pace-e follow the same course as their 94d3960 runs, with the same milestones and the same largest settlement at every century mark: their bands had all settled before they could reach a village's land. pace-d's city came 90 years later (954 against 864).
-- Five seeds is a small sample (METHODS §3): these are checks on the target, not estimates of a distribution.
+- Five seeds is a small sample (METHODS §3): these are checks on the target, not estimates of a distribution. *(Superseded: the band counts in this table drifted with later merges; the round-11 re-measure is in §R11 Part 1.3, "Pace calibration".)*
 - Life audit on 563a06d: 141/153, with the same verdict in every case. Only some head counts at year 100 changed, by a few people (`life-audit.txt`). Realistic (6 worlds): every promise is unchanged, and the village promise is met in 5/6. Realms of Legend: a monster is slain in 2/6 (`mode-audit-realistic-fantasy-6.txt`). The events audit output on 563a06d is identical to the committed `events-audit.txt`: developed starts begin with settlements, so no band reaches a village's land.
 
 #### GitHub Actions and the live site (round 10)
@@ -399,6 +399,73 @@ Checked on 2026-11-25 through the GitHub Actions API (branch `claude/epoch-civil
 - **#70–#73, #75, #77:** the axe `target-size` rule (serious) flagged two family-link chips in the person inspector on a desktop pointer, at 79 of 80 checks. The audit opens a random ruler, so the failure showed only on some worlds. Fixed in 4a69538 (chips at least 24 px); #79 was the first run to pass it. The logs of #72, #73, #75 and #77 were read; #70 and #71 failed at the same step but were not opened.
 - **#78, #80, #81, #83:** WebKit e2e passed 105 of 106 checks. The failing check was "the hand moves": two samples 200 ms apart were identical (`hand0y-19` both times) because the slower runner drew no frame between them. Fixed in 100b7a1 (five samples, 120 ms apart); it has passed in every run since (#84–#88). The log was read for #80; #78 and #81 show the same 105/106.
 - **Pages:** deploys from 1a10898 (Pages #62) succeeded. Earlier Pages runs in this addendum that were skipped or cancelled had been triggered by failed or superseded CI runs. The live site at `jviola1019.github.io/worldsim/` serves `assets/index-nbEv1z9R.js`, the same bundle as a local `npm run build` of 1a10898, and `/guide/` returns 200 (checked 2026-11-25, 12:30 UTC).
+
+### Second addendum (2026-11-25): starts, the Slow fix, disease, predators, game modes
+
+Plan: [`superpowers/plans/2026-11-25-starts-disease-predators.md`](superpowers/plans/2026-11-25-starts-disease-predators.md); spec: [`superpowers/specs/2026-11-25-starts-disease-predators-design.md`](superpowers/specs/2026-11-25-starts-disease-predators-design.md). Ledger and task reports: `docs/data/round10/reports/` (`round10-addendum2-ledger.md`, `task-8c-report.md`). Raw data in `docs/data/round10/` (files named below). Every task was measured on its own code; the numbers here are from the commit named in each part.
+
+#### Starts (Tasks 1–2)
+- Three starts: Realistic, God mode and Observer. The start era is a setting from Prehistoric to Atomic & Space (`MAX_START_ERA` 10). No start begins at Digital or later, scenarios included.
+- Starting after Prehistoric asks "Start in the {era} era?" first. Kingdoms, Industrializing and Modern became era stops; Collapse and Alien became toggles; Random became a button.
+- **Tests:** `tests/config/starts.test.ts`, `tests/config/presets.test.ts`. Task 2 gate: unit 764/764, e2e 117/117 (Chromium) and 116/116 (WebKit), a11y 84/84 in both.
+
+#### The Slow pace fix (Task 8A, commits 9c08792 and 462da62)
+- **Cause:** Slow pace cut births by 35% in modern towns as well as in early ones. Fertility fell from about 2.1 to about 1.4 in modern towns, and a Realistic era-10 start lost more than 90% of its people in 300 years.
+- **Fix:** the Slow birth lever fades across the demographic transition (`townFertility` test: modern 0.963 against pre-modern 0.65).
+- **Effect (round-10 advance audit, 6 worlds):** Realistic era 10 went from 1/6 to 6/6 developed starts advancing; era 7 from 5/6 to 6/6; God mode 18/18 already.
+- **Slow table (563a06d, five seeds):** the table in the first addendum above is the final round-10 measurement. Its band counts drifted with later merges, and the round-11 re-measure is in §R11 Part 1.3, "Pace calibration".
+
+#### Disease (Tasks 3–4, commits 6ddd15a and 7427f54)
+- **Approach B:** medicine cuts deaths more than it cuts spread. The sanitation and medicine terms work on transmission as well, with the constants named in `balance.ts` (see PARAMETERS).
+- **World pandemic draw:** each world draws one pandemic severity, calibrated to the historical range in Marani et al. (2021); sources are in `docs/data/round10/research-notes.md`. The drawn severity is scaled by the world's population-weighted protection, so the draw is the realised severity. Medicine still differentiates nations.
+- **Audit** (`scripts/disease-audit.ts`; `docs/data/round10/disease-audit-era10.txt` and `disease-audit-era1.txt`; 6 worlds × 600 years, 96²):
+
+| Era band (world-years) | Pandemics drawn per century | Deaths from pandemics, % of world per century | Largest pandemic |
+|---|---|---|---|
+| Modern, Observer from era 10 (3,600) | 4.61 (166 drawn, 163 finished) | 3.37% | 16.88% of the world |
+| Pre-industrial, Observer from era 1 (3,418) | 0.47 (16 drawn) | 0.51% | not used: the file's 7.45% (60 dead) does not reconcile with the mean world population of 262,388 |
+
+- Modern band: local outbreaks killed 0.25% of the population per century; 0 pandemic endings; 25 of 163 finished pandemics reached at least 1% of the world. Realised over drawn share: median 1.058 (quartiles 1.028–1.105).
+- **Developed starts:** round 10's "no pandemics" came from a start-era-11 run, before the world-pandemic draw existed. The era-10 events audit in §R11 Part 1.3 logs pandemics in developed Realistic starts (3.3 per world-century, a lower bound).
+- **Task 8A** measured 5–17 pandemics per 300 years in Realistic era-10 starts, before the disease audit (ledger, Task 8A).
+
+#### Predators (Tasks 5 and 8C, commits up to 7489fa6 and e46c79c) — supersedes "0/9"
+The first addendum's life audit found 0 of 9 hand-placed land predator packs alive after 100 years. That result is superseded. Final numbers, `docs/data/round10/t8c-probes/preds.ts` at 100 years, Realistic natural worlds, 60 drops per species (`task-8c-report.md`, "Pre-review fix"):
+
+| Species | Persisting after 100 years (of 60) |
+|---|---|
+| Wolves | 56 |
+| Great cats | 42 |
+| Crocodiles | 50 |
+| Seals | 60 |
+
+- **Wild audit** (`scripts/wild-audit.ts 6 200 128`, `docs/data/round10/wild-audit.txt`): 19 of 19 predator species persist; 107 of 107 herbivore species persist; 0 herbivore species lost to predation (2 before the herd-movement fix in 2209bbb). Seals seeded in 6/6 worlds.
+- **Life audit** (`scripts/life-audit.ts 3 100 96`, `docs/data/round10/life-audit.txt`): 149 of 153 meet the expectation (152 before the herd-cap change, 149 after). Land predators at home meet their expectation in 9 of 9 cases in the 152 run. The misses in the final 149 run: crocodile home life-1 and great cat home life-1 (both 3 → 0), a mammoth home life-2 case in an empty world (noise, the old code swings between 5.4 and 12), and humans in desert life-2 (6ddd15a).
+- **Causes fixed** (each with a RED test first): crocodiles hunt fish, after Wallace & Leslie (2008), read from the abstract only (473ad51); the step-1 prey filter takes only prey the pack eats (ff0a3ca); great cats live in forest (b459bcb); seals seeded against the fish around them (6e6635a); seals eat fish only, after NOAA species pages, read through a search summary (3b625d0); herd caps are separate by realm: one land herd per 30 land tiles, one sea herd per 30 water tiles (7e92ec4); herds avoid country they cannot live in (2209bbb).
+- **Owner decision:** the bounded land herd cap (one herd per 30 land tiles) was kept. The alternative, cap A, gave 60, 46 and 52 drops (wolves, great cats, crocodiles) but 63% more herds, 14% larger saves and about twice the run time; it is recorded and not adopted.
+- **Caveat:** one world's drop is chaotic. Unrelated changes moved single crocodile results between 22 and 27 of 30. The 60-drop counts are the measure.
+
+#### Game-mode audit (Task 8B, 6 seeds per promise, `docs/data/round10/mode-audit-3.txt`, commit d525d04 and the follow-up acb0d6b)
+Promises that were met only sometimes at 462da62 (`mode-audit.txt`):
+
+| Mode and promise | At 462da62 | At d525d04 (`mode-audit-3.txt`) | Note |
+|---|---|---|---|
+| Fantasy: a monster slain | 2/6 | 5/6 | Hunting parties from the strongest town within 10 tiles (8b, `monsterHuntRadius`) |
+| Industrializing: coal-rich nations industrialise first | 2/6 | 4/6 | Measurement fixed (5b4bbf7); see below |
+| Industrializing: someone reaches Late Industrial in 120 years | — | 3/6 | Copy changed to match the era-7 start |
+| Space Race: a space station | 1/6 | 4/6 | Chip fabs now unlock with transistors (d525d04) |
+| Space Race: a colony | 0/6 | not scored | Reworded as a long-term goal (acb0d6b); colony in 150 years needs era-14 tech |
+| Space Race: two nations launch rockets | — | 3/6 | New promise (acb0d6b) |
+| Long Standoff: an international organization | 4/6 | 6/6 | 5/6 after the herd-movement change (`task-8c-report.md`, "Herd movement") |
+
+- Every other promise in every mode is 6/6 in `mode-audit-3.txt`.
+- A note on the cited data: `mode-audit-3.txt` was taken before the herd-movement change (2209bbb), so the Standoff figure of 6/6 there is superseded by the 5/6 above.
+
+**Coal 4/6, what it does and does not show.** The promise is a sign test: in each world, the rank correlation of coal with industrial-tech adoption among the nations still alive is positive in 4 of 6 worlds. Worlds 3 and 5 are negative, and the nation count is small (the probe lists 7–8 nations per world), so the sign is noisy. The causal check is separate: removing all coal lowers mean era-7/8 adoption in 6 of 6 worlds (16.3 → 13.4, 16.2 → 11.4, 19.3 → 11.1, 15.9 → 11.6, 14.7 → 13.1, 18.9 → 14.8; `docs/data/round10/reports/task-8b-report.md` §8c, `t8b-probes/coal-probe.ts`). The model's coal effect is real. The 4/6 is a ranking inside worlds and is not reliable.
+
+#### Gate of the second addendum
+- Unit tests: 764/764 at Task 2; 862/862 (72 files) and 868/868 at the end of Part C; `tsc` clean at each step (`task-8c-report.md`, "Verification").
+- e2e: 135/135 after Part C.
 
 ## R9. Round 9: device-labelled saves, WorldBox-style close zoom, follow camera, warming, unemployment, WebKit (2026-11-19)
 
