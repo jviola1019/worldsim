@@ -9,20 +9,11 @@
 - Docs must be honest: no invented benchmarks or test runs, and emulation is not physical-device testing.
 
 ## Current plan
-**Round 11 (from 2026-12-02, VS Code handoff):** plan `docs/superpowers/plans/2026-12-02-round11-vscode.md`; start prompt `docs/handoff/VSCODE-PROMPT.md`.
-- **Part 1:** finish round 10. Review Task 8 part C (`acb0d6b..e46c79c`, not yet reviewed), then part D (CO₂ 4–5× observed, era-10 electricity at 1–10%, early famine), Task 9 audits, every flagged follow-up (★ = must fix) and docs.
-- **Part 2:** the overhaul:
-  - WorldBox-style art with zoom tiers;
-  - validated city layouts;
-  - weather moving at designed rates;
-  - currencies;
-  - postcards true to the map (references in `docs/design/references/postcards/`);
-  - simpler world creation with sample images;
-  - WCAG 2.2 AA;
-  - a frame-rate and soak budget.
-
-  Start it with brainstorming and the owner's questions.
-- **State:** `main` = `acb0d6b`, the reviewed work. The round-10 evidence and ledger copies are in `docs/data/round10/reports/`.
+**Round 11 (2026-12-02 plan `docs/superpowers/plans/2026-12-02-round11-vscode.md`; start prompt `docs/handoff/VSCODE-PROMPT.md`).**
+- **Part 1 (finish round 10) is done** on branch `round11`: the audits, the building condition, founders, ACID saves, the CO₂ calibration, the famine fixes and the round-10 review. Its docs pass (plan §1.4) is on `r11-docs`, not yet merged. Merge to `main` waits for the owner.
+- **Part 2 is next:** the overhaul (WorldBox-style art with zoom tiers, validated city layouts, weather at designed rates, currencies, postcards true to the map, simpler world creation, WCAG 2.2 AA, a frame-rate and soak budget). Start it with brainstorming and the owner's questions.
+- **Open owner questions:** do modern research stalls in developed starts (STATUS 9); should founder groups seek each other out; the 0.004 CO₂ decay term (double-counts the sink); the land herd cap; the famine worst-nation line (STATUS, round 11).
+- **State:** `main` = `acb0d6b`, the reviewed round-10 work. Evidence and ledger copies are in `docs/data/round10/reports/`; round-11 data in `docs/data/round11/`.
 
 Round 10 (2026-11-20 to 24) covers:
 - **Honest nation count** (`sim/peoples.ts`): bands are tribes; a nation needs a settlement.
@@ -38,7 +29,7 @@ Round 10 addendum (2026-11-25; plan `docs/superpowers/plans/2026-11-25-realistic
 - **Placing hand** (`fx.hand`, `renderer.drawHand`/`drawHoverHand`).
 - **Ecology fixes** (predation cap, realm, seeding) and **fuel order** (`economy/production.ts`).
 - **Audits:** `scripts/life-audit.ts`, `scripts/events-audit.ts`, `scripts/lib/checkpoint.ts` (`CHECKPOINT=<dir>` resumes long runs after a restart).
-- **Open owner questions:** modern research stalls in developed starts; no pandemics in modern starts (STATUS 9–11).
+- **Open owner questions (round 10 addendum):** modern research stalls in developed starts (STATUS 9). The pandemic question is answered (STATUS 10).
 
 Round 10 second addendum (2026-11-25; spec `docs/superpowers/specs/2026-11-25-starts-disease-predators-design.md`, ledger `.superpowers/sdd/2026-11-25-starts-disease-predators/progress.md`):
 - **Three starts:** Realistic, God mode and Observer.
