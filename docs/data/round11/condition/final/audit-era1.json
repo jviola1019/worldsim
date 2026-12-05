@@ -1,0 +1,138 @@
+{
+  "worlds": 6,
+  "years": 300,
+  "size": 128,
+  "startEra": 1,
+  "bands": [
+    {
+      "id": "B1",
+      "text": "rushed buildings collapse at least 2x as often as unrushed ones (collapse hazard per standing building-year, rushed against not; numerator = collapse events over the run, denominator = year-end samples; owner 2026-12-03)",
+      "value": "not evaluable (n = 0 rushed collapses of 75; rushed building-years 2039, unrushed 222583)",
+      "pass": false,
+      "na": true
+    },
+    {
+      "id": "B2",
+      "text": "mean rushPropensity of authoritarian, junta, one-party and dictatorship nations exceeds that of democracies",
+      "value": "not evaluable (n = 0 authoritarian, n = 0 democratic)",
+      "pass": false,
+      "na": true
+    },
+    {
+      "id": "B3",
+      "text": "at least one city failure or transfer across the worlds",
+      "value": "4 failures, 0 transfers",
+      "pass": true
+    },
+    {
+      "id": "B4",
+      "text": "no world loses more than 10 % of housing to condFactor alone",
+      "value": "worst world 8.54 % (per world: 1.12, 0.80, 8.54, 1.56, 3.45, 0.03 %)",
+      "pass": true
+    },
+    {
+      "id": "B5",
+      "text": "funded cities hold Fair: mean condition of settlements in nations at or above defaultInfraShare is at least 0.5 at the horizon, in every world (funded = share at the horizon, endpoint selection; owner 2026-12-03)",
+      "value": "per world: 0.737, 0.664, 0.665, 0.697, 0.676, 0.622 (settlements 26, 33, 33, 25, 22, 33)",
+      "pass": true
+    }
+  ],
+  "diag": {
+    "rushStarts": 0,
+    "planChecks": 35777,
+    "planRush": 291,
+    "rushedBldYears": 2039,
+    "unrushedBldYears": 222583,
+    "repairs": 2711
+  },
+  "collapse": {
+    "total": 75,
+    "rushed": 0
+  },
+  "propAuth": {
+    "sum": 0,
+    "n": 0,
+    "mean": null
+  },
+  "propDem": {
+    "sum": 0,
+    "n": 0,
+    "mean": null
+  },
+  "housingLossWorst": 0.08543809880640152,
+  "transfers": [],
+  "failures": [
+    {
+      "world": 2,
+      "year": 233,
+      "settlement": 23,
+      "civ": 3,
+      "cause": "(none logged)"
+    },
+    {
+      "world": 3,
+      "year": 221,
+      "settlement": 15,
+      "civ": 1,
+      "cause": "(none logged)"
+    },
+    {
+      "world": 4,
+      "year": 281,
+      "settlement": 15,
+      "civ": 4,
+      "cause": "(none logged)"
+    },
+    {
+      "world": 5,
+      "year": 210,
+      "settlement": 15,
+      "civ": 1,
+      "cause": "(none logged)"
+    }
+  ],
+  "byWorld": [
+    {
+      "collapse": {
+        "total": 11,
+        "rushed": 0
+      },
+      "housingLossMax": 0.011193280811231165
+    },
+    {
+      "collapse": {
+        "total": 13,
+        "rushed": 0
+      },
+      "housingLossMax": 0.007961553315226078
+    },
+    {
+      "collapse": {
+        "total": 15,
+        "rushed": 0
+      },
+      "housingLossMax": 0.08543809880640152
+    },
+    {
+      "collapse": {
+        "total": 18,
+        "rushed": 0
+      },
+      "housingLossMax": 0.015618790329799181
+    },
+    {
+      "collapse": {
+        "total": 15,
+        "rushed": 0
+      },
+      "housingLossMax": 0.03451339401315834
+    },
+    {
+      "collapse": {
+        "total": 3,
+        "rushed": 0
+      },
+      "housingLossMax": 0.0002872210843788414
+    }
+  ]
+}

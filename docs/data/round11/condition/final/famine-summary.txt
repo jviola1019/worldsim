@@ -1,0 +1,6 @@
+runs 12 ['observer-e10-famine-1', 'observer-e10-famine-2', 'observer-e10-famine-3', 'observer-e10-famine-4', 'observer-e7-famine-1', 'observer-e7-famine-2', 'realistic-e10-famine-1', 'realistic-e10-famine-2', 'realistic-e10-famine-3', 'realistic-e10-famine-4', 'realistic-e7-famine-1', 'realistic-e7-famine-2']
+observer e10 famine50 sum (4): 1064956
+realistic e10 famine50 sum (4): 529290
+observer e10 famine1-10 sum: 7561  realistic e10 famine1-10 sum: 8226
+worst nation y20 per run: {'observer-e10-famine-1': 1.2, 'observer-e10-famine-2': 1.281, 'observer-e10-famine-3': 1.228, 'observer-e10-famine-4': 1.263, 'observer-e7-famine-1': 0.714, 'observer-e7-famine-2': 1.239, 'realistic-e10-famine-1': 1.168, 'realistic-e10-famine-2': 1.194, 'realistic-e10-famine-3': 1.173, 'realistic-e10-famine-4': 1.225, 'realistic-e7-famine-1': 0.618, 'realistic-e7-famine-2': 1.077}
+worst nation y20 min: 0.618

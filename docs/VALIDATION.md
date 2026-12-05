@@ -1371,3 +1371,67 @@ Per-category funded lines (last decade, y141–150, world 0; `diag-runs/` and `f
 - Era 7 B5 world 2 rests on one funded settlement.
 - B1 not evaluable in both eras (zero rushed collapses with 795 and 2,110 rushed building-years).
 - The parked `it.fails` "developed starts begin homeless" stays parked.
+
+### Final-review fix wave (2026-12-04; `final-fix-brief.md`; commits `6f83182`, `6af8bdb`, `c91210a`)
+
+Measured at HEAD `c91210a` (the R-C1 fix, the minors and R-C7 wording, and the Repairs queued row). Raw output: `docs/data/round11/condition/final/`. Summary: `.superpowers/sdd/2026-12-02-building-condition/final-fix-report.md` (git-ignored).
+
+**R-C1, an in-flight repair yields to a farm under a food deficit (`6f83182`).** Before: `planConstruction` returned on any project in flight, and `settlement.ts` skipped planning while one ran, so a repair started before a deficit held the slot and the farm never started. RED on HEAD: `foodRepair.test.ts` fails with `expected 2 to be 10` (hut repair holds the slot). GREEN after the fix. A repair is re-planned on the first project of each pass; only a non-repair farm with a site displaces it under a deficit. The displaced repair's paid progress is not refunded (see open items).
+
+**Bootstrap (`src/sim/bootstrap.ts:330`).** No guard added and no test needed: `completeNow` completes every bootstrap project at once (clearing `s.construction`) before the next planning call, and new buildings start at condition 255, so no repair can be in flight or failing there. Year-0 hashes are unchanged by R-C1 (below).
+
+**Repairs queued (`c91210a`).** `repairsQueued` counts the standing buildings below `condRepair` (the planner's repair candidates, the one underway included until it restores). Inspector city tab row; test `inspector-condition.test.ts` (1 below the line, 0 above; row shown). 5/5 in that file.
+
+**Minors and R-C7 wording (`6af8bdb`).** `rushReason` ties go to rebuild, then boom vs overflow (strict `>`; two tests). `collapseTitle` names "A building" for an unknown id (test). Orphaned JSDoc moved (`transferSettlement`, `planConstruction`). Spec and VALIDATION carry the R-C7 wording.
+
+**Tests.** Four affected files (`foodRepair`, `rush`, `condition`, `repairCap`), run on the same code before the commits: 44/44. Inspector file: 5/5. Full suite below.
+
+**Item 3, hash changes, by measurement.** Probe: `hash-probe.ts` (era 1) and `hash-probe-era7.ts` (era 7), each run twice; all six year-0 and year-2 hashes are identical between the two runs and to the committed baselines (`final/hash/`). So R-C1 changed no probe seed.
+- The one hash change on record is the era-7 seed `hash-a` year 2 change at `22b2605` (`b19b266…` → `3fcafe66…`; `hash-b` and `hash-c` unchanged). Cause, by trace: the first differing decision is at tick 117, year 0, settlement 7, a **capital** that started a project rushed under the new code (`final/trace-old.txt`, `final/trace-new.txt`, `final/trace-era7.mts`). Its inputs at tick 117 (`final/terms-era7.mts`): boom term 1.815 (population up about 5.4 % a year), propensity 0.553. Old rush pressure was capped as a whole at 1: 0.553 × 1 = 0.553, no rush. New pressure takes the uncapped boom term: 0.553 × 1.815 = 1.004 ≥ 1, rush. **Cause: the owner-ruled uncapped capital-boom term (R-C5) restored in `22b2605`**, not the homelessness cap and not R-C1.
+
+**Item 4, frame budget.** `tools/perf-closeup.mjs` ran in 47.5 s on the own preview (Chromium, CPU ×4, 1280×800, emulation on a desktop CPU, not a phone). Close-up on: 74 frames, median 100.0 ms, p95 183.3 ms, heap 28 MB, 8 close-up chunks. Close-up off (just below threshold): 58 frames, median 133.3 ms, p95 200.0 ms, heap 28 MB. The tool has no pass/fail threshold; the numbers are recorded, not judged. Soak not run: routed to round-11 Part 1.3 and Part 2.12.
+
+**Item 5, Repairs queued.** Done, see above.
+
+**Re-measurement at `c91210a`.**
+
+Famine v5 (12 worlds, 50 years, `final/famine/`, summary `final/famine-summary.txt`):
+
+| Target | Committed `22b2605` | Now `c91210a` | Result |
+|---|---|---|---|
+| observer e10 famine50 sum (4 worlds) | 1,382,086 | 1,064,956 | met (≤ 1.52 M) |
+| realistic e10 famine50 sum (4 worlds) | 618,479 | 529,290 | met (≤ 0.72 M) |
+| worst nation y20, era 7 (`observer-e7-famine-1`) | 0.832 | 0.714 | — |
+| worst nation y20, era 7 (`realistic-e7-famine-1`) | 0.776 | 0.618 | **missed (target ≥ 0.777)** |
+
+The era-10 per-run worst values are unchanged. The era-7 worst-nation result is worse than before. Attribution: `22b2605` and `c91210a` differ in simulation only by R-C1 (the minors change feed text and the Inspector row displays only). So **R-C1 causes the era-7 famine shift.** Its mechanism is that displaced repairs lose their paid progress, so condition falls. This is an open owner decision (see below). It is not tuned here.
+
+Condition audits (6 worlds each; `final/audit-era1.*`, `final/audit-era7.*`; checkpoints on):
+
+| Band | Era 1 (6 × 300) | Era 7 (6 × 150) |
+|---|---|---|
+| B1 rushed hazard ≥ 2× | not evaluable: n = 0 rushed collapses of 75 (rushed building-years 2,039; unrushed 222,583) | not evaluable: n = 0 rushed collapses of 1,179 (rushed 178; unrushed 3,830,008) |
+| B2 authoritarian vs democratic propensity | not evaluable (n = 0 authoritarian, n = 0 democratic) | PASS: authoritarian 0.548 (n = 6) vs democratic 0.265 (n = 5,351) |
+| B3 a city failure or transfer | PASS: 4 failures, 0 transfers | PASS: 2 failures, 53 transfers |
+| B4 housing lost to condFactor ≤ 10 % | PASS: worst 8.54 % (per world 1.12, 0.80, 8.54, 1.56, 3.45, 0.03 %) | PASS: worst 0.98 % |
+| B5 funded cities Fair (≥ 0.5) | PASS: min 0.622 (per world 0.737, 0.664, 0.665, 0.697, 0.676, 0.622; settlements 26, 33, 33, 25, 22, 33) | PASS: min 0.535 (per world 0.577, 0.589, 0.611, 0.539, 0.615, 0.535; settlements 17, 13, 12, 30, 21, 12) |
+
+Band changes against the committed fix-round-2 audits: B1 status is unchanged (not evaluable in both eras, zero rushed collapses). The counts moved with R-C1. Era-7 B5 world 2 now has 13 funded settlements (it had 1), so the "one funded settlement" open item is closed.
+
+Advance audit (`final/advance/`, 6 sets × 6 worlds): **36/36**, every world gains an era within the horizon.
+
+**Gate at `c91210a`.**
+- tsc: exit 0 (as part of `npm run build`).
+- build: exit 0.
+- full vitest, `--maxWorkers=4`: 96 of 96 files, **1052 passed, 1 expected fail, 0 failed**, 809 s, exit 0 (`final/vitest-full.txt`).
+- e2e (`URL=http://localhost:4173/`, own preview): **145/145**, exit 0 (`final/e2e-chromium.txt`).
+- a11y (`URL=http://localhost:4173/`, own preview): **88/88**, 0 moderate/minor findings, exit 0 (`final/a11y-chromium.txt`). The first a11y run was cut off by my own 115 s shell timeout, not by the app; it was rerun in full.
+- The preview on 4173 was stopped afterwards; port 4173 verified free.
+
+**Open after the fix wave.**
+- **Owner decision needed:** R-C1 displaces repairs and drops their paid progress with no refund. This lowers the era-7 worst nation to 0.618 (target ≥ 0.777). The options are a refund, a deferred displacement, or a ruling that the worst-nation target is superseded. Not changed here.
+- `s.rushing` lags: it is set only by a non-repair `startProject` and cleared only by `completeNow`. It is not cleared on normal completion or on transfer. Disclosed, not fixed (rush_end logging can trail).
+- Fire spread ignores `disasterMult` (deferred gap).
+- `src/rendering/cityLayer.ts:417` scaffolds the whole block (deferred).
+- Soak: not run (routed to round-11 Part 1.3 and Part 2.12).
+- The repair-versus-wear reconciliation and the parked `it.fails` test are unchanged from fix round 2.
