@@ -171,7 +171,7 @@ Every save remembers **which device made it** (for example "iPhone · Safari"; r
 
 | ① Title screen | ② Choose a starting point | ③ Your world, explained |
 |---|---|---|
-| <img src="docs/images/step1-iphone.png" alt="Title screen on iPhone" /> | <img src="docs/images/step2-iphone.png" alt="New world screen with presets" /> | <img src="docs/images/guide-iphone.png" alt="Game screen with numbered labels for every control" /> |
+| <img src="docs/images/step1-iphone.png" alt="Title screen on iPhone" /> | <img src="docs/images/step2-iphone.png" alt="New world screen with the three starts" /> | <img src="docs/images/guide-iphone.png" alt="Game screen with numbered labels for every control" /> |
 
 **Make it feel like an app:** in Safari, tap the **Share** button (the square with an arrow), scroll down, tap **Add to Home Screen**, then tap **Add**. An EPOCH icon appears on your home screen and the game opens full screen.
 

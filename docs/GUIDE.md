@@ -394,9 +394,10 @@ flowchart LR
   - **none** is Observer.
 
   The dock lists only the allowed powers, `applyPower` refuses the rest, and old observer saves load as **none**.
-- **Realistic and Observer presets** (`config/laws.ts`):
+- **The three starts** (`config/laws.ts`; round 10 second addendum):
   - **Realistic** starts an empty Earth-like world at year 0 with wildlife, the grounded powers and **Slow** pace. The dock tells you to place the first humans.
-  - **Observer** is the old hands-off mode (5 bands, no powers).
+  - **God mode** gives every power.
+  - **Observer** is the old hands-off mode: five peoples at the start, no powers.
 - **Pace** (`sim/pace.ts`): **Slow** multiplies four levers: the bands' chance to settle (which also ramps up over a band's first 60 years on new land), research, construction, and births in settlements. Wandering bands keep their fertility, otherwise they die out. **Standard** leaves every lever at exactly 1, so standard worlds are unchanged.
 
 <img src="images/god-powers.png" alt="The god powers dock" width="560" />
@@ -585,7 +586,7 @@ flowchart LR
 
 - `npm run build` runs `tsc` then `vite build`, producing the static site in `dist/`.
 - **Accessibility audit** (round 10, `tests/e2e/run-a11y.mjs`, `npm run a11y`): runs axe-core (WCAG 2.2 A/AA rules) on every screen, sheet and inspector tab, in Chromium and WebKit, at phone and desktop sizes. It also scripts checks of keyboard focus, Escape, reflow at 320 px and text spacing. axe runs only in a test context, so the shipped CSP is unchanged.
-- **Game-mode audit** (round 10, `scripts/mode-audit.ts`): turns each preset's and scenario's description into measurable promises, then runs 3 worlds of each mode. `tests/modes/promises.test.ts` keeps the start-of-world promises checked.
+- **Game-mode audit** (round 10, `scripts/mode-audit.ts`): turns each start's and scenario's description into measurable promises, then runs 6 worlds of each mode (round 10 and round 11 used 6 seeds per promise). `tests/modes/promises.test.ts` keeps the start-of-world promises checked.
 - **Browser e2e** (`tests/e2e/run-e2e.mjs`): runs on Chromium, and since round 9 also on WebKit, Safari's engine (`BROWSER=webkit`), each with iPhone 13 emulation and a desktop window. This is emulation, not a physical iPhone.
 - **Security on GitHub Actions:**
   - every action is pinned to a full commit hash;

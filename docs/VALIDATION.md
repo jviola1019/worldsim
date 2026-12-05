@@ -459,6 +459,7 @@ Promises that were met only sometimes at 462da62 (`mode-audit.txt`):
 | Long Standoff: an international organization | 4/6 | 6/6 | 5/6 after the herd-movement change (`task-8c-report.md`, "Herd movement") |
 
 - Every other promise in every mode is 6/6 in `mode-audit-3.txt`.
+- **Round 11 re-run (§R11 Part 1.3, 17 modes, 6 seeds, HEAD):** 38 of 44 promise lines all-pass. Since the table above, these moved: space race station 6/6 and race 5/6; industrial late 5/6 and coal 3/6; kingdoms temples 5/6; islands sea trade 5/6; fantasy slay 5/6. The coal 4/6 above is therefore not the current figure. The round-11 causes are not traced.
 - A note on the cited data: `mode-audit-3.txt` was taken before the herd-movement change (2209bbb), so the Standoff figure of 6/6 there is superseded by the 5/6 above.
 
 **Coal 4/6, what it does and does not show.** The promise is a sign test: in each world, the rank correlation of coal with industrial-tech adoption among the nations still alive is positive in 4 of 6 worlds. Worlds 3 and 5 are negative, and the nation count is small (the probe lists 7–8 nations per world), so the sign is noisy. The causal check is separate: removing all coal lowers mean era-7/8 adoption in 6 of 6 worlds (16.3 → 13.4, 16.2 → 11.4, 19.3 → 11.1, 15.9 → 11.6, 14.7 → 13.1, 18.9 → 14.8; `docs/data/round10/reports/task-8b-report.md` §8c, `t8b-probes/coal-probe.ts`). The model's coal effect is real. The 4/6 is a ranking inside worlds and is not reliable.

@@ -16,7 +16,7 @@ IDs are referenced by the implementation plan, tests and the feature-status repo
 - R1.2 New World options: name, seed, size, landmass, ocean coverage, fragmentation, mountains, rivers,
   climate variation, resources, biodiversity, disaster frequency, aggressiveness, tech speed, start era,
   start civ count, fantasy toggle, futuristic-tech toggle.
-- R1.3 Presets: Primitive Earth, Age of Kingdoms, Industrializing World, Modern Geopolitics, After the Collapse,
+- R1.3 Presets (superseded: round 10 folds these into three starts and era stops, VALIDATION §R10 second addendum): Primitive Earth, Age of Kingdoms, Industrializing World, Modern Geopolitics, After the Collapse,
   Alien Planet, Complete Randomization. Empty world and populated world both supported.
 - R1.4 No forced quests, energy limits, cooldowns, ads or purchases; optional scenario objectives only.
 
