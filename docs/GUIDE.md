@@ -65,7 +65,7 @@ Three ideas run through the whole code:
 
 The project is TypeScript built with **Vite**. The interface uses **Preact** (a small React). The map is drawn with **Canvas 2D**. Tests use **Vitest** (unit) and **Playwright** (browser).
 
-**Size** (from `node tools/guide-facts.mjs`, round 9): 142 source files, about 42,300 lines, and 42 unit-test files plus the browser e2e runner. Nearly half the lines are pixel art defined as code (`src/rendering/art/`).
+**Size** (from `node tools/guide-facts.mjs`, round 11): 154 source files, 45,825 lines, and 96 test files plus the browser e2e runner (704 test cases counted from the source; the run count is in VALIDATION). About 42% of the lines are pixel art defined as code (`src/rendering/art/`).
 
 ```mermaid
 flowchart TB
@@ -109,26 +109,26 @@ Model folders call one another freely: a war changes the economy, and the econom
 
 | Folder | Files | Lines | What it is for |
 |---|---|---|---|
-| `rendering` | 29 | 18,300 | Everything you see on the map: chunk caches, close-up city blocks, effects, photos, and all the pixel art (as code). |
-| `ui` | 23 | 2,900 | Preact screens (title, new world, settings, load), the game frame, panels (inspector, statistics, history, feed, laws) and touch input. |
-| `civilizations` | 10 | 2,800 | Nations, settlements, the city planner (`urban.ts`), territory, values (ethos), missions, endings. |
-| `world` | 8 | 2,500 | The tile map, terrain types, world generation, climate and environment, catastrophes, pathfinding. |
-| `sim` | 8 | 2,300 | The heartbeat (`simulation.ts`), the world-state types, the yearly cycle of a nation, bootstrapping, the effects registry. |
-| `population` | 9 | 1,600 | Individuals and age cohorts, births and deaths, the population ledger, migration, nomadic bands, disease, traits. |
-| `economy` | 6 | 1,500 | Monthly production and jobs, national markets and finance, trade and roads, occupations, traffic, visitor accords. |
-| `politics` | 4 | 1,400 | Government (institutions, policies), government forms, diplomacy, leadership and succession. |
-| `military` | 3 | 1,200 | Armies and battles, weapons by era, nuclear weapons. |
-| `powers` | 3 | 1,200 | The 123 god powers, fictional horrors (god mode only), undo for terrain strokes. |
-| `technology` | 4 | 1,050 | The tech tree (207 techs, data), research, discovery, adoption, diffusion, loss, overtaking. |
-| `culture` | 5 | 1,000 | Religion, culture drift, languages and names, sport leagues and world games. |
+| `rendering` | 34 | 19,469 | Everything you see on the map: chunk caches, close-up city blocks, effects, photos, and all the pixel art (as code). |
+| `ui` | 26 | 3,480 | Preact screens (title, new world, settings, load), the game frame, panels (inspector, statistics, history, feed, laws) and touch input. |
+| `civilizations` | 11 | 3,124 | Nations, settlements, the city planner (`urban.ts`), territory, values (ethos), missions, endings. |
+| `world` | 8 | 2,536 | The tile map, terrain types, world generation, climate and environment, catastrophes, pathfinding. |
+| `sim` | 11 | 2,805 | The heartbeat (`simulation.ts`), the world-state types, the yearly cycle of a nation, bootstrapping, the effects registry. |
+| `population` | 10 | 1,982 | Individuals and age cohorts, births and deaths, the population ledger, migration, nomadic bands, disease, traits. |
+| `economy` | 6 | 1,639 | Monthly production and jobs, national markets and finance, trade and roads, occupations, traffic, visitor accords. |
+| `politics` | 4 | 1,424 | Government (institutions, policies), government forms, diplomacy, leadership and succession. |
+| `military` | 3 | 1,182 | Armies and battles, weapons by era, nuclear weapons. |
+| `powers` | 4 | 1,289 | The 123 god powers, fictional horrors (god mode only), undo for terrain strokes. |
+| `technology` | 4 | 1,056 | The tech tree (207 techs, data), research, discovery, adoption, diffusion, loss, overtaking. |
+| `culture` | 5 | 997 | Religion, culture drift, languages and names, sport leagues and world games. |
 | `history` | 6 | 900 | Events with causes, statistics series, era-medium feed, headlines, the photo album. |
-| `ecology` | 2 | 580 | Animal species, herds, predators, vegetation regrowth, monsters. |
+| `ecology` | 2 | 908 | Animal species, herds, predators, vegetation regrowth, monsters. |
 | `core` | 5 | 570 | The seeded random generator (sfc32), noise, math helpers, a heap, time units. |
-| `persistence` | 3 | 520 | The binary save format, validation of imported files, IndexedDB slots, migrations. |
-| `config` | 2 | 430 | `balance.ts` (every tunable number in one place) and `laws.ts` (world settings and presets). |
-| `media` | 2 | 410 | News outlets, polarization and misinformation, artificial intelligence. |
-| `future` | 2 | 370 | Space programmes, colonies, and existential risks (lab-made plagues, rogue AI, grey goo). |
-| `scenarios`, `security`, `workers` | 4 | 200 | Optional scenario goals, the CSP and frame check, and the world-generation Web Worker. |
+| `persistence` | 4 | 764 | The binary save format, validation of imported files, IndexedDB slots, migrations. |
+| `config` | 2 | 678 | `balance.ts` (every tunable number in one place) and `laws.ts` (world settings and presets). |
+| `media` | 2 | 406 | News outlets, polarization and misinformation, artificial intelligence. |
+| `future` | 2 | 373 | Space programmes, colonies, and existential risks (lab-made plagues, rogue AI, grey goo). |
+| `scenarios`, `security`, `workers` | 4 | 205 | Optional scenario goals, the CSP and frame check, and the world-generation Web Worker. |
 
 ---
 
@@ -374,6 +374,8 @@ flowchart LR
 ## 11. Nature, climate and catastrophes
 
 - **Ecology** (`ecology/`): animal herds graze, breed up to what the vegetation supports, are hunted by predators (Lotka–Volterra-style) and can go extinct. Vegetation regrows towards what each tile's soil and climate allow.
+  - **Predators** (round 10–11): a pack hunts the herds in its territory, and only prey of its own realm. Crocodiles also take fish, and seals eat fish only. Land and sea herds have separate caps (one herd per 30 tiles of each).
+- **Disease** (`population/disease.ts`, `population/pandemic.ts`): each settlement has local outbreaks (an SIR model). Each world also draws one pandemic, scaled to its medicine. A pandemic is logged when it kills at least 20 people.
 - **Climate** (`world/environment.ts`):
   - **Warming:** nations' emissions raise CO₂, and warming follows CO₂ with a lag, so sea levels rise.
   - **Tipping point:** past 3 °C the climate releases CO₂ by itself. Since round 8 that store is finite: before, it was unlimited, so warming ran away whatever nations did.
@@ -524,7 +526,7 @@ Panels read the simulation directly and refresh as it runs. Input (`ui/input.ts`
 
 ## 18. Tests, scripts and tools
 
-### Tests (`tests/`, 40 unit-test files; `npm test`)
+### Tests (`tests/`, 96 test files; `npm test`)
 
 | Suite | What it proves |
 |---|---|
@@ -538,7 +540,7 @@ Panels read the simulation directly and refresh as it runs. Input (`ui/input.ts`
 | `security/` | CSP, framing, pinned CI actions, the Pages deploy gate. |
 | `rendering/` | Block composer, caches (incremental equals full rebuild), cache freshness, sprites. |
 | `integration/` | Long multi-system scenarios. |
-| `e2e/run-e2e.mjs` | A real browser (Chromium) runs the production build on phone, desktop and Reduce motion: 62 checks, including the close-up city, jobs, effects, this guide's page, saves, CSP and framing. |
+| `e2e/run-e2e.mjs` | A real browser (Chromium) runs the production build on phone, desktop and Reduce motion: 145 checks, including the close-up city, jobs, effects, this guide's page, saves, CSP and framing. |
 
 A **counterfactual** test is the main tool for checking cause and effect. It clones a world, changes one thing, runs both copies, and checks that the difference goes the right way.
 
