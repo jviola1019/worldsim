@@ -342,6 +342,7 @@ export function Game({ sim, prefs, exit, replaceSim }: { sim: Simulation; prefs:
       {sheet === 'menu' && r && <MenuPanel sim={sim} renderer={r} close={() => setSheet('none')} exit={exit} toast={toast} replaceSim={replaceSim} openFavorite={(f) => { const pos = favoritePosition(sim.w, f); if (pos) focusOn(pos.x, pos.y); select({ kind: f.kind, id: f.id }); setSheet('inspect'); }} />}
       {tutorial && (
         <Tutorial
+          set={powerSetOf(sim.w.meta.settings)}
           done={() => {
             setTutorial(false);
             prefs.tutorialSeen = true;

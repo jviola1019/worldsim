@@ -10,6 +10,7 @@ import { makeSim } from '../helpers';
 import { encodeWorld, packWorld, SaveError } from '../../src/persistence/serialize';
 import { SaveStore, storageLine, type SlotMeta } from '../../src/persistence/saves';
 import { ENGINE_VERSION, SAVE_VERSION } from '../../src/config/laws';
+import { countPeoples } from '../../src/sim/peoples';
 
 // encodeWorld passes through unless a test queues a failure (the stamp-rollback test needs an encode that throws)
 vi.mock('../../src/persistence/serialize', async (importOriginal) => {
@@ -84,6 +85,20 @@ describe('save store ACID guarantees', () => {
     expect(w.meta.devices).toEqual(devices);
     expect(w.meta.origin).toEqual(origin);
     expect((await store.list()).find((m) => m.slot === 's1')).toBeUndefined();
+  });
+
+  it('the summary counts nations the way the HUD does: a people with no settlement is a tribe, not a nation', async () => {
+    const sim = makeSim('acid-nations', 48);
+    sim.runYears(5);
+    const settled = [...sim.w.civs.values()].find((c) => c.alive && c.settlements.length > 0)!;
+    const wanderer = [...sim.w.civs.values()].find((c) => c !== settled)!;
+    wanderer.alive = true;
+    wanderer.settlements = []; // a band-only people: the HUD calls it a tribe
+    const store = new SaveStore();
+    await store.open();
+    const meta = await store.save('s1', sim.w);
+    expect(meta.civs).toBe(countPeoples(sim.w).nations);
+    expect(meta.civs).toBeLessThan([...sim.w.civs.values()].filter((c) => c.alive).length);
   });
 
   it('summary matches the bytes when the world ticks during save', async () => {

@@ -67,7 +67,7 @@ export function MenuPanel({ sim, renderer, close, exit, toast, replaceSim, openF
         <button class="icon-btn" aria-label="Close" onClick={close}><Icon id="ico.close" size={24} /></button>
       </div>
       <div class="sheet-body" tabIndex={0}>
-        <p class="muted">Seed “{sim.w.meta.seed}” · engine {sim.w.meta.engineVersion} · {sim.w.interventions.length} divine interventions recorded{sim.w.meta.branchOf ? ` · branched from ${sim.w.meta.branchOf.name} in year ${sim.w.meta.branchOf.year}` : ''}</p>
+        <p class="muted">Seed “{sim.w.meta.seed}” · engine {sim.w.meta.engineVersion} · {sim.w.interventions.length} divine intervention{sim.w.interventions.length === 1 ? '' : 's'} recorded{sim.w.meta.branchOf ? ` · branched from ${sim.w.meta.branchOf.name} in year ${sim.w.meta.branchOf.year}` : ''}</p>
         <div class="menu">
           <button class="primary" disabled={busy || !store.available} onClick={save}>Save world</button>
           <button disabled={busy} onClick={branch}>Branch timeline here</button>

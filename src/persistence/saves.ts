@@ -9,6 +9,7 @@
  * IndexedDB is unavailable (private browsing, quota 0) `available` is false
  * and the game still runs; export/import to files keeps working.
  */
+import { countPeoples } from '../sim/peoples';
 import type { WorldState } from '../sim/types';
 import { encodeWorld, frameWorld, packWorld, unpackWorld, SaveError } from './serialize';
 import { ENGINE_VERSION, SAVE_VERSION } from '../config/laws';
@@ -136,7 +137,7 @@ export class SaveStore {
       saveVersion: SAVE_VERSION,
       bytes: 0, // filled in once the bytes are framed
       population: Math.round(alive.reduce((a, c) => a + c.population, 0)),
-      civs: alive.length,
+      civs: countPeoples(w).nations, // nations as the HUD counts them: a people with no settlement is a tribe
       branchOf: w.meta.branchOf?.name,
       deviceId: device.id,
       deviceName: device.name,
