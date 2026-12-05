@@ -10,3 +10,4 @@ tools/output/
 .superpowers/
 # audit checkpoints and scratch output (scripts/lib/checkpoint.ts)
 out/
+docs/data/round11/perf/shots-*/

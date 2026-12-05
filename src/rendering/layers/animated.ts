@@ -1,0 +1,68 @@
+/**
+ * Round 11 Foundations, the renderer split: animated tiles (volcanoes, fires, the smoke and sprites of working
+ * buildings). Moved from renderer.ts unchanged.
+ */
+import type { Sim } from '../../sim/context';
+import { hash3 } from '../../core/rng';
+import type { Atlas } from '../atlas';
+import { TILE } from '../camera';
+import { isDetailTile } from '../cityBlocks';
+import { HAZARD } from '../../world/tilemap';
+import { B } from '../../civilizations/buildingTypes';
+import type { Layer, View } from './types';
+import { frameIdx } from './util';
+
+export class AnimatedLayer implements Layer {
+  private vents: number[] = [];
+
+  constructor(public sim: Sim, public atlas: Atlas) {
+    this.setSim(sim);
+  }
+
+  setSim(sim: Sim): void {
+    this.sim = sim;
+    this.vents = [];
+    const m = sim.w.map;
+    for (let i = 0; i < m.n; i++) if (m.hazard[i] & HAZARD.VENT) this.vents.push(i);
+  }
+
+  draw(ctx: CanvasRenderingContext2D, view: View): void {
+    const { atlas } = this;
+    const m = this.sim.w.map;
+    const [x0, y0, x1, y1] = view.vis;
+    for (const i of this.vents) {
+      const x = i % m.w;
+      const y = (i / m.w) | 0;
+      if (x < x0 || x > x1 || y < y0 || y > y1) continue;
+      atlas.draw(ctx, 'mtn.volcano', x * TILE + 4, y * TILE + 7, frameIdx(view, 3, i));
+    }
+    const fires = this.sim.cache.fires as Set<number> | undefined;
+    if (fires) for (const i of fires) {
+      const x = i % m.w;
+      const y = (i / m.w) | 0;
+      if (x < x0 || x > x1 || y < y0 || y > y1) continue;
+      atlas.draw(ctx, m.fire[i] > 150 ? 'fx.fire_big' : 'fx.fire', x * TILE + 4, y * TILE + 7, frameIdx(view, 8, i));
+    }
+    // animated & smoking buildings
+    for (let y = y0; y <= y1; y++)
+      for (let x = x0; x <= x1; x++) {
+        const i = y * m.w + x;
+        const b = m.bld[i];
+        if (!b) continue;
+        if (b === B.FACTORY || b === B.POWER_FOSSIL || b === B.STEEL_MILL || b === B.REFINERY || b === B.SMITHY) {
+          if (view.tilePx >= 20 && isDetailTile(m, i)) continue; // up close, city blocks have their own chimney wisps (cityDetail)
+          const f = frameIdx(view, 3, hash3(x, y, 5) % 4);
+          atlas.draw(ctx, b === B.SMITHY ? 'fx.smoke' : 'fx.smoke_dark', x * TILE + 5, y * TILE - 4 - (f % 4), f);
+        } else if (b === B.MILL || b === B.WIND || b === B.OIL_WELL || b === B.CAMP || b === B.CONSTRUCTION || b === B.DATA_CENTER) {
+          const tier = m.bldFlags[i] & 7;
+          const key = { [B.MILL]: 'MILL', [B.WIND]: 'WIND', [B.OIL_WELL]: 'OIL_WELL', [B.CAMP]: 'CAMP', [B.CONSTRUCTION]: 'CONSTRUCTION', [B.DATA_CENTER]: 'DATA_CENTER' }[b]!;
+          const id = atlas.buildingId(key, tier);
+          const spr = id ? atlas.get(id) : undefined;
+          if (id && spr && spr.frames > 1) {
+            const own = m.owner[i] ? this.sim.w.civs.get(m.owner[i])?.color : undefined;
+            atlas.draw(ctx, id, x * TILE + 4, y * TILE + 7, frameIdx(view, spr.fps, x + y), own);
+          }
+        }
+      }
+  }
+}

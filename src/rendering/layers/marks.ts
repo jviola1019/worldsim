@@ -1,0 +1,164 @@
+/**
+ * Round 11 Foundations, the renderer split: the marks the game and the player put on the map: the highlight ring, the
+ * sick-town markers, the selection outline, the tool brush and the hover hand. Moved from renderer.ts unchanged.
+ * The game sets the state through the renderer's public fields (highlight, selection, brush, hand).
+ */
+import type { Sim } from '../../sim/context';
+import type { Atlas } from '../atlas';
+import { TILE } from '../camera';
+import { sickMarker } from '../fxMotion';
+import { sickMarkerY } from '../fxLayout';
+import type { DataSink, Layer, View } from './types';
+import { unitScaleOf } from './util';
+
+export interface Brush {
+  x: number;
+  y: number;
+  r: number;
+  color: string;
+  visible: boolean;
+}
+
+export class MarksLayer implements Layer {
+  highlight: { x: number; y: number; t: number } | null = null;
+  selection: { kind: string; id: number } | null = null;
+  brush: Brush = { x: 0, y: 0, r: 1, color: '#5fd0c4', visible: false };
+  /** label: founders, the text beside the hand ("next: woman, young adult"); '' draws none. */
+  hand = { x: 0, y: 0, visible: false, label: '' };
+
+  constructor(public sim: Sim, public atlas: Atlas, private set: DataSink) {}
+
+  setSim(sim: Sim): void {
+    this.sim = sim;
+  }
+
+  /** Order as drawn: the highlight ring, sick towns, the selection, the tool brush, the hover hand. */
+  draw(ctx: CanvasRenderingContext2D, view: View): void {
+    this.drawHighlight(ctx, view);
+    this.drawSickTowns(ctx, view);
+    this.drawSelection(ctx, view);
+    this.drawBrush(ctx, view);
+    this.drawHoverHand(ctx, view);
+  }
+
+  /** The ring a clicked place flashes (it fades in its last 1 s). */
+  private drawHighlight(ctx: CanvasRenderingContext2D, view: View): void {
+    if (this.highlight) {
+      this.highlight.t -= view.dt;
+      if (this.highlight.t <= 0) this.highlight = null;
+      else {
+        ctx.strokeStyle = `rgba(216,165,72,${Math.min(1, this.highlight.t)})`;
+        ctx.lineWidth = 2 / view.cam.zoom;
+        const r = 10 + (1 - (this.highlight.t % 1)) * 14;
+        ctx.beginPath();
+        ctx.arc(this.highlight.x * TILE + 4, this.highlight.y * TILE + 4, r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+  }
+
+  /**
+   * Round 10 second addendum: while more than 1% of a town is infected, a small red plague cross stands just right
+   * of its centre, pulsing slowly (still under Reduce motion). It keeps a readable size (about 11 px) at any zoom.
+   */
+  private drawSickTowns(ctx: CanvasRenderingContext2D, view: View): void {
+    const { atlas } = this;
+    const { cam } = view;
+    const m = this.sim.w.map;
+    const [x0, y0, x1, y1] = cam.visibleTiles(m.w, m.h, 2);
+    const k = Math.max(unitScaleOf(view), 11 / (7 * cam.zoom)); // about 11 screen px tall
+    let n = 0;
+    let pulse = '';
+    const ids: number[] = []; // every sick town in the world, on screen or not, so the e2e cannot mistake "scrolled away" for "recovered"
+    for (const s of this.sim.w.settlements.values()) {
+      const mark = sickMarker(s, view.t, view.reduceMotion);
+      if (!mark) continue;
+      ids.push(s.id);
+      if (s.x < x0 || s.x > x1 || s.y < y0 || s.y > y1) continue;
+      ctx.save();
+      ctx.globalAlpha = mark.alpha;
+      atlas.draw(ctx, 'fx.sick', (s.x + 0.5) * TILE + 6 * k, sickMarkerY(s.y, k, cam.zoom), 0, undefined, false, false, k); // right of the centre, below the label
+      ctx.restore();
+      if (!n) pulse = mark.alpha.toFixed(2);
+      n++;
+    }
+    this.set('sick', String(n));
+    this.set('sickIds', ids.join(',')); // lets the e2e follow the plagued town itself, not every outbreak
+    this.set('sickPulse', pulse);
+  }
+
+  private drawSelection(ctx: CanvasRenderingContext2D, view: View): void {
+    const sel = this.selection;
+    if (!sel) return;
+    const w = this.sim.w;
+    let x = -1;
+    let y = -1;
+    let r = 1.5;
+    if (sel.kind === 'settlement') {
+      const s = w.settlements.get(sel.id);
+      if (s) [x, y, r] = [s.x + 0.5, s.y + 0.5, Math.max(1.5, s.radius)];
+    } else if (sel.kind === 'army') {
+      const a = w.armies.get(sel.id);
+      if (a) [x, y] = [a.x, a.y];
+    } else if (sel.kind === 'herd') {
+      const h = w.herds.get(sel.id);
+      if (h) [x, y] = [h.x, h.y];
+    } else if (sel.kind === 'band') {
+      const b = w.bands.get(sel.id);
+      if (b) [x, y] = [b.x, b.y];
+    }
+    if (x < 0) return;
+    const z = view.cam.zoom;
+    ctx.strokeStyle = '#5fd0c4';
+    ctx.setLineDash([3 / z * 2, 2 / z * 2]);
+    ctx.lineWidth = 1.5 / z;
+    ctx.beginPath();
+    ctx.ellipse(x * TILE, y * TILE, r * TILE, r * TILE * 0.8, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  private drawBrush(ctx: CanvasRenderingContext2D, view: View): void {
+    const b = this.brush;
+    if (!b.visible) return;
+    ctx.strokeStyle = b.color;
+    ctx.lineWidth = 1.5 / view.cam.zoom;
+    ctx.fillStyle = b.color + '22';
+    ctx.beginPath();
+    ctx.arc((b.x + 0.5) * TILE, (b.y + 0.5) * TILE, Math.max(0.5, b.r) * TILE, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  /** Round 10 addendum: with a placing tool on desktop, an open hand hovers over the tile under the pointer. */
+  private drawHoverHand(ctx: CanvasRenderingContext2D, view: View): void {
+    const h = this.hand;
+    // while a drop plays near the pointer, only the dropping hand is drawn (two hands at once read as clutter)
+    const dropping = this.sim.fx.some((f) => f.kind === 'fx.hand' && Math.abs(f.x - h.x) <= 2 && Math.abs(f.y - h.y) <= 2);
+    this.set('hand', h.visible ? 'on' : 'off');
+    if (!h.visible || dropping) return;
+    const k = unitScaleOf(view);
+    ctx.save();
+    ctx.globalAlpha = 0.8;
+    this.atlas.draw(ctx, 'fx.hand', h.x * TILE + 4, h.y * TILE - 4 * k, 1, undefined, false, false, k);
+    ctx.restore();
+    if (h.label) this.drawHandLabel(ctx, k, h.x * TILE + 4, h.y * TILE - 4 * k, h.label);
+  }
+
+  /** Founders: a dark tag beside the hand; the text carries the meaning, so colour is not the only cue. */
+  private drawHandLabel(ctx: CanvasRenderingContext2D, k: number, x: number, y: number, text: string): void {
+    ctx.save();
+    ctx.font = `${Math.round(12 * k)}px "Pixelify Sans", ui-monospace, monospace`;
+    const pad = 4 * k;
+    const w = ctx.measureText(text).width + pad * 2;
+    const h = 16 * k;
+    const left = x + 22 * k;
+    const top = y - h / 2 + 6 * k;
+    ctx.fillStyle = 'rgba(20,28,48,.92)';
+    ctx.fillRect(left, top, w, h);
+    ctx.fillStyle = '#ece2c8';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, left + pad, top + h / 2);
+    ctx.restore();
+  }
+}

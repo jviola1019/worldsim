@@ -4,6 +4,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
+import { rendererSource } from './rendererSource';
 import { EFFECT_SPRITES } from '../../src/rendering/art/effects';
 import { fxFrame, sickMarker, auroraAlpha, stillKind, pallShowsSymbol, STILL_FRAME, SICK_SHARE } from '../../src/rendering/fxMotion';
 import { DISASTER_FX, FX_BY_EVENT, FX_BY_POWER, STATE_FX, UNUSED_SPRITES, isSpec, type FxEntry, type FxSpec } from '../../src/sim/conceptFx';
@@ -37,7 +38,7 @@ describe('Task 7 sprites', () => {
     const u = used();
     for (const id of EFFECTS) expect(u.has(id), id).toBe(true);
     expect(UNUSED_SPRITES['fx.sick']).toMatch(/renderer/);
-    const renderer = readFileSync('src/rendering/renderer.ts', 'utf8');
+    const renderer = rendererSource();
     expect(renderer).toContain("'fx.sick'");
     expect(renderer).toContain('sickMarker(');
   });
@@ -132,7 +133,7 @@ describe('fix round 1: sickness symbol, pall haze, aurora light', () => {
     expect(pallShowsSymbol([at(10, 10, 0.05)], 10, 10)).toBe(false); // the marker is there: one symbol, not two
     expect(pallShowsSymbol([at(10, 10, 0)], 10, 10)).toBe(true); // recovered town (an epidemic is logged as it ends)
     expect(pallShowsSymbol([at(30, 30, 0.05)], 10, 10)).toBe(true); // a sick town elsewhere does not count
-    const renderer = readFileSync('src/rendering/renderer.ts', 'utf8');
+    const renderer = rendererSource();
     expect(renderer).toContain('pallShowsSymbol(');
   });
 
@@ -140,7 +141,7 @@ describe('fix round 1: sickness symbol, pall haze, aurora light', () => {
     const k = keys('fx.aurora');
     for (const g of ['l', 'k', 'j', 'i']) expect(k.has(g), g).toBe(false);
     expect(k.has('G') || k.has('H')).toBe(true);
-    const renderer = readFileSync('src/rendering/renderer.ts', 'utf8');
+    const renderer = rendererSource();
     expect(renderer).toMatch(/globalCompositeOperation = 'lighter'/);
   });
 });

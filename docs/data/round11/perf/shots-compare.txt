@@ -1,0 +1,33 @@
+Renderer split (round 11 Foundations, Task 3): pixel identity, base 3d048d8 against the refactor.
+Tool: tools/render-shots.mjs. Hash = SHA-256 of the game canvas's raw RGBA pixels (getImageData), headless Chromium
+default launch (software rendering), Reduce motion from the browser context, fake clock (one 60 Hz frame per step).
+World: seed "shots", era 7, Medium, run to year 30 at Fast, paused, centred on the first nation's capital.
+Viewport 1280x800 for the five-zoom set; 640x400 for the far-tier shot (the camera's minimum zoom comes from the fit
+at world creation, so a 1280x800 world cannot reach the far tier at 2 px per tile).
+
+Stability of the before set (the same base build, two separate browser sessions):
+  before        (run 1)  zoom=4.0 67d81cef063bb1c2d70ba25dd94960c42a7b4554b88d56d79ac7474161c776d0
+  before-check  (run 2)  zoom=4.0 67d81cef063bb1c2d70ba25dd94960c42a7b4554b88d56d79ac7474161c776d0
+  before        (run 1)  zoom=8.2 0bca25176e7750ed49dcd048f634c754afc62dfb626e243f203c2d11f996825b
+  before-check  (run 2)  zoom=8.2 0bca25176e7750ed49dcd048f634c754afc62dfb626e243f203c2d11f996825b
+  before        (run 1)  zoom=24.2 fd9cc328ccd19fa8cad94595bd9887325a549687204d7e4a8de242a413e137bd
+  before-check  (run 2)  zoom=24.2 fd9cc328ccd19fa8cad94595bd9887325a549687204d7e4a8de242a413e137bd
+  before        (run 1)  zoom=41.5 762e1bf241a1f406364fcbb630f56ee9199d579e1121bf72925841547466bcd5
+  before-check  (run 2)  zoom=41.5 762e1bf241a1f406364fcbb630f56ee9199d579e1121bf72925841547466bcd5
+  before        (run 1)  zoom=96.0 2a1709a7d707b9ea66bd86882616570cb769bbb044e440143496390c8549d25a
+  before-check  (run 2)  zoom=96.0 2a1709a7d707b9ea66bd86882616570cb769bbb044e440143496390c8549d25a
+  Result: all five hashes equal across the two runs.
+
+Before (base 3d048d8) against after (the refactor):
+  zoom=4.0   before 67d81cef063bb1c2d70ba25dd94960c42a7b4554b88d56d79ac7474161c776d0   after 67d81cef063bb1c2d70ba25dd94960c42a7b4554b88d56d79ac7474161c776d0   equal
+  zoom=8.2   before 0bca25176e7750ed49dcd048f634c754afc62dfb626e243f203c2d11f996825b   after 0bca25176e7750ed49dcd048f634c754afc62dfb626e243f203c2d11f996825b   equal
+  zoom=24.2  before fd9cc328ccd19fa8cad94595bd9887325a549687204d7e4a8de242a413e137bd   after fd9cc328ccd19fa8cad94595bd9887325a549687204d7e4a8de242a413e137bd   equal
+  zoom=41.5  before 762e1bf241a1f406364fcbb630f56ee9199d579e1121bf72925841547466bcd5   after 762e1bf241a1f406364fcbb630f56ee9199d579e1121bf72925841547466bcd5   equal
+  zoom=96.0  before 2a1709a7d707b9ea66bd86882616570cb769bbb044e440143496390c8549d25a   after 2a1709a7d707b9ea66bd86882616570cb769bbb044e440143496390c8549d25a   equal
+
+Far tier (640x400 viewport, 2 px per tile; base build served from a git-archive copy of 3d048d8):
+  far-before zoom=2.0 7fe03e44d2dfaaa6c925d309282d04ab41df82de468588912e160cfbf4c494b0
+  far-after  zoom=2.0 7fe03e44d2dfaaa6c925d309282d04ab41df82de468588912e160cfbf4c494b0   equal
+
+Gap: the brief's zoom of about 2 px per tile is not reachable at 1280x800 (minimum 4.0); the 2.0 shot above is the
+far tier at a smaller viewport. Shots and PNGs are in docs/data/round11/perf/shots-<label>/ (git-ignored).

@@ -5,6 +5,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
+import { rendererSource } from './rendererSource';
 import { EFFECT_SPRITES } from '../../src/rendering/art/effects';
 import { fxLayout, fxShadow, labelFade, sickMarkerY, spreadOffset, AIR_FX, coverage } from '../../src/rendering/fxLayout';
 
@@ -107,7 +108,7 @@ describe('depth: things in the air cast a ground shadow', () => {
   });
 
   it('the renderer draws the shadows before the sprites and fades labels under tall effects', () => {
-    const r = readFileSync('src/rendering/renderer.ts', 'utf8');
+    const r = rendererSource();
     expect(r).toContain('fxShadow(');
     expect(r).toContain('fxLayout(');
     expect(r).toContain('labelFade(');

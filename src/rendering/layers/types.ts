@@ -1,0 +1,27 @@
+/**
+ * Round 11 Foundations: the frame view every layer draws from, and the layer contract. The renderer builds one View per
+ * frame; layers never read the renderer's fields. Read-only sim access is by the layer's own `sim` (see the boundary test).
+ */
+import type { Camera } from '../camera';
+
+/** Zoom tier by screen px per tile: far (overview), mid (sprites and people as dots), close (the city blocks and actors). */
+export type Tier = 'far' | 'mid' | 'close';
+
+export interface View {
+  cam: Camera;
+  tilePx: number;
+  tier: Tier;
+  vis: [number, number, number, number];
+  dt: number;
+  t: number;
+  reduceMotion: boolean;
+  dpr: number;
+}
+
+export interface Layer {
+  draw(ctx: CanvasRenderingContext2D, view: View): void;
+  invalidate?(chunk: number): void;
+}
+
+/** A test hook on the canvas (the renderer's setData): written only when the value changes. */
+export type DataSink = (key: string, value: string) => void;

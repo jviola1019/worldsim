@@ -1,33 +1,33 @@
 {
  "generated": "2026-12-05",
  "totals": {
-  "srcFiles": 156,
-  "srcLines": 45945,
-  "testFiles": 99,
-  "testCases": 715
+  "srcFiles": 167,
+  "srcLines": 46298,
+  "testFiles": 100,
+  "testCases": 717
  },
  "folders": [
   {
    "name": "rendering",
-   "files": 35,
-   "lines": 19538,
+   "files": 46,
+   "lines": 19875,
    "deps": {
-    "sim": 14,
+    "sim": 23,
     "world": 10,
-    "civilizations": 10,
-    "core": 7,
+    "civilizations": 13,
+    "core": 10,
     "population": 1,
-    "history": 2,
-    "politics": 1,
     "ecology": 2,
     "economy": 1,
+    "history": 2,
+    "politics": 1,
     "culture": 1
    }
   },
   {
    "name": "ui",
    "files": 27,
-   "lines": 3528,
+   "lines": 3544,
    "deps": {
     "sim": 38,
     "persistence": 7,
@@ -35,7 +35,7 @@
     "core": 3,
     "powers": 8,
     "population": 6,
-    "rendering": 12,
+    "rendering": 13,
     "history": 7,
     "scenarios": 3,
     "technology": 6,
@@ -904,7 +904,7 @@
   {
    "path": "src/rendering/frameStats.ts",
    "folder": "rendering",
-   "lines": 54,
+   "lines": 59,
    "about": "A frame at or above this many ms is a pause (a hidden tab, a debugger), not a slow frame, so it is not counted."
   },
   {
@@ -918,6 +918,72 @@
    "folder": "rendering",
    "lines": 81,
    "about": "Round 10 second addendum (Task 7): how effects move, kept apart from the renderer so it can be tested."
+  },
+  {
+   "path": "src/rendering/layers/actors.ts",
+   "folder": "rendering",
+   "lines": 268,
+   "about": "Round 11 Foundations, the renderer split: the living things and the agents."
+  },
+  {
+   "path": "src/rendering/layers/animated.ts",
+   "folder": "rendering",
+   "lines": 69,
+   "about": "Round 11 Foundations, the renderer split: animated tiles (volcanoes, fires, the smoke and sprites of working buildings)."
+  },
+  {
+   "path": "src/rendering/layers/cityDetail.ts",
+   "folder": "rendering",
+   "lines": 119,
+   "about": "Round 11 Foundations, the renderer split: the close-up city blocks (fading in between 20 and 26 px per tile) and the city details over the map (chimney smoke, flags)."
+  },
+  {
+   "path": "src/rendering/layers/fx.ts",
+   "folder": "rendering",
+   "lines": 201,
+   "about": "Round 11 Foundations, the renderer split: the simulation's effects (blasts, fires, weather bodies, the placing hand, rings and the sickness pall)."
+  },
+  {
+   "path": "src/rendering/layers/ground.ts",
+   "folder": "rendering",
+   "lines": 62,
+   "about": "Round 11 Foundations, the renderer split: the ground."
+  },
+  {
+   "path": "src/rendering/layers/marks.ts",
+   "folder": "rendering",
+   "lines": 165,
+   "about": "Round 11 Foundations, the renderer split: the marks the game and the player put on the map: the highlight ring, the sick-town markers, the selection outline, the tool brush and the hover hand."
+  },
+  {
+   "path": "src/rendering/layers/overlay.ts",
+   "folder": "rendering",
+   "lines": 51,
+   "about": "Round 11 Foundations, the renderer split: the map overlay (its canvas refreshed every 0.4 s) and the trade routes."
+  },
+  {
+   "path": "src/rendering/layers/screen.ts",
+   "folder": "rendering",
+   "lines": 152,
+   "about": "Round 11 Foundations, the renderer split: the screen-space layer, drawn last in CSS px: the aurora band, the town and nation labels (fading under tall effects) and the full-screen flash tint."
+  },
+  {
+   "path": "src/rendering/layers/traffic.ts",
+   "folder": "rendering",
+   "lines": 125,
+   "about": "Round 11 Foundations, the renderer split: the traffic derived from real infrastructure and trade (ships on sea routes, trains, street traffic, aircraft, rockets) and the weather (rain and snow where the climate is wet)."
+  },
+  {
+   "path": "src/rendering/layers/types.ts",
+   "folder": "rendering",
+   "lines": 28,
+   "about": "Round 11 Foundations: the frame view every layer draws from, and the layer contract."
+  },
+  {
+   "path": "src/rendering/layers/util.ts",
+   "folder": "rendering",
+   "lines": 25,
+   "about": "Helpers shared by the layers (moved from renderer.ts unchanged)."
   },
   {
    "path": "src/rendering/overlays.ts",
@@ -940,8 +1006,8 @@
   {
    "path": "src/rendering/renderer.ts",
    "folder": "rendering",
-   "lines": 1151,
-   "about": "Frame renderer. Draws (back to front): cached world chunks (or the far-zoom overview), the overlay, animated tiles (volcanoes, fires, smoke, windmills), living things and agents, traffic derived from real infrastructure and trade, effects, labels, selection an"
+   "lines": 218,
+   "about": "Frame renderer: the frame loop and the public API."
   },
   {
    "path": "src/rendering/terrainLayer.ts",
@@ -1090,7 +1156,7 @@
   {
    "path": "src/ui/game/FrameReadout.tsx",
    "folder": "ui",
-   "lines": 18,
+   "lines": 34,
    "about": ""
   },
   {
@@ -1581,6 +1647,11 @@
    "about": "Round 10 addendum: Realistic and Observer worlds contain only what could exist in the real world: no fantasy peoples or monsters, no god-only horrors, no alien land or wildlife, no exotic matter."
   },
   {
+   "path": "tests/rendering/boundary.test.ts",
+   "cases": 1,
+   "about": "Round 11 Foundations: the rendering layer reads the simulation, it does not drive it."
+  },
+  {
    "path": "tests/rendering/cacheFreshness.test.ts",
    "cases": 2,
    "about": "Round 7 (\"recall cache for concepts\"): every concept that changes something the cached map draws must mark that place for redraw."
@@ -1612,7 +1683,7 @@
   },
   {
    "path": "tests/rendering/frameStats.test.ts",
-   "cases": 5,
+   "cases": 6,
    "about": "Round 11 Foundations: the frame-time window behind the Show frame rate readout and the data-frame-* hooks."
   },
   {
@@ -1948,6 +2019,11 @@
    "about": "Render one small preview PNG per map shape (terrain colour per tile, rivers in blue)."
   },
   {
+   "path": "tools/render-shots.mjs",
+   "lines": 121,
+   "about": "Pixel-identity shots for the renderer split (round 11 Foundations, Task 3)."
+  },
+  {
    "path": "tools/render-sprites.ts",
    "lines": 149,
    "about": "Renders every registered sprite sheet into a PNG contact sheet so that pixel art can be reviewed visually (open the PNG with any image viewer)."
@@ -1968,6 +2044,16 @@
    "about": "Browser frame-rate benchmark: creates a world, runs at max speed and measures requestAnimationFrame rate and simulated years per real second."
   },
   {
+   "path": "benchmarks/lib/profiles.mjs",
+   "lines": 5,
+   "about": "Emulated device profiles for the round-11 benchmarks."
+  },
+  {
+   "path": "benchmarks/lib/session.mjs",
+   "lines": 73,
+   "about": "Shared setup for the tier bench and the soak: a new 256² world in era 10, Fast speed, the tutorial skipped."
+  },
+  {
    "path": "benchmarks/pixel-cache.ts",
    "lines": 59,
    "about": "Round 7: what WorldBox-style zone caching saves."
@@ -1976,6 +2062,16 @@
    "path": "benchmarks/sim-bench.ts",
    "lines": 28,
    "about": "Headless simulation throughput: ms per simulated year at checkpoints."
+  },
+  {
+   "path": "benchmarks/soak.mjs",
+   "lines": 169,
+   "about": "Soak: a Large world in era 10 at Fast speed, the camera cycling far, mid, close (capital), then a pan 3 chunk-widths right and 3 down at close zoom, one step every 20 s."
+  },
+  {
+   "path": "benchmarks/tier-bench.mjs",
+   "lines": 84,
+   "about": "Frame-time bench per zoom tier (far, mid, close) on a Large (256²) world in era 10, Fast speed then normal."
   }
  ],
  "workflows": [
