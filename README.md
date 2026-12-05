@@ -60,6 +60,7 @@ Cities follow real-world rates:
 - **Homes.** Past huts and caves, homes come in many forms: cottages, longhouses, villas, terraces, tenements, manors, detached houses, duplexes, mid-rise and high-rise flats, mansions, eco-pods and sky villas. The mix depends on the era, the district and how rich and unequal the nation is.
 - **Roads.** Paved roads and highways run through the blocks as arterials and divided highways.
 - **Rebuilding.** Old districts are renovated, built up denser or redeveloped for new uses.
+- **Building condition.** Buildings wear down. A rushed build wears twice as fast, a badly worn building loses housing and output, and a repair can restore it. A very worn building can collapse.
 - **Jobs.** Each city lists what its people do for a living (gatherers, farmers, smiths, factory workers, programmers, AI supervisors and more). A chart shows how the nation's work changes as its technology changes.
 
 | A modern capital | A medieval town |
@@ -128,17 +129,19 @@ Every event is recorded with its causes. Charts show population, economy, techno
 
 **123 god powers** come in 9 groups: shape land, plant forests, place peoples and 24 kinds of animal, found faiths, grant knowledge, start or end wars, call down disasters and launch the space age. You can also change the **world laws** and edit any person's traits ("divine touch"). Every power and every major event shows its effect where it happens (a quake ring, a meteor that falls and explodes, fireworks for world games), as a still marker if Reduce motion is on.
 
-Three ways to play:
-- **God mode** (every preset except the two below): every power.
+Three starts:
+- **God mode:** every power, with fantasy peoples, monsters and alien worlds if you want them.
 - **Realistic:** an empty Earth-like world at year 0, with land, plants and wild animals. You drop in the first humans and any of 24 real animals (elephants, water buffalo, llamas and seals among them) with a pixel hand, as in WorldBox. Everything else happens on its own:
   - natural disasters at natural rates;
   - every science-based technology, era 15 included (AI, holograms, future weapons);
-  - wars, nuclear weapons, pandemics, AI takeover and the rest of the realistic endings.
+  - wars, nuclear weapons, pandemics, AI takeover and the rest of the realistic endings. Disease works in two ways: medicine cuts deaths more than it slows spread, and each world draws one pandemic whose severity is scaled to its medicine.
 
   Nothing fictional can ever appear: no monsters, ghosts, zombies, fantasy peoples or alien land. Land tools and disasters are god-mode powers. People and animals breed where they could really live, and leave harsh land if they can (life audit in [VALIDATION.md](docs/VALIDATION.md) §R10).
 
-  The pace is **Slow**: people take generations to settle and centuries to build cities. On five test worlds, a placed band founded its first village in years 58–147 and the first city of 10,000 stood in years 829–1,056 (calibration in [VALIDATION.md](docs/VALIDATION.md) §R10).
+  The pace is **Slow**: people take generations to settle and centuries to build cities. On five test worlds, a placed band founded its first village in years 49–126 and the first city of 10,000 stood in years 780–1,040 (round-11 re-measure; the round-10 table is in [VALIDATION.md](docs/VALIDATION.md) §R10 and §R11 Part 1.3).
 - **Observer:** history runs entirely on its own, with no powers. Natural disasters and epidemics still happen, and nothing fictional can appear.
+
+The **start era** can be any era from *Prehistoric* to *Atomic & Space* (the latest start is era 10; there is no start at Digital or later). Choosing any era after Prehistoric asks "Start in the … era?" first, because nations, towns and technology already exist from that era.
 
 The Pace setting (Standard or Slow) is also on the New World screen for any world.
 
@@ -263,7 +266,7 @@ The simulation is a game, but it is built to be **internally consistent** and **
 - **Hostile save files are refused safely.** Malformed or oversized imports are rejected without touching your saved worlds. All 92 threats in a public-use security checklist were reviewed ([SECURITY.md](docs/SECURITY.md)).
 - **Cause and effect are tested** with twin worlds that differ in one thing only. Examples: a drought raises food prices; an embargo hurts the nation that depended on it; schooling raises research; electricity enables power plants.
 
-What is still simplified or limited is listed openly in [docs/STATUS.md](docs/STATUS.md). The main open items: modern unemployment stays high (15–36% in the long runs), some worlds warm by 7–10 °C, and nothing has been tested on a physical phone.
+What is still simplified or limited is listed openly in [docs/STATUS.md](docs/STATUS.md). The main open items: modern unemployment stays high (15–36% in the long runs), some worlds still warm by more than 5 °C (the round-11 CO₂ recalibration gives 4.7–6.3 °C at year 300 in era-10 runs), and nothing has been tested on a physical phone.
 
 ---
 
@@ -281,8 +284,8 @@ TypeScript 7, Vite 8, Preact 11, Canvas2D, Vitest 5. Runtime dependencies: Preac
 | `npm run dev` / `npm run dev:lan` | Dev server on localhost / also on your LAN (for phones) |
 | `npm run build` | Type-check and build the static site into `dist/` |
 | `npm run preview` / `npm run preview:lan` | Serve the built site on port 4173 |
-| `npm test` | 623 unit, integration, counterfactual, round-trip, map-preset and security tests (about 2 minutes) |
-| `npm run e2e` | Browser test on the production build (iPhone 13 emulation and desktop), 74 checks; `BROWSER=webkit npm run e2e` runs them on WebKit (Safari's engine) on phone, desktop and Reduce motion, including the close-up city, people up close, follow and favourites, saves by device, jobs, map effects, the code guide, feed, city pictures, album, CSP and framing; needs `npm run preview` running |
+| `npm test` | 1,053 unit, integration, counterfactual, round-trip, map-preset and security tests in 96 files (about 13 minutes with 4 workers in the round-11 gate) |
+| `npm run e2e` | Browser test on the production build (iPhone 13 emulation and desktop), 145 checks; `BROWSER=webkit npm run e2e` runs them on WebKit (Safari's engine) on phone, desktop and Reduce motion, including the close-up city, people up close, follow and favourites, saves by device, jobs, map effects, the code guide, feed, city pictures, album, CSP and framing; needs `npm run preview` running |
 | `node tools/viewports.mjs` | Layout check on 6 device sizes, failing on text under 12 px, touch targets under 44 px or contrast below WCAG AA |
 | `node tools/design-capture.mjs` | Design-review captures of every screen on 5 devices, with measurements |
 | `node tools/perf-closeup.mjs` | Close-up frame times (CPU throttled ×4) |
