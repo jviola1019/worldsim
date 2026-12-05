@@ -1,12 +1,12 @@
 /**
- * Round 11 Foundations, the renderer split: the close-up city blocks (fading in between 20 and 26 px per tile) and the
+ * Round 11 Foundations, the renderer split: the close-up city blocks (faded by the timed close tier, tiers.ts) and the
  * city details over the map (chimney smoke, flags). Moved from renderer.ts unchanged.
  */
 import type { Sim } from '../../sim/context';
 import { hash3 } from '../../core/rng';
 import type { Atlas } from '../atlas';
 import { TILE } from '../camera';
-import { CityLayer, DCHUNK, DETAIL, DPAD, detailAlpha, selectDetailChunks, drawOrder } from '../cityLayer';
+import { CityLayer, DCHUNK, DETAIL, DPAD, selectDetailChunks, drawOrder } from '../cityLayer';
 import { blockContext, blockSignature, composeBlock, isDetailTile, type BlockPlan } from '../cityBlocks';
 import { BUILDINGS } from '../../civilizations/buildings';
 import { B } from '../../civilizations/buildingTypes';
@@ -41,14 +41,13 @@ export class CityDetailLayer implements Layer {
 
   constructor(public sim: Sim, public atlas: Atlas, private city: CityLayer, private set: DataSink) {}
 
-  /** The close-up blocks, alpha from detailAlpha (drawn only in the mid and close tiers). */
+  /** The close-up blocks, at the timed cross-fade alpha (drawn only once the close tier has begun to fade in). */
   draw(ctx: CanvasRenderingContext2D, view: View): void {
-    const close = view.tier === 'far' ? 0 : detailAlpha(view.tilePx);
-    if (close > 0) this.drawBlocks(ctx, view, close);
+    if (view.closeAlpha > 0) this.drawBlocks(ctx, view, view.closeAlpha);
     else this.drawn = 0;
   }
 
-  /** Close-up city blocks over the map, faded in between 20 and 26 px per tile. */
+  /** Close-up city blocks over the map, at the given alpha. */
   private drawBlocks(ctx: CanvasRenderingContext2D, view: View, alpha: number): void {
     const { cam } = view;
     const m = this.sim.w.map;

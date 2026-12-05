@@ -19,7 +19,7 @@ export class Camera {
     this.x = (mapW * TILE) / 2;
     this.y = (mapH * TILE) / 2;
     this.zoom = Math.min(this.viewW / (mapW * TILE), this.viewH / (mapH * TILE)) * 0.95;
-    this.minZoom = Math.min(this.zoom * 0.8, 0.5);
+    this.minZoom = Math.min(this.zoom * 0.8, 0.25); // 0.25 × TILE = 2 px per tile: the far tier stays reachable (tiers.ts FAR_ENTER)
   }
 
   worldToScreen(wx: number, wy: number): [number, number] {

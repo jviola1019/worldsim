@@ -7,25 +7,26 @@ import { CHUNK } from '../../sim/context';
 import type { Atlas } from '../atlas';
 import { TILE } from '../camera';
 import { TerrainLayer, PAD } from '../terrainLayer';
-import { CityLayer, detailAlpha } from '../cityLayer';
+import { CityLayer } from '../cityLayer';
 import type { Layer, View } from './types';
 
 export class GroundLayer implements Layer {
   constructor(public sim: Sim, public atlas: Atlas, public layer: TerrainLayer, public base: TerrainLayer, private city: CityLayer) {}
 
-  draw(ctx: CanvasRenderingContext2D, view: View): void {
+  /** Returns the `unpainted` count: visible chunk rectangles that no ground source drew this frame. */
+  draw(ctx: CanvasRenderingContext2D, view: View): number {
     const m = this.sim.w.map;
     if (view.tier === 'far') {
       this.layer.updateOverview();
       ctx.drawImage(this.layer.overview, 0, 0, m.w * TILE, m.h * TILE);
-      return;
+      return 0;
     }
-    const close = detailAlpha(view.tilePx);
-    this.drawChunks(ctx, view, close >= 1 ? (k) => (this.city.readyForMapChunk(k) ? this.base : this.layer) : () => this.layer);
+    return this.drawChunks(ctx, view, view.closeAlpha >= 1 ? (k) => (this.city.readyForMapChunk(k) ? this.base : this.layer) : () => this.layer);
   }
 
   /** `layerFor(k)`: which map layer draws map chunk k (the base without city buildings only where the close-up is ready). */
-  private drawChunks(ctx: CanvasRenderingContext2D, view: View, layerFor: (k: number) => TerrainLayer = () => this.layer): void {
+  private drawChunks(ctx: CanvasRenderingContext2D, view: View, layerFor: (k: number) => TerrainLayer = () => this.layer): number {
+    let unpainted = 0;
     const { cam } = view;
     const m = this.sim.w.map;
     const [tx0, ty0, tx1, ty1] = cam.visibleTiles(m.w, m.h, 1);
@@ -52,10 +53,12 @@ export class GroundLayer implements Layer {
         ctx.drawImage(c, x, y - PAD);
         layer.touch(k);
       } else {
-        // not yet drawn: show the overview patch
+        // not yet drawn: show the overview patch (an unsized overview paints nothing: counted as unpainted)
         this.layer.updateOverview();
+        if (this.layer.overview.width === 0) { unpainted++; continue; }
         ctx.drawImage(this.layer.overview, k % cxN * CHUNK, Math.floor(k / cxN) * CHUNK, CHUNK, CHUNK, x, y, CHUNK * TILE, CHUNK * TILE);
       }
     }
+    return unpainted;
   }
 }

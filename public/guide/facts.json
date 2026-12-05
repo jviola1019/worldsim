@@ -1,16 +1,16 @@
 {
  "generated": "2026-12-05",
  "totals": {
-  "srcFiles": 167,
-  "srcLines": 46298,
-  "testFiles": 100,
-  "testCases": 717
+  "srcFiles": 168,
+  "srcLines": 46337,
+  "testFiles": 101,
+  "testCases": 725
  },
  "folders": [
   {
    "name": "rendering",
-   "files": 46,
-   "lines": 19875,
+   "files": 47,
+   "lines": 19914,
    "deps": {
     "sim": 23,
     "world": 10,
@@ -934,8 +934,8 @@
   {
    "path": "src/rendering/layers/cityDetail.ts",
    "folder": "rendering",
-   "lines": 119,
-   "about": "Round 11 Foundations, the renderer split: the close-up city blocks (fading in between 20 and 26 px per tile) and the city details over the map (chimney smoke, flags)."
+   "lines": 118,
+   "about": "Round 11 Foundations, the renderer split: the close-up city blocks (faded by the timed close tier, tiers.ts) and the city details over the map (chimney smoke, flags)."
   },
   {
    "path": "src/rendering/layers/fx.ts",
@@ -946,7 +946,7 @@
   {
    "path": "src/rendering/layers/ground.ts",
    "folder": "rendering",
-   "lines": 62,
+   "lines": 65,
    "about": "Round 11 Foundations, the renderer split: the ground."
   },
   {
@@ -976,13 +976,13 @@
   {
    "path": "src/rendering/layers/types.ts",
    "folder": "rendering",
-   "lines": 28,
+   "lines": 30,
    "about": "Round 11 Foundations: the frame view every layer draws from, and the layer contract."
   },
   {
    "path": "src/rendering/layers/util.ts",
    "folder": "rendering",
-   "lines": 25,
+   "lines": 22,
    "about": "Helpers shared by the layers (moved from renderer.ts unchanged)."
   },
   {
@@ -1006,7 +1006,7 @@
   {
    "path": "src/rendering/renderer.ts",
    "folder": "rendering",
-   "lines": 218,
+   "lines": 226,
    "about": "Frame renderer: the frame loop and the public API."
   },
   {
@@ -1014,6 +1014,12 @@
    "folder": "rendering",
    "lines": 367,
    "about": "Static world layer, cached per 16x16-tile chunk."
+  },
+  {
+   "path": "src/rendering/tiers.ts",
+   "folder": "rendering",
+   "lines": 30,
+   "about": "Zoom tiers with hysteresis (round 11 Foundations)."
   },
   {
    "path": "src/scenarios/scenarios.ts",
@@ -1710,6 +1716,11 @@
    "path": "tests/rendering/sprites.test.ts",
    "cases": 18,
    "about": ""
+  },
+  {
+   "path": "tests/rendering/tiers.test.ts",
+   "cases": 8,
+   "about": "Round 11 Foundations, Task 4: zoom tiers with hysteresis, the timed close fade, and the far tier's reachability."
   },
   {
    "path": "tests/scripts/checkpoint.test.ts",

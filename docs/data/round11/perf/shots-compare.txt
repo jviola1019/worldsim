@@ -31,3 +31,24 @@ Far tier (640x400 viewport, 2 px per tile; base build served from a git-archive 
 
 Gap: the brief's zoom of about 2 px per tile is not reachable at 1280x800 (minimum 4.0); the 2.0 shot above is the
 far tier at a smaller viewport. Shots and PNGs are in docs/data/round11/perf/shots-<label>/ (git-ignored).
+
+Task 4 (tiers with hysteresis, timed close fade, data-tier, data-unpainted). Tool: tools/render-shots.mjs, same as Task 3.
+
+Default zoom list (after-t4): the wheel path changed, because Task 4 lowers the fit minimum zoom to 0.25 (2 px per tile),
+so the wheel step aimed at 2 px now stops at 2.0 instead of clamping at 4.0. Every later target therefore starts from a
+different camera, and the labels differ (2.0, 8.6, 25.2, 36.2, 96.0 against 4.0, 8.2, 24.2, 41.5, 96.0). The hashes are
+not comparable for that set, so it is recorded only as a note: shots-after/hashes.txt.
+
+Like-for-like comparison (ZOOMS=8,23,40,96: both builds start from the fit, so the wheel path is the same):
+  base-same  (c6e6034, git archive, built in a scratch copy)  -> docs/data/round11/perf/shots-base-same/
+  after-same (Task 4)                                         -> docs/data/round11/perf/shots-after-same/
+  zoom=8.6   base 1c69e865c8e21c5b8b228134ceb9b428066657ae317239ebaf422ae9c630c2e5   after 1c69e865c8e21c5b8b228134ceb9b428066657ae317239ebaf422ae9c630c2e5   equal
+  zoom=25.2  base 864253b5a87a4625955dbae6bad0f25f26e2a81ea4baecfe7ff5c2b48e756400   after 6581fd40b24774c3abf6f50bc3e4fcfe02e12ef29065cc742709d9e75fede809   DIFFERS (planned)
+  zoom=36.2  base 38817394c950dce2835afd9791ed8afe2d642b9cc904472431c0f39e41c134c6   after 38817394c950dce2835afd9791ed8afe2d642b9cc904472431c0f39e41c134c6   equal
+  zoom=96.0  base 95e9b1584d5f4beaebad5bb16dfade10e2d48faeee76b2591477ee63cab2b9ab   after 95e9b1584d5f4beaebad5bb16dfade10e2d48faeee76b2591477ee63cab2b9ab   equal
+Why 25.2 differs: it sits in the old 20–26 px fade band. The close fade is now timed (150 ms, stepFade), and the shot is
+taken about 33 ms after the last wheel step, so the cross-fade has not finished; the base fades by zoom alone. That is the
+planned change, not a defect. The 8.6 shot is in the mid tier in both builds, and 36.2 and 96.0 are fully close in both.
+Brief note: the brief named zooms 2, 8, 40 and 96; the tool's set is 8, 23, 40, 96 for this run (the 2-px shot is
+the far-tier shot, below).
+Far tier, Task 4 build (FAR=1, 640x400): far-after-t4 zoom=2.0 7fe03e44d2dfaaa6c925d309282d04ab41df82de468588912e160cfbf4c494b0, equal to far-before. The far tier is now reached by the wheel at 2 px per tile on the fit minimum.

@@ -536,8 +536,8 @@ async function cachePressure() {
   await page.mouse.move(960, 540);
   let px = await tilePx();
   for (let k = 0; k < 80 && px > 20; k++) { await page.mouse.wheel(0, 120); px = await nextFrame(px); }
-  // in small steps to just past the close-up threshold (20 px per tile)
-  for (let k = 0; k < 120 && px <= 21; k++) { await page.mouse.wheel(0, -40); px = await nextFrame(px); }
+  // in small steps to just past the close tier's enter (22 px per tile, tiers.ts CLOSE_ENTER; was 20 before round 11 Task 4)
+  for (let k = 0; k < 120 && px <= 22.5; k++) { await page.mouse.wheel(0, -40); px = await nextFrame(px); }
   // settle: chunks drawn, nothing pending and no effect playing (up to 15 s)
   for (let t = 0; t < 60; t++) {
     if (Number(await attr('data-city-chunks')) > 0 && (await attr('data-city-pending')) === '0' && !(await attr('data-fx'))) break;
@@ -550,6 +550,74 @@ async function cachePressure() {
   const pendingBig = await attr('data-city-pending');
   // settled: chunks drawn within the cap, nothing pending, and no chunk redrawn in 2 s of a still view
   check(`${label}: close-up settles on a 1920x1080 screen (no thrash)`, drawnBig > 0 && drawnBig <= 48 && pendingBig === '0' && r0 !== null && r0 === r1, `${drawnBig} drawn, ${pendingBig} pending, redraws ${r0} -> ${r1}, at ${px} px per tile`);
+  await browser.close();
+}
+
+/**
+ * Round 11 Foundations, Task 4: the tiers do not flicker. Pinch a few wheel steps around the close threshold (about 20 px
+ * per tile) and around the far threshold (2.6, where the band is 2.4 to 2.8): the tier changes at most once per crossing.
+ * Then pan for 5 s at close zoom and sample data-unpainted every 250 ms: it stays 0.
+ */
+async function tiersNoFlicker() {
+  const browser = await engine.launch();
+  const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
+  await page.goto(url);
+  await page.getByText('New world').first().click();
+  await page.getByRole('slider', { name: 'Start in era' }).fill('6');
+  await page.getByRole('button', { name: 'Create world' }).click();
+  await page.getByRole('dialog', { name: /^Start in the/ }).getByRole('button', { name: /^Start in/ }).click();
+  await page.waitForSelector('canvas.canvas', { timeout: 60000 });
+  if (await page.getByText('Skip').count()) await page.getByText('Skip').click();
+  await page.getByLabel('Paused', { exact: true }).click();
+  const canvas = page.locator('canvas.canvas');
+  const attr = async (n) => (await canvas.getAttribute(n)) ?? '';
+  const tilePx = async () => Number(await attr('data-tile-px'));
+  // one wheel step of the zoom factor exp(-dy * 0.0015): dy = ln(px / goal) / 0.0015 lands the next frame on goal px per tile
+  const zoomTo = async (goal) => {
+    for (let k = 0; k < 200; k++) {
+      const px = await tilePx();
+      if (Math.abs(px - goal) < 0.02) return;
+      await page.mouse.wheel(0, Math.round(Math.log(px / goal) / 0.0015));
+      for (let t = 0; t < 50 && (await tilePx()) === px; t++) await page.waitForTimeout(20);
+    }
+  };
+  const pinch = async (centre, amp, steps) => {
+    const tiers = [await attr('data-tier')];
+    for (let i = 0; i < steps; i++) {
+      const px = await tilePx();
+      const goal = centre + (i % 2 ? amp : -amp);
+      await page.mouse.wheel(0, Math.round(Math.log(px / goal) / 0.0015));
+      for (let t = 0; t < 50 && (await tilePx()) === px; t++) await page.waitForTimeout(20);
+      tiers.push(await attr('data-tier'));
+    }
+    return tiers.slice(1).reduce((n, t, i) => n + (t !== tiers[i] ? 1 : 0), 0);
+  };
+  await page.mouse.move(640, 400);
+  await zoomTo(20);
+  const close = await pinch(20, 0.3, 10);
+  check('tiers: a ±0.3 px pinch at 20 px per tile changes data-tier at most once', close <= 1, `${close} changes, tier ${await attr('data-tier')}`);
+  await zoomTo(2.6);
+  // inside the far band (2.4 to 2.8): the tier holds
+  const inBand = await pinch(2.6, 0.15, 10);
+  check('tiers: a ±0.15 px pinch at 2.6 (inside the 2.4–2.8 band) changes data-tier at most once', inBand <= 1, `${inBand} changes`);
+  // ±0.3 spans 2.3 to 2.9, across both far edges: every step crosses one, so every step changes the tier once
+  const across = await pinch(2.6, 0.3, 10);
+  check('tiers: a ±0.3 px pinch at 2.6 changes data-tier once per crossing (10 steps, 10 crossings)', across === 10, `${across} changes`);
+  await zoomTo(24);
+  const x0 = 640, y0 = 400;
+  const samples = [];
+  await page.mouse.move(x0, y0);
+  await page.mouse.down();
+  const t0 = Date.now();
+  while (Date.now() - t0 < 5000) {
+    const phase = (Date.now() - t0) / 400;
+    await page.mouse.move(x0 + 180 * Math.sin(phase), y0 + 90 * Math.cos(phase));
+    samples.push(await attr('data-unpainted'));
+    await page.waitForTimeout(250);
+  }
+  await page.mouse.up();
+  const unpainted = samples.filter((s) => s !== '0');
+  check('tiers: no unpainted chunk while panning 5 s at close zoom', samples.length >= 15 && unpainted.length === 0, `${samples.length} samples, non-zero ${unpainted.length}`);
   await browser.close();
 }
 
@@ -652,6 +720,7 @@ await narrow();
 await run('phone', { ...devices['iPhone 13'] });
 await run('desktop', { viewport: { width: 1280, height: 800 } });
 await cachePressure();
+await tiersNoFlicker();
 await run('reduced', { viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
 const failed = results.filter((r) => !r.ok).length;
 console.log(`\n${results.length - failed}/${results.length} checks passed`);

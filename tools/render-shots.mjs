@@ -25,7 +25,8 @@ mkdirSync(outDir, { recursive: true });
 
 // FAR=1: a 640x400 viewport (the camera minimum comes from the fit at world creation), one far-tier shot at 2 px per tile
 const FAR = process.env.FAR === '1';
-const ZOOMS = FAR ? [2] : [2, 8, 23, 40, 96];
+// ZOOMS=8,23,40,96 overrides the list: a like-for-like comparison of two builds needs the same wheel path (Task 4)
+const ZOOMS = FAR ? [2] : process.env.ZOOMS ? process.env.ZOOMS.split(',').map(Number) : [2, 8, 23, 40, 96];
 const FRAME_MS = 1000 / 60;
 
 // Runs before the game: a clock the tool moves. The game's loop reads performance.now() for dt, so dt is FRAME_MS per step.

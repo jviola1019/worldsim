@@ -25,7 +25,8 @@ import { FxLayer } from './layers/fx';
 import { MarksLayer, type Brush } from './layers/marks';
 import { ScreenLayer } from './layers/screen';
 import type { View } from './layers/types';
-import { tierOf, unitScaleOf } from './layers/util';
+import { unitScaleOf } from './layers/util';
+import { nextTier, stepFade, type Tier } from './tiers';
 
 export type { Brush };
 export { SCALE as OV_SCALE } from './overlays';
@@ -62,6 +63,9 @@ export class Renderer {
   private plans = new BlockPlans();
   /** The unit scale of the last frame (personAt reads it). */
   private unitScale = 1;
+  /** The zoom tier (with hysteresis, tiers.ts) and the close-up cross-fade (timed, tiers.ts stepFade). */
+  private tier: Tier = 'far';
+  private closeAlpha = 0;
   private ground!: GroundLayer;
   private cityDetail!: CityDetailLayer;
   private overlayPass: OverlayPass;
@@ -138,22 +142,26 @@ export class Renderer {
       this.overlay.markZone(k);
     });
     const tilePx = cam.zoom * TILE;
-    const view: View = { cam, tilePx, tier: tierOf(tilePx), vis: cam.visibleTiles(m.w, m.h), dt, t: this.time, reduceMotion: this.reduceMotion, dpr: this.dpr };
+    this.tier = nextTier(this.tier, tilePx);
+    this.closeAlpha = stepFade(this.closeAlpha, this.tier === 'close' ? 1 : 0, dt * 1000, this.reduceMotion);
+    const view: View = { cam, tilePx, tier: this.tier, closeAlpha: this.closeAlpha, vis: cam.visibleTiles(m.w, m.h), dt, t: this.time, reduceMotion: this.reduceMotion, dpr: this.dpr };
     const far = view.tier === 'far';
+    const closeUp = view.tier === 'close';
     this.unitScale = unitScaleOf(view);
     this.actors.peopleHits = []; // only what this frame draws can be tapped
-    this.ground.draw(ctx, view);
+    this.setData('unpainted', String(this.ground.draw(ctx, view)));
     this.cityDetail.draw(ctx, view);
     this.cityChunksDrawn = this.cityDetail.drawn;
     this.setData('cityChunks', String(this.cityChunksDrawn));
     // the zoom the frame was drawn at (screen px per tile): the e2e test zooms to a measured threshold, not a guess
     this.setData('tilePx', tilePx.toFixed(1));
+    this.setData('tier', view.tier);
     this.setData('overviewRepaints', String(this.layer.overviewRepaints));
     this.setData('overlayRepaints', String(this.overlay.repaints));
     this.overlayPass.draw(ctx, view);
     if (!far) {
       this.animated.draw(ctx, view);
-      if (tilePx >= 20) this.cityDetail.drawDetails(ctx, view);
+      if (closeUp) this.cityDetail.drawDetails(ctx, view);
       this.actors.drawWalkers(ctx, view);
       this.traffic.draw(ctx, view);
       this.actors.drawAgents(ctx, view);
