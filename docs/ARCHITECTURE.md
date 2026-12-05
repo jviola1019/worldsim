@@ -9,11 +9,11 @@ The app is a static site with no server and no network calls (see [SECURITY.md](
 | Module | Responsibility |
 |---|---|
 | `core/` | Seeded RNG (sfc32, with state kept in the world), simplex noise, hashing and digest, math helpers, binary heap, calendar. |
-| `config/` | World laws, `BALANCE` constants (each with an evidence class; generated registry in [PARAMETERS.md](PARAMETERS.md)), world-size presets, presets (round 10: **Realistic** grounded sandbox and **Observer**), engine and save versions. |
+| `config/` | World laws, `BALANCE` constants (each with an evidence class; generated registry in [PARAMETERS.md](PARAMETERS.md)), world-size presets, the three starts (**Realistic**, **God mode** and **Observer**; the start era is a setting from Prehistoric to era 10), engine and save versions. |
 | `world/` | Terrain enum, `TileMap` (typed arrays per field), world generation (plates, rain shadow, hydrology, biomes, deposits), **map presets** (`mapShapes.ts`: 16 shapes and extremes plus natural), A* pathfinding, environment (fire, disasters, regional climate AR(1), CO₂ forcing, sea level), **natural catastrophes** (`catastrophes.ts`: airbursts, impacts, VEI-7/8, geomagnetic storms, superflares, gamma-ray bursts). |
 | `sim/` | `WorldState` types, world creation, the `Simulation` orchestrator, the per-civilization yearly cycle, bootstrap (later-era starts that reach their promised era; round 10: a **diplomatic past** for era ≥ 9 starts, with full contact and two blocs; the collapse scenario), maintenance. Round 10: `pace.ts` (Slow pace levers; Standard = exactly 1), `peoples.ts` (nation and tribe count), `favorites.ts`. |
-| `population/` | Individuals (`persons.ts`), traits, **character development** (`development.ts`), demography (age cohorts, mortality and fertility schedules), bands, agents, migration, SIR disease, and the **population ledger** (`ledger.ts`). |
-| `civilizations/` | Settlements (monthly cycle), building types, urban planning and construction (redevelopment, construction reserve, material substitution), territory, civilization identity, knowledge and contact. **Ethos** (`ethos.ts`, 11 value archetypes scored relative to other nations), **missions** (`missions.ts`, emergent national goals with metric, target and deadline; god-mode decrees), **endings** (`endings.ts`, typed collapse with causes, global cooling). |
+| `population/` | Individuals (`persons.ts`), traits, **character development** (`development.ts`), demography (age cohorts, mortality and fertility schedules), bands (with **founders' merging** rules), agents, migration, SIR disease (`disease.ts`), **world pandemics** (`pandemic.ts`: one draw per world, logged when it kills 20 or more), and the **population ledger** (`ledger.ts`). |
+| `civilizations/` | Settlements (monthly cycle), building types, **building condition** (`condition.ts`: wear, rushed builds, repair, collapse), urban planning and construction (redevelopment, construction reserve, material substitution, repairs ranked by `repairScore`), territory, civilization identity, knowledge and contact. **Ethos** (`ethos.ts`, 11 value archetypes scored relative to other nations), **missions** (`missions.ts`, emergent national goals with metric, target and deadline; god-mode decrees), **endings** (`endings.ts`, typed collapse with causes, global cooling). |
 | `economy/` | Production per settlement (industrial extraction, automation, working hours), the national market and public finance (`market.ts`), trade, routes and infrastructure, **visitor accords** (`visitors.ts`). |
 | `technology/` | 207-tech dependency graph, research with discovery kept separate from adoption, capability aggregation, forgetting, **technological overtaking** (`overtaking.ts`: leapfrogging, sclerosis, tech-lead history). |
 | `politics/` | Institutions, factions, elections, coups and revolutions, secession; succession, dynasties and notables; diplomacy, treaties and organizations. |
@@ -165,6 +165,17 @@ World, on day 0 (`sim/simulation.ts`): statistics → trade → species census �
 | **Resumable long runs (addendum):** `saveCheckpoint`/`loadCheckpoint` go through the save format (RNG synced first, atomic writes); a resumed run equals an uninterrupted one | `scripts/lib/checkpoint.ts` (used by `pace-calibrate`, `modernization`, `events-audit`) | `tests/scripts/checkpoint.test.ts` |
 
 Measurement methods, sample sizes and their limits are in [METHODS.md](METHODS.md).
+
+## Round 11 contracts
+
+| Contract | Where | Test |
+|---|---|---|
+| **Building condition:** wear each year (faster when rushed), repair below 0.5 of full condition, collapse below 0.12 at 2% a year, housing and output scaled by condition | `civilizations/condition.ts`, `civilizations/urban.ts` (`repairScore`, scaled by share and capped at 1) | `tests/civilizations/condition.test.ts`, `tests/civilizations/startCondition.test.ts`, `tests/civilizations/fundedCondition.test.ts` |
+| **Pandemic events:** one `pandemic` event per closed world pandemic that killed at least 20; a pandemic burning for 20 years is force-closed and its later deaths are logged as an outbreak | `population/pandemic.ts` `closePandemics` | `tests/population/pandemic.test.ts` |
+| **Founders:** a hand-placed person joins a group within `founderJoinRadius` (3) or founds a tribe; bands within `bandMergeRadius` (2) may merge once a year while under `bandMergeSize` (10) | `population/bands.ts`, `config/balance.ts` | `tests/population/founders.test.ts` |
+| **CO₂ emissions term:** `(E − capture) × airborneFraction × emissionToPpm` | `world/environment.ts`, `config/balance.ts` | `tests/world/co2-airborne.test.ts` |
+| **Fuel yield:** plant fuel is multiplied by `fuelYieldMult` (15 [S]); per-year drawdown is unchanged | `economy/production.ts` | `tests/economy/fuelYield.test.ts` |
+| **Resumable audits:** `CHECKPOINT=<dir>` for `disease-audit`, `events-audit` (modes `empty` and `era10` share one builder, `scripts/lib/eventsWorld.ts`) | `scripts/lib/checkpoint.ts` | `tests/scripts/checkpoint.test.ts` |
 
 ## Determinism rules
 
