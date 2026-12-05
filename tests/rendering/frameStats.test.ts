@@ -1,0 +1,47 @@
+/**
+ * Round 11 Foundations: the frame-time window behind the Show frame rate readout and the data-frame-* hooks.
+ */
+import { describe, it, expect } from 'vitest';
+import { FrameStats, GAP_MS } from '../../src/rendering/frameStats';
+
+describe('FrameStats', () => {
+  it('p95 of 1..100 is 95 (nearest rank), p50 is 50, max is 100', () => {
+    const s = new FrameStats();
+    for (let i = 1; i <= 100; i++) s.push(i);
+    expect(s.p95()).toBe(95);
+    expect(s.p50()).toBe(50);
+    expect(s.max()).toBe(100);
+  });
+
+  it('keeps only the last 600 frames', () => {
+    const s = new FrameStats();
+    for (let i = 0; i < 700; i++) s.push(10);
+    for (let i = 0; i < 600; i++) s.push(20);
+    expect(s.p50()).toBe(20);
+    expect(s.count()).toBe(600);
+  });
+
+  it('ignores a hidden-tab gap (frames of GAP_MS or more are dropped)', () => {
+    expect(GAP_MS).toBe(1000);
+    const s = new FrameStats();
+    for (let i = 0; i < 10; i++) s.push(16);
+    s.push(5000);
+    expect(s.max()).toBe(16);
+    expect(s.count()).toBe(10);
+  });
+
+  it('fps is 1000 / mean frame time', () => {
+    const s = new FrameStats();
+    for (let i = 0; i < 10; i++) s.push(20);
+    expect(s.fps()).toBeCloseTo(50, 9);
+  });
+
+  it('reads zero when empty and clears on reset', () => {
+    const s = new FrameStats();
+    expect([s.p50(), s.p95(), s.max(), s.fps(), s.count()]).toEqual([0, 0, 0, 0, 0]);
+    s.push(16);
+    s.reset();
+    expect(s.count()).toBe(0);
+    expect(s.max()).toBe(0);
+  });
+});

@@ -1,16 +1,16 @@
 {
  "generated": "2026-12-05",
  "totals": {
-  "srcFiles": 154,
-  "srcLines": 45849,
-  "testFiles": 97,
-  "testCases": 709
+  "srcFiles": 156,
+  "srcLines": 45945,
+  "testFiles": 99,
+  "testCases": 715
  },
  "folders": [
   {
    "name": "rendering",
-   "files": 34,
-   "lines": 19472,
+   "files": 35,
+   "lines": 19538,
    "deps": {
     "sim": 14,
     "world": 10,
@@ -26,8 +26,8 @@
   },
   {
    "name": "ui",
-   "files": 26,
-   "lines": 3498,
+   "files": 27,
+   "lines": 3528,
    "deps": {
     "sim": 38,
     "persistence": 7,
@@ -35,7 +35,7 @@
     "core": 3,
     "powers": 8,
     "population": 6,
-    "rendering": 11,
+    "rendering": 12,
     "history": 7,
     "scenarios": 3,
     "technology": 6,
@@ -902,6 +902,12 @@
    "about": "Procedural pixel flags from a civilization's emblem (field division + charge) and its two colors."
   },
   {
+   "path": "src/rendering/frameStats.ts",
+   "folder": "rendering",
+   "lines": 54,
+   "about": "A frame at or above this many ms is a pause (a hidden tab, a debugger), not a slow frame, so it is not counted."
+  },
+  {
    "path": "src/rendering/fxLayout.ts",
    "folder": "rendering",
    "lines": 173,
@@ -934,7 +940,7 @@
   {
    "path": "src/rendering/renderer.ts",
    "folder": "rendering",
-   "lines": 1139,
+   "lines": 1151,
    "about": "Frame renderer. Draws (back to front): cached world chunks (or the far-zoom overview), the overlay, animated tiles (volcanoes, fires, smoke, windmills), living things and agents, traffic derived from real infrastructure and trade, effects, labels, selection an"
   },
   {
@@ -1082,9 +1088,15 @@
    "about": "Founders (round 11): the copy, alternation and hover label of the Humans picker."
   },
   {
+   "path": "src/ui/game/FrameReadout.tsx",
+   "folder": "ui",
+   "lines": 18,
+   "about": ""
+  },
+  {
    "path": "src/ui/game/Game.tsx",
    "folder": "ui",
-   "lines": 378,
+   "lines": 384,
    "about": ""
   },
   {
@@ -1186,7 +1198,7 @@
   {
    "path": "src/ui/screens/SettingsScreen.tsx",
    "folder": "ui",
-   "lines": 114,
+   "lines": 120,
    "about": ""
   },
   {
@@ -1599,6 +1611,11 @@
    "about": "Round 10 second addendum (Task 7): realistic disaster and disease visuals."
   },
   {
+   "path": "tests/rendering/frameStats.test.ts",
+   "cases": 5,
+   "about": "Round 11 Foundations: the frame-time window behind the Show frame rate readout and the data-frame-* hooks."
+  },
+  {
    "path": "tests/rendering/fxLayout.test.ts",
    "cases": 14,
    "about": "Round 10 second addendum, fix round 1 (owner: full size, depth, spacing)."
@@ -1712,6 +1729,11 @@
    "path": "tests/ui/peoples.test.ts",
    "cases": 4,
    "about": "Round 10: the HUD's nation count is honest."
+  },
+  {
+   "path": "tests/ui/prefs.test.ts",
+   "cases": 1,
+   "about": "Round 11 Foundations: the Show frame rate preference is a validated boolean, off by default."
   },
   {
    "path": "tests/ui/targetSize.test.ts",

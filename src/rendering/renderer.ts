@@ -29,6 +29,7 @@ import { SPECIES_BY_KEY, MONSTERS } from '../ecology/species';
 import { hash3 } from '../core/rng';
 import { fxFrame, sickMarker, auroraAlpha, stillKind, pallShowsSymbol, LOOP_FPS } from './fxMotion';
 import { fxLayout, fxShadow, fillsRing, labelFade, sickMarkerY, spreadOffset, TALL_FX, type Rect } from './fxLayout';
+import { FrameStats } from './frameStats';
 
 export interface Brush {
   x: number;
@@ -75,6 +76,9 @@ export class Renderer {
   highlight: { x: number; y: number; t: number } | null = null;
   showLabels = true;
   frameMs = 0;
+  /** Frame times of the last 600 frames; the readout and the data-frame-* hooks read it. */
+  stats = new FrameStats();
+  private statsPublishedAt = -Infinity;
   private vents: number[] = [];
   private overlayTimer = 0;
 
@@ -191,6 +195,14 @@ export class Renderer {
     }
     this.setData('flash', this.flashT > 0 ? this.flashColor : '');
     this.frameMs = performance.now() - t0;
+    this.stats.push(this.frameMs);
+    if (t0 - this.statsPublishedAt >= 1000) {
+      this.statsPublishedAt = t0;
+      this.setData('frameP50', this.stats.p50().toFixed(1));
+      this.setData('frameP95', this.stats.p95().toFixed(1));
+      this.setData('frameMax', this.stats.max().toFixed(1));
+      this.setData('fps', this.stats.fps().toFixed(1));
+    }
   }
 
   /** Close-up city blocks over the map, faded in between 20 and 26 px per tile. */

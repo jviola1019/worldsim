@@ -9,6 +9,7 @@ import { POWER_BY_ID, applyPower, endStroke, undo, isPlacingPower } from '../../
 import type { Prefs } from '../screens/SettingsScreen';
 import { store } from '../App';
 import { TopBar } from './TopBar';
+import { FrameReadout } from './FrameReadout';
 import { Dock } from './Dock';
 import { Inspector, type Selection } from '../panels/Inspector';
 import { HistoryPanel } from '../panels/HistoryPanel';
@@ -93,7 +94,11 @@ export function Game({ sim, prefs, exit, replaceSim }: { sim: Simulation; prefs:
     renderer.current = r;
     r.showLabels = prefs.labels;
     // round 10 second addendum: effects drawn across the top of the view (the aurora) start below the top HUD
-    const hudTop = () => { r.topInset = Math.max(0, document.querySelector('.hud-top')?.getBoundingClientRect().bottom ?? 0); };
+    const hudTop = () => {
+      r.topInset = Math.max(0, document.querySelector('.hud-top')?.getBoundingClientRect().bottom ?? 0);
+      // the frame-rate readout sits just below the HUD (styles.css .frame-readout)
+      document.documentElement.style.setProperty('--hud-bottom', `${r.topInset}px`);
+    };
     const resize = () => {
       r.resize(window.innerWidth, window.innerHeight, Math.min(3, window.devicePixelRatio || 1));
       hudTop();
@@ -298,6 +303,7 @@ export function Game({ sim, prefs, exit, replaceSim }: { sim: Simulation; prefs:
     <div>
       <canvas ref={canvasRef} class="canvas" aria-label="World map" />
       <TopBar sim={sim} speed={speed} setSpeed={setSpeed} openSheet={(s) => setSheet(sheet === s ? 'none' : s)} sheet={sheet} objectives={objectives} done={objectivesDone} />
+      {prefs.showFps && <FrameReadout renderer={renderer} />}
       {ticker && prefs.newspaper && sheet !== 'feed' && (
         <div class="ticker feed-strip" role="status" onClick={() => { focusOn(ticker.x, ticker.y, false); setSheet('feed'); }}>
           <PostCard post={{ ...ticker, replies: ticker.replies.slice(0, 1) }} sim={sim} focus={(x, y) => focusOn(x, y)} />
