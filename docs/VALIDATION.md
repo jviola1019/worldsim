@@ -74,7 +74,7 @@ Means over the four worlds: unemployment 8.9% → 7.3%; warming 6.58 → 5.64 °
 
 Round-10 `final2` does not reproduce on `acb0d6b`, the round-10 main: `acb0d6b` gives modern-3 warming 5.36 (final2 6.35) and realistic-1 6.05 (final2 5.30). So the round-10 numbers came from a state between `acb0d6b` and this branch that is not recorded, and the round-10-to-`acb0d6b` gap is open.
 
-### Balance A/B by merge (`docs/data/round11/audits/ab-*-modern-3.txt`, `ab-*-realistic-1.txt`; table in `.superpowers/sdd/2026-12-04-audits/merge-ab-table.txt`)
+### Balance A/B by merge (`docs/data/round11/audits/ab-*-modern-3.txt`, `ab-*-realistic-1.txt`; table in `docs/data/round11/audits/merge-ab-table.txt`)
 
 Each merge is run against its first parent on the same seed (modern-3 and realistic-1, 1,000 years, 128²). Warming and population at year 1,000:
 
@@ -107,7 +107,7 @@ Modern-2 (warming 7.83 round 10, 6.46 now): the CO₂ merge alone is 15.05 → 6
 | kingdoms / temples | 6/6 | 5/6 | At `991d845` already 5/6; not traced further. |
 | islands / sea_trade | 6/6 | 5/6 | At `991d845` already 5/6 (islands4 stays 6/6); not traced further. |
 
-Fantasy / slay (monster slain) is unchanged from round 10 (5/6), but it was 3/6 at `991d845`; a later merge restored it, not traced. Full comparison: `.superpowers/sdd/2026-12-04-audits/mode-compare.txt`.
+Fantasy / slay (monster slain) is unchanged from round 10 (5/6), but it was 3/6 at `991d845`; a later merge restored it, not traced. Full comparison: `docs/data/round11/audits/mode-compare.txt` (made by `mode-compare.mjs` in the same folder).
 
 ### Slow birth lever recheck (`docs/data/round10/t8a-probes/lever-by-era.ts`, 1-year probe, 128², one seed)
 
@@ -171,7 +171,7 @@ Round 10 speed (95 ms/sim-year, multi-seed `msPerYear`) was measured at 96² wit
 - Round-10 `final2` does not reproduce at `acb0d6b`; the state that produced it is unknown, so the round-10-to-`acb0d6b` gap is open.
 - The ecology range `acb0d6b → a1d6353` is not split into its commits.
 - Modern-2 electricity and the other merges were not A/B'd on modern-2 (only modern-3 and realistic-1).
-- `report.md` (the brief's path) was refused by the environment's file-write policy, so the ledger is `.superpowers/sdd/2026-12-04-audits/progress.txt` and the table files are in the same folder.
+- The working ledger and raw logs stayed in the git-ignored `.superpowers/sdd/2026-12-04-audits/`; the tables this section cites (`merge-ab-table.txt`, `mode-compare.txt`, `ms-compare.txt`) are copied into `docs/data/round11/audits/`.
 
 ## R11 Part 1.5 follow-ups (2026-12-03)
 

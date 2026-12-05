@@ -1,0 +1,9 @@
+modes in round 11: 15; promise lines: 44; all-pass in r11: 38; all-pass in r10 (matching lines): 39
+changed counts:
+  kingdoms/temples: r10 6/6 -> r11 5/6  (temples stand at start)
+  industrial/late: r10 3/6 -> r11 5/6  (someone reaches the Late Industrial era within 120 years)
+  industrial/coal: r10 4/6 -> r11 3/6  (coal-rich nations industrialise first (rank correlation of coal with industrial-tech adoption > 0))
+  islands/sea_trade: r10 6/6 -> r11 5/6  (objective: a sea trade route)
+  space_race/race: r10 3/6 -> r11 5/6  (objective: two rival nations launch rockets into space)
+  space_race/station: r10 4/6 -> r11 6/6  (objective: a space station)
+no round-10 line: none

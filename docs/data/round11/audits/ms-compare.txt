@@ -1,0 +1,12 @@
+seeds r11 20 r10 20
+maxEra       r10 mean          7.0 r11 mean          6.9 change -1.4%
+agriYear     r10 mean        171.2 r11 mean        173.1 change 1.1%
+alive        r10 mean          8.7 r11 mean          8.2 change -5.8%
+fallen       r10 mean          4.7 r11 mean          4.0 change -12.9%
+wars         r10 mean         91.2 r11 mean         89.5 change -1.8%
+annexEvents  r10 mean          8.9 r11 mean          7.8 change -12.8%
+religions    r10 mean         21.5 r11 mean         19.7 change -8.4%
+pop          r10 mean    1284316.1 r11 mean    1205547.3 change -6.1%
+notables     r10 mean        728.9 r11 mean        729.0 change 0.0%
+msPerYear    r10 mean         95.1 r11 mean        130.6 change 37.3%
+maxEra r10 {"7":20} r11 {"6":2,"7":18}

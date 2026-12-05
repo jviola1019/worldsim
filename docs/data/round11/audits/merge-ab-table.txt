@@ -1,0 +1,24 @@
+== modern-3
+  R10 final2                                           anom   6.35 · pop  3,438,699 · unemp1000  15% · GDP/cap   2.11 · milestones 2/165/298/349/468/525/618/725/783/871/985
+  acb0d6b (r10 main) rerun                             anom   5.36 · pop  3,217,315 · unemp1000  14% · GDP/cap   3.47 · milestones 5/177/306/361/438/499/553/670/726/824/965
+  elec-before a1d6353                                  anom   4.57 · pop  3,302,059 · unemp1000  11% · GDP/cap   3.88 · milestones 1/177/288/365/413/488/549/628/707/766/827/978
+  elec-after 41e5679 (famine before)                   anom  13.27 · pop  2,177,249 · unemp1000   0% · GDP/cap  12.12 · milestones 1/177/288/365/413/480/556/632/666/765/831/936/990
+  famine-after 4bf2e34 (CO2 before)                    anom  14.11 · pop  2,165,887 · unemp1000  12% · GDP/cap   7.63 · milestones 1/174/272/336/415/462/559/629/678/755/846
+  CO2-after e163597 (follow-ups before)                anom   4.98 · pop  3,072,575 · unemp1000   1% · GDP/cap  14.26 · milestones 1/174/272/336/415/460/531/626/644/774/807/953
+  followups-after 84c5b6d (founders before)            anom   4.54 · pop  3,603,370 · unemp1000   5% · GDP/cap   9.05 · milestones 1/174/285/352/413/470/552/633/707/783/854
+  founders-after 04f219c (cond before 9f8a532 next)    anom   5.56 · pop  2,858,338 · unemp1000  15% · GDP/cap   8.21 · milestones 1/174/292/334/400/468/542/644/698/809/909
+  cond-before 9f8a532                                  anom   5.56 · pop  2,858,338 · unemp1000  15% · GDP/cap   8.21 · milestones 1/174/292/334/400/468/542/644/698/809/909
+  cond-after 981f92a                                   anom   4.52 · pop  2,812,489 · unemp1000  15% · GDP/cap   3.25 · milestones 1/169/287/344/423/483/540/626/681/770/863
+  HEAD 3dc62ea                                         anom   4.52 · pop  2,812,489 · unemp1000  15% · GDP/cap   3.25 · milestones 1/169/287/344/423/483/540/626/681/770/863
+== realistic-1
+  R10 final2                                           anom   5.30 · pop  6,130,358 · unemp1000  20% · GDP/cap   2.35 · milestones 1/183/314/399/423/493/552/645/708/779/866/987
+  acb0d6b (r10 main) rerun                             anom   6.05 · pop  7,352,643 · unemp1000  12% · GDP/cap   4.32 · milestones 2/195/308/350/435/484/555/611/658/706/768/833
+  elec-before a1d6353                                  anom   7.59 · pop  5,736,714 · unemp1000  13% · GDP/cap   3.66 · milestones 1/180/290/354/402/465/509/558/591/638/685/745
+  elec-after 41e5679 (famine before)                   anom  15.93 · pop  2,142,685 · unemp1000  18% · GDP/cap   9.27 · milestones 1/180/290/354/402/462/521/570/618/665/723/794
+  famine-after 4bf2e34 (CO2 before)                    anom  16.40 · pop  1,360,614 · unemp1000   8% · GDP/cap  13.06 · milestones 1/182/255/350/389/442/483/556/585/650/729/856
+  CO2-after e163597 (follow-ups before)                anom   6.35 · pop  5,156,984 · unemp1000  13% · GDP/cap   8.42 · milestones 1/182/255/350/389/442/482/550/571/628/686/776
+  followups-after 84c5b6d (founders before)            anom   6.16 · pop  5,545,192 · unemp1000  10% · GDP/cap  10.93 · milestones 2/179/295/373/401/475/543/599/636/690/750/838
+  founders-after 04f219c (cond before 9f8a532 next)    anom   6.06 · pop  6,522,009 · unemp1000  10% · GDP/cap   9.85 · milestones 2/181/292/373/427/480/542/601/638/696/753/831
+  cond-before 9f8a532                                  anom   6.06 · pop  6,522,009 · unemp1000  10% · GDP/cap   9.85 · milestones 2/181/292/373/427/480/542/601/638/696/753/831
+  cond-after 981f92a                                   anom   5.48 · pop  6,229,888 · unemp1000  11% · GDP/cap   8.48 · milestones 2/174/293/361/398/482/513/576/616/698/714/826
+  HEAD 3dc62ea                                         anom   5.48 · pop  6,229,888 · unemp1000  11% · GDP/cap   8.48 · milestones 2/174/293/361/398/482/513/576/616/698/714/826
