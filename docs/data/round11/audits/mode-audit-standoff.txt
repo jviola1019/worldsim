@@ -1,0 +1,11 @@
+
+## standoff (scenario, 110 years, 6 seeds)
+  org        6/6  objective: an international organization
+  no_nukes   6/6  objective: 100 years without a nuclear strike
+  brink      6/6  on the brink: at least one war or crisis
+  seed 0: {"era":11,"nations":6,"tribes":0,"wars":4,"settlements":53,"pop":7913475,"year":110}
+  seed 1: {"era":11,"nations":6,"tribes":0,"wars":5,"settlements":60,"pop":5716927,"year":110}
+  seed 2: {"era":11,"nations":6,"tribes":0,"wars":14,"settlements":51,"pop":7631419,"year":110}
+  seed 3: {"era":11,"nations":6,"tribes":0,"wars":2,"settlements":65,"pop":9240412,"year":110}
+  seed 4: {"era":10,"nations":6,"tribes":0,"wars":2,"settlements":57,"pop":6578092,"year":110}
+  seed 5: {"era":11,"nations":5,"tribes":0,"wars":0,"settlements":51,"pop":5315829,"year":110}

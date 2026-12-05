@@ -1,0 +1,11 @@
+
+## fantasy (scenario, 200 years, 6 seeds)
+  peoples    6/6  four peoples share the land
+  monsters   6/6  monsters roam
+  slay       5/6  objective: a monster slain
+  seed 0: {"era":2,"nations":8,"tribes":0,"wars":0,"settlements":30,"pop":14153,"year":200}
+  seed 1: {"era":2,"nations":8,"tribes":0,"wars":0,"settlements":31,"pop":6857,"year":200}
+  seed 2: {"era":2,"nations":7,"tribes":0,"wars":2,"settlements":25,"pop":16476,"year":200}
+  seed 3: {"era":2,"nations":6,"tribes":0,"wars":0,"settlements":32,"pop":5902,"year":200}
+  seed 4: {"era":2,"nations":8,"tribes":0,"wars":8,"settlements":42,"pop":26836,"year":200}
+  seed 5: {"era":2,"nations":8,"tribes":0,"wars":5,"settlements":40,"pop":16701,"year":200}

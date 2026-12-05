@@ -1,0 +1,11 @@
+
+## modern (preset, 60 years, 6 seeds)
+  atomic     6/6  nation-states in the atomic age at start
+  alliances  6/6  alliances or defensive pacts form
+  borders    6/6  tense borders: a border dispute or war
+  seed 0: {"era":10,"nations":10,"tribes":0,"wars":1,"settlements":43,"pop":7891327,"year":60}
+  seed 1: {"era":10,"nations":10,"tribes":0,"wars":0,"settlements":40,"pop":8172734,"year":60}
+  seed 2: {"era":10,"nations":9,"tribes":0,"wars":8,"settlements":51,"pop":8374227,"year":60}
+  seed 3: {"era":10,"nations":10,"tribes":0,"wars":0,"settlements":45,"pop":10454271,"year":60}
+  seed 4: {"era":10,"nations":10,"tribes":0,"wars":4,"settlements":51,"pop":7769048,"year":60}
+  seed 5: {"era":10,"nations":10,"tribes":0,"wars":2,"settlements":40,"pop":10009819,"year":60}

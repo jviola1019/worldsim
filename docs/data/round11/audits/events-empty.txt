@@ -1,0 +1,90 @@
+events audit (empty) · 6 worlds × 1000 years · 96² · Realistic rules from era 1 (Prehistoric) from one placed band
+  events-0: highest era Iron & Classical · nations alive 1 · monsters 0 · events 637
+  events-1: highest era Medieval · nations alive 2 · monsters 0 · events 1093
+  events-2: highest era Iron & Classical · nations alive 24 · monsters 0 · events 15227
+  events-3: highest era Medieval · nations alive 10 · monsters 0 · events 7238
+  events-4: highest era Medieval · nations alive 4 · monsters 0 · events 3182
+  events-5: highest era Medieval · nations alive 14 · monsters 0 · events 11647
+
+natural disasters (no human cause), by kind:
+  An earthquake struck             31   0.0052 per world-year
+  A storm struck                   31   0.0052 per world-year
+  A volcanic eruption               2   0.0003 per world-year
+
+catastrophes logged (world/endings log; the log keeps the last 200 per world):
+  geomagnetic_storm                34   0.0057 per world-year
+  airburst                          9   0.0015 per world-year
+  vei7                              6   0.0010 per world-year
+  major_impact                      1   0.0002 per world-year
+
+how nations ended:
+  dispersal                       119   0.0198 per world-year
+  conquest                         69   0.0115 per world-year
+  demographic_collapse             11   0.0018 per world-year
+  civil_war                         9   0.0015 per world-year
+  famine                            1   0.0002 per world-year
+
+fictional endings: none
+fiction at the end of the runs: monsters 0 · horror settlements 0 · fictional endings 0
+realistic endings that did not occur in these worlds (possible, not observed): union, assimilation, fragmentation, economic_collapse, war, nuclear_war, nuclear_winter, ecological_collapse, climate_runaway, pandemic, engineered_pandemic, infertility, asteroid, supervolcano, cosmic, disaster, ai_takeover, grey_goo
+
+all event types:
+  leader                         4860   0.8100 per world-year
+  election                       3799   0.6332 per world-year
+  ruler_death                    2603   0.4338 per world-year
+  tech                           2500   0.4167 per world-year
+  battle                         2473   0.4122 per world-year
+  war_declared                   2343   0.3905 per world-year
+  peace                          2337   0.3895 per world-year
+  notable_death                  2309   0.3848 per world-year
+  first_contact                  2264   0.3773 per world-year
+  sports_champion                1725   0.2875 per world-year
+  epidemic                       1357   0.2262 per world-year
+  mission_start                  1180   0.1967 per world-year
+  ultimatum                       954   0.1590 per world-year
+  construction                    918   0.1530 per world-year
+  building_collapse               851   0.1418 per world-year
+  subspecies                      838   0.1397 per world-year
+  mission_failed                  747   0.1245 per world-year
+  sports_cup                      538   0.0897 per world-year
+  settlement_founded              500   0.0833 per world-year
+  world_games                     358   0.0597 per world-year
+  tech_first                      342   0.0570 per world-year
+  mission_success                 324   0.0540 per world-year
+  siege                           322   0.0537 per world-year
+  civ_founded                     230   0.0383 per world-year
+  civ_fell                        209   0.0348 per world-year
+  government_change               205   0.0342 per world-year
+  royal_marriage                  198   0.0330 per world-year
+  treaty_trade                    186   0.0310 per world-year
+  trade_route                     140   0.0233 per world-year
+  succession_crisis               139   0.0232 per world-year
+  exploration                     136   0.0227 per world-year
+  ethos_change                    100   0.0167 per world-year
+  domestication                    94   0.0157 per world-year
+  settlement_lost                  89   0.0148 per world-year
+  outlet_founded                   84   0.0140 per world-year
+  state_religion                   76   0.0127 per world-year
+  trade_disrupted                  73   0.0122 per world-year
+  disaster                         71   0.0118 per world-year
+  religion_founded                 66   0.0110 per world-year
+  rush_start                       66   0.0110 per world-year
+  rush_end                         66   0.0110 per world-year
+  league_founded                   61   0.0102 per world-year
+  independence                     43   0.0072 per world-year
+  tech_lost                        42   0.0070 per world-year
+  secession                        37   0.0062 per world-year
+  geomagnetic_storm                34   0.0057 per world-year
+  tech_lead                        33   0.0055 per world-year
+  religion_extinct                 29   0.0048 per world-year
+  culture_diverged                 17   0.0028 per world-year
+  deposit_exhausted                15   0.0025 per world-year
+  pandemic                         13   0.0022 per world-year
+  schism                           13   0.0022 per world-year
+  great_eruption                    6   0.0010 per world-year
+  weapon_first                      3   0.0005 per world-year
+  treaty_visitors                   3   0.0005 per world-year
+  culture_blend                     2   0.0003 per world-year
+  impact                            1   0.0002 per world-year
+  revolution                        1   0.0002 per world-year
+  uprising_crushed                  1   0.0002 per world-year

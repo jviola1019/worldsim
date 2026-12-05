@@ -1,0 +1,58 @@
+pace-a	year 100: largest settlement 0 · bands 2 · person records 167
+pace-a	village at 125
+pace-a	year 200: largest settlement 137 · bands 3 · person records 891
+pace-a	year 300: largest settlement 219 · bands 3 · person records 1099
+pace-a	year 400: largest settlement 363 · bands 14 · person records 1919
+pace-a	year 500: largest settlement 698 · bands 38 · person records 4856
+pace-a	year 600: largest settlement 1449 · bands 69 · person records 10505
+pace-a	town at 639
+pace-a	year 700: largest settlement 3234 · bands 53 · person records 11955
+pace-a	year 800: largest settlement 7129 · bands 34 · person records 8385
+pace-a	year 900: largest settlement 7353 · bands 62 · person records 8610
+pace-a	year 1000: largest settlement 7380 · bands 78 · person records 8004
+pace-a	slow	village 125	town 639	city 1040	died -	era 5	year 1040
+pace-b	year 100: largest settlement 0 · bands 3 · person records 200
+pace-b	village at 126
+pace-b	year 200: largest settlement 149 · bands 7 · person records 890
+pace-b	year 300: largest settlement 647 · bands 10 · person records 2324
+pace-b	year 400: largest settlement 1128 · bands 6 · person records 2519
+pace-b	town at 492
+pace-b	year 500: largest settlement 2141 · bands 7 · person records 2368
+pace-b	year 600: largest settlement 4194 · bands 11 · person records 2186
+pace-b	year 700: largest settlement 7911 · bands 18 · person records 2635
+pace-b	year 800: largest settlement 8304 · bands 41 · person records 4165
+pace-b	slow	village 126	town 492	city 840	died -	era 4	year 840
+pace-c	year 100: largest settlement 0 · bands 2 · person records 165
+pace-c	village at 117
+pace-c	year 200: largest settlement 111 · bands 18 · person records 1586
+pace-c	year 300: largest settlement 313 · bands 16 · person records 3941
+pace-c	year 400: largest settlement 663 · bands 15 · person records 3855
+pace-c	year 500: largest settlement 1650 · bands 23 · person records 5763
+pace-c	town at 521
+pace-c	year 600: largest settlement 3075 · bands 24 · person records 6458
+pace-c	year 700: largest settlement 4896 · bands 38 · person records 6462
+pace-c	year 800: largest settlement 9834 · bands 113 · person records 10298
+pace-c	slow	village 117	town 521	city 803	died -	era 5	year 803
+pace-d	year 100: largest settlement 0 · bands 4 · person records 268
+pace-d	village at 124
+pace-d	year 200: largest settlement 153 · bands 11 · person records 1406
+pace-d	year 300: largest settlement 302 · bands 6 · person records 2692
+pace-d	year 400: largest settlement 611 · bands 5 · person records 3399
+pace-d	year 500: largest settlement 1170 · bands 0 · person records 3086
+pace-d	town at 560
+pace-d	year 600: largest settlement 2638 · bands 0 · person records 2334
+pace-d	year 700: largest settlement 5813 · bands 0 · person records 2383
+pace-d	slow	village 124	town 560	city 780	died -	era 3	year 780
+pace-e	village at 49
+pace-e	year 100: largest settlement 48 · bands 0 · person records 55
+pace-e	year 200: largest settlement 102 · bands 0 · person records 118
+pace-e	year 300: largest settlement 125 · bands 0 · person records 146
+pace-e	year 400: largest settlement 189 · bands 0 · person records 108
+pace-e	year 500: largest settlement 325 · bands 0 · person records 154
+pace-e	year 600: largest settlement 566 · bands 0 · person records 280
+pace-e	year 700: largest settlement 1163 · bands 0 · person records 171
+pace-e	town at 775
+pace-e	year 800: largest settlement 2210 · bands 0 · person records 199
+pace-e	year 900: largest settlement 4515 · bands 0 · person records 278
+pace-e	year 1000: largest settlement 8781 · bands 0 · person records 351
+pace-e	slow	village 49	town 775	city 1023	died -	era 3	year 1023

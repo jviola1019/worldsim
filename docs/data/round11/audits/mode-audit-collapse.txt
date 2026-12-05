@@ -1,0 +1,12 @@
+
+## collapse (preset, 150 years, 6 seeds)
+  ruins      6/6  ruins of a fallen age at start
+  lost       6/6  knowledge was lost at start
+  relearn    6/6  lost knowledge is re-learned
+  survivors  6/6  scattered survivors: ≥ 6 small nations
+  seed 0: {"era":5,"nations":10,"tribes":0,"wars":45,"settlements":111,"pop":724345,"year":150}
+  seed 1: {"era":5,"nations":10,"tribes":0,"wars":38,"settlements":85,"pop":586846,"year":150}
+  seed 2: {"era":5,"nations":10,"tribes":0,"wars":32,"settlements":108,"pop":897681,"year":150}
+  seed 3: {"era":5,"nations":9,"tribes":0,"wars":41,"settlements":89,"pop":732196,"year":150}
+  seed 4: {"era":5,"nations":9,"tribes":0,"wars":35,"settlements":114,"pop":1006145,"year":150}
+  seed 5: {"era":5,"nations":10,"tribes":0,"wars":51,"settlements":110,"pop":1157479,"year":150}

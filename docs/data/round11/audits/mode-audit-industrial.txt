@@ -1,0 +1,11 @@
+
+## industrial (preset, 120 years, 6 seeds)
+  industrial 6/6  every nation starts in the Early Industrial era
+  late       5/6  someone reaches the Late Industrial era within 120 years
+  coal       3/6  coal-rich nations industrialise first (rank correlation of coal with industrial-tech adoption > 0)
+  seed 0: {"era":8,"nations":10,"tribes":0,"wars":37,"settlements":55,"pop":2943176,"year":120}
+  seed 1: {"era":8,"nations":8,"tribes":0,"wars":49,"settlements":47,"pop":3204800,"year":120}
+  seed 2: {"era":7,"nations":8,"tribes":0,"wars":33,"settlements":54,"pop":2627605,"year":120}
+  seed 3: {"era":8,"nations":10,"tribes":0,"wars":36,"settlements":63,"pop":3560133,"year":120}
+  seed 4: {"era":8,"nations":10,"tribes":0,"wars":44,"settlements":50,"pop":3017289,"year":120}
+  seed 5: {"era":8,"nations":10,"tribes":0,"wars":40,"settlements":65,"pop":3459225,"year":120}

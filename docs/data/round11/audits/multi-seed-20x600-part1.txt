@@ -1,0 +1,28 @@
+{"seed":0,"maxEra":6,"agriYear":168,"alive":6,"fallen":1,"wars":78,"warsEnded":77,"annexEvents":2,"religions":21,"pop":977872,"notables":673,"msPerYear":162.5,"ledgerOk":1,"finiteOk":1,"gdpOk":1}
+{"seed":1,"maxEra":6,"agriYear":168,"alive":10,"fallen":7,"wars":115,"warsEnded":113,"annexEvents":13,"religions":17,"pop":1241296,"notables":741,"msPerYear":136.2,"ledgerOk":1,"finiteOk":1,"gdpOk":1}
+{"seed":2,"maxEra":7,"agriYear":153,"alive":6,"fallen":3,"wars":75,"warsEnded":74,"annexEvents":6,"religions":20,"pop":1087578,"notables":654,"msPerYear":121.7,"ledgerOk":1,"finiteOk":1,"gdpOk":1}
+{"seed":3,"maxEra":7,"agriYear":169,"alive":6,"fallen":0,"wars":72,"warsEnded":72,"annexEvents":0,"religions":11,"pop":1170796,"notables":709,"msPerYear":123.8,"ledgerOk":1,"finiteOk":1,"gdpOk":1}
+{"seed":4,"maxEra":7,"agriYear":160,"alive":11,"fallen":4,"wars":145,"warsEnded":144,"annexEvents":8,"religions":39,"pop":1242702,"notables":869,"msPerYear":140.1,"ledgerOk":1,"finiteOk":1,"gdpOk":1}
+{"seed":5,"maxEra":7,"agriYear":176,"alive":12,"fallen":10,"wars":112,"warsEnded":111,"annexEvents":20,"religions":28,"pop":1186950,"notables":869,"msPerYear":126.4,"ledgerOk":1,"finiteOk":1,"gdpOk":1}
+{"seed":6,"maxEra":7,"agriYear":179,"alive":12,"fallen":10,"wars":130,"warsEnded":130,"annexEvents":20,"religions":25,"pop":1461499,"notables":891,"msPerYear":137.9,"ledgerOk":1,"finiteOk":1,"gdpOk":1}
+{"seed":7,"maxEra":7,"agriYear":201,"alive":5,"fallen":2,"wars":42,"warsEnded":42,"annexEvents":3,"religions":15,"pop":812899,"notables":551,"msPerYear":109.4,"ledgerOk":1,"finiteOk":1,"gdpOk":1}
+{"seed":8,"maxEra":7,"agriYear":189,"alive":7,"fallen":0,"wars":58,"warsEnded":58,"annexEvents":0,"religions":10,"pop":1168778,"notables":641,"msPerYear":115.1,"ledgerOk":1,"finiteOk":1,"gdpOk":1}
+{"seed":9,"maxEra":7,"agriYear":169,"alive":9,"fallen":3,"wars":86,"warsEnded":86,"annexEvents":6,"religions":15,"pop":1334918,"notables":841,"msPerYear":126.8,"ledgerOk":1,"finiteOk":1,"gdpOk":1}
+
+metric          min      median   max
+maxEra                6        7        7
+agriYear            153      169      201
+alive                 5        9       12
+fallen                0        3       10
+wars                 42       86      145
+warsEnded            42       86      144
+annexEvents           0        6       20
+religions            10       20       39
+pop              812899  1186950  1461499
+notables            551      741      891
+msPerYear         109.4    126.8    162.5
+ledgerOk              1        1        1
+finiteOk              1        1        1
+gdpOk                 1        1        1
+
+highest era per seed: Renaissance & Exploration, Renaissance & Exploration, Early Industrial, Early Industrial, Early Industrial, Early Industrial, Early Industrial, Early Industrial, Early Industrial, Early Industrial

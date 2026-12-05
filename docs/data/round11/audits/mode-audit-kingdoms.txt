@@ -1,0 +1,11 @@
+
+## kingdoms (preset, 100 years, 6 seeds)
+  kingdoms   6/6  ≥ 5 nations with towns at start, Bronze-to-Iron era
+  temples    5/6  temples stand at start
+  rivalry    6/6  a war within 100 years (rivalries)
+  seed 0: {"era":5,"nations":8,"tribes":0,"wars":35,"settlements":108,"pop":1087731,"year":100}
+  seed 1: {"era":5,"nations":10,"tribes":0,"wars":47,"settlements":93,"pop":946080,"year":100}
+  seed 2: {"era":5,"nations":8,"tribes":0,"wars":25,"settlements":104,"pop":844336,"year":100}
+  seed 3: {"era":5,"nations":8,"tribes":0,"wars":18,"settlements":104,"pop":765093,"year":100}
+  seed 4: {"era":5,"nations":9,"tribes":0,"wars":25,"settlements":83,"pop":461265,"year":100}
+  seed 5: {"era":5,"nations":9,"tribes":0,"wars":38,"settlements":94,"pop":763169,"year":100}

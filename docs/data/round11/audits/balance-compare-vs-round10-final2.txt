@@ -1,0 +1,8 @@
+| World | Milestones in both | Worst shift | Unemployment 700–1,000 | Food short (y1000) | Warming (y1000) |
+|---|---|---|---|---|---|
+| modern-1 | 12 (+Spacefaring) | Late Industrial -6.0% | 6% → 3% | 0% → 6% | 6.86 → 6.10 °C |
+| modern-2 | 12 | Agricultural +10.7% | 6% → 3% | 0% → 0% | 7.83 → 6.46 °C |
+| modern-3 | 11 | Prehistoric -50.0% | 9% → 13% | 0% → 0% | 6.35 → 4.52 °C |
+| realistic-1 | 11 | Digital -17.6% | 15% → 10% | 0% → 0% | 5.30 → 5.48 °C |
+
+Means over 4 worlds: unemployment 8.9% → 7.3%, warming 6.58 → 5.64 °C

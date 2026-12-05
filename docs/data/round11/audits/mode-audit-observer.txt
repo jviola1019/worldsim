@@ -1,0 +1,12 @@
+
+## observer (preset, 150 years, 6 seeds)
+  peoples    6/6  five peoples at the start, left to themselves
+  no_powers  6/6  no powers at all
+  village    6/6  villages appear
+  real       6/6  nothing fictional ever appears
+  seed 0: {"era":1,"nations":5,"tribes":0,"wars":0,"settlements":27,"pop":3063,"year":150}
+  seed 1: {"era":2,"nations":5,"tribes":0,"wars":2,"settlements":21,"pop":3198,"year":150}
+  seed 2: {"era":1,"nations":5,"tribes":0,"wars":0,"settlements":13,"pop":988,"year":150}
+  seed 3: {"era":1,"nations":5,"tribes":0,"wars":0,"settlements":21,"pop":2363,"year":150}
+  seed 4: {"era":1,"nations":5,"tribes":0,"wars":0,"settlements":24,"pop":3008,"year":150}
+  seed 5: {"era":1,"nations":5,"tribes":0,"wars":0,"settlements":22,"pop":1658,"year":150}

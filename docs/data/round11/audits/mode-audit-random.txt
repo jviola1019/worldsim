@@ -1,0 +1,9 @@
+
+## random (preset, 150 years, 6 seeds)
+  runs       6/6  a randomised world runs to its horizon
+  seed 0: {"era":5,"nations":2,"tribes":0,"wars":0,"settlements":28,"pop":308480,"year":150}
+  seed 1: {"era":10,"nations":4,"tribes":0,"wars":4,"settlements":43,"pop":2911950,"year":150}
+  seed 2: {"era":1,"nations":12,"tribes":0,"wars":3,"settlements":53,"pop":4253,"year":150}
+  seed 3: {"era":3,"nations":2,"tribes":0,"wars":0,"settlements":20,"pop":57165,"year":150}
+  seed 4: {"era":2,"nations":8,"tribes":0,"wars":8,"settlements":34,"pop":4839,"year":150}
+  seed 5: {"era":2,"nations":12,"tribes":0,"wars":20,"settlements":45,"pop":11518,"year":150}

@@ -1,0 +1,12 @@
+
+## cradles (scenario, 400 years, 6 seeds)
+  rivers     6/6  a dry world: people start near rivers
+  agri       6/6  objective: agriculture
+  writing    6/6  objective: writing
+  city       6/6  objective: a settlement of 10,000
+  seed 0: {"era":4,"nations":6,"tribes":0,"wars":2,"settlements":51,"pop":390599,"year":400}
+  seed 1: {"era":4,"nations":6,"tribes":0,"wars":30,"settlements":72,"pop":535356,"year":400}
+  seed 2: {"era":4,"nations":6,"tribes":0,"wars":20,"settlements":64,"pop":592311,"year":400}
+  seed 3: {"era":4,"nations":5,"tribes":0,"wars":6,"settlements":64,"pop":426752,"year":400}
+  seed 4: {"era":4,"nations":6,"tribes":0,"wars":15,"settlements":73,"pop":597363,"year":400}
+  seed 5: {"era":4,"nations":6,"tribes":0,"wars":14,"settlements":62,"pop":369458,"year":400}

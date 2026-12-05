@@ -1,0 +1,10 @@
+pace-c	year 100: largest settlement 0 · bands 2 · person records 147
+pace-c	village at 145
+pace-c	year 200: largest settlement 140 · bands 2 · person records 682
+pace-c	year 300: largest settlement 318 · bands 6 · person records 844
+pace-c	year 400: largest settlement 801 · bands 4 · person records 923
+pace-c	year 500: largest settlement 1804 · bands 0 · person records 554
+pace-c	town at 525
+pace-c	year 600: largest settlement 3066 · bands 0 · person records 164
+pace-c	year 700: largest settlement 5959 · bands 0 · person records 605
+pace-c	slow	village 145	town 525	city 778	died -	era 4	year 778

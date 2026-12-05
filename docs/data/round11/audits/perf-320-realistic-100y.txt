@@ -1,0 +1,5 @@
+perf probe · 320² · preset realistic · seed perf-probe · 100 years · node v25.8.2 · win32
+world created in 2463 ms · herds at start 2653 · herds at year 100 3413 · monsters 0
+ms per sim-year: years 0-3 748.9 (6.241 ms per tick) · years 97-100 678.1 (5.651 ms per tick)
+F2 herd tick, per sim-year (mean over the last 3 years): pickTarget calls on arrived herds 22745 · timer re-picks 6072 · total 28817
+F2 cost: 0.0054 ms per pickTarget call (200 arrived herds), 1.69 rng draws per arrived re-pick; estimated share of the year 23.11%

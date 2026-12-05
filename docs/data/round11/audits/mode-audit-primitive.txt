@@ -1,0 +1,10 @@
+
+## primitive (preset, 150 years, 6 seeds)
+  bands      6/6  starts with wandering bands only (no towns)
+  village    6/6  a first village appears
+  seed 0: {"era":2,"nations":5,"tribes":0,"wars":0,"settlements":26,"pop":3162,"year":150}
+  seed 1: {"era":1,"nations":5,"tribes":0,"wars":0,"settlements":17,"pop":1581,"year":150}
+  seed 2: {"era":1,"nations":5,"tribes":0,"wars":0,"settlements":22,"pop":1834,"year":150}
+  seed 3: {"era":1,"nations":5,"tribes":0,"wars":0,"settlements":26,"pop":2761,"year":150}
+  seed 4: {"era":1,"nations":5,"tribes":0,"wars":2,"settlements":25,"pop":1936,"year":150}
+  seed 5: {"era":1,"nations":5,"tribes":0,"wars":0,"settlements":18,"pop":1275,"year":150}

@@ -1,0 +1,15 @@
+seed modern-2 · 128² · preset default · 1000 years · 248 s · world population 4,946,901 · god-power interventions: 0
+first year the leading nation reached each era:
+  Prehistoric 1 → Agricultural 179 → Bronze & Early Urban 283 → Iron & Classical 381 → Medieval 424 → Renaissance & Exploration 488 → Early Industrial 583 → Late Industrial 640 → Early Modern 682 → Atomic & Space 734 → Digital 843 → Near Future 933
+most advanced nation, every 100 years:
+  year  100 · Prehistoric                pop       223 · urban   0% · literacy 0.00 · electrification 0.00 · life-exp index 0.33 · agri 54% industry 0% services 19% unemployed 0% · GDP/cap 1.06 · food short 0%
+  year  200 · Agricultural               pop      1975 · urban   0% · literacy 0.00 · electrification 0.00 · life-exp index 0.33 · agri 98% industry 0% services 2% unemployed 0% · GDP/cap 0.93 · food short 0%
+  year  300 · Bronze & Early Urban       pop     20021 · urban   0% · literacy 0.09 · electrification 0.00 · life-exp index 0.30 · agri 74% industry 11% services 5% unemployed 0% · GDP/cap 1.35 · food short 0%
+  year  400 · Iron & Classical           pop    122543 · urban  58% · literacy 0.19 · electrification 0.00 · life-exp index 0.29 · agri 79% industry 1% services 10% unemployed 0% · GDP/cap 1.14 · food short 0%
+  year  500 · Renaissance & Exploration  pop    546905 · urban  89% · literacy 0.40 · electrification 0.00 · life-exp index 0.32 · agri 37% industry 2% services 28% unemployed 0% · GDP/cap 1.47 · food short 17%
+  year  600 · Early Industrial           pop    728795 · urban  91% · literacy 0.81 · electrification 0.04 · life-exp index 0.39 · agri 31% industry 9% services 52% unemployed 5% · GDP/cap 2.65 · food short 11%
+  year  700 · Early Modern               pop   1274392 · urban 100% · literacy 0.81 · electrification 1.00 · life-exp index 0.74 · agri 21% industry 14% services 60% unemployed 2% · GDP/cap 8.87 · food short 15%
+  year  800 · Atomic & Space             pop   1619702 · urban 100% · literacy 0.81 · electrification 1.00 · life-exp index 0.80 · agri 4% industry 14% services 75% unemployed 4% · GDP/cap 8.89 · food short 0%
+  year  900 · Digital                    pop   1919891 · urban 100% · literacy 0.88 · electrification 1.00 · life-exp index 0.86 · agri 4% industry 11% services 79% unemployed 4% · GDP/cap 8.85 · food short 0%
+  year 1000 · Near Future                pop   1854440 · urban 100% · literacy 0.91 · electrification 1.00 · life-exp index 0.89 · agri 2% industry 9% services 83% unemployed 3% · GDP/cap 13.76 · food short 0%
+natural hazards (no intervention): 38 logged disasters {"A storm struck":16,"An earthquake struck":22}; 206,285 disaster deaths; 1065 deadly epidemics; 2314 drought cell-years; 14 sea-level events; climate anomaly 6.22°C

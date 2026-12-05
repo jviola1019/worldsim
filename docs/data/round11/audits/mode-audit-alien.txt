@@ -1,0 +1,11 @@
+
+## alien (preset, 100 years, 6 seeds)
+  biomes     6/6  alien biomes (violet meadows, crystal)
+  beasts     6/6  alien wildlife
+  species    6/6  several intelligent species
+  seed 0: {"era":1,"nations":6,"tribes":0,"wars":0,"settlements":11,"pop":881,"year":100}
+  seed 1: {"era":1,"nations":6,"tribes":0,"wars":1,"settlements":15,"pop":1110,"year":100}
+  seed 2: {"era":1,"nations":6,"tribes":0,"wars":0,"settlements":10,"pop":817,"year":100}
+  seed 3: {"era":1,"nations":6,"tribes":0,"wars":0,"settlements":12,"pop":1120,"year":100}
+  seed 4: {"era":1,"nations":6,"tribes":0,"wars":0,"settlements":9,"pop":628,"year":100}
+  seed 5: {"era":1,"nations":6,"tribes":0,"wars":1,"settlements":13,"pop":813,"year":100}

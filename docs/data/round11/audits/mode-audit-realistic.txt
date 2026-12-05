@@ -1,0 +1,13 @@
+
+## realistic (preset, 250 years, 6 seeds)
+  empty      6/6  starts empty at year 0, with wildlife and no people
+  life_only  6/6  you can place humans and animals, and nothing else
+  tech       6/6  every science-based technology is possible
+  village    6/6  the people you placed settle a village
+  real       6/6  nothing fictional ever appears
+  seed 0: {"era":1,"nations":5,"tribes":4,"wars":6,"settlements":21,"pop":1897,"year":250}
+  seed 1: {"era":1,"nations":1,"tribes":0,"wars":0,"settlements":5,"pop":241,"year":250}
+  seed 2: {"era":1,"nations":1,"tribes":0,"wars":0,"settlements":1,"pop":28,"year":250}
+  seed 3: {"era":1,"nations":3,"tribes":4,"wars":3,"settlements":5,"pop":401,"year":250}
+  seed 4: {"era":1,"nations":8,"tribes":6,"wars":19,"settlements":24,"pop":2736,"year":250}
+  seed 5: {"era":1,"nations":3,"tribes":5,"wars":0,"settlements":7,"pop":1297,"year":250}

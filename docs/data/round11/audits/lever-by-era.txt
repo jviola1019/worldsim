@@ -1,0 +1,8 @@
+ERA 3: share of people in towns with transition>0 0% · mean transition 0.000 · mean birth lever 0.650 (full lever 0.65)
+ERA 4: share of people in towns with transition>0 37% · mean transition 0.007 · mean birth lever 0.652 (full lever 0.65)
+ERA 5: share of people in towns with transition>0 84% · mean transition 0.057 · mean birth lever 0.670 (full lever 0.65)
+ERA 6: share of people in towns with transition>0 100% · mean transition 0.165 · mean birth lever 0.708 (full lever 0.65)
+ERA 7: share of people in towns with transition>0 100% · mean transition 0.291 · mean birth lever 0.752 (full lever 0.65)
+ERA 8: share of people in towns with transition>0 100% · mean transition 0.477 · mean birth lever 0.817 (full lever 0.65)
+ERA 9: share of people in towns with transition>0 100% · mean transition 0.548 · mean birth lever 0.842 (full lever 0.65)
+ERA 10: share of people in towns with transition>0 100% · mean transition 0.608 · mean birth lever 0.863 (full lever 0.65)

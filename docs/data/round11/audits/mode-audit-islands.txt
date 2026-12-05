@@ -1,0 +1,10 @@
+
+## islands (scenario, 200 years, 6 seeds)
+  sail       6/6  objective: ocean navigation
+  sea_trade  5/6  objective: a sea trade route
+  seed 0: {"era":6,"nations":12,"tribes":0,"wars":100,"settlements":98,"pop":1225828,"year":200}
+  seed 1: {"era":5,"nations":8,"tribes":0,"wars":34,"settlements":88,"pop":1072587,"year":200}
+  seed 2: {"era":5,"nations":10,"tribes":0,"wars":67,"settlements":72,"pop":877280,"year":200}
+  seed 3: {"era":5,"nations":7,"tribes":0,"wars":48,"settlements":79,"pop":1301185,"year":200}
+  seed 4: {"era":5,"nations":9,"tribes":0,"wars":38,"settlements":86,"pop":917633,"year":200}
+  seed 5: {"era":6,"nations":9,"tribes":0,"wars":76,"settlements":97,"pop":1497195,"year":200}
