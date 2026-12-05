@@ -1,5 +1,22 @@
 # Design review
 
+## R11. Effects of round 11 and the round-10 second addendum on the design (2026-12-04)
+
+Scope: what a player sees that changed. Most round-11 Part 1 work changed numbers, not screens: predators, starts, building condition, founders and the CO₂ calibration. No visual review of building condition or founders is recorded in these docs, so none is claimed here.
+
+- **Start screen (round-10 second addendum, Task 2; `ux-copy`).** Three starts, a "Start in era" slider and the "Start in the {era} era?" dialog. Checked by e2e (Chromium 117/117, WebKit 116/116) and by the accessibility audit (84/84). No design capture of the screen is recorded.
+- **Disease, disaster and storm effects (Task 7; `fxLayout.ts`).** A sickbed symbol and a pall mark each epidemic and pandemic, with one symbol per town. A natural storm draws a hurricane where the sea is warm enough and a squall elsewhere (18% hurricane and 82% squall over 6 worlds × 100 years). A geomagnetic storm always draws its aurora, and an airburst draws a sky fireball, not a crater. The owner's direction (2026-11-26) was full size, depth and spacing for effects, in the style of WorldBox. Size, depth and spacing for effects were fixed in fix round 1 and checked per effect at normal and close zoom.
+- **Known design faults, recorded and not yet fixed** (ledger `docs/data/round10/reports/round10-addendum2-ledger.md`, Task 7 deferred items):
+  - the pall covers about 36% of its ring at radius 2 and is faint at normal zoom, and it reads as grey rubble;
+  - drought tiles read as chequered rugs;
+  - tsunami crests look like snow-capped peaks;
+  - the squall repeats one cloud sprite;
+  - aurora streaks are comb-like and lean blue;
+  - a sick marker can touch capital labels at far zoom;
+  - different effects on one spot are drawn in layers, not merged or offset. This was accepted for now.
+- **Whole-world look.** The round-10 plan put units, buildings, trees and labels against the same size, depth and spacing concepts in a "Task 10" design pass. No record of that pass is in these docs, so it is open.
+- **Accessibility gap in the map.** Map placement has no keyboard path (WCAG 2.1.1). It is listed for the round-11 WCAG work (`docs/STATUS.md`, Round 11 founders).
+
 ## R10. Round 10: medium-themed feed, era typography, accessibility audit (2026-11-24)
 
 **Scope:**
