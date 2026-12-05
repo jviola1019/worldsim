@@ -1703,6 +1703,14 @@ Owner step 4 ("audit full documentation/game"), the game half, plus the two stan
 - Not changed: the Reduce-motion eruption check still compares the whole motion string; its likeliest trigger (the pall outliving a fixed wait) is removed, so it is a residual risk.
 - The a11y count of 87 at `bea1469` is not reproduced: 88/88 in every run since (four runs in this section).
 
+### Pre-merge review (scoped, `070e962..35636ae`)
+A fresh reviewer read the five commits above. Verified: towns of 30 or more draw the same random numbers as before, and a town under 30 with no epidemic returns before touching any state, as before. Findings and what was done:
+- **Important, fixed:** `data-sick-ids` listed only on-screen towns, so a plagued town that scrolled away would pass as recovered. The renderer now lists every sick town in the world. Residual: a plagued town that is abandoned during the wait also drops out of the list.
+- **Minor, fixed:** the non-reduced "hand moves" check compared the whole motion string. It now requires two different `hand…` segments.
+- **Minor, documented:** histories in which a town drops below 30 people during an epidemic now differ from the same seed before `161fb84`. `ENGINE_VERSION` is not bumped (it is an open owner question, F15), so an older save keeps running under the new rule from the moment it loads.
+- **Minor, documented:** save slots made before `38a6e2f` keep the old count (tribes included) in the Load screen until they are saved again. The bytes and the world are unaffected.
+- After the fixes: e2e Chromium 145/145 and WebKit 145/145; `tests/rendering` 110/110; tsc 0.
+
 ### GitHub Actions audit (standing to-do 1)
 - **CI on `round11`:** 4 failures since the last audit. `84c5b6d`, `04f219c` and `bea1469`: "Mouse wheel is not supported in mobile WebKit", fixed in `9f8a532`. `4bf2e34`: the Reduce-motion hand flake, fixed in `d98ea06`. Every push since `9f8a532` is green.
 - **Pages:** last deploy 2026-12-02 from the main branch (success); `round11` does not deploy (by design: Pages follows a green CI on the main branch).

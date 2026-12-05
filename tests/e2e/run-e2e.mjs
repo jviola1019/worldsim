@@ -581,7 +581,6 @@ async function dropHand(page, label, reduced = false) {
   // several samples while the hand plays: a slow runner can skip frames between two samples (CI #83, WebKit)
   const samples = [];
   for (let k = 0; k < 5; k++) { samples.push((await canvas.getAttribute('data-fx-motion')) ?? ''); await page.waitForTimeout(120); }
-  const m1 = samples[0], m2 = samples.find((x) => x !== m1) ?? samples[samples.length - 1];
   await page.waitForTimeout(800);
   const later = (await canvas.getAttribute('data-fx')) ?? '';
   const hud = await page.locator('.world-card').innerText();
@@ -590,7 +589,7 @@ async function dropHand(page, label, reduced = false) {
   // mid-sampling while the hand stayed still), and a slow runner can sample after the hand has gone
   const shown = samples.map((x) => (x.match(/hand[^;]*/) ?? [])[0]).filter(Boolean);
   if (reduced) check(`${label}: the hand is one still frame`, shown.length > 0 && shown.every((x) => x === 'hand-still'), samples.join(' / '));
-  else check(`${label}: the hand moves (descends, opens, lifts)`, m1 !== m2 && /hand\d/.test(m1 + m2), samples.join(' / '));
+  else check(`${label}: the hand moves (descends, opens, lifts)`, new Set(shown).size >= 2 && shown.every((x) => /^hand\d/.test(x)), samples.join(' / '));
   check(`${label}: the dropped band is on the map (1 tribe)`, /1\s+tribe/.test(hud), hud.replace(/\n/g, ' | '));
   await page.getByLabel('Stop using this power').click().catch(() => {}); // cleanup: the sheet or power may already be closed, and no later check depends on it
 }

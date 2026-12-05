@@ -876,12 +876,12 @@ export class Renderer {
     const k = Math.max(this.unitScale, 11 / (7 * cam.zoom)); // about 11 screen px tall
     let n = 0;
     let pulse = '';
-    const ids: number[] = [];
+    const ids: number[] = []; // every sick town in the world, on screen or not, so the e2e cannot mistake "scrolled away" for "recovered"
     for (const s of this.sim.w.settlements.values()) {
-      if (s.x < x0 || s.x > x1 || s.y < y0 || s.y > y1) continue;
       const mark = sickMarker(s, this.time, this.reduceMotion);
       if (!mark) continue;
       ids.push(s.id);
+      if (s.x < x0 || s.x > x1 || s.y < y0 || s.y > y1) continue;
       ctx.save();
       ctx.globalAlpha = mark.alpha;
       atlas.draw(ctx, 'fx.sick', (s.x + 0.5) * TILE + 6 * k, sickMarkerY(s.y, k, cam.zoom), 0, undefined, false, false, k); // right of the centre, below the label
@@ -890,7 +890,7 @@ export class Renderer {
       n++;
     }
     this.setData('sick', String(n));
-    this.setData('sickIds', ids.join(',')); // lets the e2e follow one plagued town, not every outbreak on screen
+    this.setData('sickIds', ids.join(',')); // lets the e2e follow the plagued town itself, not every outbreak
     this.setData('sickPulse', pulse);
   }
 
