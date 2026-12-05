@@ -26,7 +26,7 @@ the meaningful outputs. *Stylized.*
 | Famine | Food adequacy below 1 raises mortality (×`famineMortality` at zero adequacy) and emigration. | Evidence-informed (direction) |
 | Migration | Quarterly, in proportion to distress (hunger, unrest, overcrowding); at most about 6% of a settlement per year. Destinations are chosen by attractiveness. | Stylized |
 | Two resolutions | Individuals under 150 people, cohorts above. Notables are always individuals. | Design choice |
-| Disease | SIR per settlement. Transmission rises with density and falls with sanitation and medicine. Spreads along routes and with armies; immunity remains after an outbreak. | Evidence-informed (SIR structure) |
+| Disease | SIR per settlement. Transmission rises with density and falls with sanitation and medicine (round 10: both also cut transmission directly, `sanitationTransmissionCut` 0.2 and `medicineTransmissionCut` 0.3 [S]). Spreads along routes and with armies; immunity remains after an outbreak. Each world draws one pandemic severity (see Round 10 mechanisms). | Evidence-informed (SIR structure) |
 
 ## Characters
 
@@ -84,7 +84,7 @@ when literacy and institutions collapse. *Stylized; the direction of the populat
 
 Climate cells follow an AR(1) process for rain and temperature anomalies. CO₂ from emissions produces forcing, then warming,
 then sea-level rise. Disasters can occur naturally or be triggered by the player. Herds reproduce and graze, predators hunt, and species
-speciate into subspecies under isolation (rate-limited). *Mostly stylized; the CO₂ → warming direction is evidence-informed.*
+speciate into subspecies under isolation (rate-limited). *Mostly stylized; the CO₂ → warming direction is evidence-informed.* The CO₂ emissions term is calibrated to observed rates in round 11 (see Round 11 mechanisms).
 
 ## Future systems
 
@@ -206,12 +206,46 @@ Each entry gives the mechanism, its assumption, its evidence class (see [PARAMET
 - **Predators and prey (addendum)** [S].
   - **Mechanism:** a pack hunts every herbivore herd within 5 tiles. In a month it takes at most 2% of a herd, and never more than that prey species' own monthly growth, so slow breeders are not hunted down. It needs 0.3 prey units per predator a month to be fully fed, and heads for the richest prey in country it can live in. Seeded predators start within reach of prey.
   - **Assumption:** predators take a minority of their prey each year, and packs follow prey.
-  - **Limit:** herd counts are population units, not headcounts, so the predator-to-prey ratio (about 1 to 15) is stylized; real wolf-to-deer ratios are near 1 to 100 or lower. There is no ambush predation (crocodiles chase like wolves), and packs do not range between prey herds, so a pack dropped by hand lives on the one herd in reach and dies out over decades (0 of 9 in the life audit, STATUS 11). Predators stay rare in natural worlds.
+  - **Limit:** herd counts are population units, not headcounts, so the predator-to-prey ratio (about 1 to 15) is stylized; real wolf-to-deer ratios are near 1 to 100 or lower. There is no ambush predation. *Superseded (round 10 second addendum, VALIDATION §R10):* the 0-of-9 result above is no longer current. Packs range over every herd in their territory, and hand-placed predators persist at 100 years in 56 of 60 wolf, 42 of 60 great cat, 50 of 60 crocodile and 60 of 60 seal drops. Great cats are the weakest. Predators stay rare in natural worlds.
 - **Fuel for power plants (addendum).**
   - **Mechanism:** power buildings are staffed first and burn fuel after the month's mining, ahead of industry. They used to draw fuel before the mines produced it, so a nation could own dozens of idle fossil plants while mining coal.
   - **Effect:** industrial energy supply, energy use and emissions now follow the plants that exist. The clean-power and electric-steel levers cut emissions in every audited warmed world over 3 years (5–38%).
 - **Start sites (addendum).** People begin beside a river, lake or sea. A dry site is taken only when the map has no wet land left (dry sites used to be accepted 30% of the time).
+- **Round 10 second addendum: starts, pace, disease, predators (`docs/superpowers/specs/2026-11-25-starts-disease-predators-design.md`).**
+  - **Starts.** Three starts: Realistic, God mode and Observer. The start era runs from Prehistoric to Atomic & Space (cap: era 10). Starting after Prehistoric asks first.
+  - **Slow birth lever fades.** Slow pace cut births in modern towns too, and a Realistic era-10 start lost more than 90% of its people in 300 years. The Slow birth multiplier now fades across the demographic transition (`townFertility`). Standard pace is unchanged.
+  - **Disease, approach B.** Medicine cuts deaths more than spread. Sanitation and medicine also cut transmission directly (constants in the Disease row above). Each world draws one pandemic severity. The draw is calibrated to the historical range in Marani et al. (2021), and it is scaled by the world's population-weighted protection, so the draw is the realised severity. Medicine still differentiates nations.
+  - **Pandemic events.** One `pandemic` event is logged per closed pandemic that killed at least 20 people. A pandemic still burning after 20 years is force-closed; its later deaths are logged as an outbreak.
+  - **Predators.** Crocodiles hunt fish as well as land herds, after Wallace & Leslie (2008; abstract only). Great cats live in forest. Seals eat fish only. A predator hunts only the prey its realm allows. Seeded seals are placed against the fish around them.
+  - **Herd caps by realm.** Land gets one herd per 30 land tiles and sea gets one per 30 water tiles. A land herd can still split when sea herds fill the old shared cap.
+  - **Herd movement.** A herd standing on habitat of at least 0.2 moves only toward goals of that habitat that it can reach through such country, and a split-off half follows the same rule.
+  - **Limit:** predator and prey are population units, so the predator-to-prey ratio is stylized. Single hand-placed drops move with unrelated changes; the 60-drop counts are the measure.
+- **Mode rules (round 10 second addendum, `mode-audit-3.txt`).**
+  - A monster hunt needs a strong town: the strongest town within `monsterHuntRadius` 10 [S] sends hunters. Hunters take no losses (a simplification).
+  - Chip fabs unlock with transistors, not at era 11.
+  - The Space Race colony is a long-term goal, not a scored promise.
 - **Explicitly not modelled, and why.**
   - **Wild animals attacking people:** predators hunt herds; people hunt animals. Wild-animal deaths are small worldwide next to disease, famine and war.
   - **Mutants:** radiation causes illness, cancer and birth defects, which the fallout model represents as deaths and sickness, not new creatures.
   - **Robot armies:** AI risk is represented as the AI-takeover ending (`future/risks.ts`), driven by AI capability, alignment and autonomy.
+
+
+## Round 11 mechanisms: assumptions and limits
+
+Measurements are in VALIDATION §R11 and §10; methods in [METHODS.md](METHODS.md).
+
+- **Building condition** [S] (`civilizations/condition.ts`, `civilizations/urban.ts`).
+  - **Mechanism:** each standing building loses condition every year (`condWearYear` = 255/80 at the default infrastructure budget, so a new building is poor after about 50 years with no upkeep). A building completed under a rush order (its RUSHED flag) wears twice as fast (`condRushWear` 2). Below `condRepair` (0.5) the planner offers a repair: 30% of the labour and 25% of the materials, restoring the building to 90% (`repairLabor`, `repairCost`, `repairRestore`). Below `condCollapse` (0.12) a building can collapse, with a yearly chance of 2%; its residents lose a share of their housing as dead (`condCollapseDeath`, 2%).
+  - **Repair priority:** `repairScore` 2.5 at the default infrastructure share, scaled by the nation's share and capped at 1 (`urban.ts`). An in-flight repair yields to a farm when the settlement has a food deficit; the paid progress of a displaced repair is not refunded.
+  - **Rush:** a rushed project needs half the normal labour (`rushLabor`) and the normal materials, and the cost of haste is the faster wear. The rush trigger reads homelessness. The homelessness term is capped at 1 (owner ruling R-C7). The capital-boom term is uncapped (R-C5).
+  - **Limit, not met:** the check that rushed buildings collapse at least twice as often as unrushed ones (B1) could not be evaluated in the final audit, because the sample had no rushed collapses (era 1 n = 0 of 75; era 7 n = 0 of 1,179). Whether repair keeps up with wear is not settled (the reconciliation is open in VALIDATION §10).
+  - **Starts:** developed starts begin homeless, because the bootstrap stops at a project cap, and the rush trigger reads homelessness. The cap at 1 is owner ruling R-C7. The famine figures at each step are in VALIDATION §10.
+- **Founders** [S] (`population/bands.ts`, `config/balance.ts`).
+  - **Mechanism:** a person placed by hand joins a band or settlement whose centre is within `founderJoinRadius` 3 tiles, and otherwise founds a tribe. Human bands whose centres are within `bandMergeRadius` 2 tiles may merge once a year, and a band merges into a larger one only while it has fewer than `bandMergeSize` 10 members.
+  - **Measured (Realistic rules, `docs/data/round11/founders/audit.md`):** 2 founders always die out; the close-kin rule explains the deaths of clustered groups (regional and scattered are not attributed). 10 founders grow in 17 of 20 runs only when clustered (3 of 20 regional, 2 of 20 scattered). 50 or 100 founders grow in most runs. Observer control: 20 of 20 grow.
+  - **Limit:** the spread effects are confounded with groups not meeting: groups have no pull toward each other. Whether groups should seek each other out is an open owner question.
+- **CO₂ and warming** [E] for the airborne fraction, [C] for the unit (`config/balance.ts`; `docs/data/round11/co2/RESULT.md`).
+  - **Mechanism:** the emissions term is `(E − capture) × airborneFraction × emissionToPpm`, with `airborneFraction` 0.45 [E] (the observed share of emissions that stays in the air, GCB 2024) and `emissionToPpm` 6.9e-12 [C]. The fit set gave 2.455 ppm/yr for years 1–10 (target band 2.2–2.6); the held-out set gave a mean of 2.175, which is below the band (per world, 2 of 12 are below NOAA's 2020–25 floor of 1.84).
+  - **Limit:** the 0.004 decay term double-counts the sink (about 80–108% of the airborne emissions term at year 300). It is kept and documented as open. Warming in era-10 starts over 300 years is 4.7–6.3 °C (`co2/long300/SUMMARY.md`).
+- **Energy** [S] (`fuelYieldMult` 15, `docs/data/round11/t8d-elec/pass2/CORRECTIONS.md`). Field output per year is multiplied by 15. Per-year drawdown is unchanged, so lifetime fuel per field is 15 times larger. The median household share of demand at era 10 went from 0.104 to 0.523. The multiplier is a stylized scale, not a sourced figure.
+- **Starts and advance** (`docs/data/round11/advance/`). Developed starts advance a full era within the horizon in 36 of 36 runs (eras 4, 7 and 10; God mode and Realistic; 6 worlds). The population fall at era 10 came from climate, not from the start.
