@@ -60,7 +60,7 @@ Evidence for every figure is in [VALIDATION.md](VALIDATION.md); performance is i
 
 ## Round 11 Part 1.3 audits (2026-12-04)
 
-- **Audits on the merged round-11 code (VALIDATION §R11 Part 1.3):** events modes (empty, era10; no fiction), life 149/153 (3 maps) and 291/298 (6 maps), mode audit 38/44 promise lines all-pass, advance 36/36, balance and multi-seed re-run. Findings: the pace-c band drift comes from the follow-ups merge (one seed, A/B); crocodiles on jungle ground die or decline in 4 of 7 life-audit misses; the era-10 events run logs 60 `pandemic` events (open, see item 10); the round-10 `final2` balance numbers do not reproduce at `acb0d6b`.
+- **Audits on the merged round-11 code (VALIDATION §R11 Part 1.3):** events modes (empty, era10; no fiction), life 149/153 (3 maps) and 291/298 (6 maps), mode audit 38/44 promise lines all-pass, advance 36/36, balance and multi-seed re-run. Findings: the pace-c band drift comes from the follow-ups merge (one seed, A/B); crocodiles on jungle ground die or decline in 4 of 7 life-audit misses; the era-10 events run logs 60 `pandemic` events (answered: one event per closed pandemic with at least 20 deaths, see item 10); the round-10 `final2` balance numbers do not reproduce at `acb0d6b`.
 
 ## Round 11 building condition (Task 6 and fix round 1, measured)
 - Ledger drift fixed: collapse deaths are recorded (`c0ee44a`); the 3 ledger failures are cleared.

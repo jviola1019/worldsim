@@ -265,5 +265,5 @@ The production build carries a strict Content-Security-Policy, and the app refus
 `tests/` holds unit tests (worldgen, tech graph, flags, gesture classification, development) and determinism
 and round-trip tests. A stress test runs 300 years and checks bounded growth, the GDP identity and border
 consistency. Counterfactual integration tests clone a world exactly, intervene in one copy and compare
-(drought, roads, war, legitimacy collapse, cross-border religion, industrial pollution). Every preset is
+(drought, roads, war, legitimacy collapse, cross-border religion, industrial pollution). Every start is
 exercised. `tests/security/` holds the security regression tests and static guards over the source tree and CI workflows. `tests/e2e/run-e2e.mjs` drives the built app in emulated iPhone 13 and desktop Chromium, including CSP and framing checks.
