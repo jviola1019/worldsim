@@ -14,7 +14,7 @@ EPOCH is a **stylized simulation, not a forecasting model**. Its experiments est
 | **Same seed and settings, same history** | Only `sim.rng` (a seeded PRNG whose state is saved) may influence history. Rendering uses a stateless hash (`hash3`); `Math.random` is confined to cosmetic UI code. | `tests/sim/determinism*.test.ts`; static guard in `tests/security/hardening.test.ts` |
 | **A loaded save continues the identical history** | The full state, including the RNG state, is serialized (`persistence/serialize.ts`) | Save/reload round-trip tests (e.g. `tests/sim/pace.test.ts`) |
 | **Standard settings are unchanged by optional features** | Optional levers are applied as `x * 1` on the standard path, with no extra random draws (e.g. `paceMult` returns exactly 1) | `pace.test.ts` (standard = 1); byte-identical balance-run diffs when a change claims to be neutral |
-| **An interrupted long run resumes identically** (round 10 addendum) | `scripts/lib/checkpoint.ts` saves the world through the save format (RNG synced first, written atomically) every 100 years; `pace-calibrate`, `modernization` and `events-audit` resume from it | `tests/scripts/checkpoint.test.ts`; resumed and uninterrupted outputs compared byte for byte |
+| **An interrupted long run resumes identically** (round 10 addendum) | `scripts/lib/checkpoint.ts` saves the world through the save format (RNG synced first, written atomically) every 100 years; `pace-calibrate`, `modernization`, `events-audit` and `disease-audit` resume from it (round 11: the checkpoint name includes the run length). `wild-audit` and `life-audit` do not support it | `tests/scripts/checkpoint.test.ts`; resumed and uninterrupted outputs compared byte for byte |
 | **Invariants hold every year** | The population ledger balances (births − deaths ± migration); every state value is finite; GDP = C + I + G + NX | `scripts/multi-seed.ts` (fields `ledgerOk`, `finiteOk`, `gdpOk`); unit tests |
 
 **Provenance:** each round's raw outputs live in `docs/data/round<N>/` (for example `docs/data/round11/`), written by the scripts below at the commit recorded in that round's VALIDATION section. The session ledger records the exact commit of each measurement batch.
@@ -63,10 +63,20 @@ A calibrated value is fitted to **the simulation's own behaviour**, not to real-
 
 Three seeds, 100 years each. Each drop goes on land that is naturally that biome, so its climate comes with it. The worlds are otherwise empty, so the counts measure only what was placed. Predators are the exception: they are dropped into the same map **with** its natural wildlife, at the home tile with the most prey of their realm, because a predator in an empty world starves anywhere.
 
-**Expectations are written in the script header before any run.** The one revision after the first run is stated there: "moved" (walking off a harsh drop site) counts as a realistic outcome. The growth expectations were not changed. Verdicts: grows (×1.25 or more), holds, declines (under ×0.8), dies, or moved. Data: `docs/data/round10/life-audit.txt`.
+**Expectations are written in the script header before any run.** The one revision after the first run is stated there: "moved" (walking off a harsh drop site) counts as a realistic outcome. The growth expectations were not changed. Verdicts: grows (×1.25 or more), holds, declines (under ×0.8), dies, or moved. Data: `docs/data/round10/life-audit.txt`. Round 11 ran the same audit on 3 maps (149 of 153 meet the expectation) and on 6 maps with `npx tsx scripts/life-audit.ts 6 100 96` (291 of 298; `docs/data/round11/audits/life-audit-6maps.txt`).
 
 ### 2.7 Events audit (round 10 addendum: every technically possible event)
-`npx tsx scripts/events-audit.ts 6 300 96 11` runs six developed worlds under Realistic rules: the Realistic preset, starting in era 11 with six nations. It counts every event type, natural disaster, logged catastrophe and civ ending. Realistic endings that never occurred are listed as "possible, not observed"; that is not evidence they cannot happen. Fictional endings must be absent. Disaster counts are per world-year. They are compared with whole-Earth frequencies only as orders of magnitude ([research notes](data/round10/research-notes.md) §3), because a world map is a continent-scale region and the regional-disaster rate is stylized. Data: `docs/data/round10/events-audit.txt`.
+Round 11 added two modes to `scripts/events-audit.ts`, built by one shared builder (`scripts/lib/eventsWorld.ts`):
+- `npx tsx scripts/events-audit.ts empty`: Realistic from one placed band of 20 and no nations, 6 worlds × 1,000 years, 96² (`docs/data/round11/audits/events-empty.txt`). It checks for fiction in a world that starts with nothing.
+- `npx tsx scripts/events-audit.ts era10`: Realistic started at era 10 with six nations, 6 worlds × 300 years, 96² (`docs/data/round11/audits/events-era10.txt`).
+
+The round-10 form, `npx tsx scripts/events-audit.ts 6 300 96 11`, runs six developed worlds under Realistic rules: the Realistic preset, starting in era 11 with six nations. It counts every event type, natural disaster, logged catastrophe and civ ending. Realistic endings that never occurred are listed as "possible, not observed"; that is not evidence they cannot happen. Fictional endings must be absent. Disaster counts are per world-year. They are compared with whole-Earth frequencies only as orders of magnitude ([research notes](data/round10/research-notes.md) §3), because a world map is a continent-scale region and the regional-disaster rate is stylized. Data: `docs/data/round10/events-audit.txt`.
+
+### 2.8a Disease audit (round 10 second addendum, Task 4)
+`npx tsx scripts/disease-audit.ts [worlds=6] [years=600] [size=96] [startEra=1]` runs Observer worlds and measures the local outbreak model and the world pandemic draw per era band: pre-industrial (eras 1–6), industrial (7–9) and modern (10+). It reports world-years, outbreaks, logged epidemics, pandemics drawn and logged per world-century, deaths as a share of the population, and the largest events. It also compares each pandemic's drawn share with its realised share. Data: `docs/data/round10/disease-audit-era1.txt` (start era 1) and `disease-audit-era10.txt` (`... 6 600 96 10`). Reference rates are the research notes' historical figures (`docs/data/round10/research-notes.md` §5), not targets fitted to these runs.
+
+### 2.8b Wild audit (round 10 second addendum, Task 5 and Part C)
+`npx tsx scripts/wild-audit.ts [worlds=6] [years=200] [size=128]` runs Realistic natural worlds with their wildlife and no people. Each world runs twice from the same seed: as generated, and with every predator removed at the start (the control). A species counts as persisting if it has a herd at the horizon. A prey species lost with predators present, but kept in the control, is counted as lost to predation. The control also frees the herd slots that sea herds (seals) hold, so a loss can reflect competition for slots rather than predation; see `task-8c-report.md`, concern 1. Data: `docs/data/round10/wild-audit.txt`.
 
 ### 2.8 Interface measurements
 - **Accessibility:** `npm run a11y`. axe-core with the WCAG 2.2 A/AA rules runs on the settled page, after entrance animations finish, in Chromium and WebKit. It adds scripted checks of keyboard focus, Escape, reflow at 320 px and text spacing. The colour tokens are verified arithmetically by `tests/ui/mediumTheme.test.ts`.
@@ -101,7 +111,9 @@ Three seeds, 100 years each. Each drop goes on land that is naturally that biome
    npx tsx scripts/pace-calibrate.ts 1600 slow
    npx tsx scripts/mode-audit.ts all 3
    npx tsx scripts/life-audit.ts 3 100 96
-   CHECKPOINT=<dir> npx tsx scripts/events-audit.ts 6 300 96 11
+   CHECKPOINT=<dir> npx tsx scripts/events-audit.ts era10
+   npx tsx scripts/disease-audit.ts 6 600 96 10
+   npx tsx scripts/wild-audit.ts 6 200 128
    node tools/balance-compare.mjs docs/data/<prev> final- <your output dir> final-
    ```
 3. Outputs should match `docs/data/round<N>/` byte for byte, apart from the wall-clock seconds on each file's first line.
