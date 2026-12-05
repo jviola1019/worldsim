@@ -1,10 +1,10 @@
 {
- "generated": "2026-12-04",
+ "generated": "2026-12-05",
  "totals": {
   "srcFiles": 154,
-  "srcLines": 45805,
-  "testFiles": 95,
-  "testCases": 698
+  "srcLines": 45825,
+  "testFiles": 96,
+  "testCases": 703
  },
  "folders": [
   {
@@ -50,7 +50,7 @@
   {
    "name": "civilizations",
    "files": 11,
-   "lines": 3104,
+   "lines": 3124,
    "deps": {
     "world": 8,
     "sim": 24,
@@ -358,7 +358,7 @@
   {
    "path": "src/civilizations/condition.ts",
    "folder": "civilizations",
-   "lines": 188,
+   "lines": 198,
    "about": "Building condition: which tiles carry a condition value (TileMap.cond), shared by the save migration and urban code."
   },
   {
@@ -388,7 +388,7 @@
   {
    "path": "src/civilizations/settlement.ts",
    "folder": "civilizations",
-   "lines": 409,
+   "lines": 411,
    "about": "Settlements: founding, the monthly cycle (economy -> demography -> construction -> health/migration), yearly upkeep (territory, education, access), transfer between civilizations and destruction."
   },
   {
@@ -400,7 +400,7 @@
   {
    "path": "src/civilizations/urban.ts",
    "folder": "civilizations",
-   "lines": 961,
+   "lines": 969,
    "about": "Urban development. Each settlement runs at most one construction project at a time, chosen by utility from its measured needs (housing pressure, food deficit, material shortages, unworked deposits, energy deficit, services per capita, threats, transport links)"
   },
   {
@@ -1275,7 +1275,7 @@
   },
   {
    "path": "tests/civilizations/condition.test.ts",
-   "cases": 15,
+   "cases": 16,
    "about": ""
   },
   {
@@ -1291,6 +1291,11 @@
   {
    "path": "tests/civilizations/foodBeforeRepair.test.ts",
    "cases": 4,
+   "about": ""
+  },
+  {
+   "path": "tests/civilizations/foodRepair.test.ts",
+   "cases": 1,
    "about": ""
   },
   {
@@ -1325,7 +1330,7 @@
   },
   {
    "path": "tests/civilizations/rush.test.ts",
-   "cases": 20,
+   "cases": 22,
    "about": ""
   },
   {
@@ -1690,7 +1695,7 @@
   },
   {
    "path": "tests/ui/inspector-condition.test.ts",
-   "cases": 4,
+   "cases": 5,
    "about": "Round 11 (building condition): the inspector's Condition and Rushed rows, and the feed's condition posts."
   },
   {
@@ -1747,7 +1752,7 @@
   },
   {
    "path": "scripts/condition-audit.ts",
-   "lines": 288,
+   "lines": 293,
    "about": "Round 11 building-condition audit (spec section 6.3)."
   },
   {
