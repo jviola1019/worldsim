@@ -350,7 +350,8 @@ export function Game({ sim, prefs, exit, replaceSim }: { sim: Simulation; prefs:
           }}
         />
       )}
-      {tool !== 'inspect' && POWER_BY_ID[tool] && (
+      {/* the founder picker is taller than the hint's slot and says what the next tap places: no hint under it */}
+      {tool !== 'inspect' && POWER_BY_ID[tool] && !showsPersonPicker(tool) && (
         <div class="hint" style={{ position: 'absolute', left: '50%', transform: 'translateX(-50%)', bottom: 'calc(150px + var(--safe-b))', zIndex: 11 }}>
           {POWER_BY_ID[tool].kind === 'brush' ? 'Drag with one finger to paint · two fingers move the map' : 'Tap the map to use · drag to move'}
         </div>

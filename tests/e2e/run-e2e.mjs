@@ -586,9 +586,10 @@ async function dropHand(page, label, reduced = false) {
   const later = (await canvas.getAttribute('data-fx')) ?? '';
   const hud = await page.locator('.world-card').innerText();
   check(`${label}: dropping humans plays the hand, which then ends`, fx.includes('fx.hand') && !later.includes('fx.hand'), `now "${fx}", later "${later}"`);
-  // a slow runner can take the first sample after the hand has gone: judge the samples taken while it showed
-  const shown = samples.filter(Boolean);
-  if (reduced) check(`${label}: the hand is one still frame`, shown.length > 0 && shown.every((x) => x === shown[0]) && shown[0].includes('hand-still'), samples.join(' / '));
+  // judge the hand's own segment: the motion string joins every live effect (CI 4bf2e34: another effect's ring ended
+  // mid-sampling while the hand stayed still), and a slow runner can sample after the hand has gone
+  const shown = samples.map((x) => (x.match(/hand[^;]*/) ?? [])[0]).filter(Boolean);
+  if (reduced) check(`${label}: the hand is one still frame`, shown.length > 0 && shown.every((x) => x === 'hand-still'), samples.join(' / '));
   else check(`${label}: the hand moves (descends, opens, lifts)`, m1 !== m2 && /hand\d/.test(m1 + m2), samples.join(' / '));
   check(`${label}: the dropped band is on the map (1 tribe)`, /1\s+tribe/.test(hud), hud.replace(/\n/g, ' | '));
   await page.getByLabel('Stop using this power').click().catch(() => {}); // cleanup: the sheet or power may already be closed, and no later check depends on it
