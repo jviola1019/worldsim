@@ -10,9 +10,9 @@
 
 ## Current plan
 **Round 11 (2026-12-02 plan `docs/superpowers/plans/2026-12-02-round11-vscode.md`; start prompt `docs/handoff/VSCODE-PROMPT.md`).**
-- **Part 1 (finish round 10) is done** on branch `round11`: the audits, the building condition, founders, ACID saves, the CO₂ calibration, the famine fixes and the round-10 review. Its docs pass (plan §1.4) is on `r11-docs`, not yet merged. Merge to `main` waits for the owner.
+- **Part 1 (finish round 10) is done** on branch `round11`: the round-10 review, CO₂ calibration, electricity, famine, follow-ups, founders, ACID saves, building condition, the audits and the docs pass. The owner authorized merging `round11` into `main` after the full documentation and game audit.
 - **Part 2 is next:** the overhaul (WorldBox-style art with zoom tiers, validated city layouts, weather at designed rates, currencies, postcards true to the map, simpler world creation, WCAG 2.2 AA, a frame-rate and soak budget). Start it with brainstorming and the owner's questions.
-- **Open owner questions:** do modern research stalls in developed starts (STATUS 9); should founder groups seek each other out; the 0.004 CO₂ decay term (double-counts the sink); the land herd cap; the famine worst-nation line (STATUS, round 11).
+- **Open owner questions for 2.0:** should founder groups seek each other out; should Realistic's Pace be locked to Slow; does modern research stall in developed starts (STATUS 9); should the worst-nation 0.777 line bind (STATUS, round 11 famine); should rush propensity be ethos-only (condition ledger R-C7); bump ENGINE_VERSION (F15); the 0.004 CO₂ decay term double-counts the sink.
 - **State:** `main` = `acb0d6b`, the reviewed round-10 work. Evidence and ledger copies are in `docs/data/round10/reports/`; round-11 data in `docs/data/round11/`.
 
 Round 10 (2026-11-20 to 24) covers:
