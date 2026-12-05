@@ -1730,3 +1730,8 @@ A fresh reviewer read the five commits above. Verified: towns of 30 or more draw
 | e2e | Chromium 145/145, WebKit 145/145 |
 | a11y | Chromium 88/88, WebKit 88/88; 0 moderate/minor findings |
 | `node tools/viewports.mjs` | 0 offscreen, 0 small targets, 0 errors, 0 text < 12 px, 0 targets < 44 px, 0 contrast < AA on every profile |
+
+### Merge and live site (2026-12-05)
+- `round11` fast-forwarded into `main` (`acb0d6b` → `9961743`) and `claude/epoch-civilizations-unbound-dap8pc` (`912723c` → `9961743`), then `d818c53` (plan and CLAUDE.md state). CI green on all three branches at `d818c53`.
+- GitHub Pages deployed `d818c53` (run 47488578327, success; three earlier deploys of the same commit were cancelled by the `pages` concurrency group, as designed).
+- The live site serves the same hashed assets as a local build of `d818c53` (`index-BakMVS9G.js`, `index-KPdHnv4J.css`) and the current `guide/facts.json` (97 test files). A God-mode world on the live site ran to year 49 with 0 console errors or warnings (Chromium, desktop).
