@@ -1,0 +1,5 @@
+tier=far p50=33.3 p95=83.3 max=416.6 fps=27.0 frames=270
+tier=mid p50=150.0 p95=200.0 max=216.7 fps=6.9 frames=69
+tier=close p50=133.3 p95=216.7 max=616.7 fps=6.9 frames=69
+machine=AMD Ryzen 9 5900HX with Radeon Graphics         cores=16
+profile=phone emulated (412×823, ×4 CPU)

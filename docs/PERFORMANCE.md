@@ -97,3 +97,76 @@ These figures are from round 1. In round 2, the 6-profile layout check and the e
 - **Late game on 256²:** about 0.4–0.5 s per simulated year headless, which means about 2 simulated years per real second at max speed.
 - **320² maps:** offered but not benchmarked.
 - **Physical iOS hardware:** not profiled; **unverified**.
+
+## R11. Baseline (before Foundations)
+
+Measured on the dev machine (Windows 11, AMD Ryzen 9 5900HX, 16 logical cores; Node v25.8.2; Playwright 1.65.2 Chromium), alone, with nothing heavy running. This is **not** the 4-vCPU Xeon of the sections above. Build: `npm run build`, served by `npx vite preview --port 4196`. Each run is a Large (256²) world in era 10 at Fast speed, then normal speed for measuring.
+
+**Scripts:** `node benchmarks/tier-bench.mjs desktop|phone` (presented frames from in-page `requestAnimationFrame` deltas, 10 s per tier after a 2 s settle), and `node benchmarks/soak.mjs --minutes 30` (camera cycles far, mid, close and a pan, one step every 20 s; heap after a forced GC each minute). Raw output: [`data/round11/perf/`](data/round11/perf/).
+
+**Emulation, not hardware.** The phone rows are emulated: 412×823, DPR 1.75, touch, and CDP CPU throttling ×4 on this desktop CPU. Label them "emulated (412×823, ×4 CPU)". Nothing here is a physical phone.
+
+**Tile sizes (stderr, not in the file):** desktop far 3.2, mid 9.4, close 43.3 px per tile; phone far 1.2, mid 8.6, close 40.1. The desktop "far" tier is above the renderer's far threshold of 2.6 px per tile, because the minimum zoom is clamped by the map fit. It is labelled by intent, not by the renderer's far regime.
+
+Desktop (`baseline-desktop.txt`, 1920×1080, DPR 1):
+
+```
+tier=far p50=33.3 p95=33.4 max=116.8 fps=34.4 frames=344
+tier=mid p50=50.0 p95=66.7 max=133.4 fps=18.7 frames=187
+tier=close p50=16.7 p95=33.4 max=116.6 fps=41.5 frames=415
+machine=AMD Ryzen 9 5900HX with Radeon Graphics         cores=16
+profile=desktop emulated desktop 1920×1080
+```
+
+Phone, emulated (`baseline-phone.txt`, emulated (412×823, ×4 CPU)):
+
+```
+tier=far p50=33.3 p95=83.3 max=416.6 fps=27.0 frames=270
+tier=mid p50=150.0 p95=200.0 max=216.7 fps=6.9 frames=69
+tier=close p50=133.3 p95=216.7 max=616.7 fps=6.9 frames=69
+machine=AMD Ryzen 9 5900HX with Radeon Graphics         cores=16
+profile=phone emulated (412×823, ×4 CPU)
+```
+
+On the desktop, the mid tier (fps 18.7) is slower than the close tier (fps 41.5). This was recorded, not investigated; it is a question for the Foundations work on the zoom tiers.
+
+Soak (`baseline-soak30.txt`, 30 minutes, desktop profile):
+
+```
+machine=AMD Ryzen 9 5900HX with Radeon Graphics         cores=16 profile=desktop minutes=30
+minute=1 heapMB=12.7 tier=close
+minute=2 heapMB=14.8 tier=far
+minute=3 heapMB=15.6 tier=pan
+minute=4 heapMB=17.4 tier=mid
+minute=5 heapMB=17.3 tier=pan
+minute=6 heapMB=17.4 tier=close
+minute=7 heapMB=17.5 tier=far
+minute=8 heapMB=17.9 tier=pan
+minute=9 heapMB=18.6 tier=mid
+minute=10 heapMB=18.3 tier=pan
+minute=11 heapMB=18.6 tier=close
+minute=12 heapMB=20.2 tier=far
+minute=13 heapMB=19.7 tier=pan
+minute=14 heapMB=20.0 tier=mid
+minute=15 heapMB=19.9 tier=pan
+minute=16 heapMB=20.7 tier=close
+minute=17 heapMB=21.8 tier=far
+minute=18 heapMB=21.2 tier=pan
+minute=19 heapMB=21.7 tier=mid
+minute=20 heapMB=21.3 tier=pan
+minute=21 heapMB=21.4 tier=close
+minute=22 heapMB=23.0 tier=far
+minute=23 heapMB=22.6 tier=pan
+minute=24 heapMB=23.6 tier=mid
+minute=25 heapMB=24.2 tier=pan
+minute=26 heapMB=23.0 tier=close
+minute=27 heapMB=25.0 tier=far
+minute=28 heapMB=24.0 tier=pan
+minute=29 heapMB=23.9 tier=mid
+minute=30 heapMB=24.5 tier=pan
+RESULT fail reason=heap grew: mean last 5 24.1 MB >= 1.10 x mean first 5 15.6 MB
+```
+
+**Result: fail** (`RESULT fail`, exit 1). The heap rose: the mean of the last 5 minutes (24.1 MB) is 1.55 times the mean of the first 5 (15.6 MB), above the 1.10 limit. The run measured no pageerror or crash. Whether this is a renderer leak or growth of simulation state (the world keeps running at Fast speed for 30 minutes, and its history and feed grow) is **not established** by this run; a control run with the renderer idle would separate them. It is not a pass.
+
+The readout placement check (Show frame rate on, 412×823 and 1920×1080) is recorded in the task report. It is not part of these numbers.

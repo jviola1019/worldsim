@@ -1,0 +1,113 @@
+// Soak: a Large world in era 10 at Fast speed, the camera cycling far, mid, close (capital), then a
+// pan 3 chunk-widths right and 3 down at close zoom, one step every 20 s. Heap is sampled every minute
+// after a forced GC (HeapProfiler.collectGarbage, Runtime.getHeapUsage).
+//   npm run build && npx vite preview --port 4196 --strictPort &   node benchmarks/soak.mjs --minutes 30 [--profile desktop]
+// Pass (up to 30 minutes): no pageerror or crash, and mean(last 5 minutes) < 1.10 × mean(first 5).
+// Longer runs (e.g. --minutes 120) check only the crash and pageerror conditions.
+// Exit 1 on fail.
+import os from 'node:os';
+import { createRequire } from 'node:module';
+import { desktop, phone } from './lib/profiles.mjs';
+import { openPage, startWorld, zoomTo, tilePx } from './lib/session.mjs';
+const require = createRequire(import.meta.url);
+let pw;
+try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
+const { chromium } = pw;
+
+const arg = (name, dflt) => { const k = process.argv.indexOf(`--${name}`); return k > 0 ? process.argv[k + 1] : dflt; };
+const minutes = Number(arg('minutes', 30));
+const profileName = arg('profile', 'desktop');
+if (!Number.isInteger(minutes) || minutes < 1 || !['desktop', 'phone'].includes(profileName)) {
+  console.error('usage: soak.mjs --minutes N [--profile desktop|phone]');
+  process.exit(2);
+}
+const profile = profileName === 'phone' ? phone : desktop;
+const STEP_MS = 20000;
+const CHUNK_TILES = 16; // sim/context CHUNK, the map chunk the close cache is keyed on
+
+const browser = await chromium.launch();
+const { context, page, errors } = await openPage(browser, profile);
+const cdp = await context.newCDPSession(page);
+await startWorld(page);
+const vp = page.viewportSize();
+const cx = vp.width / 2, cy = vp.height / 2;
+await page.mouse.move(cx, cy);
+console.log(`machine=${os.cpus()[0].model} cores=${os.cpus().length} profile=${profileName} minutes=${minutes}`);
+
+/** Left-drag pans the map at the inspect tool, in drags of at most 400 px. dx/dy are the camera moves. */
+async function panCamera(dx, dy) {
+  const parts = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 400));
+  const sx = dx / parts, sy = dy / parts;
+  for (let p = 0; p < parts; p++) {
+    await page.mouse.move(cx + sx / 2, cy + sy / 2);
+    await page.mouse.down();
+    await page.mouse.move(cx - sx / 2, cy - sy / 2, { steps: 8 });
+    await page.mouse.up();
+  }
+}
+
+async function capitalAtClose() {
+  await page.getByLabel('Nations').click();
+  await page.waitForTimeout(300);
+  await page.locator('.sheet-body ul.list li button').first().click();
+  await page.waitForTimeout(300);
+  await page.getByText('Show capital').click();
+  await page.waitForTimeout(500);
+  await page.getByLabel('Close').first().click();
+  await page.mouse.move(cx, cy);
+}
+
+const STEPS = ['far', 'mid', 'close', 'pan', 'pan'];
+let k = 0;
+async function step() {
+  const name = STEPS[k % STEPS.length];
+  k++;
+  if (name === 'far') await zoomTo(page, 0, 'out', 60);
+  else if (name === 'mid') await zoomTo(page, 8, 'in', 80);
+  else if (name === 'close') { await capitalAtClose(); await zoomTo(page, 40, 'in', 80); }
+  else {
+    const chunkPx = CHUNK_TILES * (await tilePx(page));
+    if (name === 'pan') await panCamera(3 * chunkPx, 0); // right, 3 chunk-widths
+    else await panCamera(0, 3 * chunkPx); // down, 3 chunk-widths
+  }
+  return name;
+}
+
+const heapSamples = [];
+const t0 = Date.now();
+let failReason = '';
+let tier = '';
+try {
+  for (let m = 1; m <= minutes; m++) {
+    for (let j = 0; j < 3; j++) {
+      tier = await step();
+      if (errors.length) throw new Error(`pageerror: ${errors[0]}`);
+      const due = t0 + (3 * (m - 1) + j + 1) * STEP_MS;
+      const wait = due - Date.now();
+      if (wait > 0) await page.waitForTimeout(wait);
+    }
+    await cdp.send('HeapProfiler.collectGarbage');
+    const { usedSize } = await cdp.send('Runtime.getHeapUsage');
+    const heapMB = usedSize / 1048576;
+    heapSamples.push(heapMB);
+    console.log(`minute=${m} heapMB=${heapMB.toFixed(1)} tier=${tier}`);
+    if (errors.length) throw new Error(`pageerror: ${errors[0]}`);
+  }
+} catch (e) {
+  failReason = `crash or exception: ${e.message.split('\n')[0]}`;
+}
+
+if (!failReason && errors.length) failReason = `pageerror: ${errors[0]}`;
+const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+if (!failReason && minutes <= 30 && heapSamples.length >= 10) {
+  const first = mean(heapSamples.slice(0, 5)), last = mean(heapSamples.slice(-5));
+  if (!(last < 1.1 * first)) failReason = `heap grew: mean last 5 ${last.toFixed(1)} MB >= 1.10 x mean first 5 ${first.toFixed(1)} MB`;
+  else console.log(`heap first5=${first.toFixed(1)} MB last5=${last.toFixed(1)} MB ratio=${(last / first).toFixed(3)}`);
+} else if (!failReason && minutes <= 30) {
+  failReason = `only ${heapSamples.length} heap samples (need 10 for the leak check)`;
+}
+
+console.log(failReason ? `RESULT fail reason=${failReason}` : `RESULT pass reason=${minutes <= 30 ? 'no pageerror or crash; heap mean(last 5) < 1.10 x mean(first 5)' : 'no pageerror or crash (leak check off above 30 min)'}`);
+await context.close();
+await browser.close();
+process.exit(failReason ? 1 : 0);

@@ -1,11 +1,16 @@
 name: Long-run validation
 
-# Expensive multi-seed statistics and throughput benchmarks: weekly and on demand,
+# Expensive multi-seed statistics, throughput benchmarks and the browser soak: weekly and on demand,
 # not on every push.
 on:
   schedule:
     - cron: '17 5 * * 1'
   workflow_dispatch:
+    inputs:
+      soak_minutes:
+        description: 'Soak length in minutes (the 2-hour soak is 120)'
+        required: false
+        default: '30'
 
 permissions:
   contents: read
@@ -13,7 +18,9 @@ permissions:
 jobs:
   long-run:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 180
+    env:
+      SOAK_MINUTES: ${{ inputs.soak_minutes || '30' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -25,9 +32,27 @@ jobs:
       - run: npm ci
       - run: npm run stats -- 20 600 96 | tee multi-seed.txt
       - run: npm run bench -- 128 900 | tee bench-128.txt
+      - run: npm run build
+      - run: |
+          npx vite preview --port 4173 &
+          for i in $(seq 1 60); do curl -sf http://localhost:4173/ >/dev/null && break; sleep 1; done
+      # --no-save: the benchmarks import playwright; package.json and the lockfile stay as they are
+      - run: npm install --no-save playwright@1.65.2 && npx playwright@1.65.2 install --with-deps chromium
+      - name: Tier bench (record only)
+        continue-on-error: true
+        run: set -o pipefail; node benchmarks/tier-bench.mjs desktop | tee tier-desktop.txt
+      - name: Soak (fails the job on fail)
+        run: set -o pipefail; node benchmarks/soak.mjs --minutes "$SOAK_MINUTES" | tee soak30.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: long-run-results
           path: |
             multi-seed.txt
             bench-128.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: frame-soak-results
+          path: |
+            tier-desktop.txt
+            soak30.txt

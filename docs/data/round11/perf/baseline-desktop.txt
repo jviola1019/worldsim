@@ -1,0 +1,5 @@
+tier=far p50=33.3 p95=33.4 max=116.8 fps=34.4 frames=344
+tier=mid p50=50.0 p95=66.7 max=133.4 fps=18.7 frames=187
+tier=close p50=16.7 p95=33.4 max=116.6 fps=41.5 frames=415
+machine=AMD Ryzen 9 5900HX with Radeon Graphics         cores=16
+profile=desktop emulated desktop 1920×1080

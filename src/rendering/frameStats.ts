@@ -51,3 +51,8 @@ export class FrameStats {
     this.next = 0;
   }
 }
+
+/** The frame-rate readout line: presented fps (from rAF deltas) and the renderer's draw-time p95. */
+export function formatFrameReadout(fps: number, drawP95: number): string {
+  return `${fps.toFixed(1)} fps · draw p95 ${drawP95.toFixed(1)} ms`;
+}

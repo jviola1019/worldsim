@@ -2,7 +2,7 @@
  * Round 11 Foundations: the frame-time window behind the Show frame rate readout and the data-frame-* hooks.
  */
 import { describe, it, expect } from 'vitest';
-import { FrameStats, GAP_MS } from '../../src/rendering/frameStats';
+import { FrameStats, GAP_MS, formatFrameReadout } from '../../src/rendering/frameStats';
 
 describe('FrameStats', () => {
   it('p95 of 1..100 is 95 (nearest rank), p50 is 50, max is 100', () => {
@@ -43,5 +43,12 @@ describe('FrameStats', () => {
     s.reset();
     expect(s.count()).toBe(0);
     expect(s.max()).toBe(0);
+  });
+});
+
+describe('formatFrameReadout', () => {
+  it('shows presented fps and the draw p95, one decimal each', () => {
+    expect(formatFrameReadout(59.94, 3.2)).toBe('59.9 fps · draw p95 3.2 ms');
+    expect(formatFrameReadout(0, 0)).toBe('0.0 fps · draw p95 0.0 ms');
   });
 });
