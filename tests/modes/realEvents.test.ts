@@ -10,6 +10,7 @@ import { defaultConfig, PRESETS } from '../../src/config/laws';
 import { createSimulation } from '../../src/sim/bootstrap';
 import { ENDINGS } from '../../src/civilizations/endings';
 import { realWorld } from '../../src/powers/powerSet';
+import { buildEventsWorld } from '../../scripts/lib/eventsWorld';
 
 const realistic = () => {
   const c = defaultConfig();
@@ -47,4 +48,16 @@ describe('Realistic includes every technically possible event', () => {
     const log = sim.w.endings?.log ?? [];
     expect(log.some((l) => ['zombies', 'ghouls', 'blight', 'monsters'].includes(l.type))).toBe(false);
   }, 300000);
+});
+
+describe('events-audit modes (round 11 Part 1.3)', () => {
+  it('empty: a Realistic world from one placed band, with no other people and no settlements at year 0', () => {
+    const sim = buildEventsWorld('empty', 'events-empty-test', 96);
+    expect(realWorld(sim.w.meta.settings)).toBe(true);
+    expect(sim.w.meta.settings.startEra).toBe(1);
+    expect(sim.w.civs.size).toBe(1); // the one placed band's people
+    expect(sim.w.bands.size).toBe(1);
+    expect(sim.w.settlements.size).toBe(0);
+    expect(sim.w.monsters.size).toBe(0);
+  });
 });
