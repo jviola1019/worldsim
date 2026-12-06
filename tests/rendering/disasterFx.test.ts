@@ -140,7 +140,7 @@ describe('fix round 1: sickness symbol, pall haze, aurora light', () => {
   it('the aurora is light, not grass: no grass palette keys, and it is composited additively', () => {
     const k = keys('fx.aurora');
     for (const g of ['l', 'k', 'j', 'i']) expect(k.has(g), g).toBe(false);
-    expect(k.has('G') || k.has('H')).toBe(true);
+    expect(k.has('ε') || k.has('ζ')).toBe(true); // cyan glow: was G and H (renamed, same hex)
     const renderer = rendererSource();
     expect(renderer).toMatch(/globalCompositeOperation = 'lighter'/);
   });

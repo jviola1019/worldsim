@@ -54,9 +54,9 @@ export function cloud(c: Canvas, blobs: Blob[], t: Tones): void {
   for (const [x, y, r] of blobs) fillEllipse(c, x - 1.2, y - 1.5, r * 0.45, r * 0.45, t.l);
 }
 
-export const FIRE: Tones = { o: 'n', s: 'f', m: 'F', l: 'O' };
-export const BURN: Tones = { o: 'm', s: 'f', m: 'F', l: 'O' };
-export const EMBER: Tones = { o: 'r', s: 'm', m: 'n', l: 'f' };
+export const FIRE: Tones = { o: 'ξ', s: 'ν', m: 'δ', l: 'η' };
+export const BURN: Tones = { o: 'm', s: 'ν', m: 'δ', l: 'η' };
+export const EMBER: Tones = { o: 'τ', s: 'm', m: 'ξ', l: 'ν' };
 export const SMOKE: Tones = { o: '2', s: '3', m: '4', l: '5' };
 export const DUST: Tones = { o: '3', s: '4', m: '5', l: '6' };
 export const HAZE: Tones = { s: '3', m: '4', l: '5' };

@@ -8,10 +8,10 @@ const E: SpriteSheet = {};
 // ---------------------------------------------------------------- fire & smoke
 E['fx.fire'] = S(
   [
-    ['..n...', '.nf...', '.nfn..', 'nfFfn.', 'nfFOfn', 'nFOOFn', 'mfOOfm', '.mnnm.'],
-    ['...n..', '...fn.', '..nfn.', '.nfFfn', 'nfFOfn', 'nFOOFn', 'mfOOfm', '.mnnm.'],
-    ['..n...', '......', '..fn..', '.nFfn.', 'nfOFfn', 'nFOOFn', 'mfOOfm', '.mnnm.'],
-    ['......', '.n..n.', '.fnnf.', 'nfFFfn', 'nFOOFn', 'nFOOFn', 'mfOOfm', '.mnnm.'],
+    ['..ξ...', '.ξν...', '.ξνξ..', 'ξνδνξ.', 'ξνδηνξ', 'ξδηηδξ', 'mνηηνm', '.mξξm.'],
+    ['...ξ..', '...νξ.', '..ξνξ.', '.ξνδνξ', 'ξνδηνξ', 'ξδηηδξ', 'mνηηνm', '.mξξm.'],
+    ['..ξ...', '......', '..νξ..', '.ξδνξ.', 'ξνηδνξ', 'ξδηηδξ', 'mνηηνm', '.mξξm.'],
+    ['......', '.ξ..ξ.', '.νξξν.', 'ξνδδνξ', 'ξδηηδξ', 'ξδηηδξ', 'mνηηνm', '.mξξm.'],
   ],
   { fps: 8 },
 );
@@ -19,60 +19,60 @@ E['fx.fire'] = S(
 E['fx.fire_big'] = S(
   [
     [
-      '...n....',
-      '...fn...',
-      '..nfn.n.',
-      '..fFn.f.',
-      '.nfFfnfn',
-      '.fFOFfFn',
-      'nfFOOFfn',
-      'nFOOOOFn',
-      'nFOO7OFn',
-      'mfFOOFfm',
-      'mffFFffm',
-      '.mmffmm.',
+      '...ξ....',
+      '...νξ...',
+      '..ξνξ.ξ.',
+      '..νδξ.ν.',
+      '.ξνδνξνξ',
+      '.νδηδνδξ',
+      'ξνδηηδνξ',
+      'ξδηηηηδξ',
+      'ξδηη7ηδξ',
+      'mνδηηδνm',
+      'mννδδννm',
+      '.mmννmm.',
     ],
     [
-      '....n...',
-      '....fn..',
-      '.n.nfn..',
-      '.f.fFn..',
-      'nfnfFfn.',
-      'nFfFOFfn',
-      'nfFOOFfn',
-      'nFOOOOFn',
-      'nFO7OOFn',
-      'mfFOOFfm',
-      'mffFFffm',
-      '.mmffmm.',
+      '....ξ...',
+      '....νξ..',
+      '.ξ.ξνξ..',
+      '.ν.νδξ..',
+      'ξνξνδνξ.',
+      'ξδνδηδνξ',
+      'ξνδηηδνξ',
+      'ξδηηηηδξ',
+      'ξδη7ηηδξ',
+      'mνδηηδνm',
+      'mννδδννm',
+      '.mmννmm.',
     ],
     [
-      '..n.....',
+      '..ξ.....',
       '........',
-      '...nn...',
-      '..nffn..',
-      '.nfFFfn.',
-      'nfFOOFfn',
-      'nFOOOOFn',
-      'nFOOOOFn',
-      'nFOO7OFn',
-      'mfFOOFfm',
-      'mffFFffm',
-      '.mmffmm.',
+      '...ξξ...',
+      '..ξννξ..',
+      '.ξνδδνξ.',
+      'ξνδηηδνξ',
+      'ξδηηηηδξ',
+      'ξδηηηηδξ',
+      'ξδηη7ηδξ',
+      'mνδηηδνm',
+      'mννδδννm',
+      '.mmννmm.',
     ],
     [
-      '......n.',
-      '.n....f.',
-      '.fn..nf.',
-      'nfn.nfFn',
-      'nfFnfFfn',
-      'nFFfFOFn',
-      'nFOOOOFn',
-      'nFOOOOFn',
-      'nFO7OOFn',
-      'mfFOOFfm',
-      'mffFFffm',
-      '.mmffmm.',
+      '......ξ.',
+      '.ξ....ν.',
+      '.νξ..ξν.',
+      'ξνξ.ξνδξ',
+      'ξνδξνδνξ',
+      'ξδδνδηδξ',
+      'ξδηηηηδξ',
+      'ξδηηηηδξ',
+      'ξδη7ηηδξ',
+      'mνδηηδνm',
+      'mννδδννm',
+      '.mmννmm.',
     ],
   ],
   { fps: 8 },
@@ -102,7 +102,7 @@ E['fx.steam'] = S(
 function explosionFrame(step: number): string[] {
   const c = canvas(12, 12);
   if (step === 0) {
-    fillEllipse(c, 6, 7, 3, 3, 'O');
+    fillEllipse(c, 6, 7, 3, 3, 'η');
     fillEllipse(c, 6, 7, 1.9, 1.9, '7');
     for (const [x, y] of [
       [2, 3],
@@ -114,7 +114,7 @@ function explosionFrame(step: number): string[] {
       [0, 6],
       [11, 7],
     ])
-      plot(c, x, y, 'O');
+      plot(c, x, y, 'η');
   } else if (step === 1) {
     cloud(c, [[6, 7, 3.6]], FIRE);
     fillEllipse(c, 5.4, 6.3, 1.4, 1.4, '7');
@@ -161,7 +161,7 @@ function explosionFrame(step: number): string[] {
       ],
       HAZE,
     );
-    plot(c, 5, 5, 'n');
+    plot(c, 5, 5, 'ξ');
     plot(c, 8, 9, 'm');
   }
   return rowsOf(c);
@@ -182,11 +182,11 @@ function nukeFrame(step: number): string[] {
   };
   switch (step) {
     case 0: // flash
-      fillEllipse(c, 12, 24, 7.5, 5.5, 'O');
+      fillEllipse(c, 12, 24, 7.5, 5.5, 'η');
       fillEllipse(c, 12, 24, 5, 3.6, '7');
       for (let y = 12; y <= 16; y++) {
-        plot(c, 11, y, 'O');
-        plot(c, 12, y, 'O');
+        plot(c, 11, y, 'η');
+        plot(c, 12, y, 'η');
       }
       for (const [x, y] of [
         [5, 16],
@@ -198,7 +198,7 @@ function nukeFrame(step: number): string[] {
         [22, 21],
         [21, 21],
       ])
-        plot(c, x, y, 'O');
+        plot(c, x, y, 'η');
       break;
     case 1: // fireball lifts off
       cloud(
@@ -211,7 +211,7 @@ function nukeFrame(step: number): string[] {
         ],
         DUST,
       );
-      stem(15, 21, 'fOFf');
+      stem(15, 21, 'νηδν');
       cloud(c, [[12, 11.5, 4.6]], BURN);
       fillEllipse(c, 10.6, 9.8, 1.3, 1.3, '7');
       break;
@@ -227,7 +227,7 @@ function nukeFrame(step: number): string[] {
         ],
         DUST,
       );
-      stem(12, 20, 'FOFf');
+      stem(12, 20, 'δηδν');
       collar(15.5, 4.5, '6', '5');
       cloud(
         c,
@@ -251,7 +251,7 @@ function nukeFrame(step: number): string[] {
         ],
         DUST,
       );
-      stem(9, 18, 'FOFf');
+      stem(9, 18, 'δηδν');
       collar(13.5, 5.2, '6', '5');
       cloud(
         c,
@@ -278,7 +278,7 @@ function nukeFrame(step: number): string[] {
         ],
         SMOKE,
       );
-      stem(9, 19, 'nfnm');
+      stem(9, 19, 'ξνξm');
       collar(13.5, 5, '5', '4');
       cloud(
         c,
@@ -341,13 +341,13 @@ function empFrame(step: number): string[] {
   const c = canvas(12, 12);
   if (step === 0) {
     fillEllipse(c, 6, 6, 1.5, 1.5, '7');
-    strokeEllipse(c, 6, 6, 2.8, 2.8, 'H');
+    strokeEllipse(c, 6, 6, 2.8, 2.8, 'ζ');
   } else if (step === 1) {
     // single round ring, brighter on the upper-left arc
-    strokeEllipse(c, 6, 6, 4.5, 4.5, (x, y) => (x + y < 10 ? 'H' : 'G'));
+    strokeEllipse(c, 6, 6, 4.5, 4.5, (x, y) => (x + y < 10 ? 'ζ' : 'ε'));
   } else {
-    strokeEllipse(c, 6, 6, 6, 6, (x, y) => ((x + y) % 2 === 0 ? 'G' : null));
-    strokeEllipse(c, 6, 6, 5, 5, (x, y) => ((x + y) % 3 === 0 ? 'H' : null));
+    strokeEllipse(c, 6, 6, 6, 6, (x, y) => ((x + y) % 2 === 0 ? 'ε' : null));
+    strokeEllipse(c, 6, 6, 5, 5, (x, y) => ((x + y) % 3 === 0 ? 'ζ' : null));
   }
   return rowsOf(c);
 }
@@ -379,7 +379,7 @@ E['fx.lightning'] = S(
         [0, 14],
         [0, 15],
       ],
-      'H',
+      'ζ',
     ),
     bolt(
       [4, 4, 3, 3, 4, 5, 5, 4, 3, 2, 2, 3, 3, 4, 4, 3, 2, 2, 3, 4, 4, 3, 3, 3],
@@ -389,7 +389,7 @@ E['fx.lightning'] = S(
         [1, 18],
         [0, 19],
       ],
-      'q',
+      'σ',
     ),
   ],
   { fps: 8 },
@@ -397,13 +397,13 @@ E['fx.lightning'] = S(
 
 E['fx.meteor'] = S(
   [
-    ['......m.', '.....nfm', '....fFn.', '...FOFn.', '..OOFf..', '.tsOF...', 'ts21n...', '.21.....'],
-    ['.....m.m', '....nf..', '...nFfn.', '..fOFn..', '..OOf...', '.tsOF...', 'ts21f...', '.21.....'],
+    ['......m.', '.....ξνm', '....νδξ.', '...δηδξ.', '..ηηδν..', '.φυηδ...', 'φυ21ξ...', '.21.....'],
+    ['.....m.m', '....ξν..', '...ξδνξ.', '..νηδξ..', '..ηην...', '.φυηδ...', 'φυ21ν...', '.21.....'],
   ],
   { fps: 8 },
 );
 
-E['fx.rain'] = S(['z', 'q', 'q']);
+E['fx.rain'] = S(['Λ', 'σ', 'σ']);
 E['fx.snow'] = S(['76', '65']);
 
 function tornadoFrame(f: number): string[] {
@@ -425,7 +425,7 @@ function tornadoFrame(f: number): string[] {
   }
   // dust skirt where the funnel touches down
   const bx = Math.round(4 + Math.sin(Math.PI * 1.4 + (f * Math.PI) / 2) * 1.2);
-  const skirt = f % 2 === 0 ? ['.4t4.', 't4.4t'] : ['4t.t4', '.t4t.'];
+  const skirt = f % 2 === 0 ? ['.4φ4.', 'φ4.4φ'] : ['4φ.φ4', '.φ4φ.'];
   skirt.forEach((r, i) => [...r].forEach((ch, j) => ch !== '.' && plot(c, bx - 2 + j, H - 2 + i, ch)));
   // debris orbiting the funnel
   const debris: [number, number][][] = [
@@ -446,7 +446,7 @@ function tornadoFrame(f: number): string[] {
       [6, 10],
     ],
   ];
-  debris[f].forEach(([x, y], i) => plot(c, x, y, i ? 'b' : 'c'));
+  debris[f].forEach(([x, y], i) => plot(c, x, y, i ? 'κ' : 'λ'));
   return rowsOf(c);
 }
 E['fx.tornado'] = S([0, 1, 2, 3].map(tornadoFrame), { fps: 8 });
@@ -454,35 +454,35 @@ E['fx.tornado'] = S([0, 1, 2, 3].map(tornadoFrame), { fps: 8 });
 // ---------------------------------------------------------------- water
 E['fx.splash'] = S(
   [
-    ['......', '......', '..7q..', '.qzzq.'],
-    ['.7..7.', '.q77q.', 'q7..7q', '.zqqz.'],
-    ['q....q', '......', '.q..q.', 'z.qq.z'],
+    ['......', '......', '..7σ..', '.σΛΛσ.'],
+    ['.7..7.', '.σ77σ.', 'σ7..7σ', '.ΛσσΛ.'],
+    ['σ....σ', '......', '.σ..σ.', 'Λ.σσ.Λ'],
   ],
   { fps: 8 },
 );
 E['fx.foam'] = S(
   [
-    ['77q..q7q', 'q.qqq.qq'],
-    ['q77q..q7', 'qq.qqq.q'],
-    ['7q77q..q', 'qqq.qqq.'],
+    ['77σ..σ7σ', 'σ.σσσ.σσ'],
+    ['σ77σ..σ7', 'σσ.σσσ.σ'],
+    ['7σ77σ..σ', 'σσσ.σσσ.'],
   ],
   { fps: 3 },
 );
 // ---------------------------------------------------------------- divine / combat / markers
 E['fx.sparkle'] = S(
   [
-    ['.....', '.....', '..O..', '.....', '.....'],
-    ['.....', '..O..', '.O7O.', '..O..', '.....'],
-    ['..7..', '..O..', '7O7O7', '..O..', '..7..'],
-    ['O...O', '.....', '..O..', '.....', 'O...O'],
+    ['.....', '.....', '..η..', '.....', '.....'],
+    ['.....', '..η..', '.η7η.', '..η..', '.....'],
+    ['..7..', '..η..', '7η7η7', '..η..', '..7..'],
+    ['η...η', '.....', '..η..', '.....', 'η...η'],
   ],
   { fps: 8 },
 );
 E['fx.clash'] = S(
   [
-    ['.......', '...o...', '..O7O..', '.o777o.', '..O7O..', '...o...', '.......'],
-    ['o..O..o', '.O.7.O.', '..O7O..', 'O77777O', '..O7O..', '.O.7.O.', 'o..O..o'],
-    ['F..o..F', '.......', '.o...o.', 'o..7..o', '.o...o.', '.......', 'F..o..F'],
+    ['.......', '...π...', '..η7η..', '.π777π.', '..η7η..', '...π...', '.......'],
+    ['π..η..π', '.η.7.η.', '..η7η..', 'η77777η', '..η7η..', '.η.7.η.', 'π..η..π'],
+    ['δ..π..δ', '.......', '.π...π.', 'π..7..π', '.π...π.', '.......', 'δ..π..δ'],
   ],
   { fps: 8 },
 );
@@ -497,19 +497,19 @@ E['fx.heal'] = S(
 );
 E['fx.star'] = S(
   [
-    ['.O.', 'O7O', '.O.'],
-    ['...', '.O.', '...'],
+    ['.η.', 'η7η', '.η.'],
+    ['...', '.η.', '...'],
   ],
   { fps: 2 },
 );
 E['fx.coin'] = S(
   [
-    ['.o.', 'oOo', '.o.'],
-    ['.7.', '7Oo', '.o.'],
+    ['.π.', 'πηπ', '.π.'],
+    ['.7.', '7ηπ', '.π.'],
   ],
   { fps: 4 },
 );
-E['fx.book'] = S(['66.66', '74547', '64546', 'dcbcd']);
+E['fx.book'] = S(['66.66', '74547', '64546', 'μλκλμ']);
 
 /** Selection ellipse with marching white/gold dashes; anchored on its center (unit feet). */
 function selectionRing(f: number): string[] {
@@ -517,7 +517,7 @@ function selectionRing(f: number): string[] {
   strokeEllipse(c, 6, 3, 6, 3, (x, y) => {
     const a = Math.atan2((y + 0.5 - 3) * 2, x + 0.5 - 6);
     const seg = Math.floor(((a + Math.PI) / (2 * Math.PI)) * 12);
-    return (seg + f) % 2 === 0 ? '7' : 'o';
+    return (seg + f) % 2 === 0 ? '7' : 'π';
   });
   return rowsOf(c);
 }
@@ -526,8 +526,8 @@ E['fx.ring'] = S([0, 1].map(selectionRing), { fps: 2, ax: 6, ay: 3 });
 // team flags: the pole base is the anchor so the flag can be planted on a tile
 E['fx.flag'] = S(
   [
-    ['o....', 'cVT..', 'cTTVT', 'cUTTT', 'c..UU', 'c....', 'b....'],
-    ['o....', 'cV..V', 'cTVTT', 'cUTTU', 'c.UU.', 'c....', 'b....'],
+    ['π....', 'λVT..', 'λTTVT', 'λUTTT', 'λ..UU', 'λ....', 'κ....'],
+    ['π....', 'λV..V', 'λTVTT', 'λUTTU', 'λ.UU.', 'λ....', 'κ....'],
   ],
   { fps: 3, ax: 0 },
 );
@@ -545,32 +545,32 @@ E['fx.hand'] = S(
 E['fx.banner'] = S(
   [
     [
-      'o.....',
-      'cddddd',
-      'cVTTTU',
-      'cVTTTU',
-      'cVToTU',
-      'cVoOoU',
-      'cVToTU',
-      'cVTTTU',
-      'cVTTTU',
-      'cVU.TU',
-      'c.....',
-      'b.....',
+      'π.....',
+      'λμμμμμ',
+      'λVTTTU',
+      'λVTTTU',
+      'λVTπTU',
+      'λVπηπU',
+      'λVTπTU',
+      'λVTTTU',
+      'λVTTTU',
+      'λVU.TU',
+      'λ.....',
+      'κ.....',
     ],
     [
-      'o.....',
-      'cddddd',
-      'cVTTTU',
-      'cVTTTU',
-      'cVToTU',
-      'cVoOoU',
-      'cVToTU',
-      'cVTTTU',
-      'c.VTTU',
-      'c.VU.U',
-      'c.....',
-      'b.....',
+      'π.....',
+      'λμμμμμ',
+      'λVTTTU',
+      'λVTTTU',
+      'λVTπTU',
+      'λVπηπU',
+      'λVTπTU',
+      'λVTTTU',
+      'λ.VTTU',
+      'λ.VU.U',
+      'λ.....',
+      'κ.....',
     ],
   ],
   { fps: 3, ax: 0 },
@@ -594,9 +594,9 @@ E['fx.radiation'] = S(
 );
 E['fx.dust'] = S(
   [
-    ['......', '......', '.u..u.', 'utt.ts'],
-    ['......', '.uu.u.', 'uttuts', 'tsstts'],
-    ['.u..u.', 'u.t..u', '.t..t.', 's....s'],
+    ['......', '......', '.χ..χ.', 'χφφ.φυ'],
+    ['......', '.χχ.χ.', 'χφφχφυ', 'φυυφφυ'],
+    ['.χ..χ.', 'χ.φ..χ', '.φ..φ.', 'υ....υ'],
   ],
   { fps: 6 },
 );
@@ -605,21 +605,21 @@ function beamFrame(f: number): string[] {
   const rows: string[] = [];
   for (let y = 0; y < 24; y++) {
     const k = (y + 24 - f * 3) % 8;
-    if (k === 0) rows.push('GH77HG');
-    else if (k === 1) rows.push('.H77H.');
-    else if (y % 4 === f % 4) rows.push(y % 8 < 4 ? 'HGHHG.' : '.GHHGH'); // drifting sparkles
-    else rows.push('.GHHG.');
+    if (k === 0) rows.push('εζ77ζε');
+    else if (k === 1) rows.push('.ζ77ζ.');
+    else if (y % 4 === f % 4) rows.push(y % 8 < 4 ? 'ζεζζε.' : '.εζζεζ'); // drifting sparkles
+    else rows.push('.εζζε.');
   }
-  rows[22] = 'GH77HG';
-  rows[23] = 'H7777H';
+  rows[22] = 'εζ77ζε';
+  rows[23] = 'ζ7777ζ';
   return rows;
 }
 E['fx.alien_beam'] = S([0, 1, 2].map(beamFrame), { fps: 8 });
 
 E['fx.ufo'] = S(
   [
-    ['....7HGG....', '...HHGGGG...', '.LLLLLLLNNN.', 'LNoNNGNNoNNM', '.MMMMMMMMMM.', '...MGGGGM...'],
-    ['....7HGG....', '...HHGGGG...', '.LLLLLLLNNN.', 'LNGNNoNNGNNM', '.MMMMMMMMMM.', '...MHHHHM...'],
+    ['....7ζεε....', '...ζζεεεε...', '.LLLLLLLNNN.', 'LNπNNεNNπNNM', '.MMMMMMMMMM.', '...MεεεεM...'],
+    ['....7ζεε....', '...ζζεεεε...', '.LLLLLLLNNN.', 'LNεNNπNNεNNM', '.MMMMMMMMMM.', '...MζζζζM...'],
   ],
   { fps: 4 },
 );
@@ -634,9 +634,9 @@ function monolith(runes: [number, number][], aura: [number, number, string][]): 
   }
   plot(c, 2, 0, '2');
   plot(c, 3, 0, '1');
-  for (const [x, y] of runes) plot(c, x, y, 'G');
+  for (const [x, y] of runes) plot(c, x, y, 'ε');
   for (const [x, y, ch] of aura) plot(c, x, y, ch);
-  for (let x = 0; x < 6; x++) plot(c, x, 11, x === 0 || x === 5 ? 'P' : 'p');
+  for (let x = 0; x < 6; x++) plot(c, x, 11, x === 0 || x === 5 ? 'θ' : 'ρ');
   return rowsOf(c);
 }
 E['fx.anomaly'] = S(
@@ -648,10 +648,10 @@ E['fx.anomaly'] = S(
         [2, 7],
       ],
       [
-        [0, 2, 'G'],
-        [5, 5, 'Q'],
-        [0, 8, 'Q'],
-        [5, 9, 'G'],
+        [0, 2, 'ε'],
+        [5, 5, 'ι'],
+        [0, 8, 'ι'],
+        [5, 9, 'ε'],
       ],
     ),
     monolith(
@@ -662,11 +662,11 @@ E['fx.anomaly'] = S(
         [2, 8],
       ],
       [
-        [0, 1, 'H'],
-        [5, 3, 'G'],
-        [0, 6, 'G'],
-        [5, 7, 'Q'],
-        [1, 0, 'G'],
+        [0, 1, 'ζ'],
+        [5, 3, 'ε'],
+        [0, 6, 'ε'],
+        [5, 7, 'ι'],
+        [1, 0, 'ε'],
       ],
     ),
     monolith(
@@ -678,11 +678,11 @@ E['fx.anomaly'] = S(
         [2, 9],
       ],
       [
-        [5, 1, 'Q'],
-        [0, 4, 'Q'],
-        [5, 6, 'H'],
-        [0, 9, 'G'],
-        [4, 0, 'G'],
+        [5, 1, 'ι'],
+        [0, 4, 'ι'],
+        [5, 6, 'ζ'],
+        [0, 9, 'ε'],
+        [4, 0, 'ε'],
       ],
     ),
   ],
@@ -694,16 +694,16 @@ function firework(f: number): string[] {
   const c = canvas(12, 12);
   const cx = 6, cy = 5;
   if (f === 0) {
-    plot(c, 6, 10, 'O'); plot(c, 6, 9, 'o'); plot(c, 6, 11, 'f');
+    plot(c, 6, 10, 'η'); plot(c, 6, 9, 'π'); plot(c, 6, 11, 'ν');
     return rowsOf(c);
   }
   const r = f === 1 ? 2 : f === 2 ? 4 : 5;
-  const cols = ['n', 'o', 'G', 'Q'];
+  const cols = ['ξ', 'π', 'ε', 'ι'];
   for (let a = 0; a < 8; a++) {
     const ang = (a / 8) * Math.PI * 2;
     const x = Math.round(cx + Math.cos(ang) * r), y = Math.round(cy + Math.sin(ang) * r);
     plot(c, x, y, f === 3 ? (a & 1 ? '.' : cols[a % 4]) : cols[a % 4]);
-    if (f === 2) plot(c, Math.round(cx + Math.cos(ang) * (r - 2)), Math.round(cy + Math.sin(ang) * (r - 2)), 'O');
+    if (f === 2) plot(c, Math.round(cx + Math.cos(ang) * (r - 2)), Math.round(cy + Math.sin(ang) * (r - 2)), 'η');
   }
   if (f < 3) plot(c, cx, cy, '7');
   return rowsOf(c);

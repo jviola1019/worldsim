@@ -38,15 +38,15 @@ function squallFrame(f: number): string[] {
       const d = x + Math.floor(y / 2);
       if (d % 4 !== 0 || x < 1 || x > 14) continue;
       const k = (y - f * 2 + x * 5) % 6;
-      if (k === 0) plot(c, x, y, 'q');
-      else if (k === 1 || k === 2) plot(c, x, y, 'z');
+      if (k === 0) plot(c, x, y, 'σ');
+      else if (k === 1 || k === 2) plot(c, x, y, 'Λ');
     }
   cloud(c, [[4, 4.5, 3], [8, 3.6, 3.4], [12, 4.6, 2.8], [8, 5.6, 3]], STORM);
   if (f === 5) {
     // the cloud's underside lights up and a short bolt reaches the ground
-    for (const [x, y] of [[6, 7], [7, 7], [8, 8], [9, 7], [5, 6]]) plot(c, x, y, 'O');
+    for (const [x, y] of [[6, 7], [7, 7], [8, 8], [9, 7], [5, 6]]) plot(c, x, y, 'η');
     const bolt = [8, 8, 7, 7, 8, 9, 9, 8, 8, 7];
-    bolt.forEach((x, k) => { plot(c, x, 8 + k, '7'); plot(c, x + 1, 8 + k, 'H'); });
+    bolt.forEach((x, k) => { plot(c, x, 8 + k, '7'); plot(c, x + 1, 8 + k, 'ζ'); });
   }
   return rowsOf(c);
 }
@@ -93,8 +93,8 @@ D['fx.hurricane'] = S([0, 1, 2, 3].map(hurricaneFrame), { fps: 5, ax: 12, ay: 12
 // ---------------------------------------------------------------- eruption
 /** Lava glow at the vent (bottom rows). `big` adds a fountain of spatter. */
 function vent(c: Canvas, big: boolean): void {
-  stamp(c, 4, 21, ['..nffn..', '.nfFOFn.', 'mnfOOfnm']);
-  if (big) for (const [x, y, ch] of [[5, 19, 'f'], [10, 18, 'F'], [3, 20, 'n'], [12, 20, 'n'], [7, 17, 'O'], [9, 19, 'f']] as const) plot(c, x, y, ch);
+  stamp(c, 4, 21, ['..ξννξ..', '.ξνδηδξ.', 'mξνηηνξm']);
+  if (big) for (const [x, y, ch] of [[5, 19, 'ν'], [10, 18, 'δ'], [3, 20, 'ξ'], [12, 20, 'ξ'], [7, 17, 'η'], [9, 19, 'ν']] as const) plot(c, x, y, ch);
 }
 /** A rising ash column from the vent up to `top`, `w` wide at its top, lit orange from below. */
 function column(c: Canvas, top: number, w: number): void {
@@ -104,7 +104,7 @@ function column(c: Canvas, top: number, w: number): void {
     for (let x = 0; x < 16; x++) {
       const u = (x + 0.5 - 8) / half;
       if (Math.abs(u) > 1) continue;
-      const lit = y >= 18 ? (Math.abs(u) < 0.5 ? 'f' : 'm') : null; // the vent's glow on the column's foot
+      const lit = y >= 18 ? (Math.abs(u) < 0.5 ? 'ν' : 'm') : null; // the vent's glow on the column's foot
       const tone = lit ?? (u < -0.4 ? '4' : u > 0.4 ? '2' : (x + y) % 3 === 0 ? '2' : '3');
       plot(c, x, y, tone);
     }
@@ -146,11 +146,11 @@ function eruptionFrame(step: number): string[] {
       for (let y = 10; y <= 19; y++) if (y % 3 !== 0) { plot(c, 7, y, '2'); plot(c, 8, y, '3'); }
       cloud(c, [[8, 5, 3.2], [3.5, 6.2, 2.6], [12.5, 6.2, 2.6]], ASH);
       ashfall(c, 2, 10);
-      stamp(c, 5, 22, ['.mffm.', 'rmnnmr']);
+      stamp(c, 5, 22, ['.mννm.', 'τmξξmτ']);
       break;
     default: // dark smoke drifts apart
       cloud(c, [[4, 6, 2.4], [10, 4.6, 2.8], [13, 8, 1.8], [7, 9, 1.8]], { s: '1', m: '2', l: '3' });
-      stamp(c, 6, 22, ['.mm.', 'rmmr']);
+      stamp(c, 6, 22, ['.mm.', 'τmmτ']);
   }
   return rowsOf(c);
 }
@@ -168,9 +168,9 @@ function airburstFrame(step: number): string[] {
   const groundRing = (rx: number, pick: (x: number, y: number) => string | null) => strokeEllipse(c, cx, gy, rx, Math.max(1.6, rx * 0.3), pick);
   switch (step) {
     case 0: // the flash
-      fillEllipse(c, cx, cy, 4, 4, 'O');
+      fillEllipse(c, cx, cy, 4, 4, 'η');
       fillEllipse(c, cx, cy, 2.6, 2.6, '7');
-      for (const [x, y] of [[cx, 0], [cx, 12], [5, cy], [19, cy], [7, 1], [17, 1], [7, 11], [17, 11]]) plot(c, x, y, 'O');
+      for (const [x, y] of [[cx, 0], [cx, 12], [5, cy], [19, cy], [7, 1], [17, 1], [7, 11], [17, 11]]) plot(c, x, y, 'η');
       break;
     case 1: // the fireball, and the blast wave reaching the ground below it
       groundRing(6, (x, y) => ((x + y) % 2 === 0 ? '7' : '6'));
@@ -200,12 +200,12 @@ D['fx.airburst'] = S([0, 1, 2, 3, 4].map(airburstFrame), { fps: 3, ax: 12, ay: 2
  */
 const SICKBED = [
   '0000.......',
-  '0c600......',
-  '0c6SS000000',
-  '0c6SSLLLLL0',
-  '0cNLLLLLLL0',
-  '0cdddddddc0',
-  '0c0000000c0',
+  '0λ600......',
+  '0λ6SS000000',
+  '0λ6SSLLLLL0',
+  '0λNLLLLLLL0',
+  '0λμμμμμμμλ0',
+  '0λ0000000λ0',
   '000.....000',
 ];
 /**
@@ -242,8 +242,8 @@ function auroraFrame(f: number): string[] {
     if (glow < 0.2) continue; // a thin place in the curtain
     const base = Math.round(15 + 2.4 * Math.sin(a + ph / 2) + 1.2 * Math.sin(3 * a - ph));
     // the lower edge: bright glow only where the curtain is strong, every other pixel elsewhere
-    if (glow > 0.7) plot(c, x, base, 'H');
-    else if ((x + base) % 2 === 0) plot(c, x, base, 'G');
+    if (glow > 0.7) plot(c, x, base, 'ζ');
+    else if ((x + base) % 2 === 0) plot(c, x, base, 'ε');
     const tall = x % 2 === 0;
     const len = tall ? Math.round(6 + glow * 8 + ((x * 7) % 3)) : glow > 0.5 ? 4 : 2;
     for (let k = 1; k < len; k++) {
@@ -252,7 +252,7 @@ function auroraFrame(f: number): string[] {
       const t = k / len;
       // dithered by column pairs so the fading streaks do not line up in rows
       const d = (y + (x >> 1)) % 2 === 0;
-      const ch = t < 0.3 ? 'G' : t < 0.55 ? (d ? 'G' : 'z') : t < 0.75 ? (d ? 'q' : '.') : (y + (x >> 1)) % 3 === 0 ? (glow > 0.7 ? 'Q' : 'P') : '.';
+      const ch = t < 0.3 ? 'ε' : t < 0.55 ? (d ? 'ε' : 'Λ') : t < 0.75 ? (d ? 'σ' : '.') : (y + (x >> 1)) % 3 === 0 ? (glow > 0.7 ? 'ι' : 'θ') : '.';
       if (ch !== '.') plot(c, x, y, ch);
     }
   }
@@ -264,15 +264,15 @@ D['fx.aurora'] = S([0, 1, 2, 3].map(auroraFrame), { fps: 3, ax: 0, ay: 0 });
 /** Cracked dry ground under a heat shimmer that wavers upward. */
 function heatFrame(f: number): string[] {
   const c = canvas(16, 12);
-  fillEllipse(c, 8, 9.5, 8, 2.6, 'B');
-  for (const [x, y] of [[2, 9], [3, 10], [4, 9], [5, 9], [6, 10], [7, 11], [8, 9], [9, 8], [10, 9], [11, 10], [12, 9], [13, 9], [14, 10], [6, 8], [11, 8]]) plot(c, x, y, 'c');
-  for (const [x, y] of [[1, 10], [8, 10], [13, 11]]) plot(c, x, y, 'C');
+  fillEllipse(c, 8, 9.5, 8, 2.6, 'β');
+  for (const [x, y] of [[2, 9], [3, 10], [4, 9], [5, 9], [6, 10], [7, 11], [8, 9], [9, 8], [10, 9], [11, 10], [12, 9], [13, 9], [14, 10], [6, 8], [11, 8]]) plot(c, x, y, 'λ');
+  for (const [x, y] of [[1, 10], [8, 10], [13, 11]]) plot(c, x, y, 'γ');
   for (let k = 0; k < 4; k++) {
     const x0 = 2 + k * 3.6;
     if (k % 2 === f % 2 && k > 0 && k < 3) continue; // the middle lines come and go
     for (let y = 1; y < 7; y++) {
       const x = Math.round(x0 + Math.sin((y + f) * (Math.PI / 2)) * 1);
-      plot(c, x, y, y < 3 ? 'A' : 'O');
+      plot(c, x, y, y < 3 ? 'α' : 'η');
     }
   }
   return rowsOf(c);
@@ -301,12 +301,12 @@ function floodFrame(f: number): string[] {
   const inside = (x: number, y: number, k: number) => inEllipse(x, y, 6, 4, 4 + g + k, 2.4 + g * 0.3 + k) || inEllipse(x, y, 10.5, 4.6, 3.6 + g + k, 2 + g * 0.3 + k);
   for (let y = 0; y < 8; y++)
     for (let x = 0; x < 16; x++) {
-      if (inside(x, y, 0)) plot(c, x, y, (x + y) % 7 === 0 ? 'B' : 'C');
-      else if (inside(x, y, 0.9) && (x + y) % 2 === 0) plot(c, x, y, 'C'); // the ragged spreading edge
+      if (inside(x, y, 0)) plot(c, x, y, (x + y) % 7 === 0 ? 'β' : 'γ');
+      else if (inside(x, y, 0.9) && (x + y) % 2 === 0) plot(c, x, y, 'γ'); // the ragged spreading edge
     }
   for (const [x, y] of [[3, 3], [7, 2], [10, 5], [5, 5], [12, 3]]) {
     const xx = x + ((f + y) % 2);
-    if (c[y][xx] !== '.' && c[y][xx + 1] !== '.') { plot(c, xx, y, 'q'); plot(c, xx + 1, y, 'z'); }
+    if (c[y][xx] !== '.' && c[y][xx + 1] !== '.') { plot(c, xx, y, 'σ'); plot(c, xx + 1, y, 'Λ'); }
   }
   return rowsOf(c);
 }
@@ -315,11 +315,11 @@ D['fx.flood'] = S([0, 1, 2].map(floodFrame), { fps: 3 });
 D['fx.wave'] = S(
   [
     // rising: a dark swell with a foam line
-    ['................', '................', '................', '.......qq.......', '.....qzzzzq.....', '...qzyyyyyyzq...', '.qzyyxxxxxxyyzq.', 'qyxxxwwwwwwxxxyq'],
+    ['................', '................', '................', '.......σσ.......', '.....σΛΛΛΛσ.....', '...σΛΔΔΔΔΔΔΛσ...', '.σΛΔΔωωωωωωΔΔΛσ.', 'σΔωωωψψψψψψωωωΔσ'],
     // curling: the crest leans forward and foams
-    ['................', '........q7q.....', '.......q77zq....', '......qzzy.7....', '....qzyyy...q...', '...zyyxxy....q..', '.qzyxxxxxyyzq...', 'qyxxwwwwwxxxyzq.'],
+    ['................', '........σ7σ.....', '.......σ77Λσ....', '......σΛΛΔ.7....', '....σΛΔΔΔ...σ...', '...ΛΔΔωωΔ....σ..', '.σΛΔωωωωωΔΔΛσ...', 'σΔωωψψψψψωωωΔΛσ.'],
     // breaking: the crest collapses into a spray of foam
-    ['..........7..q..', '.......q.7.q....', '.....q7q77q.7...', '....q77zzq77q...', '...q7zyyyz7q.7..', '..qzyyxxyyzq....', '.qzyxxxxxxyyzq7.', 'q7xxwwwwwwxxx7q7'],
+    ['..........7..σ..', '.......σ.7.σ....', '.....σ7σ77σ.7...', '....σ77ΛΛσ77σ...', '...σ7ΛΔΔΔΛ7σ.7..', '..σΛΔΔωωΔΔΛσ....', '.σΛΔωωωωωωΔΔΛσ7.', 'σ7ωωψψψψψψωωω7σ7'],
   ],
   { fps: 3 },
 );
@@ -327,11 +327,11 @@ D['fx.wave'] = S(
 D['fx.quake'] = S(
   [
     // the ground splits
-    ['................', '................', '................', '................', '.......0........', '..t...01t.......', '.t001001.0t.....', '....10..001t....', '.........t010...', '..........t.0t..'],
+    ['................', '................', '................', '................', '.......0........', '..φ...01φ.......', '.φ001001.0φ.....', '....10..001φ....', '.........φ010...', '..........φ.0φ..'],
     // the fissure gapes and throws up dust
-    ['......5.........', '....454..5......', '...45.4.454.....', '..t..4..4.......', '...t..001..t....', '..t0010011t.....', '.t0010010000t...', '..t.1100.0011t..', '....t..t.t0100..', '..........t.01t.'],
+    ['......5.........', '....454..5......', '...45.4.454.....', '..φ..4..4.......', '...φ..001..φ....', '..φ0010011φ.....', '.φ0010010000φ...', '..φ.1100.0011φ..', '....φ..φ.φ0100..', '..........φ.01φ.'],
     // dust settles over the scarred ground
-    ['................', '.....4....4.....', '...4..5.4..4....', '....4..4..4.....', '..t..t001..t....', '..t0010011t.....', '.t0010010000t...', '..t.1100.0011t..', '....t..t.t0100..', '..........t.01t.'],
+    ['................', '.....4....4.....', '...4..5.4..4....', '....4..4..4.....', '..φ..φ001..φ....', '..φ0010011φ.....', '.φ0010010000φ...', '..φ.1100.0011φ..', '....φ..φ.φ0100..', '..........φ.01φ.'],
   ],
   { fps: 6 },
 );

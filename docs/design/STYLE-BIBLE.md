@@ -80,9 +80,11 @@ Use the ramps as follows:
 
 ## 8. Effects
 
-- Effects (`fx.*`) must not reuse terrain colours. The aurora lesson: a glow that shares the grass shades disappears on grass.
-- The four effects that drew with grass keys (`fx.heal`, `fx.plague`, `fx.radiation`, `fx.pall`) now use their own keys (`I`, `J`, `R`, `W`, `Z`, `v`, `9`). Their pixels are unchanged. A test checks that they share no key with a terrain or vegetation sprite.
-- Other effects still share keys with terrain. See section 10.
+- Effects (`fx.*`) must not use a terrain material key. The aurora lesson: a glow that shares the grass shades disappears on grass.
+- The terrain material keys are `TERRAIN_MATERIAL_KEYS` in `src/rendering/art/palette.ts`. These are the palette letters that `ter.*`, `mtn.*` and `veg.*` sprites use, minus the neutral greys and whites `0` to `7`.
+- Effects use their own keys: `I J R W Z v 9` and the Greek letters `α` to `Λ`. Each has the hex of the letter it replaces, so the pixels did not change.
+- A test checks that no `fx.*` sprite uses a key in that list, and that the list matches the sprites.
+- Every `fx.*` sprite is hashed (sha256 of its rasterized pixels) against the base commit. A key change must not move a pixel.
 
 ## 9. Per-tier content
 
@@ -92,9 +94,10 @@ Use the ramps as follows:
 | Mid | 8 px per tile | Terrain tiles redrawn in the style bible. Roofs, roads and walls at 8 px. Buildings keep the old sprites until the next sub-project, recoloured where a key changes. No outlines. |
 | Close | 32 px per tile | Everything: terrain, water, nature, cities. Windows, doors, people, carts, signs, animated chimneys and water. Outlines and hard shadows. |
 
-## 10. Known gaps
+## 10. Known gaps and the recolour rule
 
-- 41 other `fx.*` sprites still share keys with terrain and vegetation sprites. Most share white (`7`, `6`, `5`) or orange and yellow (`O`, `f`, `F`). A Task 8 recolour of those letters would also recolour them. Remapping them is a pixel-neutral change that needs its own decision.
+- **Task 8 rule:** the terrain recolour may change only the keys in `TERRAIN_MATERIAL_KEYS`. It must not change the neutral keys `0` to `7`, which are shared by design, or any effect key.
+- The effect keys are done: no `fx.*` sprite uses a terrain material key now (test-checked).
 
 ## 11. Licence and originality
 

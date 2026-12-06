@@ -81,11 +81,46 @@ export const PALETTE: Readonly<Record<string, string>> = {
   Z: '#f8e889', // was O
   v: '#5c7a46', // was X
   '9': '#8a9a5a', // was Y
+  // effect keys, Greek (round 11 Task 5 follow-up): each has the hex of the terrain letter it replaces, so
+  // effect sprites never share a material letter and a terrain recolour cannot touch them.
+  'α': '#efdfa8', // was A
+  'β': '#d7bd78', // was B
+  'γ': '#a88a4b', // was C
+  'δ': '#f6a945', // was F
+  'ε': '#3fd6e0', // was G
+  'ζ': '#b9fbff', // was H
+  'η': '#f8e889', // was O
+  'θ': '#6b3f8f', // was P
+  'ι': '#a77fcf', // was Q
+  'κ': '#51301e', // was b
+  'λ': '#794a2b', // was c
+  'μ': '#a16a3b', // was d
+  'ν': '#e8762b', // was f
+  'ξ': '#d34a3b', // was n
+  'π': '#e8c034', // was o
+  'ρ': '#3a2550', // was p
+  'σ': '#9fdcf0', // was q
+  'τ': '#5e1620', // was r
+  'υ': '#6e655a', // was s
+  'φ': '#978c7c', // was t
+  'χ': '#c3b8a3', // was u
+  'ψ': '#0e2449', // was w
+  'ω': '#173f78', // was x
+  'Δ': '#2b6cb0', // was y
+  'Λ': '#4fa3dc', // was z
   // team color placeholders (neutral fallbacks)
   T: '#c9463d',
   U: '#7a2620',
   V: '#ef8a72',
 };
+
+/**
+ * Palette letters that terrain, mountain and vegetation sprites (ter.*, mtn.*, veg.*) draw with, minus the
+ * neutral greys and whites '0'-'7'. Round 11 rule: no fx.* sprite uses any of these, and the Task 8 terrain
+ * recolour may change ONLY these keys (the neutral keys are shared by design and stay as they are).
+ * A test checks this list against the sprites.
+ */
+export const TERRAIN_MATERIAL_KEYS: readonly string[] = ['A', 'B', 'C', 'F', 'G', 'H', 'K', 'O', 'P', 'Q', 'X', 'Y', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'w', 'x', 'y', 'z'];
 
 export const TEAM_KEYS = ['T', 'U', 'V'] as const;
 
