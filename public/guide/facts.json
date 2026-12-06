@@ -1,21 +1,21 @@
 {
  "generated": "2026-12-06",
  "totals": {
-  "srcFiles": 173,
-  "srcLines": 47004,
+  "srcFiles": 174,
+  "srcLines": 47085,
   "testFiles": 103,
-  "testCases": 762
+  "testCases": 764
  },
  "folders": [
   {
    "name": "rendering",
-   "files": 52,
-   "lines": 20581,
+   "files": 53,
+   "lines": 20662,
    "deps": {
-    "sim": 24,
-    "world": 16,
+    "sim": 26,
+    "world": 18,
     "civilizations": 13,
-    "core": 14,
+    "core": 15,
     "population": 1,
     "ecology": 2,
     "economy": 1,
@@ -886,13 +886,13 @@
   {
    "path": "src/rendering/cityLayer.ts",
    "folder": "rendering",
-   "lines": 314,
+   "lines": 339,
    "about": "Close-up block helpers (round 6, generalized in round 11 Task 7)."
   },
   {
    "path": "src/rendering/closeLayer.ts",
    "folder": "rendering",
-   "lines": 275,
+   "lines": 300,
    "about": "The close layer (round 11 Task 7): at close zoom every tile is drawn at 32 px (CLOSE_PX), not only the city districts."
   },
   {
@@ -928,7 +928,7 @@
   {
    "path": "src/rendering/layers/actors.ts",
    "folder": "rendering",
-   "lines": 268,
+   "lines": 267,
    "about": "Round 11 Foundations, the renderer split: the living things and the agents."
   },
   {
@@ -940,7 +940,7 @@
   {
    "path": "src/rendering/layers/close.ts",
    "folder": "rendering",
-   "lines": 125,
+   "lines": 103,
    "about": "The close layer's draw (round 11 Task 7; was the round 6 city blocks): every visible chunk at 32 px per tile, faded by the timed close tier (tiers.ts), and the city details over the map (chimney smoke, flags)."
   },
   {
@@ -952,7 +952,7 @@
   {
    "path": "src/rendering/layers/ground.ts",
    "folder": "rendering",
-   "lines": 65,
+   "lines": 61,
    "about": "Round 11 Foundations, the renderer split: the ground."
   },
   {
@@ -976,7 +976,7 @@
   {
    "path": "src/rendering/layers/traffic.ts",
    "folder": "rendering",
-   "lines": 125,
+   "lines": 124,
    "about": "Round 11 Foundations, the renderer split: the traffic derived from real infrastructure and trade (ships on sea routes, trains, street traffic, aircraft, rockets) and the weather (rain and snow where the climate is wet)."
   },
   {
@@ -988,8 +988,14 @@
   {
    "path": "src/rendering/layers/util.ts",
    "folder": "rendering",
-   "lines": 22,
+   "lines": 38,
    "about": "Helpers shared by the layers (moved from renderer.ts unchanged)."
+  },
+  {
+   "path": "src/rendering/networks.ts",
+   "folder": "rendering",
+   "lines": 88,
+   "about": "Line networks (rivers, roads, rails) and the land tints (smog, radiation), shared by the mid layer (terrainLayer, 8 px per tile) and the close layer (closeLayer, 32 px per tile: the same ops at ×4)."
   },
   {
    "path": "src/rendering/overlays.ts",
@@ -1036,13 +1042,13 @@
   {
    "path": "src/rendering/renderer.ts",
    "folder": "rendering",
-   "lines": 227,
+   "lines": 224,
    "about": "Frame renderer: the frame loop and the public API."
   },
   {
    "path": "src/rendering/terrainLayer.ts",
    "folder": "rendering",
-   "lines": 367,
+   "lines": 325,
    "about": "Static world layer, cached per 16x16-tile chunk."
   },
   {
@@ -1709,7 +1715,7 @@
   },
   {
    "path": "tests/rendering/closeLayer.test.ts",
-   "cases": 10,
+   "cases": 12,
    "about": "Round 11 Foundations, Task 7: the close layer draws every tile at 32 px."
   },
   {
