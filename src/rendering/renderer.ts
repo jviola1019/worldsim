@@ -16,7 +16,8 @@ import { CloseLayer } from './closeLayer';
 import { OverlayLayer } from './overlays';
 import { FrameStats } from './frameStats';
 import { GroundLayer } from './layers/ground';
-import { CloseTierLayer, BlockPlans } from './layers/close';
+import { CloseTierLayer } from './layers/close';
+import { BlockPlans } from './cityLayer';
 import { OverlayPass } from './layers/overlay';
 import { AnimatedLayer } from './layers/animated';
 import { ActorsLayer } from './layers/actors';
@@ -35,8 +36,6 @@ export class Renderer {
   atlas: Atlas;
   cam = new Camera();
   layer!: TerrainLayer;
-  /** The map without close-up city buildings (drawn under the close layer at close zoom). */
-  base!: TerrainLayer;
   /** The close layer's baked chunks (every tile at 32 px, closeLayer.ts). */
   close!: CloseLayer;
   overlay: OverlayLayer;
@@ -94,9 +93,8 @@ export class Renderer {
   /** The map layers, rebuilt for each sim (their caches belong to the sim's map). */
   private bindTerrain(sim: Sim): void {
     this.layer = new TerrainLayer(sim, this.atlas);
-    this.base = new TerrainLayer(sim, this.atlas, { skipDetail: true, maxCached: 48 });
     this.close = new CloseLayer(sim, this.atlas, (i) => this.layer.spriteIdFor(i));
-    this.ground = new GroundLayer(sim, this.atlas, this.layer, this.base, this.close);
+    this.ground = new GroundLayer(sim, this.atlas, this.layer, this.close);
     this.closeTier = new CloseTierLayer(sim, this.atlas, this.close, this.set);
   }
 
@@ -138,7 +136,6 @@ export class Renderer {
     // world transform: world px -> device px
     ctx.setTransform(z, 0, 0, z, -cam.x * z + (cam.viewW * this.dpr) / 2, -cam.y * z + (cam.viewH * this.dpr) / 2);
     this.layer.syncDirty((k) => {
-      this.base.markDirty(k);
       this.close.markMapChunk(k);
       this.overlay.markZone(k);
     });

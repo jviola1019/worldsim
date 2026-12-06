@@ -9,11 +9,10 @@ import type { Atlas } from '../atlas';
 import { TILE } from '../camera';
 import { trafficOf, roadBonusOf } from '../../economy/traffic';
 import { vehicleSprite, housingStyleForEthos } from '../art/select';
-import { motionTime, DETAIL } from '../cityLayer';
+import { BlockPlans, motionTime, DETAIL } from '../cityLayer';
 import { streetPoint } from '../cityBlocks';
 import { B, eraToTier } from '../../civilizations/buildingTypes';
 import type { Layer, View } from './types';
-import { BlockPlans } from './close';
 import { frameIdx, drawScaled, unitScaleOf } from './util';
 
 export class TrafficLayer implements Layer {

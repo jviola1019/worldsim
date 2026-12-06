@@ -6,34 +6,14 @@ import type { Sim } from '../../sim/context';
 import { hash3 } from '../../core/rng';
 import type { Atlas } from '../atlas';
 import { TILE } from '../camera';
-import { DCHUNK, DETAIL, DPAD, drawOrder } from '../cityLayer';
+import { DCHUNK, DETAIL, DPAD, detailChunksOf, drawOrder } from '../cityLayer';
 import { CloseLayer } from '../closeLayer';
-import { isDetailTile, composeBlock, blockContext, blockSignature, type BlockPlan } from '../cityBlocks';
+import { visibleMapChunks } from './util';
+import { isDetailTile } from '../cityBlocks';
 import { BUILDINGS } from '../../civilizations/buildings';
 import { B } from '../../civilizations/buildingTypes';
 import type { DataSink, Layer, View } from './types';
 import { frameIdx, unitScaleOf } from './util';
-
-/**
- * The composed street plan of a city tile, cached by its signature. Shared by the walkers and the traffic, which both
- * place things on the streets. Stateless with respect to the sim: the sim is passed in.
- */
-export class BlockPlans {
-  private plans = new Map<number, { sig: number; plan: BlockPlan }>();
-
-  /** The composed block on tile i (cached by signature), or null when it is not a city block. */
-  at(sim: Sim, i: number): BlockPlan | null {
-    const c = blockContext(sim, i);
-    if (!c) return null;
-    const sig = blockSignature(c);
-    const hit = this.plans.get(i);
-    if (hit && hit.sig === sig) return hit.plan;
-    if (this.plans.size > 4000) this.plans.clear();
-    const plan = composeBlock(c);
-    this.plans.set(i, { sig, plan });
-    return plan;
-  }
-}
 
 /** The close layer over the map: the baked chunks at the close cross-fade, and the details (smoke, flags). */
 export class CloseTierLayer implements Layer {
@@ -59,10 +39,8 @@ export class CloseTierLayer implements Layer {
       if (this.cityYear >= 0) this.close.yearlyCheck();
       this.cityYear = this.sim.year;
     }
-    const [tx0, ty0, tx1, ty1] = cam.visibleTiles(m.w, m.h, 1);
-    const wanted: number[] = [];
-    for (let cy = Math.floor(ty0 / DCHUNK); cy <= Math.min(this.close.cy - 1, Math.floor((ty1 + 2) / DCHUNK)); cy++)
-      for (let cx = Math.floor(tx0 / DCHUNK); cx <= Math.min(this.close.cx - 1, Math.floor(tx1 / DCHUNK)); cx++) wanted.push(cy * this.close.cx + cx);
+    // the detail chunks of the map chunks the ground draws: a mid chunk is skipped only where these are baked and drawn
+    const wanted = visibleMapChunks(cam, m).flatMap((k) => detailChunksOf(k, m.w, m.h));
     const ccx = cam.x / (DCHUNK * TILE), ccy = cam.y / (DCHUNK * TILE);
     const d2 = (k: number) => ((k % this.close.cx) - ccx) ** 2 + (Math.floor(k / this.close.cx) - ccy) ** 2;
     const nearest = wanted.sort((a, b) => d2(a) - d2(b));

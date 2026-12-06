@@ -9,7 +9,7 @@ import { TILE } from './camera';
 import type { Atlas } from './atlas';
 import { BLDF, type TileMap } from '../world/tilemap';
 import { BUILDINGS } from '../civilizations/buildings';
-import { blockContext, composeBlock, blockSignature, isDetailTile, streetColor, STREET_COLORS, BLOCK, type BlockPlan, type Feature } from './cityBlocks';
+import { blockContext, composeBlock, blockSignature, isDetailTile, streetColor, STREET_COLORS, BLOCK, type BlockContext, type BlockPlan, type Feature } from './cityBlocks';
 import { hash3 } from '../core/rng';
 
 /** Detail pixels per map art pixel. */
@@ -120,9 +120,34 @@ export class DetailCache<V> {
 
 const YARD: Record<string, string> = { grass: '#7aa456', dirt: '#957f58', paved: '#9b9892', garden: '#88a05c' };
 
+/**
+ * The composed street plan of a city tile, cached per tile (the signature keeps out the tile hash, which is fixed per
+ * tile). Shared by the walkers and the traffic, which place things on the streets, and by the block painter.
+ */
+export class BlockPlans {
+  private plans = new Map<number, { sig: number; plan: BlockPlan }>();
+
+  /** The composed block of tile i for its context c (cached by signature). */
+  of(i: number, c: BlockContext): BlockPlan {
+    const sig = blockSignature(c);
+    const hit = this.plans.get(i);
+    if (hit && hit.sig === sig) return hit.plan;
+    if (this.plans.size > 4000) this.plans.clear();
+    const plan = composeBlock(c);
+    this.plans.set(i, { sig, plan });
+    return plan;
+  }
+
+  /** The composed block on tile i, or null when it is not a city block. */
+  at(sim: Sim, i: number): BlockPlan | null {
+    const c = blockContext(sim, i);
+    return c ? this.of(i, c) : null;
+  }
+}
+
 /** Paints the close-up blocks (streets, plots, yards, amenities, landmarks) for the close layer and the aerial photo. */
 export class BlockPainter {
-  constructor(private sim: Sim, private atlas: Atlas, private spriteIdFor: (i: number) => string | undefined) {}
+  constructor(private sim: Sim, private atlas: Atlas, private spriteIdFor: (i: number) => string | undefined, private plans = new BlockPlans()) {}
 
   /** Draw a 2×2 landmark anchored on tile i whose block origin is (ox, oy); no-op for other tiles. */
   drawLandmark(ctx: CanvasRenderingContext2D, i: number, ox: number, oy: number): boolean {
@@ -149,7 +174,7 @@ export class BlockPainter {
     const cx = blockContext(this.sim, i);
     if (!cx) return false;
     if (BUILDINGS[cx.b].footprint === 2) { this.plaza(ctx, ox, oy); return true; }
-    this.drawPlan(ctx, composeBlock(cx), ox, oy, cx.color, cx.tier, x, y, this.spriteIdFor(i));
+    this.drawPlan(ctx, this.plans.of(i, cx), ox, oy, cx.color, cx.tier, x, y, this.spriteIdFor(i));
     return true;
   }
 

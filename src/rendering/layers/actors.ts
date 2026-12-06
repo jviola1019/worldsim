@@ -7,14 +7,13 @@ import type { Sim } from '../../sim/context';
 import { hash3 } from '../../core/rng';
 import type { Atlas } from '../atlas';
 import { TILE, type Camera } from '../camera';
-import { DETAIL } from '../cityLayer';
+import { BlockPlans, DETAIL } from '../cityLayer';
 import { streetPoint } from '../cityBlocks';
 import { personSprite, personSize, workSprite, peopleOf, crowdSize, herdShown, notablesBySettlement } from '../closeup';
 import { flagCanvas } from '../flag';
 import { SPECIES_BY_KEY, MONSTERS } from '../../ecology/species';
 import { eraToTier } from '../../civilizations/buildingTypes';
 import type { View } from './types';
-import { BlockPlans } from './close';
 import { frameIdx, drawScaled, unitScaleOf } from './util';
 
 const SOLDIER_MAX = 12;
