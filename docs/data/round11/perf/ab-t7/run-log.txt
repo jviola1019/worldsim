@@ -1,0 +1,9 @@
+r1 base gpu exit 0
+r1 base sw exit 0
+r1 head gpu exit 0
+r1 head sw exit 0
+r2 base gpu exit 0
+r2 base sw exit 0
+r2 head gpu exit 0
+r2 head sw exit 0
+done
