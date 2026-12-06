@@ -29,6 +29,7 @@ import { sound } from '../audio';
 import { Tutorial } from './Tutorial';
 import { scenarioObjectives } from '../../scenarios/scenarios';
 import { savePrefs } from '../screens/SettingsScreen';
+import { BUDGET_MS, QualityGuard, deviceClass } from '../../rendering/quality';
 import { DEFAULT_PERSON, handLabel, nextOneAfterTap, showsPersonPicker } from './founders';
 import type { PersonChoice } from '../../population/bands';
 
@@ -71,6 +72,8 @@ export function Game({ sim, prefs, exit, replaceSim }: { sim: Simulation; prefs:
   const [tutorial, setTutorial] = useState(!prefs.tutorialSeen);
   const [objectivesDone, setObjectivesDone] = useState<string[]>([]);
   const stateRef = useRef({ speed, tool, brushSize, selection, lastPaint: -1, sheet, one, band });
+  const qualityRef = useRef(prefs.quality);
+  qualityRef.current = prefs.quality;
   stateRef.current = { ...stateRef.current, speed, tool, brushSize, selection, sheet, one, band };
   const onPerson = (c: Partial<PersonChoice> | 'band') => {
     if (c === 'band') return setBand(true);
@@ -190,6 +193,8 @@ export function Game({ sim, prefs, exit, replaceSim }: { sim: Simulation; prefs:
     let raf = 0;
     let saveTimer = 0;
     let faulted = false;
+    // Graphics quality, Auto: the guard reads the renderer's own frame time (not the presented rAF interval)
+    const guard = new QualityGuard(BUDGET_MS[deviceClass(typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches)]);
     const loop = (now: number) => {
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
@@ -214,6 +219,13 @@ export function Game({ sim, prefs, exit, replaceSim }: { sim: Simulation; prefs:
           r.cam.x += ((pos.x + 0.5) * TILE - r.cam.x) * k;
           r.cam.y += ((pos.y + 0.5) * TILE - r.cam.y) * k;
         }
+      }
+      // quality ticks only while the game runs and the tab is visible: a pause or a hidden tab is not over or under budget
+      const mode = qualityRef.current;
+      if (mode === 'auto' && st.speed > 0 && document.visibilityState === 'visible') r.quality = guard.tick(performance.now(), r.stats.p95());
+      else {
+        guard.idle();
+        r.quality = mode === 'auto' ? guard.level : mode;
       }
       r.frame(dt);
       uiTimer += dt;
@@ -309,7 +321,7 @@ export function Game({ sim, prefs, exit, replaceSim }: { sim: Simulation; prefs:
     <div>
       <canvas ref={canvasRef} class="canvas" aria-label="World map" />
       <TopBar sim={sim} speed={speed} setSpeed={setSpeed} openSheet={(s) => setSheet(sheet === s ? 'none' : s)} sheet={sheet} objectives={objectives} done={objectivesDone} />
-      {prefs.showFps && <FrameReadout renderer={renderer} />}
+      {prefs.showFps && <FrameReadout renderer={renderer} mode={prefs.quality} />}
       {ticker && prefs.newspaper && sheet !== 'feed' && (
         <div class="ticker feed-strip" role="status" onClick={() => { focusOn(ticker.x, ticker.y, false); setSheet('feed'); }}>
           <PostCard post={{ ...ticker, replies: ticker.replies.slice(0, 1) }} sim={sim} focus={(x, y) => focusOn(x, y)} />

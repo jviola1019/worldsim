@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { Renderer } from '../../rendering/renderer';
 import { FrameStats, formatFrameReadout } from '../../rendering/frameStats';
+import type { QualityPref } from '../../rendering/quality';
 
 /**
  * Settings: Show frame rate. The fps is what the screen presents (rAF deltas, so it cannot exceed the refresh rate);
- * the draw p95 is the renderer's own frame() time. Refreshes once a second; not announced (it changes every second).
+ * the draw p95 is the renderer's own frame() time, and the graphics quality is shown as text (Low, or Low (auto)).
+ * Refreshes once a second; not announced (it changes every second).
  */
-export function FrameReadout({ renderer }: { renderer: { current: Renderer | null } }) {
+export function FrameReadout({ renderer, mode }: { renderer: { current: Renderer | null }; mode: QualityPref }) {
   const [text, setText] = useState('');
   useEffect(() => {
     const presented = new FrameStats();
@@ -20,7 +22,8 @@ export function FrameReadout({ renderer }: { renderer: { current: Renderer | nul
     raf = requestAnimationFrame(onFrame);
     const tick = () => {
       const s = renderer.current?.stats;
-      if (s) setText(formatFrameReadout(presented.fps(), s.p95()));
+      const q = renderer.current?.quality;
+      if (s) setText(`${formatFrameReadout(presented.fps(), s.p95())} · quality ${q === 'low' ? 'Low' : 'High'}${mode === 'auto' ? ' (auto)' : ''}`);
     };
     tick();
     const id = setInterval(tick, 1000);
@@ -28,6 +31,6 @@ export function FrameReadout({ renderer }: { renderer: { current: Renderer | nul
       clearInterval(id);
       cancelAnimationFrame(raf);
     };
-  }, [renderer]);
+  }, [renderer, mode]);
   return <div class="frame-readout" aria-live="off">{text}</div>;
 }

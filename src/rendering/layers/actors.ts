@@ -15,6 +15,7 @@ import { SPECIES_BY_KEY, MONSTERS } from '../../ecology/species';
 import { eraToTier } from '../../civilizations/buildingTypes';
 import type { View } from './types';
 import { frameIdx, drawScaled, unitScaleOf } from './util';
+import { lowSkips } from '../quality';
 
 const SOLDIER_MAX = 12;
 
@@ -59,6 +60,7 @@ export class ActorsLayer {
       const n = Math.min(10, Math.round(Math.log2(s.pop + 2)));
       for (let k = 0; k < n; k++) {
         const h = hash3(s.id, k, 9);
+        if (view.quality === 'low' && lowSkips(h)) continue;
         const ang = (h % 628) / 100 + view.t * 0.15 * ((h >> 10) % 2 ? 1 : -1);
         const rad = 0.6 + ((h >> 4) % 100) / 100 * Math.max(1, s.radius * 0.6);
         const wx = (s.x + 0.5 + Math.cos(ang) * rad) * TILE;
@@ -159,6 +161,7 @@ export class ActorsLayer {
       const shown = herdShown(h.count, close);
       const spread = close ? 2.2 : 1;
       for (let k = 0; k < shown; k++) {
+        if (view.quality === 'low' && lowSkips(hash3(h.id, k, 1))) continue;
         const ox = ((hash3(h.id, k, 1) % 7) - 3) * 1.5 * spread;
         const oy = ((hash3(h.id, k, 2) % 5) - 2) * 1.2 * spread;
         atlas.draw(ctx, sp.sprite, h.x * TILE + ox, h.y * TILE + oy, frameIdx(view, 4, k + h.id), undefined, h.tx < h.x, false, unitScaleOf(view));

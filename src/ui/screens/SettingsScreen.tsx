@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks';
 import { currentDevice, setDeviceName, DEVICE_NAME_MAX } from '../../persistence/device';
+import { QUALITY_PREFS, type QualityPref } from '../../rendering/quality';
 
 export interface Prefs {
   sound: boolean;
@@ -11,11 +12,13 @@ export interface Prefs {
   reduceMotion: boolean;
   /** Show the frame-rate readout (fps and p95 frame time) under the top bar. */
   showFps: boolean;
+  /** Graphics quality: Auto follows the frame budget (quality.ts), High and Low are forced. */
+  quality: QualityPref;
 }
 
 const KEY = 'epoch-prefs';
 
-export const DEFAULT_PREFS: Readonly<Prefs> = { sound: true, labels: true, autosaveMinutes: 3, tutorialSeen: false, newspaper: true, reduceMotion: false, showFps: false };
+export const DEFAULT_PREFS: Readonly<Prefs> = { sound: true, labels: true, autosaveMinutes: 3, tutorialSeen: false, newspaper: true, reduceMotion: false, showFps: false, quality: 'auto' };
 export const AUTOSAVE_CHOICES = [0, 1, 3, 10] as const;
 
 /**
@@ -30,6 +33,8 @@ export function sanitizePrefs(raw: unknown): Prefs {
   for (const k of ['sound', 'labels', 'tutorialSeen', 'newspaper', 'reduceMotion', 'showFps'] as const) {
     if (Object.prototype.hasOwnProperty.call(r, k) && typeof r[k] === 'boolean') p[k] = r[k] as boolean;
   }
+  const q = r.quality;
+  if ((QUALITY_PREFS as readonly unknown[]).includes(q)) p.quality = q as QualityPref;
   const m = r.autosaveMinutes;
   if (Object.prototype.hasOwnProperty.call(r, 'autosaveMinutes') && (AUTOSAVE_CHOICES as readonly unknown[]).includes(m)) p.autosaveMinutes = m as number;
   return p;
@@ -82,6 +87,14 @@ export function SettingsScreen({ back, prefs, setPrefs }: { back: () => void; pr
             Show frame rate
             <input type="checkbox" checked={prefs.showFps} onChange={(e) => update({ showFps: (e.target as HTMLInputElement).checked })} />
           </label>
+          <div class="field">
+            <label for="graphics-quality">Graphics quality</label>
+            <select id="graphics-quality" value={prefs.quality} onChange={(e) => update({ quality: (e.target as HTMLSelectElement).value as QualityPref })}>
+              <option value="auto">Auto</option>
+              <option value="high">High</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
           <label class="toggle">
             Headlines for major events
             <input type="checkbox" checked={prefs.newspaper} onChange={(e) => update({ newspaper: (e.target as HTMLInputElement).checked })} />

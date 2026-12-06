@@ -28,6 +28,7 @@ import { ScreenLayer } from './layers/screen';
 import type { View } from './layers/types';
 import { unitScaleOf } from './layers/util';
 import { nextTier, stepFade, type Tier } from './tiers';
+import type { Quality } from './quality';
 
 export type { Brush };
 export { SCALE as OV_SCALE } from './overlays';
@@ -47,6 +48,8 @@ export class Renderer {
   cityChunksDrawn = 0;
   /** Reduce motion (player setting or OS): no walkers or street traffic; weather, ships, trains and sprites step at most once a second. */
   reduceMotion = false;
+  /** Graphics quality of the frame (quality.ts): Auto's guard or the forced High or Low; rendering only. */
+  quality: Quality = 'high';
   /** Frame times of the last 600 frames; the readout and the data-frame-* hooks read it. */
   stats = new FrameStats();
   private statsPublishedAt = -Infinity;
@@ -142,7 +145,9 @@ export class Renderer {
     const tilePx = cam.zoom * TILE;
     this.tier = nextTier(this.tier, tilePx);
     this.closeAlpha = stepFade(this.closeAlpha, this.tier === 'close' ? 1 : 0, dt * 1000, this.reduceMotion);
-    const view: View = { cam, tilePx, tier: this.tier, closeAlpha: this.closeAlpha, vis: cam.visibleTiles(m.w, m.h), dt, t: this.time, reduceMotion: this.reduceMotion, dpr: this.dpr };
+    const view: View = { cam, tilePx, tier: this.tier, closeAlpha: this.closeAlpha, vis: cam.visibleTiles(m.w, m.h), dt, t: this.time, reduceMotion: this.reduceMotion, quality: this.quality, dpr: this.dpr };
+    this.close.budget = this.quality === 'low' ? 1 : 2; // Low bakes one close chunk a frame
+    this.setData('quality', this.quality);
     const far = view.tier === 'far';
     const closeUp = view.tier === 'close';
     this.unitScale = unitScaleOf(view);

@@ -9,3 +9,13 @@ describe('showFps preference', () => {
     expect(sanitizePrefs({ showFps: true }).showFps).toBe(true);
   });
 });
+
+describe('quality preference', () => {
+  it('quality defaults to auto and sanitizes unknown values to auto', () => {
+    expect(DEFAULT_PREFS.quality).toBe('auto');
+    expect(sanitizePrefs({ quality: 'ultra' }).quality).toBe('auto');
+    expect(sanitizePrefs({ quality: 42 }).quality).toBe('auto');
+    expect(sanitizePrefs({ quality: 'low' }).quality).toBe('low');
+    expect(sanitizePrefs({ quality: 'high' }).quality).toBe('high');
+  });
+});

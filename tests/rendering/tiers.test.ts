@@ -96,7 +96,7 @@ describe('the 2.6 far band under a ±0.3 wobble', () => {
 
 /** A View for the pure helpers: only the fields the close decisions read. */
 function viewAt(tier: Tier, tilePx: number): View {
-  return { cam: { zoom: tilePx / TILE } as Camera, tilePx, tier, closeAlpha: 0, vis: [0, 0, 0, 0], dt: 0, t: 0, reduceMotion: false, dpr: 1 };
+  return { cam: { zoom: tilePx / TILE } as Camera, tilePx, tier, closeAlpha: 0, vis: [0, 0, 0, 0], dt: 0, t: 0, reduceMotion: false, quality: 'high', dpr: 1 };
 }
 
 describe('close decisions follow the tier, not a 20 px rule', () => {

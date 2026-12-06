@@ -3,6 +3,7 @@
  * frame; layers never read the renderer's fields. Read-only sim access is by the layer's own `sim` (see the boundary test).
  */
 import type { Camera } from '../camera';
+import type { Quality } from '../quality';
 
 /** Zoom tier by screen px per tile: far (overview), mid (sprites and people as dots), close (the city blocks and actors). */
 export type Tier = 'far' | 'mid' | 'close';
@@ -17,6 +18,8 @@ export interface View {
   dt: number;
   t: number;
   reduceMotion: boolean;
+  /** Graphics quality (quality.ts): Low halves the ambient walkers, herds, vehicles and smoke. Rendering only. */
+  quality: Quality;
   dpr: number;
 }
 

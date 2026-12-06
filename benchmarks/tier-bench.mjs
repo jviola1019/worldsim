@@ -1,6 +1,7 @@
 // Frame-time bench per zoom tier (far, mid, close) on a Large (256²) world in era 10, Fast speed then normal.
 // Presented frames are measured by in-page requestAnimationFrame deltas (independent of renderer code).
 //   npm run build && npx vite preview --port 4196 --strictPort &   node benchmarks/tier-bench.mjs [desktop|phone] [--gpu]
+// BENCH_QUALITY=low forces the Graphics quality Low (a stored pref, the same one the Settings select writes).
 // --gpu launches Chromium with the D3D11 ANGLE flags so the page uses the GPU. Without it, headless Chromium
 // may draw with SwiftShader (software GL); the renderer line on stdout says which one ran.
 // The phone profile is emulated (412×823, DPR 1.75, touch, CDP CPU ×4): label it that way, not "phone".
@@ -27,6 +28,9 @@ function rank(sorted, p) {
 const GPU_ARGS = ['--use-angle=d3d11', '--enable-gpu-rasterization', '--ignore-gpu-blocklist'];
 const browser = await chromium.launch(gpu ? { headless: true, args: GPU_ARGS } : {});
 const { context, page, errors } = await openPage(browser, profile);
+// Graphics quality for the run: BENCH_QUALITY=low|high|auto writes the stored pref (the one the Settings select sets) before load
+const quality = process.env.BENCH_QUALITY;
+if (quality) await context.addInitScript((q) => localStorage.setItem('epoch-prefs', JSON.stringify({ quality: q })), quality);
 await startWorld(page);
 // the GL renderer of a fresh WebGL context (not the game canvas): shows whether this browser has a GPU or SwiftShader
 const renderer = await page.evaluate(() => {
@@ -34,6 +38,7 @@ const renderer = await page.evaluate(() => {
   const ext = g?.getExtension('WEBGL_debug_renderer_info');
   return ext ? g.getParameter(ext.UNMASKED_RENDERER_WEBGL) : 'no WebGL';
 });
+console.error(`quality pref=${quality ?? 'default'} data-quality=${await page.evaluate(() => document.querySelector('canvas.canvas')?.dataset.quality ?? 'none')}`);
 const vp = page.viewportSize();
 await page.mouse.move(vp.width / 2, vp.height / 2);
 

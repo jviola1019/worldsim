@@ -5,6 +5,7 @@
  */
 import type { Sim } from '../../sim/context';
 import { hash3 } from '../../core/rng';
+import { lowSkips } from '../quality';
 import type { Atlas } from '../atlas';
 import { TILE } from '../camera';
 import { trafficOf, roadBonusOf } from '../../economy/traffic';
@@ -69,6 +70,7 @@ export class TrafficLayer implements Layer {
         const tier = eraToTier(civ.era);
         const style = housingStyleForEthos(civ.ethos?.key);
         for (let k = 0; k < cars; k++) {
+          if (view.quality === 'low' && lowSkips(hash3(s.id, k, 37))) continue;
           const t = time * 0.5 + k * 1.7 + s.id;
           const x = s.x + Math.cos(t) * (1 + (k % 3));
           const y = s.y + Math.sin(t * 0.7) * (1 + (k % 2));

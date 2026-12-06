@@ -86,7 +86,7 @@ export class CloseTierLayer implements Layer {
         const h = hash3(x, y, 71);
         const bx = x * TILE + 2 + (h % 4), by = y * TILE + 2;
         if (def.category === 'industry' || def.category === 'energy') {
-          if (def.id === B.SOLAR || def.id === B.WIND || (h & 1)) continue; // every other chimney, light wisps
+          if (def.id === B.SOLAR || def.id === B.WIND || (h & 1) || view.quality === 'low') continue; // every other chimney, light wisps; Low: none
           ctx.globalAlpha = 0.55;
           atlas.draw(ctx, 'fx.smoke', bx, by, view.reduceMotion ? 0 : frameIdx(view, 2, h % 7), undefined, false, false, k * 0.4);
           ctx.globalAlpha = 1;

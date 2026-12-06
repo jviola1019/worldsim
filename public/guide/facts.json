@@ -1,16 +1,16 @@
 {
  "generated": "2026-12-06",
  "totals": {
-  "srcFiles": 177,
-  "srcLines": 47374,
-  "testFiles": 107,
-  "testCases": 802
+  "srcFiles": 178,
+  "srcLines": 47492,
+  "testFiles": 108,
+  "testCases": 812
  },
  "folders": [
   {
    "name": "rendering",
-   "files": 56,
-   "lines": 20944,
+   "files": 57,
+   "lines": 21034,
    "deps": {
     "sim": 26,
     "world": 18,
@@ -27,7 +27,7 @@
   {
    "name": "ui",
    "files": 27,
-   "lines": 3551,
+   "lines": 3579,
    "deps": {
     "sim": 38,
     "persistence": 7,
@@ -35,7 +35,7 @@
     "core": 3,
     "powers": 8,
     "population": 6,
-    "rendering": 14,
+    "rendering": 17,
     "history": 7,
     "scenarios": 3,
     "technology": 6,
@@ -928,13 +928,13 @@
   {
    "path": "src/rendering/layers/actors.ts",
    "folder": "rendering",
-   "lines": 267,
+   "lines": 270,
    "about": "Round 11 Foundations, the renderer split: the living things and the agents."
   },
   {
    "path": "src/rendering/layers/animated.ts",
    "folder": "rendering",
-   "lines": 69,
+   "lines": 70,
    "about": "Round 11 Foundations, the renderer split: animated tiles (volcanoes, fires, the smoke and sprites of working buildings)."
   },
   {
@@ -976,13 +976,13 @@
   {
    "path": "src/rendering/layers/traffic.ts",
    "folder": "rendering",
-   "lines": 124,
+   "lines": 126,
    "about": "Round 11 Foundations, the renderer split: the traffic derived from real infrastructure and trade (ships on sea routes, trains, street traffic, aircraft, rockets) and the weather (rain and snow where the climate is wet)."
   },
   {
    "path": "src/rendering/layers/types.ts",
    "folder": "rendering",
-   "lines": 30,
+   "lines": 33,
    "about": "Round 11 Foundations: the frame view every layer draws from, and the layer contract."
   },
   {
@@ -1052,9 +1052,15 @@
    "about": "Round 7: WorldBox-style pixel caching."
   },
   {
+   "path": "src/rendering/quality.ts",
+   "folder": "rendering",
+   "lines": 76,
+   "about": "Graphics quality (round 11 Task 10)."
+  },
+  {
    "path": "src/rendering/renderer.ts",
    "folder": "rendering",
-   "lines": 224,
+   "lines": 229,
    "about": "Frame renderer: the frame loop and the public API."
   },
   {
@@ -1216,13 +1222,13 @@
   {
    "path": "src/ui/game/FrameReadout.tsx",
    "folder": "ui",
-   "lines": 34,
+   "lines": 37,
    "about": ""
   },
   {
    "path": "src/ui/game/Game.tsx",
    "folder": "ui",
-   "lines": 390,
+   "lines": 402,
    "about": ""
   },
   {
@@ -1324,7 +1330,7 @@
   {
    "path": "src/ui/screens/SettingsScreen.tsx",
    "folder": "ui",
-   "lines": 120,
+   "lines": 133,
    "about": ""
   },
   {
@@ -1792,6 +1798,11 @@
    "about": "Round 7: WorldBox-style pixel caching."
   },
   {
+   "path": "tests/rendering/quality.test.ts",
+   "cases": 9,
+   "about": "Round 11 Task 10: the Graphics quality guard, the stable Low halving and the device budgets."
+  },
+  {
    "path": "tests/rendering/silhouette.test.ts",
    "cases": 7,
    "about": "Round 11 Foundations, Task 8: city silhouettes at the far tier."
@@ -1898,7 +1909,7 @@
   },
   {
    "path": "tests/ui/prefs.test.ts",
-   "cases": 1,
+   "cases": 2,
    "about": "Round 11 Foundations: the Show frame rate preference is a validated boolean, off by default."
   },
   {
