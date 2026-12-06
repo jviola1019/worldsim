@@ -15,13 +15,15 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { ALL_SPRITES } from '../src/rendering/art/index';
-import { PALETTE, teamShades } from '../src/rendering/art/palette';
+import { PALETTE, hexToRgb, teamShades } from '../src/rendering/art/palette';
 import { validateSheet } from '../src/rendering/art/types';
 import { rasterizeSprite } from '../src/rendering/art/raster';
 import { drawText, textWidth, FONT_H } from './pixel-font';
 import { encodePng } from './png';
 import { SPORTS_VENUES } from '../src/rendering/art/select';
 import { CLOSE_PX, paintTile } from '../src/rendering/painters/index';
+import { overviewRgb } from '../src/rendering/painters/terrain';
+import { silhouetteRects, SILHOUETTE_OUTLINE } from '../src/rendering/silhouette';
 import { TERRAIN } from '../src/world/terrain';
 
 const args = process.argv.slice(2);
@@ -214,7 +216,11 @@ function renderPainters(out: string): void {
   const LABEL_W = 200;
   const HEAD = 16;
   const W = PAD * 2 + LABEL_W + MASKS.length * CELL;
-  const H = PAD * 2 + HEAD + TERRAIN.length * CELL;
+  // Task 8: the placeholder nature the close layer draws at x4 (veg.* sprites, frame 0), in rows under the painter tiles
+  const NATURE = Object.keys(ALL_SPRITES).filter((id) => id.startsWith('veg.')).sort();
+  const NS = 4, NCELL = 16 * NS + 8, NPER = Math.floor((W - PAD * 2) / NCELL);
+  const NTOP = PAD + HEAD + TERRAIN.length * CELL + 30;
+  const H = NTOP + Math.ceil(NATURE.length / NPER) * NCELL + PAD;
   const px = new Uint8Array(W * H * 4);
   const set = (x: number, y: number, rgb: [number, number, number]) => {
     if (x < 0 || y < 0 || x >= W || y >= H) return;
@@ -240,12 +246,74 @@ function renderPainters(out: string): void {
         }
     });
   }
+  drawText(px, W, H, 'Placeholder nature (veg.*, x4, frame 0)', PAD, NTOP - 22, 2, [240, 214, 140]);
+  NATURE.forEach((id, k) => {
+    const def = ALL_SPRITES[id];
+    const img = rasterizeSprite(def);
+    const x0 = PAD + (k % NPER) * NCELL + 4;
+    const y0 = NTOP + Math.floor(k / NPER) * NCELL + 4;
+    for (let y = 0; y < def.h; y++)
+      for (let x = 0; x < def.w; x++) {
+        const o = (y * img.width + x) * 4;
+        if (img.data[o + 3] === 0) continue;
+        for (let dy = 0; dy < NS; dy++)
+          for (let dx = 0; dx < NS; dx++) set(x0 + x * NS + dx, y0 + y * NS + dy, [img.data[o], img.data[o + 1], img.data[o + 2]]);
+      }
+  });
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, encodePng(W, H, px));
-  console.log(`wrote ${out} (${W}x${H}), ${TERRAIN.length} terrains x ${MASKS.length} edge masks`);
+  console.log(`wrote ${out} (${W}x${H}), ${TERRAIN.length} terrains x ${MASKS.length} edge masks, ${NATURE.length} nature sprites`);
 }
 
-if (args.includes('--painters')) renderPainters(opt('--out') ?? 'docs/images/sprites/painters.png');
+/**
+ * Task 8, far tier: each terrain's overview swatch (the mid shade of its ramp), and the city silhouettes by band,
+ * at era 3 (top row) and era 9 (bottom row). The body colour is a sample nation colour.
+ */
+function renderFar(out: string): void {
+  const COLS = 3, CELL_W = 300, CELL_H = 40, SW = 28, HEAD = 20, SIL = 96, S = 3;
+  const rows = Math.ceil(TERRAIN.length / COLS);
+  const silTop = PAD + HEAD + rows * CELL_H + 40;
+  const W = PAD * 2 + COLS * CELL_W;
+  const H = silTop + 2 * SIL + PAD;
+  const px = new Uint8Array(W * H * 4);
+  const set = (x: number, y: number, rgb: readonly number[]) => {
+    if (x < 0 || y < 0 || x >= W || y >= H) return;
+    const i = (y * W + x) * 4;
+    px[i] = rgb[0];
+    px[i + 1] = rgb[1];
+    px[i + 2] = rgb[2];
+    px[i + 3] = 255;
+  };
+  const fill = (x: number, y: number, w: number, h: number, rgb: readonly number[]) => {
+    for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) set(xx, yy, rgb);
+  };
+  fill(0, 0, W, H, [20, 24, 36]);
+  drawText(px, W, H, 'Overview: mid shade of each terrain ramp', PAD, PAD, 2, [240, 214, 140]);
+  TERRAIN.forEach((def, i) => {
+    const x = PAD + (i % COLS) * CELL_W;
+    const y = PAD + HEAD + Math.floor(i / COLS) * CELL_H;
+    fill(x, y, SW, SW, overviewRgb(def.id));
+    drawText(px, W, H, def.name, x + SW + 8, y + 10, 2, [230, 230, 236]);
+  });
+  drawText(px, W, H, 'City silhouettes: smallest to largest band; era 3 (top), era 9 (bottom)', PAD, silTop - 24, 2, [240, 214, 140]);
+  for (let band = 0; band < 5; band++)
+    for (let row = 0; row < 2; row++) {
+      const era = row === 0 ? 3 : 9;
+      const cx = PAD + band * SIL + SIL / 2;
+      const base = silTop + row * SIL + SIL - 12;
+      for (const r of silhouetteRects(band, era)) fill(cx + r.x * S - S, base + r.y * S - S, (r.w + 2) * S, (r.h + 1) * S, hexToRgb(SILHOUETTE_OUTLINE));
+      for (const r of silhouetteRects(band, era)) fill(cx + r.x * S, base + r.y * S, r.w * S, r.h * S, [201, 70, 61]);
+    }
+  mkdirSync(dirname(out), { recursive: true });
+  writeFileSync(out, encodePng(W, H, px));
+  console.log(`wrote ${out} (${W}x${H}), ${TERRAIN.length} overview swatches, 10 silhouettes`);
+}
+
+const TIER = opt('--tier');
+if (TIER === 'far') renderFar(opt('--out') ?? 'docs/images/sprites/tier-far.png');
+else if (TIER === 'mid') render(['ter', 'mtn', 'veg', 'bld.res', 'bld.dist'], opt('--out') ?? 'docs/images/sprites/tier-mid.png');
+else if (TIER === 'close') renderPainters(opt('--out') ?? 'docs/images/sprites/tier-close.png');
+else if (args.includes('--painters')) renderPainters(opt('--out') ?? 'docs/images/sprites/painters.png');
 else {
   render(orderedGroups, OUT);
   if (SPLIT) for (const g of orderedGroups) render([g], `tools/output/contact-${g.replace(/[^a-z0-9]/gi, '_')}.png`);

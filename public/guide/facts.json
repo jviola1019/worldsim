@@ -1,16 +1,16 @@
 {
  "generated": "2026-12-06",
  "totals": {
-  "srcFiles": 174,
-  "srcLines": 47085,
-  "testFiles": 103,
-  "testCases": 764
+  "srcFiles": 175,
+  "srcLines": 47225,
+  "testFiles": 105,
+  "testCases": 777
  },
  "folders": [
   {
    "name": "rendering",
-   "files": 53,
-   "lines": 20662,
+   "files": 54,
+   "lines": 20802,
    "deps": {
     "sim": 26,
     "world": 18,
@@ -802,13 +802,13 @@
   {
    "path": "src/rendering/art/index.ts",
    "folder": "rendering",
-   "lines": 40,
+   "lines": 47,
    "about": "Sprite registry: merges every sheet into one id -> SpriteDef map."
   },
   {
    "path": "src/rendering/art/palette.ts",
    "folder": "rendering",
-   "lines": 235,
+   "lines": 247,
    "about": "EPOCH master palette."
   },
   {
@@ -838,7 +838,7 @@
   {
    "path": "src/rendering/art/types.ts",
    "folder": "rendering",
-   "lines": 68,
+   "lines": 70,
    "about": "Pixel-art sprite definition format."
   },
   {
@@ -952,13 +952,13 @@
   {
    "path": "src/rendering/layers/ground.ts",
    "folder": "rendering",
-   "lines": 61,
+   "lines": 62,
    "about": "Round 11 Foundations, the renderer split: the ground."
   },
   {
    "path": "src/rendering/layers/marks.ts",
    "folder": "rendering",
-   "lines": 165,
+   "lines": 188,
    "about": "Round 11 Foundations, the renderer split: the marks the game and the player put on the map: the highlight ring, the sick-town markers, the selection outline, the tool brush and the hover hand."
   },
   {
@@ -1018,7 +1018,7 @@
   {
    "path": "src/rendering/painters/terrain.ts",
    "folder": "rendering",
-   "lines": 187,
+   "lines": 229,
    "about": "Land painters at the close tier (32 px per tile)."
   },
   {
@@ -1036,7 +1036,7 @@
   {
    "path": "src/rendering/pixelCache.ts",
    "folder": "rendering",
-   "lines": 136,
+   "lines": 138,
    "about": "Round 7: WorldBox-style pixel caching."
   },
   {
@@ -1044,6 +1044,12 @@
    "folder": "rendering",
    "lines": 224,
    "about": "Frame renderer: the frame loop and the public API."
+  },
+  {
+   "path": "src/rendering/silhouette.ts",
+   "folder": "rendering",
+   "lines": 51,
+   "about": "Round 11 Foundations, Task 8: city silhouettes at the far tier."
   },
   {
    "path": "src/rendering/terrainLayer.ts",
@@ -1744,6 +1750,11 @@
    "about": "Round 10 addendum: a WorldBox-style pixel hand drops placed people and animals onto the map."
   },
   {
+   "path": "tests/rendering/midRamp.test.ts",
+   "cases": 6,
+   "about": "Round 11 Foundations, Task 8: the mid and far tiers on the style-bible ramps."
+  },
+  {
    "path": "tests/rendering/painters.test.ts",
    "cases": 14,
    "about": "Round 11 Foundations, Task 6: the 32-px terrain and water painters, the edge masks and the LRU tile cache."
@@ -1757,6 +1768,11 @@
    "path": "tests/rendering/pixelCache.test.ts",
    "cases": 4,
    "about": "Round 7: WorldBox-style pixel caching."
+  },
+  {
+   "path": "tests/rendering/silhouette.test.ts",
+   "cases": 7,
+   "about": "Round 11 Foundations, Task 8: city silhouettes at the far tier."
   },
   {
    "path": "tests/rendering/sprites.test.ts",
@@ -1997,7 +2013,7 @@
   },
   {
    "path": "tools/contact-sheet.ts",
-   "lines": 253,
+   "lines": 303,
    "about": "Labelled contact sheet of EVERY registered sprite (all frames), grouped by family, for visual review of the pixel art."
   },
   {

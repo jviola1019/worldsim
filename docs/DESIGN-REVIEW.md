@@ -17,6 +17,26 @@ Scope: what a player sees that changed. Most round-11 Part 1 work changed number
 - **Whole-world look.** The round-10 plan put units, buildings, trees and labels against the same size, depth and spacing concepts in a "Task 10" design pass. No record of that pass is in these docs, so it is open.
 - **Accessibility gap in the map.** Map placement has no keyboard path (WCAG 2.1.1). It is listed for the round-11 WCAG work (`docs/STATUS.md`, Round 11 founders).
 
+### R11 Foundations (tiers)
+
+Round 11 Task 8. Captures: `docs/data/round11/perf/shots-before-t8/` (1ff7465, before) and `shots-after-mid/` (after), both from `tools/render-shots.mjs`. Sheets: `docs/images/sprites/tier-far.png`, `tier-mid.png`, `tier-close.png`. Critique against `docs/design/STYLE-BIBLE.md` (design-critique skill, 2026-12-05). Contrast: the WCAG 2.2 AA text rules (1.4.3) do not apply to map art, which carries no text of its own. The non-text rule (1.4.11, 3:1) applies only to graphics needed to identify content. The settlement name labels carry identity, so the silhouettes are supporting marks.
+
+| Finding | Tier | Evidence | Disposition |
+|---|---|---|---|
+| Lake and shallow sea had the same overview colour (`#7cc3ea`, both `waterShallow` mid). | must | tier-far.png, rows 2 and 3 | Fixed: LAKE on its own `lake` ramp (mid `#5aa6d2`). Test: SHALLOW/LAKE and DEEP/OCEAN at least 24 RGB apart (tests/rendering/midRamp.test.ts). |
+| Hamlet silhouettes (under 100 people) covered most of the far overview at zoom 2.0: about one block per village, hiding the coast and relief. | must | shots-after-mid/zoom-2.0.png (first draft) | Fixed: band 0 is not drawn at far tier (marks.ts drawSilhouettes). Bands 1 to 4 remain. |
+| Contact sheet caption printed the digit 0 as a box (the pixel font has no zero glyph). | must (tool) | tier-far.png, silhouette caption | Fixed: caption reworded. The font gap itself is recorded below. |
+| Deep ocean turned lighter in the first mid draft (the centred rank rule pushed two-letter sprites one shade up). | must | shots-after-mid zoom-8.6 (first draft) | Fixed: the rank rule uses floor, so two-letter sprites keep the old darkness; OCEAN has its own `ocean` ramp. The mid tier now matches the before capture on water. |
+| Settlement body (nation colour) against the overview: sample red `#c9463d` on grass `#6aac47` is 1.7:1; the outline `#2b2534` on the same grass is 5.4:1. On deep ocean both are about 1.8:1 (settlements sit on land). | should | computed from the hex values (relative luminance) | Not fixed. The outline carries the edge. Nation colours differ per nation, so the owner question is whether nation colour must reach 3:1 on every overview ground. Sub-project 2. |
+| Mountains now paint on the violet-grey rock ramp (mid `#716a7a`), so they read cooler than the warm `#8a8070` they replaced. | should | shots-after-mid zoom-8.6 | Not fixed. The close painter also uses the rock ramp, so a warm mountain ramp is a painter change for sub-project 2. |
+| Mixed-family sprites: hills, swamp, steppe and tundra letters are rank-spread onto their terrain's one ramp, so hills (`Xijk`) take the stone ramp and read grey-brown, not green. Not checked close up. | should | tier-mid.png (hills rows) | Not fixed. Hills and mountains now share a warm-grey family at mid. Sub-project 2 to decide the hills material. |
+| Shallow sea and glacier are both pale blue at overview. | later | tier-far.png | Recorded. |
+| Far-tier silhouettes differ by band and era only, with one nation colour per settlement and no roof detail. | later | tier-far.png | Recorded for sub-project 2 (WorldBox-style zoom art). |
+| Pixel font has no glyph for the digit 0; any caption with 0 needs a different word. | later (tool) | tier-far.png | Recorded. |
+| The close sheet is the painter sheet only. The brief asked for placeholder nature too; not added. | later | tier-close.png | Recorded as a Task 8 deviation. |
+
+Look-alikes at overview (ruling 3): tundra/steppe/savanna, volcanic/ash, alien soil/alien meadow, jungle/forest and taiga/forest now differ by at least 24 RGB units. Residual look-alikes not in the ruling: deep/ocean (about 26 apart) and beach/desert (about 31 apart).
+
 ## R10. Round 10: medium-themed feed, era typography, accessibility audit (2026-11-24)
 
 **Scope:**

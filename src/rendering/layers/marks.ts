@@ -10,6 +10,7 @@ import { sickMarker } from '../fxMotion';
 import { sickMarkerY } from '../fxLayout';
 import type { DataSink, Layer, View } from './types';
 import { unitScaleOf } from './util';
+import { drawSilhouette, silhouetteBand, SILHOUETTE_OUTLINE } from '../silhouette';
 
 export interface Brush {
   x: number;
@@ -32,13 +33,35 @@ export class MarksLayer implements Layer {
     this.sim = sim;
   }
 
-  /** Order as drawn: the highlight ring, sick towns, the selection, the tool brush, the hover hand. */
+  /** Order as drawn: the far-tier silhouettes, the highlight ring, sick towns, the selection, the tool brush, the hover hand. */
   draw(ctx: CanvasRenderingContext2D, view: View): void {
+    this.drawSilhouettes(ctx, view);
     this.drawHighlight(ctx, view);
     this.drawSickTowns(ctx, view);
     this.drawSelection(ctx, view);
     this.drawBrush(ctx, view);
     this.drawHoverHand(ctx, view);
+  }
+
+  /**
+   * Task 8: far tier only. Each settlement's skyline sits on its overview pixel, in CSS px (the context is reset to the
+   * device scale, so the blocks are crisp). Off-screen settlements are skipped.
+   */
+  private drawSilhouettes(ctx: CanvasRenderingContext2D, view: View): void {
+    if (view.tier !== 'far') return;
+    const { cam } = view;
+    ctx.save();
+    ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+    for (const s of this.sim.w.settlements.values()) {
+      const sx = ((s.x + 0.5) * TILE - cam.x) * cam.zoom + cam.viewW / 2;
+      const sy = ((s.y + 0.5) * TILE - cam.y) * cam.zoom + cam.viewH / 2;
+      if (sx < -20 || sy < -40 || sx > cam.viewW + 20 || sy > cam.viewH + 20) continue;
+      const band = silhouetteBand(s.pop);
+      if (band === 0) continue; // hamlets (under 100 people) are most of the count and hid the terrain at far zoom
+      const civ = this.sim.w.civs.get(s.civId);
+      drawSilhouette(ctx, band, civ?.era ?? 0, sx, sy, civ?.color ?? '#ece2c8', SILHOUETTE_OUTLINE);
+    }
+    ctx.restore();
   }
 
   /** The ring a clicked place flashes (it fades in its last 1 s). */
