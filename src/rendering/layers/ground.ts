@@ -38,10 +38,11 @@ export class GroundLayer implements Layer {
     const ccy = cam.y / (CHUNK * TILE);
     const d2 = (a: number) => ((a % cxN) - ccx) ** 2 + (Math.floor(a / cxN) - ccy) ** 2;
     const sorted = [...wanted].sort((a, b) => d2(a) - d2(b));
-    const onLayer = sorted.filter((k) => !covered(k));
+    const coveredSet = new Set(sorted.filter((k) => covered(k))); // covered(k) is evaluated once per chunk
+    const onLayer = sorted.filter((k) => !coveredSet.has(k));
     if (onLayer.length) this.layer.refresh(onLayer, 4);
     for (const k of wanted) {
-      if (covered(k)) continue;
+      if (coveredSet.has(k)) continue;
       const x = (k % cxN) * CHUNK * TILE;
       const y = Math.floor(k / cxN) * CHUNK * TILE;
       const c = this.layer.get(k);

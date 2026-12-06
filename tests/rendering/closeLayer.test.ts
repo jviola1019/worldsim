@@ -93,7 +93,7 @@ describe('the chunk plan', () => {
 });
 
 describe('the layer cache', () => {
-  it('setSim (a new layer) and invalidateAll both leave nothing cached', () => {
+  it('invalidateAll empties the cache, and a new layer for a new sim starts empty', () => {
     const sim = world();
     const layer = new CloseLayer(sim, noAtlas, () => undefined, stubCanvas);
     layer.refresh([0, 1, 2], 3);
