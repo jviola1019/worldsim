@@ -115,3 +115,76 @@ export function mutedTeamShades(mainHex: string): { T: string; U: string; V: str
   const [nr, ng, nb] = [0x9a, 0x8f, 0x86];
   return teamShades(rgbToHex(r * 0.35 + nr * 0.65, g * 0.35 + ng * 0.65, b * 0.35 + nb * 0.65));
 }
+
+/**
+ * Round 11 style bible (docs/design/STYLE-BIBLE.md). Each material ramp runs darkest first, has 4-6
+ * shades and strictly rising relative luminance. Ramps for materials that already exist in PALETTE
+ * (grass, dry grass, sand, stone, timber, snow, water) keep those hex values, so the mid tier does not
+ * jump colour. Painters index a ramp directly, e.g. RAMPS.grass[2].
+ */
+export type Material =
+  | 'grass' | 'dryGrass' | 'sand' | 'stone' | 'rock' | 'snow' | 'timber' | 'thatch' | 'terracotta' | 'slate'
+  | 'brick' | 'concrete' | 'glass' | 'waterDeep' | 'waterShallow' | 'foam' | 'ice' | 'soil' | 'ash' | 'alien'
+  | 'crystal' | 'corrupt';
+
+export const RAMPS: Readonly<Record<Material, readonly string[]>> = {
+  grass: ['#23592f', '#3a8238', '#6aac47', '#a6d264', '#d9ec96'],
+  dryGrass: ['#3e5234', '#5c7a46', '#8a9a5a', '#b5b272', '#d6cf8c'],
+  sand: ['#7d6536', '#a88a4b', '#d7bd78', '#efdfa8', '#faf3d6'],
+  stone: ['#4a443c', '#6e655a', '#978c7c', '#c3b8a3', '#dcd3c2'],
+  rock: ['#2b2534', '#4b4455', '#716a7a', '#9d96a3'],
+  snow: ['#9d96a3', '#c8c2c9', '#edeaec', '#ffffff'],
+  timber: ['#2f1c13', '#51301e', '#794a2b', '#a16a3b', '#c99159'],
+  thatch: ['#5e4319', '#8f6b2b', '#bd9440', '#dcb866'],
+  terracotta: ['#5a2a1a', '#8a3f25', '#b8593a', '#d98055', '#eaa77e'],
+  slate: ['#1f2a36', '#34445a', '#4f637a', '#6f8298', '#93a4b6'],
+  brick: ['#4a1d17', '#7a2f24', '#a8432f', '#c96a4e'],
+  concrete: ['#4c4f52', '#6d7074', '#8f9296', '#b3b6b9', '#d4d6d8'],
+  glass: ['#1d4f63', '#2f7890', '#4fa3c0', '#8fd0e6', '#c9f0fa'],
+  waterDeep: ['#081a38', '#0e2449', '#173f78', '#2b6cb0'],
+  waterShallow: ['#2b6cb0', '#4fa3dc', '#7cc3ea', '#9fdcf0'],
+  foam: ['#7cc3ea', '#9fdcf0', '#c9ecf7', '#f2fbfd'],
+  ice: ['#5a9ab8', '#7fbcd6', '#9fdcf0', '#cdeff9', '#eefaff'],
+  soil: ['#2e2218', '#4a3626', '#6b4f38', '#8f6f52'],
+  ash: ['#4b4455', '#716a7a', '#9d96a3', '#c8c2c9'],
+  alien: ['#3a2550', '#6b3f8f', '#a77fcf', '#c9aee6'],
+  crystal: ['#2a4a6e', '#4f7fb0', '#9fb8e0', '#d6e6ff'],
+  corrupt: ['#2a0f1e', '#5e1620', '#9b2730', '#6b3f8f'],
+};
+
+/** Shade i of a material ramp as [r, g, b] (0-255). Index 0 is the darkest. */
+export function shade(m: Material, i: number): [number, number, number] {
+  return hexToRgb(RAMPS[m][i]);
+}
+
+/** Per-era accent colours (one set per era index, matching ERA_NAMES in technology/techData.ts). */
+export const ERA_ACCENTS: readonly (readonly string[])[] = [
+  ['#8a6d4b', '#c9b08a'], // 0 (no era)
+  ['#6b5a3e', '#a88c5f'], // 1 Prehistoric
+  ['#8a9a3a', '#c8d070'], // 2 Agricultural
+  ['#b07a2e', '#e0b56a'], // 3 Bronze & Early Urban
+  ['#9b2730', '#e8c034'], // 4 Iron & Classical
+  ['#3a4a8c', '#b8a04a'], // 5 Medieval
+  ['#6b3f8f', '#d9b35a'], // 6 Renaissance & Exploration
+  ['#4b5a6b', '#b5652f'], // 7 Early Industrial
+  ['#3e4a52', '#c2703c'], // 8 Late Industrial
+  ['#2b6cb0', '#e8e0d0'], // 9 Early Modern
+  ['#2f4f6f', '#9fdcf0'], // 10 Atomic & Space
+  ['#3fd6e0', '#7d93a8'], // 11 Digital
+  ['#3fd6e0', '#a77fcf'], // 12 Near Future
+  ['#b9fbff', '#6b3f8f'], // 13 Advanced Future
+  ['#0e2449', '#b9fbff'], // 14 Spacefaring
+  ['#a77fcf', '#3fd6e0'], // 15 Speculative
+];
+
+/**
+ * Tints as [r, g, b, a]: rgb 0-255, alpha 0-1 (ready for fillStyle with rgba).
+ * night, dawn, dusk, winter and autumn overlays.
+ */
+export const TINTS = {
+  night: [20, 30, 70, 0.45],
+  dawn: [255, 160, 90, 0.18],
+  dusk: [200, 90, 40, 0.2],
+  winter: [190, 210, 230, 0.12],
+  autumn: [200, 120, 40, 0.1],
+} as const satisfies Record<string, readonly [number, number, number, number]>;
