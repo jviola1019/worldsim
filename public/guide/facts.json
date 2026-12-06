@@ -4,7 +4,7 @@
   "srcFiles": 177,
   "srcLines": 47374,
   "testFiles": 107,
-  "testCases": 798
+  "testCases": 802
  },
  "folders": [
   {
@@ -1403,7 +1403,7 @@
  "tests": [
   {
    "path": "tests/assets/manifest.test.ts",
-   "cases": 5,
+   "cases": 9,
    "about": ""
   },
   {
