@@ -9,15 +9,18 @@
 import type { Sim } from '../sim/context';
 import type { Atlas } from './atlas';
 import { BLDF, HAZARD, type TileMap } from '../world/tilemap';
-import { TERRAIN, T, type TerrainId } from '../world/terrain';
+import { TERRAIN, T, isWaterTerrain, type TerrainId } from '../world/terrain';
 import { hash3 } from '../core/rng';
 import { CLOSE_PX, PainterCache, VARIANTS, edgeMask, riverLevel } from './painters/index';
 import { blockContext, blockSignature, isDetailTile } from './cityBlocks';
 import { BlockPainter, DCHUNK, DPAD, DetailCache, detailChunksOf } from './cityLayer';
 import { FrameStats } from './frameStats';
+import { drawOps, networkOps, radiationOf, RADIATION_TINT, smogColor, smogOf, type NetOp } from './networks';
 
 /** Placeholder scale of the map sprites at close zoom (sub-project 2 replaces them with 32-px art). */
 const SPRITE_SCALE = 4;
+/** The mid layer draws 8 px per tile; the close layer draws the same line networks at this scale (32 px per tile). */
+const LINE_SCALE = CLOSE_PX / 8;
 /** Seeds of the per-tile hashes (kept apart from the mid layer's, so the two never line up by accident). */
 const VARIANT_SEED = 91;
 /** Spare canvases kept for reuse; the rest go to the garbage collector. */
@@ -38,6 +41,11 @@ export interface TileEntry {
   /** A city district: drawn as its close-up block. */
   city: boolean;
   blockSig: number;
+  /** Road and rail tiers, the smog band and radiation: the mid layer's line networks and tints (networks.ts). */
+  road: number;
+  rail: number;
+  smog: number;
+  rad: boolean;
 }
 
 /** The nature sprite of an empty land tile: the same rules as the mid layer's, minus the sprites it draws elsewhere. */
@@ -83,6 +91,10 @@ export function planChunk(sim: Sim, k: number): TileEntry[] {
         bld: m.bld[i],
         city,
         blockSig: c ? blockSignature(c) : 0,
+        road: m.roadTier(i),
+        rail: m.railTier(i),
+        smog: smogOf(m, i),
+        rad: radiationOf(m, i),
       });
     }
   return out;
@@ -94,6 +106,7 @@ export function planSignature(es: readonly TileEntry[]): number {
   const mix = (v: number) => { h = Math.imul(h ^ v, 16777619); };
   for (const e of es) {
     mix(e.terrain); mix(e.mask); mix(e.variant); mix(e.river); mix(e.bld); mix(e.blockSig); mix(e.city ? 1 : 0);
+    mix(e.road); mix(e.rail); mix(e.smog); mix(e.rad ? 1 : 0);
     if (e.nature) for (let c = 0; c < e.nature.length; c++) mix(e.nature.charCodeAt(c));
     mix(0x100); // separates one tile's fields from the next
   }
@@ -229,6 +242,7 @@ export class CloseLayer {
     const x0 = (k % this.cx) * DCHUNK, y0 = Math.floor(k / this.cx) * DCHUNK;
     const es = planChunk(this.sim, k);
     this.sig[k] = planSignature(es);
+    const ops: NetOp[] = [];
     // 1. the painted ground of every tile, assembled in one buffer and put once (rows of 32 px per tile)
     const W = DCHUNK * CLOSE_PX;
     const ground = ctx.createImageData(W, W);
@@ -238,6 +252,17 @@ export class CloseLayer {
       for (let r = 0; r < CLOSE_PX; r++) ground.data.set(img.data.subarray(r * CLOSE_PX * 4, (r + 1) * CLOSE_PX * 4), ((by + r) * W + bx) * 4);
     }
     ctx.putImageData(ground, 0, DPAD);
+    // 1b. the land tints (smog, radiation) as the mid layer draws them over the ground
+    for (const e of es) {
+      if (isWaterTerrain(e.terrain)) continue;
+      const ox = (e.x - x0) * CLOSE_PX, oy = (e.y - y0) * CLOSE_PX + DPAD;
+      if (e.smog) { ctx.fillStyle = smogColor(e.smog); ctx.fillRect(ox, oy, CLOSE_PX, CLOSE_PX); }
+      if (e.rad) { ctx.fillStyle = RADIATION_TINT; ctx.fillRect(ox, oy, CLOSE_PX, CLOSE_PX); }
+    }
+    // 1c. the rivers, roads and rails: the mid layer's rules (networks.ts), drawn at LINE_SCALE
+    for (const e of es) {
+      drawOps(ctx, networkOps(m, e.x, e.y, ops), (e.x - x0) * CLOSE_PX, (e.y - y0) * CLOSE_PX + DPAD, LINE_SCALE);
+    }
     // 2. nature, then the buildings that are not city blocks (the 2×2 parts are drawn with their anchor)
     for (const e of es) {
       const ox = (e.x - x0) * CLOSE_PX, oy = (e.y - y0) * CLOSE_PX + DPAD;

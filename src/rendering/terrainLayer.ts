@@ -18,6 +18,7 @@ import { DX8, DY8 } from '../core/math';
 import { sportsVenueSprite, eraVenueSprite, airportSprite, portSprite, housingStyleForEthos, type Sport } from './art/select';
 import type { SportKey } from '../culture/sports';
 import { isDetailTile } from './cityBlocks';
+import { ROAD_COLORS, RADIATION_TINT, drawOps, networkOps, smogColor, type NetOp } from './networks';
 import { ChunkSweep, chunkRect, paintOverview, OVERVIEW_GROW } from './pixelCache';
 
 /** Which venue sprite each simulated sport plays in. */
@@ -28,7 +29,6 @@ const SPORT_VENUE: Record<SportKey, Sport> = {
 
 export const PAD = 24; // overhang padding above each chunk (px)
 
-const ROAD_COLORS = ['', '#a98b62', '#9b8466', '#7d7a78', '#5f5d63'];
 
 export class TerrainLayer {
   chunks: (HTMLCanvasElement | null)[];
@@ -193,11 +193,11 @@ export class TerrainLayer {
           }
           const smog = pollutionLook(m.pollution[i]);
           if (smog) {
-            ctx.fillStyle = `rgba(70,60,50,${smog * 0.05})`;
+            ctx.fillStyle = smogColor(smog);
             ctx.fillRect(px, py, 8, 8);
           }
           if (m.hazard[i] & HAZARD.RADIATION) {
-            ctx.fillStyle = 'rgba(120,200,60,0.18)';
+            ctx.fillStyle = RADIATION_TINT;
             ctx.fillRect(px, py, 8, 8);
           }
         } else if (def.key === 'SHALLOW' || def.key === 'LAKE') {
@@ -214,44 +214,13 @@ export class TerrainLayer {
           }
         }
       }
-    // pass 2: rivers, roads, rails (line networks)
+    // pass 2: rivers, roads, rails (line networks, networks.ts)
+    const ops: NetOp[] = [];
     for (let y = y0; y < y1; y++)
       for (let x = x0; x < x1; x++) {
         const i = y * m.w + x;
-        const cx = (x - x0) * TILE + 4;
-        const cy = (y - y0) * TILE + 4 + PAD;
-        if (m.river[i] > 0 && m.isLand(i)) {
-          const d = m.flow[i];
-          const w = m.river[i] > 60 ? 3 : m.river[i] > 20 ? 2 : 1;
-          ctx.fillStyle = '#3f86c8';
-          ctx.fillRect(cx - (w >> 1), cy - (w >> 1), w, w);
-          if (d >= 0) line(ctx, cx, cy, cx + DX8[d] * 8, cy + DY8[d] * 8, w, '#3f86c8');
-        }
-        const road = m.roadTier(i);
-        const rail = m.railTier(i);
-        if (road || rail) {
-          for (let d = 0; d < 4; d++) {
-            const dir = d * 2; // E,S,W,N
-            const nx = x + DX8[dir];
-            const ny = y + DY8[dir];
-            if (!m.inBounds(nx, ny)) continue;
-            const j = ny * m.w + nx;
-            if (road && (m.roadTier(j) || m.bld[j])) {
-              line(ctx, cx, cy, cx + DX8[dir] * 4, cy + DY8[dir] * 4, road >= 4 ? 3 : 2, ROAD_COLORS[road]);
-              // round 7: highways read as highways: a dashed centre line on paved roads, a pale median on divided
-              // highways (only tile fields decide, so the cached chunk never goes stale; future transit decks are
-              // drawn by the close-up blocks, whose signature includes the era style)
-              if (road >= 3 && (road >= 4 || (x + y) % 2 === 0)) line(ctx, cx, cy, cx + DX8[dir] * 4, cy + DY8[dir] * 4, 1, road >= 4 ? '#b9b4ab' : '#e8d27a');
-            }
-            if (rail && m.railTier(j)) {
-              line(ctx, cx, cy, cx + DX8[dir] * 4, cy + DY8[dir] * 4, 1, '#3b3340');
-            }
-          }
-          if (road) {
-            ctx.fillStyle = ROAD_COLORS[road];
-            ctx.fillRect(cx - 1, cy - 1, 2, 2);
-          }
-        }
+        networkOps(m, x, y, ops);
+        drawOps(ctx, ops, (x - x0) * TILE, (y - y0) * TILE + PAD);
         // a street between neighbouring city blocks (east and south edges, so each is drawn once)
         if (isDetailTile(m, i)) {
           const tier = m.bldFlags[i] & BLDF.TIER_MASK;
@@ -351,16 +320,5 @@ export class TerrainLayer {
   private ownerColor(i: number): string | undefined {
     const o = this.sim.w.map.owner[i];
     return o ? this.sim.w.civs.get(o)?.color : undefined;
-  }
-}
-
-function line(ctx: CanvasRenderingContext2D, x0: number, y0: number, x1: number, y1: number, w: number, color: string): void {
-  ctx.fillStyle = color;
-  const steps = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
-  const half = w >> 1;
-  for (let s = 0; s <= steps; s++) {
-    const x = Math.round(x0 + ((x1 - x0) * s) / (steps || 1));
-    const y = Math.round(y0 + ((y1 - y0) * s) / (steps || 1));
-    ctx.fillRect(x - half, y - half, w, w);
   }
 }
