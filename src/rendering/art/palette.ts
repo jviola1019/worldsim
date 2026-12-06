@@ -72,6 +72,15 @@ export const PALETTE: Readonly<Record<string, string>> = {
   L: '#b6c8d8',
   G: '#3fd6e0', // cyan glow
   H: '#b9fbff', // bright glow
+  // effect keys (round 11 Task 5): same hex as the grass and white letters that fx.heal/plague/radiation/pall used.
+  // Kept out of ter./mtn./veg. sprites so a terrain recolour cannot touch these effects.
+  I: '#6aac47', // was j
+  J: '#a6d264', // was k
+  R: '#d9ec96', // was l
+  W: '#ffffff', // was 7
+  Z: '#f8e889', // was O
+  v: '#5c7a46', // was X
+  '9': '#8a9a5a', // was Y
   // team color placeholders (neutral fallbacks)
   T: '#c9463d',
   U: '#7a2620',

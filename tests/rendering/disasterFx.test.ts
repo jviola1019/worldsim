@@ -124,7 +124,7 @@ describe('fix round 1: sickness symbol, pall haze, aurora light', () => {
     const k = keys('fx.pall');
     for (const r of RED) expect(k.has(r), r).toBe(false);
     const px = EFFECT_SPRITES['fx.pall'].frames[0].join('').replace(/\./g, '');
-    const greens = [...px].filter((c) => 'Ykl'.includes(c)).length;
+    const greens = [...px].filter((c) => '9JR'.includes(c)).length;
     expect(greens / px.length).toBeGreaterThan(0.6);
   });
 

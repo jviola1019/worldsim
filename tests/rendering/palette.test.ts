@@ -51,6 +51,8 @@ describe('street-scale walkers and traffic', () => {
 import { RAMPS, ERA_ACCENTS, TINTS, shade, PALETTE, type Material } from '../../src/rendering/art/palette';
 import { ERA_NAMES } from '../../src/technology/techData';
 import { ALL_SPRITES } from '../../src/rendering/art/index';
+import { rasterizeSprite } from '../../src/rendering/art/raster';
+import { createHash } from 'crypto';
 
 const MATERIALS: Material[] = ['grass', 'dryGrass', 'sand', 'stone', 'rock', 'snow', 'timber', 'thatch', 'terracotta', 'slate', 'brick', 'concrete', 'glass', 'waterDeep', 'waterShallow', 'foam', 'ice', 'soil', 'ash', 'alien', 'crystal', 'corrupt'];
 const lin = (c: number) => (c /= 255) <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
@@ -80,20 +82,33 @@ describe('material ramps (style bible)', () => {
     expect(shade('grass', 0)).toEqual(hexToRgb(RAMPS.grass[0]));
     expect(shade('waterDeep', 3)).toEqual(hexToRgb(RAMPS.waterDeep[3]));
   });
-  // KNOWN FAILING (round 11 Task 5): fx.heal, fx.plague, fx.radiation and fx.pall draw with grass/dry-grass
-  // palette keys (j, k, l, X, Y). Remapping them is a pixel change, out of scope here. shortcut: it.fails until
-  // those sprites are remapped in their painter task; then flip to it().
-  it.fails('effects keys are not terrain ramp colours (the aurora lesson)', () => {
-    const fxColours = new Set<string>();
+  // Round 11 Task 5 (controller ruling): the four effects that once drew with grass keys now use their own keys.
+  // Terrain recolours (Task 8) can then never touch these effects. The hex check is dropped: the new keys keep the
+  // same hex on purpose (pixel identity), so a hex comparison would fail by design.
+  it('fx.heal, fx.plague, fx.radiation and fx.pall use no letter that a ter./mtn./veg. sprite uses', () => {
+    const terrainKeys = new Set<string>();
     for (const [id, def] of Object.entries(ALL_SPRITES)) {
-      if (!id.startsWith('fx.')) continue;
-      for (const frame of def.frames) for (const row of frame) for (const ch of row) {
-        if (ch !== '.' && ch in PALETTE) fxColours.add(PALETTE[ch]);
-      }
+      if (!/^(ter|mtn|veg)\./.test(id)) continue;
+      for (const f of def.frames) for (const r of f) for (const ch of r) if (ch !== '.') terrainKeys.add(ch);
     }
-    expect(fxColours.size).toBeGreaterThan(0);
-    const terrain = new Set([...RAMPS.grass, ...RAMPS.dryGrass]);
-    for (const c of fxColours) expect(terrain.has(c)).toBe(false);
+    for (const id of ['fx.heal', 'fx.plague', 'fx.radiation', 'fx.pall']) {
+      const keys = new Set<string>();
+      for (const f of ALL_SPRITES[id].frames) for (const r of f) for (const ch of r) if (ch !== '.') keys.add(ch);
+      expect([...keys].filter((k) => terrainKeys.has(k))).toEqual([]);
+    }
+  });
+  it('fx.heal, fx.plague, fx.radiation and fx.pall rasterize byte-identical to base b3d3d2f', () => {
+    // sha256 of rasterizeSprite(...).data at the base commit, before the key remap
+    const base: Record<string, string> = {
+      'fx.heal': '136b140f48994ecdaf97e59cebd036a283ded2e8433f5cc6410e548b770329ed',
+      'fx.plague': '0689f9e81dba763e9119b40e56e79fa3d9473dbabedff795eba1d9f4bd22db9b',
+      'fx.radiation': '3c8249685482fa230e978bfa08faf72d25247e07774e77d9a43b28157714aa28',
+      'fx.pall': 'a07e4b6cf090e85ce527dad9a9d1ee7a55958a685879f91623d9b4f24c8e1eb1',
+    };
+    for (const [id, want] of Object.entries(base)) {
+      const img = rasterizeSprite(ALL_SPRITES[id]);
+      expect(createHash('sha256').update(Buffer.from(img.data)).digest('hex'), id).toBe(want);
+    }
   });
 });
 

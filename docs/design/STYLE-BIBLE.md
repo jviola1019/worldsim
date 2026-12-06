@@ -81,7 +81,8 @@ Use the ramps as follows:
 ## 8. Effects
 
 - Effects (`fx.*`) must not reuse terrain colours. The aurora lesson: a glow that shares the grass shades disappears on grass.
-- The test `effects keys are not terrain ramp colours` checks this. It is marked as a known failure until four effect sprites are remapped. See section 10.
+- The four effects that drew with grass keys (`fx.heal`, `fx.plague`, `fx.radiation`, `fx.pall`) now use their own keys (`I`, `J`, `R`, `W`, `Z`, `v`, `9`). Their pixels are unchanged. A test checks that they share no key with a terrain or vegetation sprite.
+- Other effects still share keys with terrain. See section 10.
 
 ## 9. Per-tier content
 
@@ -93,7 +94,7 @@ Use the ramps as follows:
 
 ## 10. Known gaps
 
-- `fx.heal`, `fx.plague`, `fx.radiation` and `fx.pall` use grass and dry-grass palette keys (`j`, `k`, `l`, `X`, `Y`). They need remapping. This is a pixel change, so it waits for its own task.
+- 41 other `fx.*` sprites still share keys with terrain and vegetation sprites. Most share white (`7`, `6`, `5`) or orange and yellow (`O`, `f`, `F`). A Task 8 recolour of those letters would also recolour them. Remapping them is a pixel-neutral change that needs its own decision.
 
 ## 11. Licence and originality
 

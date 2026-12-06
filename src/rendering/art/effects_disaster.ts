@@ -216,9 +216,9 @@ const SICKBED = [
 function pallFrame(f: number): string[] {
   const c = canvas(24, 12);
   const dx = [0, 1, 0][f];
-  cloud(c, [[5.5 + dx, 6.5, 3.8], [12 - dx, 5.2, 4.6], [18.5 + dx, 6.8, 3.8], [8.5 - dx, 8.6, 3.2], [15.5 + dx, 8.6, 3.2]], { s: 'Y', m: 'k', l: 'l' });
+  cloud(c, [[5.5 + dx, 6.5, 3.8], [12 - dx, 5.2, 4.6], [18.5 + dx, 6.8, 3.8], [8.5 - dx, 8.6, 3.2], [15.5 + dx, 8.6, 3.2]], { s: '9', m: 'J', l: 'R' });
   // a ragged, drifting edge: a few wisps off the veil's rim
-  for (const [x, y] of [[1 + dx, 7], [22 - dx, 6], [4 - dx, 3], [20 + dx, 3]]) plot(c, x, y, 'Y');
+  for (const [x, y] of [[1 + dx, 7], [22 - dx, 6], [4 - dx, 3], [20 + dx, 3]]) plot(c, x, y, '9');
   return rowsOf(c);
 }
 D['fx.pall'] = S([0, 1, 2].map(pallFrame), { fps: 3, ax: 12, ay: 8 });
