@@ -50,7 +50,7 @@ export class AnimatedLayer implements Layer {
         const b = m.bld[i];
         if (!b) continue;
         if (b === B.FACTORY || b === B.POWER_FOSSIL || b === B.STEEL_MILL || b === B.REFINERY || b === B.SMITHY) {
-          if (view.tilePx >= 20 && isDetailTile(m, i)) continue; // up close, city blocks have their own chimney wisps (cityDetail)
+          if (view.closeAlpha > 0 && isDetailTile(m, i)) continue; // where the close blocks draw (at their fade), they have their own chimney wisps (cityDetail)
           const f = frameIdx(view, 3, hash3(x, y, 5) % 4);
           atlas.draw(ctx, b === B.SMITHY ? 'fx.smoke' : 'fx.smoke_dark', x * TILE + 5, y * TILE - 4 - (f % 4), f);
         } else if (b === B.MILL || b === B.WIND || b === B.OIL_WELL || b === B.CAMP || b === B.CONSTRUCTION || b === B.DATA_CENTER) {

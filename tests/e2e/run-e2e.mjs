@@ -556,7 +556,9 @@ async function cachePressure() {
 /**
  * Round 11 Foundations, Task 4: the tiers do not flicker. Pinch a few wheel steps around the close threshold (about 20 px
  * per tile) and around the far threshold (2.6, where the band is 2.4 to 2.8): the tier changes at most once per crossing.
- * Then pan for 5 s at close zoom and sample data-unpainted every 250 ms: it stays 0.
+ * Then pan for 5 s at close zoom and sample data-unpainted every 250 ms: it stays 0. This is a regression guard (no chunk
+ * was counted unpainted in this run), not evidence that every pixel is painted correctly; the counter is 0 by construction
+ * while the overview fallback paints.
  */
 async function tiersNoFlicker() {
   const browser = await engine.launch();

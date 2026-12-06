@@ -4,6 +4,10 @@
 import { describe, it, expect } from 'vitest';
 import { FAR_ENTER, FAR_LEAVE, CLOSE_ENTER, CLOSE_LEAVE, FADE_MS, nextTier, stepFade, type Tier } from '../../src/rendering/tiers';
 import { Camera, TILE } from '../../src/rendering/camera';
+import { unitScaleOf } from '../../src/rendering/layers/util';
+import { readableScale } from '../../src/rendering/closeup';
+import type { View } from '../../src/rendering/layers/types';
+import { rendererSource } from './rendererSource';
 
 /** Run a sequence of tile sizes through nextTier, from a start tier; returns the tier after each step. */
 function run(start: Tier, sizes: number[]): Tier[] {
@@ -76,5 +80,45 @@ describe('camera minimum zoom keeps the far tier reachable', () => {
     cam.resize(1280, 800);
     cam.fitWorld(128, 128);
     expect(cam.minZoom * TILE).toBeLessThan(FAR_ENTER);
+  });
+});
+
+describe('the 2.6 far band under a ±0.3 wobble', () => {
+  it('±0.3 around 2.6 (mid start) changes tier once per crossing: every step crosses a far edge', () => {
+    const wobble = Array.from({ length: 40 }, (_, i) => (i % 2 ? 2.9 : 2.3));
+    const tiers = run('mid', wobble);
+    let changes = 0;
+    let prev: Tier = 'mid';
+    for (const t of tiers) { if (t !== prev) changes++; prev = t; }
+    expect(changes).toBe(40);
+  });
+});
+
+/** A View for the pure helpers: only the fields the close decisions read. */
+function viewAt(tier: Tier, tilePx: number): View {
+  return { cam: { zoom: tilePx / TILE } as Camera, tilePx, tier, closeAlpha: 0, vis: [0, 0, 0, 0], dt: 0, t: 0, reduceMotion: false, dpr: 1 };
+}
+
+describe('close decisions follow the tier, not a 20 px rule', () => {
+  it('a ±0.3 px wobble around 20 in the mid tier changes no unit scale', () => {
+    const px = Array.from({ length: 40 }, (_, i) => (i % 2 ? 20.3 : 19.7));
+    const tiers = run('mid', px);
+    expect(new Set(tiers)).toEqual(new Set(['mid']));
+    px.forEach((p, i) => expect(unitScaleOf(viewAt(tiers[i], p))).toBe(1));
+  });
+  it('the unit scale follows the tier: up at 22, down below 18', () => {
+    const up = nextTier('mid', 22);
+    expect(up).toBe('close');
+    expect(unitScaleOf(viewAt(up, 22))).toBe(readableScale(22 / TILE));
+    const down = nextTier('close', 17.9);
+    expect(down).toBe('mid');
+    expect(unitScaleOf(viewAt(down, 17.9))).toBe(1);
+    // READABLE_PX is 3, so the scale drops below 1 only above 24 px: there the same zoom gives 1 in mid and the readable scale in close
+    expect(unitScaleOf(viewAt('mid', 40))).toBe(1);
+    expect(unitScaleOf(viewAt('close', 40))).toBeLessThan(1);
+  });
+  it('no close cut-off is hard-coded at 20 px in the draw layers or the renderer', () => {
+    const hits = rendererSource().match(/tilePx\s*(>=|<|>|<=)\s*20\b/g) ?? [];
+    expect(hits).toEqual([]);
   });
 });

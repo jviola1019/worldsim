@@ -38,7 +38,7 @@ export class ActorsLayer {
   drawWalkers(ctx: CanvasRenderingContext2D, view: View): void {
     if (view.tilePx < 4.5) return;
     // up close people are always drawn (standing still under Reduce motion); farther out, walkers stop under Reduce motion
-    if (!view.reduceMotion || view.tilePx >= 20) this.drawAmbient(ctx, view);
+    if (!view.reduceMotion || view.tier === 'close') this.drawAmbient(ctx, view);
     this.drawHerds(ctx, view);
     this.drawBands(ctx, view);
   }
@@ -48,7 +48,7 @@ export class ActorsLayer {
   private drawAmbient(ctx: CanvasRenderingContext2D, view: View): void {
     const tilePx = view.tilePx;
     if (tilePx < 9) return;
-    if (tilePx >= 20) { this.drawPeople(ctx, view); return; }
+    if (view.tier === 'close') { this.drawPeople(ctx, view); return; }
     if (view.reduceMotion) return;
     const { atlas } = this;
     const w = this.sim.w;
@@ -156,7 +156,7 @@ export class ActorsLayer {
       const sp = SPECIES_BY_KEY[h.species];
       if (!sp) continue;
       // round 9: up close, up to 6 animals grazing over a wider patch
-      const close = view.tilePx >= 20;
+      const close = view.tier === 'close';
       const shown = herdShown(h.count, close);
       const spread = close ? 2.2 : 1;
       for (let k = 0; k < shown; k++) {
@@ -176,7 +176,7 @@ export class ActorsLayer {
       const civ = w.civs.get(b.civId);
       const sprite = b.species === 'human' ? 'unit.citizen.0' : `unit.${b.species}`;
       // round 9: up close, the band's real members (up to 12), each drawn by role and age
-      if (view.tilePx >= 20 && b.species === 'human') {
+      if (view.tier === 'close' && b.species === 'human') {
         const members = b.members.slice(0, 12).map((id) => w.persons.get(id)).filter((p): p is NonNullable<typeof p> => !!p && p.died === undefined);
         const k = unitScaleOf(view);
         members.forEach((p, n) => {

@@ -52,3 +52,14 @@ planned change, not a defect. The 8.6 shot is in the mid tier in both builds, an
 Brief note: the brief named zooms 2, 8, 40 and 96; the tool's set is 8, 23, 40, 96 for this run (the 2-px shot is
 the far-tier shot, below).
 Far tier, Task 4 build (FAR=1, 640x400): far-after-t4 zoom=2.0 7fe03e44d2dfaaa6c925d309282d04ab41df82de468588912e160cfbf4c494b0, equal to far-before. The far tier is now reached by the wheel at 2 px per tile on the fit minimum.
+
+Task 4 fix round 1 (close cut-offs moved to the tier; re-run on the fixed build). Like-for-like, ZOOMS=8,23,40,96:
+  base-same  (c6e6034)  -> shots-base-same/hashes.txt
+  after-fix-z4 (fixed)  -> shots-after-fix-z4/hashes.txt
+  zoom=8.6   equal to base (1c69e865…)
+  zoom=36.2  equal to base (38817394…)
+  zoom=96.0  equal to base (95e9b158…)
+  zoom=25.2  differs from base (planned fade), and equal to the pre-fix Task 4 build (6581fd40…): the close cut-offs in
+             actors, animated and traffic are now tier-driven, and the 25.2 frame already had the tier close there.
+A stray run without the ZOOMS override (default list 2,8,23,40,96) also wrote shots-after-fix-same/; it is not a
+comparison and is git-ignored. Its labels are not the like-for-like set.

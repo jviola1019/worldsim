@@ -3,8 +3,8 @@ import type { Atlas } from '../atlas';
 import { readableScale } from '../closeup';
 import type { View } from './types';
 
-/** Round 9: units, walkers and vehicles are drawn at a readable size from 20 px per tile up. */
-export const unitScaleOf = (v: View): number => (v.tilePx >= 20 ? readableScale(v.cam.zoom) : 1);
+/** Round 9: units, walkers and vehicles are drawn at a readable size in the close tier (tiers.ts, hysteresis). */
+export const unitScaleOf = (v: View): number => (v.tier === 'close' ? readableScale(v.cam.zoom) : 1);
 
 /** A looping sprite's frame. Reduce motion: at most one step a second. */
 export function frameIdx(v: View, fps = 4, seed = 0): number {

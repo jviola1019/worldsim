@@ -1,10 +1,10 @@
 {
- "generated": "2026-12-05",
+ "generated": "2026-12-06",
  "totals": {
   "srcFiles": 168,
   "srcLines": 46337,
   "testFiles": 101,
-  "testCases": 725
+  "testCases": 729
  },
  "folders": [
   {
@@ -1719,7 +1719,7 @@
   },
   {
    "path": "tests/rendering/tiers.test.ts",
-   "cases": 8,
+   "cases": 12,
    "about": "Round 11 Foundations, Task 4: zoom tiers with hysteresis, the timed close fade, and the far tier's reachability."
   },
   {
@@ -2031,7 +2031,7 @@
   },
   {
    "path": "tools/render-shots.mjs",
-   "lines": 121,
+   "lines": 122,
    "about": "Pixel-identity shots for the renderer split (round 11 Foundations, Task 3)."
   },
   {

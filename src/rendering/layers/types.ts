@@ -13,7 +13,7 @@ export interface View {
   tier: Tier;
   /** The close cross-fade, 0..1, timed by tiers.ts stepFade (1 once the close tier is reached). */
   closeAlpha: number;
-  vis:[number, number, number, number];
+  vis: [number, number, number, number];
   dt: number;
   t: number;
   reduceMotion: boolean;

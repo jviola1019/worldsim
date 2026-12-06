@@ -76,7 +76,7 @@ export class TrafficLayer implements Layer {
           const i = m.idx(Math.max(0, Math.min(m.w - 1, Math.round(x))), Math.max(0, Math.min(m.h - 1, Math.round(y))));
           const veh = vehicleSprite('road', civ.caps, tier, s.id * 7 + k, style);
           if (!veh || !(m.roadTier(i) || m.bld[i])) continue;
-          if (tilePx < 20) {
+          if (view.tier !== 'close') {
             drawScaled(ctx, atlas, veh, x * TILE, y * TILE, frameIdx(view, 4, k), civ.color, Math.sin(t) > 0, 0.5);
             continue;
           }
