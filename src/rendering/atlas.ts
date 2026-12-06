@@ -6,8 +6,10 @@
 import { ALL_SPRITES } from './art/index';
 import type { SpriteDef } from './art/types';
 import { teamShades, mutedTeamShades } from './art/palette';
-import { rasterizeSprite } from './art/raster';
+import { rasterizeSprite, type RgbaImage } from './art/raster';
 import { BuildingSpriteIndex, type HousingStyle } from './art/select';
+import { loadOverrides, type OverrideManifest } from './overrides';
+import { OVERRIDE_MANIFEST } from './overrides.manifest';
 
 export interface SpriteImg {
   canvas: HTMLCanvasElement;
@@ -22,8 +24,7 @@ export interface SpriteImg {
   team: boolean;
 }
 
-function rasterize(def: SpriteDef, team?: Record<string, string>): HTMLCanvasElement {
-  const img = rasterizeSprite(def, team);
+function toCanvas(img: RgbaImage): HTMLCanvasElement {
   const c = document.createElement('canvas');
   c.width = img.width;
   c.height = img.height;
@@ -34,11 +35,31 @@ function rasterize(def: SpriteDef, team?: Record<string, string>): HTMLCanvasEle
   return c;
 }
 
+function rasterize(def: SpriteDef, team?: Record<string, string>): HTMLCanvasElement {
+  return toCanvas(rasterizeSprite(def, team));
+}
+
+/** Loads a same-origin override PNG (path already validated by overrides.ts) to RGBA pixels. */
+async function loadOverridePng(file: string): Promise<RgbaImage> {
+  const img = new Image();
+  img.src = file;
+  await img.decode();
+  const c = document.createElement('canvas');
+  c.width = img.naturalWidth;
+  c.height = img.naturalHeight;
+  const ctx = c.getContext('2d')!;
+  ctx.drawImage(img, 0, 0);
+  const px = ctx.getImageData(0, 0, c.width, c.height);
+  return { width: px.width, height: px.height, data: px.data };
+}
+
 export class Atlas {
   private base = new Map<string, SpriteImg>();
   private tinted = new Map<string, SpriteImg>();
   /** District sprites by key, tier, variant letter and ethos style. */
   readonly buildings = new BuildingSpriteIndex(Object.keys(ALL_SPRITES));
+  /** Resolves (with the count applied) once the overrides have loaded; it never rejects. */
+  readonly overridesReady: Promise<number>;
 
   constructor() {
     for (const [id, def] of Object.entries(ALL_SPRITES)) {
@@ -56,6 +77,26 @@ export class Atlas {
         team,
       });
     }
+    this.overridesReady = this.applyOverrides();
+  }
+
+  /**
+   * Replaces code sprites with the bundled hand-drawn overrides (see overrides.ts). Resolves with the count
+   * applied; a rejected, missing, corrupt or wrong-size override keeps its code sprite and logs one warning.
+   * No network request: the manifest is in the bundle and the images are same-origin.
+   */
+  applyOverrides(manifest: OverrideManifest = OVERRIDE_MANIFEST, load: (file: string) => Promise<RgbaImage> = loadOverridePng): Promise<number> {
+    return loadOverrides(manifest, {
+      load,
+      codeSize: (id) => {
+        const s = this.base.get(id);
+        return s && { w: s.w, h: s.h, frames: s.frames, team: s.team };
+      },
+    }).then((list) => {
+      for (const { id, img } of list) this.base.set(id, { ...this.base.get(id)!, canvas: toCanvas(img) });
+      this.tinted.clear();
+      return list.length;
+    });
   }
 
   has(id: string): boolean {

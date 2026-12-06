@@ -8,6 +8,9 @@ tests/e2e/output/
 tools/output/
 .claude/worktrees/
 .superpowers/
+# generated sprite sheets and index (tools/export-sheets.ts); the override manifest and any overrides are committed
+public/sprites/*
+!public/sprites/overrides/
 # audit checkpoints and scratch output (scripts/lib/checkpoint.ts)
 out/
 docs/data/round11/perf/shots-*/

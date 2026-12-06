@@ -24,6 +24,7 @@ import { FeedPanel, PostCard } from '../panels/FeedPanel';
 import { postFor, isPostable, type FeedPost } from '../../history/feed';
 import type { HistoryEvent } from '../../sim/types';
 import { TILE } from '../../rendering/camera';
+import { within } from '../../rendering/overrides';
 import { sound } from '../audio';
 import { Tutorial } from './Tutorial';
 import { scenarioObjectives } from '../../scenarios/scenarios';
@@ -228,8 +229,13 @@ export function Game({ sim, prefs, exit, replaceSim }: { sim: Simulation; prefs:
       }
       raf = requestAnimationFrame(loop);
     };
-    raf = requestAnimationFrame(loop);
+    // the first frame waits for the sprite overrides, for at most 2 s (code sprites stand in for any still loading)
+    let alive = true;
+    void within(getAtlas().overridesReady, 2000).then(() => {
+      if (alive) raf = requestAnimationFrame(loop);
+    });
     return () => {
+      alive = false;
       cancelAnimationFrame(raf);
       input.dispose();
       unsub();

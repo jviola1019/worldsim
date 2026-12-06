@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "vite",
     "dev:lan": "vite --host",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && npm run sprites:export && vite build",
     "preview": "vite preview",
     "preview:lan": "vite preview --host",
     "typecheck": "tsc --noEmit",
@@ -23,6 +23,7 @@
     "e2e": "node tests/e2e/run-e2e.mjs",
     "sprites": "tsx tools/render-sprites.ts",
     "sprites:sheet": "tsx tools/contact-sheet.ts",
+    "sprites:export": "tsx tools/export-sheets.ts",
     "a11y": "node tests/e2e/run-a11y.mjs"
   },
   "dependencies": {
