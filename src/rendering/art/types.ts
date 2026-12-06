@@ -17,6 +17,8 @@ export interface SpriteDef {
   frames: string[][];
   ax?: number;
   ay?: number;
+  /** Per-sprite colour overrides for some keys (Task 8: the 8-px terrain sprites on their ramps). Keys not listed use PALETTE. */
+  palette?: Readonly<Record<string, string>>;
   /** Animation frames per second (default 4). */
   fps?: number;
   /** Footprint in tiles for multi-tile buildings (default 1x1). */

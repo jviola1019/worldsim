@@ -36,7 +36,7 @@ export function rasterizeSprite(def: SpriteDef, team?: Readonly<Record<string, s
       for (let x = 0; x < def.w; x++) {
         const ch = row[x];
         if (!ch || ch === '.') continue;
-        const [r, g, b] = keyRgb(ch, team);
+        const [r, g, b] = def.palette?.[ch] ? hexToRgb(def.palette[ch]) : keyRgb(ch, team);
         const o = (y * width + f * def.w + x) * 4;
         data[o] = r;
         data[o + 1] = g;

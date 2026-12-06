@@ -158,7 +158,10 @@ describe('PainterCache', () => {
 describe('pixel regression', () => {
   // Digest of sha256 per tile over every terrain x 8 masks x 4 variants x 4 river levels (3072 tiles), recorded
   // before the Uint32 and cache changes of round 11 Task 6 fix. A painter change must keep it, or update it on purpose.
-  const GOLDEN = 'bbc6bade5db6c6aa4b13ba1aadb45338d011ae42a7e8ff74ff201822e470a666';
+  // Re-recorded in round 11 Task 8 on purpose: the look-alike terrains (beach, savanna, tundra, forest, taiga, jungle,
+  // volcanic, alien meadow, ocean, lake) now paint from their own ramps, and woods take their terrain's ramp for the canopy (swamp keeps grass).
+  // Old value (Task 6): bbc6bade5db6c6aa4b13ba1aadb45338d011ae42a7e8ff74ff201822e470a666
+  const GOLDEN = 'd8076085500ca79d8bf5d5ea386ed511d9ba8f625e57b71984db324236bc0862';
   it('every tile is byte-identical to the recorded baseline', () => {
     const lines: string[] = [];
     for (let t = 0; t < TERRAIN_COUNT; t++)

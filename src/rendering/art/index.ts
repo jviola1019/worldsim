@@ -3,6 +3,7 @@
  * Sheets live in separate files so they can be authored independently.
  */
 import type { SpriteSheet } from './types';
+import { terrainSpritePalette } from '../painters/terrain';
 import { TERRAIN_SPRITES } from './terrain';
 import { VEGETATION_SPRITES } from './vegetation';
 import { UNIT_SPRITES } from './units';
@@ -37,3 +38,9 @@ export const SPRITE_SHEETS: Readonly<Record<string, SpriteSheet>> = {
 };
 
 export const ALL_SPRITES: SpriteSheet = Object.assign({}, ...Object.values(SPRITE_SHEETS)) as SpriteSheet;
+
+// Task 8: the 8-px terrain sprites take their terrain's ramp (painters/terrain.ts midLetterColours). Only ter.* sprites are
+// overridden, so buildings, units and effects that share the same letters keep PALETTE.
+for (const id of Object.keys(ALL_SPRITES)) {
+  if (id.startsWith('ter.')) ALL_SPRITES[id] = { ...ALL_SPRITES[id], palette: terrainSpritePalette(id, ALL_SPRITES[id].frames) };
+}

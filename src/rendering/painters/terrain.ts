@@ -4,7 +4,7 @@
  */
 import { TERRAIN, T, type TerrainId, type TerrainKey } from '../../world/terrain';
 import { hash3 } from '../../core/rng';
-import { RAMPS, hexToRgb, type Material } from '../art/palette';
+import { PALETTE, RAMPS, hexToRgb, type Material } from '../art/palette';
 import type { RgbaImage } from '../art/raster';
 
 export const CLOSE_PX = 32;
@@ -22,13 +22,16 @@ const GROUP_OF: Record<TerrainKey, Group> = {
   SNOW: 'ice', GLACIER: 'ice',
 };
 
-/** The main ramp of each terrain. Task 8 paints mid and far tiles from a mid shade of this ramp. */
+/**
+ * The main ramp of each terrain. Task 8: look-alikes get their own ramp (tundra, savanna, volcanic, alien meadow,
+ * jungle, forest, taiga, beach), so the overview and the mid tier tell them apart.
+ */
 const MATERIAL_OF: Record<TerrainKey, Material> = {
-  DEEP: 'waterDeep', OCEAN: 'waterDeep', SHALLOW: 'waterShallow', LAKE: 'waterShallow',
-  BEACH: 'sand', DESERT: 'sand',
-  GRASS: 'grass', STEPPE: 'dryGrass', SAVANNA: 'dryGrass', TUNDRA: 'dryGrass', ASH: 'ash', ALIEN: 'alien', ALIEN_GRASS: 'alien',
-  FOREST: 'grass', TAIGA: 'grass', JUNGLE: 'grass', SWAMP: 'soil',
-  HILLS: 'stone', MOUNTAIN: 'rock', VOLCANIC: 'ash', CRYSTAL: 'crystal', CORRUPT: 'corrupt',
+  DEEP: 'waterDeep', OCEAN: 'ocean', SHALLOW: 'waterShallow', LAKE: 'lake',
+  BEACH: 'beach', DESERT: 'sand',
+  GRASS: 'grass', STEPPE: 'dryGrass', SAVANNA: 'savanna', TUNDRA: 'tundra', ASH: 'ash', ALIEN: 'alien', ALIEN_GRASS: 'alienMeadow',
+  FOREST: 'forest', TAIGA: 'taiga', JUNGLE: 'jungle', SWAMP: 'soil',
+  HILLS: 'stone', MOUNTAIN: 'rock', VOLCANIC: 'volcanic', CRYSTAL: 'crystal', CORRUPT: 'corrupt',
   SNOW: 'snow', GLACIER: 'ice',
 };
 
@@ -43,6 +46,45 @@ export const tone = (ramp: readonly Rgb[], k: number): Rgb => ramp[k < 0 ? 0 : k
 
 export const groupOf = (t: TerrainId): Group => GROUP_OF[TERRAIN[t].key];
 export const materialOf = (t: TerrainId): Material => MATERIAL_OF[TERRAIN[t].key];
+
+/**
+ * Overview and mid-tier colour rule (Task 8, one rule for every terrain): the mid shade of the terrain's ramp,
+ * index floor(length / 2). Relief and river shading are applied on top by pixelCache.ts.
+ */
+export const overviewRgb = (t: TerrainId): Rgb => {
+  const r = RGB_TABLE[materialOf(t)];
+  return r[Math.floor(r.length / 2)];
+};
+
+const lumOf = (k: string): number => {
+  const [r, g, b] = hexToRgb(PALETTE[k]);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+
+/**
+ * Mid-tier letter rule (Task 8). The material letters of one 8-px sprite, sorted darkest first, take consecutive shades
+ * of the terrain's ramp, centred on its mid shade. A sprite keeps its light order and stays on one material.
+ */
+export function midLetterColours(t: TerrainId, letters: readonly string[]): Record<string, string> {
+  const ramp = RAMPS[materialOf(t)];
+  const mid = Math.floor(ramp.length / 2);
+  const sorted = [...letters].sort((a, b) => lumOf(a) - lumOf(b) || (a < b ? -1 : a > b ? 1 : 0));
+  const out: Record<string, string> = {};
+  sorted.forEach((k, j) => {
+    const i = mid + Math.floor(j - (sorted.length - 1) / 2); // floor, not round: two letters take mid-1 and mid, so water keeps its darkness
+    out[k] = ramp[Math.min(ramp.length - 1, Math.max(0, i))];
+  });
+  return out;
+}
+
+/** The palette overrides of one ter.* sprite (its material letters only; the neutrals 0-7 keep PALETTE). */
+export function terrainSpritePalette(id: string, frames: readonly (readonly string[])[]): Record<string, string> {
+  const t = TERRAIN.find((d) => d.sprite === id.split('.')[1]);
+  if (!t) throw new Error(`no terrain for sprite ${id}`);
+  const letters = new Set<string>();
+  for (const f of frames) for (const r of f) for (const ch of r) if (ch !== '.' && !'01234567'.includes(ch)) letters.add(ch);
+  return midLetterColours(t.id, [...letters]);
+}
 export const seedOf = (t: TerrainId, variant: number): number => (t * 7919 + variant * 104729 + 12345) | 0;
 
 export function blank(): RgbaImage {
@@ -81,8 +123,8 @@ export function paintGround(t: TerrainId, variant: number): RgbaImage {
       paintIce(img, R, seed);
       break;
     case 'wood':
-      // canopies are grass, the forest floor is soil; swamp adds standing water
-      paintWood(img, rampRgb('soil'), rampRgb('grass'), seed, t === T.TAIGA || t === T.SWAMP ? 4 : 6, t === T.SWAMP);
+      // canopies take the terrain's own ramp (forest, taiga, jungle; swamp keeps grass), the floor is soil; swamp adds standing water
+      paintWood(img, rampRgb('soil'), t === T.SWAMP ? rampRgb('grass') : R, seed, t === T.TAIGA || t === T.SWAMP ? 4 : 6, t === T.SWAMP);
       break;
     case 'water':
       throw new Error('paintGround: water tiles are painted by paintWater');

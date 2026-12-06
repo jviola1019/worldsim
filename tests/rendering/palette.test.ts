@@ -54,7 +54,7 @@ import { ALL_SPRITES } from '../../src/rendering/art/index';
 import { rasterizeSprite } from '../../src/rendering/art/raster';
 import { createHash } from 'crypto';
 
-const MATERIALS: Material[] = ['grass', 'dryGrass', 'sand', 'stone', 'rock', 'snow', 'timber', 'thatch', 'terracotta', 'slate', 'brick', 'concrete', 'glass', 'waterDeep', 'waterShallow', 'foam', 'ice', 'soil', 'ash', 'alien', 'crystal', 'corrupt'];
+const MATERIALS: Material[] = ['grass', 'dryGrass', 'sand', 'stone', 'rock', 'snow', 'timber', 'thatch', 'terracotta', 'slate', 'brick', 'concrete', 'glass', 'waterDeep', 'waterShallow', 'foam', 'ice', 'soil', 'ash', 'alien', 'crystal', 'corrupt', 'tundra', 'jungle', 'forest', 'taiga', 'volcanic', 'savanna', 'alienMeadow', 'beach', 'ocean', 'lake'];
 const lin = (c: number) => (c /= 255) <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
 const lum = (hex: string) => { const [r, g, b] = hexToRgb(hex); return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b); };
 

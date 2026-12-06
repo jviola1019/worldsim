@@ -169,7 +169,8 @@ export function mutedTeamShades(mainHex: string): { T: string; U: string; V: str
 export type Material =
   | 'grass' | 'dryGrass' | 'sand' | 'stone' | 'rock' | 'snow' | 'timber' | 'thatch' | 'terracotta' | 'slate'
   | 'brick' | 'concrete' | 'glass' | 'waterDeep' | 'waterShallow' | 'foam' | 'ice' | 'soil' | 'ash' | 'alien'
-  | 'crystal' | 'corrupt';
+  | 'crystal' | 'corrupt'
+  | 'tundra' | 'jungle' | 'forest' | 'taiga' | 'volcanic' | 'savanna' | 'alienMeadow' | 'beach' | 'ocean' | 'lake';
 
 export const RAMPS: Readonly<Record<Material, readonly string[]>> = {
   grass: ['#23592f', '#3a8238', '#6aac47', '#a6d264', '#d9ec96'],
@@ -194,6 +195,17 @@ export const RAMPS: Readonly<Record<Material, readonly string[]>> = {
   alien: ['#3a2550', '#6b3f8f', '#a77fcf', '#c9aee6'],
   crystal: ['#2a4a6e', '#4f7fb0', '#9fb8e0', '#d6e6ff'],
   corrupt: ['#2a0f1e', '#5e1620', '#9b2730', '#6b3f8f'],
+  // Task 8 look-alike ramps: each mid shade (index floor(len/2)) is the terrain colour it stands for
+  tundra: ['#4e5a4a', '#6e7a60', '#99a382', '#b9bfa6', '#d6dac6'],
+  jungle: ['#0a2a1e', '#12472c', '#1a5e38', '#22784a', '#3c9a5e'],
+  forest: ['#15392a', '#23592f', '#2f7535', '#3a8238', '#4f9a45'],
+  taiga: ['#14291f', '#1f3f30', '#2e5a43', '#43705a', '#5e8a72'],
+  volcanic: ['#1c1820', '#2e2836', '#3d3542', '#524a5a', '#6b6378'],
+  savanna: ['#5e5a2a', '#7f7a3a', '#a9a256', '#c4bf7a', '#dcd7a0'],
+  alienMeadow: ['#2c4f55', '#43737a', '#6fa3a8', '#9ccbc9', '#c9e8e2'],
+  beach: ['#b8a070', '#cdb37f', '#e3cf8e', '#efe2b4', '#faf3d6'],
+  lake: ['#2c6f9a', '#3d8cc2', '#5aa6d2', '#7fb8dc', '#a9d2ea'],
+  ocean: ['#0e2449', '#173f78', '#1d4f8c', '#2b6cb0', '#3584c4'],
 };
 
 /** Shade i of a material ramp as [r, g, b] (0-255). Index 0 is the darkest. */

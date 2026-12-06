@@ -8,9 +8,11 @@
  */
 import type { TileMap } from '../world/tilemap';
 import { CHUNK } from '../sim/context';
-import { TERRAIN, T, isWaterTerrain } from '../world/terrain';
+import { TERRAIN, T, isWaterTerrain, type TerrainId } from '../world/terrain';
 import { B } from '../civilizations/buildingTypes';
-import { hexToRgb } from './art/palette';
+import { overviewRgb } from './painters/terrain';
+
+export { overviewRgb };
 
 export interface Rect { x0: number; y0: number; x1: number; y1: number }
 
@@ -18,7 +20,7 @@ let terrainRgb: [number, number, number][] | null = null;
 
 /** Write the overview colours (1 px per tile) of the tiles in `r` into RGBA `d` (map-sized). */
 export function paintOverview(m: TileMap, d: Uint8ClampedArray, r: Rect): void {
-  const colors = (terrainRgb ??= TERRAIN.map((t) => hexToRgb(t.color)));
+  const colors = (terrainRgb ??= TERRAIN.map((_, t) => overviewRgb(t as TerrainId)));
   for (let y = r.y0; y < r.y1; y++)
     for (let x = r.x0; x < r.x1; x++) {
       const i = y * m.w + x;
