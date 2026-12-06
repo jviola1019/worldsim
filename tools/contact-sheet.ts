@@ -6,6 +6,7 @@
  *   npm run sprites:sheet -- --split      -> also tools/output/contact-<group>.png per group
  *   npm run sprites:sheet -- --prefix veh. --out tools/output/veh.png
  *   npm run sprites:sheet -- --tint #3a7bd5   (team colour slots tinted with that colour)
+ *   npm run sprites:sheet -- --painters       -> docs/images/sprites/painters.png (32-px terrain painters, every terrain x edge masks)
  *
  * Node only: sprites go through the same DOM-free rasterizer the game atlas
  * uses (src/rendering/art/raster.ts), labels use tools/pixel-font.ts and the
@@ -20,6 +21,8 @@ import { rasterizeSprite } from '../src/rendering/art/raster';
 import { drawText, textWidth, FONT_H } from './pixel-font';
 import { encodePng } from './png';
 import { SPORTS_VENUES } from '../src/rendering/art/select';
+import { CLOSE_PX, paintTile } from '../src/rendering/painters/index';
+import { TERRAIN } from '../src/world/terrain';
 
 const args = process.argv.slice(2);
 const opt = (name: string): string | undefined => {
@@ -203,5 +206,47 @@ function render(groupIds: string[], out: string): void {
   console.log(`wrote ${out} (${W}x${H}), ${sections.reduce((n, s) => n + s.cells.length, 0)} sprites`);
 }
 
-render(orderedGroups, OUT);
-if (SPLIT) for (const g of orderedGroups) render([g], `tools/output/contact-${g.replace(/[^a-z0-9]/gi, '_')}.png`);
+/** --painters: every terrain (rows) under no edge and under N, E, S, W and all four (columns), at 3x. */
+function renderPainters(out: string): void {
+  const MASKS: [string, number][] = [['none', 0], ['N', 1], ['E', 4], ['S', 16], ['W', 64], ['all', 255]];
+  const S = 3;
+  const CELL = CLOSE_PX * S + 8;
+  const LABEL_W = 200;
+  const HEAD = 16;
+  const W = PAD * 2 + LABEL_W + MASKS.length * CELL;
+  const H = PAD * 2 + HEAD + TERRAIN.length * CELL;
+  const px = new Uint8Array(W * H * 4);
+  const set = (x: number, y: number, rgb: [number, number, number]) => {
+    if (x < 0 || y < 0 || x >= W || y >= H) return;
+    const i = (y * W + x) * 4;
+    px[i] = rgb[0];
+    px[i + 1] = rgb[1];
+    px[i + 2] = rgb[2];
+    px[i + 3] = 255;
+  };
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) set(x, y, [20, 24, 36]);
+  MASKS.forEach(([name], c) => drawText(px, W, H, name, PAD + LABEL_W + c * CELL + 8, PAD, 2, [240, 214, 140]));
+  for (const def of TERRAIN) {
+    const y0 = PAD + HEAD + def.id * CELL;
+    drawText(px, W, H, def.name, PAD, y0 + 8, 2, [230, 230, 236]);
+    MASKS.forEach(([, mask], c) => {
+      const img = paintTile(def.id, mask, 0, 0);
+      const x0 = PAD + LABEL_W + c * CELL + 4;
+      for (let y = 0; y < CLOSE_PX; y++)
+        for (let x = 0; x < CLOSE_PX; x++) {
+          const o = (y * CLOSE_PX + x) * 4;
+          for (let dy = 0; dy < S; dy++)
+            for (let dx = 0; dx < S; dx++) set(x0 + x * S + dx, y0 + y * S + dy, [img.data[o], img.data[o + 1], img.data[o + 2]]);
+        }
+    });
+  }
+  mkdirSync(dirname(out), { recursive: true });
+  writeFileSync(out, encodePng(W, H, px));
+  console.log(`wrote ${out} (${W}x${H}), ${TERRAIN.length} terrains x ${MASKS.length} edge masks`);
+}
+
+if (args.includes('--painters')) renderPainters(opt('--out') ?? 'docs/images/sprites/painters.png');
+else {
+  render(orderedGroups, OUT);
+  if (SPLIT) for (const g of orderedGroups) render([g], `tools/output/contact-${g.replace(/[^a-z0-9]/gi, '_')}.png`);
+}

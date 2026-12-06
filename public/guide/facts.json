@@ -1,21 +1,21 @@
 {
  "generated": "2026-12-06",
  "totals": {
-  "srcFiles": 168,
-  "srcLines": 46337,
-  "testFiles": 101,
-  "testCases": 729
+  "srcFiles": 172,
+  "srcLines": 46841,
+  "testFiles": 102,
+  "testCases": 751
  },
  "folders": [
   {
    "name": "rendering",
-   "files": 47,
-   "lines": 19914,
+   "files": 51,
+   "lines": 20418,
    "deps": {
     "sim": 23,
-    "world": 10,
+    "world": 14,
     "civilizations": 13,
-    "core": 10,
+    "core": 13,
     "population": 1,
     "ecology": 2,
     "economy": 1,
@@ -808,7 +808,7 @@
   {
    "path": "src/rendering/art/palette.ts",
    "folder": "rendering",
-   "lines": 118,
+   "lines": 235,
    "about": "EPOCH master palette."
   },
   {
@@ -990,6 +990,30 @@
    "folder": "rendering",
    "lines": 239,
    "about": "Map overlay modes. Every color is computed from live simulation state."
+  },
+  {
+   "path": "src/rendering/painters/edges.ts",
+   "folder": "rendering",
+   "lines": 89,
+   "about": "Edge masks and the land edge blend."
+  },
+  {
+   "path": "src/rendering/painters/index.ts",
+   "folder": "rendering",
+   "lines": 54,
+   "about": "32-px terrain and water painters (close tier), with an LRU tile cache."
+  },
+  {
+   "path": "src/rendering/painters/terrain.ts",
+   "folder": "rendering",
+   "lines": 187,
+   "about": "Land painters at the close tier (32 px per tile)."
+  },
+  {
+   "path": "src/rendering/painters/water.ts",
+   "folder": "rendering",
+   "lines": 57,
+   "about": "Water painters at the close tier: wave bands, crests, foam where land touches, and the river band."
   },
   {
    "path": "src/rendering/photos.ts",
@@ -1703,8 +1727,13 @@
    "about": "Round 10 addendum: a WorldBox-style pixel hand drops placed people and animals onto the map."
   },
   {
+   "path": "tests/rendering/painters.test.ts",
+   "cases": 13,
+   "about": "Round 11 Foundations, Task 6: the 32-px terrain and water painters, the edge masks and the LRU tile cache."
+  },
+  {
    "path": "tests/rendering/palette.test.ts",
-   "cases": 4,
+   "cases": 13,
    "about": "Round 6: nation colour on buildings becomes an accent (muted), so cities are not one flat hue."
   },
   {
@@ -1951,7 +1980,7 @@
   },
   {
    "path": "tools/contact-sheet.ts",
-   "lines": 208,
+   "lines": 253,
    "about": "Labelled contact sheet of EVERY registered sprite (all frames), grouped by family, for visual review of the pixel art."
   },
   {

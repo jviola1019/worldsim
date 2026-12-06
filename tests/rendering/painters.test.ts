@@ -1,0 +1,166 @@
+/**
+ * Round 11 Foundations, Task 6: the 32-px terrain and water painters, the edge masks and the LRU tile cache.
+ */
+import { describe, it, expect } from 'vitest';
+import { T, TERRAIN_COUNT, isWaterTerrain, type TerrainId } from '../../src/world/terrain';
+import { RAMPS, hexToRgb } from '../../src/rendering/art/palette';
+import type { RgbaImage } from '../../src/rendering/art/raster';
+import {
+  CLOSE_PX,
+  PainterCache,
+  edgeMask,
+  groupOf,
+  materialOf,
+  paintTile,
+  riverLevel,
+} from '../../src/rendering/painters/index';
+
+const N = 1;
+const E = 4;
+const S = 16;
+const W = 64;
+
+const key = (r: number, g: number, b: number) => `${r},${g},${b}`;
+const rampKeys = (...mats: (keyof typeof RAMPS)[]) =>
+  new Set(mats.flatMap((m) => RAMPS[m].map((h) => key(...hexToRgb(h)))));
+const pixelKey = (img: RgbaImage, x: number, y: number) => {
+  const o = (y * img.width + x) * 4;
+  return key(img.data[o], img.data[o + 1], img.data[o + 2]);
+};
+const colours = (img: RgbaImage) => {
+  const s = new Set<string>();
+  for (let y = 0; y < img.height; y++) for (let x = 0; x < img.width; x++) s.add(pixelKey(img, x, y));
+  return s;
+};
+const countIn = (img: RgbaImage, set: Set<string>, xFrom = 0, xTo = CLOSE_PX) => {
+  let n = 0;
+  for (let y = 0; y < img.height; y++) for (let x = xFrom; x < xTo; x++) if (set.has(pixelKey(img, x, y))) n++;
+  return n;
+};
+const FOAM = rampKeys('foam');
+
+describe('painter coverage and determinism', () => {
+  it('every terrain id has a painter: 32x32, more than 3 colours', () => {
+    for (let t = 0; t < TERRAIN_COUNT; t++) {
+      const img = paintTile(t as TerrainId, 0, 0, 0);
+      expect(img.width).toBe(CLOSE_PX);
+      expect(img.height).toBe(CLOSE_PX);
+      expect(colours(img).size).toBeGreaterThan(3);
+    }
+  });
+
+  it('every terrain maps to a main material that exists in RAMPS, and water matches isWaterTerrain', () => {
+    for (let t = 0; t < TERRAIN_COUNT; t++) {
+      expect(Object.keys(RAMPS)).toContain(materialOf(t as TerrainId));
+      expect(groupOf(t as TerrainId) === 'water').toBe(isWaterTerrain(t));
+    }
+  });
+
+  it('pure and deterministic', () => {
+    const a = paintTile(T.HILLS, E | S, 2, 1);
+    const b = paintTile(T.HILLS, E | S, 2, 1);
+    expect(a.data).toEqual(b.data);
+  });
+
+  it('variant changes pixels, terrain colours stay in ramp', () => {
+    const ramp = rampKeys('grass', 'soil', 'dryGrass');
+    const first = paintTile(T.GRASS, 0, 0, 0);
+    for (let v = 0; v < 4; v++) {
+      const img = paintTile(T.GRASS, 0, v, 0);
+      for (let y = 0; y < CLOSE_PX; y++)
+        for (let x = 0; x < CLOSE_PX; x++) {
+          const o = (y * CLOSE_PX + x) * 4;
+          expect(img.data[o + 3]).toBe(255);
+          expect(ramp.has(pixelKey(img, x, y))).toBe(true);
+        }
+    }
+    expect(paintTile(T.GRASS, 0, 1, 0).data).not.toEqual(first.data);
+  });
+});
+
+describe('edge masks', () => {
+  // 3x3 map, all grass except the centre (coast) and its east neighbour (ocean)
+  const map = new Uint8Array(9).fill(T.GRASS);
+  map[4] = T.GRASS;
+  map[5] = T.OCEAN;
+
+  it('a coast tile with water to the east has bit E set', () => {
+    const m = edgeMask(map, 3, 3, 1, 1);
+    expect(m & E).toBe(E);
+    expect(m & W).toBe(0);
+    expect(m & N).toBe(0);
+  });
+
+  it('off-map neighbours count as the same group', () => {
+    const solo = new Uint8Array([T.GRASS]);
+    expect(edgeMask(solo, 1, 1, 0, 0)).toBe(0);
+  });
+
+  it('a masked edge draws the neighbour transition', () => {
+    const base = paintTile(T.GRASS, 0, 0, 0);
+    const edged = paintTile(T.GRASS, E, 0, 0);
+    let differs = false;
+    for (let y = 0; y < CLOSE_PX; y++)
+      for (let x = CLOSE_PX - 4; x < CLOSE_PX; x++) if (pixelKey(edged, x, y) !== pixelKey(base, x, y)) differs = true;
+    expect(differs).toBe(true);
+  });
+
+  it('a masked edge keeps every pixel inside the ramps', () => {
+    const img = paintTile(T.HILLS, S, 1, 0);
+    const ramp = rampKeys('stone', 'soil');
+    for (let y = 0; y < CLOSE_PX; y++) for (let x = 0; x < CLOSE_PX; x++) expect(ramp.has(pixelKey(img, x, y))).toBe(true);
+  });
+});
+
+describe('water and rivers', () => {
+  it('water tiles carry foam only where land touches', () => {
+    expect(countIn(paintTile(T.OCEAN, 0, 0, 0), FOAM)).toBe(0);
+    const edged = paintTile(T.OCEAN, E, 0, 0);
+    expect(countIn(edged, FOAM, CLOSE_PX - 4)).toBeGreaterThan(0);
+    expect(countIn(edged, FOAM, 0, CLOSE_PX - 4)).toBe(0);
+  });
+
+  it('river > 0 draws water through land tiles, and the band grows with the level', () => {
+    const water = rampKeys('waterShallow');
+    const counts = [0, 1, 2, 3].map((q) => countIn(paintTile(T.GRASS, 0, 0, q), water));
+    expect(counts[0]).toBe(0);
+    expect(counts[1]).toBeGreaterThan(0);
+    expect(counts[2]).toBeGreaterThan(counts[1]);
+    expect(counts[3]).toBeGreaterThan(counts[2]);
+  });
+
+  it('riverLevel bands match terrainLayer.ts at every boundary', () => {
+    expect(riverLevel(0)).toBe(0);
+    expect(riverLevel(1)).toBe(1);
+    expect(riverLevel(20)).toBe(1);
+    expect(riverLevel(21)).toBe(2);
+    expect(riverLevel(60)).toBe(2);
+    expect(riverLevel(61)).toBe(3);
+    expect(riverLevel(65535)).toBe(3);
+  });
+});
+
+describe('PainterCache', () => {
+  it('cap 1024 evicts least recently used', () => {
+    const c = new PainterCache(2);
+    const a = c.get(T.GRASS, 0, 0, 0);
+    const b = c.get(T.BEACH, 0, 0, 0);
+    expect(c.get(T.GRASS, 0, 0, 0)).toBe(a); // touch A, so B is now the oldest
+    c.get(T.HILLS, 0, 0, 0); // evicts B
+    expect(c.size()).toBe(2);
+    expect(c.get(T.GRASS, 0, 0, 0)).toBe(a);
+    expect(c.get(T.BEACH, 0, 0, 0)).not.toBe(b);
+    expect(new PainterCache().size()).toBe(0);
+  });
+});
+
+describe('performance smoke', () => {
+  it('512 mixed tiles paint in under 200 ms in node', () => {
+    const masks = [0, N, E, S, W, 255];
+    const tile = (i: number) => paintTile((i % TERRAIN_COUNT) as TerrainId, masks[i % masks.length], i % 4, i % 4);
+    tile(0); // warm-up: JIT and first-use allocation are not what the bound measures
+    const t0 = performance.now();
+    for (let i = 0; i < 512; i++) tile(i);
+    expect(performance.now() - t0).toBeLessThan(200);
+  });
+});
