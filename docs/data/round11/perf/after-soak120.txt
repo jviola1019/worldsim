@@ -1,0 +1,49 @@
+﻿# soak.mjs --minutes 120 --gpu, URL http://localhost:4196/, started 2026-12-06T03:42:21
+# chrome/msedge processes on the machine: 24 before, 24 after (not started by this run: left alone)
+# exit 1
+machine=AMD Ryzen 9 5900HX with Radeon Graphics         cores=16 profile=desktop minutes=120 sim=running launch=gpu (d3d11 flags)
+minute=1 heapMB=14.6 tier=close people=10.6M nations=10
+minute=2 heapMB=16.3 tier=far people=12.2M nations=10
+minute=3 heapMB=18.2 tier=pan people=13.5M nations=10
+minute=4 heapMB=19.3 tier=mid people=14.3M nations=10
+minute=5 heapMB=19.7 tier=pan people=15.1M nations=10
+minute=6 heapMB=20.7 tier=close people=15.3M nations=10
+minute=7 heapMB=20.8 tier=far people=15.9M nations=10
+minute=8 heapMB=22.0 tier=pan people=16.1M nations=10
+minute=9 heapMB=21.5 tier=mid people=16.3M nations=10
+minute=10 heapMB=21.7 tier=pan people=16.6M nations=10
+minute=11 heapMB=21.9 tier=close people=16.8M nations=10
+minute=12 heapMB=23.0 tier=far people=17.0M nations=10
+minute=13 heapMB=22.5 tier=pan people=17.2M nations=10
+minute=14 heapMB=23.1 tier=mid people=17.5M nations=10
+minute=15 heapMB=24.0 tier=pan people=17.8M nations=10
+minute=16 heapMB=23.6 tier=close people=18.1M nations=10
+minute=17 heapMB=23.8 tier=far people=18.6M nations=10
+minute=18 heapMB=24.5 tier=pan people=19.0M nations=10
+minute=19 heapMB=24.6 tier=mid people=19.3M nations=10
+minute=20 heapMB=24.5 tier=pan people=19.9M nations=10
+minute=21 heapMB=24.7 tier=close people=20.4M nations=10
+minute=22 heapMB=25.1 tier=far people=20.5M nations=10
+minute=23 heapMB=25.6 tier=pan people=20.8M nations=10
+minute=24 heapMB=25.6 tier=mid people=20.7M nations=10
+minute=25 heapMB=26.5 tier=pan people=20.7M nations=10
+minute=26 heapMB=26.4 tier=close people=21.0M nations=10
+minute=27 heapMB=26.0 tier=far people=20.6M nations=10
+minute=28 heapMB=26.9 tier=pan people=20.9M nations=10
+minute=29 heapMB=28.3 tier=mid people=21.6M nations=10
+minute=30 heapMB=26.8 tier=pan people=22.7M nations=10
+minute=31 heapMB=27.5 tier=close people=24.0M nations=10
+minute=32 heapMB=27.0 tier=far people=25.7M nations=10
+minute=33 heapMB=27.7 tier=pan people=28.5M nations=10
+minute=34 heapMB=29.2 tier=mid people=33.2M nations=10
+minute=35 heapMB=27.9 tier=pan people=40.5M nations=10
+minute=36 heapMB=29.1 tier=close people=52.0M nations=10
+minute=37 heapMB=28.5 tier=far people=71.6M nations=10
+minute=38 heapMB=28.9 tier=pan people=101.6M nations=10
+minute=39 heapMB=30.2 tier=mid people=137.4M nations=10
+minute=40 heapMB=29.7 tier=pan people=176.2M nations=10
+minute=41 heapMB=29.0 tier=close people=213.3M nations=10
+minute=42 heapMB=30.1 tier=far people=243.8M nations=10
+minute=43 heapMB=29.5 tier=pan people=269.1M nations=11
+minute=44 heapMB=30.9 tier=mid people=301.3M nations=11
+RESULT fail reason=crash or exception: locator.click: Timeout 30000ms exceeded.

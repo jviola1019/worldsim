@@ -1,0 +1,4 @@
+quality pref=default data-quality=low
+tier=far data-tile-px=2
+tier=mid data-tile-px=8.4
+tier=close-floor data-tile-px=18.5

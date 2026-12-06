@@ -1,0 +1,37 @@
+﻿# soak.mjs --minutes 30 --gpu, URL http://localhost:4196/, started 2026-12-06T02:57:37
+# chrome/msedge processes on the machine: 24 before, 24 after (not started by this run: left alone)
+# exit 0
+machine=AMD Ryzen 9 5900HX with Radeon Graphics         cores=16 profile=desktop minutes=30 sim=running launch=gpu (d3d11 flags)
+minute=1 heapMB=14.2 tier=close people=12.4M nations=10
+minute=2 heapMB=15.9 tier=far people=13.2M nations=10
+minute=3 heapMB=17.4 tier=pan people=14.3M nations=10
+minute=4 heapMB=17.6 tier=mid people=15.1M nations=10
+minute=5 heapMB=17.7 tier=pan people=15.8M nations=10
+minute=6 heapMB=18.7 tier=close people=16.3M nations=10
+minute=7 heapMB=21.1 tier=far people=16.7M nations=10
+minute=8 heapMB=20.3 tier=pan people=16.9M nations=10
+minute=9 heapMB=20.6 tier=mid people=17.3M nations=10
+minute=10 heapMB=20.9 tier=pan people=17.5M nations=10
+minute=11 heapMB=21.5 tier=close people=17.7M nations=10
+minute=12 heapMB=20.9 tier=far people=17.8M nations=10
+minute=13 heapMB=21.2 tier=pan people=17.8M nations=10
+minute=14 heapMB=23.6 tier=mid people=17.9M nations=10
+minute=15 heapMB=22.7 tier=pan people=18.1M nations=10
+minute=16 heapMB=22.6 tier=close people=18.2M nations=10
+minute=17 heapMB=23.0 tier=far people=18.5M nations=10
+minute=18 heapMB=22.9 tier=pan people=18.9M nations=10
+minute=19 heapMB=23.3 tier=mid people=19.3M nations=10
+minute=20 heapMB=23.4 tier=pan people=20.0M nations=10
+minute=21 heapMB=23.6 tier=close people=20.1M nations=10
+minute=22 heapMB=23.5 tier=far people=20.1M nations=10
+minute=23 heapMB=24.4 tier=pan people=20.4M nations=10
+minute=24 heapMB=24.4 tier=mid people=20.8M nations=10
+minute=25 heapMB=24.5 tier=pan people=21.1M nations=10
+minute=26 heapMB=24.8 tier=close people=21.2M nations=10
+minute=27 heapMB=24.6 tier=far people=21.0M nations=10
+minute=28 heapMB=25.5 tier=pan people=21.3M nations=10
+minute=29 heapMB=26.4 tier=mid people=22.1M nations=10
+minute=30 heapMB=26.0 tier=pan people=22.6M nations=10
+heap first5=16.6 MB last5=25.5 MB ratio=1.538
+heap per million people first5=1.170 last5=1.177 ratio=1.005
+RESULT pass reason=no pageerror or crash; unpaused gate: heap per million people mean(last 5) < 1.10 x mean(first 5)

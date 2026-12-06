@@ -1,0 +1,13 @@
+﻿# tier-bench desktop (Auto quality, no BENCH_QUALITY), URL http://localhost:4196/, run at 2026-12-06T01:45:34
+# chrome/msedge processes on the machine: 24 before, 24 after (not started by this run: left alone)
+# exit 0
+tier=far p50=16.7 p95=16.7 max=66.6 fps=59.7 frames=597
+tier=far work p95=1.1 bake p95=n/a quality=low rendererTier=far
+tier=mid p50=33.3 p95=50.0 max=100.0 fps=28.8 frames=288
+tier=mid work p95=25.3 bake p95=n/a quality=low rendererTier=mid
+tier=close p50=16.7 p95=33.4 max=83.4 fps=49.3 frames=493
+tier=close work p95=17.2 bake p95=2.60 quality=low rendererTier=close
+machine=AMD Ryzen 9 5900HX with Radeon Graphics         cores=16
+renderer=ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver) launch=default
+bake p95=2.60 ms
+profile=desktop emulated desktop 1920Ã—1080

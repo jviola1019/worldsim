@@ -1,0 +1,13 @@
+﻿# tier-bench desktop --gpu --close-floor (Auto quality, no BENCH_QUALITY), URL http://localhost:4196/, run at 2026-12-06T01:53:40
+# chrome/msedge processes on the machine: 24 before, 24 after (not started by this run: left alone)
+# exit 0
+tier=far p50=16.7 p95=16.7 max=50.0 fps=59.7 frames=597
+tier=far work p95=1.0 bake p95=n/a quality=low rendererTier=far
+tier=mid p50=16.7 p95=33.4 max=116.7 fps=42.0 frames=420
+tier=mid work p95=25.6 bake p95=n/a quality=low rendererTier=mid
+tier=close-floor p50=16.7 p95=16.8 max=66.7 fps=59.2 frames=592
+tier=close-floor work p95=15.4 bake p95=2.10 quality=low rendererTier=close
+machine=AMD Ryzen 9 5900HX with Radeon Graphics         cores=16
+renderer=ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Laptop GPU (0x000024DD) Direct3D11 vs_5_0 ps_5_0, D3D11) launch=gpu (d3d11 flags)
+bake p95=2.10 ms
+profile=desktop emulated desktop 1920Ã—1080

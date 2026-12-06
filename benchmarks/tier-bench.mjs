@@ -1,6 +1,7 @@
 // Frame-time bench per zoom tier (far, mid, close) on a Large (256²) world in era 10, Fast speed then normal.
 // Presented frames are measured by in-page requestAnimationFrame deltas (independent of renderer code).
-//   npm run build && npx vite preview --port 4196 --strictPort &   node benchmarks/tier-bench.mjs [desktop|phone] [--gpu]
+//   npm run build && npx vite preview --port 4196 --strictPort &   node benchmarks/tier-bench.mjs [desktop|phone] [--gpu] [--close-floor]
+// --close-floor samples the close tier at the floor (~18.5 px per tile, the worst case: most chunks visible) instead of 40 px.
 // BENCH_QUALITY=low forces the Graphics quality Low (a stored pref, the same one the Settings select writes).
 // --gpu launches Chromium with the D3D11 ANGLE flags so the page uses the GPU. Without it, headless Chromium
 // may draw with SwiftShader (software GL); the renderer line on stdout says which one ran.
@@ -15,8 +16,10 @@ try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_m
 const { chromium } = pw;
 
 const gpu = process.argv.includes('--gpu');
+const closeFloor = process.argv.includes('--close-floor');
+const CLOSE_FLOOR_PX = 18.5; // close holds down to CLOSE_LEAVE (18, tiers.ts); the sample sits just above it
 const profileName = process.argv.slice(2).find((a) => !a.startsWith('--')) ?? 'desktop';
-if (!['desktop', 'phone'].includes(profileName)) { console.error('usage: tier-bench.mjs [desktop|phone] [--gpu]'); process.exit(2); }
+if (!['desktop', 'phone'].includes(profileName)) { console.error('usage: tier-bench.mjs [desktop|phone] [--gpu] [--close-floor]'); process.exit(2); }
 const profile = profileName === 'phone' ? phone : desktop;
 const MS = 10000;
 
@@ -50,6 +53,21 @@ async function measure(tier) {
   const p50 = rank(sorted, 50), p95 = rank(sorted, 95), max = sorted.at(-1) ?? 0;
   const fps = deltas.length / (MS / 1000);
   console.log(`tier=${tier} p50=${p50.toFixed(1)} p95=${p95.toFixed(1)} max=${max.toFixed(1)} fps=${fps.toFixed(1)} frames=${deltas.length}`);
+  // renderer side at the end of the sample: work time p95 (renderer frame function, last 600 frames), chunk bake p95
+  // (close only; the value sticks once set), the Auto guard's quality and the renderer's tier
+  const hooks = await page.locator('canvas.canvas').evaluate((c) => ({ work: c.dataset.frameP95, bake: c.dataset.bakeP95 ?? 'n/a', quality: c.dataset.quality, tier: c.dataset.tier }));
+  console.log(`tier=${tier} work p95=${hooks.work} bake p95=${hooks.bake} quality=${hooks.quality} rendererTier=${hooks.tier}`);
+}
+
+/** Zoom out to the close floor in small wheel steps (zoomAt factor exp(-deltaY * 0.0015)), so it lands on the target. */
+async function zoomToFloor(target) {
+  for (let k = 0; k < 40; k++) {
+    const tp = await tilePx(page);
+    if (tp <= target) break;
+    await page.mouse.wheel(0, Math.min(120, Math.log(tp / target) / 0.0015));
+    await page.waitForTimeout(60);
+  }
+  return tilePx(page);
 }
 
 // far: zoom out fully
@@ -72,9 +90,10 @@ await page.waitForTimeout(500);
 await page.getByLabel('Close').first().click();
 await page.mouse.move(vp.width / 2, vp.height / 2);
 await zoomTo(page, 40, 'in', 80);
+if (closeFloor) await zoomToFloor(CLOSE_FLOOR_PX);
 const closePx = await tilePx(page);
-if (closePx < 40) throw new Error(`close tier missed: data-tile-px=${closePx}`);
-await measure('close');
+if (closeFloor ? closePx < 18 || closePx > 19.5 : closePx < 40) throw new Error(`close tier missed: data-tile-px=${closePx}`);
+await measure(closeFloor ? 'close-floor' : 'close');
 
 const bake = await page.locator('canvas.canvas').getAttribute('data-bake-p95'); // Task 7 hook; absent before it
 const cpus = os.cpus();
