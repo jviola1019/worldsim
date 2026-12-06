@@ -1,0 +1,3 @@
+{"screen":"1280x800","px":18.5,"chunks":"70","pending":"0","bakeP95":"3.90"}
+{"screen":"1920x1080","px":18.5,"chunks":"126","pending":"0","bakeP95":"4.00"}
+{"screen":"phone-412x823","px":18.5,"chunks":"28","pending":"0","bakeP95":"7.40"}

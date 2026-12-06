@@ -1,0 +1,32 @@
+// One-off Task 7 probe (scratch): visible close chunks at the close floor (18.5 px per tile) on three screens.
+import { createRequire } from 'node:module';
+const require = createRequire('C:/Users/jviol/AppData/Local/Temp/claude/1a355c93242dd724/160e87cf-1706-4801-bec2-47571465e7ca/scratchpad/wt-found/package.json');
+const { chromium } = require('playwright');
+const { phone } = await import('file:///C:/Users/jviol/AppData/Local/Temp/claude/1a355c93242dd724/160e87cf-1706-4801-bec2-47571465e7ca/scratchpad/wt-found/benchmarks/lib/profiles.mjs');
+const url = 'http://localhost:4196/';
+const browser = await chromium.launch();
+const screens = [['1280x800', { viewport: { width: 1280, height: 800 } }], ['1920x1080', { viewport: { width: 1920, height: 1080 } }], ['phone-412x823', { ...phone, cpuSlowdown: undefined }]];
+for (const [name, opts] of screens) {
+  const { cpuSlowdown, ...ctxOpts } = opts;
+  const page = await (await browser.newContext(ctxOpts)).newPage();
+  const attr = async (n) => (await page.locator('canvas.canvas').getAttribute(n)) ?? '';
+  await page.goto(url);
+  await page.getByText('New world').first().click();
+  await page.getByRole('slider', { name: 'Start in era' }).fill('0');
+  await page.getByRole('button', { name: 'Create world' }).click();
+  await page.waitForSelector('canvas.canvas', { timeout: 60000 });
+  if (await page.getByText('Skip').count()) await page.getByText('Skip').click();
+  await page.getByLabel('Paused', { exact: true }).click();
+  const vp = page.viewportSize();
+  await page.mouse.move(vp.width / 2, vp.height / 2);
+  const tilePx = async () => Number(await attr('data-tile-px'));
+  const zoomTo = async (goal) => { for (let k = 0; k < 200; k++) { const px = await tilePx(); if (Math.abs(px - goal) < 0.02) return; await page.mouse.wheel(0, Math.round(Math.log(px / goal) / 0.0015)); for (let t = 0; t < 50 && (await tilePx()) === px; t++) await page.waitForTimeout(20); } };
+  await zoomTo(24);
+  for (let t = 0; t < 80; t++) { if ((await attr('data-city-pending')) === '0' && Number(await attr('data-city-chunks')) > 0) break; await page.waitForTimeout(200); }
+  await zoomTo(18.5);
+  for (let t = 0; t < 80; t++) { if ((await attr('data-city-pending')) === '0') break; await page.waitForTimeout(200); }
+  await page.waitForTimeout(800);
+  console.log(JSON.stringify({ screen: name, px: await tilePx(), chunks: await attr('data-city-chunks'), pending: await attr('data-city-pending'), bakeP95: await attr('data-bake-p95') }));
+  await page.context().close();
+}
+await browser.close();
