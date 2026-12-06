@@ -29,7 +29,7 @@ import { sound } from '../audio';
 import { Tutorial } from './Tutorial';
 import { scenarioObjectives } from '../../scenarios/scenarios';
 import { savePrefs } from '../screens/SettingsScreen';
-import { BUDGET_MS, QualityGuard, deviceClass } from '../../rendering/quality';
+import { BUDGET_MS, QualityGuard, deviceClass, shouldTick } from '../../rendering/quality';
 import { DEFAULT_PERSON, handLabel, nextOneAfterTap, showsPersonPicker } from './founders';
 import type { PersonChoice } from '../../population/bands';
 
@@ -222,7 +222,7 @@ export function Game({ sim, prefs, exit, replaceSim }: { sim: Simulation; prefs:
       }
       // quality ticks only while the game runs and the tab is visible: a pause or a hidden tab is not over or under budget
       const mode = qualityRef.current;
-      if (mode === 'auto' && st.speed > 0 && document.visibilityState === 'visible') r.quality = guard.tick(performance.now(), r.stats.p95());
+      if (shouldTick(mode, st.speed, document.visibilityState === 'visible')) r.quality = guard.tick(performance.now(), r.stats.p95());
       else {
         guard.idle();
         r.quality = mode === 'auto' ? guard.level : mode;

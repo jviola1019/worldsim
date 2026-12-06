@@ -1,6 +1,6 @@
-/** Round 11 Task 10: the Graphics quality guard, the stable Low halving and the device budgets. */
+/** Round 11 Task 10: the Graphics quality guard, the tick gate, the stable Low halving and the device budgets. */
 import { describe, it, expect } from 'vitest';
-import { BUDGET_MS, QualityGuard, deviceClass, lowSkips } from '../../src/rendering/quality';
+import { BUDGET_MS, QualityGuard, deviceClass, lowSkips, shouldTick } from '../../src/rendering/quality';
 import { FrameStats } from '../../src/rendering/frameStats';
 import { hash3 } from '../../src/core/rng';
 
@@ -50,16 +50,48 @@ describe('QualityGuard (Auto)', () => {
     expect(levels).toEqual(new Set(['high']));
   });
 
-  it('after a hidden-tab gap the guard does not drop (FrameStats drops the gap, the guard ignores it)', () => {
-    const stats = new FrameStats();
+  it('a single 5000 ms gap resets the over timer instead of adding to it', () => {
+    // without the gap rule, 4000 ms over + the 5000 ms gap would drop at the gap tick (9000 >= 5000)
+    const g = new QualityGuard(BUDGET);
+    g.tick(0, OVER);
+    run(g, 0, 4000, OVER);
+    expect(g.tick(9000, OVER)).toBe('high');
+    expect(run(g, 9000, 1000, OVER)).toBe('high'); // 1000 ms of new over time is not 5000 ms
+  });
+
+  it('a single 5000 ms gap resets the under timer instead of adding to it', () => {
+    const g = new QualityGuard(BUDGET);
+    g.tick(0, OVER);
+    run(g, 0, 5000, OVER); // dropped to low
+    run(g, 5000, 25000, UNDER); // 25 s under, 5 s short of a rise
+    expect(g.tick(35000, UNDER)).toBe('low'); // a 30 s gap must not count as under time
+    expect(run(g, 35000, 1000, UNDER)).toBe('low');
+  });
+
+  it('p95 exactly equal to the budget is not over budget and resets the over timer', () => {
+    const g = new QualityGuard(BUDGET);
+    g.tick(0, OVER);
+    run(g, 0, 4000, OVER); // 4 s over
+    run(g, 4000, 100, BUDGET); // exactly the budget: not over
+    expect(run(g, 4100, 4900, OVER)).toBe('high'); // the 4 s before do not count any more
+    expect(run(g, 9000, 100, OVER)).toBe('low'); // 5 s of new over time does
+  });
+
+  it('p95 exactly at 0.7 × budget is not under budget and resets the under timer', () => {
+    const g = new QualityGuard(BUDGET);
+    g.tick(0, OVER);
+    run(g, 0, 5000, OVER); // dropped to low
+    run(g, 5000, 25000, UNDER); // 25 s under
+    run(g, 30000, 100, 0.7 * BUDGET); // exactly 70 %: not under
+    expect(run(g, 30100, 4900, UNDER)).toBe('low'); // the 25 s before do not count any more
+    expect(run(g, 35000, 25100, UNDER)).toBe('high'); // 30 s of new under time does
+  });
+
+  it('a 5000 ms clock gap from a hidden tab resets the guard clock: the guard does not drop on it', () => {
     const g = new QualityGuard(BUDGET);
     g.tick(0, OVER);
     run(g, 0, 3000, OVER); // 3 s over budget
-    for (let i = 0; i < 30; i++) stats.push(OVER);
-    stats.push(5000); // the hidden tab: not a frame
-    expect(stats.p95()).toBe(OVER);
-    // the tab comes back 5 s later: that gap is not 5 s over budget
-    expect(g.tick(8000, stats.p95())).toBe('high');
+    expect(g.tick(8000, OVER)).toBe('high'); // the 5 s gap is not 5 s over budget
     expect(run(g, 8000, 1900, OVER)).toBe('high'); // 3 s + 1.9 s would drop if the gap had counted
   });
 
@@ -74,6 +106,33 @@ describe('QualityGuard (Auto)', () => {
   });
 });
 
+describe('FrameStats gap handling (the input the guard reads)', () => {
+  it('a 5000 ms hidden-tab frame is not stored: the count does not grow and a minority gap does not move p95', () => {
+    const stats = new FrameStats();
+    for (let i = 0; i < 20; i++) stats.push(10);
+    expect(stats.count()).toBe(20);
+    stats.push(5000); // with GAP handling removed this would be stored and p95 would jump to 5000
+    expect(stats.count()).toBe(20);
+    expect(stats.p95()).toBe(10);
+  });
+});
+
+describe('shouldTick (the Game loop gate)', () => {
+  it('ticks only in Auto, while running, with the tab visible', () => {
+    expect(shouldTick('auto', 1, true)).toBe(true);
+  });
+  it('does not tick while paused (speed 0)', () => {
+    expect(shouldTick('auto', 0, true)).toBe(false);
+  });
+  it('does not tick while the tab is hidden', () => {
+    expect(shouldTick('auto', 1, false)).toBe(false);
+  });
+  it('does not tick when High or Low is forced', () => {
+    expect(shouldTick('high', 1, true)).toBe(false);
+    expect(shouldTick('low', 1, true)).toBe(false);
+  });
+});
+
 describe('device budgets', () => {
   it('deviceClass(true) is phone', () => {
     expect(deviceClass(true)).toBe('phone');
@@ -82,15 +141,15 @@ describe('device budgets', () => {
   });
 });
 
-describe('lowSkips (stable halving)', () => {
-  it('the same id gives the same keep/skip answer on repeated calls', () => {
+describe('lowSkips', () => {
+  it('lowSkips is a pure function of the id: the same id gives the same answer on repeated calls', () => {
     for (let id = 0; id < 500; id++) {
       const first = lowSkips(hash3(id, 3, 9));
       for (let rep = 0; rep < 5; rep++) expect(lowSkips(hash3(id, 3, 9))).toBe(first);
     }
   });
 
-  it('skips about every second thing', () => {
+  it('lowSkips skips about half of the ids', () => {
     let skipped = 0;
     for (let id = 0; id < 2000; id++) if (lowSkips(hash3(id, 1, 9))) skipped++;
     expect(skipped / 2000).toBeGreaterThan(0.45);

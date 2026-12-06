@@ -25,6 +25,14 @@ export function lowSkips(hash: number): boolean {
 }
 
 /**
+ * Whether the guard is ticked this frame: only in Auto, while the game runs and the tab is visible. Forced High or Low,
+ * a pause (speed 0) and a hidden tab are not frame-budget time, so the guard idles instead (QualityGuard.idle).
+ */
+export function shouldTick(mode: QualityPref, speed: number, visible: boolean): boolean {
+  return mode === 'auto' && speed > 0 && visible;
+}
+
+/**
  * Auto quality. Drops to Low after p95 > budget for 5 s in a row; rises to High after p95 < 70 % of budget for 30 s in a
  * row. The input is the renderer's own frame() work time (FrameStats.p95, the CPU time of the draw), NOT the presented
  * rAF interval: rAF deltas are capped at the 16.7 ms vsync interval on desktop, so a 16.7 ms budget would flap.
