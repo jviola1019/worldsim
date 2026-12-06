@@ -1,13 +1,14 @@
 /**
- * Round 11 Foundations, the renderer split: the close-up city blocks (faded by the timed close tier, tiers.ts) and the
- * city details over the map (chimney smoke, flags). Moved from renderer.ts unchanged.
+ * The close layer's draw (round 11 Task 7; was the round 6 city blocks): every visible chunk at 32 px per tile, faded by
+ * the timed close tier (tiers.ts), and the city details over the map (chimney smoke, flags).
  */
 import type { Sim } from '../../sim/context';
 import { hash3 } from '../../core/rng';
 import type { Atlas } from '../atlas';
 import { TILE } from '../camera';
-import { CityLayer, DCHUNK, DETAIL, DPAD, selectDetailChunks, drawOrder } from '../cityLayer';
-import { blockContext, blockSignature, composeBlock, isDetailTile, type BlockPlan } from '../cityBlocks';
+import { DCHUNK, DETAIL, DPAD, drawOrder } from '../cityLayer';
+import { CloseLayer } from '../closeLayer';
+import { isDetailTile, composeBlock, blockContext, blockSignature, type BlockPlan } from '../cityBlocks';
 import { BUILDINGS } from '../../civilizations/buildings';
 import { B } from '../../civilizations/buildingTypes';
 import type { DataSink, Layer, View } from './types';
@@ -34,53 +35,59 @@ export class BlockPlans {
   }
 }
 
-export class CityDetailLayer implements Layer {
-  /** Close-up chunks drawn in the last frame (0 when the close-up is off); the renderer reads it for the e2e test. */
+/** The close layer over the map: the baked chunks at the close cross-fade, and the details (smoke, flags). */
+export class CloseTierLayer implements Layer {
+  /** Close chunks drawn in the last frame (0 when the close tier is off); the renderer reads it for the e2e test. */
   drawn = 0;
   private cityYear = -1;
+  /** The chunk-bake count the bake p95 was last published for. */
+  private bakeShownAt = -1;
 
-  constructor(public sim: Sim, public atlas: Atlas, private city: CityLayer, private set: DataSink) {}
+  constructor(public sim: Sim, public atlas: Atlas, private close: CloseLayer, private set: DataSink) {}
 
-  /** The close-up blocks, at the timed cross-fade alpha (drawn only once the close tier has begun to fade in). */
+  /** The close chunks, at the timed cross-fade alpha (drawn only once the close tier has begun to fade in). */
   draw(ctx: CanvasRenderingContext2D, view: View): void {
-    if (view.closeAlpha > 0) this.drawBlocks(ctx, view, view.closeAlpha);
+    if (view.closeAlpha > 0) this.drawChunks(ctx, view, view.closeAlpha);
     else this.drawn = 0;
   }
 
-  /** Close-up city blocks over the map, at the given alpha. */
-  private drawBlocks(ctx: CanvasRenderingContext2D, view: View, alpha: number): void {
+  /** The visible chunks (baked nearest the centre first, a few per frame), drawn over the map at the given alpha. */
+  private drawChunks(ctx: CanvasRenderingContext2D, view: View, alpha: number): void {
     const { cam } = view;
     const m = this.sim.w.map;
     if (this.sim.year !== this.cityYear) {
-      if (this.cityYear >= 0) this.city.yearlyCheck();
+      if (this.cityYear >= 0) this.close.yearlyCheck();
       this.cityYear = this.sim.year;
     }
     const [tx0, ty0, tx1, ty1] = cam.visibleTiles(m.w, m.h, 1);
     const wanted: number[] = [];
-    for (let cy = Math.floor(ty0 / DCHUNK); cy <= Math.min(this.city.cy - 1, Math.floor((ty1 + 2) / DCHUNK)); cy++)
-      for (let cx = Math.floor(tx0 / DCHUNK); cx <= Math.min(this.city.cx - 1, Math.floor(tx1 / DCHUNK)); cx++) wanted.push(cy * this.city.cx + cx);
+    for (let cy = Math.floor(ty0 / DCHUNK); cy <= Math.min(this.close.cy - 1, Math.floor((ty1 + 2) / DCHUNK)); cy++)
+      for (let cx = Math.floor(tx0 / DCHUNK); cx <= Math.min(this.close.cx - 1, Math.floor(tx1 / DCHUNK)); cx++) wanted.push(cy * this.close.cx + cx);
     const ccx = cam.x / (DCHUNK * TILE), ccy = cam.y / (DCHUNK * TILE);
-    const d2 = (k: number) => ((k % this.city.cx) - ccx) ** 2 + (Math.floor(k / this.city.cx) - ccy) ** 2;
-    // only the nearest chunks that hold city blocks and fit the cache: no thrash, bounded canvases
-    const shown = selectDetailChunks([...wanted].sort((a, b) => d2(a) - d2(b)), (k) => this.city.isEmpty(k), CityLayer.CAP);
-    this.city.refresh(shown, 2);
+    const d2 = (k: number) => ((k % this.close.cx) - ccx) ** 2 + (Math.floor(k / this.close.cx) - ccy) ** 2;
+    const nearest = wanted.sort((a, b) => d2(a) - d2(b));
+    this.close.refresh(nearest, this.close.budget);
     ctx.save();
     ctx.globalAlpha = alpha;
-    const pad = DPAD / DETAIL;
+    const pad = DPAD / DETAIL; // the overhang, in world px (the canvas holds it in detail px)
     let drawn = 0, pending = 0;
     // top to bottom: a lower chunk's overhang (tall landmarks) must land on top of the chunk above it
-    for (const k of drawOrder(shown)) {
-      const c = this.city.get(k);
-      if (!c) { pending++; continue; } // not drawn yet: the map with its buildings shows (ground layer)
+    for (const k of drawOrder(nearest)) {
+      const c = this.close.get(k);
+      if (!c) { pending++; continue; } // not baked yet: the map beneath shows (ground layer)
       drawn++;
-      const x = (k % this.city.cx) * DCHUNK * TILE;
-      const y = Math.floor(k / this.city.cx) * DCHUNK * TILE;
+      const x = (k % this.close.cx) * DCHUNK * TILE;
+      const y = Math.floor(k / this.close.cx) * DCHUNK * TILE;
       ctx.drawImage(c, x, y - pad, DCHUNK * TILE, DCHUNK * TILE + pad);
     }
     ctx.restore();
     this.drawn = drawn;
     this.set('cityPending', String(pending));
-    this.set('cityRedraws', String(this.city.redraws));
+    this.set('cityRedraws', String(this.close.redraws));
+    if (this.close.redraws !== this.bakeShownAt && this.close.bakeMs.count()) {
+      this.bakeShownAt = this.close.redraws;
+      this.set('bakeP95', this.close.bakeMs.p95().toFixed(2));
+    }
   }
 
   /**

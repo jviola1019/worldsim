@@ -1,6 +1,6 @@
 /**
  * Frame renderer: the frame loop and the public API. The draw code lives in the layers (layers/): back to front, the
- * ground (cached world chunks, or the far-zoom overview), the close-up city blocks and details, the overlay and trade
+ * ground (cached world chunks, or the far-zoom overview), the close layer (32-px chunks) and details, the overlay and trade
  * routes, animated tiles, the walkers, herds and bands, the traffic, agents, armies, monsters and weather, the effects,
  * the sick-town marks, selection, brush and hover hand, then the screen-space aurora, labels and flash.
  *
@@ -12,11 +12,11 @@ import type { Sim } from '../sim/context';
 import { Atlas } from './atlas';
 import { Camera, TILE } from './camera';
 import { TerrainLayer } from './terrainLayer';
-import { CityLayer } from './cityLayer';
+import { CloseLayer } from './closeLayer';
 import { OverlayLayer } from './overlays';
 import { FrameStats } from './frameStats';
 import { GroundLayer } from './layers/ground';
-import { CityDetailLayer, BlockPlans } from './layers/cityDetail';
+import { CloseTierLayer, BlockPlans } from './layers/close';
 import { OverlayPass } from './layers/overlay';
 import { AnimatedLayer } from './layers/animated';
 import { ActorsLayer } from './layers/actors';
@@ -35,9 +35,10 @@ export class Renderer {
   atlas: Atlas;
   cam = new Camera();
   layer!: TerrainLayer;
-  /** The map without close-up city buildings (drawn under the city layer at close zoom). */
+  /** The map without close-up city buildings (drawn under the close layer at close zoom). */
   base!: TerrainLayer;
-  city!: CityLayer;
+  /** The close layer's baked chunks (every tile at 32 px, closeLayer.ts). */
+  close!: CloseLayer;
   overlay: OverlayLayer;
   ctx: CanvasRenderingContext2D;
   dpr = 1;
@@ -67,7 +68,7 @@ export class Renderer {
   private tier: Tier = 'far';
   private closeAlpha = 0;
   private ground!: GroundLayer;
-  private cityDetail!: CityDetailLayer;
+  private closeTier!: CloseTierLayer;
   private overlayPass: OverlayPass;
   private animated: AnimatedLayer;
   private actors: ActorsLayer;
@@ -94,9 +95,9 @@ export class Renderer {
   private bindTerrain(sim: Sim): void {
     this.layer = new TerrainLayer(sim, this.atlas);
     this.base = new TerrainLayer(sim, this.atlas, { skipDetail: true, maxCached: 48 });
-    this.city = new CityLayer(sim, this.atlas, (i) => this.layer.spriteIdFor(i));
-    this.ground = new GroundLayer(sim, this.atlas, this.layer, this.base, this.city);
-    this.cityDetail = new CityDetailLayer(sim, this.atlas, this.city, this.set);
+    this.close = new CloseLayer(sim, this.atlas, (i) => this.layer.spriteIdFor(i));
+    this.ground = new GroundLayer(sim, this.atlas, this.layer, this.base, this.close);
+    this.closeTier = new CloseTierLayer(sim, this.atlas, this.close, this.set);
   }
 
   setSim(sim: Sim): void {
@@ -138,7 +139,7 @@ export class Renderer {
     ctx.setTransform(z, 0, 0, z, -cam.x * z + (cam.viewW * this.dpr) / 2, -cam.y * z + (cam.viewH * this.dpr) / 2);
     this.layer.syncDirty((k) => {
       this.base.markDirty(k);
-      this.city.markMapChunk(k);
+      this.close.markMapChunk(k);
       this.overlay.markZone(k);
     });
     const tilePx = cam.zoom * TILE;
@@ -150,8 +151,8 @@ export class Renderer {
     this.unitScale = unitScaleOf(view);
     this.actors.peopleHits = []; // only what this frame draws can be tapped
     this.setData('unpainted', String(this.ground.draw(ctx, view)));
-    this.cityDetail.draw(ctx, view);
-    this.cityChunksDrawn = this.cityDetail.drawn;
+    this.closeTier.draw(ctx, view);
+    this.cityChunksDrawn = this.closeTier.drawn;
     this.setData('cityChunks', String(this.cityChunksDrawn));
     // the zoom the frame was drawn at (screen px per tile): the e2e test zooms to a measured threshold, not a guess
     this.setData('tilePx', tilePx.toFixed(1));
@@ -161,7 +162,7 @@ export class Renderer {
     this.overlayPass.draw(ctx, view);
     if (!far) {
       this.animated.draw(ctx, view);
-      if (closeUp) this.cityDetail.drawDetails(ctx, view);
+      if (closeUp) this.closeTier.drawDetails(ctx, view);
       this.actors.drawWalkers(ctx, view);
       this.traffic.draw(ctx, view);
       this.actors.drawAgents(ctx, view);

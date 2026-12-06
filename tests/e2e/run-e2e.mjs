@@ -169,7 +169,7 @@ async function run(label, ctxOpts) {
   await zoom(page, noWheel ? 16 : 30, -300);
   await page.waitForTimeout(1500);
   const cityChunks = Number(await page.locator('canvas.canvas').getAttribute('data-city-chunks'));
-  check(`${label}: close-up city blocks drawn when zoomed in`, cityChunks > 0, `${cityChunks} close-up chunks on screen`);
+  check(`${label}: close-up chunks drawn when zoomed in`, cityChunks > 0, `${cityChunks} close-up chunks on screen`);
   // round 9: up close, people are drawn at a readable size, and tapping one of the real people opens that person
   const peopleUp = Number(await page.locator('canvas.canvas').getAttribute('data-people'));
   check(`${label}: zoomed in, people are drawn up close`, peopleUp > 0, `${peopleUp} people`);
@@ -232,7 +232,7 @@ async function run(label, ctxOpts) {
   await page.keyboard.press('Escape').catch(() => {}); // cleanup: the sheet or power may already be closed, and no later check depends on it
   // the Plague power, not a natural epidemic: the sim's epidemic events are covered by unit and audit tests, not this step
   await diseaseAndEruption(page, label, reduced);
-  // the close-up chunk count on a 1920x1080 screen is checked in its own developed world (cachePressure); the 48-chunk cap itself is unit-tested (tests/rendering/cityLayer.test.ts), not driven here
+  // the close-up chunk count on a 1920x1080 screen is checked in its own developed world (cachePressure); the cache capacity itself is unit-tested (tests/rendering/closeLayer.test.ts), not driven here
   await zoom(page, noWheel ? 16 : 30, 300);
   // save
   await page.getByLabel('Menu').click();
@@ -501,7 +501,7 @@ const firstNation = (page) => page.locator('.sheet-body ul.list li button', { ha
 
 /**
  * Fix round 2: the close-up cache on a big screen, in its own world. A big screen just past the close-up threshold
- * wants many chunks; the layer must settle (nothing pending) with at most 48 chunks drawn and no redraws in 2 s.
+ * wants many chunks; the layer must settle (nothing pending) and redraw nothing in 2 s.
  * It used to run in the prehistoric world of the main run, where the only close-up chunk is one small village and
  * the earthquake fired just before it can level that village (3 of 6 fresh worlds in a probe): then "0 drawn"
  * whatever the zoom. Here the world starts in era 6 (established towns, no disaster), the capital is centred, and the
@@ -549,7 +549,8 @@ async function cachePressure() {
   const drawnBig = Number(await attr('data-city-chunks'));
   const pendingBig = await attr('data-city-pending');
   // settled: chunks drawn within the cap, nothing pending, and no chunk redrawn in 2 s of a still view
-  check(`${label}: close-up settles on a 1920x1080 screen (no thrash)`, drawnBig > 0 && drawnBig <= 48 && pendingBig === '0' && r0 !== null && r0 === r1, `${drawnBig} drawn, ${pendingBig} pending, redraws ${r0} -> ${r1}, at ${px} px per tile`);
+  // the 48-chunk cap is a floor now: the cache holds 1.5 times the visible chunks (closeLayer.ts capacityFor, unit-tested)
+  check(`${label}: close-up settles on a 1920x1080 screen (no thrash)`, drawnBig > 0 && pendingBig === '0' && r0 !== null && r0 === r1, `${drawnBig} drawn, ${pendingBig} pending, redraws ${r0} -> ${r1}, at ${px} px per tile`);
   await browser.close();
 }
 
@@ -620,6 +621,123 @@ async function tiersNoFlicker() {
   await page.mouse.up();
   const unpainted = samples.filter((s) => s !== '0');
   check('tiers: no unpainted chunk while panning 5 s at close zoom', samples.length >= 15 && unpainted.length === 0, `${samples.length} samples, non-zero ${unpainted.length}`);
+  await browser.close();
+}
+
+/**
+ * Round 11 Foundations, Task 7: the close layer draws every tile at 32 px (closeLayer.ts). In a developed world at close
+ * zoom: chunks are drawn and the centre pixels differ from the mid tier; resizing the window keeps every chunk painted;
+ * loading a save at close zoom draws nothing from the world before it (the canvas differs) and keeps painting; and an
+ * eruption at the centre (through the real dock, no cheat) rebakes that chunk within 1 s. Emulation on desktop Chromium
+ * or WebKit, not device testing.
+ */
+async function closeLayerChecks() {
+  const label = 'close';
+  const browser = await engine.launch();
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const page = await ctx.newPage();
+  await page.goto(url);
+  const startWorld = async () => {
+    await page.getByText('New world').first().click();
+    await page.getByRole('slider', { name: 'Start in era' }).fill('6');
+    await page.getByRole('button', { name: 'Create world' }).click();
+    await page.getByRole('dialog', { name: /^Start in the/ }).getByRole('button', { name: /^Start in/ }).click();
+    await page.waitForSelector('canvas.canvas', { timeout: 60000 });
+    if (await page.getByText('Skip').count()) await page.getByText('Skip').click();
+    await page.getByLabel('Paused', { exact: true }).click();
+  };
+  await startWorld();
+  const canvas = page.locator('canvas.canvas');
+  const attr = async (n) => (await canvas.getAttribute(n)) ?? '';
+  const tilePx = async () => Number(await attr('data-tile-px'));
+  const zoomTo = async (goal) => {
+    for (let k = 0; k < 200; k++) {
+      const px = await tilePx();
+      if (Math.abs(px - goal) < 0.02) return;
+      await page.mouse.wheel(0, Math.round(Math.log(px / goal) / 0.0015));
+      for (let t = 0; t < 50 && (await tilePx()) === px; t++) await page.waitForTimeout(20);
+    }
+  };
+  // the chunks settle (a few per frame, nearest the centre first): wait until none is pending
+  const settle = async () => { for (let t = 0; t < 60; t++) { if (Number(await attr('data-city-chunks')) > 0 && (await attr('data-city-pending')) === '0') return; await page.waitForTimeout(200); } };
+  // the centre 9×9 pixels of the canvas, as a string (equal strings: the same picture there)
+  const centreBlock = () => page.evaluate(() => {
+    const c = document.querySelector('canvas.canvas');
+    return Array.from(c.getContext('2d').getImageData(Math.floor(c.width / 2) - 4, Math.floor(c.height / 2) - 4, 9, 9).data).join(',');
+  });
+  const pageHash = () => page.evaluate(() => {
+    const c = document.querySelector('canvas.canvas');
+    const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+    let h = 2166136261;
+    for (let i = 0; i < d.length; i += 4) h = Math.imul(h ^ (d[i] | (d[i + 1] << 8) | (d[i + 2] << 16)), 16777619);
+    return h >>> 0;
+  });
+  const unpaintedSamples = async (ms) => { const out = []; const t0 = Date.now(); while (Date.now() - t0 < ms) { out.push(await attr('data-unpainted')); await page.waitForTimeout(250); } return out; };
+
+  // A: close zoom over the world: chunks drawn, and the centre differs from the mid tier at the same spot
+  await page.mouse.move(640, 400);
+  await zoomTo(24);
+  await settle();
+  const chunksClose = Number(await attr('data-city-chunks'));
+  const closeCentre = await centreBlock();
+  await zoomTo(8);
+  await page.waitForTimeout(400);
+  const midCentre = await centreBlock();
+  check(`${label}: close layer draws chunks at close zoom`, chunksClose > 0, `${chunksClose} chunks`);
+  check(`${label}: the close centre pixels differ from the mid tier`, closeCentre !== midCentre);
+  await zoomTo(24);
+  await settle();
+
+  // B: resize at close zoom (portrait, then back): every chunk stays painted for 2 s
+  await page.setViewportSize({ width: 800, height: 1280 });
+  await page.waitForTimeout(400);
+  const resized = await unpaintedSamples(2000);
+  await settle();
+  check(`${label}: resizing at close zoom leaves no chunk unpainted (2 s)`, resized.every((s) => s === '0') && Number(await attr('data-city-chunks')) > 0, `${resized.length} samples, non-zero ${resized.filter((s) => s !== '0').length}`);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.waitForTimeout(300);
+  await zoomTo(24);
+  await settle();
+
+  // C: save this world, open a second one at close zoom, then load the save: nothing of the second world is drawn
+  await page.getByLabel('Menu').click();
+  const saveBtn = page.getByRole('button', { name: 'Save world' });
+  if (await saveBtn.count()) { await saveBtn.click(); await page.waitForTimeout(800); }
+  await page.getByText('Leave to title').click();
+  await startWorld();
+  await page.mouse.move(640, 400);
+  await zoomTo(24);
+  await settle();
+  const second = await pageHash();
+  await page.getByLabel('Menu').click();
+  await page.getByText('Leave to title').click();
+  await page.getByText(/^Load|Continue|Saved worlds/).first().click();
+  await page.locator('.device-group').getByRole('button', { name: 'Load' }).first().click();
+  await page.waitForSelector('canvas.canvas', { timeout: 60000 });
+  await page.waitForTimeout(500);
+  await page.mouse.move(640, 400);
+  await zoomTo(24);
+  await settle();
+  const loadedSamples = await unpaintedSamples(2000);
+  const loaded = await pageHash();
+  check(`${label}: loading a save at close zoom draws nothing of the world before it`, loaded !== second, `hash ${second} → ${loaded}`);
+  check(`${label}: after the load, every chunk stays painted (2 s)`, loadedSamples.every((s) => s === '0'), `non-zero ${loadedSamples.filter((s) => s !== '0').length} of ${loadedSamples.length}`);
+
+  // D: an eruption at the centre through the dock: its chunk is baked again within 1 s
+  const redrawsBefore = Number(await attr('data-city-redraws'));
+  const pixelBefore = await centreBlock();
+  if (!(await page.getByRole('toolbar', { name: 'Disasters' }).count())) await page.getByRole('button', { name: 'Disasters' }).click();
+  await page.locator('.tool', { hasText: 'Eruption' }).first().click();
+  await page.mouse.click(640, 400);
+  let rebaked = false, changed = false;
+  for (let t = 0; t < 10 && !(rebaked && changed); t++) {
+    await page.waitForTimeout(100);
+    if (Number(await attr('data-city-redraws')) > redrawsBefore) rebaked = true;
+    if ((await centreBlock()) !== pixelBefore) changed = true;
+  }
+  check(`${label}: an eruption at close zoom rebakes its chunk within 1 s`, rebaked, `redraws ${redrawsBefore} → ${await attr('data-city-redraws')}`);
+  check(`${label}: the centre pixels change after the eruption`, changed);
+  await page.getByLabel('Stop using this power').click().catch(() => {});
   await browser.close();
 }
 
@@ -722,6 +840,7 @@ await narrow();
 await run('phone', { ...devices['iPhone 13'] });
 await run('desktop', { viewport: { width: 1280, height: 800 } });
 await cachePressure();
+await closeLayerChecks();
 await tiersNoFlicker();
 await run('reduced', { viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
 const failed = results.filter((r) => !r.ok).length;

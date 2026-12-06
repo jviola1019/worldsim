@@ -13,7 +13,7 @@ import { motionTime, DETAIL } from '../cityLayer';
 import { streetPoint } from '../cityBlocks';
 import { B, eraToTier } from '../../civilizations/buildingTypes';
 import type { Layer, View } from './types';
-import { BlockPlans } from './cityDetail';
+import { BlockPlans } from './close';
 import { frameIdx, drawScaled, unitScaleOf } from './util';
 
 export class TrafficLayer implements Layer {

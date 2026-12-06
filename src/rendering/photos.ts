@@ -22,7 +22,7 @@ import { TILE } from './camera';
 import { B } from '../civilizations/buildingTypes';
 import { unb64, heightOf, type CitySnapshot } from '../history/album';
 import { flagCanvas } from './flag';
-import { CityLayer, DETAIL } from './cityLayer';
+import { BlockPainter, DETAIL } from './cityLayer';
 import { BLOCK } from './cityBlocks';
 
 export const POSTCARD_W = 480;
@@ -314,7 +314,7 @@ export function drawAerial(canvas: HTMLCanvasElement, sim: Sim, atlas: Atlas, s:
     rc.drawImage(c, 0, PAD, CHUNK * TILE, CHUNK * TILE, (kx - x0) * BLOCK, (ky - y0) * BLOCK, CHUNK * TILE * DETAIL, CHUNK * TILE * DETAIL);
   }
   // then every city district as its close-up block, and 2×2 landmarks on top
-  const city = new CityLayer(sim, atlas, (i) => layer.spriteIdFor(i));
+  const city = new BlockPainter(sim, atlas, (i) => layer.spriteIdFor(i));
   let blocks = 0;
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (city.drawTileBlock(rc, m.idx(x, y), (x - x0) * BLOCK, (y - y0) * BLOCK)) blocks++;
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) city.drawLandmark(rc, m.idx(x, y), (x - x0) * BLOCK, (y - y0) * BLOCK);

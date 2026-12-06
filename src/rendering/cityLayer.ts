@@ -1,11 +1,7 @@
 /**
- * Close-up city layer (round 6). At close zoom each city district tile is redrawn as a 32×32 block
- * (streets, plots, yards, amenities, trees: see cityBlocks.ts) into cached 8×8-tile detail chunks,
- * drawn over the map at world size. Same pattern as TerrainLayer: chunks are invalidated by the
- * simulation's dirty flags (mapped from 16-tile map chunks), redrawn a few per frame nearest first,
- * and evicted least-recently-used. A chunk that is not ready is simply skipped, so the normal map
- * shows through (never a blank). Block looks only change when something real changes: a yearly
- * signature check catches settlement size bands and ethos changes that set no dirty flag.
+ * Close-up block helpers (round 6, generalized in round 11 Task 7). The chunk cache and the per-frame bake moved to
+ * closeLayer.ts (CloseLayer, every tile at 32 px); this file keeps the chunk geometry, the LRU cache and BlockPainter,
+ * which paints one city tile as its 32×32 block (streets, plots, yards, amenities, trees: see cityBlocks.ts).
  */
 import type { Sim } from '../sim/context';
 import { CHUNK } from '../sim/context';
@@ -99,7 +95,24 @@ export class DetailCache<V> {
     }
     return out;
   }
-  /** Take a value for reuse from the evicted pool (canvas recycling). */
+  /** Change the cap (it can only grow or shrink the held set); returns the values evicted to fit. */
+  setMax(max: number): V[] {
+    this.max = max;
+    const out: V[] = [];
+    while (this.m.size > this.max) {
+      const oldest = this.m.keys().next().value as number;
+      out.push(this.m.get(oldest)!);
+      this.m.delete(oldest);
+      this.evicted.push(oldest);
+    }
+    return out;
+  }
+  /** Drop every value; returns them so their canvases can be reused. */
+  clear(): V[] {
+    const out = [...this.m.values()];
+    this.m.clear();
+    return out;
+  }
   size(): number {
     return this.m.size;
   }
@@ -107,144 +120,9 @@ export class DetailCache<V> {
 
 const YARD: Record<string, string> = { grass: '#7aa456', dirt: '#957f58', paved: '#9b9892', garden: '#88a05c' };
 
-export class CityLayer {
-  /** At most this many detail chunks are cached and drawn per frame (nearest first). */
-  static readonly CAP = 48;
-  private cache = new DetailCache<HTMLCanvasElement>(CityLayer.CAP);
-  /** Per detail chunk: -1 unknown, 0 holds city blocks, 1 empty (no canvas spent). */
-  private emptyState: Int8Array;
-  private spare: HTMLCanvasElement[] = [];
-  dirty: Uint8Array;
-  private sig: Uint32Array;
-  readonly cx: number;
-  readonly cy: number;
-
-  constructor(private sim: Sim, private atlas: Atlas, private spriteIdFor: (i: number) => string | undefined) {
-    const m = sim.w.map;
-    this.cx = Math.ceil(m.w / DCHUNK);
-    this.cy = Math.ceil(m.h / DCHUNK);
-    this.dirty = new Uint8Array(this.cx * this.cy).fill(1);
-    this.emptyState = new Int8Array(this.cx * this.cy).fill(-1);
-    this.sig = new Uint32Array(m.n);
-  }
-
-  /** True when detail chunk k holds no city block (cached; recomputed when its map chunk changes). */
-  isEmpty(k: number): boolean {
-    if (this.emptyState[k] < 0) this.emptyState[k] = chunkHasDetail(this.sim.w.map, k, this.cx) ? 0 : 1;
-    return this.emptyState[k] === 1;
-  }
-
-  /** Ready to show: empty, or drawn (a dirty chunk keeps showing its last drawing until redrawn). */
-  ready(k: number): boolean {
-    return this.isEmpty(k) || this.cache.has(k);
-  }
-
-  /** Every detail chunk inside map chunk k is ready, so the map underneath may leave out its city buildings. */
-  readyForMapChunk(k: number): boolean {
-    const m = this.sim.w.map;
-    return detailChunksOf(k, m.w, m.h).every((d) => this.ready(d));
-  }
-
-  /** A map chunk changed: its detail chunks need redrawing. */
-  markMapChunk(k: number): void {
-    const m = this.sim.w.map;
-    for (const d of detailChunksOf(k, m.w, m.h)) { this.dirty[d] = 1; this.emptyState[d] = -1; }
-  }
-
-  invalidateAll(): void {
-    this.dirty.fill(1);
-    this.emptyState.fill(-1);
-  }
-
-  /** Once a simulated year: redraw cached chunks whose block signatures changed (size band, ethos). */
-  yearlyCheck(): void {
-    const m = this.sim.w.map;
-    for (let k = 0; k < this.dirty.length; k++) {
-      if (!this.cache.has(k) || this.dirty[k]) continue;
-      const x0 = (k % this.cx) * DCHUNK, y0 = Math.floor(k / this.cx) * DCHUNK;
-      outer: for (let y = y0; y < Math.min(m.h, y0 + DCHUNK); y++)
-        for (let x = x0; x < Math.min(m.w, x0 + DCHUNK); x++) {
-          const i = y * m.w + x;
-          const c = blockContext(this.sim, i);
-          const s = c ? blockSignature(c) || 1 : 0;
-          if (s !== this.sig[i]) {
-            this.dirty[k] = 1;
-            break outer;
-          }
-        }
-    }
-  }
-
-  refresh(wanted: number[], budget: number): void {
-    let n = 0;
-    for (const k of wanted) {
-      if (n >= budget) break;
-      if (this.isEmpty(k)) { this.dirty[k] = 0; continue; }
-      if (this.dirty[k] || !this.cache.has(k)) {
-        this.drawChunk(k);
-        this.dirty[k] = 0;
-        n++;
-      }
-    }
-  }
-
-  get(k: number): HTMLCanvasElement | null {
-    const c = this.cache.get(k);
-    if (c) this.cache.want(k);
-    return c ?? null;
-  }
-
-  private alloc(k: number): HTMLCanvasElement {
-    let c = this.cache.get(k);
-    if (c) return c;
-    c = this.spare.pop() ?? document.createElement('canvas');
-    c.width = DCHUNK * TILE * DETAIL;
-    c.height = DCHUNK * TILE * DETAIL + DPAD;
-    // canvases pushed out of the cache are reused, so memory stays bounded at CAP canvases
-    this.spare.push(...this.cache.put(k, c));
-    for (const e of this.cache.evicted.splice(0)) this.dirty[e] = 1;
-    return c;
-  }
-
-  /** Chunk redraws so far (read by the e2e test: it must stop rising once the view settles). */
-  redraws = 0;
-
-  private drawChunk(k: number): void {
-    this.redraws++;
-    const m = this.sim.w.map;
-    const c = this.alloc(k);
-    const ctx = c.getContext('2d')!;
-    ctx.imageSmoothingEnabled = false;
-    ctx.clearRect(0, 0, c.width, c.height);
-    const x0 = (k % this.cx) * DCHUNK, y0 = Math.floor(k / this.cx) * DCHUNK;
-    const x1 = Math.min(m.w, x0 + DCHUNK), y1 = Math.min(m.h, y0 + DCHUNK);
-    // grounds and blocks in row order (lower rows overlap upper ones), then 2×2 landmarks
-    for (let y = y0; y < y1; y++)
-      for (let x = x0; x < x1; x++) {
-        const i = y * m.w + x;
-        const ox = (x - x0) * BLOCK, oy = (y - y0) * BLOCK + DPAD;
-        if (m.bldFlags[i] & BLDF.PART && m.settle[i]) {
-          this.sig[i] = 0;
-          const a = this.anchorOf(x, y);
-          if (a >= 0 && isDetailTile(m, a)) this.plaza(ctx, ox, oy);
-          continue;
-        }
-        const cx = blockContext(this.sim, i);
-        this.sig[i] = cx ? blockSignature(cx) || 1 : 0;
-        if (!cx) continue;
-        if (BUILDINGS[cx.b].footprint === 2) {
-          this.plaza(ctx, ox, oy);
-          continue;
-        }
-        this.drawPlan(ctx, composeBlock(cx), ox, oy, cx.color, cx.tier, x, y, this.spriteIdFor(i));
-      }
-    // 2×2 landmarks (arcologies, arenas), including ones anchored just outside this chunk
-    for (let y = y0 - 1; y < y1; y++)
-      for (let x = x0 - 1; x < x1; x++) {
-        if (!m.inBounds(x, y)) continue;
-        this.drawLandmark(ctx, y * m.w + x, (x - x0) * BLOCK, (y - y0) * BLOCK + DPAD);
-      }
-  }
+/** Paints the close-up blocks (streets, plots, yards, amenities, landmarks) for the close layer and the aerial photo. */
+export class BlockPainter {
+  constructor(private sim: Sim, private atlas: Atlas, private spriteIdFor: (i: number) => string | undefined) {}
 
   /** Draw a 2×2 landmark anchored on tile i whose block origin is (ox, oy); no-op for other tiles. */
   drawLandmark(ctx: CanvasRenderingContext2D, i: number, ox: number, oy: number): boolean {

@@ -14,7 +14,7 @@ import { flagCanvas } from '../flag';
 import { SPECIES_BY_KEY, MONSTERS } from '../../ecology/species';
 import { eraToTier } from '../../civilizations/buildingTypes';
 import type { View } from './types';
-import { BlockPlans } from './cityDetail';
+import { BlockPlans } from './close';
 import { frameIdx, drawScaled, unitScaleOf } from './util';
 
 const SOLDIER_MAX = 12;

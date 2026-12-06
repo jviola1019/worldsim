@@ -7,11 +7,11 @@ import { CHUNK } from '../../sim/context';
 import type { Atlas } from '../atlas';
 import { TILE } from '../camera';
 import { TerrainLayer, PAD } from '../terrainLayer';
-import { CityLayer } from '../cityLayer';
+import type { CloseLayer } from '../closeLayer';
 import type { Layer, View } from './types';
 
 export class GroundLayer implements Layer {
-  constructor(public sim: Sim, public atlas: Atlas, public layer: TerrainLayer, public base: TerrainLayer, private city: CityLayer) {}
+  constructor(public sim: Sim, public atlas: Atlas, public layer: TerrainLayer, public base: TerrainLayer, private close: CloseLayer) {}
 
   /** Returns the `unpainted` count: visible chunk rectangles that no ground source drew this frame. */
   draw(ctx: CanvasRenderingContext2D, view: View): number {
@@ -21,7 +21,7 @@ export class GroundLayer implements Layer {
       ctx.drawImage(this.layer.overview, 0, 0, m.w * TILE, m.h * TILE);
       return 0;
     }
-    return this.drawChunks(ctx, view, view.closeAlpha >= 1 ? (k) => (this.city.readyForMapChunk(k) ? this.base : this.layer) : () => this.layer);
+    return this.drawChunks(ctx, view, view.closeAlpha >= 1 ? (k) => (this.close.readyForMapChunk(k) ? this.base : this.layer) : () => this.layer);
   }
 
   /** `layerFor(k)`: which map layer draws map chunk k (the base without city buildings only where the close-up is ready). */

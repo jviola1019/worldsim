@@ -1,21 +1,21 @@
 {
  "generated": "2026-12-06",
  "totals": {
-  "srcFiles": 172,
-  "srcLines": 46841,
-  "testFiles": 102,
-  "testCases": 751
+  "srcFiles": 173,
+  "srcLines": 47004,
+  "testFiles": 103,
+  "testCases": 762
  },
  "folders": [
   {
    "name": "rendering",
-   "files": 51,
-   "lines": 20418,
+   "files": 52,
+   "lines": 20581,
    "deps": {
-    "sim": 23,
-    "world": 14,
+    "sim": 24,
+    "world": 16,
     "civilizations": 13,
-    "core": 13,
+    "core": 14,
     "population": 1,
     "ecology": 2,
     "economy": 1,
@@ -886,8 +886,14 @@
   {
    "path": "src/rendering/cityLayer.ts",
    "folder": "rendering",
-   "lines": 436,
-   "about": "Close-up city layer (round 6)."
+   "lines": 314,
+   "about": "Close-up block helpers (round 6, generalized in round 11 Task 7)."
+  },
+  {
+   "path": "src/rendering/closeLayer.ts",
+   "folder": "rendering",
+   "lines": 275,
+   "about": "The close layer (round 11 Task 7): at close zoom every tile is drawn at 32 px (CLOSE_PX), not only the city districts."
   },
   {
    "path": "src/rendering/closeup.ts",
@@ -932,10 +938,10 @@
    "about": "Round 11 Foundations, the renderer split: animated tiles (volcanoes, fires, the smoke and sprites of working buildings)."
   },
   {
-   "path": "src/rendering/layers/cityDetail.ts",
+   "path": "src/rendering/layers/close.ts",
    "folder": "rendering",
-   "lines": 118,
-   "about": "Round 11 Foundations, the renderer split: the close-up city blocks (faded by the timed close tier, tiers.ts) and the city details over the map (chimney smoke, flags)."
+   "lines": 125,
+   "about": "The close layer's draw (round 11 Task 7; was the round 6 city blocks): every visible chunk at 32 px per tile, faded by the timed close tier (tiers.ts), and the city details over the map (chimney smoke, flags)."
   },
   {
    "path": "src/rendering/layers/fx.ts",
@@ -1000,7 +1006,7 @@
   {
    "path": "src/rendering/painters/index.ts",
    "folder": "rendering",
-   "lines": 54,
+   "lines": 56,
    "about": "32-px terrain and water painters (close tier), with an LRU tile cache."
   },
   {
@@ -1030,7 +1036,7 @@
   {
    "path": "src/rendering/renderer.ts",
    "folder": "rendering",
-   "lines": 226,
+   "lines": 227,
    "about": "Frame renderer: the frame loop and the public API."
   },
   {
@@ -1702,6 +1708,11 @@
    "about": "Round 7: streets and parks at real-world rates, homes in many forms past huts and caves, traffic from demand over street capacity, and highways on simulated roads."
   },
   {
+   "path": "tests/rendering/closeLayer.test.ts",
+   "cases": 10,
+   "about": "Round 11 Foundations, Task 7: the close layer draws every tile at 32 px."
+  },
+  {
    "path": "tests/rendering/closeup.test.ts",
    "cases": 6,
    "about": "Round 9: WorldBox-style close zoom and the round-9 simulation changes (elder care, power urgency)."
@@ -1728,7 +1739,7 @@
   },
   {
    "path": "tests/rendering/painters.test.ts",
-   "cases": 13,
+   "cases": 14,
    "about": "Round 11 Foundations, Task 6: the 32-px terrain and water painters, the edge masks and the LRU tile cache."
   },
   {

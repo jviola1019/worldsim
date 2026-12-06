@@ -1,0 +1,274 @@
+/**
+ * The close layer (round 11 Task 7): at close zoom every tile is drawn at 32 px (CLOSE_PX), not only the city districts.
+ * Each 8×8-tile chunk is baked once into a canvas, in this order: the painted ground of every tile (painters/), the
+ * nature and building sprites at ×4 (placeholder scale until sub-project 2), then the city blocks of the district tiles
+ * and the 2×2 landmarks. Chunks are invalidated by the simulation's dirty flags (mapped from 16-tile map chunks), baked
+ * a few per frame nearest first (`budget`), and evicted least-recently-used. A chunk that is not ready is skipped, so
+ * the mid terrain under it shows. The layer only reads the sim: its variants come from hash3 of the tile coordinates.
+ */
+import type { Sim } from '../sim/context';
+import type { Atlas } from './atlas';
+import { BLDF, HAZARD, type TileMap } from '../world/tilemap';
+import { TERRAIN, T, type TerrainId } from '../world/terrain';
+import { hash3 } from '../core/rng';
+import { CLOSE_PX, PainterCache, VARIANTS, edgeMask, riverLevel } from './painters/index';
+import { blockContext, blockSignature, isDetailTile } from './cityBlocks';
+import { BlockPainter, DCHUNK, DPAD, DetailCache, detailChunksOf } from './cityLayer';
+import { FrameStats } from './frameStats';
+
+/** Placeholder scale of the map sprites at close zoom (sub-project 2 replaces them with 32-px art). */
+const SPRITE_SCALE = 4;
+/** Seeds of the per-tile hashes (kept apart from the mid layer's, so the two never line up by accident). */
+const VARIANT_SEED = 91;
+/** Spare canvases kept for reuse; the rest go to the garbage collector. */
+const SPARE_MAX = 8;
+
+/** One tile of a chunk, as the bake reads it: everything the painted look depends on (see planSignature). */
+export interface TileEntry {
+  i: number;
+  x: number;
+  y: number;
+  terrain: TerrainId;
+  mask: number;
+  variant: number;
+  river: number;
+  /** A vegetation, mountain or hill sprite on a tile with no building. */
+  nature: string | undefined;
+  bld: number;
+  /** A city district: drawn as its close-up block. */
+  city: boolean;
+  blockSig: number;
+}
+
+/** The nature sprite of an empty land tile: the same rules as the mid layer's, minus the sprites it draws elsewhere. */
+function natureOf(m: TileMap, i: number, x: number, y: number): string | undefined {
+  const t = m.terrain[i] as TerrainId;
+  const def = TERRAIN[t];
+  if (def.water) return undefined;
+  const h = hash3(x, y, 11);
+  if (t === T.MOUNTAIN) return `mtn.${m.temp[i] < 2 ? 'snowpeak' : 'peak'}.${h % 3}`;
+  if (t === T.HILLS && h % 3 === 0) return `mtn.hill.${h % 2}`;
+  if (m.hazard[i] & HAZARD.VENT) return undefined; // the animated volcano is drawn per frame
+  const v = m.veg[i];
+  if (def.trees.length && v > 70 && !m.fire[i]) {
+    const kinds = m.temp[i] < -2 && def.trees.includes('pine') ? ['snowpine'] : def.trees;
+    const kind = kinds[h % kinds.length];
+    const variants = ['oak', 'pine', 'jungle', 'alien'].includes(kind) ? 3 : ['snowpine', 'palm', 'bush', 'cactus'].includes(kind) ? 2 : 1;
+    return `veg.${kind}.${hash3(x, y, 20) % variants}`;
+  }
+  if (v > 40 && h % 7 === 0 && (t === T.GRASS || t === T.SAVANNA)) return 'veg.flowers.0';
+  return undefined;
+}
+
+/** The tile entries of detail chunk k (fewer on a ragged right or bottom edge). Pure: reads the sim, never mutates it. */
+export function planChunk(sim: Sim, k: number): TileEntry[] {
+  const m = sim.w.map;
+  const cx = Math.ceil(m.w / DCHUNK);
+  const x0 = (k % cx) * DCHUNK, y0 = Math.floor(k / cx) * DCHUNK;
+  const out: TileEntry[] = [];
+  for (let y = y0; y < Math.min(m.h, y0 + DCHUNK); y++)
+    for (let x = x0; x < Math.min(m.w, x0 + DCHUNK); x++) {
+      const i = y * m.w + x;
+      const city = isDetailTile(m, i);
+      const c = city ? blockContext(sim, i) : null;
+      out.push({
+        i,
+        x,
+        y,
+        terrain: m.terrain[i] as TerrainId,
+        mask: edgeMask(m.terrain, m.w, m.h, x, y),
+        variant: hash3(x, y, VARIANT_SEED) % VARIANTS,
+        river: m.isLand(i) ? riverLevel(m.river[i]) : 0,
+        nature: m.bld[i] ? undefined : natureOf(m, i, x, y),
+        bld: m.bld[i],
+        city,
+        blockSig: c ? blockSignature(c) : 0,
+      });
+    }
+  return out;
+}
+
+/** A hash of a chunk's plan: equal plans give equal signatures, so a yearly check can spot a changed chunk. */
+export function planSignature(es: readonly TileEntry[]): number {
+  let h = 2166136261;
+  const mix = (v: number) => { h = Math.imul(h ^ v, 16777619); };
+  for (const e of es) {
+    mix(e.terrain); mix(e.mask); mix(e.variant); mix(e.river); mix(e.bld); mix(e.blockSig); mix(e.city ? 1 : 0);
+    if (e.nature) for (let c = 0; c < e.nature.length; c++) mix(e.nature.charCodeAt(c));
+    mix(0x100); // separates one tile's fields from the next
+  }
+  return h >>> 0;
+}
+
+export class CloseLayer {
+  /** The cache never holds fewer chunks than this; it grows to 1.5 × the visible chunks (capacityFor). */
+  static readonly CAP = 48;
+
+  /** Cache capacity for `visible` visible chunks: at least CAP, and room for 50 % more so a pan does not thrash. */
+  static capacityFor(visible: number): number {
+    return Math.max(CloseLayer.CAP, Math.ceil(1.5 * visible));
+  }
+
+  /** Time of each chunk bake (ms); the renderer publishes its p95 as data-bake-p95. */
+  readonly bakeMs = new FrameStats();
+  /** Chunk bakes so far (the e2e test: it must stop rising once the view settles). */
+  redraws = 0;
+  /** Chunks baked per frame at most (quality Low uses 1, Task 10). */
+  budget = 2;
+  readonly cx: number;
+  readonly cy: number;
+  private cache: DetailCache<HTMLCanvasElement>;
+  private cap = CloseLayer.CAP;
+  private spare: HTMLCanvasElement[] = [];
+  /** Per detail chunk: 1 when it must be baked again before it is drawn. */
+  dirty: Uint8Array;
+  /** Per detail chunk: the plan signature at its last bake. */
+  private sig: Uint32Array;
+  private painters = new PainterCache(1024);
+  private blocks: BlockPainter;
+
+  constructor(
+    private sim: Sim,
+    private atlas: Atlas,
+    private spriteIdFor: (i: number) => string | undefined,
+    private newCanvas: () => HTMLCanvasElement = () => document.createElement('canvas'),
+  ) {
+    const m = sim.w.map;
+    this.cx = Math.ceil(m.w / DCHUNK);
+    this.cy = Math.ceil(m.h / DCHUNK);
+    this.dirty = new Uint8Array(this.cx * this.cy).fill(1);
+    this.sig = new Uint32Array(this.cx * this.cy);
+    this.cache = new DetailCache<HTMLCanvasElement>(this.cap);
+    this.blocks = new BlockPainter(sim, atlas, spriteIdFor);
+  }
+
+  /** Current cache capacity (CAP or more, see capacityFor). */
+  capacity(): number {
+    return this.cap;
+  }
+
+  /** Chunk k is baked and may be drawn (a dirty chunk keeps its last bake until it is rebaked). */
+  ready(k: number): boolean {
+    return this.cache.has(k);
+  }
+
+  /** Every detail chunk inside map chunk k is ready, so the map underneath may leave out its city buildings. */
+  readyForMapChunk(k: number): boolean {
+    const m = this.sim.w.map;
+    return detailChunksOf(k, m.w, m.h).every((d) => this.ready(d));
+  }
+
+  /** A map chunk changed: its detail chunks are baked again. */
+  markMapChunk(k: number): void {
+    const m = this.sim.w.map;
+    for (const d of detailChunksOf(k, m.w, m.h)) this.dirty[d] = 1;
+  }
+
+  /** Forget every bake (a new sim): the canvases are kept for reuse, nothing from the old world is drawn again. */
+  invalidateAll(): void {
+    this.dirty.fill(1);
+    this.release(this.cache.clear());
+  }
+
+  /** Once a simulated year: bake again the cached chunks whose plan signature changed (terrain, city size band, ethos). */
+  yearlyCheck(): void {
+    for (let k = 0; k < this.dirty.length; k++) {
+      if (!this.cache.has(k) || this.dirty[k]) continue;
+      if (planSignature(planChunk(this.sim, k)) !== this.sig[k]) this.dirty[k] = 1;
+    }
+  }
+
+  /** Bake up to `budget` chunks among `wanted` (the visible ones, nearest first). The cache grows to fit `wanted`. */
+  refresh(wanted: number[], budget: number): void {
+    const cap = CloseLayer.capacityFor(wanted.length);
+    if (cap !== this.cap) {
+      this.cap = cap;
+      this.release(this.cache.setMax(cap));
+    }
+    let n = 0;
+    for (const k of wanted) {
+      if (n >= budget) break;
+      if (this.dirty[k] || !this.cache.has(k)) {
+        this.bake(k);
+        this.dirty[k] = 0;
+        n++;
+      }
+    }
+  }
+
+  get(k: number): HTMLCanvasElement | null {
+    const c = this.cache.get(k);
+    if (c) this.cache.want(k);
+    return c ?? null;
+  }
+
+  private release(canvases: HTMLCanvasElement[]): void {
+    this.spare.push(...canvases);
+    if (this.spare.length > SPARE_MAX) this.spare.length = SPARE_MAX;
+    this.cache.evicted.length = 0;
+  }
+
+  private alloc(k: number): HTMLCanvasElement {
+    const have = this.cache.get(k);
+    if (have) return have;
+    const c = this.spare.pop() ?? this.newCanvas();
+    c.width = DCHUNK * CLOSE_PX;
+    c.height = DCHUNK * CLOSE_PX + DPAD;
+    this.release(this.cache.put(k, c));
+    return c;
+  }
+
+  private bake(k: number): void {
+    const t0 = performance.now();
+    this.redraws++;
+    const m = this.sim.w.map;
+    const c = this.alloc(k);
+    const ctx = c.getContext('2d')!;
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, c.width, c.height);
+    const x0 = (k % this.cx) * DCHUNK, y0 = Math.floor(k / this.cx) * DCHUNK;
+    const es = planChunk(this.sim, k);
+    this.sig[k] = planSignature(es);
+    // 1. the painted ground of every tile, assembled in one buffer and put once (rows of 32 px per tile)
+    const W = DCHUNK * CLOSE_PX;
+    const ground = ctx.createImageData(W, W);
+    for (const e of es) {
+      const img = this.painters.get(e.terrain, e.mask, e.variant, e.river);
+      const bx = (e.x - x0) * CLOSE_PX, by = (e.y - y0) * CLOSE_PX;
+      for (let r = 0; r < CLOSE_PX; r++) ground.data.set(img.data.subarray(r * CLOSE_PX * 4, (r + 1) * CLOSE_PX * 4), ((by + r) * W + bx) * 4);
+    }
+    ctx.putImageData(ground, 0, DPAD);
+    // 2. nature, then the buildings that are not city blocks (the 2×2 parts are drawn with their anchor)
+    for (const e of es) {
+      const ox = (e.x - x0) * CLOSE_PX, oy = (e.y - y0) * CLOSE_PX + DPAD;
+      if (e.nature) this.stamp(ctx, e.nature, undefined, false, ox, oy);
+      else if (e.bld && !e.city && !(m.bldFlags[e.i] & BLDF.PART)) {
+        const id = this.spriteIdFor(e.i);
+        if (id) this.stamp(ctx, id, this.ownerColor(e.i), true, ox, oy);
+      }
+    }
+    // 3. city blocks of the district tiles (and the plazas of 2×2 parts)
+    for (const e of es) {
+      if (e.city || (m.bldFlags[e.i] & BLDF.PART && m.settle[e.i])) this.blocks.drawTileBlock(ctx, e.i, (e.x - x0) * CLOSE_PX, (e.y - y0) * CLOSE_PX + DPAD);
+    }
+    // 4. 2×2 landmarks, including ones anchored just outside this chunk
+    for (let y = y0 - 1; y < y0 + DCHUNK; y++)
+      for (let x = x0 - 1; x < x0 + DCHUNK; x++) {
+        if (!m.inBounds(x, y)) continue;
+        this.blocks.drawLandmark(ctx, y * m.w + x, (x - x0) * CLOSE_PX, (y - y0) * CLOSE_PX + DPAD);
+      }
+    this.bakeMs.push(performance.now() - t0);
+  }
+
+  /** A sprite at ×SPRITE_SCALE, its anchor on the tile's bottom centre (ox, oy is the tile's top left). */
+  private stamp(ctx: CanvasRenderingContext2D, id: string, tint: string | undefined, muted: boolean, ox: number, oy: number): void {
+    const spr = this.atlas.get(id, tint, muted);
+    if (!spr) return;
+    ctx.drawImage(spr.canvas, 0, 0, spr.w, spr.h, ox + CLOSE_PX / 2 - spr.ax * SPRITE_SCALE, oy + CLOSE_PX - spr.ay * SPRITE_SCALE, spr.w * SPRITE_SCALE, spr.h * SPRITE_SCALE);
+  }
+
+  private ownerColor(i: number): string | undefined {
+    const o = this.sim.w.map.owner[i];
+    return o ? this.sim.w.civs.get(o)?.color : undefined;
+  }
+}

@@ -1,0 +1,151 @@
+/**
+ * Round 11 Foundations, Task 7: the close layer draws every tile at 32 px. The canvas-free parts (the tile plan, its
+ * signature, the cache capacity, the bake budget, the invalidation) run in node with a stub canvas and atlas.
+ */
+import { describe, it, expect } from 'vitest';
+import { makeSim } from '../helpers';
+import { B } from '../../src/civilizations/buildingTypes';
+import { T } from '../../src/world/terrain';
+import type { Sim } from '../../src/sim/context';
+import type { Atlas } from '../../src/rendering/atlas';
+import { CloseLayer, planChunk, planSignature } from '../../src/rendering/closeLayer';
+import { detailChunksOf, DCHUNK } from '../../src/rendering/cityLayer';
+import { PainterCache } from '../../src/rendering/painters/index';
+
+/** A 2D context stub: every drawing call is a no-op; createImageData returns a real buffer. */
+function stubContext(): CanvasRenderingContext2D {
+  const target: Record<string, unknown> = {};
+  return new Proxy(target, {
+    get: (t, p) => {
+      if (p === 'createImageData') return (w: number, h: number) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) });
+      if (p in t) return t[p as string];
+      return () => undefined;
+    },
+    set: (t, p, v) => { t[p as string] = v; return true; },
+  }) as unknown as CanvasRenderingContext2D;
+}
+const stubCanvas = (): HTMLCanvasElement => {
+  const ctx = stubContext();
+  return { width: 0, height: 0, getContext: () => ctx } as unknown as HTMLCanvasElement;
+};
+const noAtlas = { get: () => undefined, draw: () => undefined } as unknown as Atlas;
+
+/** A 64×64 world (8×8 detail chunks), flat grass except for the tiles a test sets. */
+function world(): Sim {
+  const sim = makeSim('close-layer', 64);
+  sim.w.map.terrain.fill(T.GRASS);
+  return sim;
+}
+
+describe('the chunk plan', () => {
+  it('lists painter, nature and city entries for every tile of a chunk', () => {
+    const sim = world();
+    const m = sim.w.map;
+    const i = 9 * m.w + 9; // tile (9, 9) is in detail chunk 9: tiles 8..15 × 8..15
+    m.bld[i] = B.HOUSE;
+    m.settle[i] = 1;
+    const es = planChunk(sim, 9);
+    expect(es).toHaveLength(DCHUNK * DCHUNK);
+    const city = es.filter((e) => e.city);
+    expect(city.map((e) => e.i)).toEqual([i]);
+    expect(city[0].bld).toBe(B.HOUSE);
+    // an empty grass tile carries no city and no building, and its mask is 0 on a uniform world
+    const plain = es.find((e) => e.i !== i)!;
+    expect(plain.city).toBe(false);
+    expect(plain.mask).toBe(0);
+    expect(plain.terrain).toBe(T.GRASS);
+  });
+
+  it('a changed terrain tile changes that chunk\'s plan signature', () => {
+    const sim = world();
+    const m = sim.w.map;
+    const k = 0;
+    const before = planSignature(planChunk(sim, k));
+    expect(planSignature(planChunk(sim, k))).toBe(before); // deterministic
+    m.terrain[0] = T.FOREST;
+    expect(planSignature(planChunk(sim, k))).not.toBe(before);
+  });
+});
+
+describe('the layer cache', () => {
+  it('setSim (a new layer) and invalidateAll both leave nothing cached', () => {
+    const sim = world();
+    const layer = new CloseLayer(sim, noAtlas, () => undefined, stubCanvas);
+    layer.refresh([0, 1, 2], 3);
+    expect(layer.ready(0) && layer.ready(1) && layer.ready(2)).toBe(true);
+    layer.invalidateAll();
+    expect([0, 1, 2].some((k) => layer.ready(k))).toBe(false);
+    // the next sim gets a new layer: nothing from the old world can be drawn
+    const fresh = new CloseLayer(world(), noAtlas, () => undefined, stubCanvas);
+    expect(fresh.ready(0)).toBe(false);
+  });
+
+  it('markMapChunk(k) invalidates the 4 detail chunks of map chunk k and no others', () => {
+    const sim = world();
+    const layer = new CloseLayer(sim, noAtlas, () => undefined, stubCanvas);
+    const all = Array.from({ length: layer.cx * layer.cy }, (_, k) => k);
+    layer.refresh(all, all.length);
+    expect(layer.dirty.every((d) => d === 0)).toBe(true);
+    layer.markMapChunk(0); // map chunk 0 covers detail chunks 0, 1, 8, 9
+    const dirty = all.filter((k) => layer.dirty[k] === 1);
+    expect(dirty).toEqual(detailChunksOf(0, sim.w.map.w, sim.w.map.h).sort((a, b) => a - b));
+    expect(dirty).toHaveLength(4);
+  });
+
+  it('bakes at most the budget per call, nearest (first listed) chunks first', () => {
+    const layer = new CloseLayer(world(), noAtlas, () => undefined, stubCanvas);
+    layer.refresh([5, 6, 7], 2);
+    expect(layer.redraws).toBe(2);
+    expect(layer.ready(5) && layer.ready(6)).toBe(true);
+    expect(layer.ready(7)).toBe(false);
+    expect(layer.bakeMs.count()).toBe(2);
+  });
+
+  it('a yearly check re-bakes a cached chunk only when its plan changed', () => {
+    const sim = world();
+    const layer = new CloseLayer(sim, noAtlas, () => undefined, stubCanvas);
+    layer.refresh([0], 1);
+    layer.yearlyCheck();
+    expect(layer.dirty[0]).toBe(0);
+    sim.w.map.terrain[0] = T.FOREST;
+    layer.yearlyCheck();
+    expect(layer.dirty[0]).toBe(1);
+  });
+});
+
+describe('cache capacity', () => {
+  it('never drops below 48 and grows with the visible chunk count (1.5 times, rounded up)', () => {
+    expect(CloseLayer.CAP).toBe(48);
+    expect(CloseLayer.capacityFor(0)).toBe(48);
+    expect(CloseLayer.capacityFor(20)).toBe(48);
+    expect(CloseLayer.capacityFor(70)).toBe(105); // about 1280×800 at the close floor (18 px per tile)
+    expect(CloseLayer.capacityFor(112)).toBe(168); // about 1920×1080
+    expect(CloseLayer.capacityFor(33)).toBe(50);
+  });
+
+  it('the layer grows to fit the visible chunks, then shrinks back to the floor', () => {
+    const layer = new CloseLayer(world(), noAtlas, () => undefined, stubCanvas);
+    expect(layer.capacity()).toBe(48);
+    layer.refresh(Array.from({ length: 64 }, (_, k) => k), 0);
+    expect(layer.capacity()).toBe(96);
+    layer.refresh([0, 1], 0);
+    expect(layer.capacity()).toBe(48);
+  });
+
+  it('keeps every visible chunk cached when the view holds more than the floor', () => {
+    const layer = new CloseLayer(world(), noAtlas, () => undefined, stubCanvas);
+    const visible = Array.from({ length: 64 }, (_, k) => k);
+    layer.refresh(visible, 64);
+    for (let round = 0; round < 3; round++) layer.refresh(visible, 2);
+    expect(visible.every((k) => layer.ready(k))).toBe(true);
+  });
+});
+
+describe('painter keys', () => {
+  it('refuse a variant or river level that would alias another tile', () => {
+    const p = new PainterCache(8);
+    expect(() => p.get(T.GRASS, 0, 4, 0)).toThrow(RangeError);
+    expect(() => p.get(T.GRASS, 0, 0, 4)).toThrow(RangeError);
+    expect(() => p.get(T.GRASS, 0, 3, 3)).not.toThrow();
+  });
+});

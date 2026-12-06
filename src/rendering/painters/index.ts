@@ -34,6 +34,8 @@ export class PainterCache {
   }
 
   get(t: TerrainId, mask: number, variant: number, river: number): RgbaImage {
+    // the key packs variant and river in 2 bits each: out-of-range values would alias another tile
+    if (!(variant >= 0 && variant < VARIANTS) || !(river >= 0 && river <= 3)) throw new RangeError(`painter key: variant ${variant}, river ${river}`);
     const key = ((t * 256 + mask) * VARIANTS + variant) * 4 + river;
     const hit = this.map.get(key);
     if (hit) {
