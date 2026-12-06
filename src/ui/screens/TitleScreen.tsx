@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'preact/hooks';
 import type { Screen } from '../App';
 import { generateWorld, DEFAULT_GEN } from '../../world/worldgen';
 import { TERRAIN } from '../../world/terrain';
-import { hexToRgb } from '../../rendering/art/palette';
+import { overviewRgb } from '../../rendering/painters/terrain';
 
 /** A small spinning pixel planet built from a real generated world. */
 function Globe() {
@@ -15,7 +15,8 @@ function Globe() {
     const img = ctx.createImageData(S, S);
     let raf = 0;
     let t = 0;
-    const colors = TERRAIN.map((d) => hexToRgb(d.color));
+    // the same overview colour rule as the far tier (painters/terrain.ts overviewRgb), so the globe matches the map
+    const colors = TERRAIN.map((d) => overviewRgb(d.id));
     const draw = () => {
       t += 0.0025;
       for (let y = 0; y < S; y++)

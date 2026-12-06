@@ -9,11 +9,11 @@ import type { Sim } from '../sim/context';
 import { CHUNK, pollutionLook } from '../sim/context';
 import { TILE } from './camera';
 import type { Atlas } from './atlas';
-import { TERRAIN, T, isWaterTerrain } from '../world/terrain';
+import { TERRAIN, T, isWaterTerrain, type TerrainId } from '../world/terrain';
 import { hash3 } from '../core/rng';
 import { BLDF, HAZARD } from '../world/tilemap';
 import { BUILDING_KEY_BY_ID, B } from '../civilizations/buildingTypes';
-import { hexToRgb } from './art/palette';
+import { overviewRgb } from './painters/terrain';
 import { DX8, DY8 } from '../core/math';
 import { sportsVenueSprite, eraVenueSprite, airportSprite, portSprite, housingStyleForEthos, type Sport } from './art/select';
 import type { SportKey } from '../culture/sports';
@@ -168,7 +168,9 @@ export class TerrainLayer {
         const spr = this.atlas.get(`ter.${def.sprite}.${v}`);
         if (spr) ctx.drawImage(spr.canvas, 0, 0, 8, 8, px, py, 8, 8);
         else {
-          ctx.fillStyle = def.color;
+          // same overview colour rule as the far tier; reached only if the atlas has no ter.* entry for this terrain
+          const [fr, fg, fb] = overviewRgb(m.terrain[i] as TerrainId);
+          ctx.fillStyle = `rgb(${fr},${fg},${fb})`;
           ctx.fillRect(px, py, 8, 8);
         }
         if (!def.water) {

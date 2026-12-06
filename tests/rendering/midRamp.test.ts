@@ -4,7 +4,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { TERRAIN, TERRAIN_COUNT, T, type TerrainId } from '../../src/world/terrain';
-import { RAMPS, PALETTE, shade, hexToRgb } from '../../src/rendering/art/palette';
+import { RAMPS, PALETTE, TERRAIN_MATERIAL_KEYS, shade, hexToRgb } from '../../src/rendering/art/palette';
 import { materialOf } from '../../src/rendering/painters/index';
 import { midLetterColours } from '../../src/rendering/painters/terrain';
 import { overviewRgb } from '../../src/rendering/pixelCache';
@@ -64,5 +64,28 @@ describe('letter to shade rule (mid tier)', () => {
     const c = midLetterColours(T.GRASS, ['k', 'h', 'j']);
     expect(hexToRgb(c.h)[0] + hexToRgb(c.h)[1] + hexToRgb(c.h)[2]).toBeLessThan(hexToRgb(c.j)[0] + hexToRgb(c.j)[1] + hexToRgb(c.j)[2]);
     expect(hexToRgb(c.j)[0] + hexToRgb(c.j)[1] + hexToRgb(c.j)[2]).toBeLessThan(hexToRgb(c.k)[0] + hexToRgb(c.k)[1] + hexToRgb(c.k)[2]);
+  });
+});
+
+describe('the mid palette override is ter.*-only (Task 8 fix round 1)', () => {
+  // a copy of a sprite with its palette override removed: its pixels come from PALETTE alone
+  const plain = (id: string) => {
+    const { palette: _drop, ...def } = ALL_SPRITES[id];
+    return def;
+  };
+  it('every non-ter sprite has no palette override', () => {
+    for (const [id, def] of Object.entries(ALL_SPRITES)) if (!id.startsWith('ter.')) expect(def.palette, id).toBeUndefined();
+  });
+  it('a bld.* sprite and a unit sprite rasterize byte-equal to PALETTE alone', () => {
+    for (const id of ['bld.HUT.0', 'unit.citizen.0']) {
+      expect(ALL_SPRITES[id], id).toBeTruthy();
+      expect(Buffer.from(rasterizeSprite(ALL_SPRITES[id]).data).equals(Buffer.from(rasterizeSprite(plain(id)).data)), id).toBe(true);
+    }
+  });
+  it('every key a ter.* override changes is a TERRAIN_MATERIAL_KEYS letter', () => {
+    for (const [id, def] of Object.entries(ALL_SPRITES)) {
+      if (!id.startsWith('ter.') || !def.palette) continue;
+      for (const k of Object.keys(def.palette)) expect(TERRAIN_MATERIAL_KEYS, `${id} key ${k}`).toContain(k);
+    }
   });
 });
