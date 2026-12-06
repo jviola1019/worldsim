@@ -102,6 +102,6 @@ Use the ramps as follows:
 ## 11. Licence and originality
 
 - Outside art must be **CC0** only. CC0 is free for any use. It is used as reference and as starting shapes, then redrawn in our palette, outlines and 32-px scale.
-- Every imported file must be logged in `docs/ASSETS.md` with its source URL and licence. This is a rule now. The enforcing test (it rejects image files that are not logged) is added with the PNG export work in Task 9. It does not exist yet.
+- Every imported file must be logged in `docs/ASSETS.md` with its source URL and licence. This is a rule now. The enforcing test is `tests/assets/manifest.test.ts`: it rejects any image under `public/` or `src/` that is not generated, an app icon, or logged in `docs/ASSETS.md` with a CC0 licence.
 - Code art stays the main source.
 - Nothing from WorldBox, Pokémon or any other specific game. Do not copy their sprites, palettes, layouts or names, and do not use their art as a reference.
