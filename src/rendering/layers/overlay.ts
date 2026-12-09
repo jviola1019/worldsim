@@ -22,7 +22,7 @@ export class OverlayPass implements Layer {
     const m = this.sim.w.map;
     this.timer -= view.dt;
     if (this.overlay.mode !== 'terrain' && this.timer <= 0) {
-      this.overlay.update();
+      this.overlay.update(false, view.quality);
       this.timer = 0.4;
     }
     if (this.overlay.mode !== 'terrain') ctx.drawImage(this.overlay.canvas, 0, 0, m.w * TILE, m.h * TILE);

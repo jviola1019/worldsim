@@ -5,6 +5,7 @@
  */
 import { decodeTerritory } from '../history/stats';
 import type { Sim } from '../sim/context';
+import type { Quality } from './quality';
 import { hexToRgb } from './art/palette';
 import { Deposit } from '../world/resources';
 import { hash3 } from '../core/rng';
@@ -108,7 +109,7 @@ export class OverlayLayer {
    * for modes that follow live statistics, a rolling sweep (a quarter of the map per pass) and, for
    * tile-based modes, a slow safety sweep. A mode or focus change repaints everything once.
    */
-  update(force = false): number {
+  update(force = false, quality: Quality = 'high'): number {
     const sim = this.sim;
     if (force || this.mode !== this.shownMode || this.focusCiv !== this.shownFocus) {
       this.zones.markAll();
@@ -125,7 +126,7 @@ export class OverlayLayer {
     }
     const n = this.zones.count;
     const live = !TILE_MODES.has(this.mode);
-    const sweep = this.stamp === sim.w.tick ? 0 : live ? Math.ceil(n / 4) : Math.ceil(n / 16);
+    const sweep = this.stamp === sim.w.tick ? 0 : sweepSize(n, live, quality);
     this.stamp = sim.w.tick;
     const ks = this.zones.take(sweep);
     if (ks.length) this.render(ks);
@@ -230,6 +231,11 @@ export class OverlayLayer {
     }
     this.repaints += ks.length;
   }
+}
+
+/** Zones swept per update: a quarter of them for live modes, a sixteenth for tile modes; Low sweeps a quarter of that (Task 12). */
+export function sweepSize(zones: number, live: boolean, quality: Quality = 'high'): number {
+  return Math.ceil(zones / ((live ? 4 : 16) * (quality === 'low' ? 4 : 1)));
 }
 
 function hexRgb(hex: string): [number, number, number] {

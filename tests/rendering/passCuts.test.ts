@@ -40,3 +40,26 @@ describe('ground pass: Low bakes one terrain chunk a frame (High keeps four)', (
   });
 });
 
+describe('overlay pass: the rolling sweep', () => {
+  it('High keeps the old sweep sizes: a quarter of the zones for live modes, a sixteenth for tile modes', () => {
+    for (let n = 0; n <= 200; n++) {
+      expect(sweepSize(n, true, 'high')).toBe(Math.ceil(n / 4));
+      expect(sweepSize(n, false, 'high')).toBe(Math.ceil(n / 16));
+    }
+  });
+
+  it('Low sweeps a quarter of that', () => {
+    expect(sweepSize(64, true, 'low')).toBe(4);
+    expect(sweepSize(64, false, 'low')).toBe(1);
+    expect(sweepSize(0, true, 'low')).toBe(0);
+  });
+
+  it('the overlay pass hands its quality to the overlay update', () => {
+    const quals: string[] = [];
+    const overlay = { mode: 'political', canvas: {}, update: (_f: boolean, q: string) => quals.push(q) };
+    const pass = new OverlayPass({ w: { map } } as any, overlay as any);
+    const ctx = { drawImage: () => {} };
+    pass.draw(ctx as any, { dt: 1, quality: 'low' } as any);
+    expect(quals).toEqual(['low']);
+  });
+});
