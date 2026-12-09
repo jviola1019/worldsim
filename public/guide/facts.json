@@ -1,16 +1,16 @@
 {
- "generated": "2026-12-06",
+ "generated": "2026-12-09",
  "totals": {
   "srcFiles": 178,
-  "srcLines": 47492,
-  "testFiles": 108,
-  "testCases": 812
+  "srcLines": 47639,
+  "testFiles": 110,
+  "testCases": 843
  },
  "folders": [
   {
    "name": "rendering",
    "files": 57,
-   "lines": 21034,
+   "lines": 21140,
    "deps": {
     "sim": 26,
     "world": 18,
@@ -27,9 +27,9 @@
   {
    "name": "ui",
    "files": 27,
-   "lines": 3579,
+   "lines": 3580,
    "deps": {
-    "sim": 38,
+    "sim": 39,
     "persistence": 7,
     "config": 6,
     "core": 3,
@@ -68,7 +68,7 @@
   {
    "name": "sim",
    "files": 11,
-   "lines": 2805,
+   "lines": 2817,
    "deps": {
     "powers": 3,
     "culture": 5,
@@ -262,7 +262,7 @@
   {
    "name": "config",
    "files": 2,
-   "lines": 678,
+   "lines": 690,
    "deps": {
     "sim": 1,
     "world": 3
@@ -290,7 +290,7 @@
   {
    "name": "future",
    "files": 2,
-   "lines": 373,
+   "lines": 389,
    "deps": {
     "sim": 6,
     "core": 2,
@@ -300,6 +300,7 @@
     "military": 1,
     "politics": 1,
     "world": 3,
+    "config": 1,
     "culture": 1
    }
   },
@@ -406,7 +407,7 @@
   {
    "path": "src/config/balance.ts",
    "folder": "config",
-   "lines": 394,
+   "lines": 406,
    "about": "Balance parameters. Every gameplay coefficient lives here (not scattered as magic numbers) so it can be tuned, tested for sensitivity and adjusted at runtime from the developer panel."
   },
   {
@@ -532,7 +533,7 @@
   {
    "path": "src/future/space.ts",
    "folder": "future",
-   "lines": 137,
+   "lines": 153,
    "about": "Space programs & off-world settlement (yearly)."
   },
   {
@@ -892,7 +893,7 @@
   {
    "path": "src/rendering/closeLayer.ts",
    "folder": "rendering",
-   "lines": 300,
+   "lines": 321,
    "about": "The close layer (round 11 Task 7): at close zoom every tile is drawn at 32 px (CLOSE_PX), not only the city districts."
   },
   {
@@ -910,7 +911,7 @@
   {
    "path": "src/rendering/frameStats.ts",
    "folder": "rendering",
-   "lines": 59,
+   "lines": 106,
    "about": "A frame at or above this many ms is a pause (a hidden tab, a debugger), not a slow frame, so it is not counted."
   },
   {
@@ -952,7 +953,7 @@
   {
    "path": "src/rendering/layers/ground.ts",
    "folder": "rendering",
-   "lines": 62,
+   "lines": 67,
    "about": "Round 11 Foundations, the renderer split: the ground."
   },
   {
@@ -1000,7 +1001,7 @@
   {
    "path": "src/rendering/overlays.ts",
    "folder": "rendering",
-   "lines": 239,
+   "lines": 245,
    "about": "Map overlay modes. Every color is computed from live simulation state."
   },
   {
@@ -1054,13 +1055,13 @@
   {
    "path": "src/rendering/quality.ts",
    "folder": "rendering",
-   "lines": 76,
+   "lines": 84,
    "about": "Graphics quality (round 11 Task 10)."
   },
   {
    "path": "src/rendering/renderer.ts",
    "folder": "rendering",
-   "lines": 229,
+   "lines": 248,
    "about": "Frame renderer: the frame loop and the public API."
   },
   {
@@ -1144,7 +1145,7 @@
   {
    "path": "src/sim/peoples.ts",
    "folder": "sim",
-   "lines": 36,
+   "lines": 48,
    "about": "Round 10: who lives in the world, counted honestly."
   },
   {
@@ -1282,7 +1283,7 @@
   {
    "path": "src/ui/panels/Inspector.tsx",
    "folder": "ui",
-   "lines": 826,
+   "lines": 827,
    "about": ""
   },
   {
@@ -1583,6 +1584,11 @@
    "about": "Round 7: jobs are tracked and shown."
   },
   {
+   "path": "tests/future/space.test.ts",
+   "cases": 5,
+   "about": "Round 11 (Task 13): off-world colonies grow logistically toward a habitat cap instead of compounding forever."
+  },
+  {
    "path": "tests/history/album.test.ts",
    "cases": 5,
    "about": "Photo album layout records: exact, per-save, bounded, saved, and validated on load."
@@ -1759,7 +1765,7 @@
   },
   {
    "path": "tests/rendering/frameStats.test.ts",
-   "cases": 6,
+   "cases": 10,
    "about": "Round 11 Foundations: the frame-time window behind the Show frame rate readout and the data-frame-* hooks."
   },
   {
@@ -1793,14 +1799,19 @@
    "about": "Round 6: nation colour on buildings becomes an accent (muted), so cities are not one flat hue."
   },
   {
+   "path": "tests/rendering/passCuts.test.ts",
+   "cases": 9,
+   "about": "Round 11 Task 12: the pinned behaviour of the per-pass cuts."
+  },
+  {
    "path": "tests/rendering/pixelCache.test.ts",
    "cases": 4,
    "about": "Round 7: WorldBox-style pixel caching."
   },
   {
    "path": "tests/rendering/quality.test.ts",
-   "cases": 9,
-   "about": "Round 11 Task 10: the Graphics quality guard, the stable Low halving and the device budgets."
+   "cases": 18,
+   "about": "Round 11 Task 10: the Graphics quality guard, the tick gate, the stable Low halving and the device budgets."
   },
   {
    "path": "tests/rendering/silhouette.test.ts",
@@ -1904,7 +1915,7 @@
   },
   {
    "path": "tests/ui/peoples.test.ts",
-   "cases": 4,
+   "cases": 8,
    "about": "Round 10: the HUD's nation count is honest."
   },
   {
@@ -2176,12 +2187,12 @@
   },
   {
    "path": "benchmarks/soak.mjs",
-   "lines": 169,
+   "lines": 182,
    "about": "Soak: a Large world in era 10 at Fast speed, the camera cycling far, mid, close (capital), then a pan 3 chunk-widths right and 3 down at close zoom, one step every 20 s."
   },
   {
    "path": "benchmarks/tier-bench.mjs",
-   "lines": 84,
+   "lines": 111,
    "about": "Frame-time bench per zoom tier (far, mid, close) on a Large (256²) world in era 10, Fast speed then normal."
   }
  ],

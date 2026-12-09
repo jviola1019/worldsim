@@ -65,7 +65,7 @@ Three ideas run through the whole code:
 
 The project is TypeScript built with **Vite**. The interface uses **Preact** (a small React). The map is drawn with **Canvas 2D**. Tests use **Vitest** (unit) and **Playwright** (browser).
 
-**Size** (from `node tools/guide-facts.mjs`, round 11): 154 source files, 45,849 lines, and 97 test files plus the browser e2e runner (704 test cases counted from the source; the run count is in VALIDATION). About 42% of the lines are pixel art defined as code (`src/rendering/art/`).
+**Size** (from `node tools/guide-facts.mjs`, Foundations, 2026-12-09): 178 source files, 47,639 lines, and 110 test files plus the browser e2e runner (843 test cases counted from the source; the run count is in VALIDATION). About 33% of the lines are pixel art defined as code (`src/rendering/art/`, 21 files, 15,742 lines in `public/guide/facts.json`).
 
 ```mermaid
 flowchart TB
