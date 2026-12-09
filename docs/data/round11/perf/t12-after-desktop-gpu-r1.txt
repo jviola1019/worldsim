@@ -1,0 +1,52 @@
+﻿# Task 12 after (round 1): tier-bench desktop --gpu, build 79891ed (Task 12 cuts: ground terrain bake budget 1 at Low, overlay sweep quarter at Low), Auto quality (no BENCH_QUALITY), URL http://localhost:4196/
+tier=far p50=16.7 p95=16.7 max=66.7 fps=59.8 frames=598
+tier=far work p95=1.6 bake p95=14.80 quality=low rendererTier=far
+tier=far pass=animated p95=3.7
+tier=far pass=ground p95=0.7
+tier=far pass=agents p95=0.3
+tier=far pass=screen p95=0.3
+tier=far pass=fx p95=0.2
+tier=far pass=marks p95=0.2
+tier=far pass=overlay p95=0.1
+tier=far pass=traffic p95=0.1
+tier=far pass=armies p95=0.1
+tier=far pass=closeTier.draw p95=0.0
+tier=far pass=walkers p95=0.0
+tier=far pass=monsters p95=0.0
+tier=far pass=weather p95=0.0
+tier=mid p50=16.7 p95=33.3 max=100.0 fps=55.5 frames=555
+tier=mid work p95=17.5 bake p95=14.80 quality=low rendererTier=mid
+tier=mid pass=walkers p95=6.1
+tier=mid pass=ground p95=5.3
+tier=mid pass=animated p95=0.8
+tier=mid pass=traffic p95=0.7
+tier=mid pass=armies p95=0.5
+tier=mid pass=screen p95=0.4
+tier=mid pass=agents p95=0.2
+tier=mid pass=overlay p95=0.1
+tier=mid pass=weather p95=0.1
+tier=mid pass=fx p95=0.1
+tier=mid pass=marks p95=0.1
+tier=mid pass=closeTier.draw p95=0.0
+tier=mid pass=monsters p95=0.0
+tier=close p50=16.7 p95=16.8 max=66.7 fps=59.5 frames=595
+tier=close work p95=5.5 bake p95=2.30 quality=low rendererTier=close
+tier=close pass=closeTier.draw p95=2.4
+tier=close pass=walkers p95=1.8
+tier=close pass=closeTier.drawDetails p95=0.3
+tier=close pass=traffic p95=0.2
+tier=close pass=armies p95=0.2
+tier=close pass=screen p95=0.2
+tier=close pass=ground p95=0.1
+tier=close pass=overlay p95=0.1
+tier=close pass=animated p95=0.1
+tier=close pass=agents p95=0.1
+tier=close pass=weather p95=0.1
+tier=close pass=fx p95=0.1
+tier=close pass=marks p95=0.1
+tier=close pass=monsters p95=0.0
+machine=AMD Ryzen 9 5900HX with Radeon Graphics         cores=16
+renderer=ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Laptop GPU (0x000024DD) Direct3D11 vs_5_0 ps_5_0, D3D11) launch=gpu (d3d11 flags)
+bake p95=2.30 ms
+profile=desktop emulated desktop 1920×1080
+exit 0
