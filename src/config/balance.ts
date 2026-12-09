@@ -385,6 +385,18 @@ export const BALANCE = {
   /** [S] Condition a rushed building starts at (share of full): built badly, below a new building. */
   rushStart: 0.55,
 
+  // ---------------- off-world colonies (round 11: logistic growth, the habitat-and-supply limit)
+  /** [S] Habitat-and-supply limit on an off-world colony's population (module header of future/space.ts: growth is limited by closed-loop habitats and supply), by body. */
+  colonyCap: {
+    Orbit: 20_000,
+    Moon: 50_000,
+    Mars: 500_000,
+    Belt: 200_000,
+    Outer: 100_000,
+  },
+  /** [S] Each unit of civ orbitalIndustry raises a colony's cap by this share (cap x (1 + bonus x orbitalIndustry)). */
+  colonySupplyCapBonus: 1,
+
   // ---------------- pacing
   /** [T] Most simulation ticks run per rendered frame (adaptive cap; performance only, no effect on history). */
   maxTicksPerFrame: 40,

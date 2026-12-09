@@ -9,6 +9,7 @@
  * can declare independence, creating spacefaring civilizations. Speculative
  * steps are only reachable with the speculative-technology law.
  */
+import { BALANCE } from '../config/balance';
 import { removePeople } from '../population/demography';
 import { record, transfer } from '../population/ledger';
 import type { Sim } from '../sim/context';
@@ -75,14 +76,29 @@ export function spaceYearly(sim: Sim, civ: Civ): void {
     const col = w.colonies.get(id);
     if (!col || col.independentCiv) continue;
     const growth = 0.03 * (1 + c.orbitalIndustry * 0.3);
-    record(sim, col.civId, 'births', col.pop * growth); // net natural increase of the colony (stylized)
-    col.pop *= 1 + growth;
+    const step = colonyGrowthStep(col.pop, growth, colonyCap(civ, col.body));
+    // ledger convention: magnitudes are positive, the key carries the sign (ledger.ts LEDGER_SIGN); a shrink is a death
+    if (step >= 0) record(sim, col.civId, 'births', step); else record(sim, col.civId, 'deaths', -step);
+    col.pop += step;
     col.output = col.pop * 0.5;
     civ.stock[Good.RARE] += col.pop * 0.002;
     // independence drive: distance, size, cultural drift, weak ties
     col.independence = clamp01(col.independence + 0.01 + (col.pop > 100000 ? 0.01 : 0) - civ.caps.communication * 0.001 - civ.legitimacy * 0.005);
     if (col.independence > 0.8 && sim.rng.chance(0.2)) colonyIndependence(sim, civ, col);
   }
+}
+
+/** The population a colony can sustain: its body's habitat cap, raised by the civ's orbital industry. */
+export function colonyCap(civ: Civ, body: Colony['body']): number {
+  return BALANCE.colonyCap[body] * (1 + BALANCE.colonySupplyCapBonus * civ.caps.orbitalIndustry);
+}
+
+/**
+ * Logistic growth toward a habitat cap, as the yearly change in population. Above the cap it shrinks back
+ * toward it. The change never takes the population below zero (an old save can sit far over its cap).
+ */
+export function colonyGrowthStep(pop: number, growth: number, cap: number): number {
+  return Math.max(-pop, pop * growth * (1 - pop / cap));
 }
 
 function foundColony(sim: Sim, civ: Civ): void {

@@ -26,6 +26,7 @@ import { TRAIT_BY_KEY, TRAITS } from '../../population/traits';
 import { divineTrait } from '../../population/development';
 import { DOCTRINES } from '../../culture/religion';
 import { isFavorite, toggleFavorite } from '../../sim/favorites';
+import { offworldBody } from '../../sim/peoples';
 import type { Favorite } from '../../sim/types';
 import { occupations, JOB_GROUPS, GROUP_LABEL, type JobGroup } from '../../economy/occupations';
 import { trafficOf, roadBonusOf, streetBand, STREET_SHARE, PARK_SHARE } from '../../economy/traffic';
@@ -504,7 +505,7 @@ function CivView({ sim, civ, setSel, close, focus, setMedium }: P & { civ: Civ; 
   const cap = w.settlements.get(civ.capital);
   return (
     <>
-      <Head title={civ.name} sub={civ.alive ? `${gov?.label ?? civ.govForm} · ${ERA_NAMES[civ.era]} era` : `Fell in ${civ.fell}: ${civ.fellCause}`} icon={<Flag civ={civ} size={26} />} close={close} />
+      <Head title={civ.name} sub={civ.alive ? `${offworldBody(w, civ) ? 'Off-world nation' : (gov?.label ?? civ.govForm)} · ${ERA_NAMES[civ.era]} era` : `Fell in ${civ.fell}: ${civ.fellCause}`} icon={<Flag civ={civ} size={26} />} close={close} />
       <TabRow tabs={TABS} tab={tab} setTab={setTab} label={`${civ.name} sections`} />
       <div class="sheet-body" role="tabpanel" id="civ-tabpanel" tabIndex={0} aria-labelledby={`civ-tab-${tab}`}>
         {tab === 'Overview' && (

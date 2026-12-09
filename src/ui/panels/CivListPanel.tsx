@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks';
 import type { Simulation } from '../../sim/simulation';
 import { Icon, fmt, Flag } from '../shared';
 import { ERA_NAMES } from '../../technology/techData';
-import { countPeoples } from '../../sim/peoples';
+import { countPeoples, offworldBody as offworld } from '../../sim/peoples';
 
 export function CivListPanel({ sim, close, open }: { sim: Simulation; close: () => void; open: (id: number) => void }) {
   const [showFallen, setShowFallen] = useState(false);
@@ -28,7 +28,7 @@ export function CivListPanel({ sim, close, open }: { sim: Simulation; close: () 
                   <strong>{c.name}</strong>
                 </div>
                 <div class="muted">
-                  {c.alive ? (c.settlements.length ? `${fmt(c.population)} people · ${c.settlements.length} ${c.settlements.length === 1 ? 'settlement' : 'settlements'} · ${ERA_NAMES[c.era]}` : `Tribe (no settlements yet) · ${ERA_NAMES[c.era]}`) : `Fell ${c.fell}: ${c.fellCause}`}
+                  {c.alive ? (c.settlements.length ? `${fmt(c.population)} people · ${c.settlements.length} ${c.settlements.length === 1 ? 'settlement' : 'settlements'} · ${ERA_NAMES[c.era]}` : offworld(sim.w, c) ? `${fmt(c.population)} people · off-world (${offworld(sim.w, c)}) · ${ERA_NAMES[c.era]}` : `Tribe (no settlements yet) · ${ERA_NAMES[c.era]}`) : `Fell ${c.fell}: ${c.fellCause}`}
                 </div>
               </button>
             </li>

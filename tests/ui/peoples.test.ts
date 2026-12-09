@@ -3,9 +3,48 @@
  * wandering bands is a tribe.
  */
 import { describe, it, expect } from 'vitest';
-import { countPeoples, peoplesLine } from '../../src/sim/peoples';
+import { countPeoples, offworldBody, peoplesLine } from '../../src/sim/peoples';
 import { applyPower } from '../../src/powers/powers';
 import { makeSim } from '../helpers';
+
+describe('off-world nations (round 11 Task 13)', () => {
+  const landless = () => {
+    const sim = makeSim('pc-4', 64, (c) => { c.settings.startEra = 4; c.settings.startCivs = 2; });
+    const civ = [...sim.w.civs.values()][0];
+    civ.settlements.length = 0; // a landless civ: its people live only in colonies
+    return { sim, civ };
+  };
+  const addColony = (sim: ReturnType<typeof makeSim>, civ: { id: number; space: { colonies: number[] } }, body: 'Mars' | 'Moon', pop: number) => {
+    const id = 900000 + sim.w.colonies.size;
+    sim.w.colonies.set(id, { id, civId: civ.id, name: 'Test Colony', body, pop, founded: 0, independence: 0, independentCiv: 0, output: 0, cultureId: 0 });
+    civ.space.colonies.push(id);
+  };
+
+  it('a landless civ owning a Mars colony counts as a nation, and its body is Mars', () => {
+    const { sim, civ } = landless();
+    expect(countPeoples(sim.w).tribes).toBe(1); // before the colony it is a tribe
+    addColony(sim, civ, 'Mars', 800);
+    expect(offworldBody(sim.w, civ)).toBe('Mars');
+    const c = countPeoples(sim.w);
+    expect(c.nations).toBe(2); // the other civ still holds its towns
+    expect(c.tribes).toBe(0);
+  });
+
+  it('a landless civ with no colony is still a tribe, and has no off-world body', () => {
+    const { sim, civ } = landless();
+    expect(offworldBody(sim.w, civ)).toBeNull();
+    const c = countPeoples(sim.w);
+    expect(c.tribes).toBe(1);
+    expect(c.nations).toBe(1);
+  });
+
+  it('the body is that of the most populous colony', () => {
+    const { sim, civ } = landless();
+    addColony(sim, civ, 'Moon', 300);
+    addColony(sim, civ, 'Mars', 800);
+    expect(offworldBody(sim.w, civ)).toBe('Mars');
+  });
+});
 
 describe('nation and tribe count', () => {
   it('a band is counted once, before and after the yearly census (round 11 founders)', () => {

@@ -1,0 +1,25 @@
+y20 civPop=14.5M settlePop=14.6M colonies=0 colonyPop=0.00M maxColony=0.00M landlessCivs=0 landlessPop=0.0M
+y40 civPop=18.3M settlePop=18.4M colonies=0 colonyPop=0.00M maxColony=0.00M landlessCivs=0 landlessPop=0.0M
+y60 civPop=21.1M settlePop=21.2M colonies=0 colonyPop=0.00M maxColony=0.00M landlessCivs=0 landlessPop=0.0M
+y80 civPop=23.3M settlePop=23.3M colonies=0 colonyPop=0.00M maxColony=0.00M landlessCivs=0 landlessPop=0.0M
+y100 civPop=24.5M settlePop=24.5M colonies=0 colonyPop=0.00M maxColony=0.00M landlessCivs=0 landlessPop=0.0M
+y120 civPop=25.6M settlePop=25.7M colonies=0 colonyPop=0.00M maxColony=0.00M landlessCivs=0 landlessPop=0.0M
+y140 civPop=27.0M settlePop=27.0M colonies=0 colonyPop=0.00M maxColony=0.00M landlessCivs=0 landlessPop=0.0M
+y160 civPop=28.0M settlePop=28.0M colonies=0 colonyPop=0.00M maxColony=0.00M landlessCivs=0 landlessPop=0.0M
+y180 civPop=28.5M settlePop=28.5M colonies=2 colonyPop=0.00M maxColony=0.00M landlessCivs=0 landlessPop=0.0M
+y200 civPop=30.3M settlePop=30.3M colonies=3 colonyPop=0.00M maxColony=0.00M landlessCivs=0 landlessPop=0.0M
+y220 civPop=31.4M settlePop=31.4M colonies=11 colonyPop=0.02M maxColony=0.00M landlessCivs=0 landlessPop=0.0M
+y240 civPop=30.9M settlePop=30.9M colonies=20 colonyPop=0.05M maxColony=0.01M landlessCivs=0 landlessPop=0.0M
+y260 civPop=31.1M settlePop=30.9M colonies=24 colonyPop=0.12M maxColony=0.02M landlessCivs=0 landlessPop=0.0M
+y280 civPop=30.6M settlePop=30.4M colonies=27 colonyPop=0.24M maxColony=0.03M landlessCivs=0 landlessPop=0.0M
+y300 civPop=30.6M settlePop=30.1M colonies=27 colonyPop=0.49M maxColony=0.05M landlessCivs=0 landlessPop=0.0M
+y320 civPop=29.5M settlePop=28.7M colonies=27 colonyPop=0.95M maxColony=0.13M landlessCivs=0 landlessPop=0.0M
+y340 civPop=29.6M settlePop=27.9M colonies=27 colonyPop=1.78M maxColony=0.30M landlessCivs=0 landlessPop=0.0M
+y360 civPop=30.9M settlePop=27.7M colonies=30 colonyPop=3.18M maxColony=0.60M landlessCivs=0 landlessPop=0.0M
+y380 civPop=32.7M settlePop=27.5M colonies=30 colonyPop=5.25M maxColony=0.97M landlessCivs=0 landlessPop=0.0M
+y400 civPop=35.6M settlePop=27.8M colonies=30 colonyPop=7.77M maxColony=1.27M landlessCivs=0 landlessPop=0.0M
+y420 civPop=36.7M settlePop=26.6M colonies=30 colonyPop=10.20M maxColony=1.43M landlessCivs=0 landlessPop=0.0M
+y440 civPop=38.5M settlePop=26.6M colonies=31 colonyPop=12.03M maxColony=1.50M landlessCivs=1 landlessPop=1.5M
+y460 civPop=39.2M settlePop=26.1M colonies=36 colonyPop=13.04M maxColony=1.51M landlessCivs=8 landlessPop=9.1M
+y480 civPop=38.4M settlePop=24.9M colonies=38 colonyPop=13.47M maxColony=1.51M landlessCivs=9 landlessPop=10.6M
+[exited with code 0]
