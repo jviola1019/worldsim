@@ -104,7 +104,9 @@ describe('override PNGs', () => {
 
   it('every override PNG is a known code sprite, has a safe path and has the code size (w x frames by h)', () => {
     const bad: string[] = [];
-    for (const name of readdirSync(OVERRIDES).filter((n) => n.endsWith('.png'))) {
+    // git keeps no empty folder, so a fresh checkout (CI) with no overrides has no overrides folder at all
+    const files = existsSync(OVERRIDES) ? readdirSync(OVERRIDES) : [];
+    for (const name of files.filter((n) => n.endsWith('.png'))) {
       const id = name.slice(0, -4);
       const def = ALL_SPRITES[id];
       if (!OVERRIDE_FILE.test(`sprites/overrides/${name}`)) {
