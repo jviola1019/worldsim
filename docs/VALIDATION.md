@@ -1739,3 +1739,98 @@ A fresh reviewer read the five commits above. Verified: towns of 30 or more draw
 - `round11` fast-forwarded into `main` (`acb0d6b` → `9961743`) and `claude/epoch-civilizations-unbound-dap8pc` (`912723c` → `9961743`), then `d818c53` (plan and CLAUDE.md state). CI green on all three branches at `d818c53`.
 - GitHub Pages deployed `d818c53` (run 47488578327, success; three earlier deploys of the same commit were cancelled by the `pages` concurrency group, as designed).
 - The live site serves the same hashed assets as a local build of `d818c53` (`index-BakMVS9G.js`, `index-KPdHnv4J.css`) and the current `guide/facts.json` (97 test files). A God-mode world on the live site ran to year 49 with 0 console errors or warnings (Chromium, desktop).
+
+## R11 Part 2.1: Foundations
+
+Sub-project 1 of Part 2 (spec `docs/superpowers/specs/2026-12-05-round11-foundations-design.md`, plan `docs/superpowers/plans/2026-12-05-round11-foundations.md`, ledger `.superpowers/sdd/2026-12-05-round11-foundations/progress.md`). Branch `r11-foundations`, not merged to `main` (the owner merges). The record below is the acceptance check of the spec's §Acceptance list (items 1 to 8), with each item's evidence file and a verdict. Verdicts: **met**, **partly** (what is missing is stated), **not met**, or **pending** (a gate the controller runs after this commit).
+
+Phone results are **emulated** (412×823, DPR 1.75, touch, CDP CPU ×4 on a desktop CPU). They are not physical-device results. Numbers are in [PERFORMANCE §R11 Foundations](PERFORMANCE.md#r11-foundations-part-21-measured-at-tasks-11a-and-12).
+
+### Acceptance verdicts
+
+| # | Spec acceptance item | Evidence | Verdict |
+|---|---|---|---|
+| 1 | History hashes byte-identical to the start commit, renderer running | `docs/data/round11/perf/state-hash-before.txt` (base `f7cb94e`) and `state-hash-after.txt` (HEAD `7970281`): probes a, b and c at year 120 identical (`70e65a5312093f92`, `4f104f9451e745ed`, `a0eec427b64c3ef1`). After Task 12: `perf/t12/fix1-state-hash.txt`, identical. After Task 13: `colony-cap/README.md` reports the same three hashes (no colony forms within 120 years in this seed). The docs pass did not re-run the script. | **met** (T13 per its README) |
+| 2 | Step 2 screenshots pixel-identical | Task 3 refactor: five zooms (4.0, 8.2, 24.2, 41.5, 96.0) and one far shot (640×400, zoom 2.0) identical to the base (`task-3-report.md`, `perf/shots-compare.txt`). Task 12 cuts: five zooms identical at High (`perf/t12/README.md`). Pixel identity is claimed for **still frames only** (Reduce motion, fake clock). Motion branches were checked by line-by-line review, not by pixels (T3 ruling I1). Later changes are intended: T7 (close layer), T8 (mid and far recolour, all five hashes changed), T10 and T12 (Low only). | **met** for still frames; motion not pixel-tested |
+| 3 | Tier hysteresis unit and e2e tests pass; no unpainted chunk in a 5-minute pan/zoom tour (`data-unpainted` stays 0) | Unit: `tests/rendering/tiers.test.ts` (one change per band crossing; far enter 2.4 / leave 2.8; close enter 22 / leave 18; 150 ms fade; instant under Reduce motion). e2e: 5 s pan at 24 px, 18 samples of `data-unpainted`, all 0 (`task-4-report.md`); 2 s resize at close zoom, 8 samples, 0 (`task-7-report.md`). **The 5-minute tour was not run.** The counter is 0 by construction while the overview patch fallback paints (`task-4-report.md` concern 1), so it is a regression guard, not proof that every pixel is painted. | **partly** (no 5-minute tour; counter is a guard) |
+| 4 | Every terrain type has a painter; the painter sheet covers every edge mask | `tests/rendering/painters.test.ts`: "every terrain id has a painter" (32×32, more than 3 colours). Sheet `docs/images/sprites/painters.png`: 24 terrains × masks none, N, E, S, W, all (6 of 256 masks). The byte-identity golden covers 24 terrains × 8 masks (0, 1, 2, 4, 8, 16, 64, 255) × 4 variants × 4 river levels = 3072 tiles; SW (32) and NW (128) single-bit masks are not in it (T6 minor). | **partly**: every terrain covered; not every edge mask |
+| 5 | Frame budget met at each tier, desktop and emulated phone; 30-min soak heap growth under 10 %; 2-hour Fast soak has no crash | Budget: **not met** (see below). Soak leak gate (paused, 30 min): ratio 1.036, **pass** (`perf/after-soak30-paused.txt`). Unpaused 30 min: raw heap ratio 1.538 (population 6.5 M to 22.6 M), **fails the literal 10 % rule**; the per-person gate (heap per million people, ratio 1.005) passes under the controller's ruling, which the owner must confirm. 2-hour Fast soak: **r1 failed** at minute 44 (`perf/after-soak120.txt`); root cause found and fixed (below); **r2 is running at a0e3c46 and its result is not yet in this record**. | **not met** (budget); soak partly: leak gate met, per-person gate by ruling, 2-hour run pending |
+| 6 | Asset licence test and override size test pass | `tests/assets/manifest.test.ts`: every image is generated or listed in `ASSETS.md` with a CC0 licence, source and author; the committed override manifest equals the generated output; every override PNG has a safe path, a known code sprite and the code size. `tests/rendering/overrides.test.ts` covers acceptance. Last recorded full-suite run: 1147 passed + 1 expected fail on `90f7318` (`task-9`). The CI quality gate was red on this test from `dde9276` to `db3477e` (see CI below). | **met** (code); CI pending |
+| 7 | Full gate: `tsc`, `npm test`, build, e2e (Chromium and WebKit), `npm run a11y`, viewports | Recorded per task (implementer or controller runs, not this docs pass): `tsc` exit 0 at every task; full suite 1161 + 1 xfail at `8284741` (Task 10), 1178 at Task 12 with one pre-existing ENOENT (fixed in `db3477e`), 1190 at `a3d8cfb` (Task 13, implementer); e2e Chromium 156/156 and WebKit 156/156 at `5ee9805` (Task 7); e2e 156/156 on two runs and a11y 88/88 at `8284741` (Task 10). The final gate on this commit is run by the controller and is **not** in this record. | **pending** (controller gate) |
+| 8 | Docs: PERFORMANCE §R11, STYLE-BIBLE, ASSETS, ARCHITECTURE, VALIDATION §R11 Part 2.1, GUIDE facts | This section; PERFORMANCE "R11 Foundations"; ARCHITECTURE "Foundations (round 11)"; ASSETS and the spec §7 override wording (commit `dfdd45b`); STYLE-BIBLE §11 (asset test exists, T9); GUIDE facts regenerated with `tools/guide-facts.mjs`. | **met** once this commit lands |
+
+### Budget verdict (item 5): NOT MET
+
+Measured, emulated, Auto (which sat at **Low** in every run):
+
+- **Phone close 40 px, presented p95:** 116.7 to 166.7 ms before the throttle (build `79891ed`), **183.2 and 200.0 ms at HEAD** (throttle build `50c23b4`, fix round 1). Target ≤ 33 ms. Missed at every tier on the phone (across the Task 12 builds: far 83 to 150 ms, mid 83 to 217 ms).
+- **Phone close-floor 18.5 px:** 166.7 to 183.3 ms before the throttle, 200.0 and 266.7 ms at HEAD. Missed.
+- **Desktop GPU mid:** 33.3 to 33.4 ms in four of five runs, 16.8 in one; target 16.7. Missed in most runs. Desktop GPU far and close: 16.7 to 16.8 ms, at the vsync line.
+- **Desktop software (SwiftShader) mid:** 50.0 ms at T11a, not re-measured after Task 12. Missed.
+
+Where the time goes: on the phone, work is 70 to 90 % of the presented interval, and bake is 15 to 20 % (T11a: bake p95 28.2 and 19.9 ms against work p95 93.7 and 132.5 ms). Task 12 measured every pass and cut the three largest (ground bake budget at Low, overlay sweep a quarter at Low, a Low-only close rebake throttle). The cuts moved the desktop GPU mid work p95 from 31.4 to 13.4 and 17.5 ms (23.4 in the fix-round run) and the phone ground pass from 79.6 to about 30 ms. The phone's close presented p95 did not reach budget, and the throttle did not clearly help (its runs are noisy and under heavier load; see PERFORMANCE). Owner decision 2026-12-09: no OffscreenCanvas worker (bake is about a fifth of the work). **The next perf lever belongs to the art sub-project's perf pass** (draw-call batching, composited close caching, Low dropping more, or a bake policy change: how stale close chunks may be at Low). The Low-only staleness throttle is itself a visible change (close detail lags sim changes by up to 2 s at Low), which is an owner call.
+
+Auto settles at Low on the dev machine, and Low does not meet the budget either. "Auto cannot rescue these tiers by Low alone" (ledger ruling, Task 10).
+
+### Soak root cause (item 5, 120-minute r1)
+
+The bench's `capitalAtClose` step clicked "Show capital" on the top entry of the Nations list, the most populous one. At minute 44 that entry was a **landless independent space colony with no capital**, with 29.1 M people.
+
+The cause is in the simulation: `src/future/space.ts` grew colony population as `col.pop *= 1 + growth` with **no cap**, although the module's header promises habitat and supply limits. Diagnosis: a 60-minute diagnostic soak at the pre-Task 13 head (`perf/diag-soak60.txt`) failed the same way at minute 44.5 (HUD: 246.0 M people, 12 nations); a headless probe with seed `soakprobe` (`colony-cap/colony-probe-soakprobe-480.txt`) showed colony population rising from 0.02 M at year 220 to 287.44 M at year 480, with 15 landless civs holding 264.3 M. Settled population was flat at about 26 M. No sim code changed between `f7cb94e` and HEAD before Task 13, so the bug is pre-existing.
+
+**Fix (Task 13, owner decision 2026-12-09):** colony growth is logistic toward a per-body habitat cap (`BALANCE.colonyCap`, raised by `colonySupplyCapBonus` × orbital industry), with a clamp so population never goes negative (`colonyGrowthStep` in `src/future/space.ts`). Headless probe after the fix (`colony-cap/README.md`):
+
+| year | colony pop before | colony pop after | landless civs before | landless civs after |
+|---|---|---|---|---|
+| 400 | 63.07 M | 7.77 M | 1 (17.7 M people) | 0 |
+| 480 | 287.44 M | 13.47 M | 15 (264.3 M) | 9 (10.6 M) |
+
+Landless colony-owning civs are now counted and labelled as off-world nations (owner decision; Nations list and inspector, "Off-world nation · <era> era"). Largest single colony at year 480: 27.68 M before, 1.51 M after.
+
+**Behaviour change, not versioned.** Colony behaviour changed and `ENGINE_VERSION` and `SAVE_VERSION` were **not** bumped (owner question). An old save's colony over its cap shrinks by the same rule with no migration. With growth 0.03 (the value in `task-13-report.md`), a colony more than about 34 times its cap (1 + 1/0.03) is set to zero in one year and recorded as deaths; below that it shrinks toward its cap. The 17.66 M Mars colony in the probe is about 35 times its 500 k cap, so an old save with that colony loses it in one year. A bounded shrink rate may be wanted (ledger minor, triage at final review; owner).
+
+### Renderer and data hooks (for readers of old evidence)
+
+- `data-city-chunks` keeps its name, but now means **close-layer chunks drawn this frame** (a superset of the old city-detail count). Old evidence reads smaller (Task 7 ruling).
+- `data-pass-ms` (new): work p95 per render pass (Task 12). `data-bake-p95`, `data-frame-p95` and `data-quality` are read by `benchmarks/tier-bench.mjs` (Task 11a).
+- The no-mutation constraint was reworded at Task 3: rendering never mutates simulation state that is saved, digested or drives history. `sim.fx` is a visual-only queue (`sim/conceptFx.ts`: never saved, never digested, never touches `sim.rng`) and is render-owned. Emit caps depend on frame timing, which is visual only. This is a ruling, not an owner decision.
+
+### Other measured changes and known gaps
+
+- **Shallow water changed at mid (T8).** Lake has its own ramp (mid `#5aa6d2`, after the critique found lake and shallow sea identical). Shallow water, river and lake shades at mid differ from the base. Deep ocean matches at mid. The T8 report's "hamlet clutter removed" is verified by code, not by a before/after pixel capture (the before set has no silhouettes).
+- **Nation colour contrast (T8, should, not fixed).** The nation red `#c9463d` on grass `#6aac47` is 1.7:1 (relative luminance). The dark outline `#2b2534` on the same grass is 5.4:1. WCAG 1.4.11 asks 3:1 for graphics. The body is low contrast; the outline carries the edge. Recorded in `docs/DESIGN-REVIEW.md` §R11 Foundations (tiers). Owner question for sub-project 2.
+- **Painter timing (ruling, T6).** The in-suite painter smoke asserts min of 3 < 600 ms (3× the plan's 200 ms reference; standalone run 81 to 93 ms). It is a gross-regression check. The binding speed budget is the browser bake p95 from the tier bench. A slowdown under 3× is not caught by vitest.
+- **CloseLayer memory (ruling, T7).** Capacity is max(48, ceil(1.5 × visible chunks)) and is recomputed as the view changes. Each 8×8 close chunk is about 0.33 MB, so the cap is about 16 MB at the 48 minimum, about 37 MB at 1920×1080 at the 18 px floor. The spec's "cap 48" constraint is therefore relaxed by ruling; the owner should confirm.
+- **Zoom-out floor (ruling, T3).** Camera `minZoom` = min(fit × 0.8, 0.25), so the far tier (below 2.4 px per tile) is reachable on any screen. Before, the floor was at least 4 px per tile. Players can zoom out further. Owner to confirm.
+- **Team sprites are not overridable (T9 ruling).** `acceptOverride` returns `reason: 'team'`, with one console warning. An untinted override would lose nation colours. Hand-drawn team sprites wait for sub-project 2.
+- **Overrides are a bundled module, not a fetch (T9 ruling).** The override manifest is generated at build and imported; PNGs load through same-origin `Image` elements from validated relative URLs. No runtime network request, and the security guard is unchanged.
+- **Own-work art is CC0 (T9).** The owner's hand-drawn art is logged as own work, dedicated CC0. Owner to confirm at hand-off.
+- **E2E checks relaxed (T7).** The 48-chunk ceiling check at 1920×1080 became "the close layer settles, nothing pending". The upper bound on chunk count is no longer tested in e2e (T7 minor M-6).
+- **Painter key collisions (T6 minor).** The cache key packs variant and river in 2 bits each. Values of 4 or more alias silently (a guard throws for out-of-range values since T6).
+
+### CI and gates
+
+- **The CI quality gate was red from `dde9276` (Task 9) until `db3477e`.** `tests/assets/manifest.test.ts` read `public/sprites/overrides`, which git does not keep when empty, so `readdirSync` raised ENOENT. Fixed by an `existsSync` guard in `db3477e`. The quality gate failed on every push in that range. The controller found it during the Task 12 CI check; it was not caught at Task 9.
+- The CI run for `29e10c5` was stuck "in progress" with no updates; the run for `a0e3c46` started later. **CI is not verified green for this commit in this record.**
+
+### Owner hand-off questions (one line each)
+
+1. **Frame budget misses:** phone at every tier, desktop mid; the next perf lever (art sub-project's perf pass, or a Low bake-staleness policy).
+2. **Soak gate ruling:** leak gate (paused, heap) plus a per-person gate (unpaused, heap per million people) in place of the 10 % raw rule. Confirm.
+3. **Zoom-out floor:** now 2 px per tile (far reachable everywhere).
+4. **No-mutation constraint:** reworded; `sim.fx` is render-owned.
+5. **Still-frame pixel claim:** motion branches verified by review only.
+6. **Painter perf smoke:** 600 ms gross-regression bound; the browser bake p95 is the real budget.
+7. **CloseLayer capacity:** 1.5 × visible, about 37 MB at 1920×1080 at the 18 px floor.
+8. **`data-city-chunks` meaning:** widened to close-layer chunks drawn.
+9. **Nation colour contrast:** 1.7:1 on grass vs 3:1 WCAG for graphics.
+10. **Own-work CC0 art:** confirm the dedication.
+11. **Team sprites:** not overridable until sub-project 2.
+12. **Colony growth:** behaviour changed, `ENGINE_VERSION` not bumped; decide the bump and whether old over-cap colonies need a bounded shrink.
+13. **Off-world nations:** landless colony-owning civs are now counted as nations (labelled off-world). Confirm.
+14. **120-minute soak r2:** result at `a0e3c46` to be added by the controller (placeholder below).
+
+### Soak r2 (placeholder)
+
+r2: running at a0e3c46, result added by controller. The row in [PERFORMANCE](PERFORMANCE.md#soaks-benchmarkssoakmjs---gpu-fast-speed) is the same placeholder.
+
