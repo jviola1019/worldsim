@@ -62,3 +62,30 @@ overlay repaints of changed zones, which the Low-only sweep cut does not touch.
 
 
 
+
+## Fix round 1: Low close-rebake throttle (commit 50c23b4)
+- Cut 3 is now made. At Low only, a dirty close chunk that already has a bake is rebaked at most once per 2000 ms
+  (`rebakeAllowed`, `LOW_REBAKE_MS`); it keeps its last bake meanwhile. Never-baked chunks bake under the budget as before.
+  High is never throttled. `CloseLayer.refresh(wanted, budget, quality, nowMs)` takes the render clock (`view.t * 1000`).
+- Tests (`tests/rendering/passCuts.test.ts`): the pure rule, the Low wait and release, never-baked chunks, High.
+  RED: `2 failed | 7 passed (9)`; `expected undefined to be 2000`, `expected 2 to be 1`. GREEN: `Test Files 3 passed, Tests 31 passed`
+  (passCuts, frameStats, closeLayer).
+- `tsc --noEmit` exit 0. `vite build` built. render-shots High before = after (5 zooms, same hashes as cut 1 and 2).
+  `state-hash 120` identical. Files: `docs/data/round11/perf/t12/fix1-*.txt`.
+- Measured (emulated phone, Auto at Low, run alone; `t12/fix1-phone-r{1,2}.txt`, `fix1-desktop-gpu.txt`):
+
+| measure | 0a38786 (same session, control) | fix round 1 run 1 | fix round 1 run 2 |
+|---|---|---|---|
+| phone close 40 px: closeTier.draw p95 | 46.9 | 30.4 | 38.1 |
+| phone close-floor: closeTier.draw p95 | 38.6 | 37.4 | 35.9 |
+| phone close 40 px: presented p95 | 283.3 | 183.2 | 200.0 |
+| phone close-floor: presented p95 | 283.4 | 266.7 | 200.0 |
+| desktop-gpu mid: presented p95 | - | 33.4 | - |
+
+- Reading: the throttle did not clearly move closeTier.draw. The 0a38786 control was measured in the same session, under heavier
+  load (its overlay and ground passes were also higher), and the change is inside run-to-run noise (two runs). The earlier
+  Task 12 numbers (`after` tables above) are from a quieter period and are not directly comparable to these.
+- Hypothesis, not verified: the remaining close bakes are first bakes of newly visible chunks or cache-capacity changes, not rebakes
+  of baked chunks. A per-bake counter (first vs rebake) would test this.
+- The controller's yearlyCheck question: in the earlier sub-pass diagnostic (`t12/diag-subpass-phone.txt`) `close.yearly` was n=2,
+  p50 2.9 ms, sum 4 ms over 10 s, so the per-frame signature check is not a significant part of closeTier.draw. Not changed.
