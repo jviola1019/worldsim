@@ -1,0 +1,76 @@
+# soak.mjs --minutes 120 --gpu, URL http://localhost:4196/ (build a0e3c46, served from a dist copy), started 2026-12-09T14:04:09
+machine=AMD Ryzen 9 5900HX with Radeon Graphics         cores=16 profile=desktop minutes=120 sim=running launch=gpu (d3d11 flags)
+minute=1 heapMB=14.1 tier=close people=8.7M nations=10 year=12 evalMs=8
+minute=2 heapMB=15.8 tier=far people=10.0M nations=10 year=22 evalMs=7
+minute=3 heapMB=17.4 tier=pan people=10.8M nations=10 year=29 evalMs=38
+minute=4 heapMB=18.9 tier=mid people=11.8M nations=10 year=39 evalMs=31
+minute=5 heapMB=19.1 tier=pan people=12.5M nations=10 year=49 evalMs=38
+minute=6 heapMB=19.7 tier=close people=13.0M nations=10 year=58 evalMs=23
+minute=7 heapMB=19.0 tier=far people=13.3M nations=10 year=63 evalMs=10
+minute=8 heapMB=19.3 tier=pan people=13.4M nations=10 year=65 evalMs=7
+minute=9 heapMB=20.3 tier=mid people=13.5M nations=10 year=67 evalMs=38
+minute=10 heapMB=19.6 tier=pan people=13.5M nations=10 year=68 evalMs=35
+minute=11 heapMB=19.7 tier=close people=13.5M nations=10 year=69 evalMs=17
+minute=12 heapMB=20.3 tier=far people=13.6M nations=10 year=71 evalMs=3
+minute=13 heapMB=19.8 tier=pan people=13.6M nations=10 year=72 evalMs=10
+minute=14 heapMB=21.6 tier=mid people=13.7M nations=10 year=74 evalMs=29
+minute=15 heapMB=21.5 tier=pan people=13.7M nations=10 year=75 evalMs=15
+minute=16 heapMB=20.7 tier=close people=13.8M nations=10 year=76 evalMs=8
+minute=17 heapMB=20.7 tier=far people=13.9M nations=10 year=78 evalMs=4
+minute=18 heapMB=20.9 tier=pan people=14.0M nations=10 year=79 evalMs=19
+minute=19 heapMB=21.8 tier=mid people=14.1M nations=10 year=81 evalMs=43
+minute=20 heapMB=21.3 tier=pan people=14.1M nations=10 year=83 evalMs=15
+minute=21 heapMB=20.8 tier=close people=14.2M nations=10 year=85 evalMs=24
+minute=22 heapMB=20.6 tier=far people=14.2M nations=10 year=87 evalMs=13
+minute=23 heapMB=20.7 tier=pan people=14.3M nations=10 year=88 evalMs=20
+minute=24 heapMB=21.6 tier=mid people=14.4M nations=10 year=90 evalMs=46
+minute=25 heapMB=21.4 tier=pan people=14.4M nations=10 year=92 evalMs=8
+minute=26 heapMB=21.3 tier=close people=14.6M nations=10 year=94 evalMs=37
+minute=27 heapMB=21.3 tier=far people=14.7M nations=10 year=96 evalMs=10
+minute=28 heapMB=21.4 tier=pan people=14.7M nations=10 year=97 evalMs=5
+minute=29 heapMB=21.7 tier=mid people=14.8M nations=10 year=100 evalMs=40
+minute=30 heapMB=21.5 tier=pan people=14.9M nations=10 year=101 evalMs=17
+minute=31 heapMB=21.1 tier=close people=14.9M nations=10 year=103 evalMs=25
+minute=32 heapMB=20.5 tier=far people=15.0M nations=10 year=105 evalMs=18
+minute=33 heapMB=21.4 tier=pan people=14.9M nations=10 year=107 evalMs=7
+minute=34 heapMB=21.6 tier=mid people=14.9M nations=10 year=109 evalMs=50
+minute=35 heapMB=20.9 tier=pan people=14.8M nations=10 year=110 evalMs=23
+minute=36 heapMB=21.2 tier=close people=14.8M nations=10 year=113 evalMs=24
+minute=37 heapMB=21.0 tier=far people=14.9M nations=10 year=115 evalMs=4
+minute=38 heapMB=21.7 tier=pan people=14.9M nations=10 year=116 evalMs=5
+minute=39 heapMB=22.0 tier=mid people=14.9M nations=10 year=118 evalMs=43
+minute=40 heapMB=21.8 tier=pan people=14.9M nations=10 year=119 evalMs=20
+minute=41 heapMB=21.5 tier=close people=15.0M nations=10 year=122 evalMs=37
+minute=42 heapMB=21.2 tier=far people=15.0M nations=10 year=124 evalMs=15
+minute=43 heapMB=21.4 tier=pan people=15.1M nations=10 year=125 evalMs=18
+minute=44 heapMB=22.4 tier=mid people=15.2M nations=10 year=127 evalMs=52
+minute=45 heapMB=21.8 tier=pan people=15.2M nations=10 year=129 evalMs=28
+minute=46 heapMB=22.0 tier=close people=15.2M nations=10 year=131 evalMs=35
+minute=47 heapMB=21.5 tier=far people=15.2M nations=10 year=133 evalMs=18
+minute=48 heapMB=22.3 tier=pan people=15.3M nations=10 year=134 evalMs=6
+minute=49 heapMB=22.4 tier=mid people=15.4M nations=10 year=136 evalMs=42
+minute=50 heapMB=21.8 tier=pan people=15.4M nations=10 year=138 evalMs=8
+minute=51 heapMB=22.4 tier=close people=15.5M nations=10 year=140 evalMs=27
+minute=52 heapMB=22.8 tier=far people=15.6M nations=10 year=142 evalMs=4
+minute=53 heapMB=22.5 tier=pan people=15.6M nations=10 year=143 evalMs=22
+minute=54 heapMB=23.1 tier=mid people=15.7M nations=10 year=145 evalMs=44
+minute=55 heapMB=24.3 tier=pan people=15.7M nations=10 year=147 evalMs=9
+failed at step=close after 59.6 min
+error detail:
+locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByLabel('Nations')[22m
+[2m    - locator resolved to <button title="Nations" class="icon-btn" aria-pressed="false" aria-label="Nations">…</button>[22m
+[2m  - attempting click action[22m
+[2m    - waiting for element to be visible, enabled and stable[22m
+[2m    - element is visible, enabled and stable[22m
+[2m    - scrolling into view if needed[22m
+[2m    - done scrolling[22m
+[2m    - performing click action[22m
+[2m    - click action done[22m
+[2m    - waiting for scheduled navigations to finish[22m
+
+hud at failure: New World Year 148 Deepwinter Spacefaring · 15.8M people · 10 nations
+screenshot: C:/Users/jviol/AppData/Local/Temp/claude/1a355c93242dd724/160e87cf-1706-4801-bec2-47571465e7ca/scratchpad/soak120-r2.png
+RESULT fail reason=crash or exception: locator.click: Timeout 30000ms exceeded.
+# exit 1

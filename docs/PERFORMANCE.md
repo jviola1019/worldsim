@@ -348,7 +348,7 @@ The third cut (a Low-only close-bake throttle, 2 s between rebakes of a dirty, a
 | 30 min, `--paused` (leak gate) | **PASS** | heap mean(last 5) / mean(first 5) = 1.036 (12.8 MB to 13.2 MB) | `after-soak30-paused.txt` |
 | 30 min, unpaused (per-person gate) | **PASS** | heap per million people 1.170 to 1.177, ratio 1.005; raw heap ratio 1.538 is printed, not gated (population 6.5 M to 22.6 M) | `after-soak30.txt` |
 | 120 min, unpaused, r1 | **FAIL** at minute 44 | `locator.click: Timeout 30000ms exceeded` on `Show capital`; no pageerror | `after-soak120.txt`; root cause in `diag-soak60.txt` and `colony-cap/` |
-| 120 min, unpaused, r2 | **r2: running at a0e3c46, result added by controller** | – | – |
+| 120 min, unpaused, r2 | **fail** at minute 59.6 (year 148): Playwright click timed out waiting for a navigation the app never started; machine shared with other work (year 101 at minute 30 vs 298 in r1); colony era not reached (`after-soak120-r2.txt`) | – | – |
 
 **Root cause of the 120-minute failure.** The bench clicked the most populous entry in the Nations list. At minute 44 that was a landless independent space colony with no capital, 29.1 M people. The sim caused it: `src/future/space.ts` compounded colony population with no cap (pre-existing, not from Foundations). The headless probe showed colony population 287.44 M at year 480 before the fix. After Task 13 (logistic growth toward a habitat cap) it is 13.47 M, and the largest single colony is 27.68 M before and 1.51 M after (`docs/data/round11/colony-cap/README.md`). The 60-minute diagnostic run (`diag-soak60.txt`) failed the same way at minute 44.5 with 246.0 M people and 12 nations in the HUD. The fix is a sim change, so the soak numbers above are the **pre-Task 13** runs; the r2 soak is the first run at a0e3c46.
 
@@ -359,4 +359,4 @@ The third cut (a Low-only close-bake throttle, 2 s between rebakes of a dirty, a
 - High quality work and bake (Auto never left Low on this machine).
 - Desktop software after Task 12, and a physical phone of any kind.
 - The 5-minute pan and zoom tour the spec lists (the pan checks are 5 s and 2 s e2e windows; see VALIDATION).
-- A 120-minute soak that passes at HEAD. The only 120-minute run after the colony fix is r2, which is still running (placeholder above).
+- A 120-minute soak that passes at HEAD. r2, the only 120-minute run after the colony fix, failed at minute 59.6 for an unestablished reason and never reached the colony era; a third run on an idle machine is next.
