@@ -26,6 +26,11 @@ export class GroundLayer implements Layer {
     return this.drawChunks(ctx, view, view.closeAlpha >= 1 ? (k) => this.close.readyForMapChunk(k) : () => false);
   }
 
+  /** Terrain chunks baked per frame: four, or one at Low (Task 12; each bake is the pass's cost, High is unchanged). */
+  static bakeBudget(quality: View['quality']): number {
+    return quality === 'low' ? 1 : 4;
+  }
+
   /** `covered(k)`: map chunk k is painted by the close layer this frame, so the mid chunk is not drawn. */
   private drawChunks(ctx: CanvasRenderingContext2D, view: View, covered: (k: number) => boolean): number {
     let unpainted = 0;
@@ -40,7 +45,7 @@ export class GroundLayer implements Layer {
     const sorted = [...wanted].sort((a, b) => d2(a) - d2(b));
     const coveredSet = new Set(sorted.filter((k) => covered(k))); // covered(k) is evaluated once per chunk
     const onLayer = sorted.filter((k) => !coveredSet.has(k));
-    if (onLayer.length) this.layer.refresh(onLayer, 4);
+    if (onLayer.length) this.layer.refresh(onLayer, GroundLayer.bakeBudget(view.quality));
     for (const k of wanted) {
       if (coveredSet.has(k)) continue;
       const x = (k % cxN) * CHUNK * TILE;
