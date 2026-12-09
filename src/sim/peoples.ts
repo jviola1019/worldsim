@@ -14,7 +14,7 @@ export function offworldBody(w: WorldState, civ: Civ): Colony['body'] | null {
   let best: Colony | undefined;
   for (const id of civ.space.colonies) {
     const col = w.colonies.get(id);
-    if (col && (!best || col.pop > best.pop)) best = col;
+    if (col && col.pop > 0 && (!best || col.pop > best.pop)) best = col; // a dead colony is no people
   }
   return best ? best.body : null;
 }

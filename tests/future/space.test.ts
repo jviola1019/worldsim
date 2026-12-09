@@ -2,8 +2,9 @@
  * Round 11 (Task 13): off-world colonies grow logistically toward a habitat cap instead of compounding forever.
  */
 import { describe, it, expect } from 'vitest';
-import { colonyGrowthStep } from '../../src/future/space';
+import { colonyCap, colonyGrowthStep } from '../../src/future/space';
 import { BALANCE } from '../../src/config/balance';
+import type { Civ } from '../../src/sim/types';
 
 describe('colony growth toward its habitat cap', () => {
   const cap = BALANCE.colonyCap.Mars;
@@ -22,9 +23,14 @@ describe('colony growth toward its habitat cap', () => {
     expect(pop).toBeGreaterThan(cap * 0.95);
   });
 
-  it('the cap scales with the supply bonus: 400 years end within 5 % of cap x (1 + bonus x orbitalIndustry)', () => {
-    const orb = 0.5;
-    const scaled = BALANCE.colonyCap.Orbit * (1 + BALANCE.colonySupplyCapBonus * orb);
+  it('colonyCap is the body cap at zero orbital industry, and scales with the supply bonus', () => {
+    const civ = (orbitalIndustry: number) => ({ caps: { orbitalIndustry } }) as Civ;
+    expect(colonyCap(civ(0), 'Mars')).toBe(BALANCE.colonyCap.Mars);
+    expect(colonyCap(civ(0.5), 'Orbit')).toBe(BALANCE.colonyCap.Orbit * (1 + BALANCE.colonySupplyCapBonus * 0.5));
+  });
+
+  it('the cap scales with the supply bonus: 400 years end within 5 % of colonyCap at orbitalIndustry 0.5', () => {
+    const scaled = colonyCap({ caps: { orbitalIndustry: 0.5 } } as Civ, 'Orbit');
     let pop = 500;
     for (let y = 0; y < 400; y++) pop += colonyGrowthStep(pop, growth, scaled);
     expect(pop).toBeLessThanOrEqual(scaled);

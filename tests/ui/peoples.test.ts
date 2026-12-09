@@ -38,6 +38,15 @@ describe('off-world nations (round 11 Task 13)', () => {
     expect(c.nations).toBe(1);
   });
 
+  it('a civ whose only colony is dead (pop 0) is a tribe, with no off-world body', () => {
+    const { sim, civ } = landless();
+    addColony(sim, civ, 'Mars', 0);
+    expect(offworldBody(sim.w, civ)).toBeNull();
+    const c = countPeoples(sim.w);
+    expect(c.tribes).toBe(1);
+    expect(c.nations).toBe(1);
+  });
+
   it('the body is that of the most populous colony', () => {
     const { sim, civ } = landless();
     addColony(sim, civ, 'Moon', 300);
