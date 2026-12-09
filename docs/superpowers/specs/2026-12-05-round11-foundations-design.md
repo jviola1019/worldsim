@@ -226,7 +226,7 @@ Rules:
 - **Build step:** `npm run sprites:export` writes PNG sheets per family plus a JSON index (id, frame, x, y, w, h) to `public/sprites/` from the code art. These are generated, git-ignored and produced in `npm run build`. They are the template an artist would edit.
 - **Overrides:**
   - Hand-made or CC0-derived PNGs go in `public/sprites/overrides/<id>.png`, listed in `public/sprites/overrides/manifest.json`. The manifest is generated at build from the folder, so there is no 404 probing at runtime.
-  - **Drift note (as built):** the overrides manifest is a bundled generated module (`src/rendering/overrides.manifest.ts`), not a fetched `public/sprites/overrides/manifest.json`, so the app keeps no runtime network calls.
+  - **Drift note (as built):** there is no manifest fetch. The overrides manifest is a bundled generated module (`src/rendering/overrides.manifest.ts`), not a fetched `public/sprites/overrides/manifest.json`. Override PNGs are same-origin image loads from validated relative URLs. The app still makes no runtime network calls (SECURITY.md §Network use).
   - At startup, `Atlas` loads every override in the manifest. If its size matches the code sprite (frames × w × h), it replaces that sprite. Otherwise it is skipped with a console warning, and a build-time test fails.
 - **Asset licence test** (`tests/assets/manifest.test.ts`): every image file under `public/` and `src/` is either generated (git-ignored), an app icon, or listed in `docs/ASSETS.md` with source URL, author and licence CC0. Otherwise the test fails.
 

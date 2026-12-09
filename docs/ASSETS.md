@@ -40,7 +40,7 @@ test. No other licence is accepted.
 | file | source URL | author | licence | changes made |
 |---|---|---|---|---|
 
-Drift note: the override manifest is a bundled generated module (`src/rendering/overrides.manifest.ts`), not a fetched `public/sprites/overrides/manifest.json`, so the app keeps no runtime network calls.
+Drift note (as built): there is no manifest fetch. The override manifest is a bundled module (`src/rendering/overrides.manifest.ts`), not a fetched `public/sprites/overrides/manifest.json`. Override PNGs are same-origin image loads from validated relative URLs. The app still makes no runtime network calls (SECURITY.md §Network use).
 
 No imported files yet. The enforcing test (`tests/assets/manifest.test.ts`) reads this table: every image under
 `public/` and `src/` must be generated, an app icon, or a row here with a non-empty source URL (or "own work"), a non-empty author, and a licence cell that starts with CC0.
