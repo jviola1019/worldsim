@@ -479,3 +479,28 @@ Runs before Task 11 Steps 4–6. Measure first, then cut the largest passes. Bou
 - [ ] **Step 5: Re-measure** alone: tier bench desktop `--gpu` and phone, two runs each, plus `--close-floor`. Targets: emulated phone close p95 ≤ 33 ms; desktop mid p95 ≤ 16.7 ms. Quote the numbers against the before files whether met or missed; do not cut further passes in this task.
 - [ ] **Step 6: Commit** (`perf: cut per-frame draw work (Task 12), measured`) and record the result in the ledger.
 
+
+### Task 13: Off-world colony growth cap and off-world label (owner decision 2026-12-09)
+
+Runs after Task 12, before Task 11 Steps 4–6. A pre-existing sim bug found by the 2-hour soak: `src/future/space.ts:76` compounds `col.pop *= 1 + growth` (about 3–4.5 % a year) with no limit, although the module header promises "growth limited by closed-loop habitats and supply". Headless evidence (seed `soakprobe`, era 10, 256², 10 civs): settled population flat at about 26M; colony population 0.02M at year 220 and 287M at year 480 (92 % of all people); 15 landless civs (independent colonies) shown as wandering bands. This task is the one sim change in this plan.
+
+**Files:**
+- Modify: `src/config/balance.ts` (new `[S]` coefficients), `src/future/space.ts` (logistic growth), `docs/PARAMETERS.md` (regenerate: `node tools/param-registry.mjs`)
+- Modify: `src/sim/peoples.ts` (`offworldBody`; count off-world civs as nations), `src/ui/panels/CivListPanel.tsx`, `src/ui/panels/Inspector.tsx` (labels)
+- Test: `tests/future/space.test.ts` (create), `tests/ui/peoples.test.ts`
+- Output: `docs/data/round11/colony-cap/` (before and after probe runs, README)
+
+**Interfaces:**
+- Produces: `BALANCE.colonyCap: Record<Colony['body'], number>` with `Orbit 20_000, Moon 50_000, Mars 500_000, Belt 200_000, Outer 100_000` ([S], one doc comment naming the module header's habitat-and-supply limit); `BALANCE.colonySupplyCapBonus = 1` ([S]: the cap is multiplied by `1 + colonySupplyCapBonus × civ.caps.orbitalIndustry`).
+- Growth becomes logistic: `col.pop += col.pop × growth × (1 − col.pop / cap)`, with `growth` unchanged and `record(..., 'births', …)` recording the same increment. A colony above its cap (from an old save) shrinks toward it through the same formula, recorded as negative births or deaths per the ledger's existing convention.
+- `offworldBody(w: WorldState, civ: Civ): Colony['body'] | null`: the body of the civ's most populous colony when the civ is alive, has no settlements and owns at least one colony; otherwise null.
+- `countPeoples`: a civ for which `offworldBody` is non-null counts as a nation, not a tribe (update the module comment: a nation needs a settlement on the map or an off-world colony).
+- Labels: the Nations list line for such a civ reads `<people> people · off-world (<body>) · <era>`; the inspector subtitle reads `Off-world nation · <era>` in place of the government label `Wandering band`.
+
+- [ ] **Step 1: Failing tests.**
+  - `space.test.ts`: a colony of 500 grown 400 years under `spaceYearly` stays ≤ its cap × (1 + bonus × orbitalIndustry) and ends within 5 % of it; one year from 500 people grows by about `growth` (logistic factor ≈ 1); a colony at 3× its cap shrinks.
+  - `peoples.test.ts`: a landless civ owning a Mars colony counts as a nation and `offworldBody` returns 'Mars'; a landless civ with no colony is still a tribe.
+  Run `npx vitest run tests/future/space.test.ts tests/ui/peoples.test.ts`, expected FAIL.
+- [ ] **Step 2: Implement** the coefficients, logistic growth, `offworldBody`, the count and the labels. Regenerate PARAMETERS. Focused tests pass.
+- [ ] **Step 3: Determinism and evidence.** Run `npx tsx scripts/state-hash.ts 120` and compare with `docs/data/round11/perf/state-hash-after.txt`. Identical is expected if no colony forms within 120 years; if it differs, record why. Rerun the headless probe (`.superpowers/sdd/2026-12-05-round11-foundations/colony-probe.ts`, copied to a scratch path under `scripts/` and not committed) for 480 years at seed `soakprobe`. Save before (`colony-probe-soakprobe-480.txt`) and after into `docs/data/round11/colony-cap/`, with a README quoting colony population and landless-civ counts at years 300, 400 and 480.
+- [ ] **Step 4: Full suite, `npx tsc --noEmit`, build; commit** (`fix(space): logistic colony growth toward a habitat cap; off-world nations labelled and counted`).
