@@ -14,7 +14,7 @@ import { Camera, TILE } from './camera';
 import { TerrainLayer } from './terrainLayer';
 import { CloseLayer } from './closeLayer';
 import { OverlayLayer } from './overlays';
-import { FrameStats } from './frameStats';
+import { FrameStats, PassTimes } from './frameStats';
 import { GroundLayer } from './layers/ground';
 import { CloseTierLayer } from './layers/close';
 import { BlockPlans } from './cityLayer';
@@ -52,6 +52,8 @@ export class Renderer {
   quality: Quality = 'high';
   /** Frame times of the last 600 frames; the readout and the data-frame-* hooks read it. */
   stats = new FrameStats();
+  /** Work time per render pass (the data-pass-ms hook, tier-bench's breakdown). */
+  private passes = new PassTimes();
   private statsPublishedAt = -Infinity;
   private dataShown: Record<string, string> = {};
   /** Test hooks on the canvas, written only when they change (no DOM churn each frame). */
@@ -152,8 +154,8 @@ export class Renderer {
     const closeUp = view.tier === 'close';
     this.unitScale = unitScaleOf(view);
     this.actors.peopleHits = []; // only what this frame draws can be tapped
-    this.setData('unpainted', String(this.ground.draw(ctx, view)));
-    this.closeTier.draw(ctx, view);
+    this.setData('unpainted', String(this.pass('ground', () => this.ground.draw(ctx, view))));
+    this.pass('closeTier.draw', () => this.closeTier.draw(ctx, view));
     this.cityChunksDrawn = this.closeTier.drawn;
     this.setData('cityChunks', String(this.cityChunksDrawn));
     // the zoom the frame was drawn at (screen px per tile): the e2e test zooms to a measured threshold, not a guess
@@ -161,33 +163,50 @@ export class Renderer {
     this.setData('tier', view.tier);
     this.setData('overviewRepaints', String(this.layer.overviewRepaints));
     this.setData('overlayRepaints', String(this.overlay.repaints));
-    this.overlayPass.draw(ctx, view);
+    this.pass('overlay', () => this.overlayPass.draw(ctx, view));
     if (!far) {
-      this.animated.draw(ctx, view);
-      if (closeUp) this.closeTier.drawDetails(ctx, view);
-      this.actors.drawWalkers(ctx, view);
-      this.traffic.draw(ctx, view);
-      this.actors.drawAgents(ctx, view);
-      this.actors.drawArmies(ctx, view);
-      this.actors.drawMonsters(ctx, view);
-      this.traffic.drawWeather(ctx, view);
+      this.pass('animated', () => this.animated.draw(ctx, view));
+      if (closeUp) this.pass('closeTier.drawDetails', () => this.closeTier.drawDetails(ctx, view));
+      this.pass('walkers', () => this.actors.drawWalkers(ctx, view));
+      this.pass('traffic', () => this.traffic.draw(ctx, view));
+      this.pass('agents', () => this.actors.drawAgents(ctx, view));
+      this.pass('armies', () => this.actors.drawArmies(ctx, view));
+      this.pass('monsters', () => this.actors.drawMonsters(ctx, view));
+      this.pass('weather', () => this.traffic.drawWeather(ctx, view));
     } else {
-      this.actors.drawArmies(ctx, view);
+      this.pass('armies', () => this.actors.drawArmies(ctx, view));
     }
-    this.fx.draw(ctx, view);
-    this.marks.draw(ctx, view);
+    this.pass('fx', () => this.fx.draw(ctx, view));
+    this.pass('marks', () => this.marks.draw(ctx, view));
     // labels and the flash are in screen space
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    this.screen.draw(ctx, view);
+    this.pass('screen', () => this.screen.draw(ctx, view));
     this.frameMs = performance.now() - t0;
     this.stats.push(this.frameMs);
+    this.passes.commitFrame(this.frameMs);
     if (t0 - this.statsPublishedAt >= 1000) {
       this.statsPublishedAt = t0;
       this.setData('frameP50', this.stats.p50().toFixed(1));
       this.setData('frameP95', this.stats.p95().toFixed(1));
       this.setData('frameMax', this.stats.max().toFixed(1));
       this.setData('fps', this.stats.fps().toFixed(1));
+      this.setData('passMs', JSON.stringify(this.passMs()));
     }
+  }
+
+  /** Work time of each render pass (PassTimes), p95 in ms to one decimal: the data-pass-ms hook. */
+  private passMs(): Record<string, number> {
+    const out: Record<string, number> = {};
+    for (const [name, ms] of Object.entries(this.passes.p95s())) out[name] = Number(ms.toFixed(1));
+    return out;
+  }
+
+  /** Runs one render pass and times it (work time, not the rAF interval). */
+  private pass<T>(name: string, fn: () => T): T {
+    this.passes.begin(name);
+    const r = fn();
+    this.passes.end(name);
+    return r;
   }
 
   /** The real person drawn under a screen point (CSS px), if any: tapping a person opens them. */

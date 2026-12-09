@@ -2,7 +2,7 @@
  * Round 11 Foundations: the frame-time window behind the Show frame rate readout and the data-frame-* hooks.
  */
 import { describe, it, expect } from 'vitest';
-import { FrameStats, GAP_MS, formatFrameReadout } from '../../src/rendering/frameStats';
+import { FrameStats, GAP_MS, PassTimes, formatFrameReadout } from '../../src/rendering/frameStats';
 
 describe('FrameStats', () => {
   it('p95 of 1..100 is 95 (nearest rank), p50 is 50, max is 100', () => {
@@ -50,5 +50,54 @@ describe('formatFrameReadout', () => {
   it('shows presented fps and the draw p95, one decimal each', () => {
     expect(formatFrameReadout(59.94, 3.2)).toBe('59.9 fps · draw p95 3.2 ms');
     expect(formatFrameReadout(0, 0)).toBe('0.0 fps · draw p95 0.0 ms');
+  });
+});
+
+describe('PassTimes', () => {
+  /** A clock the test moves by hand: begin/end read it. */
+  function clock() {
+    let t = 0;
+    return { now: () => t, advance: (ms: number) => (t += ms) };
+  }
+
+  /** One frame: each pass takes its ms, then the frame closes with frameMs. */
+  function frame(p: PassTimes, c: ReturnType<typeof clock>, passes: Record<string, number>, frameMs: number) {
+    for (const [name, ms] of Object.entries(passes)) {
+      p.begin(name);
+      c.advance(ms);
+      p.end(name);
+    }
+    p.commitFrame(frameMs);
+  }
+
+  it('p95 per pass name over the pushed frames (nearest rank)', () => {
+    const c = clock();
+    const p = new PassTimes(c.now);
+    for (let i = 1; i <= 100; i++) frame(p, c, { ground: i, fx: 2 * i }, i);
+    expect(p.p95s()).toEqual({ ground: 95, fx: 190 });
+  });
+
+  it('reset() empties every pass', () => {
+    const c = clock();
+    const p = new PassTimes(c.now);
+    frame(p, c, { ground: 5 }, 5);
+    p.reset();
+    expect(p.p95s()).toEqual({});
+  });
+
+  it('a gap frame (GAP_MS or more) discards its pass samples too', () => {
+    const c = clock();
+    const p = new PassTimes(c.now);
+    for (let i = 0; i < 10; i++) frame(p, c, { ground: 4 }, 16);
+    frame(p, c, { ground: 900 }, GAP_MS);
+    expect(p.p95s()).toEqual({ ground: 4 });
+  });
+
+  it('an end() without a begin() is ignored', () => {
+    const c = clock();
+    const p = new PassTimes(c.now);
+    p.end('ghost');
+    p.commitFrame(1);
+    expect(p.p95s()).toEqual({});
   });
 });

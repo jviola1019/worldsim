@@ -52,6 +52,53 @@ export class FrameStats {
   }
 }
 
+/**
+ * Work time per render pass (Task 12): one FrameStats per pass name. A pass's sample is held until commitFrame, so a
+ * frame that GAP_MS drops drops its pass samples too.
+ */
+export class PassTimes {
+  private stats = new Map<string, FrameStats>();
+  private starts = new Map<string, number>();
+  private pending = new Map<string, number>();
+
+  constructor(private readonly now: () => number = () => performance.now()) {}
+
+  begin(name: string): void {
+    this.starts.set(name, this.now());
+  }
+
+  end(name: string): void {
+    const t = this.starts.get(name);
+    if (t === undefined) return;
+    this.starts.delete(name);
+    this.pending.set(name, this.now() - t);
+  }
+
+  /** Close the frame: its pass samples count only if the frame itself is not a gap. */
+  commitFrame(frameMs: number): void {
+    if (frameMs < GAP_MS) {
+      for (const [name, ms] of this.pending) {
+        let s = this.stats.get(name);
+        if (!s) this.stats.set(name, (s = new FrameStats()));
+        s.push(ms);
+      }
+    }
+    this.pending.clear();
+  }
+
+  p95s(): Record<string, number> {
+    const out: Record<string, number> = {};
+    for (const [name, s] of this.stats) out[name] = s.p95();
+    return out;
+  }
+
+  reset(): void {
+    this.stats.clear();
+    this.starts.clear();
+    this.pending.clear();
+  }
+}
+
 /** The frame-rate readout line: presented fps (from rAF deltas) and the renderer's draw-time p95. */
 export function formatFrameReadout(fps: number, drawP95: number): string {
   return `${fps.toFixed(1)} fps · draw p95 ${drawP95.toFixed(1)} ms`;

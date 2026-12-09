@@ -57,6 +57,9 @@ async function measure(tier) {
   // (close only; the value sticks once set), the Auto guard's quality and the renderer's tier
   const hooks = await page.locator('canvas.canvas').evaluate((c) => ({ work: c.dataset.frameP95, bake: c.dataset.bakeP95 ?? 'n/a', quality: c.dataset.quality, tier: c.dataset.tier }));
   console.log(`tier=${tier} work p95=${hooks.work} bake p95=${hooks.bake} quality=${hooks.quality} rendererTier=${hooks.tier}`);
+  // per-pass work p95 (Task 12, the data-pass-ms hook), slowest first: the breakdown the cuts were ranked on
+  const passMs = JSON.parse((await page.locator('canvas.canvas').getAttribute('data-pass-ms')) || '{}');
+  for (const [name, ms] of Object.entries(passMs).sort((x, y) => y[1] - x[1])) console.log(`tier=${tier} pass=${name} p95=${ms.toFixed(1)}`);
 }
 
 /** Zoom out to the close floor in small wheel steps (zoomAt factor exp(-deltaY * 0.0015)), so it lands on the target. */
