@@ -260,3 +260,103 @@ Same camera cycle, the sim running. This run has the population and nation colum
 **Heap against world growth:** heap rose 1.6 times while population rose 2.4 times (10.6M to 25.7M), so heap per million people fell from 1.25 MB to 0.97 MB; this run is not a control, because the world and the renderer change together and its GPU launch differs from the software-GL paused control.
 
 The readout placement check (Show frame rate on, 412×823 and 1920×1080) is in the task report. It is not part of these numbers.
+
+## R11 Foundations (Part 2.1, measured at Tasks 11a and 12)
+
+**Verdict: the frame budget is NOT met** on the emulated phone at any tier, and not on desktop mid (software or GPU, in at least one run). Desktop GPU far and close sit at the vsync line (16.7–16.8 ms). Auto stayed at **Low** in every run, so every "Auto" number below is the Low path; High was not measured for work or bake. This is recorded as OPEN in [VALIDATION §R11 Part 2.1](VALIDATION.md#r11-part-21-foundations) and is the owner's hand-off item, not a satisfied target.
+
+**Machine and profiles.** AMD Ryzen 9 5900HX with Radeon Graphics, 16 logical cores, Windows 11 (the same dev machine as the baseline above; shared with other processes, and the same tier moved 110 to 150 ms work p95 between runs). Desktop software = default launch (SwiftShader). Desktop GPU = `--gpu` (`--use-angle=d3d11 --enable-gpu-rasterization --ignore-gpu-blocklist`; NVIDIA GeForce RTX 3070 Laptop GPU). **Phone = emulated** 412×823, DPR 1.75, touch, CDP CPU ×4 on this desktop. Emulated, not physical-device testing.
+
+**Columns.** `p50`/`p95` = presented rAF interval (ms). `work p95` = the renderer's `frame()` CPU time (`data-frame-p95`, the quality guard's input). `bake p95` = close-chunk bake time (`data-bake-p95`; sticky once set, so a far-tier value can be a startup bake). Budgets: 16.7 ms desktop, 33 ms phone. "–" = the baseline predates the work/bake/quality hooks.
+
+### Desktop, software (SwiftShader, default launch), Auto
+
+| tier | build | run | p50 | p95 | work p95 | bake p95 | quality |
+|---|---|---|---|---|---|---|---|
+| far | baseline | – | 33.3 | 33.4 | – | – | – |
+| far | after-T11a | r1 / r2 | 16.7 / 16.7 | 16.7 / 16.7 | 1.1 / 1.1 | n/a | low |
+| mid | baseline | – | 50.0 | 50.1 | – | – | – |
+| mid | after-T11a | r1 / r2 | 33.3 / 33.3 | 50.0 / 50.0 | 25.3 / 25.6 | n/a | low |
+| close 40 px | baseline | – | 16.7 | 16.8 | – | – | – |
+| close 40 px | after-T11a | r1 / r2 | 16.7 / 16.7 | 33.4 / 16.8 | 17.2 / 8.0 | 2.60 / 2.40 | low |
+
+Not re-measured after Task 12 (Task 12 ran the GPU and phone benches only). Sources: `baseline-desktop.txt`, `after-desktop.txt` (with `-r1`/`-r2`).
+
+### Desktop, GPU-backed (D3D11, RTX 3070), Auto
+
+| tier | build | run | p50 | p95 | work p95 | bake p95 | quality |
+|---|---|---|---|---|---|---|---|
+| far | baseline | – | 16.7 | 33.4 | – | – | – |
+| far | after-T11a | r1 / r2 | 16.7 / 16.7 | 16.8 / 16.7 | 1.3 / 1.1 | 16.00 (startup) / n/a | low |
+| far | after-T12 (79891ed) | r1 / r2 | 16.7 / 16.7 | 16.7 / 16.8 | 1.6 / 1.1 | 14.80 / 3.40 | low |
+| mid | baseline | – | 33.3 | 50.0 | – | – | – |
+| mid | after-T11a | r1 / r2 | 16.7 / 16.7 | 33.4 / 33.4 | 28.3 / 25.0 | 16.00 (stale) / n/a | low |
+| mid | after-T12 (79891ed) | r1 / r2 | 16.7 / 16.7 | **33.3 / 16.8** | 17.5 / 13.4 | 14.80 / 3.40 | low |
+| mid | after-T12 fix round (50c23b4) | r1 | 16.7 | **33.4** | 23.4 | 5.90 | low |
+| close 40 px | baseline | – | 16.7 | 16.8 | – | – | – |
+| close 40 px | after-T11a | r1 / r2 | 16.7 / 16.7 | 16.8 / 16.8 | 12.8 / 10.6 | 2.70 / 2.30 | low |
+| close 40 px | after-T12 (79891ed) | r1 / r2 | 16.7 / 16.7 | 16.8 / 16.8 | 5.5 / 9.2 | 2.30 / 2.20 | low |
+| close 40 px | after-T12 fix round (50c23b4) | r1 | 16.7 | 16.8 | 7.7 | 5.40 | low |
+| close-floor 18.5 px | after-T11a | r1 / r2 | 33.2 / 16.7 | 33.4 / 16.8 | 28.7 / 15.4 | 3.00 / 2.10 | low |
+
+Sources: `baseline-desktop-gpu.txt`; `after-desktop-gpu.txt` and `after-desktop-gpu-closefloor.txt` (with `-r1`/`-r2`); `t12-after-desktop-gpu-r1.txt`, `-r2.txt`; `t12/fix1-desktop-gpu.txt`. The close-floor row for T11a is also in the T11a task report. The desktop 16.8 ms close p95 is the vsync interval (16.7 ms), so it is at the budget line, not under it.
+
+### Phone, emulated (412×823, DPR 1.75, ×4 CPU), Auto
+
+| tier | build | run | p50 | p95 | work p95 | bake p95 | quality |
+|---|---|---|---|---|---|---|---|
+| far | baseline | – | 33.3 | 83.3 | – | – | – |
+| far | after-T11a | r1 / r2 | 33.3 / 33.3 | 66.7 / 83.3 | 48.8 / 58.8 | n/a | low |
+| far | after-T12 (79891ed) | r1 / r2 | 33.3 / 33.4 | 100.0 / 83.2 | 67.2 / 58.2 | n/a | low |
+| far | after-T12 fix round (50c23b4) | f1 / f2 | 66.6 / 66.7 | 133.3 / 150.0 | 106.4 / 103.3 | n/a | low |
+| mid | baseline | – | 150.0 | 200.0 | – | – | – |
+| mid | after-T11a | r1 / r2 | 100.0 / 150.0 | 150.1 / 216.6 | 78.2 / 117.6 | n/a | low |
+| mid | after-T12 (79891ed) | r1 / r2 | 100.0 / 83.4 | 150.1 / 133.3 | 76.1 / 63.9 | n/a | low |
+| mid | after-T12 fix round (50c23b4) | f1 / f2 | 133.3 / 150.0 | 216.6 / 216.7 | 108.9 / 110.6 | n/a | low |
+| close 40 px | baseline | – | 133.3 | 216.7 | – | – | – |
+| close 40 px | after-T11a | r1 / r2 | 83.3 / 83.3 | **133.3 / 150.0** | 93.7 / 132.5 | 28.20 / 19.90 | low |
+| close 40 px | after-T12 (79891ed) | r1 / r2 | 116.6 / 83.3 | **166.7 / 116.7** | 94.5 / 67.7 | 30.40 / 19.00 | low |
+| close 40 px | after-T12 fix round (50c23b4), HEAD | f1 / f2 | 100.1 / 133.3 | **183.2 / 200.0** | 119.8 / 128.5 | 61.30 / 55.60 | low |
+| close-floor 18.5 px | after-T11a | r1 / r2 | 149.9 / 100.0 | **200.0 / 166.7** | 136.2 / 111.3 | 20.60 / 25.30 | low |
+| close-floor 18.5 px | after-T12 (79891ed) | r1 / r2 | 133.3 / 133.4 | **166.7 / 183.3** | 107.0 / 95.4 | 28.40 / 31.30 | low |
+| close-floor 18.5 px | after-T12 fix round (50c23b4) | f1 / f2 | 183.3 / 150.0 | **266.7 / 200.0** | 134.2 / 106.9 | 47.10 / 52.80 | low |
+
+Sources: `baseline-phone.txt`; `after-phone.txt` and `after-phone-closefloor.txt` (with `-r1`/`-r2`); `t12-after-phone-r1.txt`, `-r2.txt` (build 79891ed, cuts 1 and 2); `t12/fix1-phone-r1.txt`, `fix1-phone-r2.txt` (each file holds the `phone-f*` run and the `phone-closefloor-f*` run; the same-session control for build 0a38786 is in `t12/README.md`: close 283.3 and close-floor 283.4 ms presented). The control was measured under heavier load than the earlier Task 12 runs, so the fix-round rows are not directly comparable with the rows above them.
+
+**Read the phone rows with the noise in mind.** Two runs per configuration is a small sample. Close work p95 was 110.3 ms before the cuts and 94.5 / 67.7 ms after them (build 79891ed), which is inside the run-to-run spread. The throttle commit (50c23b4) did not clearly reduce closeTier.draw (the README's reading: within noise), and close bake p95 was 55 to 61 ms in its runs against 19 to 30 ms in the 79891ed runs; session differences were not controlled, so no conclusion is drawn from that gap.
+
+### Per-pass breakdown (Task 12, work p95 in ms)
+
+Before the cuts (`t12/README.md`, one run each, `t12-breakdown-phone.txt`, `t12-breakdown-desktop-gpu.txt`):
+
+| pass | phone close 40 px | phone close-floor | desktop-gpu mid |
+|---|---|---|---|
+| ground | 79.6 | 100.4 | 15.4 |
+| overlay | 43.1 | 47.7 | 13.1 |
+| closeTier.draw | 22.1 | 31.5 | 0.0 (no close) |
+| walkers | 12.3 | 17.2 | 5.9 |
+| all others | < 3 each | < 3 each | < 1 each |
+
+After the two Low-only cuts (ground terrain bake budget 1, overlay sweep a quarter; build 79891ed): phone close ground 30.6 / 30.5; overlay 51.1 / 37.7 (no clear gain on phone); closeTier.draw 31.4 / 22.0 (not cut in this build). Desktop-gpu mid ground 15.4 to 5.3 / 4.8; overlay 13.1 to 0.1 / 0.1.
+
+The third cut (a Low-only close-bake throttle, 2 s between rebakes of a dirty, already-baked chunk) is in HEAD. Its runs are the fix-round rows above, and they did not show a clear gain. The per-pass `closeTier.draw` in those runs was 30.4 / 38.1 ms (phone close) against 46.9 ms in the same-session control.
+
+### Soaks (`benchmarks/soak.mjs`, `--gpu`, Fast speed)
+
+| run | result | measure | source |
+|---|---|---|---|
+| 30 min, `--paused` (leak gate) | **PASS** | heap mean(last 5) / mean(first 5) = 1.036 (12.8 MB to 13.2 MB) | `after-soak30-paused.txt` |
+| 30 min, unpaused (per-person gate) | **PASS** | heap per million people 1.170 to 1.177, ratio 1.005; raw heap ratio 1.538 is printed, not gated (population 6.5 M to 22.6 M) | `after-soak30.txt` |
+| 120 min, unpaused, r1 | **FAIL** at minute 44 | `locator.click: Timeout 30000ms exceeded` on `Show capital`; no pageerror | `after-soak120.txt`; root cause in `diag-soak60.txt` and `colony-cap/` |
+| 120 min, unpaused, r2 | **r2: running at a0e3c46, result added by controller** | – | – |
+
+**Root cause of the 120-minute failure.** The bench clicked the most populous entry in the Nations list. At minute 44 that was a landless independent space colony with no capital, 29.1 M people. The sim caused it: `src/future/space.ts` compounded colony population with no cap (pre-existing, not from Foundations). The headless probe showed colony population 287.44 M at year 480 before the fix. After Task 13 (logistic growth toward a habitat cap) it is 13.47 M, and the largest single colony is 27.68 M before and 1.51 M after (`docs/data/round11/colony-cap/README.md`). The 60-minute diagnostic run (`diag-soak60.txt`) failed the same way at minute 44.5 with 246.0 M people and 12 nations in the HUD. The fix is a sim change, so the soak numbers above are the **pre-Task 13** runs; the r2 soak is the first run at a0e3c46.
+
+**Why the per-person gate.** The owner's "heap growth under 10 %" cannot hold for a world whose population grows 3.5 times in 30 minutes, so the gate is heap per million people (controller ruling, owner to confirm). The leak gate is the paused soak.
+
+### Not measured (stated so nobody reads it as done)
+
+- High quality work and bake (Auto never left Low on this machine).
+- Desktop software after Task 12, and a physical phone of any kind.
+- The 5-minute pan and zoom tour the spec lists (the pan checks are 5 s and 2 s e2e windows; see VALIDATION).
+- The soak after Task 13 beyond r2 (r2 is the only one).
