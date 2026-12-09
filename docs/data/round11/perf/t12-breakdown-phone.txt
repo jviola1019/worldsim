@@ -1,0 +1,93 @@
+﻿# Task 12 before breakdown (pass work p95 via data-pass-ms), tier-bench, Auto quality (no BENCH_QUALITY), URL http://localhost:4196/, instrumented build ab2db49, run 2026-12-09T03:50:07
+# phone (emulated 412x823, x4 CPU), close at 40 px per tile
+tier=far p50=33.4 p95=83.3 max=416.7 fps=23.4 frames=234
+tier=far work p95=62.6 bake p95=n/a quality=low rendererTier=far
+tier=far pass=overlay p95=55.3
+tier=far pass=ground p95=5.2
+tier=far pass=screen p95=2.1
+tier=far pass=marks p95=1.5
+tier=far pass=fx p95=0.9
+tier=far pass=armies p95=0.4
+tier=far pass=closeTier.draw p95=0.1
+tier=mid p50=100.0 p95=150.1 max=566.6 fps=8.9 frames=89
+tier=mid work p95=92.6 bake p95=n/a quality=low rendererTier=mid
+tier=mid pass=ground p95=69.6
+tier=mid pass=overlay p95=48.4
+tier=mid pass=walkers p95=13.2
+tier=mid pass=animated p95=3.0
+tier=mid pass=screen p95=1.9
+tier=mid pass=traffic p95=1.7
+tier=mid pass=fx p95=1.5
+tier=mid pass=marks p95=1.4
+tier=mid pass=agents p95=0.8
+tier=mid pass=armies p95=0.5
+tier=mid pass=monsters p95=0.2
+tier=mid pass=weather p95=0.2
+tier=mid pass=closeTier.draw p95=0.1
+tier=close p50=100.0 p95=150.0 max=199.9 fps=9.8 frames=98
+tier=close work p95=110.3 bake p95=19.80 quality=low rendererTier=close
+tier=close pass=ground p95=79.6
+tier=close pass=overlay p95=43.1
+tier=close pass=closeTier.draw p95=22.1
+tier=close pass=walkers p95=12.3
+tier=close pass=animated p95=2.1
+tier=close pass=traffic p95=2.0
+tier=close pass=screen p95=1.9
+tier=close pass=closeTier.drawDetails p95=1.4
+tier=close pass=fx p95=1.2
+tier=close pass=armies p95=1.1
+tier=close pass=marks p95=1.1
+tier=close pass=agents p95=0.7
+tier=close pass=weather p95=0.3
+tier=close pass=monsters p95=0.2
+machine=AMD Ryzen 9 5900HX with Radeon Graphics         cores=16
+renderer=ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver) launch=default
+bake p95=19.80 ms
+profile=phone emulated (412×823, ×4 CPU)
+exit 0
+# phone --close-floor (close at 18.5 px per tile)
+tier=far p50=50.0 p95=99.9 max=300.1 fps=20.7 frames=207
+tier=far work p95=67.1 bake p95=25.50 quality=low rendererTier=far
+tier=far pass=overlay p95=59.4
+tier=far pass=ground p95=6.3
+tier=far pass=screen p95=2.5
+tier=far pass=marks p95=1.2
+tier=far pass=fx p95=1.1
+tier=far pass=armies p95=0.4
+tier=far pass=closeTier.draw p95=0.1
+tier=mid p50=133.4 p95=183.4 max=516.7 fps=7.3 frames=73
+tier=mid work p95=116.6 bake p95=25.50 quality=low rendererTier=mid
+tier=mid pass=ground p95=93.3
+tier=mid pass=overlay p95=51.0
+tier=mid pass=walkers p95=16.0
+tier=mid pass=animated p95=3.0
+tier=mid pass=screen p95=2.1
+tier=mid pass=traffic p95=1.5
+tier=mid pass=marks p95=1.2
+tier=mid pass=fx p95=1.0
+tier=mid pass=agents p95=0.8
+tier=mid pass=armies p95=0.5
+tier=mid pass=monsters p95=0.2
+tier=mid pass=weather p95=0.2
+tier=mid pass=closeTier.draw p95=0.1
+tier=close-floor p50=166.5 p95=216.7 max=266.6 fps=6.4 frames=64
+tier=close-floor work p95=144.6 bake p95=29.50 quality=low rendererTier=close
+tier=close-floor pass=ground p95=100.4
+tier=close-floor pass=overlay p95=47.7
+tier=close-floor pass=closeTier.draw p95=31.5
+tier=close-floor pass=walkers p95=17.2
+tier=close-floor pass=traffic p95=2.6
+tier=close-floor pass=animated p95=2.2
+tier=close-floor pass=screen p95=2.1
+tier=close-floor pass=armies p95=1.3
+tier=close-floor pass=closeTier.drawDetails p95=1.3
+tier=close-floor pass=marks p95=1.2
+tier=close-floor pass=fx p95=1.0
+tier=close-floor pass=agents p95=0.7
+tier=close-floor pass=monsters p95=0.2
+tier=close-floor pass=weather p95=0.2
+machine=AMD Ryzen 9 5900HX with Radeon Graphics         cores=16
+renderer=ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver) launch=default
+bake p95=29.50 ms
+profile=phone emulated (412×823, ×4 CPU)
+exit 0
