@@ -16,6 +16,7 @@ import { blockContext, blockSignature, isDetailTile } from './cityBlocks';
 import { BlockPainter, DCHUNK, DPAD, DetailCache, detailChunksOf } from './cityLayer';
 import { FrameStats } from './frameStats';
 import { drawOps, networkOps, radiationOf, RADIATION_TINT, smogColor, smogOf, type NetOp } from './networks';
+import type { Quality } from './quality';
 
 /** Placeholder scale of the map sprites at close zoom (sub-project 2 replaces them with 32-px art). */
 const SPRITE_SCALE = 4;
@@ -113,6 +114,18 @@ export function planSignature(es: readonly TileEntry[]): number {
   return h >>> 0;
 }
 
+/** Task 12 fix round 1: at Low, a dirty chunk that already has a bake is rebaked at most once per this many ms. */
+export const LOW_REBAKE_MS = 2000;
+
+/**
+ * Whether a dirty, already-baked chunk may be rebaked now. Only Low waits; a time that went back (a reset clock) is allowed.
+ * Never-baked chunks are not asked: refresh bakes them under the budget.
+ */
+export function rebakeAllowed(quality: Quality, nowMs: number, lastBakeMs: number): boolean {
+  if (quality !== 'low' || nowMs < lastBakeMs) return true;
+  return nowMs - lastBakeMs >= LOW_REBAKE_MS;
+}
+
 export class CloseLayer {
   /** The cache never holds fewer chunks than this; it grows to 1.5 × the visible chunks (capacityFor). */
   static readonly CAP = 48;
@@ -137,6 +150,8 @@ export class CloseLayer {
   dirty: Uint8Array;
   /** Per detail chunk: the plan signature at its last bake. */
   private sig: Uint32Array;
+  /** Per detail chunk: the render time (ms) of its last bake (Low's rebake wait, rebakeAllowed). */
+  private bakedAt: Float64Array;
   private painters = new PainterCache(1024);
   private blocks: BlockPainter;
 
@@ -151,6 +166,7 @@ export class CloseLayer {
     this.cy = Math.ceil(m.h / DCHUNK);
     this.dirty = new Uint8Array(this.cx * this.cy).fill(1);
     this.sig = new Uint32Array(this.cx * this.cy);
+    this.bakedAt = new Float64Array(this.cx * this.cy);
     this.cache = new DetailCache<HTMLCanvasElement>(this.cap);
     this.blocks = new BlockPainter(sim, atlas, spriteIdFor);
   }
@@ -191,8 +207,11 @@ export class CloseLayer {
     }
   }
 
-  /** Bake up to `budget` chunks among `wanted` (the visible ones, nearest first). The cache grows to fit `wanted`. */
-  refresh(wanted: number[], budget: number): void {
+  /**
+   * Bake up to `budget` chunks among `wanted` (the visible ones, nearest first). The cache grows to fit `wanted`.
+   * At Low, a dirty chunk that already has a bake waits for rebakeAllowed (it keeps its last bake meanwhile).
+   */
+  refresh(wanted: number[], budget: number, quality: Quality = 'high', nowMs = 0): void {
     const cap = CloseLayer.capacityFor(wanted.length);
     if (cap !== this.cap) {
       this.cap = cap;
@@ -202,7 +221,8 @@ export class CloseLayer {
     for (const k of wanted) {
       if (n >= budget) break;
       if (this.dirty[k] || !this.cache.has(k)) {
-        this.bake(k);
+        if (this.cache.has(k) && !rebakeAllowed(quality, nowMs, this.bakedAt[k])) continue;
+        this.bake(k, nowMs);
         this.dirty[k] = 0;
         n++;
       }
@@ -231,9 +251,10 @@ export class CloseLayer {
     return c;
   }
 
-  private bake(k: number): void {
+  private bake(k: number, nowMs: number): void {
     const t0 = performance.now();
     this.redraws++;
+    this.bakedAt[k] = nowMs;
     const m = this.sim.w.map;
     const c = this.alloc(k);
     const ctx = c.getContext('2d')!;

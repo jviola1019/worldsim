@@ -7,6 +7,8 @@ import { Camera } from '../../src/rendering/camera';
 import { GroundLayer } from '../../src/rendering/layers/ground';
 import { OverlayPass } from '../../src/rendering/layers/overlay';
 import { sweepSize } from '../../src/rendering/overlays';
+import { CloseLayer, LOW_REBAKE_MS, rebakeAllowed } from '../../src/rendering/closeLayer';
+import { makeSim } from '../helpers';
 
 const map = { w: 64, h: 64 };
 
@@ -61,5 +63,58 @@ describe('overlay pass: the rolling sweep', () => {
     const ctx = { drawImage: () => {} };
     pass.draw(ctx as any, { dt: 1, quality: 'low' } as any);
     expect(quals).toEqual(['low']);
+  });
+});
+
+describe('close pass: Low rebakes an already-baked dirty chunk at most once per 2 s (Task 12 fix round 1)', () => {
+  const stubCanvas = (): HTMLCanvasElement => {
+    const ctx = new Proxy({} as Record<string, unknown>, {
+      get: (t, p) => {
+        if (p === 'createImageData') return (w: number, h: number) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) });
+        if (p in t) return t[p as string];
+        return () => undefined;
+      },
+      set: (t, p, v) => { t[p as string] = v; return true; },
+    }) as unknown as CanvasRenderingContext2D;
+    return { width: 0, height: 0, getContext: () => ctx } as unknown as HTMLCanvasElement;
+  };
+  const noAtlas = { get: () => undefined, draw: () => undefined } as any;
+
+  it('the pure rule: Low waits 2000 ms after the last bake, High never waits, a time that went back is allowed', () => {
+    expect(LOW_REBAKE_MS).toBe(2000);
+    expect(rebakeAllowed('low', 1999, 0)).toBe(false);
+    expect(rebakeAllowed('low', 2000, 0)).toBe(true);
+    expect(rebakeAllowed('low', 100, 5000)).toBe(true);
+    expect(rebakeAllowed('high', 1, 0)).toBe(true);
+  });
+
+  it('a baked dirty chunk at Low is skipped inside the 2 s window and rebaked after it', () => {
+    const layer = new CloseLayer(makeSim('throttle-low', 64), noAtlas, () => undefined, stubCanvas);
+    layer.refresh([0], 1, 'low', 0);
+    expect(layer.redraws).toBe(1);
+    layer.dirty[0] = 1;
+    layer.refresh([0], 1, 'low', 1000);
+    expect(layer.redraws).toBe(1);
+    expect(layer.dirty[0]).toBe(1); // still owed a rebake; it keeps its last bake meanwhile
+    expect(layer.ready(0)).toBe(true);
+    layer.refresh([0], 1, 'low', 2000);
+    expect(layer.redraws).toBe(2);
+    expect(layer.dirty[0]).toBe(0);
+  });
+
+  it('a never-baked chunk at Low is baked at once, whatever the last bake time of others', () => {
+    const layer = new CloseLayer(makeSim('throttle-new', 64), noAtlas, () => undefined, stubCanvas);
+    layer.refresh([0], 1, 'low', 0);
+    layer.refresh([1], 1, 'low', 100);
+    expect(layer.ready(1)).toBe(true);
+    expect(layer.redraws).toBe(2);
+  });
+
+  it('High rebakes a dirty chunk every time, with no wait', () => {
+    const layer = new CloseLayer(makeSim('throttle-high', 64), noAtlas, () => undefined, stubCanvas);
+    layer.refresh([0], 1, 'high', 0);
+    layer.dirty[0] = 1;
+    layer.refresh([0], 1, 'high', 1);
+    expect(layer.redraws).toBe(2);
   });
 });

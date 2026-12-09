@@ -44,7 +44,7 @@ export class CloseTierLayer implements Layer {
     const ccx = cam.x / (DCHUNK * TILE), ccy = cam.y / (DCHUNK * TILE);
     const d2 = (k: number) => ((k % this.close.cx) - ccx) ** 2 + (Math.floor(k / this.close.cx) - ccy) ** 2;
     const nearest = wanted.sort((a, b) => d2(a) - d2(b));
-    this.close.refresh(nearest, this.close.budget);
+    this.close.refresh(nearest, this.close.budget, view.quality, view.t * 1000);
     ctx.save();
     ctx.globalAlpha = alpha;
     const pad = DPAD / DETAIL; // the overhang, in world px (the canvas holds it in detail px)
