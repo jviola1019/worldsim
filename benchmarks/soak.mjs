@@ -68,7 +68,8 @@ async function panCamera(dx, dy) {
 async function capitalAtClose() {
   await page.getByLabel('Nations').click();
   await page.waitForTimeout(300);
-  await page.locator('.sheet-body ul.list li button').first().click();
+  // the most populous nation with settlements: landless civs (bands, independent space colonies) have no capital
+  await page.locator('.sheet-body ul.list li button', { hasText: /people\s·\s\d+\ssettlements?/ }).first().click();
   await page.waitForTimeout(300);
   await page.getByText('Show capital').click();
   await page.waitForTimeout(500);
@@ -119,12 +120,24 @@ try {
     const hud = await page.locator('.world-card').innerText().catch(() => '');
     const people = (hud.match(/([\d.,]+[MBKk]?)\s+people/) ?? [])[1] ?? '?';
     const nations = (hud.match(/(\d+)\s+nations?/) ?? [])[1] ?? '?';
+    const year = (hud.match(/Year\s+(-?\d+)/) ?? [])[1] ?? '?';
+    // main-thread responsiveness: a round trip through the page's event loop
+    const e0 = Date.now();
+    await page.evaluate(() => 0);
+    const evalMs = Date.now() - e0;
     heapSamples.push({ heapMB, peopleM: millions(people) });
-    console.log(`minute=${m} heapMB=${heapMB.toFixed(1)} tier=${tier} people=${people} nations=${nations}`);
+    console.log(`minute=${m} heapMB=${heapMB.toFixed(1)} tier=${tier} people=${people} nations=${nations} year=${year} evalMs=${evalMs}`);
     if (errors.length) throw new Error(`pageerror: ${errors[0]}`);
   }
 } catch (e) {
   failReason = `crash or exception: ${e.message.split('\n')[0]}`;
+  // diagnostics: the full message carries Playwright's call log (which locator, what it waited for)
+  console.log(`failed at step=${STEPS[(k - 1) % STEPS.length]} after ${((Date.now() - t0) / 60000).toFixed(1)} min`);
+  console.log(`error detail:\n${e.message}`);
+  const hud = await page.locator('.world-card').innerText({ timeout: 5000 }).catch(() => '(unreadable)');
+  console.log(`hud at failure: ${hud.replace(/\s+/g, ' ')}`);
+  const shot = process.env.SOAK_SHOT;
+  if (shot) await page.screenshot({ path: shot, timeout: 10000 }).then(() => console.log(`screenshot: ${shot}`), () => console.log('screenshot failed'));
 }
 
 if (!failReason && errors.length) failReason = `pageerror: ${errors[0]}`;

@@ -1,0 +1,55 @@
+machine=AMD Ryzen 9 5900HX with Radeon Graphics         cores=16 profile=desktop minutes=60 sim=running launch=gpu (d3d11 flags)
+minute=1 heapMB=13.4 tier=close people=8.8M nations=10 year=12 evalMs=21
+minute=2 heapMB=15.4 tier=far people=9.9M nations=10 year=22 evalMs=3
+minute=3 heapMB=17.0 tier=pan people=10.0M nations=10 year=32 evalMs=18
+minute=4 heapMB=18.6 tier=mid people=10.5M nations=10 year=41 evalMs=51
+minute=5 heapMB=18.0 tier=pan people=11.0M nations=10 year=51 evalMs=13
+minute=6 heapMB=18.8 tier=close people=11.4M nations=10 year=61 evalMs=7
+minute=7 heapMB=19.2 tier=far people=11.6M nations=10 year=71 evalMs=15
+minute=8 heapMB=20.1 tier=pan people=11.8M nations=10 year=81 evalMs=25
+minute=9 heapMB=21.8 tier=mid people=12.0M nations=10 year=90 evalMs=61
+minute=10 heapMB=21.5 tier=pan people=12.2M nations=10 year=100 evalMs=13
+minute=11 heapMB=20.5 tier=close people=12.4M nations=10 year=110 evalMs=17
+minute=12 heapMB=20.4 tier=far people=12.6M nations=10 year=120 evalMs=15
+minute=13 heapMB=20.7 tier=pan people=12.9M nations=10 year=129 evalMs=14
+minute=14 heapMB=22.4 tier=mid people=13.2M nations=10 year=139 evalMs=58
+minute=15 heapMB=22.0 tier=pan people=13.2M nations=10 year=149 evalMs=8
+minute=16 heapMB=22.4 tier=close people=13.5M nations=10 year=159 evalMs=20
+minute=17 heapMB=23.1 tier=far people=13.6M nations=10 year=169 evalMs=1
+minute=18 heapMB=23.1 tier=pan people=13.9M nations=10 year=179 evalMs=15
+minute=19 heapMB=23.4 tier=mid people=14.3M nations=10 year=189 evalMs=46
+minute=20 heapMB=23.9 tier=pan people=14.8M nations=10 year=198 evalMs=5
+minute=21 heapMB=23.8 tier=close people=15.0M nations=10 year=208 evalMs=16
+minute=22 heapMB=24.3 tier=far people=15.2M nations=10 year=218 evalMs=10
+minute=23 heapMB=24.9 tier=pan people=15.6M nations=10 year=228 evalMs=5
+minute=24 heapMB=25.8 tier=mid people=15.9M nations=10 year=238 evalMs=37
+minute=25 heapMB=25.1 tier=pan people=15.9M nations=10 year=248 evalMs=2
+minute=26 heapMB=26.2 tier=close people=15.9M nations=10 year=258 evalMs=6
+minute=27 heapMB=26.4 tier=far people=15.3M nations=10 year=268 evalMs=3
+minute=28 heapMB=25.7 tier=pan people=15.8M nations=10 year=278 evalMs=9
+minute=29 heapMB=26.7 tier=mid people=16.5M nations=10 year=288 evalMs=34
+minute=30 heapMB=26.7 tier=pan people=16.9M nations=10 year=298 evalMs=2
+minute=31 heapMB=25.9 tier=close people=17.5M nations=11 year=308 evalMs=13
+minute=32 heapMB=25.8 tier=far people=18.2M nations=11 year=318 evalMs=13
+minute=33 heapMB=26.1 tier=pan people=19.7M nations=10 year=328 evalMs=10
+minute=34 heapMB=27.4 tier=mid people=22.1M nations=11 year=338 evalMs=34
+minute=35 heapMB=25.8 tier=pan people=24.9M nations=12 year=347 evalMs=5
+minute=36 heapMB=26.8 tier=close people=30.1M nations=12 year=357 evalMs=16
+minute=37 heapMB=27.6 tier=far people=37.8M nations=12 year=367 evalMs=10
+minute=38 heapMB=28.2 tier=pan people=51.1M nations=12 year=377 evalMs=12
+minute=39 heapMB=28.8 tier=mid people=71.6M nations=12 year=387 evalMs=32
+minute=40 heapMB=28.6 tier=pan people=95.9M nations=12 year=397 evalMs=16
+minute=41 heapMB=28.1 tier=close people=128.5M nations=12 year=407 evalMs=10
+minute=42 heapMB=28.2 tier=far people=172.4M nations=12 year=417 evalMs=9
+minute=43 heapMB=29.4 tier=pan people=211.2M nations=12 year=427 evalMs=6
+minute=44 heapMB=28.5 tier=mid people=235.7M nations=12 year=437 evalMs=39
+failed at step=close after 44.5 min
+error detail:
+locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByText('Show capital')[22m
+
+hud at failure: New World Year 442 Rains Spacefaring · 246.0M people · 12 nations · 12 tribes
+screenshot: C:/Users/jviol/AppData/Local/Temp/claude/1a355c93242dd724/160e87cf-1706-4801-bec2-47571465e7ca/scratchpad/soak-diag.png
+RESULT fail reason=crash or exception: locator.click: Timeout 30000ms exceeded.
+exit 1
