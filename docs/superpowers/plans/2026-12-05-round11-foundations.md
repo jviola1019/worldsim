@@ -437,10 +437,7 @@
 
 - [ ] **Step 2: Measure on the dev machine, alone:** the tier bench (desktop and phone), the 30-minute soak and the 2-hour Fast soak.
 
-- [ ] **Step 3: Escalation ruling.**
-  - If the phone close-tier p95 is > 33 ms at Auto, record `Ruling: add the OffscreenCanvas bake worker` and add Task 12 (painters run in a worker that posts `ImageBitmap` chunks; a main-thread fallback when `OffscreenCanvas` 2D is missing; re-measure).
-  - If it passes, record that the worker is not needed.
-  - Either way, quote the numbers.
+- [x] **Step 3: Escalation ruling.** Measured (8be694f): emulated phone close presented p95 133.3 / 150.0 ms, work p95 93.7 / 132.5 ms, bake p95 28.2 / 19.9 ms. Bake is about 20 % of work, so an OffscreenCanvas bake worker cannot reach 33 ms. **Owner decision 2026-12-09:** no worker; add Task 12 (cut per-frame draw work), then do Steps 4–6 below with Task 12's numbers.
 
 - [ ] **Step 4: Full gate,** quoting the output:
   - `npx tsc --noEmit`;
@@ -459,3 +456,26 @@
   - CLAUDE.md: sub-project 1 done, sub-project 2 next.
 
 - [ ] **Step 6: Commit and push round11** (`docs: Foundations verified (budget, soaks, hashes, gate)`). Do not merge to main without the owner.
+
+### Task 12: Cut per-frame draw work (owner decision 2026-12-09)
+
+Runs before Task 11 Steps 4–6. Measure first, then cut the largest passes. Bounded: at most the top three passes are worked on, then re-measure and report what was measured, met or not.
+
+**Files:**
+- Modify: `src/rendering/frameStats.ts` (add `PassTimes`), `src/rendering/renderer.ts` (time each pass, publish `data-pass-ms`)
+- Modify: the layer modules the breakdown names (`src/rendering/layers/*.ts`, `src/rendering/closeLayer.ts`)
+- Modify: `benchmarks/tier-bench.mjs` (print the per-pass p95 per tier)
+- Output: `docs/data/round11/perf/t12-breakdown-{desktop-gpu,phone}.txt` (before), `t12-after-{desktop-gpu,phone}-r{1,2}.txt` (after), with a short README in `docs/data/round11/perf/t12/`
+- Test: `tests/rendering/frameStats.test.ts`, plus a test per cut that pins its behaviour
+
+**Interfaces:**
+- Consumes: `FrameStats` and `GAP_MS` (Task 1); the pass calls at `renderer.ts:155-181`; `Quality` and `lowSkips` (Task 10).
+- Produces: `class PassTimes { begin(name: string): void; end(name: string): void; p95s(): Record<string, number>; reset(): void }`, one `FrameStats` per pass name, sharing the frame's gap rule (a frame dropped by `GAP_MS` drops its pass samples too). Hook `data-pass-ms`: JSON object pass→p95 ms, one decimal, published once per second with the other frame hooks. New hook, so no existing hook changes name or meaning.
+
+- [ ] **Step 1: Failing tests for `PassTimes`:** p95 per name over pushed samples; `reset()` empties; samples from a gap frame are discarded. Run `npx vitest run tests/rendering/frameStats.test.ts`, expected FAIL (PassTimes not exported).
+- [ ] **Step 2: Implement `PassTimes`, time every pass in `renderer.ts`** (ground, closeTier.draw, overlay, animated, closeTier.drawDetails, walkers, traffic, agents, armies, monsters, weather, fx, marks, screen) with `performance.now()`; publish `data-pass-ms`. Tests pass; `state-hash 120` unchanged.
+- [ ] **Step 3: Breakdown.** `tier-bench.mjs` prints per-pass p95 for each tier. Run it alone (desktop `--gpu`, phone), save the before files. Rank passes by phone-close p95, then desktop-mid p95. Commit the instrumentation and the breakdown.
+- [ ] **Step 4: Cut the top three passes,** one commit each, highest first. Allowed techniques, chosen by what the breakdown shows: cull off-screen items before any draw call; batch (one path or `fillRect` run per colour, no per-item `save`/`restore` or style churn); cache a pass's static output in an offscreen canvas keyed on what changes it (camera, visible chunks, sim tick for animated parts); Low thins or skips more (Low-only changes may change pixels; record them). Every Auto/High change keeps still-frame pixels identical (`tools/render-shots.mjs` hashes before = after, Task 3 method) and `state-hash 120` byte-identical. Each cut gets a test that pins it (for example, a cull test: items outside the view produce no draw calls on a recording context).
+- [ ] **Step 5: Re-measure** alone: tier bench desktop `--gpu` and phone, two runs each, plus `--close-floor`. Targets: emulated phone close p95 ≤ 33 ms; desktop mid p95 ≤ 16.7 ms. Quote the numbers against the before files whether met or missed; do not cut further passes in this task.
+- [ ] **Step 6: Commit** (`perf: cut per-frame draw work (Task 12), measured`) and record the result in the ledger.
+

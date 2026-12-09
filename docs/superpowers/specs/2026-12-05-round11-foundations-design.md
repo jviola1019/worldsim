@@ -253,6 +253,8 @@ The current level is shown in the frame-rate readout and published as `data-qual
 
 If, after steps 4–8, the emulated phone still misses p95 ≤ 33 ms at the close tier, add an OffscreenCanvas worker that bakes close chunks (painters are pure, so they can move), with a main-thread fallback where OffscreenCanvas 2D is missing. This is decided by the measurement file, and recorded as a ruling.
 
+**Outcome (owner decision 2026-12-09):** the phone missed (close presented p95 133.3 / 150.0 ms), but work p95 was 93.7 / 132.5 ms with baking only 28.2 / 19.9 ms. The worker would move about a fifth of the cost, so it was not added. Instead the plan's Task 12 measures every draw pass and cuts the three largest, then re-measures. The result is reported as measured.
+
 ## Sequence (each step verified and committed before the next)
 
 | Step | Content |
