@@ -359,4 +359,4 @@ The third cut (a Low-only close-bake throttle, 2 s between rebakes of a dirty, a
 - High quality work and bake (Auto never left Low on this machine).
 - Desktop software after Task 12, and a physical phone of any kind.
 - The 5-minute pan and zoom tour the spec lists (the pan checks are 5 s and 2 s e2e windows; see VALIDATION).
-- The soak after Task 13 beyond r2 (r2 is the only one).
+- A 120-minute soak that passes at HEAD. The only 120-minute run after the colony fix is r2, which is still running (placeholder above).
