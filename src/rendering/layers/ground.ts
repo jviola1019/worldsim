@@ -45,7 +45,7 @@ export class GroundLayer implements Layer {
     const sorted = [...wanted].sort((a, b) => d2(a) - d2(b));
     const coveredSet = new Set(sorted.filter((k) => covered(k))); // covered(k) is evaluated once per chunk
     const onLayer = sorted.filter((k) => !coveredSet.has(k));
-    if (onLayer.length) this.layer.refresh(onLayer, GroundLayer.bakeBudget(view.quality));
+    if (onLayer.length) this.layer.refresh(onLayer, GroundLayer.bakeBudget(view.quality), view.quality, view.t * 1000);
     for (const k of wanted) {
       if (coveredSet.has(k)) continue;
       const x = (k % cxN) * CHUNK * TILE;

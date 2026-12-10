@@ -9,6 +9,7 @@ import { OverlayPass } from '../../src/rendering/layers/overlay';
 import { sweepSize } from '../../src/rendering/overlays';
 import { CloseLayer, LOW_REBAKE_MS, rebakeAllowed } from '../../src/rendering/closeLayer';
 import { makeSim } from '../helpers';
+import { TerrainLayer } from '../../src/rendering/terrainLayer';
 
 const map = { w: 64, h: 64 };
 
@@ -61,8 +62,77 @@ describe('overlay pass: the rolling sweep', () => {
     const overlay = { mode: 'political', canvas: {}, update: (_f: boolean, q: string) => quals.push(q) };
     const pass = new OverlayPass({ w: { map } } as any, overlay as any);
     const ctx = { drawImage: () => {} };
-    pass.draw(ctx as any, { dt: 1, quality: 'low' } as any);
+    pass.draw(ctx as any, { dt: 1, quality: 'low', cam: midCam() } as any);
     expect(quals).toEqual(['low']);
+  });
+});
+
+/** A 400x800 view centred on tile (8, 8) of the 64x64 map at 8 px per tile: tiles 0..33 x 0..58 are on screen. */
+function midCam(): Camera {
+  const cam = new Camera();
+  cam.resize(400, 800);
+  cam.zoom = 1;
+  cam.x = 64; cam.y = 64;
+  return cam;
+}
+
+describe('overlay pass: only zones in view (plus one chunk) are repainted (2026-12-10 frame budget)', () => {
+  it('hands the update a view test: true near the view, false far outside it', () => {
+    let inView: ((k: number) => boolean) | undefined;
+    const overlay = { mode: 'political', canvas: {}, update: (_f: boolean, _q: string, v?: (k: number) => boolean) => { inView = v; } };
+    const sim = { w: { map }, chunksX: 4, chunksY: 4 }; // 64 / CHUNK 16
+    new OverlayPass(sim as any, overlay as any).draw({ drawImage: () => {} } as any, { dt: 1, quality: 'high', cam: midCam(), tier: 'close' } as any);
+    expect(inView).toBeTypeOf('function');
+    const zoom = (k: number) => inView!(k);
+    expect(zoom(0)).toBe(true); // the chunk under the view
+    expect(zoom(1 * 4 + 1)).toBe(true);
+    expect(zoom(3)).toBe(true); // x 48..63: one chunk past the view's right edge (tile 33 is in chunk 2)
+    expect(zoom(3 * 4 + 3)).toBe(true);
+  });
+  it('at close zoom far chunks are out of view', () => {
+    let inView: ((k: number) => boolean) | undefined;
+    const overlay = { mode: 'political', canvas: {}, update: (_f: boolean, _q: string, v?: (k: number) => boolean) => { inView = v; } };
+    const big = { w: 256, h: 256 };
+    const cam = new Camera(); cam.resize(400, 800); cam.zoom = 5; cam.x = 8 * 8; cam.y = 8 * 8; // 40 px per tile, top-left corner
+    new OverlayPass({ w: { map: big }, chunksX: 16, chunksY: 16 } as any, overlay as any).draw({ drawImage: () => {} } as any, { dt: 1, quality: 'high', cam, tier: 'close' } as any);
+    expect(inView!(0)).toBe(true);
+    expect(inView!(15)).toBe(false); // top-right chunk
+    expect(inView!(15 * 16 + 15)).toBe(false); // bottom-right chunk
+  });
+});
+
+describe('ground pass: Low rebakes an already-baked dirty terrain chunk at most once per 2 s (2026-12-10)', () => {
+  /** A TerrainLayer without a DOM: drawChunk records the chunk and gives it a canvas. */
+  function layer() {
+    const baked: number[] = [];
+    const t = Object.create(TerrainLayer.prototype) as TerrainLayer;
+    Object.assign(t, { chunks: new Array(4).fill(null), dirty: new Uint8Array(4).fill(1), bakedAt: new Float64Array(4) });
+    (t as any).drawChunk = (k: number) => { baked.push(k); t.chunks[k] = {} as HTMLCanvasElement; };
+    return { t, baked };
+  }
+  it('Low: a baked dirty chunk waits 2 s, a never-baked chunk bakes at once', () => {
+    const { t, baked } = layer();
+    t.refresh([0, 1], 4, 'low', 10_000);
+    expect(baked).toEqual([0, 1]);
+    t.dirty[0] = 1;
+    t.refresh([0, 1, 2], 4, 'low', 10_000 + LOW_REBAKE_MS - 1);
+    expect(baked).toEqual([0, 1, 2]); // 0 waits; 2 was never baked
+    t.refresh([0], 4, 'low', 10_000 + LOW_REBAKE_MS);
+    expect(baked).toEqual([0, 1, 2, 0]);
+  });
+  it('a waiting chunk does not use up the budget', () => {
+    const { t, baked } = layer();
+    t.refresh([0], 1, 'low', 5_000);
+    t.dirty[0] = 1;
+    t.refresh([0, 1], 1, 'low', 5_001);
+    expect(baked).toEqual([0, 1]);
+  });
+  it('High never waits', () => {
+    const { t, baked } = layer();
+    t.refresh([0], 4, 'high', 10_000);
+    t.dirty[0] = 1;
+    t.refresh([0], 4, 'high', 10_001);
+    expect(baked).toEqual([0, 0]);
   });
 });
 

@@ -4,6 +4,7 @@
  */
 import type { Sim } from '../../sim/context';
 import { TILE } from '../camera';
+import { CHUNK } from '../../sim/context';
 import type { OverlayLayer } from '../overlays';
 import type { Layer, View } from './types';
 
@@ -22,11 +23,24 @@ export class OverlayPass implements Layer {
     const m = this.sim.w.map;
     this.timer -= view.dt;
     if (this.overlay.mode !== 'terrain' && this.timer <= 0) {
-      this.overlay.update(false, view.quality);
+      this.overlay.update(false, view.quality, this.inView(view));
       this.timer = 0.4;
     }
     if (this.overlay.mode !== 'terrain') ctx.drawImage(this.overlay.canvas, 0, 0, m.w * TILE, m.h * TILE);
     if (this.overlay.mode === 'trade') this.drawTradeRoutes(ctx);
+  }
+
+  /** Overlay zones (map chunks) on screen plus one chunk around: only these are repainted (2026-12-10 frame budget). */
+  private inView(view: View): (k: number) => boolean {
+    const m = this.sim.w.map;
+    const [tx0, ty0, tx1, ty1] = view.cam.visibleTiles(m.w, m.h, 1);
+    const cx0 = Math.floor(tx0 / CHUNK) - 1, cy0 = Math.floor(ty0 / CHUNK) - 1;
+    const cx1 = Math.floor(tx1 / CHUNK) + 1, cy1 = Math.floor(ty1 / CHUNK) + 1;
+    const n = this.sim.chunksX;
+    return (k) => {
+      const cx = k % n, cy = Math.floor(k / n);
+      return cx >= cx0 && cx <= cx1 && cy >= cy0 && cy <= cy1;
+    };
   }
 
   private drawTradeRoutes(ctx: CanvasRenderingContext2D): void {

@@ -122,13 +122,14 @@ export class ChunkSweep {
     for (let k = 0; k < this.count; k++) if (this.dirty[k]) return true;
     return false;
   }
-  take(sweep = 0): number[] {
+  /** Dirty zones to repaint now, cleared. `inView`: a zone it rejects stays dirty for a later take (2026-12-10). */
+  take(sweep = 0, inView?: (k: number) => boolean): number[] {
     const out: number[] = [];
     for (let n = 0; n < Math.min(sweep, this.count); n++) {
       this.dirty[this.cursor] = 1;
       this.cursor = (this.cursor + 1) % this.count;
     }
-    for (let k = 0; k < this.count; k++) if (this.dirty[k]) {
+    for (let k = 0; k < this.count; k++) if (this.dirty[k] && (!inView || inView(k))) {
       out.push(k);
       this.dirty[k] = 0;
     }

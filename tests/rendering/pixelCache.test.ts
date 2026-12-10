@@ -103,3 +103,14 @@ describe('rolling zone sweep', () => {
     expect(seen.size).toBe(10);
   });
 });
+
+describe('ChunkSweep.take with a view test (2026-12-10 frame budget)', () => {
+  it('a dirty zone out of view stays dirty and is not returned; it comes back once in view', () => {
+    const z = new ChunkSweep(4);
+    z.take(); // clear the initial all-dirty state
+    z.mark(1); z.mark(3);
+    expect(z.take(0, (k) => k !== 3)).toEqual([1]);
+    expect(z.dirty[3]).toBe(1);
+    expect(z.take(0)).toEqual([3]);
+  });
+});

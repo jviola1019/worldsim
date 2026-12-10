@@ -20,6 +20,8 @@ import type { SportKey } from '../culture/sports';
 import { isDetailTile } from './cityBlocks';
 import { ROAD_COLORS, RADIATION_TINT, drawOps, networkOps, smogColor, type NetOp } from './networks';
 import { ChunkSweep, chunkRect, paintOverview, OVERVIEW_GROW } from './pixelCache';
+import { rebakeAllowed } from './closeLayer';
+import type { Quality } from './quality';
 
 /** Which venue sprite each simulated sport plays in. */
 const SPORT_VENUE: Record<SportKey, Sport> = {
@@ -33,6 +35,8 @@ export const PAD = 24; // overhang padding above each chunk (px)
 export class TerrainLayer {
   chunks: (HTMLCanvasElement | null)[];
   dirty: Uint8Array;
+  /** Per chunk: the render time (ms) of its last bake (Low's rebake wait, rebakeAllowed). */
+  private bakedAt: Float64Array;
   overview: HTMLCanvasElement;
   private overviewData: ImageData;
   private overviewDirty = true;
@@ -56,6 +60,7 @@ export class TerrainLayer {
     this.cy = Math.ceil(m.h / CHUNK);
     this.chunks = new Array(this.cx * this.cy).fill(null);
     this.dirty = new Uint8Array(this.cx * this.cy).fill(1);
+    this.bakedAt = new Float64Array(this.cx * this.cy);
     this.overview = document.createElement('canvas');
     this.overview.width = m.w;
     this.overview.height = m.h;
@@ -103,15 +108,18 @@ export class TerrainLayer {
   }
 
   /** Redraw up to `budget` dirty chunks among `wanted` (visible) ones. */
-  refresh(wanted: number[], budget: number): void {
+  /** Bakes up to `budget` wanted chunks that are dirty or missing. At Low a baked dirty chunk waits for rebakeAllowed (2026-12-10). */
+  refresh(wanted: number[], budget: number, quality: Quality = 'high', nowMs = 0): void {
     let n = 0;
     for (const k of wanted) {
       if (n >= budget) break;
-      if (this.dirty[k] || !this.chunks[k]) {
-        this.drawChunk(k);
-        this.dirty[k] = 0;
-        n++;
-      }
+      const has = !!this.chunks[k];
+      if (!this.dirty[k] && has) continue;
+      if (has && !rebakeAllowed(quality, nowMs, this.bakedAt[k])) continue; // keeps its last bake meanwhile
+      this.drawChunk(k);
+      this.dirty[k] = 0;
+      this.bakedAt[k] = nowMs;
+      n++;
     }
   }
 
