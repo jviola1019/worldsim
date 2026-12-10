@@ -396,6 +396,8 @@ export const BALANCE = {
   },
   /** [S] Each unit of civ orbitalIndustry raises a colony's cap by this share (cap x (1 + bonus x orbitalIndustry)). */
   colonySupplyCapBonus: 1,
+  /** [T] Most a colony above its cap can shrink in one year, as a share of its people: an old save far over its cap falls by this bound, not to zero. */
+  colonyOvercapShrink: 0.1,
 
   // ---------------- pacing
   /** [T] Most simulation ticks run per rendered frame (adaptive cap; performance only, no effect on history). */

@@ -72,7 +72,7 @@ export function spaceYearly(sim: Sim, civ: Civ): void {
   }
   // colonies
   if (c.offworld > 0 && sp.colonies.length < 1 + Math.floor(c.offworld * 2) && sim.rng.chance(0.2)) foundColony(sim, civ);
-  for (const id of sp.colonies) {
+  for (const id of [...sp.colonies]) {
     const col = w.colonies.get(id);
     if (!col || col.independentCiv) continue;
     const growth = 0.03 * (1 + c.orbitalIndustry * 0.3);
@@ -80,12 +80,29 @@ export function spaceYearly(sim: Sim, civ: Civ): void {
     // ledger convention: magnitudes are positive, the key carries the sign (ledger.ts LEDGER_SIGN); a shrink is a death
     if (step >= 0) record(sim, col.civId, 'births', step); else record(sim, col.civId, 'deaths', -step);
     col.pop += step;
+    if (col.pop < 1) { removeColony(civ, id, w); continue; }
     col.output = col.pop * 0.5;
     civ.stock[Good.RARE] += col.pop * 0.002;
     // independence drive: distance, size, cultural drift, weak ties
     col.independence = clamp01(col.independence + 0.01 + (col.pop > 100000 ? 0.01 : 0) - civ.caps.communication * 0.001 - civ.legitimacy * 0.005);
     if (col.independence > 0.8 && sim.rng.chance(0.2)) colonyIndependence(sim, civ, col);
   }
+}
+
+/**
+ * Drops the colonies of a civ that have no people left (pop < 1), so the civ's yearly census can end it (civYearly).
+ * Runs before the census: it also clears colonies that an earlier save left at zero.
+ */
+export function pruneColonies(sim: Sim, civ: Civ): void {
+  for (const id of [...civ.space.colonies]) {
+    const col = sim.w.colonies.get(id);
+    if (!col || col.pop < 1) removeColony(civ, id, sim.w);
+  }
+}
+
+function removeColony(civ: Civ, id: number, w: Sim['w']): void {
+  civ.space.colonies = civ.space.colonies.filter((c) => c !== id);
+  w.colonies.delete(id);
 }
 
 /** The population a colony can sustain: its body's habitat cap, raised by the civ's orbital industry. */
@@ -95,10 +112,13 @@ export function colonyCap(civ: Civ, body: Colony['body']): number {
 
 /**
  * Logistic growth toward a habitat cap, as the yearly change in population. Above the cap it shrinks back
- * toward it. The change never takes the population below zero (an old save can sit far over its cap).
+ * toward it, by at most BALANCE.colonyOvercapShrink of its people a year (an old save can sit 500x over its cap;
+ * the full logistic step would wipe it out in one year).
  */
 export function colonyGrowthStep(pop: number, growth: number, cap: number): number {
-  return Math.max(-pop, pop * growth * (1 - pop / cap));
+  const logistic = pop * growth * (1 - pop / cap);
+  if (pop <= cap) return logistic;
+  return Math.max(logistic, -BALANCE.colonyOvercapShrink * pop);
 }
 
 function foundColony(sim: Sim, civ: Civ): void {

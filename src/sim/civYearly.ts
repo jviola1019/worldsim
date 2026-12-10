@@ -13,7 +13,7 @@ import { politicsYearly } from '../politics/government';
 import { diplomacyYearly } from '../politics/diplomacy';
 import { militaryYearly } from '../military/war';
 import { infrastructureYearly } from '../economy/trade';
-import { spaceYearly } from '../future/space';
+import { pruneColonies, spaceYearly } from '../future/space';
 import { mediaYearly } from '../media/media';
 import { ethosYearly } from '../civilizations/ethos';
 import { missionsYearly } from '../civilizations/missions';
@@ -37,6 +37,7 @@ export function civYearly(sim: Sim, civ: Civ): void {
   const w = sim.w;
   if (!civ.alive) return;
   civ.lastYearly = sim.year;
+  pruneColonies(sim, civ);
   // census
   let pop = 0;
   let territory = 0;
