@@ -21,7 +21,7 @@
  */
 import { flow } from '../population/ledger';
 import type { Sim } from '../sim/context';
-import { markTile, setVeg, setPollution } from '../sim/context';
+import { markTile, markTileUrgent, setVeg, setPollution } from '../sim/context';
 import { emitFx, disasterFx } from '../sim/conceptFx';
 import { BALANCE } from '../config/balance';
 import { clamp, clamp01, DX4, DY4 } from '../core/math';
@@ -282,7 +282,7 @@ export function triggerDisaster(sim: Sim, kind: string, x: number, y: number, r:
         if (d2 <= (kind === 'lightning' ? 0.6 : r * r)) ignite(sim, i, 220);
         break;
     }
-    markTile(sim, i);
+    markTileUrgent(sim, i); // the strike itself: a Low close view shows it at once (fire spread above stays routine)
   });
   if (kind === 'drought') {
     const c = w.climate;

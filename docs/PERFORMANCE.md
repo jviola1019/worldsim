@@ -110,7 +110,7 @@ Measured on the dev machine (Windows 11, AMD Ryzen 9 5900HX, 16 logical cores; N
 
 **Tile sizes (stderr, not in the files):** desktop far 3.2, mid 9.4, close 43.3 px per tile (same in both desktop modes); phone far 1.2, mid 8.6, close 40.1. The desktop "far" tier is above the renderer's far threshold of 2.6 px per tile, because the minimum zoom is clamped by the map fit.
 
-**Soak gates (controller ruling, pending owner confirmation).** The owner's "30-minute heap growth under 10%" did not hold in the unpaused runs measured: `baseline-soak30.txt` (printed means 24.1 / 15.6 MB, 1.54), `baseline-soak30-proxy.txt` (25.1 / 15.6 MB, 1.61) and `after-soak30.txt` (1.538 raw). It is therefore applied as two gates, both with the rule "mean of the last 5 minutes < 1.10 × the mean of the first 5", plus no pageerror or crash:
+**Soak gates (controller ruling, pending owner confirmation).** The owner's "30-minute heap growth under 10%" did not hold in the unpaused runs measured: `baseline-soak30.txt` (printed means 24.1 / 15.6 MB; ratio 1.54 computed), `baseline-soak30-proxy.txt` (25.1 / 15.6 MB; 1.61 computed) and `after-soak30.txt` (1.538 raw). It is therefore applied as two gates, both with the rule "mean of the last 5 minutes < 1.10 × the mean of the first 5", plus no pageerror or crash:
 1. **Leak gate (`--paused`):** the sim is paused and only rendering runs; the rule is applied to heap MB.
 2. **Per-person gate (unpaused, Fast):** the rule is applied to heap MB per million people (the HUD population).
 
@@ -357,7 +357,7 @@ The third cut (a Low-only close-bake throttle, 2 s between rebakes of a dirty, a
 ### Low notes (final review)
 
 - **Working-building smoke is skipped at Low.** `layers/animated.ts` (`if (view.quality === 'low') continue`) drops the smoke of working factories, mills and smithies everywhere at Low, not only in the close tier. The plan listed only the close-tier smoke; this is extra scope, recorded here (final-review M-1).
-- **Player and disaster map changes skip the Low rebake wait (final-review I-3, fixed for these sites).** A dirty from `markTileUrgent` (powers, undo, catastrophes, nuclear) sets a per-chunk urgent flag (`sim.chunkUrgent`, a render hint like `chunkDirty`); `CloseLayer` rebakes an urgent chunk at once. **Routine map changes still wait up to 2 s at Low** (`LOW_REBAKE_MS`): urban growth, environment, trade, war, settlement and condition call `markTile`, and that path is still throttled. This is an owner-visible lag at Low, not a fix for it.
+- **Player and disaster map changes skip the Low rebake wait (final-review I-3, fixed for these sites).** A dirty from `markTileUrgent` (powers, undo, the disaster strike in `environment.ts` `triggerDisaster` — player or natural — catastrophes, nuclear) sets a per-chunk urgent flag (`sim.chunkUrgent`, a render hint like `chunkDirty`); `CloseLayer` rebakes an urgent chunk at once. **Routine map changes still wait up to 2 s at Low** (`LOW_REBAKE_MS`): urban growth, fire spread and other environment ticks, trade, war, settlement and condition call `markTile`, and that path is still throttled. This is an owner-visible lag at Low, not a fix for it.
 
 ### Not measured (stated so nobody reads it as done)
 

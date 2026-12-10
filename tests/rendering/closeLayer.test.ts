@@ -15,6 +15,7 @@ import { detailChunksOf, DCHUNK } from '../../src/rendering/cityLayer';
 import { PainterCache } from '../../src/rendering/painters/index';
 import { markTile, markTileUrgent } from '../../src/sim/context';
 import { CHUNK } from '../../src/sim/context';
+import { triggerDisaster } from '../../src/world/environment';
 
 /** A 2D context stub: every drawing call is a no-op; createImageData returns a real buffer. */
 function stubContext(): CanvasRenderingContext2D {
@@ -177,6 +178,14 @@ describe('the urgent seam (sim side)', () => {
     sim.chunkDirty.fill(0);
     markTileUrgent(sim, i);
     expect(sim.chunkDirty[k]).toBe(1);
+    expect(sim.chunkUrgent[k]).toBe(1);
+  });
+
+  it('a disaster strike (player power or natural) marks its chunk urgent', () => {
+    const sim = world();
+    const k = ((20 / CHUNK) | 0) * sim.chunksX + ((20 / CHUNK) | 0);
+    sim.chunkUrgent.fill(0);
+    triggerDisaster(sim, 'earthquake', 20, 20, 2);
     expect(sim.chunkUrgent[k]).toBe(1);
   });
 });
