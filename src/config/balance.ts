@@ -322,6 +322,8 @@ export const BALANCE = {
   climateSensitivity: 0.8,
   /** [E] Share of emitted carbon that stays in the atmosphere (the rest goes to ocean and land). Global Carbon Budget 2024 (Friedlingstein et al., ESSD 17:965): 1960-2023 about 44 %; 2014-2023 5.2 of 10.8 GtC/yr, about 48 %. Range 0.44-0.48. */
   airborneFraction: 0.45,
+  /** [E] Yearly uptake of the CO2 excess over pre-industrial, beyond the airborne fraction: 1 / tau1, the slowest decaying mode of the multi-model mean CO2 impulse response (Joos et al. 2013, ACP 13:2793, Table 5: tau1 = 394.4 yr). Replaces the round-8 0.004, which double-counted the fast sinks the airborne fraction already holds (owner 2026-12-10). Shortcut: the permanent share (a0 = 0.217) is not modelled, which overstates removal only over millennia. */
+  co2SlowDecay: 1 / 394.4,
   /** [C] Emission units -> ppm conversion for the 128x128 reference world (scaled by map area). Sources: NOAA GML Mauna Loa annual growth (co2_gr_mlo.txt, copy in docs/data/round11/co2/) 2020-25 annual increases 1.84-3.33 ppm/yr (mean 2.56); GCB 2023 growth 2.79 ppm (GCB 2024, ESSD 17:965). Fit: 6e-11 -> 6.9e-12 (x0.115) so era-10 starts average 2.46 ppm/yr over years 1-10 (4 fit-set seeds; was 46.6 with airborneFraction 1). See docs/data/round11/co2/RESULT.md. */
   emissionToPpm: 6.9e-12,
   /** [E] Round 8: CO2 (ppm) the climate's own feedbacks (permafrost, forests, ice) can release in total. */

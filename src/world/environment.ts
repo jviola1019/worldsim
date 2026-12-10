@@ -340,11 +340,12 @@ export function climateYearly(sim: Sim): void {
     }
     c.cumulativeEmissions += emissions;
     // emissions -> ppm (stylized conversion), only the airborne share stays in the air (the ocean and land take the
-    // rest), minus slow natural uptake toward baseline.
+    // rest), minus the slow multi-century uptake of the excess (co2SlowDecay; owner 2026-12-10: the old 0.004 term
+    // double-counted the fast sinks the airborne fraction already holds).
     // The map is the whole planet: a larger map holds more fossil fuel but not a larger atmosphere, so
     // the conversion is normalized to the 128x128 reference world.
     const areaScale = 16384 / (m.w * m.h);
-    c.co2 += (emissions - capture) * BALANCE.airborneFraction * BALANCE.emissionToPpm * areaScale * 1e6 - (c.co2 - c.baseCo2) * 0.004;
+    c.co2 += (emissions - capture) * BALANCE.airborneFraction * BALANCE.emissionToPpm * areaScale * 1e6 - (c.co2 - c.baseCo2) * BALANCE.co2SlowDecay;
     c.co2 = Math.max(c.baseCo2 * 0.9, c.co2);
     const forcing = BALANCE.co2Forcing * Math.log(c.co2 / c.baseCo2);
     const equilibrium = BALANCE.climateSensitivity * forcing;
