@@ -326,6 +326,8 @@ async function realistic() {
   await page.locator('button.preset', { hasText: /^Realistic/ }).click();
   const slowPressed = await page.locator('[data-testid=pace] button', { hasText: 'Slow' }).getAttribute('aria-pressed');
   check('realistic: Slow pace is chosen', slowPressed === 'true', String(slowPressed));
+  const stdDisabled = await page.locator('[data-testid=pace] button', { hasText: 'Standard' }).isDisabled();
+  check('realistic: Pace is locked to Slow (Standard disabled)', stdDisabled, String(stdDisabled));
   await page.getByText('Create world').click();
   await page.waitForSelector('canvas.canvas', { timeout: 30000 });
   const skip = page.getByText('Skip');

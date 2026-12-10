@@ -129,3 +129,22 @@ describe('starts: the New World toggles and the caller config', () => {
   }, 120000);
 });
 
+
+describe('Realistic pace lock (owner, 2026-12-10)', () => {
+  it('a Realistic world is always created at Slow pace, whatever the config says', async () => {
+    const { normalizeReal } = await import('../../src/powers/powerSet');
+    const c = defaultConfig(); presetByKey('realistic')!.apply(c);
+    c.settings.pace = 'standard';
+    normalizeReal(c);
+    expect(c.settings.pace).toBe('slow');
+  });
+  it('God mode and Observer keep the pace the player picked', async () => {
+    const { normalizeReal } = await import('../../src/powers/powerSet');
+    for (const key of ['god', 'observer']) {
+      const c = defaultConfig(); presetByKey(key)!.apply(c);
+      c.settings.pace = 'standard';
+      normalizeReal(c);
+      expect(c.settings.pace).toBe('standard');
+    }
+  });
+});

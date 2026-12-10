@@ -33,6 +33,7 @@ export const realWorld = (s: WorldSettings): boolean => powerSetOf(s) !== 'all';
 /** Turn off every fictional option of a real-world config (before the map is generated). Idempotent. */
 export function normalizeReal(cfg: WorldConfig): void {
   if (!realWorld(cfg.settings)) return;
+  if (powerSetOf(cfg.settings) === 'grounded') cfg.settings.pace = 'slow'; // owner 2026-12-10: Realistic is calibrated at Slow only
   cfg.settings.fantasy = false;
   cfg.settings.alien = false;
   cfg.gen.fantasy = false;

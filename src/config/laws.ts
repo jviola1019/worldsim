@@ -3,7 +3,7 @@ import type { WorldGenParams } from '../world/worldgen';
 import { DEFAULT_GEN } from '../world/worldgen';
 import { mapShape, type MapShape } from '../world/mapShapes';
 
-export const ENGINE_VERSION = '0.1.0';
+export const ENGINE_VERSION = '0.2.0'; // 0.2.0: round 11 Foundations (colony cap and over-cap shrink change histories)
 export const SAVE_VERSION = 2;
 
 export function defaultLaws(): WorldLaws {
