@@ -1,6 +1,6 @@
 /** Undo for terrain-editing strokes: snapshots of each touched tile before the first change. */
 import type { Sim } from '../sim/context';
-import { markTile, markOverlay } from '../sim/context';
+import { markTileUrgent, markOverlay } from '../sim/context';
 import { computeHydrology } from '../world/worldgen';
 import { mapShape } from '../world/mapShapes';
 
@@ -70,7 +70,7 @@ export class UndoStack {
       m.dep[t.i] = t.dep;
       m.depAmt[t.i] = t.depAmt;
       m.temp[t.i] = t.temp;
-      markTile(sim, t.i);
+      markTileUrgent(sim, t.i);
       markOverlay(sim, t.i);
     }
     afterTerrainEdit(sim); // rivers/lakes and terrain-derived plans must follow the restored land
@@ -89,5 +89,5 @@ export function afterTerrainEdit(sim: Sim): void {
     s.sites = undefined;
     s.routes = undefined;
   }
-  for (let k = 0; k < sim.chunkDirty.length; k++) sim.chunkDirty[k] = 1;
+  for (let k = 0; k < sim.chunkDirty.length; k++) { sim.chunkDirty[k] = 1; sim.chunkUrgent[k] = 1; }
 }

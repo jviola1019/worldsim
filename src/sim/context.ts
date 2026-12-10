@@ -14,8 +14,10 @@ export interface Sim {
   rng: Rng;
   /** Current calendar year (cached, updated each tick). */
   year: number;
-  /** Render invalidation flags per chunk (1 = needs redraw). */
+  /** Render invalidation flags per chunk (1 = needs redraw). A render hint: not digested, not saved. */
   chunkDirty: Uint8Array;
+  /** Per chunk: 1 when the dirty came from a player or disaster change (markTileUrgent). A render hint, like chunkDirty. */
+  chunkUrgent: Uint8Array;
   chunksX: number;
   chunksY: number;
   /** Ownership/overlay invalidation per chunk. */
@@ -79,15 +81,25 @@ export interface FxSpec {
  * chunk edge: neighbours read this tile too (road joins, shorelines, relief shading).
  */
 export function markTile(sim: Sim, i: number): void {
+  tileDirty(sim, i, false);
+}
+
+/** markTile for a player or disaster change: the same chunks, also flagged urgent (a Low close view rebakes them at once). */
+export function markTileUrgent(sim: Sim, i: number): void {
+  tileDirty(sim, i, true);
+}
+
+function tileDirty(sim: Sim, i: number, urgent: boolean): void {
   const x = i % sim.w.map.w;
   const y = (i / sim.w.map.w) | 0;
   const cx = (x / CHUNK) | 0, cy = (y / CHUNK) | 0;
   const lx = x - cx * CHUNK, ly = y - cy * CHUNK;
-  sim.chunkDirty[cy * sim.chunksX + cx] = 1;
+  const set = (k: number) => { sim.chunkDirty[k] = 1; if (urgent) sim.chunkUrgent[k] = 1; };
+  set(cy * sim.chunksX + cx);
   if (lx !== 0 && lx !== CHUNK - 1 && ly !== 0 && ly !== CHUNK - 1) return;
   const x0 = lx === 0 && cx > 0 ? cx - 1 : cx, x1 = lx === CHUNK - 1 && cx < sim.chunksX - 1 ? cx + 1 : cx;
   const y0 = ly === 0 && cy > 0 ? cy - 1 : cy, y1 = ly === CHUNK - 1 && cy < sim.chunksY - 1 ? cy + 1 : cy;
-  for (let yy = y0; yy <= y1; yy++) for (let xx = x0; xx <= x1; xx++) sim.chunkDirty[yy * sim.chunksX + xx] = 1;
+  for (let yy = y0; yy <= y1; yy++) for (let xx = x0; xx <= x1; xx++) set(yy * sim.chunksX + xx);
 }
 
 /** How the maps draw vegetation: none, flowers (> 40), a tree (> 70), dense on the overview (> 150), two trees (> 200). */

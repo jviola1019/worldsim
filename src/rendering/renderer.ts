@@ -141,7 +141,10 @@ export class Renderer {
     // world transform: world px -> device px
     ctx.setTransform(z, 0, 0, z, -cam.x * z + (cam.viewW * this.dpr) / 2, -cam.y * z + (cam.viewH * this.dpr) / 2);
     this.layer.syncDirty((k) => {
-      this.close.markMapChunk(k);
+      // a player or disaster change (chunkUrgent) skips Low's rebake wait; the flag is consumed here, as chunkDirty is
+      const urgent = this.sim.chunkUrgent[k] === 1;
+      this.sim.chunkUrgent[k] = 0;
+      this.close.markMapChunk(k, urgent);
       this.overlay.markZone(k);
     });
     const tilePx = cam.zoom * TILE;

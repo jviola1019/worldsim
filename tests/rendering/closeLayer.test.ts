@@ -13,6 +13,8 @@ import type { Atlas } from '../../src/rendering/atlas';
 import { CloseLayer, planChunk, planSignature } from '../../src/rendering/closeLayer';
 import { detailChunksOf, DCHUNK } from '../../src/rendering/cityLayer';
 import { PainterCache } from '../../src/rendering/painters/index';
+import { markTile, markTileUrgent } from '../../src/sim/context';
+import { CHUNK } from '../../src/sim/context';
 
 /** A 2D context stub: every drawing call is a no-op; createImageData returns a real buffer. */
 function stubContext(): CanvasRenderingContext2D {
@@ -135,6 +137,47 @@ describe('the layer cache', () => {
     sim.w.map.terrain[0] = T.FOREST;
     layer.yearlyCheck();
     expect(layer.dirty[0]).toBe(1);
+  });
+});
+
+describe('Low rebake wait (final review I-3)', () => {
+  it('an urgent map-change dirty at Low rebakes within 2 refreshes, inside the 2000 ms window', () => {
+    const sim = world();
+    const layer = new CloseLayer(sim, noAtlas, () => undefined, stubCanvas);
+    layer.refresh([0], 1, 'low', 0); // chunk 0 baked at t = 0
+    const before = layer.redraws;
+    layer.markMapChunk(0, true); // a disaster or power changed map chunk 0 (detail chunks 0, 1, 8, 9)
+    layer.refresh([0], 1, 'low', 500);
+    layer.refresh([0], 1, 'low', 520);
+    expect(layer.redraws).toBe(before + 1);
+  });
+
+  it('a routine dirty at Low inside the 2000 ms window does not rebake; it does after the window', () => {
+    const sim = world();
+    const layer = new CloseLayer(sim, noAtlas, () => undefined, stubCanvas);
+    layer.refresh([0], 1, 'low', 0);
+    const before = layer.redraws;
+    sim.w.map.terrain[0] = T.FOREST;
+    layer.yearlyCheck(); // a routine change: the plan signature moved, no urgent flag
+    layer.refresh([0], 1, 'low', 500);
+    expect(layer.redraws).toBe(before);
+    layer.refresh([0], 1, 'low', 2000);
+    expect(layer.redraws).toBe(before + 1);
+  });
+});
+
+describe('the urgent seam (sim side)', () => {
+  it('markTileUrgent sets the dirty and urgent flags of the tile chunk; markTile sets only dirty', () => {
+    const sim = world();
+    const i = sim.w.map.idx(20, 20);
+    const k = ((20 / CHUNK) | 0) * sim.chunksX + ((20 / CHUNK) | 0);
+    markTile(sim, i);
+    expect(sim.chunkDirty[k]).toBe(1);
+    expect(sim.chunkUrgent[k]).toBe(0);
+    sim.chunkDirty.fill(0);
+    markTileUrgent(sim, i);
+    expect(sim.chunkDirty[k]).toBe(1);
+    expect(sim.chunkUrgent[k]).toBe(1);
   });
 });
 

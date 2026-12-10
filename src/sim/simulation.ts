@@ -44,6 +44,7 @@ export class Simulation implements Sim {
   rng: Rng;
   year: number;
   chunkDirty: Uint8Array;
+  chunkUrgent: Uint8Array;
   chunksX: number;
   chunksY: number;
   overlayDirty: Uint8Array;
@@ -65,6 +66,7 @@ export class Simulation implements Sim {
     this.chunksX = Math.ceil(w.map.w / CHUNK);
     this.chunksY = Math.ceil(w.map.h / CHUNK);
     this.chunkDirty = new Uint8Array(this.chunksX * this.chunksY).fill(1);
+    this.chunkUrgent = new Uint8Array(this.chunksX * this.chunksY);
     this.overlayDirty = new Uint8Array(this.chunksX * this.chunksY).fill(1);
     for (const s of w.settlements.values()) this.centers.set(w.map.idx(s.x, s.y), s.id);
   }

@@ -29,7 +29,7 @@ import { flow } from '../population/ledger';
 import { logEvent } from '../history/events';
 import { addPressure, logCatastrophe, worldEndings } from '../civilizations/endings';
 import { infect } from '../population/disease';
-import { markTile } from '../sim/context';
+import { markTileUrgent } from '../sim/context';
 
 export const CATASTROPHE_RATES = {
   airburst: 1 / 800,
@@ -136,7 +136,7 @@ export function eruption(sim: Sim, vei: 7 | 8, at?: [number, number]): void {
       if (!m.isLand(i)) return;
       m.veg[i] = Math.round(m.veg[i] * 0.2);
       if (d2 < 36 && m.terrain[i] !== T.MOUNTAIN) m.terrain[i] = T.ASH;
-      markTile(sim, i);
+      markTileUrgent(sim, i);
     });
     globalShock(sim, 0.01, 'supervolcano', 'ashfall and acid rain');
   }

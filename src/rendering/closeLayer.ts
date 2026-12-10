@@ -148,6 +148,8 @@ export class CloseLayer {
   private spare: HTMLCanvasElement[] = [];
   /** Per detail chunk: 1 when it must be baked again before it is drawn. */
   dirty: Uint8Array;
+  /** Per detail chunk: 1 when the dirty came from a map change (player or disaster); it skips Low's rebake wait. */
+  private urgent: Uint8Array;
   /** Per detail chunk: the plan signature at its last bake. */
   private sig: Uint32Array;
   /** Per detail chunk: the render time (ms) of its last bake (Low's rebake wait, rebakeAllowed). */
@@ -165,6 +167,7 @@ export class CloseLayer {
     this.cx = Math.ceil(m.w / DCHUNK);
     this.cy = Math.ceil(m.h / DCHUNK);
     this.dirty = new Uint8Array(this.cx * this.cy).fill(1);
+    this.urgent = new Uint8Array(this.cx * this.cy);
     this.sig = new Uint32Array(this.cx * this.cy);
     this.bakedAt = new Float64Array(this.cx * this.cy);
     this.cache = new DetailCache<HTMLCanvasElement>(this.cap);
@@ -187,10 +190,13 @@ export class CloseLayer {
     return detailChunksOf(k, m.w, m.h).every((d) => this.ready(d));
   }
 
-  /** A map chunk changed: its detail chunks are baked again. */
-  markMapChunk(k: number): void {
+  /** A map chunk changed: its detail chunks are baked again. An urgent change (a player or disaster) skips Low's rebake wait. */
+  markMapChunk(k: number, urgent = false): void {
     const m = this.sim.w.map;
-    for (const d of detailChunksOf(k, m.w, m.h)) this.dirty[d] = 1;
+    for (const d of detailChunksOf(k, m.w, m.h)) {
+      this.dirty[d] = 1;
+      if (urgent) this.urgent[d] = 1;
+    }
   }
 
   /** Forget every bake (a new sim): the canvases are kept for reuse, nothing from the old world is drawn again. */
@@ -221,9 +227,10 @@ export class CloseLayer {
     for (const k of wanted) {
       if (n >= budget) break;
       if (this.dirty[k] || !this.cache.has(k)) {
-        if (this.cache.has(k) && !rebakeAllowed(quality, nowMs, this.bakedAt[k])) continue;
+        if (this.cache.has(k) && !this.urgent[k] && !rebakeAllowed(quality, nowMs, this.bakedAt[k])) continue;
         this.bake(k, nowMs);
         this.dirty[k] = 0;
+        this.urgent[k] = 0;
         n++;
       }
     }

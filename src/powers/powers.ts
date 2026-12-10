@@ -10,7 +10,7 @@ import { removeBuilding } from '../civilizations/urban';
 import { record, residents } from '../population/ledger';
 import type { Sim } from '../sim/context';
 import type { Civ, Settlement, SpeciesKey } from '../sim/types';
-import { markTile, markOverlay } from '../sim/context';
+import { markTileUrgent, markOverlay } from '../sim/context';
 import { withPowerFx } from '../sim/conceptFx';
 import { T, TERRAIN, isWaterTerrain, type TerrainKey } from '../world/terrain';
 import { Deposit, DEPOSITS, type DepositKey } from '../world/resources';
@@ -87,7 +87,7 @@ function each(sim: Sim, x: number, y: number, r: number, fn: (i: number, falloff
   m.forRadius(x, y, Math.max(0.5, r), (i, _x, _y, d2) => {
     undo.record(sim, i);
     fn(i, 1 - Math.sqrt(d2) / (r + 1));
-    markTile(sim, i);
+    markTileUrgent(sim, i);
     markOverlay(sim, i);
   });
 }
@@ -522,7 +522,7 @@ export const POWERS: PowerDef[] = [
     apply: (sim, x, y) => {
       const m = sim.w.map;
       m.hazard[m.idx(x, y)] |= HAZARD.SACRED;
-      markTile(sim, m.idx(x, y));
+      markTileUrgent(sim, m.idx(x, y));
       const s = settlementAt(sim, x, y, 6);
       if (s) {
         const rid = s.religions.find((q) => q.id)?.id;
@@ -613,7 +613,7 @@ export const POWERS: PowerDef[] = [
       const t = sim.rng.pick(opts.length ? opts : TECHS.filter((q) => !civ.techs[q.id]?.known));
       if (!t) return 'Nothing left to learn';
       sim.w.map.hazard[sim.w.map.idx(x, y)] |= HAZARD.ANOMALY;
-      markTile(sim, sim.w.map.idx(x, y));
+      markTileUrgent(sim, sim.w.map.idx(x, y));
       grantTech(sim, civ, t.id, 'god');
       return null;
     },
