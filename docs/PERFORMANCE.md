@@ -357,7 +357,7 @@ The third cut (a Low-only close-bake throttle, 2 s between rebakes of a dirty, a
 ### Low notes (final review)
 
 - **Working-building smoke is skipped at Low.** `layers/animated.ts` (`if (view.quality === 'low') continue`) drops the smoke of working factories, mills and smithies everywhere at Low, not only in the close tier. The plan listed only the close-tier smoke; this is extra scope, recorded here (final-review M-1).
-- **Map changes are not exempt from the Low rebake throttle (open, final-review I-3).** A disaster, power, terraform or building change that dirties a close chunk at Low waits up to 2 s (`LOW_REBAKE_MS`) before the chunk shows it, the same as a routine dirty. The seam does not exist yet: `markTile` feeds `sim.chunkDirty` from routine and event code alike. The review's fix needs cause tags at the call sites, or the owner's amendment of Review Focus 3.
+- **Player and disaster map changes skip the Low rebake wait (final-review I-3, fixed for these sites).** A dirty from `markTileUrgent` (powers, undo, catastrophes, nuclear) sets a per-chunk urgent flag (`sim.chunkUrgent`, a render hint like `chunkDirty`); `CloseLayer` rebakes an urgent chunk at once. **Routine map changes still wait up to 2 s at Low** (`LOW_REBAKE_MS`): urban growth, environment, trade, war, settlement and condition call `markTile`, and that path is still throttled. This is an owner-visible lag at Low, not a fix for it.
 
 ### Not measured (stated so nobody reads it as done)
 
