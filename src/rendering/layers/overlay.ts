@@ -21,13 +21,19 @@ export class OverlayPass implements Layer {
 
   draw(ctx: CanvasRenderingContext2D, view: View): void {
     const m = this.sim.w.map;
+    // every frame repaints at most zoneLimit changed zones (2026-12-10: a 0.4 s burst of every dirty zone was an 89 ms
+    // frame on the emulated phone); the rolling safety sweep stays on its 0.4 s timer
     this.timer -= view.dt;
-    if (this.overlay.mode !== 'terrain' && this.timer <= 0) {
-      this.overlay.update(false, view.quality, this.inView(view));
-      this.timer = 0.4;
-    }
+    const due = this.timer <= 0;
+    if (due) this.timer = 0.4;
+    if (this.overlay.mode !== 'terrain') this.overlay.update(false, view.quality, this.inView(view), due, OverlayPass.zoneLimit(view.quality));
     if (this.overlay.mode !== 'terrain') ctx.drawImage(this.overlay.canvas, 0, 0, m.w * TILE, m.h * TILE);
     if (this.overlay.mode === 'trade') this.drawTradeRoutes(ctx);
+  }
+
+  /** Changed overlay zones repainted per frame: 3 at Low, 8 at High (about 2 ms a zone on the emulated phone). */
+  static zoneLimit(quality: View['quality']): number {
+    return quality === 'low' ? 3 : 8;
   }
 
   /** Overlay zones (map chunks) on screen plus one chunk around: only these are repainted (2026-12-10 frame budget). */

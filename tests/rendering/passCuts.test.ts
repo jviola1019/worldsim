@@ -188,3 +188,22 @@ describe('close pass: Low rebakes an already-baked dirty chunk at most once per 
     expect(layer.redraws).toBe(2);
   });
 });
+
+describe('overlay pass: repaints spread over frames (2026-12-10 frame budget)', () => {
+  type Call = { sweepDue: boolean; limit: number };
+  function run(quality: 'low' | 'high', frames: number, dt: number): Call[] {
+    const calls: Call[] = [];
+    const overlay = { mode: 'political', canvas: {}, update: (_f: boolean, _q: string, _v: unknown, sweepDue: boolean, limit: number) => { calls.push({ sweepDue, limit }); } };
+    const pass = new OverlayPass({ w: { map }, chunksX: 4, chunksY: 4 } as any, overlay as any);
+    for (let k = 0; k < frames; k++) pass.draw({ drawImage: () => {} } as any, { dt, quality, cam: midCam(), tier: 'mid' } as any);
+    return calls;
+  }
+  it('updates every frame with a zone limit (Low 3, High 8); the safety sweep stays on the 0.4 s timer', () => {
+    const low = run('low', 10, 0.2);
+    expect(low.length).toBe(10);
+    expect(low.every((c) => c.limit === OverlayPass.zoneLimit('low'))).toBe(true);
+    expect(OverlayPass.zoneLimit('low')).toBe(3);
+    expect(OverlayPass.zoneLimit('high')).toBe(8);
+    expect(low.filter((c) => c.sweepDue).length).toBe(5); // frames 0, 2, 4, 6 and 8 (dt 0.2, timer 0.4)
+  });
+});

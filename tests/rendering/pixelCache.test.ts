@@ -114,3 +114,12 @@ describe('ChunkSweep.take with a view test (2026-12-10 frame budget)', () => {
     expect(z.take(0)).toEqual([3]);
   });
 });
+
+describe('ChunkSweep.take with a limit (2026-12-10 frame budget)', () => {
+  it('returns at most `limit` dirty zones; the rest stay dirty for the next take', () => {
+    const z = new ChunkSweep(6);
+    expect(z.take(0, undefined, 4)).toEqual([0, 1, 2, 3]);
+    expect(z.take(0, undefined, 4)).toEqual([4, 5]);
+    expect(z.take(0, undefined, 4)).toEqual([]);
+  });
+});

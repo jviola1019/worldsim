@@ -109,9 +109,10 @@ export class OverlayLayer {
    * for modes that follow live statistics, a rolling sweep (a quarter of the map per pass) and, for
    * tile-based modes, a slow safety sweep. A mode or focus change repaints everything once.
    */
-  update(force = false, quality: Quality = 'high', inView?: (k: number) => boolean): number {
+  update(force = false, quality: Quality = 'high', inView?: (k: number) => boolean, sweepDue = true, limit = Infinity): number {
     const sim = this.sim;
     if (force || this.mode !== this.shownMode || this.focusCiv !== this.shownFocus) {
+      limit = Infinity; // a mode or focus change is the player's action: repaint everything at once
       this.zones.markAll();
       this.shownMode = this.mode;
       this.shownFocus = this.focusCiv;
@@ -126,9 +127,9 @@ export class OverlayLayer {
     }
     const n = this.zones.count;
     const live = !TILE_MODES.has(this.mode);
-    const sweep = this.stamp === sim.w.tick ? 0 : sweepSize(n, live, quality);
-    this.stamp = sim.w.tick;
-    const ks = this.zones.take(sweep, inView); // off-screen zones stay stale until they come into view
+    const sweep = !sweepDue || this.stamp === sim.w.tick ? 0 : sweepSize(n, live, quality);
+    if (sweepDue) this.stamp = sim.w.tick;
+    const ks = this.zones.take(sweep, inView, limit); // off-screen zones stay stale until in view; the rest wait for later frames
     if (ks.length) this.render(ks);
     return ks.length;
   }
