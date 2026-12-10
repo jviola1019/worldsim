@@ -5,6 +5,8 @@
  *   npx tsx scripts/founders-audit.ts [ns=2,10,50,100] [spreads=clustered,regional,scattered] [seeds=20] [years=300]
  *   CHECKPOINT=<dir> saves each run every 100 years and skips finished runs after a restart.
  *   OUT=<dir> overrides the output folder (default docs/data/round11/founders).
+ *   SKIP_OBSERVER=1 leaves out the Observer arm (for split runs; one piece keeps it, then a full run with every
+ *   piece's CHECKPOINT files in one folder writes the combined tables).
  *
  * Method:
  * - Realistic: the Realistic preset as a player gets it (real-world rules, natural wildlife, no civilizations).
@@ -38,6 +40,7 @@ interface Run { cell: string; seed: string; arm: Arm; n: number; siteKind: strin
 
 const NS = (process.argv[2] ?? '2,10,50,100').split(',').map(Number);
 const SPREADS = (process.argv[3] ?? 'clustered,regional,scattered').split(',') as Spread[];
+const SKIP_OBSERVER = !!process.env.SKIP_OBSERVER; // split runs: one piece runs the Observer arm
 const SEEDS = Number(process.argv[4] ?? 20);
 const YEARS = Number(process.argv[5] ?? 300);
 const SIZE = 96;
@@ -178,7 +181,7 @@ const runs: Run[] = [];
 const t0 = Date.now();
 for (const seed of seeds) {
   for (const spread of SPREADS) for (const n of NS) runs.push(runCell(`N${n}-${spread}`, seed, 'realistic', n, spread));
-  runs.push(runCell('observer', seed, 'observer', 0, null));
+  if (!SKIP_OBSERVER) runs.push(runCell('observer', seed, 'observer', 0, null));
 }
 console.error(`done ${runs.length} runs in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
 

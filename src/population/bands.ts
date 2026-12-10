@@ -211,9 +211,35 @@ export function bandsTick(sim: Sim): void {
   }
 }
 
+/**
+ * Founders (owner 2026-12-10): the band a small human band drifts toward, the nearest larger human band within
+ * bandSeekRadius (on equal size the lower id counts as larger, as in mergeSmallBands), or none. Only bands under
+ * bandMergeSize seek; the larger band of a pair waits, so the two never swap places. Draws no RNG.
+ */
+export function seekTarget(sim: Sim, b: Band): Band | undefined {
+  if (b.species !== 'human' || b.members.length >= BALANCE.bandMergeSize) return undefined;
+  let best: Band | undefined;
+  let bd = BALANCE.bandSeekRadius ** 2;
+  for (const o of sim.w.bands.values()) {
+    if (o === b || o.species !== 'human') continue;
+    if (o.members.length < b.members.length || (o.members.length === b.members.length && o.id > b.id)) continue;
+    const d = (o.x - b.x) ** 2 + (o.y - b.y) ** 2;
+    if (d < bd && dryLine(sim, b, o)) { bd = d; best = o; }
+  }
+  return best;
+}
+
 function chooseCamp(sim: Sim, b: Band): void {
   const m = sim.w.map;
   const rng = sim.rng;
+  const seek = seekTarget(sim, b);
+  const d0 = seek ? Math.hypot(seek.x - b.x, seek.y - b.y) : 0;
+  if (seek && d0 <= 9) {
+    // within one move of the band it seeks: go to its camp (mergeSmallBands joins them at the year's turn)
+    b.tx = seek.x;
+    b.ty = seek.y;
+    return;
+  }
   let best = -1;
   let bx = b.x;
   let by = b.y;
@@ -222,8 +248,9 @@ function chooseCamp(sim: Sim, b: Band): void {
     const y = clamp(Math.floor(b.y + rng.range(-9, 9)), 1, m.h - 2);
     const i = m.idx(x, y);
     if (m.isWater(i) || m.owner[i] && m.owner[i] !== b.civId) continue;
-    let score = forageCapacity(sim, x, y, 3) + (m.hasFreshWater(i) ? 10 : 0) - crowding(sim, b, x, y) * 15 + rng.float() * 3;
+    let score = forageCapacity(sim, x, y, 3) + (m.hasFreshWater(i) ? 10 : 0) - crowding(sim, b, x, y, seek) * 15 + rng.float() * 3;
     score *= TERRAIN[m.terrain[i]].habitability + 0.2;
+    if (seek) score += BALANCE.bandSeekPull * (d0 - Math.hypot(seek.x - (x + 0.5), seek.y - (y + 0.5)));
     if (score > best) {
       best = score;
       bx = x + 0.5;
@@ -234,9 +261,20 @@ function chooseCamp(sim: Sim, b: Band): void {
   b.ty = by;
 }
 
-function crowding(sim: Sim, b: Band, x: number, y: number): number {
+/** shortcut: a straight line of land between two bands (bands have no pathfinding); upgrade if bands learn to route around water. */
+function dryLine(sim: Sim, a: Band, b: Band): boolean {
+  const m = sim.w.map;
+  const n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y));
+  for (let k = 1; k < n; k++) {
+    if (m.isWater(m.idx(Math.floor(a.x + ((b.x - a.x) * k) / n), Math.floor(a.y + ((b.y - a.y) * k) / n)))) return false;
+  }
+  return true;
+}
+
+/** Bands within 6 tiles and villages within 5 (count 2). `partner`: the band this one seeks is no crowd. */
+function crowding(sim: Sim, b: Band, x: number, y: number, partner?: Band): number {
   let c = 0;
-  for (const o of sim.w.bands.values()) if (o !== b && (o.x - x) ** 2 + (o.y - y) ** 2 < 36) c++;
+  for (const o of sim.w.bands.values()) if (o !== b && o !== partner && (o.x - x) ** 2 + (o.y - y) ** 2 < 36) c++;
   for (const s of sim.w.settlements.values()) if ((s.x - x) ** 2 + (s.y - y) ** 2 < 25) c += 2;
   return c;
 }
@@ -285,7 +323,7 @@ export function bandMonthly(sim: Sim, b: Band): void {
   record(sim, b.civId, 'deaths', flows.deaths);
   record(sim, b.civId, 'famine', flows.famine);
   // move on when local food runs thin
-  if (adequacy < 0.9 || sim.rng.chance(0.08)) chooseCamp(sim, b);
+  if (adequacy < 0.9 || sim.rng.chance(0.08) || seekTarget(sim, b)) chooseCamp(sim, b); // a seeking band moves every month
   // yearly decisions on the band's own month slot
   if ((w.tick / TICKS_PER_MONTH | 0) % 12 === b.id % 12) bandYearly(sim, b, civ, cap, size);
 }

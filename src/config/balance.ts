@@ -55,6 +55,10 @@ export const BALANCE = {
   bandMergeRadius: 2,
   /** [S] Founders: a band merges into a larger one only while it has fewer than this many members. */
   bandMergeSize: 10,
+  /** [S] Founders (owner 2026-12-10): a human band under bandMergeSize seeks the nearest other human band within this many tiles. */
+  bandSeekRadius: 30,
+  /** [C] Founders: camp-score points per tile a candidate camp brings a seeking band closer to its partner. Set by tests/population/bandSeek.test.ts and the 12-seed merge probe (two 5-person bands 16 tiles apart: 11 of 12 merge within 40 years with 10, 4 of 12 with 0); founders audit in docs/data/round11/founders/seek/. */
+  bandSeekPull: 10,
 
   // ---------------- predators and prey (round 10 addendum, life audit)
   /** [S] Task 5 (owner option C): predators never hunt a prey herd below this share of its carrying capacity (a refuge: scarce prey is hard to find). Each pack takes at most what the herd can replace in a month (its logistic growth at its size, no more than its yield at half capacity), so one pack holds a herd at half its capacity or above; the refuge stops several packs together from stripping it (replaces the flat 2% a month cap, which was above most prey's real growth: herds and packs ratcheted down together; tests/ecology/predation.test.ts). */

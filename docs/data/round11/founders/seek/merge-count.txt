@@ -1,0 +1,4 @@
+Command: npx tsx docs/data/round11/founders/seek/merge-count.ts (commit with bandSeekPull 10; the script sets the pull to 10, then 0).
+Each number is the year the two bands merged (-1: not within 40 years). Seeds meet-1..meet-12; the unit test uses meet-1..6.
+pull 10 6 -1 4 14 11 13 4 8 4 5 19 8
+pull 0 14 36 -1 -1 -1 -1 -1 -1 17 -1 33 -1
