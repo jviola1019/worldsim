@@ -40,7 +40,7 @@ for (let y = 1; y <= YEARS; y++) {
   const E = w.climate.cumulativeEmissions - e0;
   const pop = boundaryPopulation(sim);
   const emitPpm = (E - cap) * kPpm;
-  const decayPpm = -(before - w.climate.baseCo2) * 0.004;
+  const decayPpm = -(before - w.climate.baseCo2) * ((BALANCE as unknown as Record<string, number>).co2SlowDecay ?? 0.004); // 2026-12-10: the rate the climate module uses
   const d = w.climate.co2 - before;
   rows.push([y, Math.round(pop), before.toFixed(2), w.climate.co2.toFixed(2), d.toFixed(3), w.climate.anomaly.toFixed(3), E.toExponential(4), cap.toExponential(4), emitPpm.toFixed(3), decayPpm.toFixed(3), (d - emitPpm - decayPpm).toFixed(3)].join('\t'));
 }
