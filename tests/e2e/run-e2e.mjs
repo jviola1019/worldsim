@@ -6,7 +6,7 @@
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 let pw;
-try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
+pw = require('playwright');
 const { chromium, webkit, devices } = pw;
 // BROWSER=webkit runs the same checks on WebKit (Safari's engine; still emulation, not a real iPhone)
 const engine = process.env.BROWSER === 'webkit' ? webkit : chromium;

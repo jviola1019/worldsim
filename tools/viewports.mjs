@@ -5,7 +5,7 @@
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 let pw;
-try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
+pw = require('playwright');
 const { chromium, devices } = pw;
 import { measure } from './design-metrics.mjs';
 const url = process.env.URL ?? 'http://localhost:4173/';

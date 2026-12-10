@@ -1,7 +1,7 @@
 // Usage: node tools/screenshot.mjs [mode] ; serves dist via vite preview externally
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { chromium, devices } = require('/opt/node-tools/node_modules/playwright');
+const { chromium, devices } = require('playwright');
 const url = process.env.URL ?? 'http://localhost:4173/';
 const mode = process.argv[2] ?? 'phone';
 const browser = await chromium.launch();

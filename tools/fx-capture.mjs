@@ -10,7 +10,7 @@ import { mkdirSync } from 'node:fs';
 import { createServer } from 'vite';
 const require = createRequire(import.meta.url);
 let pw;
-try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
+pw = require('playwright');
 
 const OUT = process.env.OUT ?? 'tools/output/fx';
 const SCALE = Number(process.env.SCALE ?? 2);

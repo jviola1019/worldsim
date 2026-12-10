@@ -10,7 +10,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 // like run-e2e.mjs: the project's playwright (CI installs it) or the container's copy
 let pw;
-try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
+pw = require('playwright');
 const { chromium, webkit, devices } = pw;
 const AXE = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const url = process.env.URL ?? 'http://localhost:4173/';
