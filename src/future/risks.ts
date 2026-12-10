@@ -28,7 +28,7 @@ import { createCiv, killCiv } from '../civilizations/civ';
 import { transferSettlement } from '../civilizations/settlement';
 import { createLeader, crown } from '../politics/succession';
 import { removeBuilding } from '../civilizations/urban';
-import { markTile } from '../sim/context';
+import { markTile, setVeg } from '../sim/context';
 import { emitFx, STATE_FX } from '../sim/conceptFx';
 import { T } from '../world/terrain';
 import { GOOD_COUNT } from '../world/resources';
@@ -199,7 +199,7 @@ function gooYearly(sim: Sim): void {
     m.forRadius(Math.round(g.x), Math.round(g.y), r, (i, _x, _y, d2) => {
       if (d2 < (r - 2) * (r - 2) && m.veg[i] === 0 && !m.bld[i]) return; // already consumed
       if (!m.isLand(i)) return;
-      m.veg[i] = 0;
+      setVeg(sim, i, 0);
       m.fert[i] = 0;
       if (m.bld[i]) removeBuilding(sim, i, false);
       if (m.terrain[i] !== T.MOUNTAIN) m.terrain[i] = T.ASH;

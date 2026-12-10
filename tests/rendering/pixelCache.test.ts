@@ -5,7 +5,7 @@
 import { describe, it, expect } from 'vitest';
 import { makeSim } from '../helpers';
 import { paintOverview, paintOverlay, chunkRect, ChunkSweep, OVERVIEW_GROW, OVERLAY_GROW, OVERLAY_SCALE } from '../../src/rendering/pixelCache';
-import { markTile, markOverlay, CHUNK } from '../../src/sim/context';
+import { markTile, markOverlay, setVeg, CHUNK } from '../../src/sim/context';
 import { B } from '../../src/civilizations/buildingTypes';
 import { T } from '../../src/world/terrain';
 import { hash3 } from '../../src/core/rng';
@@ -18,7 +18,7 @@ describe('overview pixels (1 px per tile)', () => {
     const m = sim.w.map;
     const all = { ...full, x1: m.w, y1: m.h };
     const cached = new Uint8ClampedArray(m.n * 4);
-    paintOverview(m, cached, all);
+    paintOverview(m, cached, all, sim.vegShown);
     sim.chunkDirty.fill(0);
     for (let n = 0; n < 8; n++) {
       const i = hash3(n, 1, 9) % m.n;
@@ -26,7 +26,7 @@ describe('overview pixels (1 px per tile)', () => {
       if (kind === 0) m.elev[i] = Math.min(1, m.elev[i] + 0.2); // shades the tiles right and below, maybe in the next chunk
       else if (kind === 1) m.terrain[i] = T.DESERT;
       else if (kind === 2 && m.isLand(i)) m.bld[i] = B.FARM;
-      else m.veg[i] = 200;
+      else setVeg(sim, i, 200);
       markTile(sim, i);
     }
     // chunk-edge tiles: a change on the last column and row of a chunk
@@ -37,11 +37,11 @@ describe('overview pixels (1 px per tile)', () => {
     }
     let repainted = 0;
     for (let k = 0; k < sim.chunkDirty.length; k++) if (sim.chunkDirty[k]) {
-      paintOverview(m, cached, chunkRect(m, k, OVERVIEW_GROW));
+      paintOverview(m, cached, chunkRect(m, k, OVERVIEW_GROW), sim.vegShown);
       repainted++;
     }
     const fresh = new Uint8ClampedArray(m.n * 4);
-    paintOverview(m, fresh, all);
+    paintOverview(m, fresh, all, sim.vegShown);
     expect(Buffer.from(cached).equals(Buffer.from(fresh))).toBe(true);
     expect(repainted).toBeLessThan(sim.chunkDirty.length); // it really was partial
   });

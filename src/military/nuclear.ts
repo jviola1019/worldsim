@@ -33,7 +33,7 @@ import { HAZARD } from '../world/tilemap';
 import { removePeople } from '../population/demography';
 import { flow } from '../population/ledger';
 import { removeBuilding } from '../civilizations/urban';
-import { markTileUrgent } from '../sim/context';
+import { markTileUrgent, setVeg } from '../sim/context';
 import { emitFx, STATE_FX } from '../sim/conceptFx';
 import { logEvent } from '../history/events';
 import { ensureRelation, getRelation } from '../civilizations/knowledge';
@@ -275,7 +275,7 @@ export function nuclearStrike(sim: Sim, s: Settlement, byCiv = 0): number {
     }
     m.hazard[i] |= HAZARD.RADIATION;
     m.pollution[i] = Math.min(255, m.pollution[i] + 180);
-    m.veg[i] = 0;
+    setVeg(sim, i, 0);
     ignite(sim, i, 120); // through ignite, so the fire is tracked (and a save resumes identically)
     markTileUrgent(sim, i);
   });

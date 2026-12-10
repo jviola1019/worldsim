@@ -11,7 +11,7 @@ import { sportsYearly } from '../culture/sports';
 import { visitorsYearly } from '../economy/visitors';
 import { albumYearly } from '../history/album';
 import type { Sim, VisualFx } from './context';
-import { CHUNK } from './context';
+import { CHUNK, vegLook } from './context';
 import type { HistoryEvent, WorldState } from './types';
 import { Rng } from '../core/rng';
 import { TICKS_PER_MONTH, TICKS_PER_YEAR } from '../core/time';
@@ -45,6 +45,7 @@ export class Simulation implements Sim {
   year: number;
   chunkDirty: Uint8Array;
   chunkUrgent: Uint8Array;
+  vegShown: Uint8Array;
   chunksX: number;
   chunksY: number;
   overlayDirty: Uint8Array;
@@ -67,6 +68,7 @@ export class Simulation implements Sim {
     this.chunksY = Math.ceil(w.map.h / CHUNK);
     this.chunkDirty = new Uint8Array(this.chunksX * this.chunksY).fill(1);
     this.chunkUrgent = new Uint8Array(this.chunksX * this.chunksY);
+    this.vegShown = Uint8Array.from(w.map.veg, vegLook);
     this.overlayDirty = new Uint8Array(this.chunksX * this.chunksY).fill(1);
     for (const s of w.settlements.values()) this.centers.set(w.map.idx(s.x, s.y), s.id);
   }

@@ -100,7 +100,7 @@ export class TerrainLayer {
     const ctx = this.overview.getContext('2d')!;
     for (const k of ks) {
       const r = chunkRect(m, k, OVERVIEW_GROW);
-      paintOverview(m, this.overviewData.data, r);
+      paintOverview(m, this.overviewData.data, r, this.sim.vegShown);
       ctx.putImageData(this.overviewData, 0, 0, r.x0, r.y0, r.x1 - r.x0, r.y1 - r.y0);
     }
     this.overviewRepaints += ks.length;
@@ -278,11 +278,11 @@ export class TerrainLayer {
           continue;
         }
         if (m.hazard[i] & HAZARD.VENT) continue; // animated volcano drawn per frame
-        const v = m.veg[i];
-        if (def.trees.length && v > 70 && !m.fire[i]) {
+        const look = this.sim.vegShown[i]; // the drawn look (vegShownLook): 1 flowers, 2 a tree, 4 two trees
+        if (def.trees.length && look >= 2 && !m.fire[i]) {
           const kinds = m.temp[i] < -2 && def.trees.includes('pine') ? ['snowpine'] : def.trees;
           const kind = kinds[h % kinds.length];
-          const count = v > 200 ? 2 : 1;
+          const count = look === 4 ? 2 : 1;
           for (let t = 0; t < count; t++) {
             const hh = hash3(x, y, 20 + t);
             const variants = ['oak', 'pine', 'jungle', 'alien'].includes(kind) ? 3 : ['snowpine', 'palm', 'bush', 'cactus'].includes(kind) ? 2 : 1;
@@ -291,7 +291,7 @@ export class TerrainLayer {
             const dy = count === 2 ? (t === 0 ? -2 : 0) : 0;
             this.atlas.draw(ctx, id, bx + dx, by + dy);
           }
-        } else if (v > 40 && h % 7 === 0 && (m.terrain[i] === T.GRASS || m.terrain[i] === T.SAVANNA)) {
+        } else if (look >= 1 && h % 7 === 0 && (m.terrain[i] === T.GRASS || m.terrain[i] === T.SAVANNA)) {
           this.atlas.draw(ctx, 'veg.flowers.0', bx, by);
         }
       }

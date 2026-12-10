@@ -18,6 +18,8 @@ export interface Sim {
   chunkDirty: Uint8Array;
   /** Per chunk: 1 when the dirty came from a player or disaster change (markTileUrgent). A render hint, like chunkDirty. */
   chunkUrgent: Uint8Array;
+  /** Per tile: the vegetation look the map caches draw (vegShownLook). A render hint, like chunkDirty: not saved, not in the digest. */
+  vegShown: Uint8Array;
   chunksX: number;
   chunksY: number;
   /** Ownership/overlay invalidation per chunk. */
@@ -108,11 +110,28 @@ export const vegLook = (v: number): number => (v > 200 ? 4 : v > 150 ? 3 : v > 7
 export const pollutionLook = (p: number): number => (p > 40 ? Math.min(9, Math.ceil((p / 400) * 20)) : 0);
 
 /** Set a tile's vegetation; the map is redrawn there only when its drawn look changes. */
+/** Veg units a value must pass a threshold by before the drawn look follows it (2026-12-10 frame budget). */
+export const VEG_MARGIN = 8;
+
+/**
+ * The drawn look after a veg change: it follows vegLook only once the value is VEG_MARGIN past the threshold, so grazing
+ * and regrowth that wobble a tile across a threshold do not re-dirty its chunk. Always within the margin of the true look.
+ */
+export function vegShownLook(shown: number, v: number): number {
+  const target = vegLook(v);
+  if (target > shown) return Math.max(shown, vegLook(v - VEG_MARGIN));
+  if (target < shown) return Math.min(shown, vegLook(v + VEG_MARGIN));
+  return shown;
+}
+
+/** Set a tile's vegetation; the map is redrawn there only when its drawn look (sim.vegShown) changes. */
 export function setVeg(sim: Sim, i: number, v: number): void {
-  const m = sim.w.map;
-  const old = m.veg[i];
-  m.veg[i] = v;
-  if (vegLook(old) !== vegLook(m.veg[i])) markTile(sim, i);
+  sim.w.map.veg[i] = v;
+  const s = vegShownLook(sim.vegShown[i], v);
+  if (s !== sim.vegShown[i]) {
+    sim.vegShown[i] = s;
+    markTile(sim, i);
+  }
 }
 
 /** Set a tile's pollution; the map is redrawn there only when its drawn smog changes. */

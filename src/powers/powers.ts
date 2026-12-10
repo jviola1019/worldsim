@@ -10,7 +10,7 @@ import { removeBuilding } from '../civilizations/urban';
 import { record, residents } from '../population/ledger';
 import type { Sim } from '../sim/context';
 import type { Civ, Settlement, SpeciesKey } from '../sim/types';
-import { markTileUrgent, markOverlay } from '../sim/context';
+import { markTileUrgent, markOverlay, setVeg } from '../sim/context';
 import { withPowerFx } from '../sim/conceptFx';
 import { T, TERRAIN, isWaterTerrain, type TerrainKey } from '../world/terrain';
 import { Deposit, DEPOSITS, type DepositKey } from '../world/resources';
@@ -98,7 +98,7 @@ function reclassify(sim: Sim, i: number): void {
   if (e <= 0) {
     if (m.bld[i]) removeBuilding(sim, i, false); // keeps the town's district counts consistent
     m.terrain[i] = e < -0.42 ? T.DEEP : e < -0.1 ? T.OCEAN : T.SHALLOW;
-    m.veg[i] = 0;
+    setVeg(sim, i, 0);
     return;
   }
   // temperature follows the new elevation (lapse rate)
@@ -145,7 +145,7 @@ const biome = (key: TerrainKey, label: string): PowerDef => ({
       }
       m.terrain[i] = T[key];
       m.fert[i] = clamp(Math.round(def.fertility * (0.6 + m.moist[i] / 400)), 0, 255);
-      m.veg[i] = Math.round(vegCapacity(m, i) * 0.7);
+      setVeg(sim, i, Math.round(vegCapacity(m, i) * 0.7));
     });
     return null;
   },
@@ -394,7 +394,7 @@ export const POWERS: PowerDef[] = [
     apply: (sim, x, y, r) => {
       const m = sim.w.map;
       each(sim, x, y, r, (i) => {
-        if (m.isLand(i) && !m.bld[i]) m.veg[i] = Math.min(255, m.veg[i] + 50);
+        if (m.isLand(i) && !m.bld[i]) setVeg(sim, i, Math.min(255, m.veg[i] + 50));
       });
       return null;
     },
@@ -403,7 +403,7 @@ export const POWERS: PowerDef[] = [
     id: 'clear', cat: 'nature', label: 'Clear land', icon: 'ico.clear', kind: 'brush', desc: 'Cut down vegetation.',
     apply: (sim, x, y, r) => {
       const m = sim.w.map;
-      each(sim, x, y, r, (i) => (m.veg[i] = Math.max(0, m.veg[i] - 120)));
+      each(sim, x, y, r, (i) => setVeg(sim, i, Math.max(0, m.veg[i] - 120)));
       return null;
     },
   },

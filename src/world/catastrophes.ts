@@ -29,7 +29,7 @@ import { flow } from '../population/ledger';
 import { logEvent } from '../history/events';
 import { addPressure, logCatastrophe, worldEndings } from '../civilizations/endings';
 import { infect } from '../population/disease';
-import { markTileUrgent } from '../sim/context';
+import { markTileUrgent, setVeg } from '../sim/context';
 
 export const CATASTROPHE_RATES = {
   airburst: 1 / 800,
@@ -134,7 +134,7 @@ export function eruption(sim: Sim, vei: 7 | 8, at?: [number, number]): void {
     // ash buries farmland far around
     m.forRadius(x, y, 14, (i, _x, _y, d2) => {
       if (!m.isLand(i)) return;
-      m.veg[i] = Math.round(m.veg[i] * 0.2);
+      setVeg(sim, i, Math.round(m.veg[i] * 0.2));
       if (d2 < 36 && m.terrain[i] !== T.MOUNTAIN) m.terrain[i] = T.ASH;
       markTileUrgent(sim, i);
     });

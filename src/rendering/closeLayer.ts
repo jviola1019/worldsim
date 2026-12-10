@@ -50,7 +50,7 @@ export interface TileEntry {
 }
 
 /** The nature sprite of an empty land tile: the same rules as the mid layer's, minus the sprites it draws elsewhere. */
-function natureOf(m: TileMap, i: number, x: number, y: number): string | undefined {
+function natureOf(m: TileMap, vegShown: Uint8Array, i: number, x: number, y: number): string | undefined {
   const t = m.terrain[i] as TerrainId;
   const def = TERRAIN[t];
   if (def.water) return undefined;
@@ -58,14 +58,14 @@ function natureOf(m: TileMap, i: number, x: number, y: number): string | undefin
   if (t === T.MOUNTAIN) return `mtn.${m.temp[i] < 2 ? 'snowpeak' : 'peak'}.${h % 3}`;
   if (t === T.HILLS && h % 3 === 0) return `mtn.hill.${h % 2}`;
   if (m.hazard[i] & HAZARD.VENT) return undefined; // the animated volcano is drawn per frame
-  const v = m.veg[i];
-  if (def.trees.length && v > 70 && !m.fire[i]) {
+  const look = vegShown[i]; // the drawn look (vegShownLook), as the mid layer uses
+  if (def.trees.length && look >= 2 && !m.fire[i]) {
     const kinds = m.temp[i] < -2 && def.trees.includes('pine') ? ['snowpine'] : def.trees;
     const kind = kinds[h % kinds.length];
     const variants = ['oak', 'pine', 'jungle', 'alien'].includes(kind) ? 3 : ['snowpine', 'palm', 'bush', 'cactus'].includes(kind) ? 2 : 1;
     return `veg.${kind}.${hash3(x, y, 20) % variants}`;
   }
-  if (v > 40 && h % 7 === 0 && (t === T.GRASS || t === T.SAVANNA)) return 'veg.flowers.0';
+  if (look >= 1 && h % 7 === 0 && (t === T.GRASS || t === T.SAVANNA)) return 'veg.flowers.0';
   return undefined;
 }
 
@@ -88,7 +88,7 @@ export function planChunk(sim: Sim, k: number): TileEntry[] {
         mask: edgeMask(m.terrain, m.w, m.h, x, y),
         variant: hash3(x, y, VARIANT_SEED) % VARIANTS,
         river: m.isLand(i) ? riverLevel(m.river[i]) : 0,
-        nature: m.bld[i] ? undefined : natureOf(m, i, x, y),
+        nature: m.bld[i] ? undefined : natureOf(m, sim.vegShown, i, x, y),
         bld: m.bld[i],
         city,
         blockSig: c ? blockSignature(c) : 0,

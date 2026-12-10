@@ -19,7 +19,8 @@ export interface Rect { x0: number; y0: number; x1: number; y1: number }
 let terrainRgb: [number, number, number][] | null = null;
 
 /** Write the overview colours (1 px per tile) of the tiles in `r` into RGBA `d` (map-sized). */
-export function paintOverview(m: TileMap, d: Uint8ClampedArray, r: Rect): void {
+/** `vegShown`: the drawn vegetation look per tile (Sim.vegShown); dense cover (look 3 and up) darkens the pixel. */
+export function paintOverview(m: TileMap, d: Uint8ClampedArray, r: Rect, vegShown: Uint8Array): void {
   const colors = (terrainRgb ??= TERRAIN.map((_, t) => overviewRgb(t as TerrainId)));
   for (let y = r.y0; y < r.y1; y++)
     for (let x = r.x0; x < r.x1; x++) {
@@ -33,7 +34,7 @@ export function paintOverview(m: TileMap, d: Uint8ClampedArray, r: Rect): void {
         cr *= shade;
         cg *= shade;
         cb *= shade;
-        if (m.veg[i] > 150 && m.terrain[i] !== T.MOUNTAIN) {
+        if (vegShown[i] >= 3 && m.terrain[i] !== T.MOUNTAIN) {
           cr *= 0.85;
           cg *= 0.92;
           cb *= 0.85;

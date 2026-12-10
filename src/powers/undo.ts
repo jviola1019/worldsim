@@ -1,6 +1,6 @@
 /** Undo for terrain-editing strokes: snapshots of each touched tile before the first change. */
 import type { Sim } from '../sim/context';
-import { markTileUrgent, markOverlay } from '../sim/context';
+import { markTileUrgent, markOverlay, setVeg } from '../sim/context';
 import { computeHydrology } from '../world/worldgen';
 import { mapShape } from '../world/mapShapes';
 
@@ -66,7 +66,7 @@ export class UndoStack {
       m.terrain[t.i] = t.terrain;
       m.moist[t.i] = t.moist;
       m.fert[t.i] = t.fert;
-      m.veg[t.i] = t.veg;
+      setVeg(sim, t.i, t.veg);
       m.dep[t.i] = t.dep;
       m.depAmt[t.i] = t.depAmt;
       m.temp[t.i] = t.temp;

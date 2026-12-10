@@ -8,7 +8,7 @@
 import { describe, it, expect } from 'vitest';
 import { makeSim } from '../helpers';
 import { POWERS, applyPower, endStroke } from '../../src/powers/powers';
-import { CHUNK, vegLook, pollutionLook, type Sim } from '../../src/sim/context';
+import { CHUNK, pollutionLook, type Sim } from '../../src/sim/context';
 import { DX8, DY8 } from '../../src/core/math';
 
 /**
@@ -22,7 +22,7 @@ function drawn(sim: Sim): Float64Array[] {
     Float64Array.from(m.terrain), Float64Array.from(m.elev), Float64Array.from(m.river, (v) => (v > 0 ? 1 : 0)), Float64Array.from(m.flow),
     Float64Array.from(m.infra), Float64Array.from(m.bld), Float64Array.from(m.bldFlags), Float64Array.from(m.hazard),
     Float64Array.from(m.owner, (v, i) => v * built(i)), Float64Array.from(m.settle, (v, i) => v * built(i)),
-    Float64Array.from(m.veg, vegLook),
+    Float64Array.from(sim.vegShown), // the look the caches draw (vegShownLook: a margin around each veg threshold)
     Float64Array.from(m.pollution, pollutionLook),
     Float64Array.from(m.temp, (v) => (v < -2 ? 2 : v < 2 ? 1 : 0)),
   ];

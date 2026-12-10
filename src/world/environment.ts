@@ -223,7 +223,7 @@ export function triggerDisaster(sim: Sim, kind: string, x: number, y: number, r:
       case 'volcano':
         if (d2 < 2) m.terrain[i] = T.VOLCANIC;
         if (m.isLand(i)) {
-          m.veg[i] = Math.round(m.veg[i] * 0.2);
+          setVeg(sim, i, Math.round(m.veg[i] * 0.2));
           m.fert[i] = Math.min(255, m.fert[i] + 15); // ash enriches soils later
           if (rng.chance(0.4 * close)) ignite(sim, i, 220);
           if (m.bld[i] && rng.chance(0.5 * close * disasterMult(m, i))) {
@@ -244,7 +244,7 @@ export function triggerDisaster(sim: Sim, kind: string, x: number, y: number, r:
         break;
       case 'storm':
         if (m.isLand(i)) {
-          m.veg[i] = Math.round(m.veg[i] * 0.85);
+          setVeg(sim, i, Math.round(m.veg[i] * 0.85));
           if (m.bld[i] && rng.chance(0.08 * close * disasterMult(m, i))) {
             removeBuilding(sim, i, true);
             destroyed++;
@@ -256,7 +256,7 @@ export function triggerDisaster(sim: Sim, kind: string, x: number, y: number, r:
         // forest across the whole radius and wrecks buildings, and its heat flash sets fires near ground zero only (about
         // 100 km² charred; the blast wave put most fires out)
         if (m.isLand(i)) {
-          m.veg[i] = Math.round(m.veg[i] * 0.3);
+          setVeg(sim, i, Math.round(m.veg[i] * 0.3));
           if (d2 === 0) ignite(sim, i, 200);
           if (m.bld[i] && rng.chance(0.4 * close * disasterMult(m, i))) {
             removeBuilding(sim, i, true);
@@ -269,13 +269,13 @@ export function triggerDisaster(sim: Sim, kind: string, x: number, y: number, r:
           if (m.bld[i]) removeBuilding(sim, i, false);
           m.bld[i] = B.CRATER;
           m.bldFlags[i] = 0;
-          m.veg[i] = 0;
+          setVeg(sim, i, 0);
         } else if (m.isLand(i) && rng.chance(0.5 * close)) ignite(sim, i, 230);
         break;
       case 'drought':
         break;
       case 'blizzard':
-        m.veg[i] = Math.round(m.veg[i] * 0.9);
+        setVeg(sim, i, Math.round(m.veg[i] * 0.9));
         break;
       case 'fire':
       case 'lightning':

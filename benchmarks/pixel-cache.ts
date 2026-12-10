@@ -32,7 +32,7 @@ const time = (f: () => void, reps = 5) => {
   return (performance.now() - t0) / reps;
 };
 
-const fullOv = time(() => paintOverview(m, ov, all));
+const fullOv = time(() => paintOverview(m, ov, all, sim.vegShown));
 const fullOl = time(() => paintOverlay(m, ol, all, color, true));
 // one refresh pass per simulated month (the overlay refreshes every 0.4 s; at normal speed that is about a month)
 let dirtyTiles = 0, dirtyOverlay = 0, incOv = 0, incOl = 0;
@@ -48,7 +48,7 @@ for (let y = 0; y < passes; y++) {
   }
   dirtyTiles += tk.length;
   dirtyOverlay += ok.length;
-  incOv += time(() => { for (const k of tk) paintOverview(m, ov, chunkRect(m, k, OVERVIEW_GROW)); }, 3);
+  incOv += time(() => { for (const k of tk) paintOverview(m, ov, chunkRect(m, k, OVERVIEW_GROW), sim.vegShown); }, 3);
   incOl += time(() => { for (const k of ok) paintOverlay(m, ol, chunkRect(m, k, OVERLAY_GROW), color, true); }, 3);
 }
 const chunks = sim.chunkDirty.length;
