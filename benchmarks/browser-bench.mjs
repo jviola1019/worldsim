@@ -3,8 +3,7 @@
 //   npm run build && npm run preview -- --port 4173 &  node benchmarks/browser-bench.mjs [phone|desktop]
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-let pw;
-try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
+const pw = require('playwright');
 const { chromium, devices } = pw;
 const url = process.env.URL ?? 'http://localhost:4173/';
 const mode = process.argv[2] ?? 'phone';

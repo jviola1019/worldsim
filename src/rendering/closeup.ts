@@ -1,5 +1,5 @@
 /**
- * Round 9: WorldBox-style close zoom. Above 20 px per tile, people, animals, units and vehicles are drawn at a
+ * Round 9: WorldBox-style close zoom. Above 22 px per tile, people, animals, units and vehicles are drawn at a
  * readable size on screen (about 3 screen pixels per art pixel) instead of to scale, so you can see who is who:
  * a farmer, a soldier, a wolf. Where the simulation has real individuals (small towns, bands, notable people),
  * those are the people drawn, and tapping one opens them. Pure helpers; nothing here touches sim.rng.

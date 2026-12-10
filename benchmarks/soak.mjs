@@ -16,8 +16,7 @@ import { createRequire } from 'node:module';
 import { desktop, phone } from './lib/profiles.mjs';
 import { openPage, startWorld, zoomTo, tilePx } from './lib/session.mjs';
 const require = createRequire(import.meta.url);
-let pw;
-try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
+const pw = require('playwright');
 const { chromium } = pw;
 
 const arg = (name, dflt) => { const k = process.argv.indexOf(`--${name}`); return k > 0 ? process.argv[k + 1] : dflt; };

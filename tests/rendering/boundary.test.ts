@@ -2,6 +2,9 @@
  * Round 11 Foundations: the rendering layer reads the simulation, it does not drive it. Rendering may take types from
  * the sim and the constants CHUNK and pollutionLook (sim/context) and hash3 (core/rng); any other sim value or any
  * random-number generator is a stateful dependency and fails here.
+ *
+ * This test checks imports only. It cannot see writes: a render-side write to sim state (such as sim.fx, which the
+ * renderer advances in layers/fx.ts) passes it. Those are covered by review, not by this test.
  */
 import { describe, it, expect } from 'vitest';
 import { readdirSync, readFileSync, statSync } from 'node:fs';

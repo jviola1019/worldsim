@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Round 11 Task 12: the pinned behaviour of the per-pass cuts. Auto and High must stay as they were; the Low-only
  * thinning is the only change. A recording stub stands in for the canvas (node has no DOM).
  */

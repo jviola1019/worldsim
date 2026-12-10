@@ -7,8 +7,7 @@ import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { measure } from './design-metrics.mjs';
 const require = createRequire(import.meta.url);
-let pw;
-try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
+const pw = require('playwright');
 const { chromium, devices } = pw;
 const url = process.env.URL ?? 'http://localhost:4173/';
 const out = process.argv[2] ?? 'docs/images/design-review/before';
