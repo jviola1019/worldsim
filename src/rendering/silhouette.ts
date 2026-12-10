@@ -10,6 +10,8 @@ export interface Rect { x: number; y: number; w: number; h: number }
 
 /** Darkest shade of the rock ramp: the silhouette outline. */
 export const SILHOUETTE_OUTLINE = RAMPS.rock[0];
+/** Light halo one pixel outside the outline (owner 2026-12-10, WCAG 1.4.11): on dark ground the halo carries the 3:1 edge. */
+export const SILHOUETTE_HALO = RAMPS.snow[2];
 
 /** Body width in screen px by band (6 for a hamlet, 18 for a metropolis). */
 const WIDTH = [6, 8, 11, 14, 18] as const;
@@ -38,11 +40,13 @@ export function silhouetteRects(band: number, era: number): readonly Rect[] {
   return rs;
 }
 
-/** Draws one settlement at screen point (sx, sy), CSS px, with the context already in CSS px. Outline first, then body. */
+/** Draws one settlement at screen point (sx, sy), CSS px, with the context already in CSS px. Halo, outline, then body. */
 export function drawSilhouette(ctx: CanvasRenderingContext2D, band: number, era: number, sx: number, sy: number, body: string, outline: string): void {
   const rs = silhouetteRects(band, era);
   const ox = Math.round(sx);
   const oy = Math.round(sy);
+  ctx.fillStyle = SILHOUETTE_HALO;
+  for (const r of rs) ctx.fillRect(ox + r.x - 2, oy + r.y - 2, r.w + 4, r.h + 2);
   ctx.fillStyle = outline;
   for (const r of rs) ctx.fillRect(ox + r.x - 1, oy + r.y - 1, r.w + 2, r.h + 1);
   ctx.fillStyle = body;

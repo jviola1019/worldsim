@@ -3,7 +3,9 @@
  * integer placement, and the cache (same array for the same band and era).
  */
 import { describe, it, expect } from 'vitest';
-import { silhouetteBand, silhouetteRects, drawSilhouette } from '../../src/rendering/silhouette';
+import { silhouetteBand, silhouetteRects, drawSilhouette, SILHOUETTE_OUTLINE, SILHOUETTE_HALO } from '../../src/rendering/silhouette';
+import { overviewRgb } from '../../src/rendering/painters/terrain';
+import { TERRAIN } from '../../src/world/terrain';
 
 const extent = (rs: readonly { x: number; w: number }[]) => Math.max(...rs.map((r) => r.x + r.w)) - Math.min(...rs.map((r) => r.x));
 const tallest = (rs: readonly { h: number }[]) => Math.max(...rs.map((r) => r.h));
@@ -58,9 +60,39 @@ describe('silhouette drawing', () => {
     expect(by + bh).toBe(76);
     expect(bx + bw / 2).toBe(40); // centred on the rounded anchor x (40.4 rounds to 40)
   });
-  it('draws nothing but the body and outline (no per-frame arrays)', () => {
+  it('draws nothing but the halo, outline and body (no per-frame arrays)', () => {
     const { ctx, calls } = stub();
     drawSilhouette(ctx, 4, 2, 0, 0, '#000000', '#111111');
-    expect(calls.length).toBe(2 * silhouetteRects(4, 2).length);
+    expect(calls.length).toBe(3 * silhouetteRects(4, 2).length);
+  });
+  it('the light halo goes down first and one pixel outside the dark outline', () => {
+    const { ctx, calls } = stub();
+    drawSilhouette(ctx, 0, 3, 10, 10, '#c9463d', '#2b2534');
+    expect(calls[0].style).toBe(SILHOUETTE_HALO);
+    const [hx, hy, hw, hh] = calls[0].r;
+    const [ox, oy, ow, oh] = calls.find((c) => c.style === '#2b2534')!.r;
+    expect([ox - hx, oy - hy, hw - ow, hh - oh]).toEqual([1, 1, 2, 1]);
+    expect(hy + hh).toBe(10); // nothing below the anchor
+  });
+});
+
+// WCAG 2.2 SC 1.4.11 (owner decision 2026-12-10): the settlement edge reaches 3:1 on every overview ground
+const lum = (rgb: number[]) => {
+  const [r, g, b] = rgb.map((v) => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const ratio = (a: number[], b: number[]) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+
+describe('silhouette edge contrast', () => {
+  it('outline and halo differ by at least 3:1', () => {
+    expect(ratio(hex(SILHOUETTE_OUTLINE), hex(SILHOUETTE_HALO))).toBeGreaterThanOrEqual(3);
+  });
+  it('on every terrain the outline or the halo reaches 3:1 against the overview ground', () => {
+    for (const t of TERRAIN) {
+      const g = overviewRgb(t.id);
+      const best = Math.max(ratio(hex(SILHOUETTE_OUTLINE), g), ratio(hex(SILHOUETTE_HALO), g));
+      expect(best, t.name).toBeGreaterThanOrEqual(3);
+    }
   });
 });
