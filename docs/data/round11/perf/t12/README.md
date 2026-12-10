@@ -1,4 +1,4 @@
-﻿# Task 12: cut per-frame draw work (measured)
+# Task 12: cut per-frame draw work (measured)
 
 Phone numbers are **emulated** (412x823, DPR 1.75, touch, CDP CPU x4, SwiftShader canvas). They are not physical-device results.
 All benches ran alone, Auto quality (no `BENCH_QUALITY`), `URL=http://localhost:4196/`. In every run the Auto guard was at **Low**
@@ -21,8 +21,8 @@ Phone close p95 per pass (work time, ms), from `t12-breakdown-phone.txt`:
 | walkers | 12.3 | 17.2 | 5.9 |
 | everything else | < 3 each | < 3 each | < 1 each |
 
-Ranking (phone close first, then desktop mid): ground, overlay, closeTier.draw. The top pass is under 50 % of the total of
-the pass p95s (ground about 47 % at close 40 px), so three passes are in scope. Frame p95 before: phone close presented 150.0 ms,
+Ranking (phone close first, then desktop mid): ground, overlay, closeTier.draw. The four listed pass p95s sum to 157.1 ms (phone close,
+40 px), and ground is 79.6 of that, about 51 %. The pass p95s are not additive, so this share is indicative only (the rows below the four add under 3 ms each). Three passes are in scope. Frame p95 before: phone close presented 150.0 ms,
 work 110.3 ms; phone close-floor presented 216.7 ms, work 144.6 ms; desktop-gpu mid presented 50.0 ms, work 31.4 ms.
 
 A temporary sub-pass timer (not committed; numbers in `diag-subpass-phone.txt`) showed where the time goes:

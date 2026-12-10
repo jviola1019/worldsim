@@ -110,7 +110,7 @@ Measured on the dev machine (Windows 11, AMD Ryzen 9 5900HX, 16 logical cores; N
 
 **Tile sizes (stderr, not in the files):** desktop far 3.2, mid 9.4, close 43.3 px per tile (same in both desktop modes); phone far 1.2, mid 8.6, close 40.1. The desktop "far" tier is above the renderer's far threshold of 2.6 px per tile, because the minimum zoom is clamped by the map fit.
 
-**Soak gates (controller ruling, pending owner confirmation).** The owner's "30-minute heap growth under 10%" did not hold in the one unpaused run measured (population ×2.4), so it is applied as two gates, both with the rule "mean of the last 5 minutes < 1.10 × the mean of the first 5", plus no pageerror or crash:
+**Soak gates (controller ruling, pending owner confirmation).** The owner's "30-minute heap growth under 10%" did not hold in the unpaused runs measured: `baseline-soak30.txt` (printed means 24.1 / 15.6 MB, 1.54), `baseline-soak30-proxy.txt` (25.1 / 15.6 MB, 1.61) and `after-soak30.txt` (1.538 raw). It is therefore applied as two gates, both with the rule "mean of the last 5 minutes < 1.10 × the mean of the first 5", plus no pageerror or crash:
 1. **Leak gate (`--paused`):** the sim is paused and only rendering runs; the rule is applied to heap MB.
 2. **Per-person gate (unpaused, Fast):** the rule is applied to heap MB per million people (the HUD population).
 
@@ -352,7 +352,12 @@ The third cut (a Low-only close-bake throttle, 2 s between rebakes of a dirty, a
 
 **Root cause of the 120-minute failure.** The bench clicked the most populous entry in the Nations list. At minute 44 that was a landless independent space colony with no capital, 29.1 M people. The sim caused it: `src/future/space.ts` compounded colony population with no cap (pre-existing, not from Foundations). The headless probe showed colony population 287.44 M at year 480 before the fix. After Task 13 (logistic growth toward a habitat cap) it is 13.47 M, and the largest single colony is 27.68 M before and 1.51 M after (`docs/data/round11/colony-cap/README.md`). The 60-minute diagnostic run (`diag-soak60.txt`) failed the same way at minute 44.5 with 246.0 M people and 12 nations in the HUD. The fix is a sim change, so the soak numbers above are the **pre-Task 13** runs; the r2 soak is the first run at a0e3c46.
 
-**Why the per-person gate.** The owner's "heap growth under 10 %" cannot hold for a world whose population grows 3.5 times in 30 minutes, so the gate is heap per million people (controller ruling, owner to confirm). The leak gate is the paused soak.
+**Why the per-person gate.** The owner's "heap growth under 10 %" cannot hold for a world whose population grows fast in 30 minutes: in `after-soak30.txt` it goes from 12.4 M (minute 1) to 22.6 M (minute 30), about 1.8 times, and in the proxy run from 10.6 M to 25.7 M (2.4 times). So the gate is heap per million people (controller ruling, owner to confirm). The leak gate is the paused soak.
+
+### Low notes (final review)
+
+- **Working-building smoke is skipped at Low.** `layers/animated.ts` (`if (view.quality === 'low') continue`) drops the smoke of working factories, mills and smithies everywhere at Low, not only in the close tier. The plan listed only the close-tier smoke; this is extra scope, recorded here (final-review M-1).
+- **Map changes are not exempt from the Low rebake throttle (open, final-review I-3).** A disaster, power, terraform or building change that dirties a close chunk at Low waits up to 2 s (`LOW_REBAKE_MS`) before the chunk shows it, the same as a routine dirty. The seam does not exist yet: `markTile` feeds `sim.chunkDirty` from routine and event code alike. The review's fix needs cause tags at the call sites, or the owner's amendment of Review Focus 3.
 
 ### Not measured (stated so nobody reads it as done)
 

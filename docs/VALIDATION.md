@@ -1746,6 +1746,22 @@ Sub-project 1 of Part 2 (spec `docs/superpowers/specs/2026-12-05-round11-foundat
 
 Phone results are **emulated** (412×823, DPR 1.75, touch, CDP CPU ×4 on a desktop CPU). They are not physical-device results. Numbers are in [PERFORMANCE §R11 Foundations](PERFORMANCE.md#r11-foundations-part-21-measured-at-tasks-11a-and-12).
 
+### Final review fixes (whole-branch review, `c7f7afa`)
+
+Fixes to the findings of the final review (`.superpowers/sdd/2026-12-05-round11-foundations/final-review-report.md`), made in the final-fix wave (`final-fix-report.md`).
+
+- **I-1 (fixed).** `colonyGrowthStep` (`src/future/space.ts`): above the cap, the step is `max(logistic, -BALANCE.colonyOvercapShrink * pop)`, with `colonyOvercapShrink` = 0.1 (`[T]`, `docs/PARAMETERS.md` regenerated). At or below the cap the logistic step is unchanged. Tests: `tests/future/space.test.ts` (17.7 M in a 500 k cap loses 10 % and stays above the cap; 1.05 times the cap takes the logistic step; no year loses more than the bound; 35 times the cap returns to 1.05 times within 10 to 200 years). Owner to confirm the formula change.
+- **I-2 (fixed).** `pruneColonies` (`src/future/space.ts`) removes colonies with fewer than 1 person from the civ and from `w.colonies`. It runs at the start of the yearly census in `civYearly.ts`, before the extinction check, so it also clears zero-people colonies left in old saves (the spaceport check in `spaceYearly` would skip them). Readers checked: `missions.ts:67` (score), `naming.ts:46` (names), `stats.ts`, `ledger.ts:90` (sums), `peoples.ts:15-30` (pop-0 colony is no people), `serialize.ts` (map), the scenario objective `colony` (sticky in `Game.tsx`, so a met goal stays met). Test: a civ whose only holding is a pop-0 colony goes extinct on its next yearly step (`tests/future/space.test.ts`).
+- **I-3 (open, not changed).** A map-change dirty is not exempt from the Low rebake throttle. The seam does not exist: `markMapChunk` takes every `sim.chunkDirty` flag, and `markTile` sets that flag from routine per-tick and yearly code (`urban.ts`, `environment.ts`, `trade.ts`, `war.ts`) as well as from disasters and powers. Telling the two apart needs cause tags at about 40 call sites, or the owner's amendment of Review Focus 3 (within 2 s at Low). Owner decision; see PERFORMANCE §R11 Foundations, Low notes.
+- **I-6 (fixed).** The "render-owned" wording of `sim.fx` is corrected here, in ARCHITECTURE and in the hand-off list (above).
+- **M-1 to M-4 (fixed).** Low smoke skip documented (PERFORMANCE, Low notes); CI wording cites run 48393074040 (checked with `gh run view`); PERFORMANCE soak lines corrected to the files (the unpaused runs, the proxy's 2.4 times population); the t12 README share corrected (79.6 of 157.1 ms, not additive).
+- **M-5 (fixed, five files).** `/opt/node-tools` fallback removed from `benchmarks/browser-bench.mjs`, `benchmarks/lib/session.mjs`, `benchmarks/soak.mjs`, `benchmarks/tier-bench.mjs` and `tools/design-capture.mjs`. Ten other scripts carry the same fallback and are not changed (see the final-fix report).
+- **M-6 (fixed).** The `toBeGreaterThanOrEqual(0)` assertion is replaced by the I-1 and I-2 tests.
+- **M-7 (fixed).** `closeup.ts` header: 20 px becomes 22 px (`tiers.ts` CLOSE_ENTER).
+- **M-8 (fixed).** Byte-order marks removed from `tests/rendering/passCuts.test.ts` and the t12 README.
+- **M-9 (fixed).** `tests/rendering/boundary.test.ts` header says it checks imports only.
+- **Not changed (owner items, I-4 and I-5).** The per-person soak gate and the frame-budget and 120-minute soak misses stay as recorded above.
+
 ### Acceptance verdicts
 
 | # | Spec acceptance item | Evidence | Verdict |
@@ -1787,13 +1803,13 @@ The cause is in the simulation: `src/future/space.ts` grew colony population as 
 
 Landless colony-owning civs are now counted and labelled as off-world nations (owner decision; Nations list and inspector, "Off-world nation · <era> era"). Largest single colony at year 480: 27.68 M before, 1.51 M after.
 
-**Behaviour change, not versioned.** Colony behaviour changed and `ENGINE_VERSION` and `SAVE_VERSION` were **not** bumped (owner question). An old save's colony over its cap shrinks by the same rule with no migration. With growth 0.03 (the value in `task-13-report.md`), a colony more than about 34 times its cap (1 + 1/0.03) is set to zero in one year and recorded as deaths; below that it shrinks toward its cap. The 17.66 M Mars colony in the probe is about 35 times its 500 k cap, so an old save with that colony loses it in one year. A bounded shrink rate may be wanted (ledger minor, triage at final review; owner).
+**Behaviour change, not versioned.** Colony behaviour changed and `ENGINE_VERSION` and `SAVE_VERSION` were **not** bumped (owner question). An old save's colony above its cap shrinks by the logistic step, bounded at `BALANCE.colonyOvercapShrink` = 0.1 of its people a year (final-review fix I-1; before the fix a colony above about 34 times its cap was set to zero in one year and booked as deaths). A colony that reaches zero people is pruned, so its civ can end (I-2). No migration. The bound changes the formula the spec names above the cap, so it needs the owner's ruling. The probe table above predates the bound: its after-values are the old formula's and were not re-measured.
 
 ### Renderer and data hooks (for readers of old evidence)
 
 - `data-city-chunks` keeps its name, but now means **close-layer chunks drawn this frame** (a superset of the old city-detail count). Old evidence reads smaller (Task 7 ruling).
 - `data-pass-ms` (new): work p95 per render pass (Task 12). `data-bake-p95`, `data-frame-p95` and `data-quality` are read by `benchmarks/tier-bench.mjs` (Task 11a).
-- The no-mutation constraint was reworded at Task 3: rendering never mutates simulation state that is saved, digested or drives history. `sim.fx` is a visual-only queue (`sim/conceptFx.ts`: never saved, never digested, never touches `sim.rng`) and is render-owned. Emit caps depend on frame timing, which is visual only. This is a ruling, not an owner decision.
+- The no-mutation constraint was reworded at Task 3 (the "render-owned" wording was corrected in the final review, I-6): rendering never mutates simulation state that is saved, digested or drives history. `sim.fx` is a visual-only queue (`sim/conceptFx.ts`: never saved, never digested, never touches `sim.rng`). The renderer writes it (`layers/fx.ts`) and sim emission gating reads it (`conceptFx.ts` `nearby()`; `context.ts` `addFx` caps the queue at 400), so emission counts depend on frame timing. Visual only. This is a ruling, not an owner decision.
 
 ### Other measured changes and known gaps
 
@@ -1811,14 +1827,14 @@ Landless colony-owning civs are now counted and labelled as off-world nations (o
 ### CI and gates
 
 - **The CI quality gate was red from `dde9276` (Task 9) until `db3477e`.** `tests/assets/manifest.test.ts` read `public/sprites/overrides`, which git does not keep when empty, so `readdirSync` raised ENOENT. Fixed by an `existsSync` guard in `db3477e`. The quality gate failed on every push in that range. The controller found it during the Task 12 CI check; it was not caught at Task 9.
-- The CI run for `29e10c5` was stuck "in progress" with no updates; the run for `a0e3c46` started later. **CI is not verified green for this commit in this record.**
+- The CI run for `29e10c5` was stuck "in progress" with no updates; the run for `a0e3c46` started later. **CI for `a0e3c46` is green:** GitHub Actions run 48393074040 (workflow CI) concluded success, checked with `gh run view 48393074040 --repo jviola1019/worldsim` on 2026-12-10.
 
 ### Owner hand-off questions (one line each)
 
 1. **Frame budget misses:** phone at every tier, desktop mid; the next perf lever (art sub-project's perf pass, or a Low bake-staleness policy).
 2. **Soak gate ruling:** leak gate (paused, heap) plus a per-person gate (unpaused, heap per million people) in place of the 10 % raw rule. Confirm.
 3. **Zoom-out floor:** now 2 px per tile (far reachable everywhere).
-4. **No-mutation constraint:** reworded; `sim.fx` is render-owned.
+4. **No-mutation constraint:** reworded; `sim.fx` is written by the renderer and read by sim emission gating (frame-timed, visual only).
 5. **Still-frame pixel claim:** motion branches verified by review only.
 6. **Painter perf smoke:** 600 ms gross-regression bound; the browser bake p95 is the real budget.
 7. **CloseLayer capacity:** 1.5 × visible, about 37 MB at 1920×1080 at the 18 px floor.
@@ -1826,7 +1842,7 @@ Landless colony-owning civs are now counted and labelled as off-world nations (o
 9. **Nation colour contrast:** 1.7:1 on grass vs 3:1 WCAG for graphics.
 10. **Own-work CC0 art:** confirm the dedication.
 11. **Team sprites:** not overridable until sub-project 2.
-12. **Colony growth:** behaviour changed, `ENGINE_VERSION` not bumped; decide the bump and whether old over-cap colonies need a bounded shrink.
+12. **Colony growth:** behaviour changed, `ENGINE_VERSION` not bumped. Over-cap colonies now shrink at most 10 % a year (final-review I-1); the owner confirms that bound and decides the bump.
 13. **Off-world nations:** landless colony-owning civs are now counted as nations (labelled off-world). Confirm.
 14. **120-minute soak r2:** failed at minute 59.6 (below).
 
