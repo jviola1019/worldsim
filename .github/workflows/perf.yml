@@ -1,0 +1,84 @@
+name: Perf compare
+
+# Release-readiness frame-time check: builds main (the baseline) and this commit, serves both, and runs the
+# tier bench on each in alternating order so both see the same runner. Chromium emulation on a GitHub
+# runner (phone = 412×823, DPR 1.75, CPU ×4): numbers compare base and head in this job only, not a phone.
+# It also runs the viewport layout check on this commit and keeps its screenshots.
+on:
+  push:
+    branches: ['release/**']
+
+permissions:
+  contents: read
+
+jobs:
+  perf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+      - name: Build head
+        run: |
+          npm ci
+          npm run build
+          mv dist ../dist-head
+      - name: Build base (origin/main)
+        run: |
+          git worktree add ../base origin/main
+          cd ../base
+          git log -1 --format='base %H %s'
+          npm ci
+          npm run build
+          mv dist ../dist-base
+      - name: Install Chromium
+        run: |
+          npm install --no-save playwright@1.65.2
+          npx playwright install --with-deps chromium
+      - name: Serve both builds
+        run: |
+          npx vite preview --outDir ../dist-base --port 4173 --strictPort &
+          npx vite preview --outDir ../dist-head --port 4174 --strictPort &
+          for i in $(seq 1 30); do curl -sf http://localhost:4173/ >/dev/null && curl -sf http://localhost:4174/ >/dev/null && break; sleep 1; done
+      - name: Tier bench, alternating base and head
+        run: |
+          mkdir -p benchmarks/output
+          for round in 1 2; do
+            for side in base head; do
+              port=4173; [ "$side" = head ] && port=4174
+              for prof in phone desktop; do
+                echo "== $side $prof round $round"
+                URL=http://localhost:$port/ node benchmarks/tier-bench.mjs $prof > benchmarks/output/$side-$prof-$round.txt 2> benchmarks/output/$side-$prof-$round.err || echo "exit $? on $side $prof $round" >> benchmarks/output/failures.txt
+                cat benchmarks/output/$side-$prof-$round.txt
+              done
+            done
+          done
+      - name: Viewport layout check (head)
+        run: |
+          mkdir -p tools/output
+          URL=http://localhost:4174/ node tools/viewports.mjs > tools/output/viewports.txt 2>&1 || echo "viewports exit $?" >> tools/output/viewports.txt
+          cat tools/output/viewports.txt
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo '### Tier bench (Chromium emulation on a GitHub runner, base = origin/main)'
+            echo '```'
+            for f in benchmarks/output/*-?.txt; do echo "## $(basename "$f" .txt)"; grep -E '^tier=[a-z-]+ (p50|work)' "$f"; done
+            [ -f benchmarks/output/failures.txt ] && cat benchmarks/output/failures.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: perf-${{ github.sha }}
+          path: |
+            benchmarks/output/
+            tools/output/
+          retention-days: 30
