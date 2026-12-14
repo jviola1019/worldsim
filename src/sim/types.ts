@@ -804,6 +804,8 @@ export interface Colony {
   independentCiv: number;
   output: number;
   cultureId: number;
+  /** Pandemic and engineered pathogens that have already reached this colony (each strikes once). */
+  diseases?: number[];
 }
 
 // ---------------------------------------------------------------- culture & belief

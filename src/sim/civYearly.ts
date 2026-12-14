@@ -13,7 +13,7 @@ import { politicsYearly } from '../politics/government';
 import { diplomacyYearly } from '../politics/diplomacy';
 import { militaryYearly } from '../military/war';
 import { infrastructureYearly } from '../economy/trade';
-import { pruneColonies, spaceYearly } from '../future/space';
+import { coloniesYearly, pruneColonies, spaceYearly } from '../future/space';
 import { mediaYearly } from '../media/media';
 import { ethosYearly } from '../civilizations/ethos';
 import { missionsYearly } from '../civilizations/missions';
@@ -78,6 +78,7 @@ export function civYearly(sim: Sim, civ: Civ): void {
   if (!civ.alive) return;
   infrastructureYearly(sim, civ);
   spaceYearly(sim, civ);
+  coloniesYearly(sim, civ); // colony life does not need a spaceport (owner 2026-12-14)
   mediaYearly(sim, civ);
   risksYearly(sim, civ);
   if (!civ.alive) return;

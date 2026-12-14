@@ -18,6 +18,7 @@ import { deriveGovForm, civDisplayName } from '../politics/govforms';
 import { TRAIT_BY_KEY } from '../population/traits';
 import { revealAround } from './knowledge';
 import { BALANCE } from '../config/balance';
+import { handOverColonies } from '../future/space';
 
 export const CIV_COLORS = [
   '#d64545', '#3f7fd6', '#e0b13a', '#3faa5c', '#9b4fd1', '#e07b39', '#2fb3b3', '#d14f9b', '#8a9c2e', '#5560c8',
@@ -265,6 +266,7 @@ export function personalityOf(sim: Sim, civ: Civ): Personality {
  */
 export function killCiv(sim: Sim, civ: Civ, cause: string, by?: Civ, ending?: { type: EndingType; causes?: Cause[] }): void {
   if (!civ.alive) return;
+  handOverColonies(sim, civ, by); // owner 2026-12-14: colonies pass to the successor or carry on alone, never orphaned
   const e = ending ?? inferEnding(civ);
   civ.ending = makeEnding(sim, e.type, e.causes, by);
   civ.alive = false;

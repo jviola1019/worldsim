@@ -352,6 +352,8 @@ export const BALANCE = {
   pandemicTailExponent: 0.71,
   /** [S] Round 10: how much more readily a world pandemic pathogen crosses a link between towns than a local outbreak (travellers and trade). Not fitted: set so pandemics reach most linked towns, as 1918 and COVID-19 reached nearly everywhere; the disease audit reports the reach. */
   pandemicLinkSpread: 10,
+  /** [S] Yearly chance that a pandemic or engineered pathogen burning in a nation's towns reaches one of its off-world colonies by supply traffic (owner 2026-12-14: colonies are no safe haven). Once per colony per pathogen. */
+  colonyPandemicReach: 0.25,
 
   // ---------------- building condition (civilizations/condition.ts)
   /** [S] Condition a standing building loses per year at the default infrastructure budget: 255/80, so a new building is poor (below condPoor) after about 50 years with no upkeep (building-condition spec §2). */

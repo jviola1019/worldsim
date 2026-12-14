@@ -25,6 +25,8 @@ import { clamp } from '../core/math';
 import { emergeNovel, infect, transmissionFactor, lethalityFactor } from './disease';
 import { logEvent } from '../history/events';
 import { emitFx, STATE_FX } from '../sim/conceptFx';
+import { record } from './ledger';
+import { addPressure } from '../civilizations/endings';
 
 /** Smallest town a pandemic seeds or counts as active in (`diseaseMonthly` raises no new disease below it, but lets an epidemic finish). */
 const MIN_POP = 30;
@@ -157,9 +159,47 @@ export function closePandemics(sim: Sim): void {
   }
 }
 
-/** Global yearly system (simulation day 0): close finished pandemics, then draw a new one. */
+/**
+ * Owner 2026-12-14: colonies are no safe haven. A pandemic or engineered pathogen burning in a nation's towns reaches
+ * each of its colonies by supply traffic with chance colonyPandemicReach a year, once per pathogen. A sealed habitat
+ * mixes everyone, so the attack rate is the SIR final size for the pathogen's r0; the owning nation's medicine scales
+ * the lethality, as in its towns (lethalityFactor). Deaths go to the pathogen's toll, the ledger and the ending pressure.
+ */
+export function pandemicColonies(sim: Sim): void {
+  const w = sim.w;
+  if (!w.colonies.size) return;
+  const burning = new Map<number, Set<number>>(); // pathogen id -> nations with a town where it burns
+  for (const s of w.settlements.values()) {
+    for (const e of s.epidemics) {
+      const d = w.diseases.get(e.diseaseId);
+      if (!d || !(d.pandemic || d.engineered) || e.i <= 0) continue;
+      let civs = burning.get(d.id);
+      if (!civs) burning.set(d.id, (civs = new Set()));
+      civs.add(s.civId);
+    }
+  }
+  for (const [did, civs] of burning) {
+    const d = w.diseases.get(did)!;
+    for (const col of w.colonies.values()) {
+      if (!civs.has(col.civId) || col.pop < 1 || col.diseases?.includes(did)) continue;
+      if (!sim.rng.chance(BALANCE.colonyPandemicReach)) continue;
+      (col.diseases ??= []).push(did);
+      const civ = w.civs.get(col.civId);
+      const lethal = Math.min(1, d.lethality * (civ ? lethalityFactor(civ) : 1));
+      const dead = Math.min(col.pop, col.pop * finalSize(d.r0) * lethal);
+      if (dead <= 0) continue;
+      col.pop -= dead;
+      d.totalDeaths += dead;
+      record(sim, col.civId, 'deaths', dead);
+      addPressure(sim, col.civId, d.sterilizing ? 'infertility' : d.engineered ? 'engineered_pandemic' : 'pandemic', dead, `The ${d.name} on ${col.name}`);
+    }
+  }
+}
+
+/** Global yearly system (simulation day 0): pathogens reach colonies, close finished pandemics, then draw a new one. */
 export function pandemicYearly(sim: Sim): void {
   if (!sim.w.laws.diseases) return;
+  pandemicColonies(sim);
   closePandemics(sim);
   if (!sim.w.settlements.size) return;
   if (sim.rng.float() < pandemicChance(sim)) startPandemic(sim, drawSeverity(sim.rng));
