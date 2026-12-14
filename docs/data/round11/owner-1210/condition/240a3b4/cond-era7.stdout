@@ -1,0 +1,5 @@
+B1 PASS rushed buildings collapse at least 2x as often as unrushed ones (collapse hazard per standing building-year, rushed against not; numerator = collapse events over the run, denominator = year-end samples; owner 2026-12-03): ratio 10.51 (rushed 3.460 vs unrushed 0.329 per 1,000 building-years; collapses 2 rushed of 1266; rushed building-years 578, unrushed 3837857)
+B2 PASS mean rushPropensity of authoritarian, junta, one-party and dictatorship nations exceeds that of democracies: authoritarian 0.548 (n=6) vs democratic 0.269 (n=5245)
+B3 PASS at least one city failure or transfer across the worlds: 2 failures, 21 transfers
+B4 PASS no world loses more than 10 % of housing to condFactor alone: worst world 1.42 % (per world: 0.83, 0.93, 0.66, 1.29, 1.42, 1.07 %)
+B5 FAIL funded cities hold Fair: mean condition of settlements in nations at or above defaultInfraShare is at least 0.5 at the horizon, in every world (funded = share at the horizon, endpoint selection; owner 2026-12-03): per world: 0.551, 0.489, 0.622, 0.573, 0.492, 0.473 (settlements 19, 11, 26, 31, 30, 12)
