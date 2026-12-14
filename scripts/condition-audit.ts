@@ -21,6 +21,7 @@ import type { Simulation } from '../src/sim/simulation';
 import { rushPropensity, rushPressure, condFactor, rushedShare, collapseHook, hasCondition } from '../src/civilizations/condition';
 import { transferHook } from '../src/civilizations/settlement';
 import { BLDF } from '../src/world/tilemap';
+import { bldTiles } from '../src/civilizations/territory';
 import { BALANCE } from '../src/config/balance';
 import { saveCheckpoint, loadCheckpoint, checkpointPath } from './lib/checkpoint';
 
@@ -57,13 +58,15 @@ interface Acc {
   housingLossMax: number;
   /** B5: condition of settlements in nations at or above defaultInfraShare, at the horizon (sum over settlements, count). */
   funded: { sum: number; n: number };
+  /** B5 diagnostic (2026-12-14): each funded settlement at the horizon: standing buildings, share below condRepair, the build slot, repairs over the run. */
+  fundedCities: { bld: number; below: number; cond: number; slot: 'repair' | 'build' | 'idle'; repaired: number; pop: number }[];
   transfers: Transfer[];
   failures: Failure[];
   /** B1 diagnostics: rush starts, planning checks at propensity × pressure ≥ 1, building-years by RUSHED flag, repairs, rushed share over time. */
   diag: { rushStarts: number; planChecks: number; planRush: number; rushedBldYears: number; unrushedBldYears: number; repairs: number; rushedShare: { y: number; share: number }[] };
 }
 
-const fresh = (): Acc => ({ y: 0, collapse: { total: 0, rushed: 0 }, condSum: [], propAuth: { sum: 0, n: 0 }, propDem: { sum: 0, n: 0 }, form: {}, housingLossMax: 0, funded: { sum: 0, n: 0 }, transfers: [], failures: [], diag: { rushStarts: 0, planChecks: 0, planRush: 0, rushedBldYears: 0, unrushedBldYears: 0, repairs: 0, rushedShare: [] } });
+const fresh = (): Acc => ({ y: 0, collapse: { total: 0, rushed: 0 }, condSum: [], propAuth: { sum: 0, n: 0 }, propDem: { sum: 0, n: 0 }, form: {}, housingLossMax: 0, funded: { sum: 0, n: 0 }, fundedCities: [], transfers: [], failures: [], diag: { rushStarts: 0, planChecks: 0, planRush: 0, rushedBldYears: 0, unrushedBldYears: 0, repairs: 0, rushedShare: [] } });
 
 function config(k: number) {
   const c = defaultConfig();
@@ -185,7 +188,17 @@ function runWorld(k: number): Acc {
   // B5 at the horizon: settlements of nations whose budget funds infrastructure at or above the default share
   for (const s of sim.w.settlements.values()) {
     const civ = sim.w.civs.get(s.civId);
-    if (civ && civ.budget.infrastructure >= BALANCE.defaultInfraShare) { acc.funded.sum += s.cond ?? 1; acc.funded.n++; }
+    if (civ && civ.budget.infrastructure >= BALANCE.defaultInfraShare) {
+      acc.funded.sum += s.cond ?? 1;
+      acc.funded.n++;
+      let bld = 0, below = 0;
+      for (const i of bldTiles(sim, s.id)) {
+        if (!hasCondition(sim.w.map, i)) continue;
+        bld++;
+        if (sim.w.map.cond[i] < BALANCE.condRepair * 255) below++;
+      }
+      acc.fundedCities.push({ bld, below, cond: s.cond ?? 1, slot: s.construction ? (s.construction.repair ? 'repair' : 'build') : 'idle', repaired: s.works?.repaired ?? 0, pop: Math.round(s.pop) });
+    }
   }
   return acc;
 }
@@ -227,10 +240,10 @@ const bands = [
   },
   {
     id: 'B2',
-    text: 'mean rushPropensity of authoritarian, junta, one-party and dictatorship nations exceeds that of democracies',
+    text: 'mean rushPropensity of authoritarian, junta, one-party and dictatorship nations exceeds that of democracies (superseded 2026-12-14: the owner made the lean ethos-only, R-C7, so government form no longer enters it; reported, not judged)',
     value: meanAuth === null || meanDem === null ? `not evaluable (n = ${propAuth.n} authoritarian, n = ${propDem.n} democratic)` : `authoritarian ${meanAuth.toFixed(3)} (n=${propAuth.n}) vs democratic ${meanDem.toFixed(3)} (n=${propDem.n})`,
     pass: meanAuth !== null && meanDem !== null && meanAuth > meanDem,
-    na: meanAuth === null || meanDem === null,
+    na: true, // superseded by the owner's ethos-only decision (2026-12-14): not a pass/fail band any more
   },
   {
     id: 'B3',
@@ -278,6 +291,14 @@ const hazUnrushed = d.unrushedBldYears ? (collapse.total - collapse.rushed) / d.
 const pct = (x: number, y: number) => (y ? ((x / y) * 100).toFixed(2) : 'n/a');
 const shareYears = [...new Set(worlds.flatMap((w) => w.diag.rushedShare.map((r) => r.y)))].sort((a, b) => a - b);
 lines.push('', '## B1 diagnostics (all worlds)', '', `- rush_start events: ${d.rushStarts}`, `- planning checks (settlement-years, sampled at year end): ${d.planChecks}; at propensity x pressure >= 1: ${d.planRush} (${pct(d.planRush, d.planChecks)} %)`, `- standing building-years: rushed ${d.rushedBldYears}, unrushed ${d.unrushedBldYears}; rushed share ${pct(d.rushedBldYears, d.rushedBldYears + d.unrushedBldYears)} %`, `- collapses per 1,000 building-years: rushed ${hazRushed === null ? 'n/a' : (hazRushed * 1000).toFixed(3)}, unrushed ${hazUnrushed === null ? 'n/a' : (hazUnrushed * 1000).toFixed(3)}, ratio ${hazRushed !== null && hazUnrushed ? (hazRushed / hazUnrushed).toFixed(2) : 'n/a'}`, `- repairs completed: ${d.repairs}`, '- rushed share of standing buildings by year (worlds pooled, every 50 years):', ...shareYears.map((y) => `  - y${y}: ${((worlds.reduce((acc2, w) => acc2 + (w.diag.rushedShare.find((r) => r.y === y)?.share ?? 0), 0) / worlds.length) * 100).toFixed(2)} %`));
+lines.push('', '## B5 diagnostic: funded settlements at the horizon', '', `A building needs a repair about every ${((BALANCE.repairRestore - BALANCE.condRepair) * 255 / BALANCE.condWearYear).toFixed(0)} years at the default wear; a city repairs one building at a time.`, '', '| World | Settlement-mean cond | Cities | Buildings (median, max) | Below condRepair | Slot repair / build / idle | Repairs per city (median) |', '|---|---|---|---|---|---|---|');
+worlds.forEach((w, k) => {
+  const c = w.fundedCities;
+  if (!c.length) { lines.push(`| ${k} | none | 0 | | | | |`); return; }
+  const med = (xs: number[]) => { const a = [...xs].sort((x, y) => x - y); return a[a.length >> 1]; };
+  const bTot = c.reduce((a, x) => a + x.bld, 0), below = c.reduce((a, x) => a + x.below, 0);
+  lines.push(`| ${k} | ${(w.funded.sum / w.funded.n).toFixed(3)} | ${c.length} | ${med(c.map((x) => x.bld))}, ${Math.max(...c.map((x) => x.bld))} | ${below} of ${bTot} (${pct(below, bTot)} %) | ${c.filter((x) => x.slot === 'repair').length} / ${c.filter((x) => x.slot === 'build').length} / ${c.filter((x) => x.slot === 'idle').length} | ${med(c.map((x) => x.repaired))} |`);
+});
 lines.push('', '## Mean city condition over time (mean over worlds)', '', '| Year | Mean cond |', '|---|---|');
 for (const r of condByYear ?? []) lines.push(`| ${r.y} | ${r.mean.toFixed(3)} |`); // settlement cond is 0..1
 lines.push('', '## Transfers and city failures (propensity before and after)', '', `Transfers ${transfers.length}; propensity crosses 1 in ${transfers.filter((t) => t.crossesOne).length}.`, '', '| World | Year | Settlement | From civ | To civ | Cause | Propensity before | Propensity after | Crosses 1 |', '|---|---|---|---|---|---|---|---|---|');
@@ -288,5 +309,5 @@ lines.push('');
 
 mkdirSync(OUT, { recursive: true });
 writeFileSync(`${OUT}/audit${TAG}.md`, lines.join('\n'));
-writeFileSync(`${OUT}/audit${TAG}.json`, JSON.stringify({ worlds: WORLDS, years: YEARS, size: SIZE, startEra: START_ERA, bands, diag: d, collapse, propAuth: { ...propAuth, mean: meanAuth }, propDem: { ...propDem, mean: meanDem }, housingLossWorst: housingWorst, transfers, failures, byWorld: worlds.map((w) => ({ collapse: w.collapse, housingLossMax: w.housingLossMax })) }, null, 2));
+writeFileSync(`${OUT}/audit${TAG}.json`, JSON.stringify({ worlds: WORLDS, years: YEARS, size: SIZE, startEra: START_ERA, bands, diag: d, collapse, propAuth: { ...propAuth, mean: meanAuth }, propDem: { ...propDem, mean: meanDem }, housingLossWorst: housingWorst, transfers, failures, byWorld: worlds.map((w) => ({ collapse: w.collapse, housingLossMax: w.housingLossMax, fundedCities: w.fundedCities })) }, null, 2));
 for (const b of bands) console.log(`${b.id} ${verdict(b)} ${b.text}: ${b.value}`);
