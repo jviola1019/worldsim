@@ -113,14 +113,11 @@ export const REBUILD_YEARS = 5;
 const RUSH_ETHOS: Record<string, number> = { expansionist: 1.3, traditionalist: 0.7, militarist: 1.3, ecological: 0.7 };
 
 /**
- * How readily the nation's CURRENT government rushes building: a command state (centralised, state-run,
- * militarised, without rule of law or liberties) rushes; a democracy does not. Re-read each project, so a
- * city that changes hands follows its new rulers. Ethos scales it. No RNG.
+ * How readily the nation rushes building: its ethos alone (owner decision 2026-12-14, R-C7), so the feed can say why
+ * in one word. Re-read each project, so a city that changes hands follows its new rulers' values. No RNG.
  */
 export function rushPropensity(civ: Civ): number {
-  const i = civ.inst;
-  const base = Math.max(0, 0.4 + 0.6 * i.centralization + 0.5 * i.stateEconomy + 0.3 * i.militaryInfluence - 0.5 * i.ruleOfLaw - 0.3 * i.liberties - 0.3 * i.competition);
-  return base * (RUSH_ETHOS[civ.ethos?.key ?? ''] ?? 1);
+  return BALANCE.rushBase * (RUSH_ETHOS[civ.ethos?.key ?? ''] ?? 1);
 }
 
 /** The three causes of rush pressure, each on the scale where 1 means "rush". */

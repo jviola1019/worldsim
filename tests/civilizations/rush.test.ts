@@ -39,9 +39,13 @@ function unlock(civ: Civ, building: number) {
   if (!civ.unlocked.includes(building)) civ.unlocked.push(building);
 }
 
+/**
+ * Set the nation's government. Owner 2026-12-14 (R-C7): the rush lean comes from ethos only, so the fixtures carry a
+ * matching ethos: the command state is expansionist (lean above 1), the democracy traditionalist (lean below 1).
+ */
 function setInst(civ: Civ, inst: Partial<Institutions>) {
   civ.inst = { ...civ.inst, ...inst };
-  civ.ethos = undefined;
+  civ.ethos = inst === COMMAND ? { key: 'expansionist', since: 0, strength: 1 } : inst === DEMOCRACY ? { key: 'traditionalist', since: 0, strength: 1 } : undefined;
 }
 
 /** Drive the current project to completion with plenty of builders. */
@@ -51,13 +55,26 @@ function finish(sim: Sim, s: Settlement, civ: Civ): void {
 }
 
 describe('rush propensity and pressure (condition.ts)', () => {
-  it('a command state rushes more than a rule-of-law democracy', () => {
+  it('owner 2026-12-14 (R-C7): propensity comes from ethos only; government institutions do not change it', () => {
     const { civ } = setup();
     civ.ethos = undefined;
-    setInst(civ, COMMAND);
-    expect(rushPropensity(civ)).toBeGreaterThan(1);
-    setInst(civ, DEMOCRACY);
-    expect(rushPropensity(civ)).toBeLessThan(0.3);
+    civ.inst = { ...civ.inst, ...COMMAND };
+    const command = rushPropensity(civ);
+    civ.inst = { ...civ.inst, ...DEMOCRACY };
+    expect(rushPropensity(civ)).toBe(command);
+    expect(command).toBeCloseTo(BALANCE.rushBase, 10);
+  });
+
+  it('only an expansionist or militarist nation leans past 1', () => {
+    const { civ } = setup();
+    for (const key of ['expansionist', 'militarist'] as const) {
+      civ.ethos = { key, since: 0, strength: 1 };
+      expect(rushPropensity(civ)).toBeGreaterThan(1);
+    }
+    for (const key of ['traditionalist', 'ecological', 'mercantile', 'egalitarian'] as const) {
+      civ.ethos = { key, since: 0, strength: 1 };
+      expect(rushPropensity(civ)).toBeLessThan(1);
+    }
   });
 
   it.each([
@@ -108,12 +125,12 @@ describe('rushed construction (urban.ts planner)', () => {
     expect(m.bldFlags[tile] & BLDF.RUSHED).toBeTruthy();
   });
 
-  it('homelessness alone never rushes a nation whose lean is ≤ 1: pressure is capped at 1, so a 0.5-propensity nation does not rush (owner decision 2026-12-04)', () => {
+  it('homelessness alone never rushes a nation whose lean is ≤ 1: pressure is capped at 1, so a traditionalist (0.56) nation does not rush (owner decision 2026-12-04)', () => {
     const { sim, s, civ } = setup();
     s.pop = 1000;
     s.housing = 400; // homeless share 0.6: uncapped pressure 4
-    setInst(civ, { centralization: 1 / 6, stateEconomy: 0, militaryInfluence: 0, ruleOfLaw: 0, liberties: 0, competition: 0 });
-    expect(rushPropensity(civ)).toBeCloseTo(0.5, 10);
+    civ.ethos = { key: 'traditionalist', since: 0, strength: 1 };
+    expect(rushPropensity(civ)).toBeCloseTo(BALANCE.rushBase * 0.7, 10);
     expect(rushPressure(sim, s)).toBe(1);
     planConstruction(sim, s, civ);
     expect(s.construction).not.toBeNull();
@@ -127,18 +144,18 @@ describe('rushed construction (urban.ts planner)', () => {
     s.housing = 1000; // no overflow: only the capital's growth (+4.2 % a year, pressure 1.389 uncapped) counts
     s.capital = true;
     s.popYearAgo = 960;
-    setInst(civ, { centralization: 2 / 3, stateEconomy: 0, militaryInfluence: 0, ruleOfLaw: 0, liberties: 0, competition: 0 });
+    civ.ethos = undefined;
     expect(rushPropensity(civ)).toBeCloseTo(0.8, 10);
     expect(rushPressure(sim, s)).toBeCloseTo(1 / 0.72, 6); // (1000 / 960 - 1) / 0.03
     planConstruction(sim, s, civ);
     expect(s.construction!.rush).toBe(true);
   });
 
-  it('R-C7: a nation whose own lean is above 1 (command state) still rushes under full homelessness pressure', () => {
+  it('R-C7: a nation whose own lean is above 1 (expansionist) still rushes under full homelessness pressure', () => {
     const { sim, s, civ } = setup();
     s.pop = 1000;
     s.housing = 400;
-    setInst(civ, COMMAND);
+    civ.ethos = { key: 'expansionist', since: 0, strength: 1 };
     expect(rushPropensity(civ)).toBeGreaterThan(1);
     planConstruction(sim, s, civ);
     expect(s.construction!.rush).toBe(true);

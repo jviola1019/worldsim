@@ -390,6 +390,8 @@ export const BALANCE = {
   rushMaterials: 0.7,
   /** [S] Condition a rushed building starts at (share of full): built badly, below a new building. */
   rushStart: 0.55,
+  /** [S] A nation's lean to rush building before its ethos multiplier (owner 2026-12-14, R-C7: ethos only, not government). 0.8 x 1.3 puts expansionist and militarist nations past 1; the rest rush only on a capital boom. */
+  rushBase: 0.8,
 
   // ---------------- off-world colonies (round 11: logistic growth, the habitat-and-supply limit)
   /** [S] Habitat-and-supply limit on an off-world colony's population (module header of future/space.ts: growth is limited by closed-loop habitats and supply), by body. */
