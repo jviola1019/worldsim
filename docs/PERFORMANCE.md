@@ -110,11 +110,11 @@ Measured on the dev machine (Windows 11, AMD Ryzen 9 5900HX, 16 logical cores; N
 
 **Tile sizes (stderr, not in the files):** desktop far 3.2, mid 9.4, close 43.3 px per tile (same in both desktop modes); phone far 1.2, mid 8.6, close 40.1. The desktop "far" tier is above the renderer's far threshold of 2.6 px per tile, because the minimum zoom is clamped by the map fit.
 
-**Soak gates (controller ruling, pending owner confirmation).** The owner's "30-minute heap growth under 10%" did not hold in the unpaused runs measured: `baseline-soak30.txt` (printed means 24.1 / 15.6 MB; ratio 1.54 computed), `baseline-soak30-proxy.txt` (25.1 / 15.6 MB; 1.61 computed) and `after-soak30.txt` (1.538 raw). It is therefore applied as two gates, both with the rule "mean of the last 5 minutes < 1.10 × the mean of the first 5", plus no pageerror or crash:
+**Soak gates (controller ruling, confirmed by the owner on 2026-12-10).** The owner's "30-minute heap growth under 10%" did not hold in the unpaused runs measured: `baseline-soak30.txt` (printed means 24.1 / 15.6 MB; ratio 1.54 computed), `baseline-soak30-proxy.txt` (25.1 / 15.6 MB; 1.61 computed) and `after-soak30.txt` (1.538 raw). It is therefore applied as two gates, both with the rule "mean of the last 5 minutes < 1.10 × the mean of the first 5", plus no pageerror or crash:
 1. **Leak gate (`--paused`):** the sim is paused and only rendering runs; the rule is applied to heap MB.
 2. **Per-person gate (unpaused, Fast):** the rule is applied to heap MB per million people (the HUD population).
 
-Each soak prints both ratios when the population proxy is readable; the RESULT line reflects the mode's gate. The rule is a controller ruling and is not yet confirmed by the owner.
+Each soak prints both ratios when the population proxy is readable; the RESULT line reflects the mode's gate. The owner confirmed both gates on 2026-12-10 in place of the raw 10 % rule.
 
 ### Desktop, GPU-backed (budget evidence) — `baseline-desktop-gpu.txt`
 
@@ -353,7 +353,7 @@ The third cut (a Low-only close-bake throttle, 2 s between rebakes of a dirty, a
 
 **Root cause of the 120-minute failure.** The bench clicked the most populous entry in the Nations list. At minute 44 that was a landless independent space colony with no capital, 29.1 M people. The sim caused it: `src/future/space.ts` compounded colony population with no cap (pre-existing, not from Foundations). The headless probe showed colony population 287.44 M at year 480 before the fix. After Task 13 (logistic growth toward a habitat cap) it is 13.47 M, and the largest single colony is 27.68 M before and 1.51 M after (`docs/data/round11/colony-cap/README.md`). The 60-minute diagnostic run (`diag-soak60.txt`) failed the same way at minute 44.5 with 246.0 M people and 12 nations in the HUD. The fix is a sim change, so the soak numbers above are the **pre-Task 13** runs; the r2 soak is the first run at a0e3c46.
 
-**Why the per-person gate.** The owner's "heap growth under 10 %" cannot hold for a world whose population grows fast in 30 minutes: in `after-soak30.txt` it goes from 12.4 M (minute 1) to 22.6 M (minute 30), about 1.8 times, and in the proxy run from 10.6 M to 25.7 M (2.4 times). So the gate is heap per million people (controller ruling, owner to confirm). The leak gate is the paused soak.
+**Why the per-person gate.** The owner's "heap growth under 10 %" cannot hold for a world whose population grows fast in 30 minutes: in `after-soak30.txt` it goes from 12.4 M (minute 1) to 22.6 M (minute 30), about 1.8 times, and in the proxy run from 10.6 M to 25.7 M (2.4 times). So the gate is heap per million people (owner-confirmed 2026-12-10). The leak gate is the paused soak.
 
 ### Low notes (final review)
 
@@ -366,3 +366,44 @@ The third cut (a Low-only close-bake throttle, 2 s between rebakes of a dirty, a
 - Desktop software after Task 12, and a physical phone of any kind.
 - The 5-minute pan and zoom tour the spec lists (the pan checks are 5 s and 2 s e2e windows; see VALIDATION).
 - Why r2 failed at minute 59.6 (a Playwright navigation wait under load) is still not established. r3 at `1d8122c` on an idle machine passed the full 120 minutes; one pass on one machine, not a flake rate.
+
+## R11 owner follow-ups: frame budget (2026-12-10 to 13, branch `r11-followups2`)
+
+Evidence: `docs/data/round11/owner-1210/perf/`. Base = `90a4d25` (Foundations merged), head = `d3fda5b`. Both production
+builds served by `vite preview`; `node benchmarks/tier-bench.mjs phone` (emulated 412×823, DPR 1.75, ×4 CPU,
+SwiftShader) and `node benchmarks/tier-bench.mjs desktop --gpu` (1920×1080, RTX 3070 Laptop, D3D11). Runs interleave
+base and head (phone 3 pairs, desktop 2 pairs), because the machine carries 48–62 % load from other applications.
+This is emulation, not a phone.
+
+### What changed (render only; the sim state is unchanged by these commits)
+
+| Commit | Root cause found by profiling | Change |
+|---|---|---|
+| `2ad0ffd` | The overlay repainted every dirty zone on the whole map in a burst every 0.4 s; ground rebaked terrain chunks every frame at Low | Overlay zones repaint only in view (±1 chunk); Low waits 2 s before rebaking a terrain chunk |
+| `9bae0e3` | Vegetation values wobbling across the look thresholds (40, 70, 150, 200) dirtied 1,304 chunks in 10 s | The drawn look (`Sim.vegShown`) changes only past an 8-point margin around each threshold |
+| `ea3d2cb` | The remaining overlay work still arrived in bursts | At most 3 (Low) or 8 (High) changed zones a frame; a mode change still repaints everything at once |
+
+### Results (p95 of presented frame intervals, ms; range over the pairs)
+
+| Tier | Phone base | Phone head | Overlay pass p95, base → head | Desktop GPU base | Desktop GPU head |
+|---|---|---|---|---|---|
+| far | 133–150 | 100–117 | 80–88 → 6–8 | 16.7–16.8 | 16.7–16.8 |
+| mid | 200 | 150–200 | 74–76 → 4.5–6 | 50.0 | 33.4–50.0 |
+| close | 167–200 | 150–183 | 64–69 → 4–7 | 16.8 | 16.8 |
+
+Phone render work p95 at close: 100.4 ms (base, r3) against 64.5 ms (head, r3). Desktop mid work p95: 28.8 against
+21.6–23.4 ms; the remaining mid cost is ground (10.1 ms) and walkers (9.0 ms).
+
+**Budget verdict: still NOT MET** on the emulated phone at every tier (target p95 ≤ 33 ms) and on desktop mid (target
+16.7 ms). Desktop far and close hold one vsync.
+
+### Where the phone frame goes now (CPU profile, head, close tier, 12.5 s, `profile-phone-close.txt`)
+
+- Simulation step 25 % (`settlementMonthly` 10.5 %, herds 5.8 %, construction planning 5.2 %).
+- Rendering 31 % (close-chunk draw 16 %, close bakes 10 %, people and animals 7 %).
+- Native browser work 41 % (software raster and compositing; `Commit` is 1,483 of 4,954 ms in a 5 s trace).
+
+No single pass dominates any more. On the main thread, the simulation alone takes about a quarter of a 117 ms frame,
+so the emulated-phone budget cannot be reached by trimming passes. The remaining levers are architectural: run the
+simulation in a Web Worker (it also removes the year-start spikes from the frame), and cut raster cost (fewer, larger
+draws, or a WebGL ground). Both are owner decisions; neither was started.

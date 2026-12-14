@@ -1857,3 +1857,118 @@ Landless colony-owning civs are now counted and labelled as off-world nations (o
 
 **r3 passed** at `1d8122c` on an otherwise idle machine: 120 minutes, no pageerror or crash, years 12 to 1197, heap 14.5 to 42.0 MB, population 12.4 M to 48.3 M (peak about 49.7 M), 54 nations at the end (`perf/after-soak120-r3.txt`). It ran far past the year (about 220) the colony era began in r1; the log does not list colonies, so it shows no crash with the cap in place rather than measuring colonies directly.
 
+
+## R11 owner follow-ups (2026-12-10, branch `r11-followups2` from `90a4d25`)
+
+The owner answered the Part 2.0 and Foundations hand-off questions on 2026-12-10 (all recommended options). This section
+records what each answer changed and the evidence.
+
+### Decisions and what changed
+
+| Owner decision | Change | Evidence |
+|---|---|---|
+| Soak memory gate: per person plus the paused run | Wording only: the leak gate (paused, heap) and the per-person gate (unpaused, heap per million people) replace the raw 10 % rule | `docs/PERFORMANCE.md` soak gates |
+| `ENGINE_VERSION` 0.2.0, `SAVE_VERSION` unchanged | `src/config/laws.ts` (`63ebcfa`) | existing version tests |
+| Realistic Pace locked to Slow | `normalizeReal` sets `pace = 'slow'` for the grounded power set; the Standard button is disabled with a footnote (`63ebcfa`) | `tests/config/starts.test.ts`; e2e "realistic: Pace is locked to Slow (Standard disabled)" |
+| Nation edge reaches 3:1 | Light halo `#edeaec` one pixel outside the dark far-tier outline (`076e892`) | `tests/rendering/silhouette.test.ts`: on every terrain the outline or the halo reaches 3:1; outline against halo 12.4:1 |
+| CO₂: slow multi-century decay | `BALANCE.co2SlowDecay` = 1/394.4 per year replaces 0.004 (`49f9990`), the slow mode of Joos et al. 2013 (ACP 13:2793, Table 5) | `docs/data/round11/co2/slowdecay/SUMMARY.md`; `tests/world/co2-airborne.test.ts` |
+| Founders: weak pull toward another band | `seekTarget` and `chooseCamp` in `src/population/bands.ts` (`240a3b4`) | `tests/population/bandSeek.test.ts` (5 tests); merge probe; founders audit (below) |
+| Repair: funded cities hold near Fair | Already built in Task 7 fix round 3 (`repairScore` 2.5, band B5). Re-measured at the new head (below) | condition audits |
+
+### CO₂ re-measure (same seeds as Part 1.2)
+
+- First decade: fit set 2.470 ppm/yr (was 2.455), held-out 2.222 (was 2.175); both inside the 2.2–2.6 target. All 8
+  held-out worlds are inside NOAA's 2020–25 annual range 1.84–3.33 (lowest 1.881; before, one was at 1.823). One fit
+  world is at 1.833.
+- 300 years, era-10 starts (6 worlds): warming at year 300 is 5.5–6.9 °C (was 4.7–6.3); 3 °C is reached in years
+  107–151 (was 108–173); CO₂ at year 300 is 1,109–1,507 ppm (was 914–1,292); population at year 300 is lower in all 6
+  worlds (−2.5 % to −25 %).
+- These are scenario outputs. How real sinks behave at 1,100–1,500 ppm was not checked.
+
+### Founders merge probe
+
+Two 5-person Realistic bands placed 16 tiles apart over land on a 64×64 map, 40 years, seeds `meet-1..12`
+(`docs/data/round11/founders/seek/merge-count.{ts,txt}`): 11 of 12 pairs merge with the pull (median 7.5 years),
+4 of 12 without. Seeds 7–12 are outside the unit test: 6 of 6 with the pull, 2 of 6 without.
+
+Design limits, found while building it: bands have no pathfinding, so a band does not seek a partner across water (a
+straight line of land is required; marked as a shortcut in the code). Only the smaller band of a pair seeks (equal
+size: the higher id); without that rule the two bands swapped places and hovered 3–6 tiles apart.
+
+### Research speed in developed starts (from the existing advance audit, `docs/data/round11/advance/after-*.txt`)
+
+Years until the leading nation gains its next era, 6 worlds per cell:
+
+| Start era | God mode | Realistic (Slow) |
+|---|---|---|
+| 4 | 65–86 | 114–139 |
+| 7 | 101–123 | 157–213 |
+| 10 | 69–108 | 99–220 |
+
+Every world advances (36 of 36), so research does not stall. Era 10 to era 11 took about 30 years historically
+(a rough anchor), so modern research runs 2–7 times slower than history. New owner question: should Slow's research
+lever fade in modern eras. The audit ran at `1a836b5`, before the slow CO₂ decay and the founders seek.
+
+### Live site
+
+Pages run 48642451351 deployed `90a4d25`; the live `index.html` loads `assets/index-BcqYTOtJ.js` and
+`assets/index-ff4JToxG.css`, the same content-hashed files as a local `vite build` of `90a4d25`.
+
+### Founders audit (260 runs, `docs/data/round11/founders/seek/`)
+
+Same command, seeds and classes as the round-11 founders audit. Spread founders now meet: N10 regional grows in 10 of
+20 runs (was 3), N10 scattered in 7 (was 2), N50 scattered in 20 (was 15; median population at year 300 1,091 →
+3,368). Two founders still always die out (close-kin rule). N50 clustered ends lower (median 3,921 against 4,978; not
+diagnosed). The before-audit ran at an earlier commit, so this is not a clean A/B; the merge probe above is.
+
+### Building condition re-measure (`docs/data/round11/owner-1210/condition/README.md`)
+
+Era 1 at `240a3b4`: B5 PASS (lowest world 0.652), B3 and B4 PASS, B1 and B2 not evaluable as before. Era 7: B1–B4
+PASS; **B5 FAIL**, with three worlds at 0.473, 0.489 and 0.492 against the 0.5 line. A bisect puts the change on the
+slow CO₂ decay (`49f9990` gives the same numbers; `ea3d2cb` passes with a minimum of 0.514). Repairs completed are
+unchanged (83,417 against 83,255) and world 0's mean condition is 0.570 against 0.569 at year 150; what moved is which
+nations count as funded at the horizon (endpoint selection). Not tuned to pass; owner question below.
+
+### Frame budget (`docs/PERFORMANCE.md` §R11 owner follow-ups)
+
+Three render-only root-cause fixes cut the overlay pass from 64–88 ms to 4–8 ms p95 on the emulated phone. Presented
+p95 moved from 167–200 to 150–183 ms at close; the 33 ms budget is still not met, and desktop mid is still 33–50 ms.
+A profile puts a quarter of the phone frame in the simulation step and 41 % in native raster and compositing, so the
+next levers are architectural (simulation in a worker, cheaper raster).
+
+### State hash (`docs/data/round11/owner-1210/hash/`, `npx tsx scripts/state-hash.ts`, 3 seeds × 120 years)
+
+| Commit | probe-a | probe-b | probe-c |
+|---|---|---|---|
+| `90a4d25` (base) | `70e65a5312093f92` | `4f104f9451e745ed` | `a0eec427b64c3ef1` |
+| `ea3d2cb` (pace lock, halo, render perf) | identical | identical | identical |
+| `49f9990` (slow CO₂ decay) | `b1f20a1202aa0181` | `fee32913f6b63989` | `d63e30b75672ee0a` |
+| `d3fda5b` (head) | identical to `49f9990` | identical | identical |
+
+The render commits change no simulation state. The CO₂ decay changes history (expected and measured above). The
+founders seek does not change these era-4 probes (no small human bands in them); its effect is measured by the merge
+probe and the founders audit.
+
+### GitHub Actions audit (standing to-do 1)
+
+- **CI runs at its time limit.** The single `quality-gate` job took 28.7 min on the green rerun of `90a4d25` (run
+  48617115464: unit tests 9.9 min, Chromium e2e 4.6, WebKit e2e 6.2, a11y 7.7) against `timeout-minutes: 30`. The
+  two "cancelled" `r11-foundations` runs (2026-12-09 19:39, 2026-12-10 10:06) stopped at exactly 30 minutes, so they
+  were timeouts, not a WebKit hang as first thought.
+- **A skipped Pages run cancels a real deploy.** `pages.yml` sets `concurrency` at workflow level with
+  `cancel-in-progress: true`, so a run whose job is skipped by its `if` still joins the group: run 48623174015
+  (skipped) cancelled 48622166237. The deploy succeeded on the next CI completion (48642451351).
+- **Not fixed in this branch:** editing the workflow files was refused by the session's permission classifier. Proposed
+  fix, for the owner to approve: split CI into a `unit-tests` job (typecheck and tests) and the browser job (build,
+  e2e, a11y) so both run in parallel well inside their limits; move the Pages concurrency to job level (build
+  `cancel-in-progress: true`, deploy `false`).
+
+### Owner questions from this round
+
+1. Era-7 B5 sits just under Fair after the CO₂ change: retune repair, change the B5 selection (funded over the whole
+   run), or accept "near Fair"?
+2. Should Slow's research lever fade in modern eras (research runs 2–7 times slower than history)?
+3. Frame budget: move the simulation into a Web Worker, cheapen the raster (WebGL ground), or both? Or relax the
+   emulated-phone target until a physical phone is measured?
+4. Approve the CI and Pages workflow fix above.
+5. Old over-cap colonies: a bounded shrink? (still open)
