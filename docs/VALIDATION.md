@@ -2078,3 +2078,16 @@ screen 15–18 % at 1× (was 66–70 %) and 31–39 % at 4× (was 100 %). UI onl
 
 First run of the split workflow (run 49368521210, `32858f4`): unit-tests 7.5 min, browser (chromium) 8.0 min, browser
 (webkit) 11.7 min; 11.8 min end to end (the single job took 24–29 min). The Pages change is checked at the next deploy.
+
+### Gate and state hash
+
+Local gate at `0c07a0b` (Windows, one machine, audits running alongside): tsc 0; vitest 114 files, 1242 passed + 1
+expected fail; build; e2e 157/157 on Chromium and on WebKit; a11y Chromium 87/87; viewports 6/6. a11y WebKit 86/87: the
+phone focus walk met a focus stop scrolled off screen. Two reruns on the same build passed (87/87, 88/88), so it is
+flaky, not reproduced; the check now names off-screen stops so the next failure says which control it was. The 87 vs 88
+count is the phone settlement inspector: it is audited only when the tap at the screen centre after "Show capital" hits
+the settlement, which depends on the generated world (known gap; it is skipped, not failed).
+
+State hash (`npx tsx scripts/state-hash.ts`, 3 seeds × 120 years) changes, as expected for model changes
+(`ENGINE_VERSION` 0.3.0): `171658a` b1f20a1202aa0181 / fee32913f6b63989 / d63e30b75672ee0a; `b0c22e9`
+c4c4a0bc3fc19dca / a9d4665346bcff52 / 5856cc40d7146ae4.

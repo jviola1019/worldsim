@@ -157,7 +157,7 @@ async function run(label, ctxOpts) {
   }
   const reached = focusSeen.filter(Boolean);
   const invisible = reached.filter((f) => !f.outline && !f.shadow);
-  check(`${label}: keyboard focus is visible on every stop`, reached.length >= 10 && invisible.length === 0 && reached.every((f) => !f.hidden), `${reached.length} stops; without a visible focus: ${JSON.stringify(invisible.slice(0, 4))}`);
+  check(`${label}: keyboard focus is visible on every stop`, reached.length >= 10 && invisible.length === 0 && reached.every((f) => !f.hidden), `${reached.length} stops; without a visible focus: ${JSON.stringify(invisible.slice(0, 4))}; off screen: ${JSON.stringify(reached.filter((f) => f.hidden).slice(0, 4))}`);
   // Realistic (grounded) and Observer (none): the HUD and dock
   await newWorld(page, 'Realistic');
   await audit(page, `${label}: game HUD (Realistic)`);
