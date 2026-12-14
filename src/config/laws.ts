@@ -3,7 +3,7 @@ import type { WorldGenParams } from '../world/worldgen';
 import { DEFAULT_GEN } from '../world/worldgen';
 import { mapShape, type MapShape } from '../world/mapShapes';
 
-export const ENGINE_VERSION = '0.2.0'; // 0.2.0: round 11 Foundations (colony cap and over-cap shrink change histories)
+export const ENGINE_VERSION = '0.3.0'; // 0.3.0: owner decisions 2026-12-14 (rush lean ethos-only, Slow research fade, colony fates, repair order change histories); 0.2.0: round 11 Foundations
 export const SAVE_VERSION = 2;
 
 export function defaultLaws(): WorldLaws {
