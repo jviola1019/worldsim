@@ -12,6 +12,7 @@ import { BUILDINGS } from '../../src/civilizations/buildings';
 import { GOOD_COUNT } from '../../src/world/resources';
 import { BLDF, type TileMap } from '../../src/world/tilemap';
 import { BALANCE } from '../../src/config/balance';
+import { Good } from '../../src/world/resources';
 import type { Army, Civ, Institutions, Settlement, War } from '../../src/sim/types';
 import type { Sim } from '../../src/sim/context';
 
@@ -211,6 +212,39 @@ describe('rushed construction (urban.ts planner)', () => {
     expect(m.cond[tile]).toBe(Math.round(BALANCE.repairRestore * 255));
     expect(m.bld[tile]).toBe(B.HUT);
     expect(s.works?.repaired).toBe(before + 1);
+  });
+
+  it('owner 2026-12-14 (B5 root cause): a building the nation cannot afford to repair does not block the city\'s other repairs', () => {
+    const { sim, s, civ, m } = setup();
+    setInst(civ, DEMOCRACY);
+    s.pop = 10;
+    s.housing = 100;
+    const hut = freeTile(sim, s);
+    placeBuilding(sim, s, B.HUT, hut, 1);
+    const uni = freeTile(sim, s);
+    placeBuilding(sim, s, B.UNIVERSITY, uni, 1);
+    m.cond[hut] = Math.round(0.3 * 255);
+    m.cond[uni] = Math.round(0.05 * 255); // the worst, and it needs metal
+    civ.stock[Good.METAL] = 0;
+    civ.caps.industry = 0; // no concrete to stand in for metal
+    expect(worstBuilding(sim, s)).toBe(uni);
+    planConstruction(sim, s, civ);
+    expect(s.construction).toMatchObject({ tile: hut, repair: true });
+  });
+
+  it('with metal in stock the worst building is repaired first, as before', () => {
+    const { sim, s, civ, m } = setup();
+    setInst(civ, DEMOCRACY);
+    s.pop = 10;
+    s.housing = 100;
+    const hut = freeTile(sim, s);
+    placeBuilding(sim, s, B.HUT, hut, 1);
+    const uni = freeTile(sim, s);
+    placeBuilding(sim, s, B.UNIVERSITY, uni, 1);
+    m.cond[hut] = Math.round(0.3 * 255);
+    m.cond[uni] = Math.round(0.05 * 255);
+    planConstruction(sim, s, civ);
+    expect(s.construction).toMatchObject({ tile: uni, repair: true });
   });
 
   it('renovation clears RUSHED, repair keeps it', () => {

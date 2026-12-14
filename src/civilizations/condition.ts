@@ -146,6 +146,14 @@ export function rushReason(sim: Sim, s: Settlement): string {
   return t.boom > t.overflow ? 'the capital booms' : 'the city overflows';
 }
 
+/** The standing buildings of this city below condRepair, worst first (ties: lowest tile index): the planner's repair order. */
+export function failingBuildings(sim: Sim, s: Settlement): number[] {
+  const m = sim.w.map;
+  const out: number[] = [];
+  for (const i of bldTiles(sim, s.id)) if (hasCondition(m, i) && m.cond[i] < BALANCE.condRepair * 255) out.push(i);
+  return out.sort((a, b) => m.cond[a] - m.cond[b] || a - b);
+}
+
 /** The standing building of this city in worst condition, below condRepair (ties: lowest tile index), or null. */
 export function worstBuilding(sim: Sim, s: Settlement): number | null {
   const m = sim.w.map;

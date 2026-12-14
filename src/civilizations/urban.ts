@@ -19,7 +19,7 @@ import { markTile, markOverlay } from '../sim/context';
 import { PARK_SHARE, streetBand } from '../economy/traffic';
 import { B, eraToTier, type BuildingId } from './buildingTypes';
 import { BUILDINGS, RESIDENTIAL, type BuildingDef } from './buildings';
-import { condFactor, hasCondition, rushPropensity, rushPressure, worstBuilding } from './condition';
+import { condFactor, failingBuildings, hasCondition, rushPropensity, rushPressure } from './condition';
 import { BLDF, type TileMap } from '../world/tilemap';
 import { TERRAIN, T, isWaterTerrain } from '../world/terrain';
 import { Good, GOOD_COUNT, DEPOSITS, Deposit, type GoodKey } from '../world/resources';
@@ -507,8 +507,12 @@ export function planConstruction(sim: Sim, s: Settlement, civ: Civ): void {
   const farmUpgrade = oldFarm(sim, s, tier);
   if (farmUpgrade !== null) cands.push({ type: B.FARM, score: 1.3, upgrade: farmUpgrade });
 
-  // repair a failing standing building in place (repairs are never rushed: rush covers new building and renovation only)
-  const failing = worstBuilding(sim, s);
+  // repair a failing standing building in place (repairs are never rushed: rush covers new building and renovation only).
+  // The worst one the nation can afford goes first (owner 2026-12-14, B5 root cause: a worst building needing a good the
+  // nation lacks, metal or electronics, blocked every repair in the city). With none affordable the worst is offered,
+  // so the missing good is still recorded as a want below.
+  const failingAll = failingBuildings(sim, s);
+  const failing = failingAll.find((i) => canAfford(civ, BUILDINGS[m.bld[i]])) ?? failingAll[0] ?? null;
   // repairs are paid from the nation's infrastructure budget: the score scales with its share against the default (capped at 1).
   // Repairs bypass add() and its score <= 0 guard, so the zero-score repair of a broke nation is not added.
   const repairScore = repairCandidateScore(civ.budget.infrastructure);
