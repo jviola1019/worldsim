@@ -97,6 +97,8 @@ describe('mergeSmallBands', () => {
     const c = dryRun(control);
     const a0 = spawnBand(control, c.x, c.y, 'human', 1, undefined, true, { female: true, age: 25 })!;
     const b0 = spawnBand(control, c.x + 3, c.y, 'human', 1, undefined, true, { female: false, age: 30 })!;
+    // water between them, so the founders seek (a dry straight line, bands.ts seekTarget) does not walk one to the other
+    control.w.map.terrain[control.w.map.idx(c.x + 1, c.y)] = 0; // deep ocean
     const woman0 = control.w.persons.get(a0.members[0])!;
     const man0 = control.w.persons.get(b0.members[0])!;
     // wandering may bring the bands together (and the yearly pass merges them); only years they stay apart count
