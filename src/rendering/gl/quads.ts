@@ -1,0 +1,125 @@
+/**
+ * Round 11 WebGL: one instanced, textured-quad program for baked chunk images and sprites. Device px in (the caller
+ * snaps world rects with snapRect), premultiplied blending, NEAREST sampling. Nothing calls this yet (Task 6).
+ */
+import { QUAD_FRAG, QUAD_VERT, linkProgram } from './shaders';
+
+/** World px to device px for one frame: device = world * z + (tx, ty). */
+export interface DeviceTransform { z: number; tx: number; ty: number }
+
+/** Integer device rect for a world rect (round each edge), so adjacent rects touch with no gap or overlap. */
+export function snapRect(t: DeviceTransform, x: number, y: number, w: number, h: number): [number, number, number, number] {
+  const px = (v: number): number => Math.round(v) + 0; // + 0 turns Math.round's -0 into 0
+  const left = px(x * t.z + t.tx);
+  const right = px((x + w) * t.z + t.tx);
+  const top = px(y * t.z + t.ty);
+  const bottom = px((y + h) * t.z + t.ty);
+  return [left, top, right - left, bottom - top];
+}
+
+/** Floats per instance: dst x,y,w,h | uv u0,v0,u1,v1 | tint r,g,b,a (premultiplied). */
+export const INSTANCE_FLOATS = 12;
+const INITIAL_INSTANCES = 4096;
+
+/** Pack one instance at index i. */
+export function writeInstance(out: Float32Array, i: number, dst: readonly number[], uv: readonly number[], tint: readonly number[]): void {
+  const o = i * INSTANCE_FLOATS;
+  for (let k = 0; k < 4; k++) {
+    out[o + k] = dst[k];
+    out[o + 4 + k] = uv[k];
+    out[o + 8 + k] = tint[k];
+  }
+}
+
+export class QuadBatcher {
+  /** Draw calls issued since the last begin(). */
+  drawCalls = 0;
+
+  private readonly gl: WebGL2RenderingContext;
+  private readonly prog: WebGLProgram;
+  private readonly vao: WebGLVertexArrayObject;
+  private readonly buf: WebGLBuffer;
+  private readonly uViewport: WebGLUniformLocation | null;
+  private data = new Float32Array(INITIAL_INSTANCES * INSTANCE_FLOATS);
+  private uploadedInstances = 0; // capacity last given to bufferData; a larger data array needs a fresh allocation
+  private count = 0;
+  private tex: WebGLTexture | null = null;
+
+  constructor(gl: WebGL2RenderingContext) {
+    this.gl = gl;
+    this.prog = linkProgram(gl, QUAD_VERT, QUAD_FRAG);
+    this.uViewport = gl.getUniformLocation(this.prog, 'u_viewport');
+    gl.useProgram(this.prog);
+    gl.uniform1i(gl.getUniformLocation(this.prog, 'u_tex'), 0);
+    this.vao = gl.createVertexArray() ?? fail('createVertexArray');
+    this.buf = gl.createBuffer() ?? fail('createBuffer');
+    gl.bindVertexArray(this.vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.buf);
+    const stride = INSTANCE_FLOATS * 4;
+    for (let loc = 0; loc < 3; loc++) {
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, 4, gl.FLOAT, false, stride, loc * 16);
+      gl.vertexAttribDivisor(loc, 1);
+    }
+    gl.bindVertexArray(null);
+  }
+
+  /** Start a frame. Quads pushed but not flushed before this call are discarded. */
+  begin(deviceW: number, deviceH: number): void {
+    const gl = this.gl;
+    this.count = 0;
+    this.tex = null;
+    this.drawCalls = 0;
+    gl.viewport(0, 0, deviceW, deviceH);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.useProgram(this.prog);
+    gl.uniform2f(this.uViewport, deviceW, deviceH);
+    gl.bindVertexArray(this.vao);
+  }
+
+  /** Queue one quad. Flushes first when the texture changes; grows the buffer (doubling) when full. */
+  push(tex: WebGLTexture, dst: readonly number[], uv: readonly number[], tint: readonly number[]): void {
+    if (this.tex !== tex) {
+      this.flush();
+      this.tex = tex;
+    }
+    if ((this.count + 1) * INSTANCE_FLOATS > this.data.length) {
+      const bigger = new Float32Array(this.data.length * 2);
+      bigger.set(this.data);
+      this.data = bigger;
+    }
+    writeInstance(this.data, this.count, dst, uv, tint);
+    this.count++;
+  }
+
+  /** Draw everything queued with the current texture. */
+  flush(): void {
+    if (this.count === 0 || !this.tex) return;
+    const gl = this.gl;
+    gl.bindVertexArray(this.vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.buf);
+    if (this.data.length > this.uploadedInstances * INSTANCE_FLOATS) {
+      gl.bufferData(gl.ARRAY_BUFFER, this.data, gl.DYNAMIC_DRAW);
+      this.uploadedInstances = this.data.length / INSTANCE_FLOATS;
+    } else {
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.data, 0, this.count * INSTANCE_FLOATS);
+    }
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, this.tex);
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.count);
+    this.drawCalls++;
+    this.count = 0;
+  }
+
+  dispose(): void {
+    const gl = this.gl;
+    gl.deleteProgram(this.prog);
+    gl.deleteBuffer(this.buf);
+    gl.deleteVertexArray(this.vao);
+  }
+}
+
+function fail(what: string): never {
+  throw new Error(`quad batcher: ${what} failed`);
+}

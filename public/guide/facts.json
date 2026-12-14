@@ -1,16 +1,16 @@
 {
  "generated": "2026-12-14",
  "totals": {
-  "srcFiles": 182,
-  "srcLines": 48073,
-  "testFiles": 117,
-  "testCases": 916
+  "srcFiles": 184,
+  "srcLines": 48263,
+  "testFiles": 118,
+  "testCases": 919
  },
  "folders": [
   {
    "name": "rendering",
-   "files": 60,
-   "lines": 21325,
+   "files": 62,
+   "lines": 21515,
    "deps": {
     "sim": 27,
     "world": 18,
@@ -946,6 +946,18 @@
    "about": "Round 11 WebGL: which backend draws the map."
   },
   {
+   "path": "src/rendering/gl/quads.ts",
+   "folder": "rendering",
+   "lines": 126,
+   "about": "Round 11 WebGL: one instanced, textured-quad program for baked chunk images and sprites."
+  },
+  {
+   "path": "src/rendering/gl/shaders.ts",
+   "folder": "rendering",
+   "lines": 64,
+   "about": "Round 11 WebGL: the one quad program (instanced, textured)."
+  },
+  {
    "path": "src/rendering/layers/actors.ts",
    "folder": "rendering",
    "lines": 267,
@@ -1822,6 +1834,11 @@
    "path": "tests/rendering/glPick.test.ts",
    "cases": 8,
    "about": "Round 11 WebGL: the renderer preference and the pure backend picker (no WebGL in node)."
+  },
+  {
+   "path": "tests/rendering/glQuads.test.ts",
+   "cases": 3,
+   "about": "Round 11 WebGL: the pure quad helpers (snapping and instance packing)."
   },
   {
    "path": "tests/rendering/hand.test.ts",
