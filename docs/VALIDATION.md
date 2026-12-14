@@ -1949,6 +1949,19 @@ The render commits change no simulation state. The CO₂ decay changes history (
 founders seek does not change these era-4 probes (no small human bands in them); its effect is measured by the merge
 probe and the founders audit.
 
+### Gate (local, `scratchpad/gate-fu/gate.sh`)
+
+At `ec969d5`: tsc exit 0; build exit 0; e2e Chromium 157/157 and WebKit 157/157; a11y 88/88 in Chromium and in WebKit
+(0 moderate or minor findings); viewports all OK. Vitest: 1 failed, 1,225 passed, 1 expected fail (1,227). The failure
+was real: `tests/population/bandMerge.test.ts` placed its never-merged control pair 3 tiles apart, and the founders seek
+now walks the smaller band to the other. Fixed in `db48a32` by putting a water tile between the control pair (the seek
+needs a dry line), which keeps the control's premise. Both band test files pass (21/21).
+
+Re-run of the full suite at `db48a32`: 1 failed, 1,225 passed, 1 expected fail. The failure is a timeout:
+`tests/ecology/refugia.test.ts` (seed modern-1, 300 years) took 272 s against its 180 s limit under 4 workers on a
+machine at 44–62 % load from other applications. It passed in the `ec969d5` run, and it passes alone in 83 s (no code
+under test changed between the two runs). Recorded as a flake risk under load, like `ethos.test.ts` in fix round 2.
+
 ### GitHub Actions audit (standing to-do 1)
 
 - **CI runs at its time limit.** The single `quality-gate` job took 28.7 min on the green rerun of `90a4d25` (run
