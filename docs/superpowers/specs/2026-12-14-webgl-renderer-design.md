@@ -1,6 +1,6 @@
 # WebGL renderer (hybrid, layer by layer): design
 
-Status: **draft for owner approval** (2026-12-14). No code until approved.
+Status: **approved by the owner** (2026-12-14), including the calls listed below.
 
 ## Why
 
