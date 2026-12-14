@@ -22,6 +22,7 @@ import { ROAD_COLORS, RADIATION_TINT, drawOps, networkOps, smogColor, type NetOp
 import { ChunkSweep, chunkRect, paintOverview, OVERVIEW_GROW } from './pixelCache';
 import { rebakeAllowed } from './closeLayer';
 import type { Quality } from './quality';
+import { markPainted } from './gl/canvasVersion';
 
 /** Which venue sprite each simulated sport plays in. */
 const SPORT_VENUE: Record<SportKey, Sport> = {
@@ -102,6 +103,7 @@ export class TerrainLayer {
       const r = chunkRect(m, k, OVERVIEW_GROW);
       paintOverview(m, this.overviewData.data, r, this.sim.vegShown);
       ctx.putImageData(this.overviewData, 0, 0, r.x0, r.y0, r.x1 - r.x0, r.y1 - r.y0);
+      markPainted(this.overview, { x: r.x0, y: r.y0, w: r.x1 - r.x0, h: r.y1 - r.y0 });
     }
     this.overviewRepaints += ks.length;
     return ks.length;
@@ -140,6 +142,7 @@ export class TerrainLayer {
       c = document.createElement('canvas');
       c.width = CHUNK * TILE;
       c.height = CHUNK * TILE + PAD;
+      markPainted(c); // the resize cleared the canvas
     }
     this.chunks[k] = c;
     this.lru.push(k);
@@ -295,6 +298,7 @@ export class TerrainLayer {
           this.atlas.draw(ctx, 'veg.flowers.0', bx, by);
         }
       }
+    markPainted(c); // the whole chunk was cleared and drawn
   }
 
   /**

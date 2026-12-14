@@ -17,6 +17,7 @@ import { BlockPainter, DCHUNK, DPAD, DetailCache, detailChunksOf } from './cityL
 import { FrameStats } from './frameStats';
 import { drawOps, networkOps, radiationOf, RADIATION_TINT, smogColor, smogOf, type NetOp } from './networks';
 import type { Quality } from './quality';
+import { markPainted } from './gl/canvasVersion';
 
 /** Placeholder scale of the map sprites at close zoom (sub-project 2 replaces them with 32-px art). */
 const SPRITE_SCALE = 4;
@@ -254,6 +255,7 @@ export class CloseLayer {
     const c = this.spare.pop() ?? this.newCanvas();
     c.width = DCHUNK * CLOSE_PX;
     c.height = DCHUNK * CLOSE_PX + DPAD;
+    markPainted(c); // setting width clears the canvas, reused spares included
     this.release(this.cache.put(k, c));
     return c;
   }
@@ -310,6 +312,7 @@ export class CloseLayer {
         if (!m.inBounds(x, y)) continue;
         this.blocks.drawLandmark(ctx, y * m.w + x, (x - x0) * CLOSE_PX, (y - y0) * CLOSE_PX + DPAD);
       }
+    markPainted(c); // the whole chunk was cleared and drawn
     this.bakeMs.push(performance.now() - t0);
   }
 

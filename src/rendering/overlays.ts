@@ -6,6 +6,7 @@
 import { decodeTerritory } from '../history/stats';
 import type { Sim } from '../sim/context';
 import type { Quality } from './quality';
+import { markPainted } from './gl/canvasVersion';
 import { hexToRgb } from './art/palette';
 import { Deposit } from '../world/resources';
 import { hash3 } from '../core/rng';
@@ -228,7 +229,9 @@ export class OverlayLayer {
     for (const k of ks) {
       const r = chunkRect(m, k, OVERLAY_GROW);
       paintOverlay(m, d, r, color, border);
-      ctx.putImageData(this.img, 0, 0, r.x0 * SCALE, r.y0 * SCALE, (r.x1 - r.x0) * SCALE, (r.y1 - r.y0) * SCALE);
+      const dx = r.x0 * SCALE, dy = r.y0 * SCALE, dw = (r.x1 - r.x0) * SCALE, dh = (r.y1 - r.y0) * SCALE;
+      ctx.putImageData(this.img, 0, 0, dx, dy, dw, dh);
+      markPainted(this.canvas, { x: dx, y: dy, w: dw, h: dh });
     }
     this.repaints += ks.length;
   }

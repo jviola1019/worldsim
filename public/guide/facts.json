@@ -1,16 +1,16 @@
 {
  "generated": "2026-12-14",
  "totals": {
-  "srcFiles": 181,
-  "srcLines": 48019,
-  "testFiles": 116,
-  "testCases": 909
+  "srcFiles": 182,
+  "srcLines": 48073,
+  "testFiles": 117,
+  "testCases": 916
  },
  "folders": [
   {
    "name": "rendering",
-   "files": 59,
-   "lines": 21271,
+   "files": 60,
+   "lines": 21325,
    "deps": {
     "sim": 27,
     "world": 18,
@@ -900,7 +900,7 @@
   {
    "path": "src/rendering/closeLayer.ts",
    "folder": "rendering",
-   "lines": 328,
+   "lines": 331,
    "about": "The close layer (round 11 Task 7): at close zoom every tile is drawn at 32 px (CLOSE_PX), not only the city districts."
   },
   {
@@ -932,6 +932,12 @@
    "folder": "rendering",
    "lines": 81,
    "about": "Round 10 second addendum (Task 7): how effects move, kept apart from the renderer so it can be tested."
+  },
+  {
+   "path": "src/rendering/gl/canvasVersion.ts",
+   "folder": "rendering",
+   "lines": 44,
+   "about": "Per-canvas version and dirty rect for the WebGL composite: each bake site calls markPainted after it paints, and the GL side re-uploads only what takeDirty reports."
   },
   {
    "path": "src/rendering/gl/pick.ts",
@@ -1020,7 +1026,7 @@
   {
    "path": "src/rendering/overlays.ts",
    "folder": "rendering",
-   "lines": 246,
+   "lines": 249,
    "about": "Map overlay modes. Every color is computed from live simulation state."
   },
   {
@@ -1092,7 +1098,7 @@
   {
    "path": "src/rendering/terrainLayer.ts",
    "folder": "rendering",
-   "lines": 335,
+   "lines": 339,
    "about": "Static world layer, cached per 16x16-tile chunk."
   },
   {
@@ -1766,6 +1772,11 @@
    "path": "tests/rendering/cacheFreshness.test.ts",
    "cases": 2,
    "about": "Round 7 (\"recall cache for concepts\"): every concept that changes something the cached map draws must mark that place for redraw."
+  },
+  {
+   "path": "tests/rendering/canvasVersion.test.ts",
+   "cases": 7,
+   "about": "Canvas versions and dirty rects (the WebGL composite re-uploads only what changed)."
   },
   {
    "path": "tests/rendering/cityBlocks.test.ts",
