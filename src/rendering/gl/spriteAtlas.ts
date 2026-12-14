@@ -85,6 +85,7 @@ export class GLSpriteAtlas {
   private newPage(): WebGLTexture {
     const gl = this.gl;
     const tex = newTexture(gl);
+    setUploadFlags(gl);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, this.size, this.size, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
     return tex;
   }

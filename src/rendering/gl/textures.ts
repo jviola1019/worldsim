@@ -80,6 +80,16 @@ export function planUpload(
   return 'rect';
 }
 
+/**
+ * A dirty rect clipped to a w×h canvas, rounded outward to whole pixels. Null when nothing is left (zero-size, or fully
+ * outside): texSubImage2D cannot take it, and getImageData would throw or read nothing.
+ */
+export function clampRect(r: DirtyRect, w: number, h: number): DirtyRect | null {
+  const x0 = Math.max(0, Math.floor(r.x)), y0 = Math.max(0, Math.floor(r.y));
+  const x1 = Math.min(w, Math.ceil(r.x + r.w)), y1 = Math.min(h, Math.ceil(r.y + r.h));
+  return x1 > x0 && y1 > y0 ? { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } : null;
+}
+
 /** The upload flags every texture here relies on (pixelStorei is context state, so set them before each upload). */
 export function setUploadFlags(gl: WebGL2RenderingContext): void {
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
@@ -124,9 +134,12 @@ export class GLTextures {
     setUploadFlags(gl);
     if (plan === 'rect') {
       tex = prev!.tex;
-      const r = dirty as DirtyRect;
-      gl.bindTexture(gl.TEXTURE_2D, tex);
-      gl.texSubImage2D(gl.TEXTURE_2D, 0, r.x, r.y, gl.RGBA, gl.UNSIGNED_BYTE, c.getContext('2d')!.getImageData(r.x, r.y, r.w, r.h));
+      // an empty clamp has nothing to upload, but the version is still recorded below
+      const r = clampRect(dirty as DirtyRect, c.width, c.height);
+      if (r) {
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, r.x, r.y, gl.RGBA, gl.UNSIGNED_BYTE, c.getContext('2d')!.getImageData(r.x, r.y, r.w, r.h));
+      }
     } else {
       if (plan === 'alloc' && prev) gl.deleteTexture(prev.tex);
       tex = plan === 'alloc' ? newTexture(gl) : prev!.tex;

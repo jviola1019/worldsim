@@ -81,12 +81,36 @@ describe('frame eviction and upload plan (pure)', () => {
   });
 });
 
-/** Canvas stub: size, and getImageData for the rect upload. Identity is the Map key the classes use. */
+/** Canvas stub: size, and getImageData for the rect upload (each read is recorded in `reads`). Identity is the Map key. */
 function canvas(w: number, h: number): HTMLCanvasElement {
+  const reads: number[][] = [];
   const ctx = {
-    getImageData: (_x: number, _y: number, cw: number, ch: number) => ({ width: cw, height: ch, data: new Uint8ClampedArray(cw * ch * 4) }),
+    getImageData: (x: number, y: number, cw: number, ch: number) => {
+      reads.push([x, y, cw, ch]);
+      return { width: cw, height: ch, data: new Uint8ClampedArray(cw * ch * 4) };
+    },
   };
-  return { width: w, height: h, getContext: () => ctx } as unknown as HTMLCanvasElement;
+  return { width: w, height: h, getContext: () => ctx, reads } as unknown as HTMLCanvasElement;
+}
+const readsOf = (c: HTMLCanvasElement): number[][] => (c as unknown as { reads: number[][] }).reads;
+
+/** Every texImage2D / texSubImage2D in `calls` must follow a premultiplied, unflipped pixelStorei state. */
+function expectUploadFlags(calls: Call[]): number {
+  let premult = false;
+  let flipY = true;
+  let uploads = 0;
+  for (const c of calls) {
+    if (c.name === 'pixelStorei') {
+      if (c.args[0] === 'UNPACK_PREMULTIPLY_ALPHA_WEBGL') premult = c.args[1] === true;
+      if (c.args[0] === 'UNPACK_FLIP_Y_WEBGL') flipY = c.args[1] === true;
+    }
+    if (c.name === 'texImage2D' || c.name === 'texSubImage2D') {
+      uploads++;
+      expect(premult).toBe(true);
+      expect(flipY).toBe(false);
+    }
+  }
+  return uploads;
 }
 
 interface Call { name: string; args: unknown[] }
@@ -140,6 +164,62 @@ describe('GLTextures (call recording)', () => {
     tex.of(c, 2);
     expect(named('deleteTexture')).toHaveLength(1);
     expect(named('createTexture')).toHaveLength(2);
+  });
+
+  it('clips a rect partly outside the canvas to the canvas and uploads only that region', () => {
+    const { gl, named } = recordingGl();
+    const tex = new GLTextures(gl);
+    const c = canvas(32, 32);
+    tex.of(c, 0);
+    markPainted(c, { x: 20, y: 20, w: 20, h: 20 });
+    tex.of(c, 1);
+    expect(readsOf(c)).toEqual([[20, 20, 12, 12]]);
+    expect(named('texSubImage2D')[0].args.slice(2, 4)).toEqual([20, 20]);
+  });
+
+  it('skips a zero-size or fully-outside rect without reading or throwing, and records the version', () => {
+    const { gl, named } = recordingGl();
+    const tex = new GLTextures(gl);
+    const c = canvas(32, 32);
+    tex.of(c, 0);
+    // one of() per mark: markPainted unions marks between takes, so separate takes keep each rect on its own
+    markPainted(c, { x: 3, y: 3, w: 0, h: 0 });
+    expect(() => tex.of(c, 1)).not.toThrow();
+    markPainted(c, { x: 40, y: 40, w: 4, h: 4 });
+    expect(() => tex.of(c, 2)).not.toThrow();
+    markPainted(c, { x: -9, y: 0, w: 3, h: 2 });
+    expect(() => tex.of(c, 3)).not.toThrow();
+    expect(readsOf(c)).toEqual([]);
+    expect(named('texSubImage2D')).toHaveLength(0);
+    const before = named('texImage2D').length;
+    tex.of(c, 4); // version recorded: no further upload
+    expect(named('texImage2D')).toHaveLength(before);
+  });
+
+  it('rounds a fractional rect outward to whole pixels', () => {
+    const { gl, named } = recordingGl();
+    const tex = new GLTextures(gl);
+    const c = canvas(32, 32);
+    tex.of(c, 0);
+    markPainted(c, { x: 1.5, y: 2.2, w: 2.3, h: 1.1 });
+    tex.of(c, 1);
+    expect(readsOf(c)).toEqual([[1, 2, 3, 2]]);
+    expect(named('texSubImage2D')[0].args.slice(2, 4)).toEqual([1, 2]);
+  });
+
+  it('every upload path (alloc, rect, frameOf) runs after premultiplied, unflipped pixelStorei', () => {
+    const r = recordingGl();
+    const tex = new GLTextures(r.gl);
+    const c = canvas(8, 8);
+    tex.of(c, 0);
+    markPainted(c, { x: 0, y: 0, w: 2, h: 2 });
+    tex.of(c, 1);
+    expect(expectUploadFlags(r.calls)).toBe(2);
+
+    const s = recordingGl();
+    const ga = new GLSpriteAtlas(s.gl, fakeAtlas({ a: sheet(8, 8, 1) }), 64);
+    ga.frameOf('a', 0);
+    expect(expectUploadFlags(s.calls)).toBe(3); // page, white and sheet
   });
 
   it('sets the upload flags (premultiplied, no flip) and NEAREST, clamped, no mipmaps', () => {
