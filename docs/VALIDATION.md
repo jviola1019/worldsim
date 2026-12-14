@@ -2077,7 +2077,13 @@ screen 15–18 % at 1× (was 66–70 %) and 31–39 % at 4× (was 100 %). UI onl
 ### CI
 
 First run of the split workflow (run 49368521210, `32858f4`): unit-tests 7.5 min, browser (chromium) 8.0 min, browser
-(webkit) 11.7 min; 11.8 min end to end (the single job took 24–29 min). The Pages change is checked at the next deploy.
+(webkit) 11.7 min; 11.8 min end to end (the single job took 24–29 min).
+
+Merge run 49383679015 (`209c9f9`): unit-tests and chromium passed; webkit was cancelled at the 30-minute job limit
+because installing Playwright WebKit took 28.5 min on the runner (a download stall, not the tests: 53 checks passed in
+the last minute). The rerun passed in 10.3 min. Pages, first deploy with job-level concurrency: run 49394474110 built
+and deployed on its first attempt, and the second (skipped) run 49394757138 no longer cancelled it (it cancelled the
+deploy twice before). The live site serves `index-C2k_a1yD.js` / `index-ff4JToxG.css`, the same as the local build.
 
 ### Gate and state hash
 
