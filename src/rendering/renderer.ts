@@ -26,6 +26,7 @@ import { FxLayer } from './layers/fx';
 import { MarksLayer, type Brush } from './layers/marks';
 import { ScreenLayer } from './layers/screen';
 import type { View } from './layers/types';
+import { CanvasSink } from './layers/sink';
 import { unitScaleOf } from './layers/util';
 import { nextTier, stepFade, type Tier } from './tiers';
 import type { Quality } from './quality';
@@ -41,6 +42,8 @@ export class Renderer {
   close!: CloseLayer;
   overlay: OverlayLayer;
   ctx: CanvasRenderingContext2D;
+  /** The draw surface the sink layers paint through (one per renderer). */
+  private sink: CanvasSink;
   dpr = 1;
   time = 0;
   frameMs = 0;
@@ -84,6 +87,7 @@ export class Renderer {
   constructor(public canvas: HTMLCanvasElement, public sim: Sim, atlas?: Atlas) {
     this.atlas = atlas ?? new Atlas();
     this.ctx = canvas.getContext('2d', { alpha: false })!;
+    this.sink = new CanvasSink(this.ctx, this.atlas);
     this.overlay = new OverlayLayer(sim);
     this.overlayPass = new OverlayPass(sim, this.overlay);
     this.animated = new AnimatedLayer(sim, this.atlas);
@@ -130,7 +134,7 @@ export class Renderer {
   frame(dt: number): void {
     const t0 = performance.now();
     this.time += dt;
-    const { ctx, cam } = this;
+    const { ctx, cam, sink } = this;
     const m = this.sim.w.map;
     cam.clamp(m.w, m.h);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -157,8 +161,8 @@ export class Renderer {
     const closeUp = view.tier === 'close';
     this.unitScale = unitScaleOf(view);
     this.actors.peopleHits = []; // only what this frame draws can be tapped
-    this.setData('unpainted', String(this.pass('ground', () => this.ground.draw(ctx, view))));
-    this.pass('closeTier.draw', () => this.closeTier.draw(ctx, view));
+    this.setData('unpainted', String(this.pass('ground', () => this.ground.draw(sink, view))));
+    this.pass('closeTier.draw', () => this.closeTier.draw(sink, view));
     this.cityChunksDrawn = this.closeTier.drawn;
     this.setData('cityChunks', String(this.cityChunksDrawn));
     // the zoom the frame was drawn at (screen px per tile): the e2e test zooms to a measured threshold, not a guess
@@ -166,18 +170,18 @@ export class Renderer {
     this.setData('tier', view.tier);
     this.setData('overviewRepaints', String(this.layer.overviewRepaints));
     this.setData('overlayRepaints', String(this.overlay.repaints));
-    this.pass('overlay', () => this.overlayPass.draw(ctx, view));
+    this.pass('overlay', () => this.overlayPass.draw(sink, ctx, view));
     if (!far) {
-      this.pass('animated', () => this.animated.draw(ctx, view));
-      if (closeUp) this.pass('closeTier.drawDetails', () => this.closeTier.drawDetails(ctx, view));
-      this.pass('walkers', () => this.actors.drawWalkers(ctx, view));
-      this.pass('traffic', () => this.traffic.draw(ctx, view));
-      this.pass('agents', () => this.actors.drawAgents(ctx, view));
-      this.pass('armies', () => this.actors.drawArmies(ctx, view));
-      this.pass('monsters', () => this.actors.drawMonsters(ctx, view));
+      this.pass('animated', () => this.animated.draw(sink, view));
+      if (closeUp) this.pass('closeTier.drawDetails', () => this.closeTier.drawDetails(sink, view));
+      this.pass('walkers', () => this.actors.drawWalkers(sink, view));
+      this.pass('traffic', () => this.traffic.draw(sink, view));
+      this.pass('agents', () => this.actors.drawAgents(sink, view));
+      this.pass('armies', () => this.actors.drawArmies(sink, view));
+      this.pass('monsters', () => this.actors.drawMonsters(sink, view));
       this.pass('weather', () => this.traffic.drawWeather(ctx, view));
     } else {
-      this.pass('armies', () => this.actors.drawArmies(ctx, view));
+      this.pass('armies', () => this.actors.drawArmies(sink, view));
     }
     this.pass('fx', () => this.fx.draw(ctx, view));
     this.pass('marks', () => this.marks.draw(ctx, view));

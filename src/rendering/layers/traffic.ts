@@ -14,9 +14,10 @@ import { BlockPlans, motionTime, DETAIL } from '../cityLayer';
 import { streetPoint } from '../cityBlocks';
 import { B, eraToTier } from '../../civilizations/buildingTypes';
 import type { Layer, View } from './types';
-import { frameIdx, drawScaled, unitScaleOf } from './util';
+import { frameIdx, unitScaleOf } from './util';
+import type { DrawSink } from './sink';
 
-export class TrafficLayer implements Layer {
+export class TrafficLayer implements Layer<DrawSink> {
   constructor(public sim: Sim, public atlas: Atlas, private plans: BlockPlans) {}
 
   setSim(sim: Sim): void {
@@ -24,12 +25,11 @@ export class TrafficLayer implements Layer {
   }
 
   /** Vehicles drawn from real infrastructure: trains on built railways, cars on highways, ships on sea routes, aircraft between airports. */
-  draw(ctx: CanvasRenderingContext2D, view: View): void {
+  draw(out: DrawSink, view: View): void {
     const tilePx = view.tilePx;
     if (tilePx < 4) return;
     const vis = view.vis;
     const time = motionTime(view.t, view.reduceMotion); // under reduce motion: steps once a second
-    const { atlas } = this;
     const w = this.sim.w;
     const m = w.map;
     // ships along active sea trade routes
@@ -45,7 +45,7 @@ export class TrafficLayer implements Layer {
         if (x < vis[0] || x > vis[2] || y < vis[1] || y > vis[3] || !m.isWater(i)) continue;
         const naval = civ?.caps.navalTier ?? 3;
         const id = naval >= 6 ? 'veh.cargo' : naval >= 5 ? 'veh.steamship' : naval >= 4 ? 'veh.galleon' : 'veh.cog';
-        atlas.draw(ctx, id, x * TILE + 4, y * TILE + 6, frameIdx(view, 3), civ?.color);
+        out.sprite(id, x * TILE + 4, y * TILE + 6, frameIdx(view, 3), civ?.color);
       }
     }
     if (tilePx < 7) return;
@@ -59,7 +59,7 @@ export class TrafficLayer implements Layer {
         const t = time * 0.8 + s.id;
         const dx = Math.cos(t * 0.3) * s.radius;
         const ri = m.idx(Math.max(0, Math.min(m.w - 1, Math.round(s.x + dx))), s.y);
-        if (m.railTier(ri)) atlas.draw(ctx, train, (s.x + dx) * TILE, s.y * TILE + 5, frameIdx(view, 4), civ.color, Math.sin(t * 0.3) > 0);
+        if (m.railTier(ri)) out.sprite(train, (s.x + dx) * TILE, s.y * TILE + 5, frameIdx(view, 4), civ.color, Math.sin(t * 0.3) > 0);
       }
       // street traffic of the era: porters and carts, horses and buggies, trams, cars and buses, hovercars
       if (civ.caps.roadTier >= 1 && s.pop > 2000 && !view.reduceMotion) {
@@ -78,7 +78,7 @@ export class TrafficLayer implements Layer {
           const veh = vehicleSprite('road', civ.caps, tier, s.id * 7 + k, style);
           if (!veh || !(m.roadTier(i) || m.bld[i])) continue;
           if (view.tier !== 'close') {
-            drawScaled(ctx, atlas, veh, x * TILE, y * TILE, frameIdx(view, 4, k), civ.color, Math.sin(t) > 0, 0.5);
+            out.spriteScaled(veh, x * TILE, y * TILE, frameIdx(view, 4, k), civ.color, Math.sin(t) > 0, 0.5);
             continue;
           }
           // close-up: in the lanes of the city's streets, at street scale
@@ -88,7 +88,7 @@ export class TrafficLayer implements Layer {
             const p = plan && streetPoint(plan, hh, time * 0.05 * (1 + (hh % 2)) + (hh % 89) / 89, true);
             if (!p) continue;
             const tx = m.xOf(i), ty = m.yOf(i);
-            drawScaled(ctx, atlas, veh, tx * TILE + p.x / DETAIL, ty * TILE + (p.y + 1) / DETAIL, frameIdx(view, 4, k), civ.color, p.horiz ? (hh & 1) === 1 : false, unitScaleOf(view) * 0.9);
+            out.spriteScaled(veh, tx * TILE + p.x / DETAIL, ty * TILE + (p.y + 1) / DETAIL, frameIdx(view, 4, k), civ.color, p.horiz ? (hh & 1) === 1 : false, unitScaleOf(view) * 0.9);
           }
         }
       }
@@ -96,11 +96,11 @@ export class TrafficLayer implements Layer {
         const t = (time * 0.05 + s.id * 0.37) % 1;
         const x = s.x + (t - 0.5) * 40;
         const y = s.y - 6 + Math.sin(t * 6) * 2;
-        atlas.draw(ctx, vehicleSprite('air', civ.caps, eraToTier(civ.era), s.id) ?? 'veh.biplane', x * TILE, y * TILE, frameIdx(view, 6), civ.color);
+        out.sprite(vehicleSprite('air', civ.caps, eraToTier(civ.era), s.id) ?? 'veh.biplane', x * TILE, y * TILE, frameIdx(view, 6), civ.color);
       }
       if (civ.caps.spaceTier >= 1 && s.bld[B.SPACEPORT]) {
         const cycle = (time * 0.1 + s.id) % 6;
-        if (cycle < 1.5) atlas.draw(ctx, 'veh.rocket', (s.x + 1) * TILE, s.y * TILE - cycle * 60, frameIdx(view, 8), civ.color);
+        if (cycle < 1.5) out.sprite('veh.rocket', (s.x + 1) * TILE, s.y * TILE - cycle * 60, frameIdx(view, 8), civ.color);
       }
     }
   }

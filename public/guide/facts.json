@@ -1,16 +1,16 @@
 {
  "generated": "2026-12-14",
  "totals": {
-  "srcFiles": 179,
-  "srcLines": 47923,
-  "testFiles": 114,
-  "testCases": 893
+  "srcFiles": 180,
+  "srcLines": 47970,
+  "testFiles": 115,
+  "testCases": 900
  },
  "folders": [
   {
    "name": "rendering",
-   "files": 57,
-   "lines": 21188,
+   "files": 58,
+   "lines": 21235,
    "deps": {
     "sim": 27,
     "world": 18,
@@ -936,7 +936,7 @@
   {
    "path": "src/rendering/layers/actors.ts",
    "folder": "rendering",
-   "lines": 270,
+   "lines": 267,
    "about": "Round 11 Foundations, the renderer split: the living things and the agents."
   },
   {
@@ -948,7 +948,7 @@
   {
    "path": "src/rendering/layers/close.ts",
    "folder": "rendering",
-   "lines": 103,
+   "lines": 102,
    "about": "The close layer's draw (round 11 Task 7; was the round 6 city blocks): every visible chunk at 32 px per tile, faded by the timed close tier (tiers.ts), and the city details over the map (chimney smoke, flags)."
   },
   {
@@ -960,7 +960,7 @@
   {
    "path": "src/rendering/layers/ground.ts",
    "folder": "rendering",
-   "lines": 67,
+   "lines": 69,
    "about": "Round 11 Foundations, the renderer split: the ground."
   },
   {
@@ -972,7 +972,7 @@
   {
    "path": "src/rendering/layers/overlay.ts",
    "folder": "rendering",
-   "lines": 71,
+   "lines": 73,
    "about": "Round 11 Foundations, the renderer split: the map overlay (its canvas refreshed every 0.4 s) and the trade routes."
   },
   {
@@ -980,6 +980,12 @@
    "folder": "rendering",
    "lines": 152,
    "about": "Round 11 Foundations, the renderer split: the screen-space layer, drawn last in CSS px: the aurora band, the town and nation labels (fading under tall effects) and the full-screen flash tint."
+  },
+  {
+   "path": "src/rendering/layers/sink.ts",
+   "folder": "rendering",
+   "lines": 52,
+   "about": "Round 11 WebGL step 1: the draw surface the layers paint through."
   },
   {
    "path": "src/rendering/layers/traffic.ts",
@@ -990,13 +996,13 @@
   {
    "path": "src/rendering/layers/types.ts",
    "folder": "rendering",
-   "lines": 33,
+   "lines": 34,
    "about": "Round 11 Foundations: the frame view every layer draws from, and the layer contract."
   },
   {
    "path": "src/rendering/layers/util.ts",
    "folder": "rendering",
-   "lines": 38,
+   "lines": 28,
    "about": "Helpers shared by the layers (moved from renderer.ts unchanged)."
   },
   {
@@ -1068,7 +1074,7 @@
   {
    "path": "src/rendering/renderer.ts",
    "folder": "rendering",
-   "lines": 251,
+   "lines": 255,
    "about": "Frame renderer: the frame loop and the public API."
   },
   {
@@ -1839,6 +1845,11 @@
    "path": "tests/rendering/silhouette.test.ts",
    "cases": 10,
    "about": "Round 11 Foundations, Task 8: city silhouettes at the far tier."
+  },
+  {
+   "path": "tests/rendering/sink.test.ts",
+   "cases": 7,
+   "about": "Round 11 WebGL step 1: CanvasSink must make the same 2D context calls as the direct code it replaces."
   },
   {
    "path": "tests/rendering/sprites.test.ts",

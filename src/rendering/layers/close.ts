@@ -13,10 +13,11 @@ import { isDetailTile } from '../cityBlocks';
 import { BUILDINGS } from '../../civilizations/buildings';
 import { B } from '../../civilizations/buildingTypes';
 import type { DataSink, Layer, View } from './types';
+import type { DrawSink } from './sink';
 import { frameIdx, unitScaleOf } from './util';
 
 /** The close layer over the map: the baked chunks at the close cross-fade, and the details (smoke, flags). */
-export class CloseTierLayer implements Layer {
+export class CloseTierLayer implements Layer<DrawSink> {
   /** Close chunks drawn in the last frame (0 when the close tier is off); the renderer reads it for the e2e test. */
   drawn = 0;
   private cityYear = -1;
@@ -26,13 +27,13 @@ export class CloseTierLayer implements Layer {
   constructor(public sim: Sim, public atlas: Atlas, private close: CloseLayer, private set: DataSink) {}
 
   /** The close chunks, at the timed cross-fade alpha (drawn only once the close tier has begun to fade in). */
-  draw(ctx: CanvasRenderingContext2D, view: View): void {
-    if (view.closeAlpha > 0) this.drawChunks(ctx, view, view.closeAlpha);
+  draw(out: DrawSink, view: View): void {
+    if (view.closeAlpha > 0) this.drawChunks(out, view, view.closeAlpha);
     else this.drawn = 0;
   }
 
   /** The visible chunks (baked nearest the centre first, a few per frame), drawn over the map at the given alpha. */
-  private drawChunks(ctx: CanvasRenderingContext2D, view: View, alpha: number): void {
+  private drawChunks(out: DrawSink, view: View, alpha: number): void {
     const { cam } = view;
     const m = this.sim.w.map;
     if (this.sim.year !== this.cityYear) {
@@ -45,8 +46,7 @@ export class CloseTierLayer implements Layer {
     const d2 = (k: number) => ((k % this.close.cx) - ccx) ** 2 + (Math.floor(k / this.close.cx) - ccy) ** 2;
     const nearest = wanted.sort((a, b) => d2(a) - d2(b));
     this.close.refresh(nearest, this.close.budget, view.quality, view.t * 1000);
-    ctx.save();
-    ctx.globalAlpha = alpha;
+    out.alpha = alpha;
     const pad = DPAD / DETAIL; // the overhang, in world px (the canvas holds it in detail px)
     let drawn = 0, pending = 0;
     // top to bottom: a lower chunk's overhang (tall landmarks) must land on top of the chunk above it
@@ -56,9 +56,9 @@ export class CloseTierLayer implements Layer {
       drawn++;
       const x = (k % this.close.cx) * DCHUNK * TILE;
       const y = Math.floor(k / this.close.cx) * DCHUNK * TILE;
-      ctx.drawImage(c, x, y - pad, DCHUNK * TILE, DCHUNK * TILE + pad);
+      out.image(c, 0, 0, c.width, c.height, x, y - pad, DCHUNK * TILE, DCHUNK * TILE + pad);
     }
-    ctx.restore();
+    out.alpha = 1;
     this.drawn = drawn;
     this.set('cityPending', String(pending));
     this.set('cityRedraws', String(this.close.redraws));
@@ -72,8 +72,7 @@ export class CloseTierLayer implements Layer {
    * Round 9, the close zoom: chimney smoke over industry and power districts, flags in the nation's colours over
    * palaces, temples and civic districts. Animated; a still frame under Reduce motion.
    */
-  drawDetails(ctx: CanvasRenderingContext2D, view: View): void {
-    const { atlas } = this;
+  drawDetails(out: DrawSink, view: View): void {
     const m = this.sim.w.map;
     const [x0, y0, x1, y1] = view.vis;
     const k = unitScaleOf(view);
@@ -87,13 +86,13 @@ export class CloseTierLayer implements Layer {
         const bx = x * TILE + 2 + (h % 4), by = y * TILE + 2;
         if (def.category === 'industry' || def.category === 'energy') {
           if (def.id === B.SOLAR || def.id === B.WIND || (h & 1) || view.quality === 'low') continue; // every other chimney, light wisps; Low: none
-          ctx.globalAlpha = 0.55;
-          atlas.draw(ctx, 'fx.smoke', bx, by, view.reduceMotion ? 0 : frameIdx(view, 2, h % 7), undefined, false, false, k * 0.4);
-          ctx.globalAlpha = 1;
+          out.alpha = 0.55;
+          out.sprite('fx.smoke', bx, by, view.reduceMotion ? 0 : frameIdx(view, 2, h % 7), undefined, false, false, k * 0.4);
+          out.alpha = 1;
           n++;
         } else if (def.id === B.PALACE || def.id === B.TEMPLE || def.id === B.UNIVERSITY || def.category === 'civic' && (h & 3) === 0) {
           const own = m.owner[i] ? this.sim.w.civs.get(m.owner[i])?.color : undefined;
-          atlas.draw(ctx, 'fx.flag', bx + 3, by + 2, view.reduceMotion ? 0 : frameIdx(view, 3, h % 5), own, false, false, k);
+          out.sprite('fx.flag', bx + 3, by + 2, view.reduceMotion ? 0 : frameIdx(view, 3, h % 5), own, false, false, k);
           n++;
         }
       }

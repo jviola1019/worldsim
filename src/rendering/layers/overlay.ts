@@ -6,9 +6,11 @@ import type { Sim } from '../../sim/context';
 import { TILE } from '../camera';
 import { CHUNK } from '../../sim/context';
 import type { OverlayLayer } from '../overlays';
-import type { Layer, View } from './types';
+import type { View } from './types';
+import type { DrawSink } from './sink';
 
-export class OverlayPass implements Layer {
+/** Not a Layer: the trade routes take the raw ctx as well as the sink (the one exception). */
+export class OverlayPass {
   private timer = 0;
 
   constructor(public sim: Sim, public overlay: OverlayLayer) {}
@@ -19,7 +21,7 @@ export class OverlayPass implements Layer {
     this.overlay = overlay;
   }
 
-  draw(ctx: CanvasRenderingContext2D, view: View): void {
+  draw(out: DrawSink, ctx: CanvasRenderingContext2D, view: View): void {
     const m = this.sim.w.map;
     // every frame repaints at most zoneLimit changed zones (2026-12-10: a 0.4 s burst of every dirty zone was an 89 ms
     // frame on the emulated phone); the rolling safety sweep stays on its 0.4 s timer
@@ -27,7 +29,7 @@ export class OverlayPass implements Layer {
     const due = this.timer <= 0;
     if (due) this.timer = 0.4;
     if (this.overlay.mode !== 'terrain') this.overlay.update(false, view.quality, this.inView(view), due, OverlayPass.zoneLimit(view.quality));
-    if (this.overlay.mode !== 'terrain') ctx.drawImage(this.overlay.canvas, 0, 0, m.w * TILE, m.h * TILE);
+    if (this.overlay.mode !== 'terrain') out.image(this.overlay.canvas, 0, 0, this.overlay.canvas.width, this.overlay.canvas.height, 0, 0, m.w * TILE, m.h * TILE);
     if (this.overlay.mode === 'trade') this.drawTradeRoutes(ctx);
   }
 

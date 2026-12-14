@@ -10,8 +10,13 @@ import { sweepSize } from '../../src/rendering/overlays';
 import { CloseLayer, LOW_REBAKE_MS, rebakeAllowed } from '../../src/rendering/closeLayer';
 import { makeSim } from '../helpers';
 import { TerrainLayer } from '../../src/rendering/terrainLayer';
+import { CanvasSink } from '../../src/rendering/layers/sink';
 
 const map = { w: 64, h: 64 };
+
+/** The layers draw through a DrawSink: the fake ctx is wrapped in the Canvas sink (the atlas is unused by images). */
+const sinkOf = (ctx: any) => new CanvasSink(ctx, {} as any);
+const fake = () => ({ drawImage: () => {} });
 
 /** The ground pass over a 400x800 view at mid zoom; returns the bake budget of each refresh call. */
 function groundBudgets(quality: 'low' | 'high'): number[] {
@@ -29,7 +34,7 @@ function groundBudgets(quality: 'low' | 'high'): number[] {
   cam.resize(400, 800);
   cam.zoom = 1;
   const ctx = { drawImage: () => {} };
-  ground.draw(ctx as any, { cam, tier: 'mid', tilePx: 8, closeAlpha: 0, quality } as any);
+  ground.draw(sinkOf(ctx), { cam, tier: 'mid', tilePx: 8, closeAlpha: 0, quality } as any);
   return budgets;
 }
 
@@ -62,7 +67,7 @@ describe('overlay pass: the rolling sweep', () => {
     const overlay = { mode: 'political', canvas: {}, update: (_f: boolean, q: string) => quals.push(q) };
     const pass = new OverlayPass({ w: { map } } as any, overlay as any);
     const ctx = { drawImage: () => {} };
-    pass.draw(ctx as any, { dt: 1, quality: 'low', cam: midCam() } as any);
+    pass.draw(sinkOf(ctx), ctx as any, { dt: 1, quality: 'low', cam: midCam() } as any);
     expect(quals).toEqual(['low']);
   });
 });
@@ -81,7 +86,7 @@ describe('overlay pass: only zones in view (plus one chunk) are repainted (2026-
     let inView: ((k: number) => boolean) | undefined;
     const overlay = { mode: 'political', canvas: {}, update: (_f: boolean, _q: string, v?: (k: number) => boolean) => { inView = v; } };
     const sim = { w: { map }, chunksX: 4, chunksY: 4 }; // 64 / CHUNK 16
-    new OverlayPass(sim as any, overlay as any).draw({ drawImage: () => {} } as any, { dt: 1, quality: 'high', cam: midCam(), tier: 'close' } as any);
+    new OverlayPass(sim as any, overlay as any).draw(sinkOf(fake()), fake() as any, { dt: 1, quality: 'high', cam: midCam(), tier: 'close' } as any);
     expect(inView).toBeTypeOf('function');
     const zoom = (k: number) => inView!(k);
     expect(zoom(0)).toBe(true); // the chunk under the view
@@ -94,7 +99,7 @@ describe('overlay pass: only zones in view (plus one chunk) are repainted (2026-
     const overlay = { mode: 'political', canvas: {}, update: (_f: boolean, _q: string, v?: (k: number) => boolean) => { inView = v; } };
     const big = { w: 256, h: 256 };
     const cam = new Camera(); cam.resize(400, 800); cam.zoom = 5; cam.x = 8 * 8; cam.y = 8 * 8; // 40 px per tile, top-left corner
-    new OverlayPass({ w: { map: big }, chunksX: 16, chunksY: 16 } as any, overlay as any).draw({ drawImage: () => {} } as any, { dt: 1, quality: 'high', cam, tier: 'close' } as any);
+    new OverlayPass({ w: { map: big }, chunksX: 16, chunksY: 16 } as any, overlay as any).draw(sinkOf(fake()), fake() as any, { dt: 1, quality: 'high', cam, tier: 'close' } as any);
     expect(inView!(0)).toBe(true);
     expect(inView!(15)).toBe(false); // top-right chunk
     expect(inView!(15 * 16 + 15)).toBe(false); // bottom-right chunk
@@ -195,7 +200,7 @@ describe('overlay pass: repaints spread over frames (2026-12-10 frame budget)', 
     const calls: Call[] = [];
     const overlay = { mode: 'political', canvas: {}, update: (_f: boolean, _q: string, _v: unknown, sweepDue: boolean, limit: number) => { calls.push({ sweepDue, limit }); } };
     const pass = new OverlayPass({ w: { map }, chunksX: 4, chunksY: 4 } as any, overlay as any);
-    for (let k = 0; k < frames; k++) pass.draw({ drawImage: () => {} } as any, { dt, quality, cam: midCam(), tier: 'mid' } as any);
+    for (let k = 0; k < frames; k++) pass.draw(sinkOf(fake()), fake() as any, { dt, quality, cam: midCam(), tier: 'mid' } as any);
     return calls;
   }
   it('updates every frame with a zone limit (Low 3, High 8); the safety sweep stays on the 0.4 s timer', () => {

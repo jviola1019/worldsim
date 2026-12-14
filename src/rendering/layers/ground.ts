@@ -9,21 +9,23 @@ import { TILE } from '../camera';
 import { TerrainLayer, PAD } from '../terrainLayer';
 import type { CloseLayer } from '../closeLayer';
 import type { Layer, View } from './types';
+import type { DrawSink } from './sink';
 import { visibleMapChunks } from './util';
 
-export class GroundLayer implements Layer {
+export class GroundLayer implements Layer<DrawSink> {
   constructor(public sim: Sim, public atlas: Atlas, public layer: TerrainLayer, private close: CloseLayer) {}
 
   /** Returns the `unpainted` count: visible chunk rectangles that no ground source drew this frame. */
-  draw(ctx: CanvasRenderingContext2D, view: View): number {
+  draw(out: DrawSink, view: View): number {
     const m = this.sim.w.map;
     if (view.tier === 'far') {
       this.layer.updateOverview();
-      ctx.drawImage(this.layer.overview, 0, 0, m.w * TILE, m.h * TILE);
+      const o = this.layer.overview;
+      out.image(o, 0, 0, o.width, o.height, 0, 0, m.w * TILE, m.h * TILE);
       return 0;
     }
     // at full close alpha the close chunks paint over the mid ground: a covered chunk is skipped (it still counts as painted)
-    return this.drawChunks(ctx, view, view.closeAlpha >= 1 ? (k) => this.close.readyForMapChunk(k) : () => false);
+    return this.drawChunks(out, view, view.closeAlpha >= 1 ? (k) => this.close.readyForMapChunk(k) : () => false);
   }
 
   /** Terrain chunks baked per frame: four, or one at Low (Task 12; each bake is the pass's cost, High is unchanged). */
@@ -32,7 +34,7 @@ export class GroundLayer implements Layer {
   }
 
   /** `covered(k)`: map chunk k is painted by the close layer this frame, so the mid chunk is not drawn. */
-  private drawChunks(ctx: CanvasRenderingContext2D, view: View, covered: (k: number) => boolean): number {
+  private drawChunks(out: DrawSink, view: View, covered: (k: number) => boolean): number {
     let unpainted = 0;
     const { cam } = view;
     const m = this.sim.w.map;
@@ -52,13 +54,13 @@ export class GroundLayer implements Layer {
       const y = Math.floor(k / cxN) * CHUNK * TILE;
       const c = this.layer.get(k);
       if (c) {
-        ctx.drawImage(c, x, y - PAD);
+        out.image(c, 0, 0, c.width, c.height, x, y - PAD, c.width, c.height);
         this.layer.touch(k);
       } else {
         // not yet drawn: show the overview patch (an unsized overview paints nothing: counted as unpainted)
         this.layer.updateOverview();
         if (this.layer.overview.width === 0) { unpainted++; continue; }
-        ctx.drawImage(this.layer.overview, k % cxN * CHUNK, Math.floor(k / cxN) * CHUNK, CHUNK, CHUNK, x, y, CHUNK * TILE, CHUNK * TILE);
+        out.image(this.layer.overview, k % cxN * CHUNK, Math.floor(k / cxN) * CHUNK, CHUNK, CHUNK, x, y, CHUNK * TILE, CHUNK * TILE);
       }
     }
     return unpainted;

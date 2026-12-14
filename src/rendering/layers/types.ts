@@ -23,8 +23,9 @@ export interface View {
   dpr: number;
 }
 
-export interface Layer {
-  draw(ctx: CanvasRenderingContext2D, view: View): void;
+/** A layer draws into a target: a DrawSink for the sink layers, the raw 2D context for the rest (T defaults to the ctx). */
+export interface Layer<T = CanvasRenderingContext2D> {
+  draw(target: T, view: View): void;
   invalidate?(chunk: number): void;
 }
 

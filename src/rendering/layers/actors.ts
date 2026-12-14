@@ -14,7 +14,8 @@ import { flagCanvas } from '../flag';
 import { SPECIES_BY_KEY, MONSTERS } from '../../ecology/species';
 import { eraToTier } from '../../civilizations/buildingTypes';
 import type { View } from './types';
-import { frameIdx, drawScaled, unitScaleOf } from './util';
+import { frameIdx, unitScaleOf } from './util';
+import type { DrawSink } from './sink';
 import { lowSkips } from '../quality';
 
 const SOLDIER_MAX = 12;
@@ -35,20 +36,20 @@ export class ActorsLayer {
    * Walkers, herds and bands near the ground (the walkers stop under Reduce motion until the close-up, where people
    * are always drawn).
    */
-  drawWalkers(ctx: CanvasRenderingContext2D, view: View): void {
+  drawWalkers(out: DrawSink, view: View): void {
     if (view.tilePx < 4.5) return;
     // up close people are always drawn (standing still under Reduce motion); farther out, walkers stop under Reduce motion
-    if (!view.reduceMotion || view.tier === 'close') this.drawAmbient(ctx, view);
-    this.drawHerds(ctx, view);
-    this.drawBands(ctx, view);
+    if (!view.reduceMotion || view.tier === 'close') this.drawAmbient(out, view);
+    this.drawHerds(out, view);
+    this.drawBands(out, view);
   }
 
   /** Ambient citizens near settlements: visual representation of population (not simulated individuals). */
   /** Below the close-up, townsfolk at half size; in the close-up, real people and crowds at a readable size (drawPeople). */
-  private drawAmbient(ctx: CanvasRenderingContext2D, view: View): void {
+  private drawAmbient(out: DrawSink, view: View): void {
     const tilePx = view.tilePx;
     if (tilePx < 9) return;
-    if (view.tier === 'close') { this.drawPeople(ctx, view); return; }
+    if (view.tier === 'close') { this.drawPeople(out, view); return; }
     if (view.reduceMotion) return;
     const { atlas } = this;
     const w = this.sim.w;
@@ -66,7 +67,7 @@ export class ActorsLayer {
         const wx = (s.x + 0.5 + Math.cos(ang) * rad) * TILE;
         const wy = (s.y + 0.5 + Math.sin(ang) * rad * 0.8) * TILE;
         const job = workSprite(s.employment, tier, civ?.caps.landTier ?? 0, h);
-        drawScaled(ctx, atlas, atlas.has(job) ? job : 'unit.citizen.0', wx, wy, frameIdx(view, 4, k), civ?.color, Math.sin(ang) > 0, 0.5);
+        out.spriteScaled(atlas.has(job) ? job : 'unit.citizen.0', wx, wy, frameIdx(view, 4, k), civ?.color, Math.sin(ang) > 0, 0.5);
       }
     }
   }
@@ -76,7 +77,7 @@ export class ActorsLayer {
    * notable residents of a big city walk its streets, with representative townsfolk sampled from the city's real
    * employment around them, all at a readable size. Reduce motion: they stand still.
    */
-  private drawPeople(ctx: CanvasRenderingContext2D, view: View): void {
+  private drawPeople(out: DrawSink, view: View): void {
     const { atlas } = this;
     const w = this.sim.w;
     const m = w.map;
@@ -100,10 +101,10 @@ export class ActorsLayer {
         if (!pos) continue;
         const id = p ? personSprite(p, this.sim.year, tier, land, (hh) => workSprite(s.employment, tier, land, hh)) : workSprite(s.employment, tier, land, h);
         const size = p ? personSize(p, this.sim.year) : 1;
-        drawScaled(ctx, atlas, atlas.has(id) ? id : 'unit.citizen.0', pos.x, pos.y, view.reduceMotion ? 0 : frameIdx(view, 4, n), civ?.color, pos.flip, k * size);
+        out.spriteScaled(atlas.has(id) ? id : 'unit.citizen.0', pos.x, pos.y, view.reduceMotion ? 0 : frameIdx(view, 4, n), civ?.color, pos.flip, k * size);
         if (p) {
           this.peopleHits.push({ x: pos.x, y: pos.y, id: p.id });
-          if (p.role !== 'commoner') atlas.draw(ctx, 'fx.star', pos.x, pos.y - 13 * k, 0, undefined, false, false, k * 0.8); // a notable person
+          if (p.role !== 'commoner') out.sprite('fx.star', pos.x, pos.y - 13 * k, 0, undefined, false, false, k * 0.8); // a notable person
         }
         drawn++;
       }
@@ -149,8 +150,7 @@ export class ActorsLayer {
     return best;
   }
 
-  private drawHerds(ctx: CanvasRenderingContext2D, view: View): void {
-    const { atlas } = this;
+  private drawHerds(out: DrawSink, view: View): void {
     const [x0, y0, x1, y1] = view.vis;
     for (const h of this.sim.w.herds.values()) {
       if (h.x < x0 || h.x > x1 + 1 || h.y < y0 || h.y > y1 + 1) continue;
@@ -164,12 +164,12 @@ export class ActorsLayer {
         if (view.quality === 'low' && lowSkips(hash3(h.id, k, 1))) continue;
         const ox = ((hash3(h.id, k, 1) % 7) - 3) * 1.5 * spread;
         const oy = ((hash3(h.id, k, 2) % 5) - 2) * 1.2 * spread;
-        atlas.draw(ctx, sp.sprite, h.x * TILE + ox, h.y * TILE + oy, frameIdx(view, 4, k + h.id), undefined, h.tx < h.x, false, unitScaleOf(view));
+        out.sprite(sp.sprite, h.x * TILE + ox, h.y * TILE + oy, frameIdx(view, 4, k + h.id), undefined, h.tx < h.x, false, unitScaleOf(view));
       }
     }
   }
 
-  private drawBands(ctx: CanvasRenderingContext2D, view: View): void {
+  private drawBands(out: DrawSink, view: View): void {
     const { atlas } = this;
     const w = this.sim.w;
     const [x0, y0, x1, y1] = view.vis;
@@ -185,7 +185,7 @@ export class ActorsLayer {
           const ox = ((hash3(p.id, 1, 1) % 11) - 5) * 1.6, oy = ((hash3(p.id, 2, 2) % 9) - 4) * 1.3;
           const id = personSprite(p, this.sim.year, 0, 0, () => 'unit.farmer');
           const x = b.x * TILE + ox, y = b.y * TILE + oy;
-          drawScaled(ctx, atlas, atlas.has(id) ? id : sprite, x, y, frameIdx(view, 4, n), civ?.color, b.tx < b.x, k * personSize(p, this.sim.year));
+          out.spriteScaled(atlas.has(id) ? id : sprite, x, y, frameIdx(view, 4, n), civ?.color, b.tx < b.x, k * personSize(p, this.sim.year));
           this.peopleHits.push({ x, y, id: p.id });
         });
         continue;
@@ -194,12 +194,12 @@ export class ActorsLayer {
       for (let k = 0; k < n; k++) {
         const ox = ((hash3(b.id, k, 1) % 9) - 4) * 1.6;
         const oy = ((hash3(b.id, k, 2) % 7) - 3) * 1.2;
-        atlas.draw(ctx, sprite, b.x * TILE + ox, b.y * TILE + oy, frameIdx(view, 4, k), civ?.color, b.tx < b.x, false, unitScaleOf(view));
+        out.sprite(sprite, b.x * TILE + ox, b.y * TILE + oy, frameIdx(view, 4, k), civ?.color, b.tx < b.x, false, unitScaleOf(view));
       }
     }
   }
 
-  drawAgents(ctx: CanvasRenderingContext2D, view: View): void {
+  drawAgents(out: DrawSink, view: View): void {
     const { atlas } = this;
     const w = this.sim.w;
     const [x0, y0, x1, y1] = view.vis;
@@ -210,12 +210,11 @@ export class ActorsLayer {
       const id = onWater ? (civ && civ.caps.navalTier >= 5 ? 'veh.steamship' : 'veh.caravel') : a.kind === 'refugee' || a.kind === 'migrant' ? 'unit.refugee' : a.kind === 'colonist' ? 'unit.settler' : `unit.${a.kind}`;
       const next = a.path[Math.min(a.path.length - 1, a.pathPos + 1)];
       const flip = next !== undefined && w.map.xOf(next) + 0.5 < a.x;
-      atlas.draw(ctx, atlas.has(id) ? id : 'unit.settler', a.x * TILE, a.y * TILE, frameIdx(view, 5, a.id), civ?.color, flip, false, unitScaleOf(view));
+      out.sprite(atlas.has(id) ? id : 'unit.settler', a.x * TILE, a.y * TILE, frameIdx(view, 5, a.id), civ?.color, flip, false, unitScaleOf(view));
     }
   }
 
-  drawArmies(ctx: CanvasRenderingContext2D, view: View): void {
-    const { atlas } = this;
+  drawArmies(out: DrawSink, view: View): void {
     const w = this.sim.w;
     const [x0, y0, x1, y1] = view.vis;
     const tilePx = view.tilePx;
@@ -223,8 +222,7 @@ export class ActorsLayer {
       if (a.x < x0 || a.x > x1 || a.y < y0 || a.y > y1) continue;
       const civ = w.civs.get(a.civId);
       if (tilePx < 3) {
-        ctx.fillStyle = civ?.color ?? '#fff';
-        ctx.fillRect(a.x * TILE - 3, a.y * TILE - 3, 6, 6);
+        out.rect(a.x * TILE - 3, a.y * TILE - 3, 6, 6, civ?.color ?? '#fff');
         continue;
       }
       const onWater = w.map.isWater(w.map.idx(Math.floor(a.x), Math.floor(a.y)));
@@ -232,7 +230,7 @@ export class ActorsLayer {
       if (onWater) {
         const naval = civ?.caps.navalTier ?? 2;
         const ship = naval >= 7 ? 'veh.droneship' : naval >= 6 ? 'veh.battleship' : naval >= 5 ? 'veh.ironclad' : naval >= 4 ? 'veh.galleon' : naval >= 3 ? 'veh.caravel' : 'veh.galley';
-        atlas.draw(ctx, ship, a.x * TILE, a.y * TILE, frameIdx(view, 3), civ?.color, flip, false, unitScaleOf(view));
+        out.sprite(ship, a.x * TILE, a.y * TILE, frameIdx(view, 3), civ?.color, flip, false, unitScaleOf(view));
         continue;
       }
       const tier = Math.min(12, a.tier);
@@ -242,28 +240,27 @@ export class ActorsLayer {
         const col = k % 4;
         const row = Math.floor(k / 4);
         const u = unitScaleOf(view);
-        atlas.draw(ctx, unit, a.x * TILE + ((col - 1.5) * 4 + (row % 2)) * u, a.y * TILE + (row * 3 - 3) * u, frameIdx(view, a.state === 'battle' ? 8 : 5, k), civ?.color, flip, false, u);
+        out.sprite(unit, a.x * TILE + ((col - 1.5) * 4 + (row % 2)) * u, a.y * TILE + (row * 3 - 3) * u, frameIdx(view, a.state === 'battle' ? 8 : 5, k), civ?.color, flip, false, u);
       }
       if (civ) {
         // banner pole + the nation's own flag (6×4 art px at world scale)
         const u = unitScaleOf(view);
         const bx = a.x * TILE - 9 * u, by = a.y * TILE - 10 * u;
-        ctx.fillStyle = '#3b2a1a';
-        ctx.fillRect(bx, by, Math.max(0.3, u), 9 * u);
+        out.rect(bx, by, Math.max(0.3, u), 9 * u, '#3b2a1a');
         const wave = frameIdx(view, 3) === 1 ? 1 : 0;
-        ctx.drawImage(flagCanvas(civ), bx + u, by + wave * 0.5 * u, 6 * u, 4 * u);
-      } else atlas.draw(ctx, 'fx.flag', a.x * TILE - 7 * unitScaleOf(view), a.y * TILE - 4 * unitScaleOf(view), frameIdx(view, 3), undefined, false, false, unitScaleOf(view));
-      if (a.state === 'sieging') atlas.draw(ctx, 'fx.smoke', a.x * TILE + 6 * unitScaleOf(view), a.y * TILE - 6 * unitScaleOf(view), frameIdx(view, 3), undefined, false, false, unitScaleOf(view));
+        const fc = flagCanvas(civ);
+        out.image(fc, 0, 0, fc.width, fc.height, bx + u, by + wave * 0.5 * u, 6 * u, 4 * u);
+      } else out.sprite('fx.flag', a.x * TILE - 7 * unitScaleOf(view), a.y * TILE - 4 * unitScaleOf(view), frameIdx(view, 3), undefined, false, false, unitScaleOf(view));
+      if (a.state === 'sieging') out.sprite('fx.smoke', a.x * TILE + 6 * unitScaleOf(view), a.y * TILE - 6 * unitScaleOf(view), frameIdx(view, 3), undefined, false, false, unitScaleOf(view));
     }
   }
 
-  drawMonsters(ctx: CanvasRenderingContext2D, view: View): void {
-    const { atlas } = this;
+  drawMonsters(out: DrawSink, view: View): void {
     const [x0, y0, x1, y1] = view.vis;
     for (const mo of this.sim.w.monsters.values()) {
       if (mo.x < x0 || mo.x > x1 || mo.y < y0 || mo.y > y1) continue;
       const def = MONSTERS.find((d) => d.kind === mo.kind);
-      if (def) atlas.draw(ctx, def.sprite, mo.x * TILE, mo.y * TILE, frameIdx(view, 4, mo.id), undefined, mo.tx < mo.x, false, unitScaleOf(view));
+      if (def) out.sprite(def.sprite, mo.x * TILE, mo.y * TILE, frameIdx(view, 4, mo.id), undefined, mo.tx < mo.x, false, unitScaleOf(view));
     }
   }
 }
