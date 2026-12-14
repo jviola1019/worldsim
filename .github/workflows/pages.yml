@@ -21,9 +21,10 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: pages
-  cancel-in-progress: true
+# Concurrency is per job, not per workflow: a workflow-level group let a run whose build was
+# skipped (a CI run on another branch) cancel a real deploy in progress (seen twice in round 11).
+# A skipped job never joins its group. A newer build may replace an older one; a deploy that has
+# started always finishes.
 
 jobs:
   build:
@@ -33,6 +34,9 @@ jobs:
       (github.event.workflow_run.conclusion == 'success' &&
        github.event.workflow_run.event == 'push' &&
        github.event.workflow_run.head_repository.full_name == github.repository)
+    concurrency:
+      group: pages-build
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -53,6 +57,9 @@ jobs:
           path: dist
   deploy:
     needs: build
+    concurrency:
+      group: pages-deploy
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     permissions:
       pages: write

@@ -9,7 +9,9 @@ permissions:
   contents: read
 
 jobs:
-  quality-gate:
+  # round 11: split so no single job nears the 30-minute limit (the one-job gate took 24-29 min and
+  # timed out when three branches ran at once). The workflow passes only when every job passes.
+  unit-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -23,21 +25,37 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+  browser:
+    # round 9: WebKit is Safari's engine (emulation, not a physical iPhone).
+    # round 10: accessibility audit (axe-core WCAG 2.2 A/AA rules + keyboard, Escape, reflow, text spacing).
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    name: browser (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      BROWSER: ${{ matrix.browser }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
       - run: npm run build
-      - name: Browser smoke test (Chromium, iPhone 13 emulation + desktop)
+      - name: Install Playwright (${{ matrix.browser }})
         run: |
           npm install --no-save playwright@1.65.2
-          npx playwright install --with-deps chromium
+          npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Browser smoke test (${{ matrix.browser }}, iPhone 13 emulation + desktop)
+        run: |
           npx vite preview --port 4173 &
           for i in $(seq 1 30); do curl -sf http://localhost:4173/ >/dev/null && break; sleep 1; done
           npm run e2e
-      # round 9: the same checks on WebKit (Safari's engine; emulation, not a physical iPhone)
-      - name: Browser smoke test (WebKit, iPhone 13 emulation + desktop)
-        run: |
-          npx playwright install --with-deps webkit
-          BROWSER=webkit npm run e2e
-      # round 10: accessibility audit (axe-core WCAG 2.2 A/AA rules + keyboard, Escape, reflow, text spacing)
-      - name: Accessibility audit (Chromium and WebKit)
-        run: |
-          npm run a11y
-          BROWSER=webkit npm run a11y
+      - name: Accessibility audit (${{ matrix.browser }})
+        # uses the preview server started in the previous step (it lives until the job ends)
+        run: npm run a11y
