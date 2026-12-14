@@ -1,18 +1,18 @@
 {
- "generated": "2026-12-09",
+ "generated": "2026-12-14",
  "totals": {
   "srcFiles": 178,
-  "srcLines": 47639,
-  "testFiles": 110,
-  "testCases": 843
+  "srcLines": 47791,
+  "testFiles": 112,
+  "testCases": 877
  },
  "folders": [
   {
    "name": "rendering",
    "files": 57,
-   "lines": 21140,
+   "lines": 21188,
    "deps": {
-    "sim": 26,
+    "sim": 27,
     "world": 18,
     "civilizations": 13,
     "core": 15,
@@ -68,7 +68,7 @@
   {
    "name": "sim",
    "files": 11,
-   "lines": 2817,
+   "lines": 2853,
    "deps": {
     "powers": 3,
     "culture": 5,
@@ -90,7 +90,7 @@
   {
    "name": "world",
    "files": 8,
-   "lines": 2536,
+   "lines": 2537,
    "deps": {
     "sim": 7,
     "core": 12,
@@ -103,7 +103,7 @@
   {
    "name": "population",
    "files": 10,
-   "lines": 1984,
+   "lines": 2022,
    "deps": {
     "sim": 20,
     "world": 3,
@@ -155,7 +155,7 @@
   {
    "name": "powers",
    "files": 4,
-   "lines": 1289,
+   "lines": 1290,
    "deps": {
     "sim": 11,
     "core": 2,
@@ -262,7 +262,7 @@
   {
    "name": "config",
    "files": 2,
-   "lines": 690,
+   "lines": 698,
    "deps": {
     "sim": 1,
     "world": 3
@@ -275,22 +275,9 @@
    "deps": {}
   },
   {
-   "name": "media",
-   "files": 2,
-   "lines": 406,
-   "deps": {
-    "sim": 3,
-    "core": 2,
-    "history": 1,
-    "population": 3,
-    "culture": 2,
-    "civilizations": 1
-   }
-  },
-  {
    "name": "future",
    "files": 2,
-   "lines": 389,
+   "lines": 409,
    "deps": {
     "sim": 6,
     "core": 2,
@@ -302,6 +289,19 @@
     "world": 3,
     "config": 1,
     "culture": 1
+   }
+  },
+  {
+   "name": "media",
+   "files": 2,
+   "lines": 406,
+   "deps": {
+    "sim": 3,
+    "core": 2,
+    "history": 1,
+    "population": 3,
+    "culture": 2,
+    "civilizations": 1
    }
   },
   {
@@ -407,7 +407,7 @@
   {
    "path": "src/config/balance.ts",
    "folder": "config",
-   "lines": 406,
+   "lines": 414,
    "about": "Balance parameters. Every gameplay coefficient lives here (not scattered as magic numbers) so it can be tuned, tested for sensitivity and adjusted at runtime from the developer panel."
   },
   {
@@ -533,7 +533,7 @@
   {
    "path": "src/future/space.ts",
    "folder": "future",
-   "lines": 153,
+   "lines": 173,
    "about": "Space programs & off-world settlement (yearly)."
   },
   {
@@ -665,7 +665,7 @@
   {
    "path": "src/population/bands.ts",
    "folder": "population",
-   "lines": 404,
+   "lines": 442,
    "about": "Nomadic bands (individual-level hunter-gatherer groups)."
   },
   {
@@ -731,7 +731,7 @@
   {
    "path": "src/powers/powerSet.ts",
    "folder": "powers",
-   "lines": 76,
+   "lines": 77,
    "about": "Round 10: which god powers a world allows."
   },
   {
@@ -893,7 +893,7 @@
   {
    "path": "src/rendering/closeLayer.ts",
    "folder": "rendering",
-   "lines": 321,
+   "lines": 328,
    "about": "The close layer (round 11 Task 7): at close zoom every tile is drawn at 32 px (CLOSE_PX), not only the city districts."
   },
   {
@@ -965,7 +965,7 @@
   {
    "path": "src/rendering/layers/overlay.ts",
    "folder": "rendering",
-   "lines": 51,
+   "lines": 71,
    "about": "Round 11 Foundations, the renderer split: the map overlay (its canvas refreshed every 0.4 s) and the trade routes."
   },
   {
@@ -1001,7 +1001,7 @@
   {
    "path": "src/rendering/overlays.ts",
    "folder": "rendering",
-   "lines": 245,
+   "lines": 246,
    "about": "Map overlay modes. Every color is computed from live simulation state."
   },
   {
@@ -1049,7 +1049,7 @@
   {
    "path": "src/rendering/pixelCache.ts",
    "folder": "rendering",
-   "lines": 138,
+   "lines": 143,
    "about": "Round 7: WorldBox-style pixel caching."
   },
   {
@@ -1061,19 +1061,19 @@
   {
    "path": "src/rendering/renderer.ts",
    "folder": "rendering",
-   "lines": 248,
+   "lines": 251,
    "about": "Frame renderer: the frame loop and the public API."
   },
   {
    "path": "src/rendering/silhouette.ts",
    "folder": "rendering",
-   "lines": 51,
+   "lines": 55,
    "about": "Round 11 Foundations, Task 8: city silhouettes at the far tier."
   },
   {
    "path": "src/rendering/terrainLayer.ts",
    "folder": "rendering",
-   "lines": 327,
+   "lines": 335,
    "about": "Static world layer, cached per 16x16-tile chunk."
   },
   {
@@ -1109,7 +1109,7 @@
   {
    "path": "src/sim/civYearly.ts",
    "folder": "sim",
-   "lines": 251,
+   "lines": 252,
    "about": "The yearly cycle of a civilization: census, research & adoption, national economy, politics, diplomacy, military, infrastructure, space, expansion and domestication."
   },
   {
@@ -1121,7 +1121,7 @@
   {
    "path": "src/sim/context.ts",
    "folder": "sim",
-   "lines": 130,
+   "lines": 161,
    "about": "Sim: the runtime context passed to every system function."
   },
   {
@@ -1151,7 +1151,7 @@
   {
    "path": "src/sim/simulation.ts",
    "folder": "sim",
-   "lines": 191,
+   "lines": 195,
    "about": "Simulation: fixed-tick, deterministic orchestration of all systems."
   },
   {
@@ -1367,7 +1367,7 @@
   {
    "path": "src/world/environment.ts",
    "folder": "world",
-   "lines": 399,
+   "lines": 400,
    "about": "Environment & climate."
   },
   {
@@ -1505,7 +1505,7 @@
   },
   {
    "path": "tests/config/starts.test.ts",
-   "cases": 12,
+   "cases": 14,
    "about": "Round 10 second addendum: three starts, start era capped at Atomic & Space, old presets as variants."
   },
   {
@@ -1585,7 +1585,7 @@
   },
   {
    "path": "tests/future/space.test.ts",
-   "cases": 5,
+   "cases": 10,
    "about": "Round 11 (Task 13): off-world colonies grow logistically toward a habitat cap instead of compounding forever."
   },
   {
@@ -1684,6 +1684,11 @@
    "about": "Founders (round 11, Task 2): small human bands that meet within bandMergeRadius merge into the larger one; an emptied tribe ends as \"Merged into …\"."
   },
   {
+   "path": "tests/population/bandSeek.test.ts",
+   "cases": 5,
+   "about": "Founders (owner 2026-12-10): a small human band drifts toward the nearest other human band within bandSeekRadius, so founder groups placed apart can meet and merge (round 11 founders audit: groups had no pull toward each other)."
+  },
+  {
    "path": "tests/population/development.test.ts",
    "cases": 10,
    "about": ""
@@ -1750,7 +1755,7 @@
   },
   {
    "path": "tests/rendering/closeLayer.test.ts",
-   "cases": 12,
+   "cases": 16,
    "about": "Round 11 Foundations, Task 7: the close layer draws every tile at 32 px."
   },
   {
@@ -1800,12 +1805,12 @@
   },
   {
    "path": "tests/rendering/passCuts.test.ts",
-   "cases": 9,
+   "cases": 15,
    "about": "Round 11 Task 12: the pinned behaviour of the per-pass cuts."
   },
   {
    "path": "tests/rendering/pixelCache.test.ts",
-   "cases": 4,
+   "cases": 6,
    "about": "Round 7: WorldBox-style pixel caching."
   },
   {
@@ -1815,7 +1820,7 @@
   },
   {
    "path": "tests/rendering/silhouette.test.ts",
-   "cases": 7,
+   "cases": 10,
    "about": "Round 11 Foundations, Task 8: city silhouettes at the far tier."
   },
   {
@@ -1827,6 +1832,11 @@
    "path": "tests/rendering/tiers.test.ts",
    "cases": 12,
    "about": "Round 11 Foundations, Task 4: zoom tiers with hysteresis, the timed close fade, and the far tier's reachability."
+  },
+  {
+   "path": "tests/rendering/vegShown.test.ts",
+   "cases": 5,
+   "about": "2026-12-10 frame budget: the drawn vegetation look has a margin around each threshold (40, 70, 150, 200), so grazing and regrowth that wobble a tile across a threshold do not re-dirty its chunk every few ticks (1,304 new chunk marks in 10 s at mid zoom, emulat"
   },
   {
    "path": "tests/scripts/checkpoint.test.ts",
@@ -1940,7 +1950,7 @@
   },
   {
    "path": "tests/world/co2-airborne.test.ts",
-   "cases": 3,
+   "cases": 5,
    "about": "Round 11: CO2 conversion."
   },
   {
@@ -1992,7 +2002,7 @@
   },
   {
    "path": "scripts/founders-audit.ts",
-   "lines": 260,
+   "lines": 263,
    "about": "Round 11 founders audit (task 4): does founder count and spread decide whether a Realistic world grows?"
   },
   {
@@ -2062,7 +2072,7 @@
   },
   {
    "path": "tools/design-capture.mjs",
-   "lines": 99,
+   "lines": 98,
    "about": "Design review capture (round 6): every screen at five device sizes, plus measured design metrics."
   },
   {
@@ -2162,7 +2172,7 @@
   },
   {
    "path": "benchmarks/browser-bench.mjs",
-   "lines": 31,
+   "lines": 30,
    "about": "Browser frame-rate benchmark: creates a world, runs at max speed and measures requestAnimationFrame rate and simulated years per real second."
   },
   {
@@ -2172,7 +2182,7 @@
   },
   {
    "path": "benchmarks/lib/session.mjs",
-   "lines": 73,
+   "lines": 72,
    "about": "Shared setup for the tier bench and the soak: a new 256² world in era 10, Fast speed, the tutorial skipped."
   },
   {
@@ -2187,12 +2197,12 @@
   },
   {
    "path": "benchmarks/soak.mjs",
-   "lines": 182,
+   "lines": 181,
    "about": "Soak: a Large world in era 10 at Fast speed, the camera cycling far, mid, close (capital), then a pan 3 chunk-widths right and 3 down at close zoom, one step every 20 s."
   },
   {
    "path": "benchmarks/tier-bench.mjs",
-   "lines": 111,
+   "lines": 110,
    "about": "Frame-time bench per zoom tier (far, mid, close) on a Large (256²) world in era 10, Fast speed then normal."
   }
  ],

@@ -11,18 +11,11 @@
 ## Current plan
 **Round 11 (2026-12-02 plan `docs/superpowers/plans/2026-12-02-round11-vscode.md`; start prompt `docs/handoff/VSCODE-PROMPT.md`).**
 - **Part 1 (finish round 10) is done and merged** (2026-12-04): the round-10 review, CO₂ calibration, electricity, famine, follow-ups, founders, ACID saves, building condition, the audits, the docs pass, the play-through fixes and the package upgrades. Results: VALIDATION §R11 (Part 1.3, play-through).
-- **Part 2.1 Foundations is done** on `r11-foundations` (not merged; the owner merges): renderer split, zoom tiers with hysteresis, 32 px close layer, painters, style bible, overrides, quality guard, colony-growth fix. Evidence: VALIDATION §R11 Part 2.1, PERFORMANCE §R11 Foundations.
-- **Sub-project 2 (art) is next**, then the rest of the Part 2 overhaul (validated city layouts, weather, currencies, postcards, simpler world creation, WCAG 2.2 AA). Start it with brainstorming and the owner's questions.
-- **Open owner questions for 2.0:** should founder groups seek each other out; should Realistic's Pace be locked to Slow; does modern research stall in developed starts (STATUS 9); should rush propensity be ethos-only (condition ledger R-C7); bump ENGINE_VERSION (F15); the 0.004 CO₂ decay term double-counts the sink.
-- **Foundations hand-off questions (one line each):**
-  - Frame budget: missed on the emulated phone at every tier and on desktop mid; which perf lever next (STATUS 13).
-  - Soak gate: confirm the leak gate (paused heap) plus the per-person gate (heap per million people) in place of the 10 % raw rule.
-  - Zoom-out floor is now 2 px per tile (far tier reachable on any screen).
-  - Nation colour: 1.7:1 against grass, below the WCAG 3:1 for graphics; fix in sub-project 2?
-  - Own-work art: confirm the dedicated CC0 wording in `docs/ASSETS.md`.
-  - Team-coloured sprites cannot be overridden until sub-project 2.
-  - ENGINE_VERSION: colony behaviour changed with no bump; decide the bump and whether old over-cap colonies need a bounded shrink (STATUS 14).
-- **State:** `main`, `claude/epoch-civilizations-unbound-dap8pc` and `round11` = `9961743` (round 11 Part 1, reviewed, CI green). Foundations is on `r11-foundations` (not merged to `round11` or `main`). Round-10 evidence: `docs/data/round10/reports/`; round-11 data: `docs/data/round11/`.
+- **Part 2.1 Foundations is done and merged** (`90a4d25`, 2026-12-10): renderer split, zoom tiers with hysteresis, 32 px close layer, painters, style bible, overrides, quality guard, colony-growth fix. Evidence: VALIDATION §R11 Part 2.1, PERFORMANCE §R11 Foundations.
+- **Owner follow-ups (2026-12-10) are done** on `r11-followups2`: pace locked to Slow, ENGINE_VERSION 0.2.0, far-tier halo (3:1 edge), three render perf fixes, slow CO2 decay (1/394.4), founders band seek, docs. Evidence: VALIDATION §R11 owner follow-ups; data in `docs/data/round11/owner-1210/`.
+- **Sub-project 2 (art) is next:** brainstorming started; the owner chose buildings first, the new buildings (fire and police stations, lighthouse, guild hall, stock exchange, mint, plaza; each with a sim role, era gate and test), people about 12 px tall at close zoom, own-work art CC0. Approach and design doc still need the owner's approval before any art code.
+- **Open owner questions:** era-7 B5 just under Fair after the CO2 change; fade Slow's research lever in modern eras; frame budget levers (worker sim, cheaper raster); approve the CI split and Pages concurrency fix (workflow edits were refused by the permission classifier); bounded shrink for old over-cap colonies; rush propensity ethos-only (R-C7).
+- **State:** `main`, `claude/epoch-civilizations-unbound-dap8pc` and `round11` carry Foundations (`90a4d25`) and, once merged, the owner follow-ups from `r11-followups2`. Round-10 evidence: `docs/data/round10/reports/`; round-11 data: `docs/data/round11/`.
 
 Round 10 (2026-11-20 to 24) covers:
 - **Honest nation count** (`sim/peoples.ts`): bands are tribes; a nation needs a settlement.
