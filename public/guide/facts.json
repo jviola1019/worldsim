@@ -1,16 +1,16 @@
 {
  "generated": "2026-12-14",
  "totals": {
-  "srcFiles": 180,
-  "srcLines": 47970,
-  "testFiles": 115,
-  "testCases": 900
+  "srcFiles": 181,
+  "srcLines": 48019,
+  "testFiles": 116,
+  "testCases": 909
  },
  "folders": [
   {
    "name": "rendering",
-   "files": 58,
-   "lines": 21235,
+   "files": 59,
+   "lines": 21271,
    "deps": {
     "sim": 27,
     "world": 18,
@@ -27,7 +27,7 @@
   {
    "name": "ui",
    "files": 27,
-   "lines": 3583,
+   "lines": 3596,
    "deps": {
     "sim": 39,
     "persistence": 7,
@@ -35,7 +35,7 @@
     "core": 3,
     "powers": 8,
     "population": 6,
-    "rendering": 17,
+    "rendering": 18,
     "history": 8,
     "scenarios": 3,
     "technology": 6,
@@ -934,6 +934,12 @@
    "about": "Round 10 second addendum (Task 7): how effects move, kept apart from the renderer so it can be tested."
   },
   {
+   "path": "src/rendering/gl/pick.ts",
+   "folder": "rendering",
+   "lines": 36,
+   "about": "Round 11 WebGL: which backend draws the map."
+  },
+  {
    "path": "src/rendering/layers/actors.ts",
    "folder": "rendering",
    "lines": 267,
@@ -1344,7 +1350,7 @@
   {
    "path": "src/ui/screens/SettingsScreen.tsx",
    "folder": "ui",
-   "lines": 133,
+   "lines": 146,
    "about": ""
   },
   {
@@ -1802,6 +1808,11 @@
    "about": "Round 10 second addendum, fix round 1 (owner: full size, depth, spacing)."
   },
   {
+   "path": "tests/rendering/glPick.test.ts",
+   "cases": 8,
+   "about": "Round 11 WebGL: the renderer preference and the pure backend picker (no WebGL in node)."
+  },
+  {
    "path": "tests/rendering/hand.test.ts",
    "cases": 4,
    "about": "Round 10 addendum: a WorldBox-style pixel hand drops placed people and animals onto the map."
@@ -1958,7 +1969,7 @@
   },
   {
    "path": "tests/ui/prefs.test.ts",
-   "cases": 2,
+   "cases": 3,
    "about": "Round 11 Foundations: the Show frame rate preference is a validated boolean, off by default."
   },
   {

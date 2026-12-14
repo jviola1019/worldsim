@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks';
 import { currentDevice, setDeviceName, DEVICE_NAME_MAX } from '../../persistence/device';
 import { QUALITY_PREFS, type QualityPref } from '../../rendering/quality';
+import { RENDERER_PREFS, type RendererPref } from '../../rendering/gl/pick';
 
 export interface Prefs {
   sound: boolean;
@@ -14,11 +15,13 @@ export interface Prefs {
   showFps: boolean;
   /** Graphics quality: Auto follows the frame budget (quality.ts), High and Low are forced. */
   quality: QualityPref;
+  /** Renderer backend: Auto uses WebGL on real GPUs (rendering/gl/pick.ts), WebGL and Canvas force one. */
+  renderer: RendererPref;
 }
 
 const KEY = 'epoch-prefs';
 
-export const DEFAULT_PREFS: Readonly<Prefs> = { sound: true, labels: true, autosaveMinutes: 3, tutorialSeen: false, newspaper: true, reduceMotion: false, showFps: false, quality: 'auto' };
+export const DEFAULT_PREFS: Readonly<Prefs> = { sound: true, labels: true, autosaveMinutes: 3, tutorialSeen: false, newspaper: true, reduceMotion: false, showFps: false, quality: 'auto', renderer: 'auto' };
 export const AUTOSAVE_CHOICES = [0, 1, 3, 10] as const;
 
 /**
@@ -35,6 +38,8 @@ export function sanitizePrefs(raw: unknown): Prefs {
   }
   const q = r.quality;
   if ((QUALITY_PREFS as readonly unknown[]).includes(q)) p.quality = q as QualityPref;
+  const rd = r.renderer;
+  if ((RENDERER_PREFS as readonly unknown[]).includes(rd)) p.renderer = rd as RendererPref;
   const m = r.autosaveMinutes;
   if (Object.prototype.hasOwnProperty.call(r, 'autosaveMinutes') && (AUTOSAVE_CHOICES as readonly unknown[]).includes(m)) p.autosaveMinutes = m as number;
   return p;
@@ -93,6 +98,14 @@ export function SettingsScreen({ back, prefs, setPrefs }: { back: () => void; pr
               <option value="auto">Auto</option>
               <option value="high">High</option>
               <option value="low">Low</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="graphics-renderer">Renderer</label>
+            <select id="graphics-renderer" value={prefs.renderer} onChange={(e) => update({ renderer: (e.target as HTMLSelectElement).value as RendererPref })}>
+              <option value="auto">Auto</option>
+              <option value="webgl">WebGL</option>
+              <option value="canvas">Canvas</option>
             </select>
           </div>
           <label class="toggle">

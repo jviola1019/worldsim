@@ -10,6 +10,15 @@ describe('showFps preference', () => {
   });
 });
 
+describe('renderer preference', () => {
+  it('renderer defaults to auto and an unknown stored value loads as auto', () => {
+    expect(DEFAULT_PREFS.renderer).toBe('auto');
+    expect(sanitizePrefs({ renderer: 'vulkan' }).renderer).toBe('auto');
+    expect(sanitizePrefs({ renderer: 'webgl' }).renderer).toBe('webgl');
+    expect(sanitizePrefs({ renderer: 'canvas' }).renderer).toBe('canvas');
+  });
+});
+
 describe('quality preference', () => {
   it('quality defaults to auto and sanitizes unknown values to auto', () => {
     expect(DEFAULT_PREFS.quality).toBe('auto');
