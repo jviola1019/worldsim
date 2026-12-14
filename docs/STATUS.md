@@ -17,7 +17,7 @@ Last verified 2026-12-04 (round 11, play-through and package upgrades). Each row
 | E2E | **145/145 on Chromium and 145/145 on WebKit** after the upgrades (VALIDATION §R11 play-through). Emulation only, not a physical device. |
 | Accessibility | `npm run a11y` (axe-core): **88/88 in Chromium and WebKit**, 0 moderate/minor findings. Automated and scripted checks only: no screen reader, no physical device. |
 | Design floors | 6/6 device profiles; 121 captures with 0 violations |
-| Dependencies | Round 11 (2026-12-04): `npm audit` 0 vulnerabilities; vitest 5.1.2, vite 8.4.1, @types/node 26.6.11 and fake-indexeddb 6.2.9 upgraded; all direct dependencies on their latest releases (SECURITY, outdated packages). |
+| Dependencies | Round 11 (2026-12-14): `npm audit` 0 vulnerabilities; preact 11.3.0, the fonts 5.3.1, vite 8.4.2, tsx 4.23.16 and @types/node 26.6.12 upgraded (2026-12-04: vitest 5.1.2, fake-indexeddb 6.2.9); all direct dependencies on their latest releases (SECURITY, outdated packages). |
 | GitHub Actions | CI (now with a WebKit e2e step), then Pages after a green CI (`workflow_run`); weekly long run (VALIDATION §R7–§R9) |
 | Multi-seed invariants | 20 seeds × 600 years: **20/20** (round-10 code) |
 | Game modes | 17 modes audited in round 11 Part 1.3 (`scripts/mode-audit.ts`, 6 seeds each): 38 of 44 promise lines all-pass at HEAD; six lines moved, not all traced (VALIDATION §R11 Part 1.3). |

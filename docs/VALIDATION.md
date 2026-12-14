@@ -1990,6 +1990,15 @@ under test changed between the two runs). Recorded as a flake risk under load, l
   town's own sickness state each sample instead of expecting recovery within 2 years.
 - `main` and `claude/epoch-civilizations-unbound-dap8pc` were fast-forwarded to `dc7c587` after the green re-run.
 
+### Package upgrades (standing to-do 2, branch `r11-deps`)
+
+`npm outdated` at `7e3df47`: preact 11.2.0 → 11.3.0, the ten `@fontsource` faces 5.3.0 → 5.3.1, vite 8.4.1 → 8.4.2,
+tsx 4.23.15 → 4.23.16, @types/node 26.6.11 → 26.6.12 (all pinned exact). vitest 5.1.2 stays (ahead of the local
+`latest` tag; see SECURITY). `npm audit`: 0 vulnerabilities before and after. The install pruned the `--no-save`
+Playwright, which was re-linked before the gate. Gate on the upgraded tree: tsc 0; vitest 112 files, 1,226 passed,
+1 expected fail; build 0; e2e Chromium and WebKit 157/157; a11y 88/88 in both (0 moderate or minor); viewports 6/6 OK.
+GitHub Actions versions were not changed (the workflow files are the open question above).
+
 ### Owner questions from this round
 
 1. Era-7 B5 sits just under Fair after the CO₂ change: retune repair, change the B5 selection (funded over the whole
