@@ -1,0 +1,1499 @@
+{
+  "worlds": 6,
+  "years": 300,
+  "size": 128,
+  "startEra": 1,
+  "bands": [
+    {
+      "id": "B1",
+      "text": "rushed buildings collapse at least 2x as often as unrushed ones (collapse hazard per standing building-year, rushed against not; numerator = collapse events over the run, denominator = year-end samples; owner 2026-12-03)",
+      "value": "ratio 3.90 (rushed 0.960 vs unrushed 0.246 per 1,000 building-years; collapses 6 rushed of 56; rushed building-years 6253, unrushed 203468)",
+      "pass": true,
+      "na": false
+    },
+    {
+      "id": "B2",
+      "text": "mean rushPropensity of authoritarian, junta, one-party and dictatorship nations exceeds that of democracies (superseded 2026-12-14: the owner made the lean ethos-only, R-C7, so government form no longer enters it; reported, not judged)",
+      "value": "not evaluable (n = 0 authoritarian, n = 0 democratic)",
+      "pass": false,
+      "na": true
+    },
+    {
+      "id": "B3",
+      "text": "at least one city failure or transfer across the worlds",
+      "value": "7 failures, 0 transfers",
+      "pass": true
+    },
+    {
+      "id": "B4",
+      "text": "no world loses more than 10 % of housing to condFactor alone",
+      "value": "worst world 4.09 % (per world: 0.31, 0.04, 1.63, 0.05, 4.09, 0.09 %)",
+      "pass": true
+    },
+    {
+      "id": "B5",
+      "text": "funded cities hold Fair: mean condition of settlements in nations at or above defaultInfraShare is at least 0.5 at the horizon, in every world (funded = share at the horizon, endpoint selection; owner 2026-12-03)",
+      "value": "per world: 0.733, 0.778, 0.659, 0.723, 0.730, 0.723 (settlements 33, 37, 33, 24, 13, 26)",
+      "pass": true
+    }
+  ],
+  "diag": {
+    "rushStarts": 2,
+    "planChecks": 35331,
+    "planRush": 1093,
+    "rushedBldYears": 6253,
+    "unrushedBldYears": 203468,
+    "repairs": 3267
+  },
+  "collapse": {
+    "total": 56,
+    "rushed": 6
+  },
+  "propAuth": {
+    "sum": 0,
+    "n": 0,
+    "mean": null
+  },
+  "propDem": {
+    "sum": 0,
+    "n": 0,
+    "mean": null
+  },
+  "housingLossWorst": 0.04089116365449397,
+  "transfers": [],
+  "failures": [
+    {
+      "world": 1,
+      "year": 257,
+      "settlement": 9,
+      "civ": 5,
+      "cause": "(none logged)"
+    },
+    {
+      "world": 1,
+      "year": 280,
+      "settlement": 12,
+      "civ": 4,
+      "cause": "(none logged)"
+    },
+    {
+      "world": 2,
+      "year": 231,
+      "settlement": 17,
+      "civ": 4,
+      "cause": "(none logged)"
+    },
+    {
+      "world": 2,
+      "year": 261,
+      "settlement": 19,
+      "civ": 3,
+      "cause": "(none logged)"
+    },
+    {
+      "world": 3,
+      "year": 188,
+      "settlement": 13,
+      "civ": 5,
+      "cause": "(none logged)"
+    },
+    {
+      "world": 4,
+      "year": 258,
+      "settlement": 18,
+      "civ": 3,
+      "cause": "(none logged)"
+    },
+    {
+      "world": 5,
+      "year": 205,
+      "settlement": 6,
+      "civ": 4,
+      "cause": "(none logged)"
+    }
+  ],
+  "byWorld": [
+    {
+      "collapse": {
+        "total": 2,
+        "rushed": 0
+      },
+      "housingLossMax": 0.0030563075162057807,
+      "fundedCities": [
+        {
+          "bld": 82,
+          "below": 0,
+          "cond": 0.7300895666908739,
+          "slot": "idle",
+          "repaired": 89,
+          "pop": 10737
+        },
+        {
+          "bld": 70,
+          "below": 0,
+          "cond": 0.6862184873949579,
+          "slot": "idle",
+          "repaired": 93,
+          "pop": 7770
+        },
+        {
+          "bld": 84,
+          "below": 0,
+          "cond": 0.7242467718794835,
+          "slot": "idle",
+          "repaired": 165,
+          "pop": 16895
+        },
+        {
+          "bld": 47,
+          "below": 5,
+          "cond": 0.7051150895140665,
+          "slot": "idle",
+          "repaired": 41,
+          "pop": 4003
+        },
+        {
+          "bld": 8,
+          "below": 0,
+          "cond": 0.6558823529411765,
+          "slot": "idle",
+          "repaired": 15,
+          "pop": 457
+        },
+        {
+          "bld": 8,
+          "below": 7,
+          "cond": 0.23417366946778712,
+          "slot": "idle",
+          "repaired": 8,
+          "pop": 1193
+        },
+        {
+          "bld": 15,
+          "below": 0,
+          "cond": 0.7322875816993464,
+          "slot": "idle",
+          "repaired": 31,
+          "pop": 1644
+        },
+        {
+          "bld": 12,
+          "below": 9,
+          "cond": 0.35980392156862745,
+          "slot": "build",
+          "repaired": 12,
+          "pop": 1347
+        },
+        {
+          "bld": 26,
+          "below": 0,
+          "cond": 0.7704374057315234,
+          "slot": "build",
+          "repaired": 25,
+          "pop": 2345
+        },
+        {
+          "bld": 27,
+          "below": 0,
+          "cond": 0.7417797888386124,
+          "slot": "build",
+          "repaired": 21,
+          "pop": 2105
+        },
+        {
+          "bld": 4,
+          "below": 0,
+          "cond": 0.7647058823529411,
+          "slot": "idle",
+          "repaired": 9,
+          "pop": 616
+        },
+        {
+          "bld": 8,
+          "below": 0,
+          "cond": 0.6686274509803921,
+          "slot": "idle",
+          "repaired": 6,
+          "pop": 404
+        },
+        {
+          "bld": 12,
+          "below": 0,
+          "cond": 0.7545751633986928,
+          "slot": "idle",
+          "repaired": 13,
+          "pop": 535
+        },
+        {
+          "bld": 17,
+          "below": 0,
+          "cond": 0.696885813148789,
+          "slot": "idle",
+          "repaired": 20,
+          "pop": 1072
+        },
+        {
+          "bld": 8,
+          "below": 0,
+          "cond": 0.7338935574229691,
+          "slot": "idle",
+          "repaired": 9,
+          "pop": 500
+        },
+        {
+          "bld": 7,
+          "below": 0,
+          "cond": 0.7439775910364146,
+          "slot": "idle",
+          "repaired": 8,
+          "pop": 403
+        },
+        {
+          "bld": 10,
+          "below": 1,
+          "cond": 0.7505882352941177,
+          "slot": "build",
+          "repaired": 14,
+          "pop": 327
+        },
+        {
+          "bld": 9,
+          "below": 0,
+          "cond": 0.7838235294117647,
+          "slot": "idle",
+          "repaired": 9,
+          "pop": 308
+        },
+        {
+          "bld": 3,
+          "below": 0,
+          "cond": 0.7843137254901961,
+          "slot": "idle",
+          "repaired": 3,
+          "pop": 3
+        },
+        {
+          "bld": 8,
+          "below": 0,
+          "cond": 0.8387254901960784,
+          "slot": "idle",
+          "repaired": 3,
+          "pop": 79
+        },
+        {
+          "bld": 15,
+          "below": 0,
+          "cond": 0.7521568627450981,
+          "slot": "idle",
+          "repaired": 14,
+          "pop": 917
+        },
+        {
+          "bld": 4,
+          "below": 1,
+          "cond": 0.5823529411764706,
+          "slot": "build",
+          "repaired": 2,
+          "pop": 332
+        },
+        {
+          "bld": 9,
+          "below": 0,
+          "cond": 0.7324618736383443,
+          "slot": "idle",
+          "repaired": 3,
+          "pop": 163
+        },
+        {
+          "bld": 14,
+          "below": 0,
+          "cond": 0.7450980392156863,
+          "slot": "idle",
+          "repaired": 9,
+          "pop": 895
+        },
+        {
+          "bld": 15,
+          "below": 0,
+          "cond": 0.74640522875817,
+          "slot": "idle",
+          "repaired": 10,
+          "pop": 874
+        },
+        {
+          "bld": 2,
+          "below": 0,
+          "cond": 0.6568627450980392,
+          "slot": "idle",
+          "repaired": 1,
+          "pop": 41
+        },
+        {
+          "bld": 3,
+          "below": 0,
+          "cond": 0.7712418300653595,
+          "slot": "build",
+          "repaired": 2,
+          "pop": 130
+        },
+        {
+          "bld": 1,
+          "below": 0,
+          "cond": 0.788235294117647,
+          "slot": "build",
+          "repaired": 1,
+          "pop": 117
+        },
+        {
+          "bld": 2,
+          "below": 0,
+          "cond": 0.8294117647058824,
+          "slot": "idle",
+          "repaired": 2,
+          "pop": 79
+        },
+        {
+          "bld": 16,
+          "below": 0,
+          "cond": 0.7897058823529411,
+          "slot": "idle",
+          "repaired": 0,
+          "pop": 895
+        },
+        {
+          "bld": 2,
+          "below": 0,
+          "cond": 0.9372549019607843,
+          "slot": "idle",
+          "repaired": 0,
+          "pop": 95
+        },
+        {
+          "bld": 2,
+          "below": 0,
+          "cond": 0.9882352941176471,
+          "slot": "idle",
+          "repaired": 0,
+          "pop": 42
+        },
+        {
+          "bld": 1,
+          "below": 0,
+          "cond": 1,
+          "slot": "build",
+          "repaired": 0,
+          "pop": 28
+        }
+      ]
+    },
+    {
+      "collapse": {
+        "total": 5,
+        "rushed": 0
+      },
+      "housingLossMax": 0.00036916825997102,
+      "fundedCities": [
+        {
+          "bld": 36,
+          "below": 0,
+          "cond": 0.7806100217864924,
+          "slot": "idle",
+          "repaired": 70,
+          "pop": 5665
+        },
+        {
+          "bld": 41,
+          "below": 0,
+          "cond": 0.7446197991391679,
+          "slot": "idle",
+          "repaired": 56,
+          "pop": 5808
+        },
+        {
+          "bld": 68,
+          "below": 4,
+          "cond": 0.7188762071992977,
+          "slot": "idle",
+          "repaired": 66,
+          "pop": 6439
+        },
+        {
+          "bld": 54,
+          "below": 0,
+          "cond": 0.8061728395061728,
+          "slot": "build",
+          "repaired": 73,
+          "pop": 8986
+        },
+        {
+          "bld": 23,
+          "below": 0,
+          "cond": 0.732992327365729,
+          "slot": "idle",
+          "repaired": 27,
+          "pop": 2264
+        },
+        {
+          "bld": 2,
+          "below": 0,
+          "cond": 0.8705882352941177,
+          "slot": "idle",
+          "repaired": 5,
+          "pop": 24
+        },
+        {
+          "bld": 19,
+          "below": 0,
+          "cond": 0.7905056759545923,
+          "slot": "idle",
+          "repaired": 20,
+          "pop": 1026
+        },
+        {
+          "bld": 9,
+          "below": 0,
+          "cond": 0.8065359477124183,
+          "slot": "idle",
+          "repaired": 12,
+          "pop": 748
+        },
+        {
+          "bld": 12,
+          "below": 0,
+          "cond": 0.734640522875817,
+          "slot": "idle",
+          "repaired": 17,
+          "pop": 1213
+        },
+        {
+          "bld": 10,
+          "below": 0,
+          "cond": 0.7137254901960784,
+          "slot": "idle",
+          "repaired": 12,
+          "pop": 469
+        },
+        {
+          "bld": 11,
+          "below": 0,
+          "cond": 0.8196078431372549,
+          "slot": "idle",
+          "repaired": 12,
+          "pop": 766
+        },
+        {
+          "bld": 16,
+          "below": 0,
+          "cond": 0.765686274509804,
+          "slot": "idle",
+          "repaired": 17,
+          "pop": 786
+        },
+        {
+          "bld": 3,
+          "below": 0,
+          "cond": 0.8326797385620915,
+          "slot": "idle",
+          "repaired": 6,
+          "pop": 106
+        },
+        {
+          "bld": 9,
+          "below": 0,
+          "cond": 0.7098039215686275,
+          "slot": "idle",
+          "repaired": 11,
+          "pop": 299
+        },
+        {
+          "bld": 12,
+          "below": 1,
+          "cond": 0.7509803921568627,
+          "slot": "idle",
+          "repaired": 10,
+          "pop": 454
+        },
+        {
+          "bld": 11,
+          "below": 0,
+          "cond": 0.7814616755793227,
+          "slot": "idle",
+          "repaired": 11,
+          "pop": 596
+        },
+        {
+          "bld": 9,
+          "below": 3,
+          "cond": 0.6444444444444445,
+          "slot": "repair",
+          "repaired": 6,
+          "pop": 567
+        },
+        {
+          "bld": 11,
+          "below": 0,
+          "cond": 0.7729055258467024,
+          "slot": "build",
+          "repaired": 10,
+          "pop": 843
+        },
+        {
+          "bld": 9,
+          "below": 0,
+          "cond": 0.771677559912854,
+          "slot": "idle",
+          "repaired": 7,
+          "pop": 654
+        },
+        {
+          "bld": 9,
+          "below": 0,
+          "cond": 0.7546840958605664,
+          "slot": "build",
+          "repaired": 8,
+          "pop": 254
+        },
+        {
+          "bld": 11,
+          "below": 0,
+          "cond": 0.7044563279857398,
+          "slot": "idle",
+          "repaired": 8,
+          "pop": 641
+        },
+        {
+          "bld": 6,
+          "below": 5,
+          "cond": 0.37450980392156863,
+          "slot": "build",
+          "repaired": 0,
+          "pop": 1074
+        },
+        {
+          "bld": 12,
+          "below": 0,
+          "cond": 0.7761437908496732,
+          "slot": "idle",
+          "repaired": 13,
+          "pop": 601
+        },
+        {
+          "bld": 15,
+          "below": 0,
+          "cond": 0.7184873949579832,
+          "slot": "idle",
+          "repaired": 0,
+          "pop": 729
+        },
+        {
+          "bld": 8,
+          "below": 0,
+          "cond": 0.6676470588235294,
+          "slot": "idle",
+          "repaired": 0,
+          "pop": 427
+        },
+        {
+          "bld": 2,
+          "below": 0,
+          "cond": 0.6862745098039216,
+          "slot": "build",
+          "repaired": 0,
+          "pop": 76
+        },
+        {
+          "bld": 2,
+          "below": 0,
+          "cond": 0.6843137254901961,
+          "slot": "idle",
+          "repaired": 0,
+          "pop": 72
+        },
+        {
+          "bld": 4,
+          "below": 0,
+          "cond": 0.7745098039215687,
+          "slot": "idle",
+          "repaired": 0,
+          "pop": 71
+        },
+        {
+          "bld": 2,
+          "below": 0,
+          "cond": 0.8254901960784313,
+          "slot": "idle",
+          "repaired": 0,
+          "pop": 77
+        },
+        {
+          "bld": 1,
+          "below": 0,
+          "cond": 0.807843137254902,
+          "slot": "idle",
+          "repaired": 0,
+          "pop": 81
+        },
+        {
+          "bld": 3,
+          "below": 0,
+          "cond": 0.8444444444444444,
+          "slot": "build",
+          "repaired": 0,
+          "pop": 514
+        },
+        {
+          "bld": 2,
+          "below": 0,
+          "cond": 0.884313725490196,
+          "slot": "idle",
+          "repaired": 0,
+          "pop": 65
+        },
+        {
+          "bld": 7,
+          "below": 0,
+          "cond": 0.8750700280112045,
+          "slot": "idle",
+          "repaired": 0,
+          "pop": 451
+        },
+        {
+          "bld": 2,
+          "below": 0,
+          "cond": 0.8647058823529412,
+          "slot": "idle",
+          "repaired": 0,
+          "pop": 90
+        },
+        {
+          "bld": 2,
+          "below": 0,
+          "cond": 0.984313725490196,
+          "slot": "idle",
+          "repaired": 0,
+          "pop": 43
+        },
+        {
+          "bld": 2,
+          "below": 0,
+          "cond": 1,
+          "slot": "build",
+          "repaired": 0,
+          "pop": 93
+        },
+        {
+          "bld": 2,
+          "below": 0,
+          "cond": 1,
+          "slot": "idle",
+          "repaired": 0,
+          "pop": 57
+        }
+      ]
+    },
+    {
+      "collapse": {
+        "total": 14,
+        "rushed": 1
+      },
+      "housingLossMax": 0.01630578571755037,
+      "fundedCities": [
+        {
+          "bld": 52,
+          "below": 0,
+          "cond": 0.7939975990396159,
+          "slot": "idle",
+          "repaired": 66,
+          "pop": 6193
+        },
+        {
+          "bld": 35,
+          "below": 2,
+          "cond": 0.7509243697478991,
+          "slot": "idle",
+          "repaired": 34,
+          "pop": 3546
+        },
+        {
+          "bld": 45,
+          "below": 5,
+          "cond": 0.7304575163398693,
+          "slot": "build",
+          "repaired": 49,
+          "pop": 4091
+        },
+        {
+          "bld": 13,
+          "below": 4,
+          "cond": 0.6484848484848484,
+          "slot": "build",
+          "repaired": 3,
+          "pop": 3002
+        },
+        {
+          "bld": 1,
+          "below": 0,
+          "cond": 0.9529411764705882,
+          "slot": "build",
+          "repaired": 2,
+          "pop": 379
+        },
+        {
+          "bld": 9,
+          "below": 0,
+          "cond": 0.8252723311546841,
+          "slot": "idle",
+          "repaired": 9,
+          "pop": 408
+        },
+        {
+          "bld": 3,
+          "below": 3,
+          "cond": 0.17254901960784313,
+          "slot": "build",
+          "repaired": 0,
+          "pop": 764
+        },
+        {
+          "bld": 3,
+          "below": 0,
+          "cond": 0.5856209150326798,
+          "slot": "build",
+          "repaired": 1,
+          "pop": 729
+        },
+        {
+          "bld": 14,
+          "below": 0,
+          "cond": 0.8019607843137255,
+          "slot": "idle",
+          "repaired": 12,
+          "pop": 1055
+        },
+        {
+          "bld": 1,
+          "below": 1,
+          "cond": 0,
+          "slot": "build",
+          "repaired": 2,
+          "pop": 333
+        },
+        {
+          "bld": 4,
+          "below": 0,
+          "cond": 0.6480392156862745,
+          "slot": "idle",
+          "repaired": 8,
+          "pop": 55
+        },
+        {
+          "bld": 6,
+          "below": 0,
+          "cond": 0.7450980392156863,
+          "slot": "build",
+          "repaired": 5,
+          "pop": 153
+        },
+        {
+          "bld": 5,
+          "below": 0,
+          "cond": 0.7803921568627451,
+          "slot": "idle",
+          "repaired": 8,
+          "pop": 128
+        },
+        {
+          "bld": 4,
+          "below": 0,
+          "cond": 0.7627450980392156,
+          "slot": "idle",
+          "repaired": 10,
+          "pop": 2
+        },
+        {
+          "bld": 4,
+          "below": 0,
+          "cond": 0.8098039215686275,
+          "slot": "idle",
+          "repaired": 8,
+          "pop": 79
+        },
+        {
+          "bld": 14,
+          "below": 1,
+          "cond": 0.7146304675716441,
+          "slot": "idle",
+          "repaired": 12,
+          "pop": 976
+        },
+        {
+          "bld": 10,
+          "below": 0,
+          "cond": 0.7384313725490196,
+          "slot": "idle",
+          "repaired": 9,
+          "pop": 493
+        },
+        {
+          "bld": 5,
+          "below": 0,
+          "cond": 0.6941176470588235,
+          "slot": "idle",
+          "repaired": 4,
+          "pop": 227
+        },
+        {
+          "bld": 11,
+          "below": 0,
+          "cond": 0.8003921568627451,
+          "slot": "idle",
+          "repaired": 8,
+          "pop": 620
+        },
+        {
+          "bld": 1,
+          "below": 1,
+          "cond": 0,
+          "slot": "build",
+          "repaired": 0,
+          "pop": 335
+        },
+        {
+          "bld": 5,
+          "below": 5,
+          "cond": 0.13725490196078433,
+          "slot": "build",
+          "repaired": 4,
+          "pop": 398
+        },
+        {
+          "bld": 24,
+          "below": 2,
+          "cond": 0.7473856209150327,
+          "slot": "idle",
+          "repaired": 8,
+          "pop": 2117
+        },
+        {
+          "bld": 8,
+          "below": 3,
+          "cond": 0.5490196078431373,
+          "slot": "build",
+          "repaired": 4,
+          "pop": 420
+        },
+        {
+          "bld": 6,
+          "below": 0,
+          "cond": 0.6836601307189543,
+          "slot": "idle",
+          "repaired": 3,
+          "pop": 348
+        },
+        {
+          "bld": 13,
+          "below": 1,
+          "cond": 0.7342383107088989,
+          "slot": "build",
+          "repaired": 4,
+          "pop": 943
+        },
+        {
+          "bld": 2,
+          "below": 2,
+          "cond": 0.2823529411764706,
+          "slot": "build",
+          "repaired": 0,
+          "pop": 521
+        },
+        {
+          "bld": 12,
+          "below": 0,
+          "cond": 0.7262032085561497,
+          "slot": "idle",
+          "repaired": 0,
+          "pop": 275
+        },
+        {
+          "bld": 7,
+          "below": 0,
+          "cond": 0.6888888888888889,
+          "slot": "idle",
+          "repaired": 0,
+          "pop": 418
+        },
+        {
+          "bld": 2,
+          "below": 0,
+          "cond": 0.7823529411764706,
+          "slot": "idle",
+          "repaired": 0,
+          "pop": 108
+        },
+        {
+          "bld": 3,
+          "below": 0,
+          "cond": 0.8104575163398693,
+          "slot": "idle",
+          "repaired": 0,
+          "pop": 49
+        },
+        {
+          "bld": 3,
+          "below": 0,
+          "cond": 0.8287581699346406,
+          "slot": "idle",
+          "repaired": 0,
+          "pop": 77
+        },
+        {
+          "bld": 1,
+          "below": 0,
+          "cond": 0.9098039215686274,
+          "slot": "idle",
+          "repaired": 0,
+          "pop": 77
+        },
+        {
+          "bld": 1,
+          "below": 0,
+          "cond": 0.9019607843137255,
+          "slot": "idle",
+          "repaired": 0,
+          "pop": 48
+        }
+      ]
+    },
+    {
+      "collapse": {
+        "total": 1,
+        "rushed": 0
+      },
+      "housingLossMax": 0.000511296221545332,
+      "fundedCities": [
+        {
+          "bld": 77,
+          "below": 3,
+          "cond": 0.7213071895424836,
+          "slot": "idle",
+          "repaired": 69,
+          "pop": 8171
+        },
+        {
+          "bld": 78,
+          "below": 0,
+          "cond": 0.7645550527903469,
+          "slot": "idle",
+          "repaired": 68,
+          "pop": 12610
+        },
+        {
+          "bld": 60,
+          "below": 0,
+          "cond": 0.7546028580923895,
+          "slot": "idle",
+          "repaired": 79,
+          "pop": 9544
+        },
+        {
+          "bld": 25,
+          "below": 0,
+          "cond": 0.7435294117647059,
+          "slot": "idle",
+          "repaired": 36,
+          "pop": 4200
+        },
+        {
+          "bld": 20,
+          "below": 0,
+          "cond": 0.7386996904024767,
+          "slot": "idle",
+          "repaired": 25,
+          "pop": 1695
+        },
+        {
+          "bld": 5,
+          "below": 0,
+          "cond": 0.6321568627450981,
+          "slot": "idle",
+          "repaired": 8,
+          "pop": 35
+        },
+        {
+          "bld": 21,
+          "below": 1,
+          "cond": 0.8082559339525284,
+          "slot": "build",
+          "repaired": 17,
+          "pop": 1681
+        },
+        {
+          "bld": 18,
+          "below": 0,
+          "cond": 0.822875816993464,
+          "slot": "build",
+          "repaired": 16,
+          "pop": 1135
+        },
+        {
+          "bld": 15,
+          "below": 0,
+          "cond": 0.701437908496732,
+          "slot": "idle",
+          "repaired": 21,
+          "pop": 740
+        },
+        {
+          "bld": 10,
+          "below": 0,
+          "cond": 0.7188235294117648,
+          "slot": "build",
+          "repaired": 11,
+          "pop": 547
+        },
+        {
+          "bld": 10,
+          "below": 0,
+          "cond": 0.6984313725490197,
+          "slot": "idle",
+          "repaired": 12,
+          "pop": 917
+        },
+        {
+          "bld": 11,
+          "below": 0,
+          "cond": 0.720855614973262,
+          "slot": "idle",
+          "repaired": 13,
+          "pop": 1283
+        },
+        {
+          "bld": 5,
+          "below": 0,
+          "cond": 0.716078431372549,
+          "slot": "idle",
+          "repaired": 9,
+          "pop": 51
+        },
+        {
+          "bld": 11,
+          "below": 2,
+          "cond": 0.6702317290552585,
+          "slot": "repair",
+          "repaired": 13,
+          "pop": 743
+        },
+        {
+          "bld": 17,
+          "below": 0,
+          "cond": 0.7361014994232987,
+          "slot": "idle",
+          "repaired": 17,
+          "pop": 1118
+        },
+        {
+          "bld": 12,
+          "below": 2,
+          "cond": 0.7143790849673203,
+          "slot": "idle",
+          "repaired": 9,
+          "pop": 952
+        },
+        {
+          "bld": 17,
+          "below": 1,
+          "cond": 0.746482122260669,
+          "slot": "idle",
+          "repaired": 12,
+          "pop": 994
+        },
+        {
+          "bld": 2,
+          "below": 0,
+          "cond": 0.5549019607843138,
+          "slot": "idle",
+          "repaired": 2,
+          "pop": 18
+        },
+        {
+          "bld": 9,
+          "below": 0,
+          "cond": 0.8152505446623094,
+          "slot": "idle",
+          "repaired": 7,
+          "pop": 134
+        },
+        {
+          "bld": 8,
+          "below": 0,
+          "cond": 0.8112745098039216,
+          "slot": "idle",
+          "repaired": 6,
+          "pop": 479
+        },
+        {
+          "bld": 7,
+          "below": 0,
+          "cond": 0.7495798319327731,
+          "slot": "idle",
+          "repaired": 5,
+          "pop": 86
+        },
+        {
+          "bld": 15,
+          "below": 0,
+          "cond": 0.8423529411764706,
+          "slot": "idle",
+          "repaired": 8,
+          "pop": 663
+        },
+        {
+          "bld": 4,
+          "below": 0,
+          "cond": 0.5872549019607843,
+          "slot": "idle",
+          "repaired": 0,
+          "pop": 76
+        },
+        {
+          "bld": 5,
+          "below": 0,
+          "cond": 0.5858823529411765,
+          "slot": "build",
+          "repaired": 0,
+          "pop": 82
+        }
+      ]
+    },
+    {
+      "collapse": {
+        "total": 30,
+        "rushed": 5
+      },
+      "housingLossMax": 0.04089116365449397,
+      "fundedCities": [
+        {
+          "bld": 27,
+          "below": 5,
+          "cond": 0.6778280542986426,
+          "slot": "idle",
+          "repaired": 38,
+          "pop": 2798
+        },
+        {
+          "bld": 17,
+          "below": 1,
+          "cond": 0.7084198385236448,
+          "slot": "idle",
+          "repaired": 29,
+          "pop": 1951
+        },
+        {
+          "bld": 6,
+          "below": 0,
+          "cond": 0.6797385620915033,
+          "slot": "idle",
+          "repaired": 8,
+          "pop": 212
+        },
+        {
+          "bld": 5,
+          "below": 0,
+          "cond": 0.8313725490196079,
+          "slot": "idle",
+          "repaired": 8,
+          "pop": 104
+        },
+        {
+          "bld": 4,
+          "below": 0,
+          "cond": 0.7607843137254902,
+          "slot": "build",
+          "repaired": 5,
+          "pop": 134
+        },
+        {
+          "bld": 4,
+          "below": 0,
+          "cond": 0.6931372549019608,
+          "slot": "idle",
+          "repaired": 6,
+          "pop": 68
+        },
+        {
+          "bld": 3,
+          "below": 1,
+          "cond": 0.5712418300653594,
+          "slot": "idle",
+          "repaired": 4,
+          "pop": 1
+        },
+        {
+          "bld": 4,
+          "below": 0,
+          "cond": 0.7735294117647059,
+          "slot": "idle",
+          "repaired": 2,
+          "pop": 283
+        },
+        {
+          "bld": 8,
+          "below": 2,
+          "cond": 0.7029411764705882,
+          "slot": "idle",
+          "repaired": 3,
+          "pop": 331
+        },
+        {
+          "bld": 5,
+          "below": 0,
+          "cond": 0.8031372549019608,
+          "slot": "idle",
+          "repaired": 2,
+          "pop": 170
+        },
+        {
+          "bld": 6,
+          "below": 0,
+          "cond": 0.7006535947712418,
+          "slot": "idle",
+          "repaired": 1,
+          "pop": 260
+        },
+        {
+          "bld": 4,
+          "below": 0,
+          "cond": 0.7578431372549019,
+          "slot": "idle",
+          "repaired": 0,
+          "pop": 201
+        },
+        {
+          "bld": 8,
+          "below": 0,
+          "cond": 0.8294117647058824,
+          "slot": "idle",
+          "repaired": 0,
+          "pop": 347
+        }
+      ]
+    },
+    {
+      "collapse": {
+        "total": 4,
+        "rushed": 0
+      },
+      "housingLossMax": 0.0009014888680852762,
+      "fundedCities": [
+        {
+          "bld": 46,
+          "below": 8,
+          "cond": 0.6882352941176471,
+          "slot": "build",
+          "repaired": 64,
+          "pop": 5617
+        },
+        {
+          "bld": 61,
+          "below": 0,
+          "cond": 0.7929926068788171,
+          "slot": "idle",
+          "repaired": 61,
+          "pop": 8034
+        },
+        {
+          "bld": 84,
+          "below": 13,
+          "cond": 0.6849206349206349,
+          "slot": "idle",
+          "repaired": 62,
+          "pop": 11874
+        },
+        {
+          "bld": 20,
+          "below": 4,
+          "cond": 0.6918472652218782,
+          "slot": "idle",
+          "repaired": 15,
+          "pop": 2353
+        },
+        {
+          "bld": 8,
+          "below": 1,
+          "cond": 0.6774509803921569,
+          "slot": "idle",
+          "repaired": 7,
+          "pop": 716
+        },
+        {
+          "bld": 8,
+          "below": 0,
+          "cond": 0.671078431372549,
+          "slot": "idle",
+          "repaired": 6,
+          "pop": 397
+        },
+        {
+          "bld": 8,
+          "below": 0,
+          "cond": 0.7784313725490196,
+          "slot": "idle",
+          "repaired": 6,
+          "pop": 355
+        },
+        {
+          "bld": 25,
+          "below": 0,
+          "cond": 0.7865098039215687,
+          "slot": "idle",
+          "repaired": 25,
+          "pop": 1896
+        },
+        {
+          "bld": 9,
+          "below": 0,
+          "cond": 0.7416122004357298,
+          "slot": "idle",
+          "repaired": 15,
+          "pop": 214
+        },
+        {
+          "bld": 8,
+          "below": 0,
+          "cond": 0.6696078431372549,
+          "slot": "idle",
+          "repaired": 14,
+          "pop": 353
+        },
+        {
+          "bld": 6,
+          "below": 2,
+          "cond": 0.6169934640522876,
+          "slot": "repair",
+          "repaired": 5,
+          "pop": 177
+        },
+        {
+          "bld": 14,
+          "below": 0,
+          "cond": 0.7666666666666667,
+          "slot": "idle",
+          "repaired": 14,
+          "pop": 541
+        },
+        {
+          "bld": 12,
+          "below": 3,
+          "cond": 0.6349673202614379,
+          "slot": "idle",
+          "repaired": 17,
+          "pop": 750
+        },
+        {
+          "bld": 21,
+          "below": 0,
+          "cond": 0.7749019607843137,
+          "slot": "idle",
+          "repaired": 18,
+          "pop": 1096
+        },
+        {
+          "bld": 7,
+          "below": 2,
+          "cond": 0.5775910364145658,
+          "slot": "build",
+          "repaired": 3,
+          "pop": 372
+        },
+        {
+          "bld": 14,
+          "below": 4,
+          "cond": 0.7112044817927171,
+          "slot": "build",
+          "repaired": 6,
+          "pop": 1373
+        },
+        {
+          "bld": 3,
+          "below": 0,
+          "cond": 0.6509803921568628,
+          "slot": "idle",
+          "repaired": 3,
+          "pop": 28
+        },
+        {
+          "bld": 7,
+          "below": 0,
+          "cond": 0.7988795518207283,
+          "slot": "idle",
+          "repaired": 2,
+          "pop": 19
+        },
+        {
+          "bld": 9,
+          "below": 2,
+          "cond": 0.6618736383442266,
+          "slot": "build",
+          "repaired": 7,
+          "pop": 661
+        },
+        {
+          "bld": 7,
+          "below": 2,
+          "cond": 0.6515406162464986,
+          "slot": "idle",
+          "repaired": 5,
+          "pop": 566
+        },
+        {
+          "bld": 7,
+          "below": 2,
+          "cond": 0.6212885154061625,
+          "slot": "idle",
+          "repaired": 2,
+          "pop": 229
+        },
+        {
+          "bld": 2,
+          "below": 0,
+          "cond": 0.7392156862745098,
+          "slot": "idle",
+          "repaired": 0,
+          "pop": 31
+        },
+        {
+          "bld": 5,
+          "below": 0,
+          "cond": 0.7568627450980392,
+          "slot": "idle",
+          "repaired": 0,
+          "pop": 261
+        },
+        {
+          "bld": 5,
+          "below": 0,
+          "cond": 0.8823529411764706,
+          "slot": "idle",
+          "repaired": 0,
+          "pop": 75
+        },
+        {
+          "bld": 4,
+          "below": 0,
+          "cond": 0.8960784313725491,
+          "slot": "idle",
+          "repaired": 0,
+          "pop": 50
+        },
+        {
+          "bld": 12,
+          "below": 0,
+          "cond": 0.884313725490196,
+          "slot": "idle",
+          "repaired": 0,
+          "pop": 1005
+        }
+      ]
+    }
+  ]
+}

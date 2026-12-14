@@ -2,9 +2,9 @@
  "generated": "2026-12-14",
  "totals": {
   "srcFiles": 179,
-  "srcLines": 47911,
+  "srcLines": 47923,
   "testFiles": 114,
-  "testCases": 891
+  "testCases": 893
  },
  "folders": [
   {
@@ -50,7 +50,7 @@
   {
    "name": "civilizations",
    "files": 11,
-   "lines": 3123,
+   "lines": 3135,
    "deps": {
     "world": 8,
     "sim": 24,
@@ -360,7 +360,7 @@
   {
    "path": "src/civilizations/condition.ts",
    "folder": "civilizations",
-   "lines": 195,
+   "lines": 203,
    "about": "Building condition: which tiles carry a condition value (TileMap.cond), shared by the save migration and urban code."
   },
   {
@@ -402,7 +402,7 @@
   {
    "path": "src/civilizations/urban.ts",
    "folder": "civilizations",
-   "lines": 969,
+   "lines": 973,
    "about": "Urban development. Each settlement runs at most one construction project at a time, chosen by utility from its measured needs (housing pressure, food deficit, material shortages, unworked deposits, energy deficit, services per capita, threats, transport links)"
   },
   {
@@ -1487,7 +1487,7 @@
   },
   {
    "path": "tests/civilizations/rush.test.ts",
-   "cases": 23,
+   "cases": 25,
    "about": ""
   },
   {
@@ -1991,6 +1991,11 @@
    "path": "scripts/advance-audit.ts",
    "lines": 93,
    "about": "Round 10 second addendum (Task 8f): do developed starts advance?"
+  },
+  {
+   "path": "scripts/colony-audit.ts",
+   "lines": 38,
+   "about": "Owner 2026-12-14: are colonies still a safe haven?"
   },
   {
    "path": "scripts/condition-audit.ts",

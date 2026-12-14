@@ -1,0 +1,1609 @@
+{
+  "worlds": 6,
+  "years": 150,
+  "size": 128,
+  "startEra": 7,
+  "bands": [
+    {
+      "id": "B1",
+      "text": "rushed buildings collapse at least 2x as often as unrushed ones (collapse hazard per standing building-year, rushed against not; numerator = collapse events over the run, denominator = year-end samples; owner 2026-12-03)",
+      "value": "ratio 2.33 (rushed 0.469 vs unrushed 0.201 per 1,000 building-years; collapses 10 rushed of 779; rushed building-years 21335, unrushed 3821305)",
+      "pass": true,
+      "na": false
+    },
+    {
+      "id": "B2",
+      "text": "mean rushPropensity of authoritarian, junta, one-party and dictatorship nations exceeds that of democracies (superseded 2026-12-14: the owner made the lean ethos-only, R-C7, so government form no longer enters it; reported, not judged)",
+      "value": "authoritarian 0.800 (n=6) vs democratic 0.832 (n=5035)",
+      "pass": false,
+      "na": true
+    },
+    {
+      "id": "B3",
+      "text": "at least one city failure or transfer across the worlds",
+      "value": "1 failures, 45 transfers",
+      "pass": true
+    },
+    {
+      "id": "B4",
+      "text": "no world loses more than 10 % of housing to condFactor alone",
+      "value": "worst world 0.95 % (per world: 0.24, 0.48, 0.54, 0.60, 0.95, 0.05 %)",
+      "pass": true
+    },
+    {
+      "id": "B5",
+      "text": "funded cities hold Fair: mean condition of settlements in nations at or above defaultInfraShare is at least 0.5 at the horizon, in every world (funded = share at the horizon, endpoint selection; owner 2026-12-03)",
+      "value": "per world: 0.591, 0.565, 0.679, 0.608, 0.607, 0.567 (settlements 21, 10, 32, 26, 27, 7)",
+      "pass": true
+    }
+  ],
+  "diag": {
+    "rushStarts": 6,
+    "planChecks": 49432,
+    "planRush": 2017,
+    "rushedBldYears": 21335,
+    "unrushedBldYears": 3821305,
+    "repairs": 88769
+  },
+  "collapse": {
+    "total": 779,
+    "rushed": 10
+  },
+  "propAuth": {
+    "sum": 4.800000000000001,
+    "n": 6,
+    "mean": 0.8000000000000002
+  },
+  "propDem": {
+    "sum": 4187.35999999997,
+    "n": 5035,
+    "mean": 0.8316504468718907
+  },
+  "housingLossWorst": 0.009485998720785038,
+  "transfers": [
+    {
+      "world": 0,
+      "year": 31,
+      "settlement": 33,
+      "from": 2,
+      "to": 3,
+      "propBefore": 1.04,
+      "propAfter": 1.04,
+      "crossesOne": false,
+      "cause": "Ceded in the peace of The Themor Border War"
+    },
+    {
+      "world": 0,
+      "year": 35,
+      "settlement": 33,
+      "from": 3,
+      "to": 9,
+      "propBefore": 1.04,
+      "propAfter": 0.8,
+      "crossesOne": true,
+      "cause": "Secession"
+    },
+    {
+      "world": 1,
+      "year": 38,
+      "settlement": 20,
+      "from": 6,
+      "to": 2,
+      "propBefore": 0.5599999999999999,
+      "propAfter": 0.5599999999999999,
+      "crossesOne": false,
+      "cause": "Ceded in the peace of The Glarnleiss Resource War"
+    },
+    {
+      "world": 1,
+      "year": 42,
+      "settlement": 20,
+      "from": 2,
+      "to": 9,
+      "propBefore": 0.5599999999999999,
+      "propAfter": 0.8,
+      "crossesOne": false,
+      "cause": "Secession"
+    },
+    {
+      "world": 1,
+      "year": 69,
+      "settlement": 23,
+      "from": 7,
+      "to": 2,
+      "propBefore": 0.8,
+      "propAfter": 0.5599999999999999,
+      "crossesOne": false,
+      "cause": "Ceded in the peace of The Trogleim Border War"
+    },
+    {
+      "world": 1,
+      "year": 85,
+      "settlement": 20,
+      "from": 9,
+      "to": 6,
+      "propBefore": 1.04,
+      "propAfter": 1.04,
+      "crossesOne": false,
+      "cause": "Annexation after defeat"
+    },
+    {
+      "world": 1,
+      "year": 147,
+      "settlement": 64,
+      "from": 5,
+      "to": 10,
+      "propBefore": 0.8,
+      "propAfter": 0.8,
+      "crossesOne": false,
+      "cause": "Secession"
+    },
+    {
+      "world": 2,
+      "year": 49,
+      "settlement": 48,
+      "from": 3,
+      "to": 5,
+      "propBefore": 0.8,
+      "propAfter": 0.8,
+      "crossesOne": false,
+      "cause": "Ceded in the peace of The Cherheim War of Revenge"
+    },
+    {
+      "world": 2,
+      "year": 51,
+      "settlement": 11,
+      "from": 3,
+      "to": 5,
+      "propBefore": 0.8,
+      "propAfter": 0.8,
+      "crossesOne": false,
+      "cause": "Ceded in the peace of The Druivruix War of Revenge"
+    },
+    {
+      "world": 2,
+      "year": 60,
+      "settlement": 25,
+      "from": 7,
+      "to": 3,
+      "propBefore": 0.8,
+      "propAfter": 0.8,
+      "crossesOne": false,
+      "cause": "Annexation after defeat"
+    },
+    {
+      "world": 2,
+      "year": 66,
+      "settlement": 48,
+      "from": 5,
+      "to": 9,
+      "propBefore": 0.8,
+      "propAfter": 0.8,
+      "crossesOne": false,
+      "cause": "Secession"
+    },
+    {
+      "world": 2,
+      "year": 67,
+      "settlement": 48,
+      "from": 9,
+      "to": 5,
+      "propBefore": 0.8,
+      "propAfter": 0.8,
+      "crossesOne": false,
+      "cause": "Annexation after defeat"
+    },
+    {
+      "world": 2,
+      "year": 70,
+      "settlement": 39,
+      "from": 3,
+      "to": 5,
+      "propBefore": 0.8,
+      "propAfter": 0.8,
+      "crossesOne": false,
+      "cause": "Ceded in the peace of The Tretrosh War of Revenge"
+    },
+    {
+      "world": 2,
+      "year": 75,
+      "settlement": 39,
+      "from": 5,
+      "to": 10,
+      "propBefore": 0.8,
+      "propAfter": 0.8,
+      "crossesOne": false,
+      "cause": "Joined the secession"
+    },
+    {
+      "world": 2,
+      "year": 75,
+      "settlement": 48,
+      "from": 5,
+      "to": 10,
+      "propBefore": 0.8,
+      "propAfter": 0.8,
+      "crossesOne": false,
+      "cause": "Secession"
+    },
+    {
+      "world": 3,
+      "year": 15,
+      "settlement": 41,
+      "from": 4,
+      "to": 9,
+      "propBefore": 0.8,
+      "propAfter": 0.8,
+      "crossesOne": false,
+      "cause": "Secession"
+    },
+    {
+      "world": 3,
+      "year": 16,
+      "settlement": 41,
+      "from": 9,
+      "to": 4,
+      "propBefore": 0.8,
+      "propAfter": 0.8,
+      "crossesOne": false,
+      "cause": "Annexation after defeat"
+    },
+    {
+      "world": 3,
+      "year": 24,
+      "settlement": 41,
+      "from": 4,
+      "to": 10,
+      "propBefore": 0.8,
+      "propAfter": 0.8,
+      "crossesOne": false,
+      "cause": "Secession"
+    },
+    {
+      "world": 3,
+      "year": 57,
+      "settlement": 46,
+      "from": 4,
+      "to": 11,
+      "propBefore": 0.8,
+      "propAfter": 0.8,
+      "crossesOne": false,
+      "cause": "Secession"
+    },
+    {
+      "world": 3,
+      "year": 72,
+      "settlement": 57,
+      "from": 4,
+      "to": 12,
+      "propBefore": 0.8,
+      "propAfter": 0.8,
+      "crossesOne": false,
+      "cause": "Secession"
+    },
+    {
+      "world": 3,
+      "year": 77,
+      "settlement": 57,
+      "from": 12,
+      "to": 4,
+      "propBefore": 0.8,
+      "propAfter": 0.8,
+      "crossesOne": false,
+      "cause": "Annexation after defeat"
+    },
+    {
+      "world": 3,
+      "year": 85,
+      "settlement": 41,
+      "from": 10,
+      "to": 6,
+      "propBefore": 1.04,
+      "propAfter": 0.8,
+      "crossesOne": true,
+      "cause": "Annexation after defeat"
+    },
+    {
+      "world": 3,
+      "year": 87,
+      "settlement": 57,
+      "from": 4,
+      "to": 13,
+      "propBefore": 0.8,
+      "propAfter": 0.8,
+      "crossesOne": false,
+      "cause": "Secession"
+    },
+    {
+      "world": 3,
+      "year": 90,
+      "settlement": 63,
+      "from": 4,
+      "to": 14,
+      "propBefore": 0.8,
+      "propAfter": 0.8,
+      "crossesOne": false,
+      "cause": "Secession"
+    },
+    {
+      "world": 3,
+      "year": 103,
+      "settlement": 55,
+      "from": 4,
+      "to": 15,
+      "propBefore": 0.8,
+      "propAfter": 0.8,
+      "crossesOne": false,
+      "cause": "Secession"
+    },
+    {
+      "world": 3,
+      "year": 106,
+      "settlement": 57,
+      "from": 13,
+      "to": 11,
+      "propBefore": 0.8,
+      "propAfter": 0.8,
+      "crossesOne": false,
+      "cause": "Annexation after defeat"
+    },
+    {
+      "world": 3,
+      "year": 139,
+      "settlement": 62,
+      "from": 4,
+      "to": 16,
+      "propBefore": 0.8,
+      "propAfter": 0.8,
+      "crossesOne": false,
+      "cause": "Secession"
+    },
+    {
+      "world": 3,
+      "year": 143,
+      "settlement": 48,
+      "from": 4,
+      "to": 17,
+      "propBefore": 0.8,
+      "propAfter": 0.8,
+      "crossesOne": false,
+      "cause": "Secession"
+    },
+    {
+      "world": 4,
+      "year": 26,
+      "settlement": 31,
+      "from": 8,
+      "to": 3,
+      "propBefore": 0.8,
+      "propAfter": 0.5599999999999999,
+      "crossesOne": false,
+      "cause": "Annexation after defeat"
+    },
+    {
+      "world": 4,
+      "year": 27,
+      "settlement": 31,
+      "from": 3,
+      "to": 9,
+      "propBefore": 0.5599999999999999,
+      "propAfter": 0.8,
+      "crossesOne": false,
+      "cause": "Secession"
+    },
+    {
+      "world": 4,
+      "year": 28,
+      "settlement": 6,
+      "from": 1,
+      "to": 4,
+      "propBefore": 1.04,
+      "propAfter": 0.8,
+      "crossesOne": true,
+      "cause": "Ceded in the peace of The Heishiong War of Revenge"
+    },
+    {
+      "world": 4,
+      "year": 51,
+      "settlement": 31,
+      "from": 9,
+      "to": 3,
+      "propBefore": 0.8,
+      "propAfter": 0.5599999999999999,
+      "crossesOne": false,
+      "cause": "Annexation after defeat"
+    },
+    {
+      "world": 4,
+      "year": 55,
+      "settlement": 32,
+      "from": 2,
+      "to": 1,
+      "propBefore": 1.04,
+      "propAfter": 1.04,
+      "crossesOne": false,
+      "cause": "Ceded in the peace of The Basadun War of Revenge"
+    },
+    {
+      "world": 4,
+      "year": 58,
+      "settlement": 32,
+      "from": 1,
+      "to": 10,
+      "propBefore": 1.04,
+      "propAfter": 0.8,
+      "crossesOne": true,
+      "cause": "Secession"
+    },
+    {
+      "world": 4,
+      "year": 60,
+      "settlement": 3,
+      "from": 1,
+      "to": 2,
+      "propBefore": 1.04,
+      "propAfter": 1.04,
+      "crossesOne": false,
+      "cause": "Ceded in the peace of The Staseesh War of Revenge"
+    },
+    {
+      "world": 4,
+      "year": 60,
+      "settlement": 33,
+      "from": 1,
+      "to": 2,
+      "propBefore": 1.04,
+      "propAfter": 1.04,
+      "crossesOne": false,
+      "cause": "Ceded in the peace of The Staseesh War of Revenge"
+    },
+    {
+      "world": 4,
+      "year": 60,
+      "settlement": 43,
+      "from": 1,
+      "to": 2,
+      "propBefore": 1.04,
+      "propAfter": 1.04,
+      "crossesOne": false,
+      "cause": "Ceded in the peace of The Staseesh War of Revenge"
+    },
+    {
+      "world": 4,
+      "year": 63,
+      "settlement": 3,
+      "from": 2,
+      "to": 11,
+      "propBefore": 1.04,
+      "propAfter": 0.8,
+      "crossesOne": true,
+      "cause": "Secession"
+    },
+    {
+      "world": 4,
+      "year": 64,
+      "settlement": 3,
+      "from": 11,
+      "to": 2,
+      "propBefore": 0.8,
+      "propAfter": 1.04,
+      "crossesOne": true,
+      "cause": "Annexation after defeat"
+    },
+    {
+      "world": 4,
+      "year": 66,
+      "settlement": 43,
+      "from": 2,
+      "to": 12,
+      "propBefore": 1.04,
+      "propAfter": 0.8,
+      "crossesOne": true,
+      "cause": "Secession"
+    },
+    {
+      "world": 4,
+      "year": 68,
+      "settlement": 3,
+      "from": 2,
+      "to": 13,
+      "propBefore": 1.04,
+      "propAfter": 0.8,
+      "crossesOne": true,
+      "cause": "Secession"
+    },
+    {
+      "world": 4,
+      "year": 70,
+      "settlement": 3,
+      "from": 13,
+      "to": 2,
+      "propBefore": 0.8,
+      "propAfter": 1.04,
+      "crossesOne": true,
+      "cause": "Annexation after defeat"
+    },
+    {
+      "world": 4,
+      "year": 76,
+      "settlement": 3,
+      "from": 2,
+      "to": 14,
+      "propBefore": 1.04,
+      "propAfter": 0.8,
+      "crossesOne": true,
+      "cause": "Secession"
+    },
+    {
+      "world": 4,
+      "year": 77,
+      "settlement": 3,
+      "from": 14,
+      "to": 2,
+      "propBefore": 0.8,
+      "propAfter": 1.04,
+      "crossesOne": true,
+      "cause": "Annexation after defeat"
+    },
+    {
+      "world": 4,
+      "year": 147,
+      "settlement": 43,
+      "from": 12,
+      "to": 1,
+      "propBefore": 0.8,
+      "propAfter": 0.8,
+      "crossesOne": false,
+      "cause": "Annexation after defeat"
+    }
+  ],
+  "failures": [
+    {
+      "world": 1,
+      "year": 133,
+      "settlement": 42,
+      "civ": 4,
+      "cause": "(none logged)"
+    }
+  ],
+  "byWorld": [
+    {
+      "collapse": {
+        "total": 94,
+        "rushed": 0
+      },
+      "housingLossMax": 0.002393773112662423,
+      "fundedCities": [
+        {
+          "bld": 177,
+          "below": 0,
+          "cond": 0.7223219231195303,
+          "slot": "idle",
+          "repaired": 577,
+          "pop": 191287
+        },
+        {
+          "bld": 97,
+          "below": 0,
+          "cond": 0.7273094804932282,
+          "slot": "idle",
+          "repaired": 329,
+          "pop": 19896
+        },
+        {
+          "bld": 159,
+          "below": 0,
+          "cond": 0.680503144654088,
+          "slot": "idle",
+          "repaired": 492,
+          "pop": 98291
+        },
+        {
+          "bld": 131,
+          "below": 0,
+          "cond": 0.6815446789402784,
+          "slot": "idle",
+          "repaired": 414,
+          "pop": 45248
+        },
+        {
+          "bld": 143,
+          "below": 0,
+          "cond": 0.6703949185307926,
+          "slot": "idle",
+          "repaired": 402,
+          "pop": 40313
+        },
+        {
+          "bld": 147,
+          "below": 0,
+          "cond": 0.6245965052687742,
+          "slot": "idle",
+          "repaired": 387,
+          "pop": 134683
+        },
+        {
+          "bld": 190,
+          "below": 2,
+          "cond": 0.6730856553147575,
+          "slot": "idle",
+          "repaired": 455,
+          "pop": 125719
+        },
+        {
+          "bld": 83,
+          "below": 0,
+          "cond": 0.6301913536498936,
+          "slot": "idle",
+          "repaired": 242,
+          "pop": 37549
+        },
+        {
+          "bld": 72,
+          "below": 72,
+          "cond": 0.22875816993464052,
+          "slot": "build",
+          "repaired": 154,
+          "pop": 6683
+        },
+        {
+          "bld": 91,
+          "below": 16,
+          "cond": 0.5556130144365439,
+          "slot": "idle",
+          "repaired": 229,
+          "pop": 56490
+        },
+        {
+          "bld": 153,
+          "below": 31,
+          "cond": 0.6319582378405908,
+          "slot": "idle",
+          "repaired": 364,
+          "pop": 19834
+        },
+        {
+          "bld": 5,
+          "below": 5,
+          "cond": 0,
+          "slot": "build",
+          "repaired": 0,
+          "pop": 333
+        },
+        {
+          "bld": 53,
+          "below": 0,
+          "cond": 0.6927118017018128,
+          "slot": "idle",
+          "repaired": 136,
+          "pop": 22647
+        },
+        {
+          "bld": 23,
+          "below": 0,
+          "cond": 0.7256606990622336,
+          "slot": "idle",
+          "repaired": 48,
+          "pop": 4608
+        },
+        {
+          "bld": 68,
+          "below": 0,
+          "cond": 0.6931949250288351,
+          "slot": "idle",
+          "repaired": 183,
+          "pop": 38510
+        },
+        {
+          "bld": 8,
+          "below": 7,
+          "cond": 0.12205882352941176,
+          "slot": "build",
+          "repaired": 0,
+          "pop": 654
+        },
+        {
+          "bld": 33,
+          "below": 0,
+          "cond": 0.6704693998811646,
+          "slot": "idle",
+          "repaired": 75,
+          "pop": 4080
+        },
+        {
+          "bld": 14,
+          "below": 0,
+          "cond": 0.730532212885154,
+          "slot": "idle",
+          "repaired": 34,
+          "pop": 332
+        },
+        {
+          "bld": 43,
+          "below": 1,
+          "cond": 0.6790697674418604,
+          "slot": "repair",
+          "repaired": 83,
+          "pop": 6244
+        },
+        {
+          "bld": 5,
+          "below": 0,
+          "cond": 0.5892156862745098,
+          "slot": "build",
+          "repaired": 1,
+          "pop": 1106
+        },
+        {
+          "bld": 12,
+          "below": 0,
+          "cond": 0.6787581699346406,
+          "slot": "idle",
+          "repaired": 18,
+          "pop": 2417
+        }
+      ]
+    },
+    {
+      "collapse": {
+        "total": 89,
+        "rushed": 0
+      },
+      "housingLossMax": 0.004847742064920224,
+      "fundedCities": [
+        {
+          "bld": 51,
+          "below": 0,
+          "cond": 0.7432525951557093,
+          "slot": "idle",
+          "repaired": 177,
+          "pop": 26947
+        },
+        {
+          "bld": 64,
+          "below": 0,
+          "cond": 0.7193627450980392,
+          "slot": "idle",
+          "repaired": 221,
+          "pop": 20174
+        },
+        {
+          "bld": 136,
+          "below": 0,
+          "cond": 0.7122549019607843,
+          "slot": "idle",
+          "repaired": 372,
+          "pop": 20870
+        },
+        {
+          "bld": 64,
+          "below": 8,
+          "cond": 0.6129289215686274,
+          "slot": "repair",
+          "repaired": 217,
+          "pop": 7
+        },
+        {
+          "bld": 15,
+          "below": 15,
+          "cond": 0.0815686274509804,
+          "slot": "build",
+          "repaired": 0,
+          "pop": 1268
+        },
+        {
+          "bld": 7,
+          "below": 0,
+          "cond": 0.6728291316526611,
+          "slot": "idle",
+          "repaired": 21,
+          "pop": 328
+        },
+        {
+          "bld": 9,
+          "below": 0,
+          "cond": 0.8222222222222222,
+          "slot": "idle",
+          "repaired": 10,
+          "pop": 188
+        },
+        {
+          "bld": 9,
+          "below": 9,
+          "cond": 0.062309368191721136,
+          "slot": "build",
+          "repaired": 0,
+          "pop": 765
+        },
+        {
+          "bld": 15,
+          "below": 5,
+          "cond": 0.6211764705882353,
+          "slot": "repair",
+          "repaired": 4,
+          "pop": 1942
+        },
+        {
+          "bld": 12,
+          "below": 4,
+          "cond": 0.6045751633986928,
+          "slot": "repair",
+          "repaired": 2,
+          "pop": 466
+        }
+      ]
+    },
+    {
+      "collapse": {
+        "total": 120,
+        "rushed": 1
+      },
+      "housingLossMax": 0.005377488766633354,
+      "fundedCities": [
+        {
+          "bld": 205,
+          "below": 0,
+          "cond": 0.7339072214251554,
+          "slot": "idle",
+          "repaired": 791,
+          "pop": 204534
+        },
+        {
+          "bld": 107,
+          "below": 0,
+          "cond": 0.7174638079530877,
+          "slot": "idle",
+          "repaired": 390,
+          "pop": 185319
+        },
+        {
+          "bld": 117,
+          "below": 0,
+          "cond": 0.7315568962627786,
+          "slot": "idle",
+          "repaired": 449,
+          "pop": 115079
+        },
+        {
+          "bld": 143,
+          "below": 0,
+          "cond": 0.7361655773420479,
+          "slot": "idle",
+          "repaired": 521,
+          "pop": 151255
+        },
+        {
+          "bld": 185,
+          "below": 0,
+          "cond": 0.7269104398516163,
+          "slot": "idle",
+          "repaired": 559,
+          "pop": 120166
+        },
+        {
+          "bld": 91,
+          "below": 3,
+          "cond": 0.823960353372118,
+          "slot": "idle",
+          "repaired": 310,
+          "pop": 99617
+        },
+        {
+          "bld": 100,
+          "below": 38,
+          "cond": 0.5812156862745098,
+          "slot": "repair",
+          "repaired": 319,
+          "pop": 39300
+        },
+        {
+          "bld": 96,
+          "below": 11,
+          "cond": 0.6055555555555555,
+          "slot": "idle",
+          "repaired": 258,
+          "pop": 79299
+        },
+        {
+          "bld": 60,
+          "below": 0,
+          "cond": 0.7561437908496732,
+          "slot": "idle",
+          "repaired": 225,
+          "pop": 35628
+        },
+        {
+          "bld": 52,
+          "below": 0,
+          "cond": 0.6889894419306184,
+          "slot": "idle",
+          "repaired": 179,
+          "pop": 2268
+        },
+        {
+          "bld": 52,
+          "below": 0,
+          "cond": 0.6734539969834088,
+          "slot": "idle",
+          "repaired": 163,
+          "pop": 21512
+        },
+        {
+          "bld": 38,
+          "below": 0,
+          "cond": 0.6663570691434468,
+          "slot": "idle",
+          "repaired": 70,
+          "pop": 8306
+        },
+        {
+          "bld": 12,
+          "below": 0,
+          "cond": 0.6663398692810457,
+          "slot": "idle",
+          "repaired": 22,
+          "pop": 11602
+        },
+        {
+          "bld": 35,
+          "below": 0,
+          "cond": 0.6785434173669468,
+          "slot": "idle",
+          "repaired": 23,
+          "pop": 5878
+        },
+        {
+          "bld": 39,
+          "below": 0,
+          "cond": 0.7280040221216691,
+          "slot": "idle",
+          "repaired": 81,
+          "pop": 364
+        },
+        {
+          "bld": 8,
+          "below": 2,
+          "cond": 0.6656862745098039,
+          "slot": "build",
+          "repaired": 0,
+          "pop": 1340
+        },
+        {
+          "bld": 26,
+          "below": 0,
+          "cond": 0.6114630467571645,
+          "slot": "idle",
+          "repaired": 34,
+          "pop": 3827
+        },
+        {
+          "bld": 58,
+          "below": 0,
+          "cond": 0.7153482082488167,
+          "slot": "idle",
+          "repaired": 154,
+          "pop": 15389
+        },
+        {
+          "bld": 69,
+          "below": 0,
+          "cond": 0.6845126456379653,
+          "slot": "idle",
+          "repaired": 153,
+          "pop": 11004
+        },
+        {
+          "bld": 25,
+          "below": 2,
+          "cond": 0.6271372549019608,
+          "slot": "idle",
+          "repaired": 58,
+          "pop": 12103
+        },
+        {
+          "bld": 20,
+          "below": 1,
+          "cond": 0.6772549019607843,
+          "slot": "repair",
+          "repaired": 91,
+          "pop": 263
+        },
+        {
+          "bld": 47,
+          "below": 0,
+          "cond": 0.6236962870254484,
+          "slot": "idle",
+          "repaired": 56,
+          "pop": 24463
+        },
+        {
+          "bld": 32,
+          "below": 14,
+          "cond": 0.6185049019607843,
+          "slot": "repair",
+          "repaired": 101,
+          "pop": 332
+        },
+        {
+          "bld": 54,
+          "below": 0,
+          "cond": 0.7288307915758896,
+          "slot": "idle",
+          "repaired": 121,
+          "pop": 29052
+        },
+        {
+          "bld": 49,
+          "below": 0,
+          "cond": 0.6835534213685475,
+          "slot": "idle",
+          "repaired": 118,
+          "pop": 8914
+        },
+        {
+          "bld": 6,
+          "below": 0,
+          "cond": 0.673202614379085,
+          "slot": "idle",
+          "repaired": 7,
+          "pop": 2993
+        },
+        {
+          "bld": 39,
+          "below": 0,
+          "cond": 0.8628571428571429,
+          "slot": "build",
+          "repaired": 21,
+          "pop": 1973
+        },
+        {
+          "bld": 4,
+          "below": 3,
+          "cond": 0.2676470588235294,
+          "slot": "build",
+          "repaired": 0,
+          "pop": 442
+        },
+        {
+          "bld": 2,
+          "below": 2,
+          "cond": 0.3764705882352941,
+          "slot": "build",
+          "repaired": 0,
+          "pop": 553
+        },
+        {
+          "bld": 3,
+          "below": 0,
+          "cond": 0.7777777777777778,
+          "slot": "build",
+          "repaired": 0,
+          "pop": 263
+        },
+        {
+          "bld": 2,
+          "below": 0,
+          "cond": 0.7588235294117647,
+          "slot": "build",
+          "repaired": 0,
+          "pop": 54
+        },
+        {
+          "bld": 9,
+          "below": 0,
+          "cond": 0.8714596949891068,
+          "slot": "build",
+          "repaired": 0,
+          "pop": 757
+        }
+      ]
+    },
+    {
+      "collapse": {
+        "total": 204,
+        "rushed": 0
+      },
+      "housingLossMax": 0.005957097199214112,
+      "fundedCities": [
+        {
+          "bld": 190,
+          "below": 0,
+          "cond": 0.6186223180371625,
+          "slot": "idle",
+          "repaired": 551,
+          "pop": 189967
+        },
+        {
+          "bld": 198,
+          "below": 0,
+          "cond": 0.626302238066944,
+          "slot": "idle",
+          "repaired": 581,
+          "pop": 241134
+        },
+        {
+          "bld": 131,
+          "below": 0,
+          "cond": 0.601406975003742,
+          "slot": "idle",
+          "repaired": 402,
+          "pop": 81269
+        },
+        {
+          "bld": 230,
+          "below": 0,
+          "cond": 0.6498721227621483,
+          "slot": "idle",
+          "repaired": 452,
+          "pop": 141534
+        },
+        {
+          "bld": 222,
+          "below": 1,
+          "cond": 0.6709945239357004,
+          "slot": "idle",
+          "repaired": 591,
+          "pop": 294671
+        },
+        {
+          "bld": 80,
+          "below": 0,
+          "cond": 0.6956862745098039,
+          "slot": "idle",
+          "repaired": 250,
+          "pop": 98093
+        },
+        {
+          "bld": 70,
+          "below": 0,
+          "cond": 0.6973669467787115,
+          "slot": "idle",
+          "repaired": 236,
+          "pop": 60248
+        },
+        {
+          "bld": 90,
+          "below": 0,
+          "cond": 0.6559912854030501,
+          "slot": "idle",
+          "repaired": 274,
+          "pop": 67717
+        },
+        {
+          "bld": 93,
+          "below": 19,
+          "cond": 0.5702298123550495,
+          "slot": "idle",
+          "repaired": 249,
+          "pop": 87609
+        },
+        {
+          "bld": 59,
+          "below": 12,
+          "cond": 0.5474243934862081,
+          "slot": "idle",
+          "repaired": 179,
+          "pop": 30958
+        },
+        {
+          "bld": 116,
+          "below": 1,
+          "cond": 0.6764367816091954,
+          "slot": "idle",
+          "repaired": 38,
+          "pop": 32304
+        },
+        {
+          "bld": 88,
+          "below": 0,
+          "cond": 0.6540998217468805,
+          "slot": "idle",
+          "repaired": 234,
+          "pop": 31545
+        },
+        {
+          "bld": 90,
+          "below": 0,
+          "cond": 0.6551633986928105,
+          "slot": "idle",
+          "repaired": 257,
+          "pop": 27271
+        },
+        {
+          "bld": 41,
+          "below": 4,
+          "cond": 0.5718794835007174,
+          "slot": "idle",
+          "repaired": 124,
+          "pop": 8984
+        },
+        {
+          "bld": 23,
+          "below": 0,
+          "cond": 0.7890878090366581,
+          "slot": "build",
+          "repaired": 3,
+          "pop": 2688
+        },
+        {
+          "bld": 31,
+          "below": 0,
+          "cond": 0.5781151170145478,
+          "slot": "idle",
+          "repaired": 64,
+          "pop": 11793
+        },
+        {
+          "bld": 22,
+          "below": 22,
+          "cond": 0.009982174688057042,
+          "slot": "build",
+          "repaired": 22,
+          "pop": 1487
+        },
+        {
+          "bld": 101,
+          "below": 1,
+          "cond": 0.6850708600271792,
+          "slot": "idle",
+          "repaired": 253,
+          "pop": 90403
+        },
+        {
+          "bld": 41,
+          "below": 0,
+          "cond": 0.6329029172644668,
+          "slot": "idle",
+          "repaired": 119,
+          "pop": 27723
+        },
+        {
+          "bld": 4,
+          "below": 3,
+          "cond": 0.040522875816993466,
+          "slot": "build",
+          "repaired": 0,
+          "pop": 347
+        },
+        {
+          "bld": 29,
+          "below": 1,
+          "cond": 0.6681541582150101,
+          "slot": "idle",
+          "repaired": 70,
+          "pop": 1771
+        },
+        {
+          "bld": 29,
+          "below": 1,
+          "cond": 0.6074374577417174,
+          "slot": "idle",
+          "repaired": 14,
+          "pop": 10567
+        },
+        {
+          "bld": 66,
+          "below": 0,
+          "cond": 0.6748068924539513,
+          "slot": "idle",
+          "repaired": 180,
+          "pop": 57307
+        },
+        {
+          "bld": 86,
+          "below": 0,
+          "cond": 0.70218878248974,
+          "slot": "idle",
+          "repaired": 68,
+          "pop": 28222
+        },
+        {
+          "bld": 32,
+          "below": 1,
+          "cond": 0.723406862745098,
+          "slot": "idle",
+          "repaired": 61,
+          "pop": 40025
+        },
+        {
+          "bld": 42,
+          "below": 0,
+          "cond": 0.8042016806722689,
+          "slot": "idle",
+          "repaired": 14,
+          "pop": 22230
+        }
+      ]
+    },
+    {
+      "collapse": {
+        "total": 219,
+        "rushed": 9
+      },
+      "housingLossMax": 0.009485998720785038,
+      "fundedCities": [
+        {
+          "bld": 148,
+          "below": 0,
+          "cond": 0.7203497615262321,
+          "slot": "idle",
+          "repaired": 484,
+          "pop": 60823
+        },
+        {
+          "bld": 191,
+          "below": 0,
+          "cond": 0.6807802287581699,
+          "slot": "idle",
+          "repaired": 713,
+          "pop": 135144
+        },
+        {
+          "bld": 66,
+          "below": 66,
+          "cond": 0,
+          "slot": "build",
+          "repaired": 228,
+          "pop": 3478
+        },
+        {
+          "bld": 155,
+          "below": 0,
+          "cond": 0.6671979759645794,
+          "slot": "idle",
+          "repaired": 515,
+          "pop": 47956
+        },
+        {
+          "bld": 111,
+          "below": 0,
+          "cond": 0.6752163928634517,
+          "slot": "idle",
+          "repaired": 362,
+          "pop": 17031
+        },
+        {
+          "bld": 135,
+          "below": 0,
+          "cond": 0.7779811183732752,
+          "slot": "idle",
+          "repaired": 479,
+          "pop": 139654
+        },
+        {
+          "bld": 146,
+          "below": 0,
+          "cond": 0.7109051839914048,
+          "slot": "idle",
+          "repaired": 425,
+          "pop": 94217
+        },
+        {
+          "bld": 140,
+          "below": 0,
+          "cond": 0.6972549019607843,
+          "slot": "idle",
+          "repaired": 434,
+          "pop": 67245
+        },
+        {
+          "bld": 88,
+          "below": 0,
+          "cond": 0.7411764705882353,
+          "slot": "idle",
+          "repaired": 303,
+          "pop": 75409
+        },
+        {
+          "bld": 160,
+          "below": 1,
+          "cond": 0.6360539215686275,
+          "slot": "repair",
+          "repaired": 466,
+          "pop": 51005
+        },
+        {
+          "bld": 78,
+          "below": 0,
+          "cond": 0.6193061840120664,
+          "slot": "idle",
+          "repaired": 235,
+          "pop": 85127
+        },
+        {
+          "bld": 160,
+          "below": 0,
+          "cond": 0.7005882352941176,
+          "slot": "idle",
+          "repaired": 277,
+          "pop": 33438
+        },
+        {
+          "bld": 28,
+          "below": 28,
+          "cond": 0,
+          "slot": "build",
+          "repaired": 0,
+          "pop": 1703
+        },
+        {
+          "bld": 102,
+          "below": 1,
+          "cond": 0.786082276047674,
+          "slot": "idle",
+          "repaired": 241,
+          "pop": 19357
+        },
+        {
+          "bld": 80,
+          "below": 0,
+          "cond": 0.5640686274509804,
+          "slot": "idle",
+          "repaired": 244,
+          "pop": 23825
+        },
+        {
+          "bld": 73,
+          "below": 10,
+          "cond": 0.6027397260273972,
+          "slot": "idle",
+          "repaired": 213,
+          "pop": 31814
+        },
+        {
+          "bld": 83,
+          "below": 0,
+          "cond": 0.7690999291282778,
+          "slot": "idle",
+          "repaired": 273,
+          "pop": 113126
+        },
+        {
+          "bld": 34,
+          "below": 0,
+          "cond": 0.6608996539792388,
+          "slot": "idle",
+          "repaired": 51,
+          "pop": 25307
+        },
+        {
+          "bld": 25,
+          "below": 0,
+          "cond": 0.6061176470588235,
+          "slot": "idle",
+          "repaired": 70,
+          "pop": 3646
+        },
+        {
+          "bld": 42,
+          "below": 0,
+          "cond": 0.6369747899159663,
+          "slot": "idle",
+          "repaired": 132,
+          "pop": 22815
+        },
+        {
+          "bld": 51,
+          "below": 0,
+          "cond": 0.6459823144944252,
+          "slot": "idle",
+          "repaired": 247,
+          "pop": 32311
+        },
+        {
+          "bld": 54,
+          "below": 0,
+          "cond": 0.7916485112563544,
+          "slot": "idle",
+          "repaired": 15,
+          "pop": 14262
+        },
+        {
+          "bld": 3,
+          "below": 3,
+          "cond": 0.15294117647058825,
+          "slot": "build",
+          "repaired": 0,
+          "pop": 333
+        },
+        {
+          "bld": 45,
+          "below": 0,
+          "cond": 0.6800871459694989,
+          "slot": "idle",
+          "repaired": 122,
+          "pop": 30999
+        },
+        {
+          "bld": 38,
+          "below": 25,
+          "cond": 0.2802889576883385,
+          "slot": "build",
+          "repaired": 57,
+          "pop": 324
+        },
+        {
+          "bld": 8,
+          "below": 0,
+          "cond": 0.9127450980392157,
+          "slot": "build",
+          "repaired": 2,
+          "pop": 1218
+        },
+        {
+          "bld": 37,
+          "below": 6,
+          "cond": 0.6752517223105459,
+          "slot": "repair",
+          "repaired": 23,
+          "pop": 1200
+        }
+      ]
+    },
+    {
+      "collapse": {
+        "total": 53,
+        "rushed": 0
+      },
+      "housingLossMax": 0.0005076992488332044,
+      "fundedCities": [
+        {
+          "bld": 96,
+          "below": 0,
+          "cond": 0.6408328279765515,
+          "slot": "idle",
+          "repaired": 252,
+          "pop": 147857
+        },
+        {
+          "bld": 216,
+          "below": 0,
+          "cond": 0.6438634713144517,
+          "slot": "idle",
+          "repaired": 567,
+          "pop": 186249
+        },
+        {
+          "bld": 96,
+          "below": 4,
+          "cond": 0.6863153594771242,
+          "slot": "idle",
+          "repaired": 301,
+          "pop": 89533
+        },
+        {
+          "bld": 231,
+          "below": 1,
+          "cond": 0.6752907223495459,
+          "slot": "idle",
+          "repaired": 682,
+          "pop": 195390
+        },
+        {
+          "bld": 232,
+          "below": 15,
+          "cond": 0.6847025016903313,
+          "slot": "idle",
+          "repaired": 605,
+          "pop": 190133
+        },
+        {
+          "bld": 107,
+          "below": 0,
+          "cond": 0.6356972695620304,
+          "slot": "idle",
+          "repaired": 291,
+          "pop": 42702
+        },
+        {
+          "bld": 8,
+          "below": 8,
+          "cond": 0,
+          "slot": "build",
+          "repaired": 0,
+          "pop": 1176
+        }
+      ]
+    }
+  ]
+}

@@ -2008,3 +2008,73 @@ GitHub Actions versions were not changed (the workflow files are the open questi
    emulated-phone target until a physical phone is measured?
 4. Approve the CI and Pages workflow fix above.
 5. Old over-cap colonies: a bounded shrink? (still open)
+
+## R11 owner decisions of 2026-12-14 (branch `r11-owner1214` from `171658a`)
+
+The owner answered the open questions of the follow-ups round. Model changes raise `ENGINE_VERSION` to 0.3.0
+(`SAVE_VERSION` unchanged; histories differ, old saves load).
+
+### Decisions and what changed
+
+| Question | Owner's answer | Change | Evidence |
+|---|---|---|---|
+| Era-7 B5 just under Fair | Retune repair | Root cause fixed, no coefficient changed: the planner repairs the worst building the nation can afford (`89d4ef8`) | below |
+| Fade Slow's research lever | Fade from era 7 | `researchPaceMult`: full lever to era 6, then linear to 1 at era 10 (`c494360`) | below |
+| Frame-budget lever | WebGL renderer, hybrid layer by layer | Design for approval: `docs/superpowers/specs/2026-12-14-webgl-renderer-design.md` | — |
+| CI split, Pages concurrency | Approve both | `unit-tests` job plus a Chromium/WebKit `browser` matrix; per-job Pages concurrency (`40d0eea`) | below |
+| Old over-cap colonies | Bounded shrink, and colonies must not escape disease, AI takeover and the like | The 10 %/yr bound already existed (fix I-1); three freeze paths and the catastrophe gaps fixed (`0ef506b`) | below |
+| Rush lean (R-C7) | Ethos only | `rushPropensity = rushBase (0.8) × ethos multiplier`; government no longer enters it (`858bf47`) | below |
+| New: constant news in the feed | Fix it | The world news strip is paced (`a77b0d7`) | below |
+| Art approach | B, hand-drawn | Design for approval: `docs/superpowers/specs/2026-12-14-art-buildings-design.md` | — |
+
+A correction: the question put to the owner described the rush lean's other inputs as "war and wealth". They were the
+government institutions (centralisation, state economy, military influence, rule of law, liberties, competition). The
+owner's choice, values only, is what was built.
+
+### Building condition (`docs/data/round11/owner-1214/condition/README.md`)
+
+A B5 diagnostic (per funded city: buildings, share below the repair line, the build slot) showed that in the failing
+era-7 world 11 of 12 funded cities were idle with 28.5 % of their buildings below the repair line. A probe of that
+world's year-150 state found the cause: only the single worst building was offered for repair, and when its type needed
+a good the nation lacked (metal, electronics) nothing was repaired at all. With the fix (test-first, two tests in
+`tests/civilizations/rush.test.ts`):
+
+- Era 7 (6 worlds × 150 years): B5 **PASS**, 0.591, 0.565, 0.679, 0.608, 0.607, 0.567 (before: 0.450 lowest, FAIL).
+  B1 PASS (2.33, on 10 rushed collapses), B3 PASS, B4 PASS (worst 0.95 %).
+- Era 1 (6 worlds × 300 years): B5 **PASS**, lowest 0.659. B1 PASS (3.90, on 6 rushed collapses; not evaluable before),
+  B3 PASS, B4 PASS (worst 4.09 %).
+- B2 (authoritarian lean above democratic) is reported, not judged: the owner made the lean ethos-only, so government
+  form no longer enters it. At era 7 the two means are 0.800 (n = 6) and 0.832 (n = 5,035).
+
+### Slow research fade (`docs/data/round11/owner-1214/research-fade/README.md`)
+
+`scripts/advance-audit.ts realistic`, 6 worlds × 300 years. Years until the leading nation gains its next era:
+era 10 start 70–99 (was 111–172; Standard pace 69–108); era 7 start 130–179 (was 155–194). All 12 worlds advance.
+
+### Colonies (`tests/future/colonyFates.test.ts`, 6 tests)
+
+Before: a colony froze when its nation had no spaceport (including landless off-world nations), an independent colony
+was skipped by both nations, a fallen nation's colonies were orphaned (still counted by the population ledger), and no
+pandemic reached a colony. Now colony life runs every year for every nation with colonies; a fallen nation's colonies
+pass to its conqueror or the AI that took it over, or carry on as nations of their own; a pandemic or engineered
+pathogen burning in a nation's towns reaches each of its colonies with chance `colonyPandemicReach` (0.25 a year, [S],
+once per pathogen; attack rate the SIR final size, lethality scaled by the nation's medicine).
+
+World scale (`scripts/colony-audit.ts 3 300 128`, era-10 starts, data `docs/data/round11/owner-1214/colonies/`): colonies
+are rare on the Slow pace. None exists before year 250 in any of the 3 worlds; at year 300 there are 6, 0 and 1 colonies
+before (`171658a`) and 4, 0 and 1 after (`89d4ef8`), a few thousand people at most. Orphaned colonies: 0 before and
+after. One colony was struck by a pandemic in the after runs, which the old code could not do. So the audit exercises the
+new paths only lightly; the unit tests carry the evidence for the mechanics. Pandemic counts differ (11/14/10 before,
+16/17/12 after) but the histories also differ for the other changes, and 3 worlds cannot separate causes.
+
+### News strip (`docs/data/round11/owner-1214/feed/strip-rate.txt`, `tests/history/newsStrip.test.ts`)
+
+About one world-postable event per simulated year, at 6 s a year at 1×, kept the 7-second strip on screen almost all
+the time. Routine news (first discoveries, leaders, succession, government change, missions, values) now stays in the
+Feed panel and the strip rests 40 s between stories (15 s for importance 4+). Replaying 3 worlds × 300 years: on
+screen 15–18 % at 1× (was 66–70 %) and 31–39 % at 4× (was 100 %). UI only.
+
+### CI
+
+First run of the split workflow (run 49368521210, `32858f4`): unit-tests 7.5 min, browser (chromium) 8.0 min, browser
+(webkit) 11.7 min; 11.8 min end to end (the single job took 24–29 min). The Pages change is checked at the next deploy.

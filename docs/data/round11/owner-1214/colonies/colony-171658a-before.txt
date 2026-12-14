@@ -1,0 +1,19 @@
+colony-a y50: colonies 0 people 0.00M max 0.00M independent 0 struck-by-pandemic 0 orphaned 0 | pandemics so far 2 | world 7.7M
+colony-a y100: colonies 0 people 0.00M max 0.00M independent 0 struck-by-pandemic 0 orphaned 0 | pandemics so far 4 | world 8.7M
+colony-a y150: colonies 0 people 0.00M max 0.00M independent 0 struck-by-pandemic 0 orphaned 0 | pandemics so far 6 | world 9.5M
+colony-a y200: colonies 0 people 0.00M max 0.00M independent 0 struck-by-pandemic 0 orphaned 0 | pandemics so far 7 | world 9.5M
+colony-a y250: colonies 0 people 0.00M max 0.00M independent 0 struck-by-pandemic 0 orphaned 0 | pandemics so far 9 | world 9.6M
+colony-a y300: colonies 6 people 0.01M max 0.00M independent 0 struck-by-pandemic 0 orphaned 0 | pandemics so far 11 | world 9.5M
+colony-b y50: colonies 0 people 0.00M max 0.00M independent 0 struck-by-pandemic 0 orphaned 0 | pandemics so far 1 | world 5.3M
+colony-b y100: colonies 0 people 0.00M max 0.00M independent 0 struck-by-pandemic 0 orphaned 0 | pandemics so far 2 | world 5.5M
+colony-b y150: colonies 0 people 0.00M max 0.00M independent 0 struck-by-pandemic 0 orphaned 0 | pandemics so far 2 | world 5.8M
+colony-b y200: colonies 0 people 0.00M max 0.00M independent 0 struck-by-pandemic 0 orphaned 0 | pandemics so far 5 | world 6.0M
+colony-b y250: colonies 0 people 0.00M max 0.00M independent 0 struck-by-pandemic 0 orphaned 0 | pandemics so far 10 | world 5.7M
+colony-b y300: colonies 0 people 0.00M max 0.00M independent 0 struck-by-pandemic 0 orphaned 0 | pandemics so far 14 | world 5.6M
+colony-c y50: colonies 0 people 0.00M max 0.00M independent 0 struck-by-pandemic 0 orphaned 0 | pandemics so far 1 | world 7.6M
+colony-c y100: colonies 0 people 0.00M max 0.00M independent 0 struck-by-pandemic 0 orphaned 0 | pandemics so far 2 | world 8.5M
+colony-c y150: colonies 0 people 0.00M max 0.00M independent 0 struck-by-pandemic 0 orphaned 0 | pandemics so far 3 | world 8.6M
+colony-c y200: colonies 0 people 0.00M max 0.00M independent 0 struck-by-pandemic 0 orphaned 0 | pandemics so far 6 | world 8.6M
+colony-c y250: colonies 0 people 0.00M max 0.00M independent 0 struck-by-pandemic 0 orphaned 0 | pandemics so far 9 | world 8.0M
+colony-c y300: colonies 1 people 0.00M max 0.00M independent 0 struck-by-pandemic 0 orphaned 0 | pandemics so far 10 | world 8.6M
+exit 0
