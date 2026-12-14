@@ -1,0 +1,12 @@
+npx tsx scripts/feed-rate.ts 300 4   (2026-12-14, branch r11-owner1214; default world size, start era 4, 3 seeds)
+"on" = share of real time the world news strip is visible; "/min" = stories shown per real minute.
+old = every world-postable event replaces the strip for 7 s; new = src/history/newsStrip.ts (routine news to the
+Feed panel only, 40 s between stories, 15 s for importance 4+).
+
+feed-a era4 300y postable=475 | 1x old: on 70 % · 15.8/min | 1x new: on 15 % · 1.3/min | 4x old: on 100 % · 316.7/min | 4x new: on 31 % · 2.7/min
+feed-b era4 300y postable=306 | 1x old: on 68 % · 10.2/min | 1x new: on 18 % · 1.5/min | 4x old: on 100 % · 204.0/min | 4x new: on 38 % · 3.3/min
+feed-c era4 300y postable=327 | 1x old: on 66 % · 10.9/min | 1x new: on 18 % · 1.5/min | 4x old: on 100 % · 218.0/min | 4x new: on 39 % · 3.3/min
+
+Most frequent world-postable types (150-year runs): tech_first ~51-54, mission_success 15-19,
+government_change 12-18, succession_crisis 4-11, leader 4-11, then epidemic, war/peace, disaster.
+Importance 4+ is rare (1-6 per 150 years), so a strip of only major events would almost never show.

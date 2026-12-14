@@ -21,7 +21,8 @@ import type { Favorite } from '../../sim/types';
 import { OverlayPanel } from '../panels/OverlayPanel';
 import { CivListPanel } from '../panels/CivListPanel';
 import { FeedPanel, PostCard } from '../panels/FeedPanel';
-import { postFor, isPostable, type FeedPost } from '../../history/feed';
+import { postFor, type FeedPost } from '../../history/feed';
+import { STRIP_SHOW_MS, stripAccepts } from '../../history/newsStrip';
 import type { HistoryEvent } from '../../sim/types';
 import { TILE } from '../../rendering/camera';
 import { within } from '../../rendering/overrides';
@@ -183,9 +184,11 @@ export function Game({ sim, prefs, exit, replaceSim }: { sim: Simulation; prefs:
       },
       onCamera: (panned) => { if (panned) setFollowing(null); }, // dragging the map stops following; zooming does not
     });
+    let stripShownAt = -Infinity;
     const unsub = sim.onEvent((e) => {
-      // the newest world-level story appears as a post in its own medium (replaces the old headline ticker)
-      if (isPostable(e, 0)) setTicker(postFor(sim, e));
+      // a world-level story appears as a post in its own medium, paced so the strip is not always on (newsStrip.ts)
+      const now = performance.now();
+      if (stripAccepts(e, now, stripShownAt)) { stripShownAt = now; setTicker(postFor(sim, e)); }
       if (e.importance >= 4) sound.play('event');
     });
     let last = performance.now();
@@ -273,7 +276,7 @@ export function Game({ sim, prefs, exit, replaceSim }: { sim: Simulation; prefs:
   // ticker auto-hide
   useEffect(() => {
     if (!ticker) return;
-    const t = setTimeout(() => setTicker(null), 7000);
+    const t = setTimeout(() => setTicker(null), STRIP_SHOW_MS);
     return () => clearTimeout(t);
   }, [ticker]);
 
