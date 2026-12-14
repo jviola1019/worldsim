@@ -1976,6 +1976,20 @@ under test changed between the two runs). Recorded as a flake risk under load, l
   e2e, a11y) so both run in parallel well inside their limits; move the Pages concurrency to job level (build
   `cancel-in-progress: true`, deploy `false`).
 
+### Merge (2026-12-14)
+
+- CI green on `r11-followups2` at `db48a32` (run 49232525001, 26.4 min) and `382b92d` (49232612690).
+- The owner's MIT license (PR #1, `bb1d91c`) was on the work branch only, so `round11` took the follow-ups by
+  fast-forward and the license by a merge commit, `dc7c587` (one new file, no overlap).
+- CI on `dc7c587` (run 49236393475) failed once in WebKit e2e: "reduced: the sick-town marker goes when the town
+  recovers: plagued towns [2] still marked [2] (year 30 → 32)". The license cannot cause it; the same code passed
+  WebKit e2e in both branch runs and locally. Cause: the marker shows any disease above the sick share
+  (`fxMotion.ts sickMarker`), not only the divine plague, and the e2e plays at Max speed, so how far the world has run
+  when the plague lands depends on wall-clock timing. A natural outbreak in the same town keeps it marked past the
+  2-year wait. The re-run of the failed job passed. Proposed deterministic fix (not made): compare the marker with the
+  town's own sickness state each sample instead of expecting recovery within 2 years.
+- `main` and `claude/epoch-civilizations-unbound-dap8pc` were fast-forwarded to `dc7c587` after the green re-run.
+
 ### Owner questions from this round
 
 1. Era-7 B5 sits just under Fair after the CO₂ change: retune repair, change the B5 selection (funded over the whole

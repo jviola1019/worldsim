@@ -15,7 +15,7 @@
 - **Owner follow-ups (2026-12-10) are done** on `r11-followups2`: pace locked to Slow, ENGINE_VERSION 0.2.0, far-tier halo (3:1 edge), three render perf fixes, slow CO2 decay (1/394.4), founders band seek, docs. Evidence: VALIDATION §R11 owner follow-ups; data in `docs/data/round11/owner-1210/`.
 - **Sub-project 2 (art) is next:** brainstorming started; the owner chose buildings first, the new buildings (fire and police stations, lighthouse, guild hall, stock exchange, mint, plaza; each with a sim role, era gate and test), people about 12 px tall at close zoom, own-work art CC0. Approach and design doc still need the owner's approval before any art code.
 - **Open owner questions:** era-7 B5 just under Fair after the CO2 change; fade Slow's research lever in modern eras; frame budget levers (worker sim, cheaper raster); approve the CI split and Pages concurrency fix (workflow edits were refused by the permission classifier); bounded shrink for old over-cap colonies; rush propensity ethos-only (R-C7).
-- **State:** `main`, `claude/epoch-civilizations-unbound-dap8pc` and `round11` carry Foundations (`90a4d25`) and, once merged, the owner follow-ups from `r11-followups2`. Round-10 evidence: `docs/data/round10/reports/`; round-11 data: `docs/data/round11/`.
+- **State:** `main`, `claude/epoch-civilizations-unbound-dap8pc` and `round11` = `dc7c587` (Foundations, the owner follow-ups and the MIT license; CI green). Round-10 evidence: `docs/data/round10/reports/`; round-11 data: `docs/data/round11/`.
 
 Round 10 (2026-11-20 to 24) covers:
 - **Honest nation count** (`sim/peoples.ts`): bands are tribes; a nation needs a settlement.
