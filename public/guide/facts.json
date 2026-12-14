@@ -1,16 +1,16 @@
 {
  "generated": "2026-12-14",
  "totals": {
-  "srcFiles": 184,
-  "srcLines": 48263,
-  "testFiles": 118,
-  "testCases": 919
+  "srcFiles": 186,
+  "srcLines": 48510,
+  "testFiles": 119,
+  "testCases": 939
  },
  "folders": [
   {
    "name": "rendering",
-   "files": 62,
-   "lines": 21515,
+   "files": 64,
+   "lines": 21762,
    "deps": {
     "sim": 27,
     "world": 18,
@@ -958,6 +958,18 @@
    "about": "Round 11 WebGL: the one quad program (instanced, textured)."
   },
   {
+   "path": "src/rendering/gl/spriteAtlas.ts",
+   "folder": "rendering",
+   "lines": 92,
+   "about": "Packed sprite atlas on the GPU: each sprite sheet (the canvas Atlas.get returns, frames side by side) is packed on first use into a page texture; tinted variants are separate canvases and pack on their own first use."
+  },
+  {
+   "path": "src/rendering/gl/textures.ts",
+   "folder": "rendering",
+   "lines": 155,
+   "about": "GL textures for the baked canvases (chunks, overview, overlays), and the shelf packer the sprite atlas uses."
+  },
+  {
    "path": "src/rendering/layers/actors.ts",
    "folder": "rendering",
    "lines": 267,
@@ -1787,7 +1799,7 @@
   },
   {
    "path": "tests/rendering/canvasVersion.test.ts",
-   "cases": 7,
+   "cases": 8,
    "about": "Canvas versions and dirty rects (the WebGL composite re-uploads only what changed)."
   },
   {
@@ -1829,6 +1841,11 @@
    "path": "tests/rendering/fxLayout.test.ts",
    "cases": 14,
    "about": "Round 10 second addendum, fix round 1 (owner: full size, depth, spacing)."
+  },
+  {
+   "path": "tests/rendering/glAtlas.test.ts",
+   "cases": 19,
+   "about": "Round 11 WebGL, Task 5: GL textures and the sprite atlas."
   },
   {
    "path": "tests/rendering/glPick.test.ts",

@@ -2,14 +2,14 @@
  * Canvas versions and dirty rects (the WebGL composite re-uploads only what changed). The bake sites run in node
  * with the same canvas stub as closeLayer.test.ts.
  */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { makeSim } from '../helpers';
 import { T } from '../../src/world/terrain';
 import type { Atlas } from '../../src/rendering/atlas';
 import { CloseLayer } from '../../src/rendering/closeLayer';
 import { TerrainLayer } from '../../src/rendering/terrainLayer';
 import { OverlayLayer, SCALE } from '../../src/rendering/overlays';
-import { ChunkSweep, chunkRect, OVERVIEW_GROW } from '../../src/rendering/pixelCache';
+import { ChunkSweep, chunkRect, OVERVIEW_GROW, OVERLAY_GROW } from '../../src/rendering/pixelCache';
 import { markPainted, takeDirty, versionOf } from '../../src/rendering/gl/canvasVersion';
 
 /** A 2D context stub: every drawing call is a no-op; createImageData returns a real buffer. */
@@ -76,6 +76,25 @@ describe('bake sites', () => {
     expect(layer.get(1)).toBeNull();
   });
 
+  it('a terrain chunk bake raises that chunk canvas version, and a re-bake raises it again', () => {
+    vi.stubGlobal('document', { createElement: () => stubCanvas() }); // TerrainLayer creates its canvases with document
+    try {
+      const sim = makeSim('canvas-version-terrain', 64);
+      sim.w.map.terrain.fill(T.GRASS);
+      const layer = new TerrainLayer(sim, noAtlas);
+      layer.refresh([0], 1);
+      const c0 = layer.get(0)!;
+      const v1 = versionOf(c0);
+      expect(v1).toBeGreaterThan(0);
+      expect(layer.get(1)).toBeNull();
+      layer.markDirty(0);
+      layer.refresh([0], 1);
+      expect(versionOf(c0)).toBeGreaterThan(v1);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('an overview update marks the rect of each repainted chunk inside the overview canvas', () => {
     const sim = makeSim('canvas-version-overview', 64);
     sim.w.map.terrain.fill(T.GRASS);
@@ -122,7 +141,7 @@ describe('bake sites', () => {
       zones: new ChunkSweep(cx * cy),
     });
     (layer as unknown as { render: (ks: number[]) => void }).render([0]);
-    const r = chunkRect(m, 0, { left: 1, top: 1, right: 1, bottom: 1 });
+    const r = chunkRect(m, 0, OVERLAY_GROW);
     expect(takeDirty(layer.canvas)).toEqual({
       x: r.x0 * SCALE, y: r.y0 * SCALE, w: (r.x1 - r.x0) * SCALE, h: (r.y1 - r.y0) * SCALE,
     });
