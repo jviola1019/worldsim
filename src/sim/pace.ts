@@ -25,3 +25,15 @@ export function birthPaceMult(s: Pick<WorldSettings, 'pace'>, transition: number
   if (k === 1 || !(transition > 0)) return k; // before the transition: exactly the calibrated lever
   return 1 - (1 - k) * (1 - clamp01(transition));
 }
+
+/**
+ * Owner decision 2026-12-14: the Slow research lever stands in for slow early invention. It applies in full through
+ * era 6 (Renaissance & Exploration), then fades out across eras 7-10, so modern eras run at the standard research
+ * speed. Before this, Slow modern eras took 99-220 years against about 30 historically (VALIDATION §R11 owner
+ * follow-ups, research speed). `era` is the researching nation's era.
+ */
+export function researchPaceMult(s: Pick<WorldSettings, 'pace'>, era: number): number {
+  const k = paceMult(s, 'research');
+  if (k === 1 || era <= 6) return k;
+  return k + (1 - k) * clamp01((era - 6) / 4);
+}

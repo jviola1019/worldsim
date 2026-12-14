@@ -3,7 +3,7 @@
  * Standard pace is untouched (every lever exactly 1).
  */
 import { describe, it, expect } from 'vitest';
-import { paceMult, birthPaceMult } from '../../src/sim/pace';
+import { paceMult, birthPaceMult, researchPaceMult } from '../../src/sim/pace';
 import { BALANCE } from '../../src/config/balance';
 import { spawnBand, slowSettleFactor, bandYearly } from '../../src/population/bands';
 import { encodeWorld, decodeWorld } from '../../src/persistence/serialize';
@@ -30,6 +30,17 @@ describe('pace', () => {
       expect(paceMult({ pace: 'standard' } as never, lever)).toBe(1);
       expect(paceMult({} as never, lever)).toBe(1);
     }
+  });
+
+  it('owner 2026-12-14: the Slow research lever applies in full to era 6, then fades to 1 by era 10', () => {
+    const slow = { pace: 'slow' } as never;
+    const k = BALANCE.slowResearchMult;
+    for (const era of [1, 4, 6]) expect(researchPaceMult(slow, era)).toBe(k);
+    expect(researchPaceMult(slow, 7)).toBeCloseTo(k + (1 - k) * 0.25, 10);
+    expect(researchPaceMult(slow, 8)).toBeCloseTo(k + (1 - k) * 0.5, 10);
+    expect(researchPaceMult(slow, 9)).toBeCloseTo(k + (1 - k) * 0.75, 10);
+    for (const era of [10, 12, 15]) expect(researchPaceMult(slow, era)).toBe(1);
+    for (const era of [1, 7, 12]) expect(researchPaceMult({ pace: 'standard' } as never, era)).toBe(1);
   });
 
   it('slow pace slows settling', () => {
