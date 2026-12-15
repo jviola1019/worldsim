@@ -3,6 +3,8 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Simulation } from '../../sim/simulation';
 import { SPEEDS } from '../../sim/simulation';
 import { Renderer } from '../../rendering/renderer';
+import { GLBackend, cachedProbe } from '../../rendering/gl/backend';
+import { pickBackend } from '../../rendering/gl/pick';
 import { InputHandler } from '../input';
 import { getAtlas, Icon } from '../shared';
 import { POWER_BY_ID, applyPower, endStroke, undo, isPlacingPower } from '../../powers/powers';
@@ -36,6 +38,13 @@ import type { PersonChoice } from '../../population/bands';
 
 export type Sheet = 'none' | 'inspect' | 'history' | 'stats' | 'laws' | 'menu' | 'overlays' | 'civs' | 'feed';
 
+/** The camera of the last map mount. Settings sits between two mounts, so a renderer switch carries the view across. */
+let carried: { x: number; y: number; zoom: number; backend: string } | null = null;
+/** A new world opens at the whole-world view, not at the last camera. */
+export function forgetCarriedCamera(): void {
+  carried = null;
+}
+
 interface Toast {
   id: number;
   text: string;
@@ -44,6 +53,9 @@ interface Toast {
 
 export function Game({ sim, prefs, exit, replaceSim }: { sim: Simulation; prefs: Prefs; exit: () => void; replaceSim: (s: Simulation) => void }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const glRef = useRef<HTMLCanvasElement>(null);
+  // Settings → Renderer: WebGL draws the ground, close chunks and overlay on a GL canvas under the 2D one
+  const backend = useMemo(() => pickBackend(prefs.renderer, cachedProbe()), [prefs.renderer]);
   const renderer = useRef<Renderer | null>(null);
   const [speed, setSpeed] = useState(1);
   const [tool, setTool] = useState('inspect');
@@ -95,7 +107,10 @@ export function Game({ sim, prefs, exit, replaceSim }: { sim: Simulation; prefs:
   // renderer + loop + input
   useEffect(() => {
     const canvas = canvasRef.current!;
-    const r = new Renderer(canvas, sim, getAtlas());
+    // a failed WebGL2 context (or program) leaves the map on Canvas; the 2D canvas is then opaque, as before
+    const glCanvas = backend === 'webgl' ? glRef.current : null;
+    const gl = glCanvas ? GLBackend.create(glCanvas, getAtlas()) : null;
+    const r = new Renderer(canvas, sim, getAtlas(), { gl });
     renderer.current = r;
     r.showLabels = prefs.labels;
     // round 10 second addendum: effects drawn across the top of the view (the aurora) start below the top HUD
@@ -106,6 +121,13 @@ export function Game({ sim, prefs, exit, replaceSim }: { sim: Simulation; prefs:
     };
     const resize = () => {
       r.resize(window.innerWidth, window.innerHeight, Math.min(3, window.devicePixelRatio || 1));
+      // the GL canvas matches the 2D canvas pixel for pixel (its drawing buffer is the frame's device px)
+      if (glCanvas) {
+        glCanvas.width = canvas.width;
+        glCanvas.height = canvas.height;
+        glCanvas.style.width = canvas.style.width;
+        glCanvas.style.height = canvas.style.height;
+      }
       hudTop();
     };
     resize();
@@ -113,6 +135,13 @@ export function Game({ sim, prefs, exit, replaceSim }: { sim: Simulation; prefs:
     const hudEl = document.querySelector('.hud-top');
     if (hudObserver && hudEl) hudObserver.observe(hudEl);
     r.cam.fitWorld(sim.w.map.w, sim.w.map.h);
+    // a renderer switch (Settings between two mounts) keeps the view; anything else opens the whole world
+    if (carried && carried.backend !== backend) {
+      r.cam.x = carried.x;
+      r.cam.y = carried.y;
+      r.cam.zoom = carried.zoom;
+    }
+    carried = null;
     window.addEventListener('resize', resize);
     window.addEventListener('orientationchange', resize);
     const selectAt = (sx: number, sy: number) => {
@@ -257,8 +286,10 @@ export function Game({ sim, prefs, exit, replaceSim }: { sim: Simulation; prefs:
       window.removeEventListener('resize', resize);
       hudObserver?.disconnect();
       window.removeEventListener('orientationchange', resize);
+      carried = { x: r.cam.x, y: r.cam.y, zoom: r.cam.zoom, backend };
+      gl?.dispose();
     };
-  }, [sim]);
+  }, [sim, backend]);
 
   useEffect(() => {
     if (renderer.current) renderer.current.showLabels = prefs.labels;
@@ -322,7 +353,9 @@ export function Game({ sim, prefs, exit, replaceSim }: { sim: Simulation; prefs:
 
   return (
     <div>
-      <canvas ref={canvasRef} class="canvas" aria-label="World map" />
+      {backend === 'webgl' && <canvas key="gl" ref={glRef} class="canvas gl" aria-hidden="true" />}
+      {/* keyed on the backend: a 2D context's alpha is fixed when it is created, so a switch needs a new canvas */}
+      <canvas key={backend} ref={canvasRef} class="canvas" aria-label="World map" />
       <TopBar sim={sim} speed={speed} setSpeed={setSpeed} openSheet={(s) => setSheet(sheet === s ? 'none' : s)} sheet={sheet} objectives={objectives} done={objectivesDone} />
       {prefs.showFps && <FrameReadout renderer={renderer} mode={prefs.quality} />}
       {ticker && prefs.newspaper && sheet !== 'feed' && (

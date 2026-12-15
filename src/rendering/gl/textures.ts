@@ -164,4 +164,10 @@ export class GLTextures {
     this.gl = gl;
     this.entries.clear();
   }
+
+  /** Deletes every texture (the backend is being replaced on the same context, e.g. a new sim). */
+  dispose(): void {
+    for (const e of this.entries.values()) this.gl.deleteTexture(e.tex);
+    this.entries.clear();
+  }
 }

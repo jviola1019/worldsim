@@ -38,7 +38,7 @@ async function run(label, ctxOpts) {
   check(`${label}: production CSP is in force`, !!meta && meta.includes("script-src 'self'") && !meta.includes('unsafe'), meta ? 'meta CSP present' : 'missing');
   await page.getByText('New world').first().click();
   await page.getByText('Create world').click();
-  await page.waitForSelector('canvas.canvas', { timeout: 30000 });
+  await page.waitForSelector('canvas.canvas:not(.gl)', { timeout: 30000 });
   const skip = page.getByText('Skip');
   if (await skip.count()) await skip.click();
   // round 10: an honest count, wandering bands are tribes, not nations
@@ -168,12 +168,12 @@ async function run(label, ctxOpts) {
   await page.mouse.move(vp.width / 2, vp.height / 2);
   await zoom(page, noWheel ? 16 : 30, -300);
   await page.waitForTimeout(1500);
-  const cityChunks = Number(await page.locator('canvas.canvas').getAttribute('data-city-chunks'));
+  const cityChunks = Number(await page.locator('canvas.canvas:not(.gl)').getAttribute('data-city-chunks'));
   check(`${label}: close-up chunks drawn when zoomed in`, cityChunks > 0, `${cityChunks} close-up chunks on screen`);
   // round 9: up close, people are drawn at a readable size, and tapping one of the real people opens that person
-  const peopleUp = Number(await page.locator('canvas.canvas').getAttribute('data-people'));
+  const peopleUp = Number(await page.locator('canvas.canvas:not(.gl)').getAttribute('data-people'));
   check(`${label}: zoomed in, people are drawn up close`, peopleUp > 0, `${peopleUp} people`);
-  const spot = await page.locator('canvas.canvas').getAttribute('data-person-at');
+  const spot = await page.locator('canvas.canvas:not(.gl)').getAttribute('data-person-at');
   if (spot) {
     const [px, py] = spot.split(',').map(Number);
     await page.mouse.click(px, py);
@@ -211,10 +211,10 @@ async function run(label, ctxOpts) {
   await page.mouse.click(vp.width / 2, vp.height / 2 + 40);
   // let the map redraw what the quake destroyed (cached chunks repaint over a few frames), then sample the effect
   await page.waitForTimeout(700);
-  const fxNow = (await page.locator('canvas.canvas').getAttribute('data-fx')) ?? '';
+  const fxNow = (await page.locator('canvas.canvas:not(.gl)').getAttribute('data-fx')) ?? '';
   // movement is read from the renderer's hook (ring size and sprite frame of each effect drawn), not from a screen
   // clip: the world is random, so a fixed clip could miss the ring (CI #42 failed that way on the phone)
-  const motionOf = async () => (await page.locator('canvas.canvas').getAttribute('data-fx-motion')) ?? '';
+  const motionOf = async () => (await page.locator('canvas.canvas:not(.gl)').getAttribute('data-fx-motion')) ?? '';
   let changes = 0;
   let prev = await motionOf();
   for (let k = 0; k < 3; k++) {
@@ -224,7 +224,7 @@ async function run(label, ctxOpts) {
     prev = next;
   }
   await page.waitForTimeout(3000);
-  const fxLater = (await page.locator('canvas.canvas').getAttribute('data-fx')) ?? '';
+  const fxLater = (await page.locator('canvas.canvas:not(.gl)').getAttribute('data-fx')) ?? '';
   check(`${label}: an earthquake shows its effect and ring, then it ends`, fxNow.includes('fx.quake') && !fxLater.includes('fx.quake'), `now "${fxNow}", later "${fxLater}"`);
   if (reduced) check(`${label}: under Reduce motion the effect is a still marker`, changes <= 1, `${changes} of 3 samples changed`);
   else check(`${label}: the effect animates`, changes >= 2, `${changes} of 3 samples changed (last: ${prev})`);
@@ -301,7 +301,7 @@ async function narrow() {
   await page.getByText('New world').first().click();
   await page.locator('#wname').fill('The Exceedingly Long-Named World of Q');
   await page.getByText('Create world').click();
-  await page.waitForSelector('canvas.canvas', { timeout: 30000 });
+  await page.waitForSelector('canvas.canvas:not(.gl)', { timeout: 30000 });
   const skip = page.getByText('Skip');
   if (await skip.count()) await skip.click();
   const m = await page.evaluate(() => {
@@ -329,7 +329,7 @@ async function realistic() {
   const stdDisabled = await page.locator('[data-testid=pace] button', { hasText: 'Standard' }).isDisabled();
   check('realistic: Pace is locked to Slow (Standard disabled)', stdDisabled, String(stdDisabled));
   await page.getByText('Create world').click();
-  await page.waitForSelector('canvas.canvas', { timeout: 30000 });
+  await page.waitForSelector('canvas.canvas:not(.gl)', { timeout: 30000 });
   const skip = page.getByText('Skip');
   if (await skip.count()) await skip.click();
   const hud = await page.locator('.world-card').innerText();
@@ -355,7 +355,7 @@ async function realistic() {
   await p2.getByText('New world').first().click();
   await p2.locator('button.preset', { hasText: /^Realistic/ }).click();
   await p2.getByText('Create world').click();
-  await p2.waitForSelector('canvas.canvas', { timeout: 30000 });
+  await p2.waitForSelector('canvas.canvas:not(.gl)', { timeout: 30000 });
   if (await p2.getByText('Skip').count()) await p2.getByText('Skip').click();
   await p2.getByLabel('Peoples').click();
   await dropHand(p2, 'realistic (Reduce motion)', true);
@@ -380,8 +380,8 @@ async function startScreen() {
   check('new world: the era setting ends at Atomic & Space', maxLabel === 'Atomic & Space' && (await era.getAttribute('max').catch(() => null)) === '10', `"${maxLabel}"`);
   // era 1: no dialog, the world starts at once
   await page.getByText('Create world').click();
-  await page.waitForSelector('canvas.canvas', { timeout: 30000 });
-  check('new world: a Prehistoric start opens no dialog', (await page.locator('canvas.canvas').count()) === 1 && (await page.getByRole('dialog', { name: /^Start in the/ }).count()) === 0);
+  await page.waitForSelector('canvas.canvas:not(.gl)', { timeout: 30000 });
+  check('new world: a Prehistoric start opens no dialog', (await page.locator('canvas.canvas:not(.gl)').count()) === 1 && (await page.getByRole('dialog', { name: /^Start in the/ }).count()) === 0);
   await page.goto(url);
   await page.getByText('New world').first().click();
   await era.fill('4');
@@ -406,10 +406,10 @@ async function startScreen() {
   await page.waitForTimeout(300);
   const closed = (await dlg.count()) === 0 || !(await dlg.isVisible());
   const back = await page.evaluate(() => document.activeElement?.textContent?.trim());
-  check('new world: Escape cancels: no world, focus back on Create world', closed && (await page.locator('canvas.canvas').count()) === 0 && back === 'Create world', `closed ${closed}, focus "${back}"`);
+  check('new world: Escape cancels: no world, focus back on Create world', closed && (await page.locator('canvas.canvas:not(.gl)').count()) === 0 && back === 'Create world', `closed ${closed}, focus "${back}"`);
   await create.click();
   await dlg.getByRole('button', { name: /^Start in Iron & Classical/ }).click();
-  await page.waitForSelector('canvas.canvas', { timeout: 30000 });
+  await page.waitForSelector('canvas.canvas:not(.gl)', { timeout: 30000 });
   const skip = page.getByText('Skip');
   if (await skip.count()) await skip.click();
   const hud = await page.locator('.world-card').innerText().catch(() => ''); // a missing HUD fails the check below (the regex does not match)
@@ -447,7 +447,7 @@ async function startScreen() {
  * under Reduce motion both are still.
  */
 async function diseaseAndEruption(page, label, reduced) {
-  const canvas = page.locator('canvas.canvas');
+  const canvas = page.locator('canvas.canvas:not(.gl)');
   const vp = page.viewportSize();
   const attr = async (n) => (await canvas.getAttribute(n)) ?? '';
   // the Disasters tools may still be open from the earthquake
@@ -518,7 +518,7 @@ async function cachePressure() {
   await page.getByRole('slider', { name: 'Start in era' }).fill('6');
   await page.getByRole('button', { name: 'Create world' }).click();
   await page.getByRole('dialog', { name: /^Start in the/ }).getByRole('button', { name: /^Start in/ }).click();
-  await page.waitForSelector('canvas.canvas', { timeout: 60000 });
+  await page.waitForSelector('canvas.canvas:not(.gl)', { timeout: 60000 });
   if (await page.getByText('Skip').count()) await page.getByText('Skip').click();
   await page.getByLabel('Paused', { exact: true }).click();
   // centre the capital: open it from its nation and follow it once
@@ -530,7 +530,7 @@ async function cachePressure() {
   await page.waitForTimeout(300);
   await page.locator('[data-testid=follow]').first().click();
   await page.getByLabel('Close').first().click().catch(() => {}); // cleanup: the sheet or power may already be closed, and no later check depends on it
-  const canvas = page.locator('canvas.canvas');
+  const canvas = page.locator('canvas.canvas:not(.gl)');
   const attr = async (n) => (await canvas.getAttribute(n)) ?? '';
   const tilePx = async () => Number(await attr('data-tile-px'));
   // after each wheel step, wait for a frame drawn at the new zoom (the hook changes), up to 1 s
@@ -571,10 +571,10 @@ async function tiersNoFlicker() {
   await page.getByRole('slider', { name: 'Start in era' }).fill('6');
   await page.getByRole('button', { name: 'Create world' }).click();
   await page.getByRole('dialog', { name: /^Start in the/ }).getByRole('button', { name: /^Start in/ }).click();
-  await page.waitForSelector('canvas.canvas', { timeout: 60000 });
+  await page.waitForSelector('canvas.canvas:not(.gl)', { timeout: 60000 });
   if (await page.getByText('Skip').count()) await page.getByText('Skip').click();
   await page.getByLabel('Paused', { exact: true }).click();
-  const canvas = page.locator('canvas.canvas');
+  const canvas = page.locator('canvas.canvas:not(.gl)');
   const attr = async (n) => (await canvas.getAttribute(n)) ?? '';
   const tilePx = async () => Number(await attr('data-tile-px'));
   // one wheel step of the zoom factor exp(-dy * 0.0015): dy = ln(px / goal) / 0.0015 lands the next frame on goal px per tile
@@ -639,17 +639,22 @@ async function closeLayerChecks() {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const page = await ctx.newPage();
   await page.goto(url);
+  // the pixel checks below read the 2D canvas, which holds the whole picture only on the Canvas backend (WebKit's Auto
+  // picks WebGL, where the ground is on the GL canvas beneath): this block pins the Renderer pref to Canvas
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.locator('#graphics-renderer').selectOption('canvas');
+  await page.getByRole('button', { name: 'Back' }).click();
   const startWorld = async () => {
     await page.getByText('New world').first().click();
     await page.getByRole('slider', { name: 'Start in era' }).fill('6');
     await page.getByRole('button', { name: 'Create world' }).click();
     await page.getByRole('dialog', { name: /^Start in the/ }).getByRole('button', { name: /^Start in/ }).click();
-    await page.waitForSelector('canvas.canvas', { timeout: 60000 });
+    await page.waitForSelector('canvas.canvas:not(.gl)', { timeout: 60000 });
     if (await page.getByText('Skip').count()) await page.getByText('Skip').click();
     await page.getByLabel('Paused', { exact: true }).click();
   };
   await startWorld();
-  const canvas = page.locator('canvas.canvas');
+  const canvas = page.locator('canvas.canvas:not(.gl)');
   const attr = async (n) => (await canvas.getAttribute(n)) ?? '';
   const tilePx = async () => Number(await attr('data-tile-px'));
   const zoomTo = async (goal) => {
@@ -664,11 +669,11 @@ async function closeLayerChecks() {
   const settle = async () => { for (let t = 0; t < 60; t++) { if (Number(await attr('data-city-chunks')) > 0 && (await attr('data-city-pending')) === '0') return; await page.waitForTimeout(200); } };
   // the centre 9×9 pixels of the canvas, as a string (equal strings: the same picture there)
   const centreBlock = () => page.evaluate(() => {
-    const c = document.querySelector('canvas.canvas');
+    const c = document.querySelector('canvas.canvas:not(.gl)');
     return Array.from(c.getContext('2d').getImageData(Math.floor(c.width / 2) - 4, Math.floor(c.height / 2) - 4, 9, 9).data).join(',');
   });
   const pageHash = () => page.evaluate(() => {
-    const c = document.querySelector('canvas.canvas');
+    const c = document.querySelector('canvas.canvas:not(.gl)');
     const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
     let h = 2166136261;
     for (let i = 0; i < d.length; i += 4) h = Math.imul(h ^ (d[i] | (d[i + 1] << 8) | (d[i + 2] << 16)), 16777619);
@@ -715,7 +720,7 @@ async function closeLayerChecks() {
   await page.getByText('Leave to title').click();
   await page.getByText(/^Load|Continue|Saved worlds/).first().click();
   await page.locator('.device-group').getByRole('button', { name: 'Load' }).first().click();
-  await page.waitForSelector('canvas.canvas', { timeout: 60000 });
+  await page.waitForSelector('canvas.canvas:not(.gl)', { timeout: 60000 });
   await page.waitForTimeout(500);
   await page.mouse.move(640, 400);
   await zoomTo(24);
@@ -749,18 +754,18 @@ async function dropHand(page, label, reduced = false) {
   const vp = page.viewportSize();
   await page.mouse.move(vp.width / 2, vp.height / 2);
   await page.waitForTimeout(150);
-  const hover = await page.locator('canvas.canvas').getAttribute('data-hand');
+  const hover = await page.locator('canvas.canvas:not(.gl)').getAttribute('data-hand');
   check(`${label}: an open hand hovers under the pointer while placing`, hover === 'on', String(hover));
   // switching to Inspect with the keyboard (the pointer has not moved) takes the hand away; picking Humans again brings it back on the next move
   await page.locator('.tool', { hasText: 'Inspect' }).first().focus();
   await page.keyboard.press('Enter');
   await page.waitForTimeout(150);
-  const afterKey = await page.locator('canvas.canvas').getAttribute('data-hand');
+  const afterKey = await page.locator('canvas.canvas:not(.gl)').getAttribute('data-hand');
   check(`${label}: switching to Inspect by keyboard hides the hand`, afterKey === 'off', String(afterKey));
   await page.locator('.tool', { hasText: 'Humans' }).first().click();
   await page.mouse.move(vp.width / 2 + 3, vp.height / 2 + 3);
   await page.waitForTimeout(150);
-  const canvas = page.locator('canvas.canvas');
+  const canvas = page.locator('canvas.canvas:not(.gl)');
   let fx = '';
   outer: for (const fy of [0.5, 0.4, 0.6, 0.3, 0.7]) for (const fxp of [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8]) {
     await page.mouse.click(vp.width * fxp, vp.height * fy);
@@ -794,7 +799,7 @@ async function founders() {
   await page.getByText('New world').first().click();
   await page.locator('button.preset', { hasText: /^Realistic/ }).click();
   await page.getByText('Create world').click();
-  await page.waitForSelector('canvas.canvas', { timeout: 30000 });
+  await page.waitForSelector('canvas.canvas:not(.gl)', { timeout: 30000 });
   const skip = page.getByText('Skip');
   if (await skip.count()) await skip.click();
   await page.getByLabel('Peoples').click();
@@ -830,9 +835,109 @@ async function founders() {
   // hand label: the hover hand names who is next (text, not colour alone)
   await page.mouse.move(vp.width / 2, vp.height / 2);
   await page.waitForTimeout(150);
-  check('founders: the hover hand shows the next person', (await page.locator('canvas.canvas').getAttribute('data-hand')) === 'on');
+  check('founders: the hover hand shows the next person', (await page.locator('canvas.canvas:not(.gl)').getAttribute('data-hand')) === 'on');
   await page.getByLabel('Stop using this power').click().catch(() => {});
   await browser.close();
+}
+
+/**
+ * Round 11 WebGL phase 1 (Task 6): the ground, the close chunks and the overlay composite on a WebGL2 canvas under the 2D
+ * one. Headless Chromium's WebGL2 is SwiftShader (software), so Auto picks Canvas there: the Renderer pref is set to WebGL
+ * in Settings. An engine without WebGL2 falls back to Canvas, and the WebGL checks skip with a logged reason. Emulation,
+ * not a device test.
+ */
+async function glChecks() {
+  const label = 'webgl';
+  const browser = await engine.launch();
+  const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  await page.goto(url);
+  const setRenderer = async (v) => {
+    await page.getByRole('button', { name: 'Settings' }).click();
+    await page.locator('#graphics-renderer').selectOption(v);
+    await page.getByRole('button', { name: 'Back' }).click();
+  };
+  const startWorld = async () => {
+    await page.getByText('New world').first().click();
+    await page.getByRole('slider', { name: 'Start in era' }).fill('6');
+    await page.getByRole('button', { name: 'Create world' }).click();
+    await page.getByRole('dialog', { name: /^Start in the/ }).getByRole('button', { name: /^Start in/ }).click();
+    await page.waitForSelector('canvas.canvas:not(.gl)', { timeout: 60000 });
+    if (await page.getByText('Skip').count()) await page.getByText('Skip').click();
+    await page.getByLabel('Paused', { exact: true }).click();
+  };
+  // Canvas first: a world at 12 px per tile, saved; then Settings switches to WebGL and the save loads
+  await setRenderer('canvas');
+  await startWorld();
+  const canvas = page.locator('canvas.canvas:not(.gl)');
+  const attr = async (n) => (await canvas.getAttribute(n)) ?? '';
+  const tilePx = async () => Number(await attr('data-tile-px'));
+  // one wheel step of the zoom factor exp(-dy * 0.0015) lands the next frame on goal px per tile (as in tiersNoFlicker)
+  const zoomTo = async (goal) => {
+    for (let k = 0; k < 60; k++) {
+      const px = await tilePx();
+      if (Math.abs(px - goal) < 0.02) return;
+      await page.mouse.wheel(0, Math.round(Math.log(px / goal) / 0.0015));
+      for (let t = 0; t < 50 && (await tilePx()) === px; t++) await page.waitForTimeout(20);
+    }
+  };
+  const sampleUnpainted = async (ms) => { const out = []; const t0 = Date.now(); while (Date.now() - t0 < ms) { out.push(await attr('data-unpainted')); await page.waitForTimeout(200); } return out; };
+  await page.mouse.move(640, 400);
+  await zoomTo(12);
+  const before = await tilePx();
+  await page.getByLabel('Menu').click();
+  const saveBtn = page.getByRole('button', { name: 'Save world' });
+  if (await saveBtn.count()) { await saveBtn.click(); await page.waitForTimeout(800); }
+  await page.getByText('Leave to title').click();
+  await setRenderer('webgl');
+  await page.getByText(/^Load|Continue|Saved worlds/).first().click();
+  await page.locator('.device-group').getByRole('button', { name: 'Load' }).first().click();
+  await page.waitForSelector('canvas.canvas:not(.gl)', { timeout: 60000 });
+  await page.waitForTimeout(500);
+  const after = await tilePx();
+  check(`${label}: switching Renderer Canvas → WebGL in Settings keeps data-tilePx within 0.1`, Math.abs(after - before) <= 0.1, `${before} → ${after}`);
+  const hasGL2 = await page.evaluate(() => !!document.createElement('canvas').getContext('webgl2'));
+  if (!hasGL2) {
+    console.log(`SKIP  ${label}: this engine has no WebGL2, so the WebGL checks are skipped (the Canvas fallback is checked)`);
+    check(`${label}: a WebGL pref without WebGL2 falls back to Canvas`, (await attr('data-renderer')) === 'canvas', await attr('data-renderer'));
+  } else {
+    check(`${label}: the WebGL backend draws the map (data-renderer webgl, one GL canvas)`, (await attr('data-renderer')) === 'webgl' && (await page.locator('canvas.canvas.gl').count()) === 1, await attr('data-renderer'));
+    // far, mid and close: no chunk unpainted for 1 s, and the GL canvas issued draw calls
+    for (const [name, goal] of [['far', 2.0], ['mid', 8], ['close', 24]]) {
+      await zoomTo(goal);
+      await page.waitForTimeout(400);
+      const samples = await sampleUnpainted(1000);
+      const calls = Number(await attr('data-gl-draw-calls'));
+      check(`${label}: ${name} tier: no unpainted chunk on WebGL (1 s), GL draws`, samples.length >= 3 && samples.every((s) => s === '0') && calls > 0, `tier ${await attr('data-tier')}, ${samples.length} samples, ${calls} GL draw calls`);
+    }
+    // context loss: the 2D canvas carries the ground while lost (never blank), and the restore is handled within 1 s
+    await page.evaluate(() => {
+      const c = document.querySelector('canvas.gl');
+      const g = c?.getContext('webgl2');
+      window.__glRestored = 0;
+      c?.addEventListener('webglcontextrestored', () => { window.__glRestored++; });
+      // keep the extension object: getExtension returns null once the context is lost
+      window.__glExt = g?.getExtension('WEBGL_lose_context') ?? null;
+      window.__glExt?.loseContext();
+    });
+    const lostSamples = await sampleUnpainted(500);
+    await page.evaluate(() => { window.__glExt?.restoreContext(); });
+    const restoredSamples = await sampleUnpainted(1000);
+    const restored = await page.evaluate(() => window.__glRestored);
+    check(`${label}: a lost WebGL context keeps the map painted, and the restore is handled within 1 s`, restored === 1 && [...lostSamples, ...restoredSamples].every((s) => s === '0'), `restored ${restored}, ${lostSamples.length + restoredSamples.length} samples`);
+  }
+  check(`${label}: no console errors`, errors.length === 0, errors.slice(0, 3).join(' | '));
+  await browser.close();
+}
+
+if (process.env.ONLY === 'gl') {
+  // the GL checks alone (faster iteration): ONLY=gl node tests/e2e/run-e2e.mjs
+  await glChecks();
+  const f = results.filter((r) => !r.ok).length;
+  console.log(`\n${results.length - f}/${results.length} checks passed`);
+  process.exit(f ? 1 : 0);
 }
 
 await startScreen();
@@ -844,6 +949,7 @@ await run('desktop', { viewport: { width: 1280, height: 800 } });
 await cachePressure();
 await closeLayerChecks();
 await tiersNoFlicker();
+await glChecks();
 await run('reduced', { viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
 const failed = results.filter((r) => !r.ok).length;
 console.log(`\n${results.length - failed}/${results.length} checks passed`);

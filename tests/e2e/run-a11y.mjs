@@ -47,7 +47,7 @@ async function newWorld(page, start, secs = 0, era = 1) {
   if (era > 1) await page.getByRole('slider', { name: 'Start in era' }).fill(String(era));
   await page.getByText('Create world').click();
   if (era > 1) await page.getByRole('dialog', { name: /^Start in the/ }).getByRole('button', { name: /^Start in / }).click();
-  await page.waitForSelector('canvas.canvas', { timeout: 30000 });
+  await page.waitForSelector('canvas.canvas:not(.gl)', { timeout: 30000 });
   const skip = page.getByText('Skip');
   if (await skip.count()) await skip.click();
   if (secs) {
@@ -196,8 +196,8 @@ async function reflow() {
     check(`text spacing: ${sheet} clips no text`, clipped.length === 0, JSON.stringify(clipped));
     await close(page);
     await page.reload();
-    await page.waitForSelector('canvas.canvas', { timeout: 30000 }).catch(() => {});
-    if (!(await page.locator('canvas.canvas').count())) await newWorld(page, 'God mode', 6);
+    await page.waitForSelector('canvas.canvas:not(.gl)', { timeout: 30000 }).catch(() => {});
+    if (!(await page.locator('canvas.canvas:not(.gl)').count())) await newWorld(page, 'God mode', 6);
   }
   await browser.close();
 }

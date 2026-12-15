@@ -30,6 +30,11 @@ import { CanvasSink } from './layers/sink';
 import { unitScaleOf } from './layers/util';
 import { nextTier, stepFade, type Tier } from './tiers';
 import type { Quality } from './quality';
+import type { GLBackend } from './gl/backend';
+import type { DrawSink } from './layers/sink';
+
+/** The background of both backends (Canvas fills it; WebGL clears the GL canvas to it). */
+const BACKGROUND = '#0d1424';
 
 export type { Brush };
 export { SCALE as OV_SCALE } from './overlays';
@@ -44,6 +49,8 @@ export class Renderer {
   ctx: CanvasRenderingContext2D;
   /** The draw surface the sink layers paint through (one per renderer). */
   private sink: CanvasSink;
+  /** The WebGL backend for the ground, close chunks and overlay (null: Canvas only). */
+  private gl: GLBackend | null;
   dpr = 1;
   time = 0;
   frameMs = 0;
@@ -84,9 +91,12 @@ export class Renderer {
   private marks: MarksLayer;
   private screen: ScreenLayer;
 
-  constructor(public canvas: HTMLCanvasElement, public sim: Sim, atlas?: Atlas) {
+  constructor(public canvas: HTMLCanvasElement, public sim: Sim, atlas?: Atlas, opts?: { gl?: GLBackend | null }) {
     this.atlas = atlas ?? new Atlas();
-    this.ctx = canvas.getContext('2d', { alpha: false })!;
+    // with WebGL the GL canvas sits under this one, so this one is transparent where nothing is drawn
+    this.gl = opts?.gl ?? null;
+    this.ctx = canvas.getContext('2d', { alpha: !!this.gl })!;
+    this.setData('renderer', this.gl ? 'webgl' : 'canvas');
     this.sink = new CanvasSink(this.ctx, this.atlas);
     this.overlay = new OverlayLayer(sim);
     this.overlayPass = new OverlayPass(sim, this.overlay);
@@ -139,11 +149,19 @@ export class Renderer {
     cam.clamp(m.w, m.h);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.imageSmoothingEnabled = false;
-    ctx.fillStyle = '#0d1424';
-    ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+    // WebGL draws the background itself; a lost context leaves the GL canvas blank, so the 2D canvas paints it instead
+    const gl = this.gl && !this.gl.lost ? this.gl : null;
+    if (gl) ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    else {
+      ctx.fillStyle = BACKGROUND;
+      ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+    }
     const z = cam.zoom * this.dpr;
     // world transform: world px -> device px
-    ctx.setTransform(z, 0, 0, z, -cam.x * z + (cam.viewW * this.dpr) / 2, -cam.y * z + (cam.viewH * this.dpr) / 2);
+    const tx = -cam.x * z + (cam.viewW * this.dpr) / 2, ty = -cam.y * z + (cam.viewH * this.dpr) / 2;
+    ctx.setTransform(z, 0, 0, z, tx, ty);
+    // the layers that move to GL in phase 1 (ground, close chunks, overlay) paint through this sink; the rest use `sink`
+    const baked: DrawSink = gl ? gl.beginFrame(this.canvas.width, this.canvas.height, BACKGROUND, { z, tx, ty }) : sink;
     this.layer.syncDirty((k) => {
       // a player or disaster change (chunkUrgent) skips Low's rebake wait; the flag is consumed here, as chunkDirty is
       const urgent = this.sim.chunkUrgent[k] === 1;
@@ -161,8 +179,8 @@ export class Renderer {
     const closeUp = view.tier === 'close';
     this.unitScale = unitScaleOf(view);
     this.actors.peopleHits = []; // only what this frame draws can be tapped
-    this.setData('unpainted', String(this.pass('ground', () => this.ground.draw(sink, view))));
-    this.pass('closeTier.draw', () => this.closeTier.draw(sink, view));
+    this.setData('unpainted', String(this.pass('ground', () => this.ground.draw(baked, view))));
+    this.pass('closeTier.draw', () => this.closeTier.draw(baked, view));
     this.cityChunksDrawn = this.closeTier.drawn;
     this.setData('cityChunks', String(this.cityChunksDrawn));
     // the zoom the frame was drawn at (screen px per tile): the e2e test zooms to a measured threshold, not a guess
@@ -170,7 +188,11 @@ export class Renderer {
     this.setData('tier', view.tier);
     this.setData('overviewRepaints', String(this.layer.overviewRepaints));
     this.setData('overlayRepaints', String(this.overlay.repaints));
-    this.pass('overlay', () => this.overlayPass.draw(sink, ctx, view));
+    this.pass('overlay', () => this.overlayPass.draw(baked, ctx, view));
+    if (gl) {
+      gl.endFrame();
+      this.setData('glDrawCalls', String(gl.drawCalls));
+    }
     if (!far) {
       this.pass('animated', () => this.animated.draw(sink, view));
       if (closeUp) this.pass('closeTier.drawDetails', () => this.closeTier.drawDetails(sink, view));

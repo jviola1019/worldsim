@@ -6,7 +6,7 @@ import { TitleScreen } from './screens/TitleScreen';
 import { NewWorldScreen } from './screens/NewWorldScreen';
 import { LoadScreen } from './screens/LoadScreen';
 import { SettingsScreen, loadPrefs, type Prefs } from './screens/SettingsScreen';
-import { Game } from './game/Game';
+import { Game, forgetCarriedCamera } from './game/Game';
 import type { WorldConfig } from '../config/laws';
 import { createWorldAsync } from './worldFactory';
 import type { WorldState } from '../sim/types';
@@ -35,6 +35,7 @@ export function App() {
   }, []);
 
   const startWorld = async (cfg: WorldConfig) => {
+    forgetCarriedCamera();
     setBusy('Shaping continents…');
     await new Promise((r) => setTimeout(r, 30));
     try {

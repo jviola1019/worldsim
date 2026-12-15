@@ -46,6 +46,7 @@ export class CloseTierLayer implements Layer<DrawSink> {
     const d2 = (k: number) => ((k % this.close.cx) - ccx) ** 2 + (Math.floor(k / this.close.cx) - ccy) ** 2;
     const nearest = wanted.sort((a, b) => d2(a) - d2(b));
     this.close.refresh(nearest, this.close.budget, view.quality, view.t * 1000);
+    const prevAlpha = out.alpha; // restored after: the caller's alpha is not reset to 1
     out.alpha = alpha;
     const pad = DPAD / DETAIL; // the overhang, in world px (the canvas holds it in detail px)
     let drawn = 0, pending = 0;
@@ -58,7 +59,7 @@ export class CloseTierLayer implements Layer<DrawSink> {
       const y = Math.floor(k / this.close.cx) * DCHUNK * TILE;
       out.image(c, 0, 0, c.width, c.height, x, y - pad, DCHUNK * TILE, DCHUNK * TILE + pad);
     }
-    out.alpha = 1;
+    out.alpha = prevAlpha;
     this.drawn = drawn;
     this.set('cityPending', String(pending));
     this.set('cityRedraws', String(this.close.redraws));
@@ -86,9 +87,10 @@ export class CloseTierLayer implements Layer<DrawSink> {
         const bx = x * TILE + 2 + (h % 4), by = y * TILE + 2;
         if (def.category === 'industry' || def.category === 'energy') {
           if (def.id === B.SOLAR || def.id === B.WIND || (h & 1) || view.quality === 'low') continue; // every other chimney, light wisps; Low: none
+          const prevAlpha = out.alpha;
           out.alpha = 0.55;
           out.sprite('fx.smoke', bx, by, view.reduceMotion ? 0 : frameIdx(view, 2, h % 7), undefined, false, false, k * 0.4);
-          out.alpha = 1;
+          out.alpha = prevAlpha;
           n++;
         } else if (def.id === B.PALACE || def.id === B.TEMPLE || def.id === B.UNIVERSITY || def.category === 'civic' && (h & 3) === 0) {
           const own = m.owner[i] ? this.sim.w.civs.get(m.owner[i])?.color : undefined;

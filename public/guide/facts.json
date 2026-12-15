@@ -1,16 +1,16 @@
 {
- "generated": "2026-12-14",
+ "generated": "2026-12-15",
  "totals": {
-  "srcFiles": 186,
-  "srcLines": 48510,
-  "testFiles": 119,
-  "testCases": 939
+  "srcFiles": 188,
+  "srcLines": 48788,
+  "testFiles": 120,
+  "testCases": 949
  },
  "folders": [
   {
    "name": "rendering",
-   "files": 64,
-   "lines": 21762,
+   "files": 66,
+   "lines": 22006,
    "deps": {
     "sim": 27,
     "world": 18,
@@ -27,7 +27,7 @@
   {
    "name": "ui",
    "files": 27,
-   "lines": 3596,
+   "lines": 3630,
    "deps": {
     "sim": 39,
     "persistence": 7,
@@ -35,7 +35,7 @@
     "core": 3,
     "powers": 8,
     "population": 6,
-    "rendering": 18,
+    "rendering": 20,
     "history": 8,
     "scenarios": 3,
     "technology": 6,
@@ -934,15 +934,27 @@
    "about": "Round 10 second addendum (Task 7): how effects move, kept apart from the renderer so it can be tested."
   },
   {
+   "path": "src/rendering/gl/backend.ts",
+   "folder": "rendering",
+   "lines": 107,
+   "about": "Round 11 WebGL phase 1 (Task 6): the WebGL2 backend for the ground, the close chunks and the overlay."
+  },
+  {
    "path": "src/rendering/gl/canvasVersion.ts",
    "folder": "rendering",
    "lines": 44,
    "about": "Per-canvas version and dirty rect for the WebGL composite: each bake site calls markPainted after it paints, and the GL side re-uploads only what takeDirty reports."
   },
   {
+   "path": "src/rendering/gl/glSink.ts",
+   "folder": "rendering",
+   "lines": 82,
+   "about": "Round 11 WebGL phase 1 (Task 6): the DrawSink the GL layers paint through (the ground, the close chunks, the overlay)."
+  },
+  {
    "path": "src/rendering/gl/pick.ts",
    "folder": "rendering",
-   "lines": 36,
+   "lines": 40,
    "about": "Round 11 WebGL: which backend draws the map."
   },
   {
@@ -960,13 +972,13 @@
   {
    "path": "src/rendering/gl/spriteAtlas.ts",
    "folder": "rendering",
-   "lines": 92,
+   "lines": 100,
    "about": "Packed sprite atlas on the GPU: each sprite sheet (the canvas Atlas.get returns, frames side by side) is packed on first use into a page texture; tinted variants are separate canvases and pack on their own first use."
   },
   {
    "path": "src/rendering/gl/textures.ts",
    "folder": "rendering",
-   "lines": 155,
+   "lines": 174,
    "about": "GL textures for the baked canvases (chunks, overview, overlays), and the shelf packer the sprite atlas uses."
   },
   {
@@ -984,7 +996,7 @@
   {
    "path": "src/rendering/layers/close.ts",
    "folder": "rendering",
-   "lines": 102,
+   "lines": 104,
    "about": "The close layer's draw (round 11 Task 7; was the round 6 city blocks): every visible chunk at 32 px per tile, faded by the timed close tier (tiers.ts), and the city details over the map (chimney smoke, flags)."
   },
   {
@@ -1110,7 +1122,7 @@
   {
    "path": "src/rendering/renderer.ts",
    "folder": "rendering",
-   "lines": 255,
+   "lines": 277,
    "about": "Frame renderer: the frame loop and the public API."
   },
   {
@@ -1242,7 +1254,7 @@
   {
    "path": "src/ui/App.tsx",
    "folder": "ui",
-   "lines": 71,
+   "lines": 72,
    "about": ""
   },
   {
@@ -1278,7 +1290,7 @@
   {
    "path": "src/ui/game/Game.tsx",
    "folder": "ui",
-   "lines": 405,
+   "lines": 438,
    "about": ""
   },
   {
@@ -1844,7 +1856,7 @@
   },
   {
    "path": "tests/rendering/glAtlas.test.ts",
-   "cases": 19,
+   "cases": 23,
    "about": "Round 11 WebGL, Task 5: GL textures and the sprite atlas."
   },
   {
@@ -1856,6 +1868,11 @@
    "path": "tests/rendering/glQuads.test.ts",
    "cases": 3,
    "about": "Round 11 WebGL: the pure quad helpers (snapping and instance packing)."
+  },
+  {
+   "path": "tests/rendering/glSink.test.ts",
+   "cases": 6,
+   "about": "Round 11 WebGL phase 1 (Task 6): GLSink reproduces CanvasSink's rounding and flip."
   },
   {
    "path": "tests/rendering/hand.test.ts",

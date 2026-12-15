@@ -63,6 +63,13 @@ export class GLSpriteAtlas {
     this.init();
   }
 
+  /** Deletes the page textures (the backend is being replaced on the same context). */
+  dispose(): void {
+    for (const t of this.pageTex) this.gl.deleteTexture(t);
+    this.pageTex = [];
+    this.placed = new Map();
+  }
+
   private init(): void {
     this.packer = new ShelfPacker(this.size);
     this.pageTex = [];

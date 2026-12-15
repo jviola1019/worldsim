@@ -35,6 +35,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:not(
 img.px { image-rendering: pixelated; image-rendering: crisp-edges; display: block; }
 #app { position: fixed; inset: 0; }
 .canvas { position: absolute; inset: 0; touch-action: none; display: block; }
+/* the WebGL canvas sits under the 2D one, which takes the pointer */
+.canvas.gl { pointer-events: none; }
 
 /* ------------------------------------------------ title & menus */
 .screen { position: absolute; inset: 0; overflow-y: auto; padding: calc(24px + var(--safe-t)) calc(16px + var(--safe-r)) calc(24px + var(--safe-b)) calc(16px + var(--safe-l)); }
