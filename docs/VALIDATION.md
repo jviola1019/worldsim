@@ -2110,12 +2110,14 @@ Interleaved A/B, 3 rounds per renderer, `BENCH_RENDERER=canvas|webgl node benchm
 
 | Gate | Target | Result | Verdict |
 |---|---|---|---|
-| Desktop `--gpu`, mid p95 | ≤ 16.7 ms | WebGL **16.7 / 16.7 / 16.7** ms; Canvas 33.4 / 33.4 / 33.4 ms | **met** (no lever applied) |
+| Desktop `--gpu`, mid p95 | ≤ 16.7 ms | WebGL **16.7 / 16.7 / 16.7** ms; Canvas 33.4 / 33.4 / 33.4 ms | **met** (Low) (no lever applied) |
 | Desktop `--gpu`, far and close p95 | (no target) | WebGL 16.7 to 16.8; Canvas 16.7 to 16.8 | at the vsync interval for both |
 | Emulated phone, p95 | reported, not a target | both renderers 83 to 133 ms; no gain from WebGL | reported |
 | Real phone | ≤ 33 ms (spec) | not measured | **pending** |
 
-Quality was Low in every run for both renderers (Auto's guard), so these are the Low path. Each run failed unless the 2D canvas's `data-renderer` matched the request; all 12 runs drew with the requested renderer (`renderer=... requested=X drawn=X`). The bench now has `BENCH_RENDERER` (commit `d215a90`). Its first WebGL attempt failed on a selector (the GL canvas shares the `canvas` class); the failed runs were discarded and all 12 were rerun on the final bench.
+Quality was Low in every run for both renderers (Auto's guard), so these are the Low path.
+
+**Auto is the default, and it stays as the spec defines it (ruling, fix round 3).** Auto picks WebGL2 when the context exists and the GPU is not a software rasteriser (`WEBGL_debug_renderer_info` naming SwiftShader or llvmpipe), phones included. A real phone has a hardware GPU, so Auto picks WebGL there. The emulated phone is the host GPU under CPU ×4, not a phone GPU. It showed no gain, and its far work p95 was 29.1 to 30.4 ms with WebGL against 18.1 to 25.9 ms with Canvas (PERFORMANCE §R11 WebGL renderer). What a real phone gains is **unmeasured**. The owner can check it with Settings → Show frame rate on the live site, and switch to Settings → Renderer → Canvas to compare. Each run failed unless the 2D canvas's `data-renderer` matched the request; all 12 runs drew with the requested renderer (`renderer=... requested=X drawn=X`). The bench now has `BENCH_RENDERER` (commit `d215a90`). Its first WebGL attempt failed on a selector (the GL canvas shares the `canvas` class); the failed runs were discarded and all 12 were rerun on the final bench.
 
 No performance lever was applied. The target was met without one, so the profile-first lever list (chunk texture packing, per-quad allocations, per-frame GLSink in `drawAuroraGL`, sky re-upload on fade) was not needed. These stay open for a future round, if the real phone misses.
 
@@ -2139,13 +2141,13 @@ Paused frames only. Same seed, camera and time; Canvas vs WebGL at far, mid, clo
 canvas vs webgl (the gate)
   far    0.313 % of pixels differ by more than 8/255 (6494 of 2073600) PASS
   mid    0.345 % of pixels differ by more than 8/255 (7150 of 2073600) PASS
-  close  0.147 % of pixels differ by more than 8/255 (3057 of 2073600) PASS
-  aurora 0.147 % of pixels differ by more than 8/255 (3039 of 2073600) PASS
+  close  0.148 % of pixels differ by more than 8/255 (3063 of 2073600) PASS
+  aurora 0.147 % of pixels differ by more than 8/255 (3045 of 2073600) PASS
 control: canvas vs canvas
-  far    0.000 % ... info
-  mid    0.000 % ... info
-  close  0.024 % ... info
-  aurora 0.024 % ... info
+  far    0.000 % of pixels differ by more than 8/255 (0 of 2073600) info
+  mid    0.000 % of pixels differ by more than 8/255 (0 of 2073600) info
+  close  0.024 % of pixels differ by more than 8/255 (505 of 2073600) info
+  aurora 0.024 % of pixels differ by more than 8/255 (498 of 2073600) info
 all 4 shots at or under 0.5 %
 ```
 

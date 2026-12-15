@@ -442,8 +442,8 @@ machine, as in the Foundations runs. These numbers are the Low path. High was no
 
 Emulated, not a device. The WebGL context here is the host GPU (ANGLE D3D11 on the RTX 3070, the same `renderer=` line as
 the desktop runs), so this is **not** a SwiftShader result. The ×4 CPU throttle applies to the page's JavaScript and
-draw submission. Auto keeps Canvas on software GPUs, so on a real software-rendered phone Auto would not pick WebGL. Reported, not
-a target.
+draw submission. Auto keeps Canvas only on software GPUs (SwiftShader, llvmpipe). Real phones normally have hardware GPUs,
+so Auto picks WebGL there; what a real phone gains is unmeasured. Reported, not a target.
 
 | tier | renderer | p50 (r1 / r2 / r3) | p95 (r1 / r2 / r3) | work p95 (r1 / r2 / r3) |
 |---|---|---|---|---|
