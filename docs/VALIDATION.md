@@ -2151,6 +2151,8 @@ control: canvas vs canvas
 all 4 shots at or under 0.5 %
 ```
 
+Fix round 3 reran `node benchmarks/gl-diff.mjs` (exit 0, all four PASS): close 0.150 % (3114 of 2073600), aurora 0.149 % (3097 of 2073600); far and mid unchanged. The saved run above (`docs/data/round11/webgl/gl-diff.txt`) is the reference, and the rerun shows the close and aurora residuals move by about 0.002 % between runs. The gate holds with a wide margin (0.5 %).
+
 What the residuals are (stated, not hidden):
 
 - **The far and mid residuals (0.313 %, 0.345 %) are 2D-layer compositing, mostly label text.** A diagnostic with the Canvas-mode 2D canvas transparent gave 0.051 % far and 0.002 % mid. It was a reverted local diagnostic from Task 8, not reproducible from a commit; its numbers are recorded in the notes of `docs/data/round11/webgl/gl-diff.txt`. It was not kept, so Canvas-mode text is unchanged.
