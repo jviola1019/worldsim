@@ -54,7 +54,7 @@ function paint(row: string, at: number, n: number, ch: string): string {
  * and the transom row above them. Front: a dark door under a lit transom. Back: two dark posts on the foot, and with
  * `gate`, a planted gate between them.
  */
-function stampFoot(body: string[], back: boolean, gate: boolean): string[] {
+function stampFoot(body: string[], back: boolean, gate: boolean, doorAt?: number): string[] {
   const n = body.length, W = body[0].length;
   const out = [...body];
   if (back) {
@@ -63,7 +63,7 @@ function stampFoot(body: string[], back: boolean, gate: boolean): string[] {
       out[y] = paint(paint(out[y], 1, 1, 'a'), W - 2, 1, 'a');
     }
   } else {
-    const dw = W >= 16 ? 4 : 2, at = Math.floor((W - dw) / 2);
+    const dw = W >= 16 ? 4 : 2, at = doorAt ?? Math.floor((W - dw) / 2);
     for (const y of [n - 3, n - 2]) out[y] = paint(out[y], at, dw, 'a');
     out[n - 4] = paint(out[n - 4], at, dw, 'O');
   }
@@ -110,9 +110,9 @@ const PLANT_R: Roof = { o: 'h', m: 'k' };
  * A pitched roof, three rows: a four-cell ridge, the roof plane under it (outlined at its sides, so no mid cell is an
  * edge), and the outlined eave across the full width. The chimney stands on the ridge's right shoulder.
  */
-function pitched(r: Roof, W: number, chimney: boolean): string[] {
+function pitched(r: Roof, W: number, chimney: boolean, chimneyCol = W - 2): string[] {
   const top = centre(W, 4, r.o.repeat(4)).split('');
-  if (chimney) top[W - 2] = 'Γ';
+  if (chimney) top[chimneyCol] = 'Γ';
   return [top.join(''), centre(W, 8, r.o.repeat(2) + r.m.repeat(4) + r.o.repeat(2)), r.o.repeat(W)];
 }
 
@@ -128,9 +128,9 @@ function house(r: Roof, mt: Mat, chimney = false): string[] {
   return [...pitched(r, 10, chimney), ...storey(mt, 10, 2)];
 }
 
-/** A rowhouse: a 3-row pitched roof over one 10-row storey, 8 wide, with outlined party walls. */
+/** A rowhouse: a 3-row pitched roof over one 10-row storey, 8 wide. The chimney stands on the party wall (the last column). */
 function rowhouse(r: Roof, mt: Mat, chimney = false): string[] {
-  return [...pitched(r, 8, chimney), ...storey(mt, 8, 1)];
+  return [...pitched(r, 8, chimney, 7), ...storey(mt, 8, 1)];
 }
 
 // ============================================ apartment (8 px wide), 22 rows: a 2-row cap, two 10-row storeys ============================================
@@ -264,7 +264,7 @@ function arcology(back: boolean): string[] {
 // ============================================ the sprites ============================================
 
 /** A home sprite: the hand-drawn body with its face and cast. `gate` puts the planted gate on the back (houses, rowhouses). */
-const home = (body: string[], back: boolean, gate = false): SpriteDef => housing(stampFoot(body, back, gate));
+const home = (body: string[], back: boolean, gate = false, doorAt?: number): SpriteDef => housing(stampFoot(body, back, gate, doorAt));
 
 export const CLOSE_HOUSING_SPRITES: SpriteSheet = {
   // hut, band a (a 6-row wall: see the header)
@@ -306,24 +306,24 @@ export const CLOSE_HOUSING_SPRITES: SpriteSheet = {
   'lot.house.d.2.back': home(house(SLATE_R, GLASS), true, true),
 
   // rowhouse, band a: timber (v0), timber with a thatch roof (v1)
-  'lot.rowhouse.a.0.front': home(rowhouse(TIMBER_R, TIMBER), false),
+  'lot.rowhouse.a.0.front': home(rowhouse(TIMBER_R, TIMBER), false, false, 1),
   'lot.rowhouse.a.0.back': home(rowhouse(TIMBER_R, TIMBER), true, true),
-  'lot.rowhouse.a.1.front': home(rowhouse(THATCH, TIMBER_L), false),
+  'lot.rowhouse.a.1.front': home(rowhouse(THATCH, TIMBER_L), false, false, 1),
   'lot.rowhouse.a.1.back': home(rowhouse(THATCH, TIMBER_L), true, true),
   // rowhouse, band b: stone with tile (v0), brick with tile (v1)
-  'lot.rowhouse.b.0.front': home(rowhouse(TILE_R, STONE, true), false),
+  'lot.rowhouse.b.0.front': home(rowhouse(TILE_R, STONE, true), false, false, 1),
   'lot.rowhouse.b.0.back': home(rowhouse(TILE_R, STONE, true), true, true),
-  'lot.rowhouse.b.1.front': home(rowhouse(TILE_R, BRICK), false),
+  'lot.rowhouse.b.1.front': home(rowhouse(TILE_R, BRICK), false, false, 1),
   'lot.rowhouse.b.1.back': home(rowhouse(TILE_R, BRICK), true, true),
   // rowhouse, band c: brick with slate (v0), concrete with slate (v1)
-  'lot.rowhouse.c.0.front': home(rowhouse(SLATE_R, BRICK), false),
+  'lot.rowhouse.c.0.front': home(rowhouse(SLATE_R, BRICK), false, false, 1),
   'lot.rowhouse.c.0.back': home(rowhouse(SLATE_R, BRICK), true, true),
-  'lot.rowhouse.c.1.front': home(rowhouse(SLATE_R, CONC, true), false),
+  'lot.rowhouse.c.1.front': home(rowhouse(SLATE_R, CONC, true), false, false, 1),
   'lot.rowhouse.c.1.back': home(rowhouse(SLATE_R, CONC, true), true, true),
   // rowhouse, band d: glass with a planted roof (v0), concrete with a planted roof (v1)
-  'lot.rowhouse.d.0.front': home(rowhouse(PLANT_R, GLASS), false),
+  'lot.rowhouse.d.0.front': home(rowhouse(PLANT_R, GLASS), false, false, 1),
   'lot.rowhouse.d.0.back': home(rowhouse(PLANT_R, GLASS), true, true),
-  'lot.rowhouse.d.1.front': home(rowhouse(PLANT_R, CONC), false),
+  'lot.rowhouse.d.1.front': home(rowhouse(PLANT_R, CONC), false, false, 1),
   'lot.rowhouse.d.1.back': home(rowhouse(PLANT_R, CONC), true, true),
 
   // apartment, bands a to d (two variants each)

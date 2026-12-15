@@ -4,3 +4,4 @@ seed-42-era10.png data-tier=close data-tile-px=36.2 data-renderer=webgl shot-can
 seed-7-era3.png data-tier=close data-tile-px=36.2 data-renderer=webgl shot-canvas-class=canvas gl dial-before-zoom="Year 0 Bloom" dial-at-shot="Year 0 Bloom" paused=yes errors=0
 seed-11-era3.png data-tier=close data-tile-px=36.2 data-renderer=webgl shot-canvas-class=canvas gl dial-before-zoom="Year 0 Bloom" dial-at-shot="Year 0 Bloom" paused=yes errors=0
 seed-42-era3.png data-tier=close data-tile-px=36.2 data-renderer=webgl shot-canvas-class=canvas gl dial-before-zoom="Year 0 Bloom" dial-at-shot="Year 0 Bloom" paused=yes errors=0
+crop-rectangle (x0,y0,x1,y1) on the 1280x800 canvas: (440, 260, 840, 460); each crop is 400x200 px resized 3x with nearest-neighbour to 1200x600 (same rectangle for before and after)

@@ -364,3 +364,37 @@ describe('housing art: every home city_lots generates has a front and a back, an
     }
   });
 });
+
+// fix round 3: rowhouses read as a terrace. The eave spans the body edge to edge, every rowhouse of a band shares one eave
+// height, the door sits off-centre, and a chimney stands on the party wall (the body's right-hand column).
+describe('rowhouse terrace: full-width eave, one eave line per band, off-centre door, chimney on the party wall', () => {
+  const sprites = ALL_SPRITES as Record<string, SpriteDef>;
+  const rowIds = Object.keys(sprites).filter((id) => /^lot\.rowhouse\.[abcd]\.\d\.front$/.test(id));
+  it('finds the 8 rowhouse front lots (four bands, two variants)', () => {
+    expect(rowIds.length).toBe(8);
+  });
+  it.each(rowIds)('%s: the eave row spans the whole body width', (id) => {
+    const d = sprites[id];
+    expect(d.frames[0][2].slice(0, d.w - 2)).not.toMatch(/\./);
+  });
+  it.each(['a', 'b', 'c', 'd'])('band %s: every rowhouse has the same height, so one eave line', (band) => {
+    const hs = rowIds.filter((id) => id.startsWith(`lot.rowhouse.${band}.`)).map((id) => sprites[id].h);
+    expect(new Set(hs).size).toBe(1);
+  });
+  it.each(rowIds)('%s: the door is off-centre', (id) => {
+    const d = sprites[id];
+    const W = d.w - 2;
+    // the door's cells sit in the second-to-last body row (sprite row h-4), inside the outline columns
+    const cols = [...d.frames[0][d.h - 4].slice(1, W - 1)].map((c, i) => (c === 'a' ? i + 1 : -1)).filter((x) => x >= 0);
+    expect(cols.length).toBeGreaterThan(0);
+    const mean = cols.reduce((s, x) => s + x, 0) / cols.length;
+    expect(mean).toBeLessThan((W - 1) / 2);
+  });
+  it("a chimney, where a rowhouse has one, stands on the party wall (the body's last column)", () => {
+    for (const id of rowIds) {
+      const d = sprites[id];
+      const x = d.frames[0][0].slice(0, d.w - 2).indexOf('Γ');
+      if (x >= 0) expect(x, id).toBe(d.w - 3);
+    }
+  });
+});
