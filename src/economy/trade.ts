@@ -199,7 +199,9 @@ export function tradeYearly(sim: Sim): Map<number, { exp: number; imp: number }>
     const mint = civHasBuilding(sim, a, B.MINT) || civHasBuilding(sim, b, B.MINT) ? BALANCE.mintTradeCost : 1;
     r.cost = (r.length / 10) * eff * (r.mode === 'sea' ? SEA_COST : 1) * lit * mint;
     const gravity = Math.sqrt(Math.max(1, a.econ.gdp) * Math.max(1, b.econ.gdp)) / (1 + r.cost);
-    r.capacity = gravity * 0.15;
+    // a stock exchange in either nation lifts the route's capacity once (Task 6)
+    const exchange = civHasBuilding(sim, a, B.STOCK_EXCHANGE) || civHasBuilding(sim, b, B.STOCK_EXCHANGE) ? 1 + BALANCE.exchangeTradeCapacity : 1;
+    r.capacity = gravity * 0.15 * exchange;
     const tariff = (c: Civ) => (c.policies.trade === 'tariffs' ? 0.85 : 1);
     let volume = 0;
     for (let g = 0; g < GOOD_COUNT; g++) {

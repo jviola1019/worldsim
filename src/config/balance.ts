@@ -131,6 +131,12 @@ export const BALANCE = {
   lighthouseSeaCost: 0.85,
   /** [S] Task 5: a trade route costs this share when either nation on it has a mint (applied once, not per nation). */
   mintTradeCost: 0.9,
+  /** [S] Task 6 (art buildings): a guild hall lifts the workshop and smithy output of its own city by this share (a bonus, so x1.2). */
+  guildHallCrafts: 0.2,
+  /** [S] Task 6: a nation with one or more stock exchanges has its investment lifted by this share (applied once, not per exchange). */
+  exchangeInvestment: 0.05,
+  /** [S] Task 6: a trade route of a nation with a stock exchange (either end, applied once) carries this much more capacity. */
+  exchangeTradeCapacity: 0.05,
   /** [S] Share of stored food lost per year at foodPreservation 0. */
   foodSpoilage: 0.35,
   /** [S] Target food reserve, in years of need. */

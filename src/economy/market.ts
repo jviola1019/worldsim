@@ -21,6 +21,8 @@ import { GOODS, GOOD_COUNT, Good } from '../world/resources';
 import { BALANCE } from '../config/balance';
 import { clamp, clamp01, gini } from '../core/math';
 import { logEvent } from '../history/events';
+import { B } from '../civilizations/buildingTypes';
+import { civHasBuilding } from '../civilizations/urban';
 
 export function stockValue(civ: Civ): number {
   let v = 0;
@@ -128,7 +130,9 @@ export function civEconomyYearly(sim: Sim, civ: Civ, exportsValue: number, impor
   // a financial crisis depresses private demand (C and I); GDP stays the exact sum of its components
   const crisisDrag = civ.crisis > 0 ? 0.92 : 1;
   const C = cons * crisisDrag;
-  const I = inv * crisisDrag;
+  // a stock exchange in the nation lifts investment once, however many it holds (Task 6)
+  const exchange = civHasBuilding(sim, civ, B.STOCK_EXCHANGE) ? 1 + BALANCE.exchangeInvestment : 1;
+  const I = inv * crisisDrag * exchange;
   const gdp = C + I + G + NX + dInv;
   const e = civ.econ;
   e.growth = prevGdp > 0 ? gdp / prevGdp - 1 : 0;

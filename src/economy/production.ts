@@ -464,7 +464,9 @@ export function settlementEconomy(sim: Sim, s: Settlement, civ: Civ, month: numb
     civ.stock[Good.FOOD] += surplus;
   }
 
-  if (smithStaff > 0) smithing(civ, s, (s.bld[B.SMITHY] * BALANCE.smithyOutput * (1 + caps.crafts) * smithStaff) / 12, armsWanted, access);
+  // a guild hall lifts the crafts of its own city (Task 6)
+  const guild = s.bld[B.GUILD_HALL] > 0 ? 1 + BALANCE.guildHallCrafts : 1;
+  if (smithStaff > 0) smithing(civ, s, (s.bld[B.SMITHY] * BALANCE.smithyOutput * (1 + caps.crafts) * guild * smithStaff) / 12, armsWanted, access);
   if (steelStaff > 0) {
     const cap = steelCap;
     const iron = take(civ, Good.IRON, cap * 1.3, access);
@@ -480,7 +482,7 @@ export function settlementEconomy(sim: Sim, s: Settlement, civ: Civ, month: numb
   }
   if (workshopStaff > 0) {
     const mills = Math.min(3, s.bld[B.MILL]);
-    const cap = (s.bld[B.WORKSHOP] * BALANCE.workshopOutput * (1 + caps.crafts) * (1 + 0.12 * mills) * workshopStaff) / 12;
+    const cap = (s.bld[B.WORKSHOP] * BALANCE.workshopOutput * (1 + caps.crafts) * (1 + 0.12 * mills) * guild * workshopStaff) / 12;
     const wood = take(civ, Good.WOOD, cap * 0.3, access);
     const metal = take(civ, Good.METAL, cap * 0.04, access);
     const made = Math.min(cap, wood / 0.3) * (metal >= cap * 0.03 ? 1 : 0.75);
