@@ -98,6 +98,7 @@ export class Renderer {
     // with WebGL the GL canvas sits under this one, so this one is transparent where nothing is drawn
     this.gl = opts?.gl ?? null;
     this.ctx = canvas.getContext('2d', { alpha: !!this.gl })!;
+    // the hook names the selected backend (set once); `backend` is what draws the frame now (a lost context paints on 2D)
     this.setData('renderer', this.gl ? 'webgl' : 'canvas');
     this.sink = new CanvasSink(this.ctx, this.atlas);
     this.overlay = new OverlayLayer(sim);

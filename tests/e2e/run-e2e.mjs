@@ -949,6 +949,7 @@ async function frameReadoutCheck() {
     const shape = /^\d+\.\d fps · draw p50 \d+\.\d ms, p95 \d+\.\d ms · (WebGL|Canvas) · quality /;
     check(`${label}: the readout shows fps, draw p50 and p95, the renderer and the quality`, shape.test(text), text);
     const word = text.match(/ · (WebGL|Canvas) · /)?.[1].toLowerCase();
+    // equal here because this check never loses the GL context (data-renderer is the selected backend, the readout is what draws)
     const hook = await page.locator('canvas.canvas:not(.gl)').getAttribute('data-renderer');
     check(`${label}: the renderer word agrees with data-renderer`, !!word && word === hook, `readout ${word}, data-renderer ${hook}`);
     check(`${label}: no console errors`, errors.length === 0, errors.slice(0, 3).join(' | '));
