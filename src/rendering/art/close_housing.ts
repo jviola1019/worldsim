@@ -6,16 +6,18 @@
  * by `housing`; closeArt.ts lints it. A body's rows must share one width (`cast` throws otherwise).
  *
  * Materials (palette.ts), outline first: timber a b c d e; thatch Φ & * +; stone Σ s t u; tile Ξ # % ^; brick Γ = < >;
- * concrete Π [ ] { }; glass Ψ ( ) , ;; slate Θ _ ~ @; planted h i j k. Lit windows O, team accent T.
+ * concrete Π [ ] { }; glass Ψ ( ) , ;; slate Θ _ ~ @; planted h i j k. Lit windows O, chimney Γ, team accent T.
  * Bands (cityBlocks.ts): a = timber and thatch; b = stone, brick and tile; c = brick, concrete and glass; d = glass,
- * concrete, slate and planted roofs. Light comes from the top left. Roofs are ¾ top-down.
+ * concrete, slate and planted roofs. Light comes from the top left. Roofs are ¾ top-down: a ridge, a sloping roof plane
+ * and an outlined eave, so the roof plane shows.
  *
- * Faces (`stampFoot`, one rule for every home): the front has a dark door (outline key `a`, two wide, four on a tower)
- * with a lit transom (`O`) above it; the back has no door, only two dark posts on the foot wall. Both facings differ in
- * the dark key, so they read apart at contact-sheet scale. Nothing is mirrored.
+ * Houses (10 px wide) and rowhouses (8 px wide, a terraced front) are one 10-row storey under a full-width pitched roof.
+ * Their silhouettes are wide enough to read as a house, not a capsule (the rulings of 2026-12-15).
+ * Apartments and towers keep the storeys they already had. A hut keeps a 6-row wall (its typical lot is 14 px tall).
  *
- * Storeys: house, rowhouse, apartment and tower walls are 10 rows (the lot heights allow it). A hut keeps a 6-row wall
- * (its typical lot is 14 px tall and a hut that tall would read as a house). See the spec's correction.
+ * Faces (`stampFoot`, one rule for every home): the front has a dark door (outline key `a`, two wide, four on a tower) under a
+ * lit transom (`O`). The back has no door: two dark posts on the foot wall, and on houses and rowhouses a planted gate
+ * (`j`) between them. Nothing is mirrored.
  */
 import { S, type SpriteSheet, type SpriteDef } from './types';
 import { SHADOW_KEY } from './palette';
@@ -49,13 +51,17 @@ function paint(row: string, at: number, n: number, ch: string): string {
 
 /**
  * The face of a home, applied to the foot of its body: the last two wall rows (above the plinth row, which ends the body)
- * and the transom row above them. Front: a dark door under a lit transom. Back: two dark posts on the foot.
+ * and the transom row above them. Front: a dark door under a lit transom. Back: two dark posts on the foot, and with
+ * `gate`, a planted gate between them.
  */
-function stampFoot(body: string[], back: boolean): string[] {
+function stampFoot(body: string[], back: boolean, gate: boolean): string[] {
   const n = body.length, W = body[0].length;
   const out = [...body];
   if (back) {
-    for (const y of [n - 3, n - 2]) out[y] = paint(paint(out[y], 1, 1, 'a'), W - 2, 1, 'a');
+    for (const y of [n - 3, n - 2]) {
+      if (gate) out[y] = paint(out[y], 2, W - 4, 'j');
+      out[y] = paint(paint(out[y], 1, 1, 'a'), W - 2, 1, 'a');
+    }
   } else {
     const dw = W >= 16 ? 4 : 2, at = Math.floor((W - dw) / 2);
     for (const y of [n - 3, n - 2]) out[y] = paint(out[y], at, dw, 'a');
@@ -80,44 +86,51 @@ const HUT_WALL_0 = ['addcccccbba', 'addcccccbba', 'adOOccccbba', 'adOOccccbba', 
 const HUT_WALL_1 = ['aeedddddcca', 'aeedddddcca', 'aeOOddddcca', 'aeOOddddcca', 'aeedddddcca', 'aeedddddcca'];
 const BASE_11 = 'aaaaaaaaaaa';
 
-// ============================================ house (7 px wide), a gable roof over a 10-row wall ============================================
+// ============================================ house (10 px wide) and rowhouse (8 px wide) ============================================
 
-const GABLE_THATCH = ['..ΦΦΦ..', '.Φ+*&Φ.', 'Φ++*&&Φ', 'Φ+*&&&Φ', 'Φ&&&&&Φ'];
-const GABLE_TIMBER = ['..aaa..', '.aedca.', 'aeeddca', 'aedddca', 'accccca'];
-const GABLE_TILE = ['..ΞΞΞ..', '.Ξ^%#Ξ.', 'Ξ^^%##Ξ', 'Ξ^%##%Ξ', 'Ξ#####Ξ'];
-const GABLE_SLATE = ['..ΘΘΘ..', '.Θ@~_Θ.', 'Θ@@~__Θ', 'Θ@~__~Θ', 'Θ_____Θ'];
-const GABLE_PLANT = ['..hhh..', '.hkjih.', 'hkjjiih', 'hjjiiih', 'hiiiiih'];
+/** A wall material: outline edge `e`, mid `m`, lit window `win`. */
+interface Mat { e: string; m: string; win: string }
+const TIMBER: Mat = { e: 'a', m: 'c', win: 'O' };
+const TIMBER_L: Mat = { e: 'a', m: 'e', win: 'O' };
+const TIMBER_D: Mat = { e: 'a', m: 'b', win: 'O' };
+const STONE: Mat = { e: 'Σ', m: 't', win: 'O' };
+const BRICK: Mat = { e: 'Γ', m: '>', win: 'O' };
+const CONC: Mat = { e: 'Π', m: ']', win: 'O' };
+const GLASS: Mat = { e: 'Ψ', m: ',', win: 'O' };
 
-// 7-wide walls by material: W = plain wall, WIN = lit window row, BASE = plinth
-const TIMBER7 = { W: 'addccba', WIN: 'adOOcba', BASE: 'aaaaaaa' };
-const STONE7 = { W: 'ΣsttuuΣ', WIN: 'ΣsaatuΣ', BASE: 'ΣΣΣΣΣΣΣ' };
-const BRICK7 = { W: 'Γ>><<=Γ', WIN: 'Γ>OO<=Γ', BASE: 'ΓΓΓΓΓΓΓ' };
-const CONC7 = { W: 'Π{]]][Π', WIN: 'Π{,;]]Π', BASE: 'ΠΠΠΠΠΠΠ' };
-const GLASS7 = { W: 'Ψ,(;),Ψ', WIN: 'Ψ,;;;,Ψ', BASE: 'ΨΨΨΨΨΨΨ' };
+/** A roof: outline `o` for the ridge and the eave, mid `m` for the roof plane. */
+interface Roof { o: string; m: string }
+const THATCH: Roof = { o: 'Φ', m: '&' };
+const TIMBER_R: Roof = { o: 'a', m: 'd' };
+const TILE_R: Roof = { o: 'Ξ', m: '%' };
+const SLATE_R: Roof = { o: 'Θ', m: '@' };
+const PLANT_R: Roof = { o: 'h', m: 'k' };
 
-/** A 7-wide house: a roof, then ten wall rows (the last is the plinth). */
-function house7(roof: string[], m: { W: string; WIN: string; BASE: string }): string[] {
-  return [...roof, m.W, m.WIN, m.W, m.W, m.W, m.W, m.W, m.W, m.W, m.BASE];
+/**
+ * A pitched roof, three rows: a four-cell ridge, the roof plane under it (outlined at its sides, so no mid cell is an
+ * edge), and the outlined eave across the full width. The chimney stands on the ridge's right shoulder.
+ */
+function pitched(r: Roof, W: number, chimney: boolean): string[] {
+  const top = centre(W, 4, r.o.repeat(4)).split('');
+  if (chimney) top[W - 2] = 'Γ';
+  return [top.join(''), centre(W, 8, r.o.repeat(2) + r.m.repeat(4) + r.o.repeat(2)), r.o.repeat(W)];
 }
 
-// ============================================ rowhouse (6 px wide), a 3-row roof over a 10-row wall ============================================
+/** One storey of W cells: a plain wall, a lit row, seven plain rows and the plinth. `a` is the lit window's column. */
+function storey(mt: Mat, W: number, a: number): string[] {
+  const plain = mt.e + mt.m.repeat(W - 2) + mt.e;
+  const lit = mt.e + mt.m.repeat(a) + mt.win.repeat(2) + mt.m.repeat(W - 4 - a) + mt.e;
+  return [plain, lit, plain, plain, plain, plain, plain, plain, plain, mt.e.repeat(W)];
+}
 
-const ROW_ROOF_A = ['.aaaa.', '.aedca', 'aeddca'];
-const ROW_ROOF_T = ['.ΦΦΦΦ.', '.Φ+*&Φ', 'Φ+*&&Φ'];
-const ROW_ROOF_TILE = ['.ΞΞΞΞ.', '.Ξ^%#Ξ', 'Ξ#%%#Ξ'];
-const ROW_ROOF_SLATE = ['.ΘΘΘΘ.', '.Θ@~_Θ', 'Θ@~__Θ'];
-const ROW_ROOF_PLANT = ['..hh..', '.hkih.', 'hkjiih'];
+/** A house: a 3-row pitched roof over one 10-row storey. */
+function house(r: Roof, mt: Mat, chimney = false): string[] {
+  return [...pitched(r, 10, chimney), ...storey(mt, 10, 2)];
+}
 
-const R_TIMBER = { W: 'addcca', WIN: 'aOOcca', BASE: 'aaaaaa' };
-const R_TIMBER_L = { W: 'aeedca', WIN: 'aOOdca', BASE: 'aaaaaa' };
-const R_STONE = { W: 'ΣttuuΣ', WIN: 'ΣaatuΣ', BASE: 'ΣΣΣΣΣΣ' };
-const R_BRICK = { W: 'Γ>><=Γ', WIN: 'Γ>O<=Γ', BASE: 'ΓΓΓΓΓΓ' };
-const R_CONC = { W: 'Π{]][Π', WIN: 'Π{,;]Π', BASE: 'ΠΠΠΠΠΠ' };
-const R_GLASS = { W: 'Ψ,(;)Ψ', WIN: 'Ψ,;;,Ψ', BASE: 'ΨΨΨΨΨΨ' };
-
-/** A 6-wide terrace: a roof, then ten wall rows (the last is the plinth). */
-function row6(roof: string[], m: { W: string; WIN: string; BASE: string }): string[] {
-  return [...roof, m.W, m.WIN, m.WIN, m.W, m.W, m.W, m.W, m.W, m.W, m.BASE];
+/** A rowhouse: a 3-row pitched roof over one 10-row storey, 8 wide, with outlined party walls. */
+function rowhouse(r: Roof, mt: Mat, chimney = false): string[] {
+  return [...pitched(r, 8, chimney), ...storey(mt, 8, 1)];
 }
 
 // ============================================ apartment (8 px wide), 22 rows: a 2-row cap, two 10-row storeys ============================================
@@ -250,8 +263,8 @@ function arcology(back: boolean): string[] {
 
 // ============================================ the sprites ============================================
 
-/** A home sprite: the hand-drawn body with its face (front door or back posts) and cast. */
-const home = (body: string[], back: boolean): SpriteDef => housing(stampFoot(body, back));
+/** A home sprite: the hand-drawn body with its face and cast. `gate` puts the planted gate on the back (houses, rowhouses). */
+const home = (body: string[], back: boolean, gate = false): SpriteDef => housing(stampFoot(body, back, gate));
 
 export const CLOSE_HOUSING_SPRITES: SpriteSheet = {
   // hut, band a (a 6-row wall: see the header)
@@ -261,57 +274,57 @@ export const CLOSE_HOUSING_SPRITES: SpriteSheet = {
   'lot.hut.a.1.back': home([...HUT_ROOF_1, ...HUT_WALL_1, BASE_11], true),
 
   // house, band a: thatch (v0), timber shingle (v1), dark thatch (v2)
-  'lot.house.a.0.front': home(house7(GABLE_THATCH, TIMBER7), false),
-  'lot.house.a.0.back': home(house7(GABLE_THATCH, TIMBER7), true),
-  'lot.house.a.1.front': home(house7(GABLE_TIMBER, { W: 'aeddcca', WIN: 'aeOOdca', BASE: 'aaaaaaa' }), false),
-  'lot.house.a.1.back': home(house7(GABLE_TIMBER, { W: 'aeddcca', WIN: 'aeOOdca', BASE: 'aaaaaaa' }), true),
-  'lot.house.a.2.front': home(house7(GABLE_THATCH, { W: 'accbbba', WIN: 'aOObbba', BASE: 'aaaaaaa' }), false),
-  'lot.house.a.2.back': home(house7(GABLE_THATCH, { W: 'accbbba', WIN: 'aOObbba', BASE: 'aaaaaaa' }), true),
+  'lot.house.a.0.front': home(house(THATCH, TIMBER), false),
+  'lot.house.a.0.back': home(house(THATCH, TIMBER), true, true),
+  'lot.house.a.1.front': home(house(TIMBER_R, TIMBER_L), false),
+  'lot.house.a.1.back': home(house(TIMBER_R, TIMBER_L), true, true),
+  'lot.house.a.2.front': home(house(THATCH, TIMBER_D), false),
+  'lot.house.a.2.back': home(house(THATCH, TIMBER_D), true, true),
 
-  // house, band b: stone with tile (v0), brick with tile (v1), stone with a red chimney (v2)
-  'lot.house.b.0.front': home(house7(GABLE_TILE, STONE7), false),
-  'lot.house.b.0.back': home(house7(GABLE_TILE, STONE7), true),
-  'lot.house.b.1.front': home(house7(GABLE_TILE, BRICK7), false),
-  'lot.house.b.1.back': home(house7(GABLE_TILE, BRICK7), true),
-  'lot.house.b.2.front': home(house7(['..ΞΞΞ..', '.Ξ^%#Ξ.', 'Ξ^^m##Ξ', 'Ξ^%m#%Ξ', 'Ξ#####Ξ'], STONE7), false),
-  'lot.house.b.2.back': home(house7(['..ΞΞΞ..', '.Ξ^%#Ξ.', 'Ξ^^m##Ξ', 'Ξ^%m#%Ξ', 'Ξ#####Ξ'], STONE7), true),
+  // house, band b: stone with tile (v0), brick with tile (v1), stone with a chimney (v2)
+  'lot.house.b.0.front': home(house(TILE_R, STONE), false),
+  'lot.house.b.0.back': home(house(TILE_R, STONE), true, true),
+  'lot.house.b.1.front': home(house(TILE_R, BRICK), false),
+  'lot.house.b.1.back': home(house(TILE_R, BRICK), true, true),
+  'lot.house.b.2.front': home(house(TILE_R, STONE, true), false),
+  'lot.house.b.2.back': home(house(TILE_R, STONE, true), true, true),
 
-  // house, band c: brick with slate (v0), concrete with glass (v1), brick under a concrete parapet (v2)
-  'lot.house.c.0.front': home(house7(GABLE_SLATE, BRICK7), false),
-  'lot.house.c.0.back': home(house7(GABLE_SLATE, BRICK7), true),
-  'lot.house.c.1.front': home(house7(GABLE_SLATE, CONC7), false),
-  'lot.house.c.1.back': home(house7(GABLE_SLATE, CONC7), true),
-  'lot.house.c.2.front': home(house7(['ΠΠΠΠΠΠΠ', 'Π}}}}}Π', 'Π}}}}}Π', 'Π{{{{{Π', 'ΠΠΠΠΠΠΠ'], BRICK7), false),
-  'lot.house.c.2.back': home(house7(['ΠΠΠΠΠΠΠ', 'Π}}}}}Π', 'Π}}}}}Π', 'Π{{{{{Π', 'ΠΠΠΠΠΠΠ'], BRICK7), true),
+  // house, band c: brick with slate (v0), concrete with slate (v1), brick with a chimney (v2)
+  'lot.house.c.0.front': home(house(SLATE_R, BRICK), false),
+  'lot.house.c.0.back': home(house(SLATE_R, BRICK), true, true),
+  'lot.house.c.1.front': home(house(SLATE_R, CONC), false),
+  'lot.house.c.1.back': home(house(SLATE_R, CONC), true, true),
+  'lot.house.c.2.front': home(house(SLATE_R, BRICK, true), false),
+  'lot.house.c.2.back': home(house(SLATE_R, BRICK, true), true, true),
 
-  // house, band d: glass with a planted roof (v0), concrete with a planted roof (v1), slate with glass (v2)
-  'lot.house.d.0.front': home(house7(GABLE_PLANT, GLASS7), false),
-  'lot.house.d.0.back': home(house7(GABLE_PLANT, GLASS7), true),
-  'lot.house.d.1.front': home(house7(GABLE_PLANT, CONC7), false),
-  'lot.house.d.1.back': home(house7(GABLE_PLANT, CONC7), true),
-  'lot.house.d.2.front': home(house7(GABLE_SLATE, GLASS7), false),
-  'lot.house.d.2.back': home(house7(GABLE_SLATE, GLASS7), true),
+  // house, band d: glass with a planted roof (v0), concrete with a planted roof (v1), glass with slate (v2)
+  'lot.house.d.0.front': home(house(PLANT_R, GLASS), false),
+  'lot.house.d.0.back': home(house(PLANT_R, GLASS), true, true),
+  'lot.house.d.1.front': home(house(PLANT_R, CONC), false),
+  'lot.house.d.1.back': home(house(PLANT_R, CONC), true, true),
+  'lot.house.d.2.front': home(house(SLATE_R, GLASS), false),
+  'lot.house.d.2.back': home(house(SLATE_R, GLASS), true, true),
 
   // rowhouse, band a: timber (v0), timber with a thatch roof (v1)
-  'lot.rowhouse.a.0.front': home(row6(ROW_ROOF_A, R_TIMBER), false),
-  'lot.rowhouse.a.0.back': home(row6(ROW_ROOF_A, R_TIMBER), true),
-  'lot.rowhouse.a.1.front': home(row6(ROW_ROOF_T, R_TIMBER_L), false),
-  'lot.rowhouse.a.1.back': home(row6(ROW_ROOF_T, R_TIMBER_L), true),
+  'lot.rowhouse.a.0.front': home(rowhouse(TIMBER_R, TIMBER), false),
+  'lot.rowhouse.a.0.back': home(rowhouse(TIMBER_R, TIMBER), true, true),
+  'lot.rowhouse.a.1.front': home(rowhouse(THATCH, TIMBER_L), false),
+  'lot.rowhouse.a.1.back': home(rowhouse(THATCH, TIMBER_L), true, true),
   // rowhouse, band b: stone with tile (v0), brick with tile (v1)
-  'lot.rowhouse.b.0.front': home(row6(ROW_ROOF_TILE, R_STONE), false),
-  'lot.rowhouse.b.0.back': home(row6(ROW_ROOF_TILE, R_STONE), true),
-  'lot.rowhouse.b.1.front': home(row6(ROW_ROOF_TILE, R_BRICK), false),
-  'lot.rowhouse.b.1.back': home(row6(ROW_ROOF_TILE, R_BRICK), true),
-  // rowhouse, band c: brick with slate (v0), concrete with glass (v1)
-  'lot.rowhouse.c.0.front': home(row6(ROW_ROOF_SLATE, R_BRICK), false),
-  'lot.rowhouse.c.0.back': home(row6(ROW_ROOF_SLATE, R_BRICK), true),
-  'lot.rowhouse.c.1.front': home(row6(ROW_ROOF_SLATE, R_CONC), false),
-  'lot.rowhouse.c.1.back': home(row6(ROW_ROOF_SLATE, R_CONC), true),
+  'lot.rowhouse.b.0.front': home(rowhouse(TILE_R, STONE, true), false),
+  'lot.rowhouse.b.0.back': home(rowhouse(TILE_R, STONE, true), true, true),
+  'lot.rowhouse.b.1.front': home(rowhouse(TILE_R, BRICK), false),
+  'lot.rowhouse.b.1.back': home(rowhouse(TILE_R, BRICK), true, true),
+  // rowhouse, band c: brick with slate (v0), concrete with slate (v1)
+  'lot.rowhouse.c.0.front': home(rowhouse(SLATE_R, BRICK), false),
+  'lot.rowhouse.c.0.back': home(rowhouse(SLATE_R, BRICK), true, true),
+  'lot.rowhouse.c.1.front': home(rowhouse(SLATE_R, CONC, true), false),
+  'lot.rowhouse.c.1.back': home(rowhouse(SLATE_R, CONC, true), true, true),
   // rowhouse, band d: glass with a planted roof (v0), concrete with a planted roof (v1)
-  'lot.rowhouse.d.0.front': home(row6(ROW_ROOF_PLANT, R_GLASS), false),
-  'lot.rowhouse.d.0.back': home(row6(ROW_ROOF_PLANT, R_GLASS), true),
-  'lot.rowhouse.d.1.front': home(row6(ROW_ROOF_PLANT, R_CONC), false),
-  'lot.rowhouse.d.1.back': home(row6(ROW_ROOF_PLANT, R_CONC), true),
+  'lot.rowhouse.d.0.front': home(rowhouse(PLANT_R, GLASS), false),
+  'lot.rowhouse.d.0.back': home(rowhouse(PLANT_R, GLASS), true, true),
+  'lot.rowhouse.d.1.front': home(rowhouse(PLANT_R, CONC), false),
+  'lot.rowhouse.d.1.back': home(rowhouse(PLANT_R, CONC), true, true),
 
   // apartment, bands a to d (two variants each)
   'lot.apartment.a.0.front': home(apartment(APT_A), false),
