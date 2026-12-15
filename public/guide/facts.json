@@ -1,16 +1,16 @@
 {
  "generated": "2026-12-15",
  "totals": {
-  "srcFiles": 194,
-  "srcLines": 49233,
-  "testFiles": 124,
-  "testCases": 997
+  "srcFiles": 195,
+  "srcLines": 49985,
+  "testFiles": 132,
+  "testCases": 1032
  },
  "folders": [
   {
    "name": "rendering",
    "files": 71,
-   "lines": 22408,
+   "lines": 23046,
    "deps": {
     "world": 19,
     "civilizations": 17,
@@ -26,8 +26,8 @@
   },
   {
    "name": "ui",
-   "files": 28,
-   "lines": 3673,
+   "files": 29,
+   "lines": 3697,
    "deps": {
     "sim": 39,
     "persistence": 7,
@@ -50,7 +50,7 @@
   {
    "name": "civilizations",
    "files": 11,
-   "lines": 3135,
+   "lines": 3204,
    "deps": {
     "world": 8,
     "sim": 24,
@@ -91,7 +91,7 @@
   {
    "name": "world",
    "files": 8,
-   "lines": 2537,
+   "lines": 2544,
    "deps": {
     "sim": 7,
     "core": 12,
@@ -122,7 +122,7 @@
   {
    "name": "economy",
    "files": 6,
-   "lines": 1639,
+   "lines": 1640,
    "deps": {
     "sim": 12,
     "world": 7,
@@ -251,19 +251,19 @@
   {
    "name": "persistence",
    "files": 4,
-   "lines": 765,
+   "lines": 772,
    "deps": {
     "sim": 5,
     "config": 3,
     "powers": 1,
     "world": 2,
-    "civilizations": 1
+    "civilizations": 2
    }
   },
   {
    "name": "config",
    "files": 2,
-   "lines": 702,
+   "lines": 708,
    "deps": {
     "sim": 1,
     "world": 3
@@ -342,13 +342,13 @@
   {
    "path": "src/civilizations/buildings.ts",
    "folder": "civilizations",
-   "lines": 192,
+   "lines": 201,
    "about": "Functional building definitions."
   },
   {
    "path": "src/civilizations/buildingTypes.ts",
    "folder": "civilizations",
-   "lines": 113,
+   "lines": 121,
    "about": "Numeric building type ids (stored per tile in TileMap.bld) and their keys."
   },
   {
@@ -402,13 +402,13 @@
   {
    "path": "src/civilizations/urban.ts",
    "folder": "civilizations",
-   "lines": 973,
+   "lines": 1025,
    "about": "Urban development. Each settlement runs at most one construction project at a time, chosen by utility from its measured needs (housing pressure, food deficit, material shortages, unworked deposits, energy deficit, services per capita, threats, transport links)"
   },
   {
    "path": "src/config/balance.ts",
    "folder": "config",
-   "lines": 418,
+   "lines": 424,
    "about": "Balance parameters. Every gameplay coefficient lives here (not scattered as magic numbers) so it can be tuned, tested for sensitivity and adjusted at runtime from the developer panel."
   },
   {
@@ -504,7 +504,7 @@
   {
    "path": "src/economy/production.ts",
    "folder": "economy",
-   "lines": 902,
+   "lines": 903,
    "about": "Settlement economy (monthly): labour allocation, food, materials, industry, energy, services and household consumption — all in physical units that flow through the settlement's food store and the civilization's national market stock."
   },
   {
@@ -636,7 +636,7 @@
   {
    "path": "src/persistence/serialize.ts",
    "folder": "persistence",
-   "lines": 355,
+   "lines": 362,
    "about": "World serialization (save format v1)."
   },
   {
@@ -756,7 +756,7 @@
   {
    "path": "src/rendering/art/buildings_civic.ts",
    "folder": "rendering",
-   "lines": 1291,
+   "lines": 1542,
    "about": "Civic, military, transport and special buildings (bld.*)"
   },
   {
@@ -798,8 +798,8 @@
   {
    "path": "src/rendering/art/close_housing.ts",
    "folder": "rendering",
-   "lines": 7,
-   "about": "Close-zoom building art (art part 1): hand-drawn bld32.<TYPE>.<tier>.<facing> grids."
+   "lines": 361,
+   "about": "Close-zoom housing art (art part 1, slice 1): hand-drawn grids for the home lots and the arcology."
   },
   {
    "path": "src/rendering/art/close_industry.ts",
@@ -810,7 +810,7 @@
   {
    "path": "src/rendering/art/closeArt.ts",
    "folder": "rendering",
-   "lines": 152,
+   "lines": 156,
    "about": "Close-zoom art (art part 1): keys, facing, the hand-drawn fallback resolver and the style-bible lint."
   },
   {
@@ -840,7 +840,7 @@
   {
    "path": "src/rendering/art/palette.ts",
    "folder": "rendering",
-   "lines": 262,
+   "lines": 291,
    "about": "EPOCH master palette."
   },
   {
@@ -1318,6 +1318,12 @@
    "about": "Founders (round 11): the copy, alternation and hover label of the Humans picker."
   },
   {
+   "path": "src/ui/game/frameGuard.ts",
+   "folder": "ui",
+   "lines": 18,
+   "about": "A draw that throws must not stop the rest of the frame loop (HUD refresh, autosave): the error is swallowed, the first one is reported (later ones would repeat it every frame), and the next frame tries to draw again."
+  },
+  {
    "path": "src/ui/game/FrameReadout.tsx",
    "folder": "ui",
    "lines": 37,
@@ -1326,7 +1332,7 @@
   {
    "path": "src/ui/game/Game.tsx",
    "folder": "ui",
-   "lines": 442,
+   "lines": 448,
    "about": ""
   },
   {
@@ -1464,7 +1470,7 @@
   {
    "path": "src/world/environment.ts",
    "folder": "world",
-   "lines": 400,
+   "lines": 407,
    "about": "Environment & climate."
   },
   {
@@ -1556,9 +1562,29 @@
    "about": "Round-4 fixes that let modern civilizations keep building, go to space and govern themselves plausibly."
   },
   {
+   "path": "tests/civilizations/newBuildingRank.test.ts",
+   "cases": 6,
+   "about": "Ruling A (art sub-project 2, Task 3): under a food deficit the seven new building types rank below every farm candidate, as repairs already do (R-C1)."
+  },
+  {
+   "path": "tests/civilizations/newBuildings.test.ts",
+   "cases": 1,
+   "about": "Art sub-project 2, Task 3: the seven new building types (ids 65-71)."
+  },
+  {
+   "path": "tests/civilizations/newBuildingWants.test.ts",
+   "cases": 8,
+   "about": "Art sub-project 2, Task 3 fix round 1: the seven planner wants are pinned."
+  },
+  {
    "path": "tests/civilizations/planning.test.ts",
    "cases": 9,
    "about": "Round 6: a light planning rule."
+  },
+  {
+   "path": "tests/civilizations/police.test.ts",
+   "cases": 3,
+   "about": "Police stations (round 11 art plan, task 4): a policed city carries unrest over at policeUnrestDecay (0.94) instead of 0.97."
   },
   {
    "path": "tests/civilizations/powerUrgency.test.ts",
@@ -1671,6 +1697,11 @@
    "about": "Round 11 pass 2 (review I3c): goodsPerCap is the goods and food a person gets, not household electricity."
   },
   {
+   "path": "tests/economy/lighthouseMint.test.ts",
+   "cases": 8,
+   "about": "Round 11 art Task 5: a lighthouse cheapens sea routes between its port and lifts fisheries in its city; a mint cheapens every route of its nation."
+  },
+  {
    "path": "tests/economy/modern.test.ts",
    "cases": 6,
    "about": "Round-4 modern-economy fixes."
@@ -1759,6 +1790,11 @@
    "path": "tests/persistence/acid.test.ts",
    "cases": 21,
    "about": "ACID guarantees of the save store (spec 2026-12-04-acid-saves): a failed save leaves the world's device history unchanged (A1), the summary is taken from the same instant as the bytes (C1), a damaged slot is detected on load (C2), autosave picks its slot insid"
+  },
+  {
+   "path": "tests/persistence/buildingPadding.test.ts",
+   "cases": 2,
+   "about": "Art sub-project 2, Task 3: a save written before the seven new building types holds 65-entry settlement `bld` arrays."
   },
   {
    "path": "tests/persistence/condition-save.test.ts",
@@ -1872,7 +1908,7 @@
   },
   {
    "path": "tests/rendering/closeArt.test.ts",
-   "cases": 33,
+   "cases": 37,
    "about": "Art part 1, Task 1: close-art plumbing."
   },
   {
@@ -2061,6 +2097,11 @@
    "about": "Founders (round 11, task 3): the Humans picker and the hover hand's label."
   },
   {
+   "path": "tests/ui/frameGuard.test.ts",
+   "cases": 2,
+   "about": ""
+  },
+  {
    "path": "tests/ui/guide.test.ts",
    "cases": 3,
    "about": "Round 8: the interactive code guide (public/guide/, served at /guide/) keeps the game's security policy and its facts stay in step with the code (regenerate with `node tools/guide-facts.mjs`)."
@@ -2114,6 +2155,11 @@
    "path": "tests/world/fire-determinism.test.ts",
    "cases": 2,
    "about": "Regression (round 6): fires set outside ignite() were missing from the cached fire set, so a save made while they burned resumed differently (the reloaded world burned them, the running one did not)."
+  },
+  {
+   "path": "tests/world/fireStation.test.ts",
+   "cases": 1,
+   "about": "Fire stations (round 11 art plan, task 4): a tile owned by a settlement with a fire station takes a weaker spread (fireStationSpread) and burns down faster (fireStationBurnout)."
   },
   {
    "path": "tests/world/presets.test.ts",

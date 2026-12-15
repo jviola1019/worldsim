@@ -5,6 +5,7 @@ import { SPEEDS } from '../../sim/simulation';
 import { Renderer } from '../../rendering/renderer';
 import { GLBackend, cachedProbe, loseGL } from '../../rendering/gl/backend';
 import { setCarriedView, takeCarriedView, worldKey } from './carry';
+import { frameGuard } from './frameGuard';
 import { pickBackend } from '../../rendering/gl/pick';
 import { InputHandler } from '../input';
 import { getAtlas, Icon } from '../shared';
@@ -221,6 +222,11 @@ export function Game({ sim, prefs, exit, replaceSim }: { sim: Simulation; prefs:
     let faulted = false;
     // Graphics quality, Auto: the guard reads the renderer's own frame time (not the presented rAF interval)
     const guard = new QualityGuard(BUDGET_MS[deviceClass(typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches)]);
+    // a draw that throws is reported once; the HUD and autosave below it keep running
+    const drawSafely = frameGuard((err) => {
+      toast(`The map could not be drawn (${err instanceof Error ? err.message : String(err)}). The world keeps running and autosaving.`, true);
+      console.error(err);
+    });
     const loop = (now: number) => {
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
@@ -253,9 +259,9 @@ export function Game({ sim, prefs, exit, replaceSim }: { sim: Simulation; prefs:
         guard.idle();
         r.quality = mode === 'auto' ? guard.level : mode;
       }
-      // the loop is rescheduled even when a frame throws (the error still surfaces), so the game never freezes
+      // the loop is rescheduled even when a frame throws, so the game never freezes
       try {
-        r.frame(dt);
+        drawSafely(() => r.frame(dt));
       } finally {
         raf = requestAnimationFrame(loop);
       }
@@ -268,7 +274,7 @@ export function Game({ sim, prefs, exit, replaceSim }: { sim: Simulation; prefs:
       if (!faulted && prefs.autosaveMinutes > 0 && saveTimer > prefs.autosaveMinutes * 60 && store.available && st.speed > 0) {
         saveTimer = 0;
         sim.syncRng();
-        store.autosave(sim.w, r.thumbnail()).catch(() => toast('Autosave failed — storage may be full', true));
+        store.autosave(sim.w, r.thumbnail()).catch((e) => toast(`Autosave did not complete. ${e instanceof Error ? e.message : String(e)}`, true));
       }
     };
     // the first frame waits for the sprite overrides, for at most 2 s (code sprites stand in for any still loading)
