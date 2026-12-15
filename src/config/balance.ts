@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Balance parameters. Every gameplay coefficient lives here (not scattered as
  * magic numbers) so it can be tuned, tested for sensitivity and adjusted at
  * runtime from the developer panel.
@@ -320,6 +320,10 @@ export const BALANCE = {
   vegRegrowth: 0.012, // fraction of gap per month
   /** [S] Chance a fire spreads to a neighbouring vegetated tile per step. */
   fireSpread: 0.22,
+  /** [S] Spread chance multiplier on tiles of a settlement with a fire station (m.settle[i]); the station slows a fire, it does not stop it. */
+  fireStationSpread: 0.5,
+  /** [S] Burn-down step multiplier on tiles of a settlement with a fire station; the fire dies sooner there. */
+  fireStationBurnout: 2,
   /** [E] CO2 forcing coefficient (W/m^2 per ln(C/C0)), Myhre et al. 1998. */
   co2Forcing: 5.35,
   /** [S] Equilibrium warming per W/m^2 (~3 C per CO2 doubling, IPCC AR6 central). */
@@ -376,6 +380,8 @@ export const BALANCE = {
   condDisaster: 1.5,
   /** [S] Unrest a city settles at per unit of poorShare (steady state of the monthly unrest update). */
   condUnrest: 0.15,
+  /** [S] Monthly unrest carry-over in a city with a police station (instead of the 0.97 of an unpoliced city). */
+  policeUnrestDecay: 0.94,
   /** [S] Condition share below which the planner offers to repair a standing building (in place, flags kept). */
   condRepair: 0.5,
   /** [S] Score of a repair in the planner's ranked wishes, at the default infrastructure share (urban.ts scales it by share ÷ defaultInfraShare, capped at 1): above a park and a food shortage below a 6 % deficit (2 + 8 × deficit), below crowded housing (3+). Round 11 fix 3: 1.2 let funded cities fall to 0.40 at 150 years; 2.5 holds them at Fair. */

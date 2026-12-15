@@ -82,6 +82,12 @@ export function extinguish(sim: Sim, i: number): void {
   markTile(sim, i);
 }
 
+/** Whether tile i belongs to a settlement with a fire station (looked up by the tile's owner id: no scan). */
+function stationCovered(sim: Sim, i: number): boolean {
+  const id = sim.w.map.settle[i];
+  return id !== 0 && (sim.w.settlements.get(id)?.bld[B.FIRE_STATION] ?? 0) > 0;
+}
+
 /** Per-tick: fire spread and burnout. */
 export function environmentTick(sim: Sim): void {
   const w = sim.w;
@@ -95,7 +101,7 @@ export function environmentTick(sim: Sim): void {
     const y = (i / m.w) | 0;
     // burn fuel
     setVeg(sim, i, Math.max(0, m.veg[i] - 6));
-    m.fire[i] = Math.max(0, m.fire[i] - (m.veg[i] > 20 ? 2 : 12));
+    m.fire[i] = Math.max(0, m.fire[i] - (m.veg[i] > 20 ? 2 : 12) * (stationCovered(sim, i) ? BALANCE.fireStationBurnout : 1));
     if (m.bld[i] && m.bld[i] !== B.RUINS && m.bld[i] !== B.CRATER && rng.chance(0.02)) {
       removeBuilding(sim, i, true);
     }
@@ -114,7 +120,8 @@ export function environmentTick(sim: Sim): void {
       if (!m.inBounds(nx, ny)) continue;
       const j = ny * m.w + nx;
       if (m.fire[j] || isWaterTerrain(m.terrain[j]) || m.veg[j] < 30) continue;
-      if (rng.float() < BALANCE.fireSpread * dry * (m.veg[j] / 255) * 0.25) ignite(sim, j, 140);
+      const cover = stationCovered(sim, j) ? BALANCE.fireStationSpread : 1;
+      if (rng.float() < BALANCE.fireSpread * dry * (m.veg[j] / 255) * 0.25 * cover) ignite(sim, j, 140);
     }
   }
 }
