@@ -967,11 +967,22 @@ async function glChecks() {
     const restoredSamples = await sampleUnpainted(1000);
     const restored = await page.evaluate(() => window.__glRestored);
     check(`${label}: a lost WebGL context keeps the map painted, and the restore is handled within 1 s`, restored === 1 && [...lostSamples, ...restoredSamples].every((s) => s === '0'), `restored ${restored}, ${lostSamples.length + restoredSamples.length} samples`);
-    // the GL ground alone: the 2D canvas is hidden for the read, so only the GL ground is compared
+    // the GL canvas alone: every element is hidden except the GL canvas, over the page background. A <style> element would be
+    // refused by the app's style-src 'self', so each element gets an inline visibility (CSSOM, allowed) and the old values return in finally
     const glOnlyPicture = async () => {
-      await page.evaluate(() => { document.querySelector('canvas.canvas:not(.gl)').style.visibility = 'hidden'; });
-      try { return await picture(); } finally { await page.evaluate(() => { document.querySelector('canvas.canvas:not(.gl)').style.visibility = ''; }); }
+      await page.evaluate(() => {
+        window.__glOnlySaved = [...document.querySelectorAll('body *')].map((el) => {
+          const saved = [el, el.style.getPropertyValue('visibility'), el.style.getPropertyPriority('visibility')];
+          el.style.setProperty('visibility', el.matches('canvas.gl') ? 'visible' : 'hidden', 'important');
+          return saved;
+        });
+      });
+      try { return await picture(); } finally {
+        await page.evaluate(() => { for (const [el, v, p] of window.__glOnlySaved) el.style.setProperty('visibility', v, p); window.__glOnlySaved = null; });
+      }
     };
+    // the sim clock as the DOM shows it, for the Branch check: is the sim paused, and at which year and month
+    const clock = () => page.evaluate(() => ({ paused: document.querySelector('.playback button[aria-label="Paused"]')?.getAttribute('aria-pressed'), dial: document.querySelector('.world-card .dial')?.textContent }));
     // Leave→Load on WebGL: a second world is drawn, then the saved world is loaded at close zoom. Leave→Load remounts the canvas
     // and GL context, so this proves the loaded GL ground is drawn and differs from the previous world (it is not a stale-texture guard)
     await page.getByLabel('Menu').click();
@@ -992,28 +1003,29 @@ async function glChecks() {
     const loaded = await glOnlyPicture();
     check(`${label}: WebGL: the loaded save's GL ground is drawn and differs from the previous world (screenshot)`, loaded.hash !== second.hash && loaded.colours >= 16, `hash ${second.hash} → ${loaded.hash}, ${loaded.colours} colours`);
     check(`${label}: WebGL: after the load, every chunk stays painted (1.5 s)`, loadedSamples.every((s) => s === '0'), `non-zero ${loadedSamples.filter((s) => s !== '0').length} of ${loadedSamples.length}`);
-    // in-game Branch timeline: replaceSim builds a new Renderer, which resets the camera to the whole-world view and cannot be
-    // restored to close zoom from outside, so the close-zoom pixels cannot be compared. Instead two branches are taken at the same
-    // default view: the copy of a copy has the same world, so its GL ground must be pixel-equal to the first branch's.
-    // Paused between reads, toast waited out (DOM, not canvas), and the 2D canvas is hidden for both reads.
+    // in-game Branch timeline: replaceSim builds a new Renderer, which resets the camera to the whole-world view, so two branches
+    // are taken at the same default view and their GL ground must match. The sim is paused BEFORE each branch, so each copy is taken
+    // at the same tick (paused before the copy, the new sim stays paused). Pausing after the toast let the sim run between the two
+    // copies, which made the worlds differ. The clock (pause button and dial) is checked before each read.
     const branchOnce = async () => {
+      await page.getByLabel('Paused', { exact: true }).click();
+      await page.waitForTimeout(300);
       await page.getByLabel('Menu').click();
       await page.getByRole('button', { name: 'Branch timeline here' }).click();
       const toastText = page.getByText('You are now in an alternate timeline');
       await toastText.waitFor({ timeout: 15000 });
       await toastText.waitFor({ state: 'hidden', timeout: 10000 });
-      await page.getByLabel('Paused', { exact: true }).click();
       await page.waitForTimeout(800);
-      return glOnlyPicture();
+      const at = await clock();
+      return { ...(await glOnlyPicture()), at };
     };
     const branchA = await branchOnce();
     const branchB = await branchOnce();
-    // Not pixel-equal: the two copies differ in about 1 % of cells (measured 430 of 41600, luminance step over 16; the hash differs
-    // while the colour count does not). The cause is not known, so the check is the low-difference fallback: both pictures are painted
-    // and at most 5 % of cells differ. A stale ground from before the branch would blank or shift far more than that.
+    // cells are 4x4 pixel luminance samples; at most 5 % may differ (a stale or blank ground would differ far more)
     const diffCells = branchA.grid.filter((v, k) => Math.abs(v - branchB.grid[k]) > 16).length;
     const diffFrac = diffCells / branchA.grid.length;
-    check(`${label}: WebGL: Branch timeline repaints the GL ground (screenshot, two branches at the default view, ≤ 5 % of cells differ)`, branchA.colours >= 16 && branchB.colours >= 16 && diffFrac <= 0.05, `${(diffFrac * 100).toFixed(2)} % of cells differ (${diffCells} of ${branchA.grid.length}), colours ${branchA.colours} / ${branchB.colours}, hash ${branchA.hash} → ${branchB.hash}`);
+    const sameClock = branchA.at.paused === 'true' && branchB.at.paused === 'true' && branchA.at.dial === branchB.at.dial;
+    check(`${label}: WebGL: Branch timeline repaints the GL ground (screenshot, two paused branches at the default view, ≤ 5 % of cells differ)`, sameClock && branchA.colours >= 16 && branchB.colours >= 16 && diffFrac <= 0.05, `${(diffFrac * 100).toFixed(2)} % of cells differ (${diffCells} of ${branchA.grid.length}), colours ${branchA.colours} / ${branchB.colours}, clock ${JSON.stringify(branchA.at)} / ${JSON.stringify(branchB.at)}, hash ${branchA.hash} → ${branchB.hash}`);
   }
   check(`${label}: no console errors`, errors.length === 0, errors.slice(0, 3).join(' | '));
   await browser.close();
