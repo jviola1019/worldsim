@@ -1,16 +1,16 @@
 {
  "generated": "2026-12-15",
  "totals": {
-  "srcFiles": 188,
-  "srcLines": 48909,
-  "testFiles": 121,
-  "testCases": 953
+  "srcFiles": 190,
+  "srcLines": 48994,
+  "testFiles": 123,
+  "testCases": 964
  },
  "folders": [
   {
    "name": "rendering",
-   "files": 66,
-   "lines": 22121,
+   "files": 67,
+   "lines": 22169,
    "deps": {
     "sim": 27,
     "world": 18,
@@ -26,8 +26,8 @@
   },
   {
    "name": "ui",
-   "files": 27,
-   "lines": 3636,
+   "files": 28,
+   "lines": 3673,
    "deps": {
     "sim": 39,
     "persistence": 7,
@@ -936,7 +936,7 @@
   {
    "path": "src/rendering/gl/backend.ts",
    "folder": "rendering",
-   "lines": 136,
+   "lines": 140,
    "about": "Round 11 WebGL phase 1 (Task 6): the WebGL2 backend for the ground, the close chunks and the overlay."
   },
   {
@@ -944,6 +944,12 @@
    "folder": "rendering",
    "lines": 44,
    "about": "Per-canvas version and dirty rect for the WebGL composite: each bake site calls markPainted after it paints, and the GL side re-uploads only what takeDirty reports."
+  },
+  {
+   "path": "src/rendering/gl/fallback.ts",
+   "folder": "rendering",
+   "lines": 38,
+   "about": "Round 11 WebGL fix round 3: a GL frame that throws (a lost context's newTexture, a sprite rect over the page) must not freeze the game."
   },
   {
    "path": "src/rendering/gl/glSink.ts",
@@ -1122,7 +1128,7 @@
   {
    "path": "src/rendering/renderer.ts",
    "folder": "rendering",
-   "lines": 292,
+   "lines": 298,
    "about": "Frame renderer: the frame loop and the public API."
   },
   {
@@ -1254,7 +1260,7 @@
   {
    "path": "src/ui/App.tsx",
    "folder": "ui",
-   "lines": 72,
+   "lines": 73,
    "about": ""
   },
   {
@@ -1268,6 +1274,12 @@
    "folder": "ui",
    "lines": 180,
    "about": "Canvas line chart for simulation time series."
+  },
+  {
+   "path": "src/ui/game/carry.ts",
+   "folder": "ui",
+   "lines": 38,
+   "about": "Round 11 WebGL fix round 3: the camera of the last map mount, carried to the next mount only when it is the same world on the other renderer (Settings → Renderer between two mounts)."
   },
   {
    "path": "src/ui/game/Dock.tsx",
@@ -1290,7 +1302,7 @@
   {
    "path": "src/ui/game/Game.tsx",
    "folder": "ui",
-   "lines": 444,
+   "lines": 442,
    "about": ""
   },
   {
@@ -1801,7 +1813,7 @@
   },
   {
    "path": "tests/rendering/backend.test.ts",
-   "cases": 3,
+   "cases": 4,
    "about": ""
   },
   {
@@ -1865,13 +1877,18 @@
    "about": "Round 11 WebGL, Task 5: GL textures and the sprite atlas."
   },
   {
+   "path": "tests/rendering/glFallback.test.ts",
+   "cases": 4,
+   "about": "Round 11 WebGL fix round 3: a throw in a GL frame drops the backend and draws the frame on Canvas (no freeze)."
+  },
+  {
    "path": "tests/rendering/glPick.test.ts",
    "cases": 8,
    "about": "Round 11 WebGL: the renderer preference and the pure backend picker (no WebGL in node)."
   },
   {
    "path": "tests/rendering/glQuads.test.ts",
-   "cases": 3,
+   "cases": 4,
    "about": "Round 11 WebGL: the pure quad helpers (snapping and instance packing)."
   },
   {
@@ -1993,6 +2010,11 @@
    "path": "tests/technology/techData.test.ts",
    "cases": 8,
    "about": ""
+  },
+  {
+   "path": "tests/ui/carry.test.ts",
+   "cases": 5,
+   "about": "Round 11 WebGL fix round 3: the camera carried across a Game unmount belongs to one world and one renderer switch."
   },
   {
    "path": "tests/ui/flag-input.test.ts",
