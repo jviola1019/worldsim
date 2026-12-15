@@ -31,6 +31,7 @@ import { unitScaleOf } from './layers/util';
 import { nextTier, stepFade, type Tier } from './tiers';
 import type { Quality } from './quality';
 import type { GLBackend } from './gl/backend';
+import { drawFrameGuarded } from './gl/fallback';
 import type { DrawSink } from './layers/sink';
 
 /** The background of both backends (Canvas fills it; WebGL clears the GL canvas to it). */
@@ -145,15 +146,20 @@ export class Renderer {
   }
 
   frame(dt: number): void {
-    const t0 = performance.now();
     this.time += dt;
+    // a GL frame that throws is drawn again on Canvas, and the backend is dropped (fallback.ts); a lost context paints on 2D
+    if (this.gl && !this.gl.lost) this.gl = drawFrameGuarded(this.gl, (g) => this.drawFrame(dt, g));
+    else this.drawFrame(dt, null);
+  }
+
+  private drawFrame(dt: number, gl: GLBackend | null): void {
+    const t0 = performance.now();
     const { ctx, cam, sink } = this;
     const m = this.sim.w.map;
     cam.clamp(m.w, m.h);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.imageSmoothingEnabled = false;
     // WebGL draws the background itself; a lost context leaves the GL canvas blank, so the 2D canvas paints it instead
-    const gl = this.gl && !this.gl.lost ? this.gl : null;
     if (gl) ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
     else {
       ctx.fillStyle = BACKGROUND;

@@ -19,3 +19,25 @@ describe('Renderer.backend', () => {
     expect(withGl(null).backend).toBe('canvas');
   });
 });
+
+describe('GLBackend.create releases the context when the backend cannot be built', () => {
+  it('calls WEBGL_lose_context and returns null (the canvas is then drawn on Canvas)', async () => {
+    const { GLBackend } = await import('../../src/rendering/gl/backend');
+    let lost = 0;
+    // a WebGL2 context with no methods: the quad batcher throws while the backend is built
+    const gl = { getExtension: (name: string) => (name === 'WEBGL_lose_context' ? { loseContext: () => { lost++; } } : null) };
+    const canvas = {
+      getContext: () => gl,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    } as unknown as HTMLCanvasElement;
+    const origError = console.error;
+    console.error = () => {};
+    try {
+      expect(GLBackend.create(canvas, {} as never)).toBeNull();
+    } finally {
+      console.error = origError;
+    }
+    expect(lost).toBe(1);
+  });
+});

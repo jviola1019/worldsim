@@ -42,6 +42,7 @@ export class GLBackend {
   private textures: GLTextures;
   private sprites: GLSpriteAtlas;
   private frame = 0;
+  private disposed = false;
 
   private readonly onLost = (e: Event) => {
     e.preventDefault(); // without this the browser never restores the context
@@ -76,6 +77,7 @@ export class GLBackend {
     try {
       return new GLBackend(canvas, gl, atlas);
     } catch (err) {
+      loseGL(canvas); // the context is ours and unused: release it rather than leave it to the GC
       console.error('WebGL backend unavailable, drawing on Canvas:', err);
       return null;
     }
@@ -124,8 +126,10 @@ export class GLBackend {
     this.drawCalls = this.batcher.drawCalls;
   }
 
-  /** Releases this backend's GL objects (the canvas may be reused by the next backend on the same context). */
+  /** Releases this backend's GL objects (the canvas may be reused by the next backend on the same context). Idempotent. */
   dispose(): void {
+    if (this.disposed) return;
+    this.disposed = true;
     this.canvas.removeEventListener('webglcontextlost', this.onLost);
     this.canvas.removeEventListener('webglcontextrestored', this.onRestored);
     this.batcher.dispose();
