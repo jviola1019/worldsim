@@ -2,15 +2,15 @@
  "generated": "2026-12-15",
  "totals": {
   "srcFiles": 194,
-  "srcLines": 49158,
+  "srcLines": 49236,
   "testFiles": 124,
-  "testCases": 981
+  "testCases": 992
  },
  "folders": [
   {
    "name": "rendering",
    "files": 71,
-   "lines": 22333,
+   "lines": 22411,
    "deps": {
     "world": 19,
     "civilizations": 17,
@@ -810,7 +810,7 @@
   {
    "path": "src/rendering/art/closeArt.ts",
    "folder": "rendering",
-   "lines": 105,
+   "lines": 167,
    "about": "Close-zoom art (art part 1): keys, facing, the hand-drawn fallback resolver and the style-bible lint."
   },
   {
@@ -840,7 +840,7 @@
   {
    "path": "src/rendering/art/palette.ts",
    "folder": "rendering",
-   "lines": 256,
+   "lines": 262,
    "about": "EPOCH master palette."
   },
   {
@@ -918,7 +918,7 @@
   {
    "path": "src/rendering/cityLayer.ts",
    "folder": "rendering",
-   "lines": 354,
+   "lines": 364,
    "about": "Close-up block helpers (round 6, generalized in round 11 Task 7)."
   },
   {
@@ -1872,7 +1872,7 @@
   },
   {
    "path": "tests/rendering/closeArt.test.ts",
-   "cases": 17,
+   "cases": 28,
    "about": "Art part 1, Task 1: close-art plumbing."
   },
   {

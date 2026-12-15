@@ -108,6 +108,9 @@ export const PALETTE: Readonly<Record<string, string>> = {
   'ω': '#173f78', // was x
   'Δ': '#2b6cb0', // was y
   'Λ': '#4fa3dc', // was z
+  // close-tier hard shadow (art part 1): the slate ramp's second step, a dark cool tone that is not any ramp's darkest
+  // shade (so it is not an outline colour). Only close sprites use it.
+  'Ω': '#34445a',
   // team color placeholders (neutral fallbacks)
   T: '#c9463d',
   U: '#7a2620',
@@ -207,6 +210,9 @@ export const RAMPS: Readonly<Record<Material, readonly string[]>> = {
   lake: ['#2c6f9a', '#3d8cc2', '#5aa6d2', '#7fb8dc', '#a9d2ea'],
   ocean: ['#0e2449', '#173f78', '#1d4f8c', '#2b6cb0', '#3584c4'],
 };
+
+/** The close-tier hard shadow key (style bible §2): a 2-px shadow down-right, drawn only by close sprites. */
+export const SHADOW_KEY = 'Ω';
 
 /**
  * Palette keys whose colour is the darkest shade of a material ramp (style bible §6). They are the only keys a close

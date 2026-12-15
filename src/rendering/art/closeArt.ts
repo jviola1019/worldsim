@@ -6,8 +6,8 @@
  * `bld32.<TYPE>.<tier>.<facing>`. Facing is front (door on the street side) or back; nothing is mirrored.
  */
 import type { SpriteDef } from './types';
-import { PALETTE, TEAM_KEYS, outlineKeys } from './palette';
-import type { BlockPlan, Lot, StreetSeg } from '../cityBlocks';
+import { PALETTE, SHADOW_KEY, TEAM_KEYS, outlineKeys } from './palette';
+import { BLOCK, type BlockPlan, type Lot, type StreetSeg } from '../cityBlocks';
 import type { TileMap } from '../../world/tilemap';
 import type { BuildingKey } from '../../civilizations/buildingTypes';
 
@@ -17,12 +17,40 @@ export type Facing = 'front' | 'back';
 const TOUCH = 2;
 /** Team colour keys may cover at most this share of a sprite's opaque pixels (style bible §4, §3). */
 const TEAM_LIMIT = 0.15;
+/**
+ * Hook for the registry test: the number of close-art ids the sheets must hold. Slice 1 (housing) raises it to its count,
+ * so the test then asserts the art exists rather than passing on an empty set.
+ */
+export const CLOSE_ART_MIN_IDS = 0;
 
-/** Facing of a lot: front if a street touches its south, east or west edge; back if only north; front if none. */
-export function lotFacing(plan: BlockPlan, lot: Lot): Facing {
+const BLD32_RE = /^bld32\.([A-Z_]+)\.(\d)\.(front|back)$/;
+const LOT_HOME_RE = /^lot\.(hut|house|rowhouse|apartment|tower)\.[abcd]\.\d+\.(front|back)$/;
+
+/** The close-art ids in a sprite registry: every bld32 grid and every hand-drawn lot home. */
+export function closeArtIds(sprites: Readonly<Record<string, unknown>>): string[] {
+  return Object.keys(sprites).filter((id) => BLD32_RE.test(id) || LOT_HOME_RE.test(id));
+}
+
+/**
+ * Streets of the north and west neighbour blocks that border this block's north and west edges, in this block's
+ * coordinates (y or x negative). Only a neighbour that is a city block has one: its S street (north) and E street (west).
+ */
+export function northWestStreets(north: BlockPlan | null, west: BlockPlan | null): StreetSeg[] {
+  const out: StreetSeg[] = [];
+  for (const s of north?.streets ?? []) if (s.w === BLOCK && s.y > 0) out.push({ ...s, y: s.y - BLOCK });
+  for (const s of west?.streets ?? []) if (s.h === BLOCK && s.x > 0) out.push({ ...s, x: s.x - BLOCK });
+  return out;
+}
+
+/**
+ * Facing of a lot: front if a street touches its south, east or west edge; back if only north; front if none.
+ * `neighbour` holds the north and west neighbours' streets (northWestStreets): a lot whose only street is a neighbour's
+ * north street is back.
+ */
+export function lotFacing(plan: BlockPlan, lot: Lot, neighbour: readonly StreetSeg[] = []): Facing {
   let north = false;
   const near = (gap: number) => gap >= 0 && gap <= TOUCH;
-  for (const s of plan.streets as StreetSeg[]) {
+  for (const s of [...plan.streets, ...neighbour]) {
     const overlapX = s.x < lot.x + lot.w && lot.x < s.x + s.w;
     const overlapY = s.y < lot.y + lot.h && lot.y < s.y + s.h;
     if (overlapX && near(s.y - (lot.y + lot.h))) return 'front'; // south
@@ -55,38 +83,72 @@ export function closeBuildingId(atlas: { has(id: string): boolean }, key: Buildi
   return null;
 }
 
+/** Lengths of the runs of `hit` pixels that end at a transparent (or out of bounds) pixel, along rows or columns. */
+function edgeRuns(frame: readonly string[], w: number, h: number, hit: (x: number, y: number) => boolean, along: 'x' | 'y'): number[] {
+  const out: number[] = [];
+  const at = (x: number, y: number) => (y >= 0 && y < h && x >= 0 && x < w ? frame[y]?.[x] ?? '.' : '.');
+  const lines = along === 'x' ? h : w; // rows are scanned along x, columns along y
+  const len = along === 'x' ? w : h;
+  for (let line = 0; line < lines; line++) {
+    let run = 0;
+    for (let k = 0; k <= len; k++) {
+      const x = along === 'x' ? k : line, y = along === 'x' ? line : k;
+      if (k < len && hit(x, y)) { run++; continue; }
+      if (run && at(x, y) === '.') out.push(run);
+      run = 0;
+    }
+  }
+  return out;
+}
+
 /**
  * Style-bible checks on one sprite: returns the broken rules (empty when it passes).
- * Shortcut: the shadow check compares the centroid of outline-coloured pixels with the rest; a sprite whose dark
- * roof sits high can trip it, so a flagged sprite is for a person to look at, not an automatic reject.
+ * Shadow rule (§2): the close-tier shadow is SHADOW_KEY, a 2-px hard shadow down-right. A sprite must have one, on the
+ * right and on the bottom silhouette, every run on those edges at least 2 px long, and the shadow's centroid must not sit
+ * up or left of the body's. Shortcut: the centroid test is coarse; a deliberately asymmetric silhouette may need a person.
  */
 export function lintCloseSprite(id: string, def: SpriteDef, limits: { maxW: number; maxH: number }): string[] {
   const problems: string[] = [];
   const outline = outlineKeys();
   const badKeys = new Set<string>();
-  const dark: [number, number][] = [], body: [number, number][] = [];
-  let opaque = 0, team = 0, edge = false;
-  for (const frame of def.frames)
+  let opaque = 0, team = 0, edge = false, shadowAny = false, rightOk = false, bottomOk = false, thin = false, direction = false;
+  for (const frame of def.frames) {
+    const cell = (x: number, y: number) => (y >= 0 && y < def.h && x >= 0 && x < def.w ? frame[y]?.[x] ?? '.' : '.');
+    const shadow: [number, number][] = [], body: [number, number][] = [];
     for (let y = 0; y < def.h; y++)
       for (let x = 0; x < def.w; x++) {
-        const ch = frame[y]?.[x] ?? '.';
+        const ch = cell(x, y);
         if (ch === '.') continue;
         if (!(ch in PALETTE)) { badKeys.add(ch); continue; }
         opaque++;
         if ((TEAM_KEYS as readonly string[]).includes(ch)) team++;
-        const open = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => {
-          const c = frame[y + dy]?.[x + dx];
-          return c === undefined || c === '.';
-        });
-        if (open && !outline.has(ch)) edge = true;
-        (outline.has(ch) ? dark : body).push([x, y]);
+        const open = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => cell(x + dx, y + dy) === '.');
+        if (open && !outline.has(ch) && ch !== SHADOW_KEY) edge = true;
+        (ch === SHADOW_KEY ? shadow : body).push([x, y]);
       }
+    const isShadow = (x: number, y: number) => cell(x, y) === SHADOW_KEY;
+    if (shadow.length) {
+      shadowAny = true;
+      // down-right: the shadow reaches past the body's right and bottom extents, on runs at least 2 px long
+      const maxOf = (ps: [number, number][], a: 0 | 1) => Math.max(...ps.map((p) => p[a]));
+      if (body.length && maxOf(shadow, 0) > maxOf(body, 0)) rightOk = true;
+      if (body.length && maxOf(shadow, 1) > maxOf(body, 1)) bottomOk = true;
+      const right = edgeRuns(frame, def.w, def.h, isShadow, 'x');
+      const bottom = edgeRuns(frame, def.w, def.h, isShadow, 'y');
+      if ([...right, ...bottom].some((n) => n < 2)) thin = true;
+      if (body.length) {
+        const mean = (ps: [number, number][], a: 0 | 1) => ps.reduce((s, p) => s + p[a], 0) / ps.length;
+        if (mean(shadow, 0) - mean(body, 0) < -0.5 || mean(shadow, 1) - mean(body, 1) < -0.5) direction = true;
+      }
+    }
+  }
   if (badKeys.size) problems.push(`${id}: unknown palette key ${[...badKeys].map((k) => `'${k}'`).join(' ')}`);
   if (edge) problems.push(`${id}: an edge pixel is not an outline or shadow key (use the darkest ramp shade)`);
-  if (dark.length && body.length) {
-    const mean = (ps: [number, number][], a: 0 | 1) => ps.reduce((s, p) => s + p[a], 0) / ps.length;
-    if (mean(dark, 0) - mean(body, 0) < -0.5 || mean(dark, 1) - mean(body, 1) < -0.5)
-      problems.push(`${id}: the shadow sits up or left of the body (light comes from the top left)`);
+  if (!shadowAny) problems.push(`${id}: no 2 px hard shadow (shadow key ${SHADOW_KEY} down-right)`);
+  else {
+    if (!rightOk || !bottomOk) problems.push(`${id}: the shadow must run on the right and bottom silhouette`);
+    if (thin) problems.push(`${id}: the shadow is 1 px wide where it should be 2 px`);
+    if (direction) problems.push(`${id}: the shadow sits up or left of the body (light comes from the top left)`);
   }
   if (def.w > limits.maxW || def.h > limits.maxH) problems.push(`${id}: size ${def.w}x${def.h} is over the limit ${limits.maxW}x${limits.maxH}`);
   if ((def.ax ?? Math.floor(def.w / 2)) !== Math.floor(def.w / 2) || (def.ay ?? def.h - 1) !== def.h - 1)

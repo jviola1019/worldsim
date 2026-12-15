@@ -2,14 +2,17 @@
  * Art part 1, Task 1: close-art plumbing. Keys, facing, the fallback resolver, the style lint and the draw-site helpers.
  */
 import { describe, it, expect } from 'vitest';
-import { lotFacing, tileFacing, closeLotId, closeBuildingId, lintCloseSprite, lintMirror } from '../../src/rendering/art/closeArt';
+import {
+  lotFacing, tileFacing, closeLotId, closeBuildingId, lintCloseSprite, lintMirror, northWestStreets, closeArtIds, CLOSE_ART_MIN_IDS,
+} from '../../src/rendering/art/closeArt';
 import { S } from '../../src/rendering/art/types';
 import type { SpriteDef } from '../../src/rendering/art/types';
 import { BuildingSpriteIndex } from '../../src/rendering/art/select';
 import { ALL_SPRITES } from '../../src/rendering/art/index';
-import { BUILDING_KEYS, type BuildingKey } from '../../src/civilizations/buildingTypes';
-import { outlineKeys, PALETTE } from '../../src/rendering/art/palette';
-import type { BlockPlan, Lot, StreetSeg } from '../../src/rendering/cityBlocks';
+import { BUILDING_KEYS, B, type BuildingKey } from '../../src/civilizations/buildingTypes';
+import { BUILDINGS } from '../../src/civilizations/buildings';
+import { outlineKeys, PALETTE, SHADOW_KEY } from '../../src/rendering/art/palette';
+import { BLOCK, HOME_KINDS, composeBlock, type BlockContext, type BlockPlan, type Lot, type StreetSeg } from '../../src/rendering/cityBlocks';
 import { TileMap } from '../../src/world/tilemap';
 
 const atlasOf = (ids: string[]) => ({ has: (id: string) => ids.includes(id) });
@@ -23,6 +26,8 @@ const plan = (streets: Partial<StreetSeg>[], lots: Lot[] = []): BlockPlan => ({
 });
 const LOT: Lot = { x: 4, y: 4, w: 10, h: 10, kind: 'house', sprite: 'lot.house.a.0', yard: 'grass' };
 const LIMITS = { maxW: 16, maxH: 26 };
+const ALL_BUILT = ['built', 'built', 'built', 'built', 'built', 'built', 'built', 'built'] as BlockContext['nb'];
+const ctx = (o: Partial<BlockContext> = {}): BlockContext => ({ b: B.HOUSE, tier: 6, band: 'city', nb: [...ALL_BUILT], road: 0, h: 12345, ...o });
 
 describe('lotFacing', () => {
   it('is front when a street touches the south edge', () => {
@@ -37,6 +42,24 @@ describe('lotFacing', () => {
   });
   it('is front when no street touches the lot', () => {
     expect(lotFacing(plan([], [LOT]), LOT)).toBe('front');
+  });
+  it('a top-row lot with a city block to the north and no street of its own is back; with no block to the north, front', () => {
+    const top: Lot = { x: 4, y: 1, w: 10, h: 10, kind: 'house', sprite: 'lot.house.a.0', yard: 'grass' };
+    const north = composeBlock(ctx({ tier: 5 })); // tier 5 has a south street, which borders the block to its north
+    expect(lotFacing(plan([], [top]), top, northWestStreets(north, null))).toBe('back');
+    expect(lotFacing(plan([], [top]), top, northWestStreets(null, null))).toBe('front');
+  });
+  it('a lot on the west edge with a city block to the west is front (the west street wins over the north)', () => {
+    const left: Lot = { x: 1, y: 4, w: 10, h: 10, kind: 'house', sprite: 'lot.house.a.0', yard: 'grass' };
+    const west = composeBlock(ctx({ tier: 5 }));
+    expect(lotFacing(plan([], [left]), left, northWestStreets(null, west))).toBe('front');
+  });
+  it('northWestStreets takes only the neighbours\' border streets, in this block\'s coordinates', () => {
+    const north = composeBlock(ctx({ tier: 5 }));
+    const nb = northWestStreets(north, null);
+    expect(nb.length).toBe(1);
+    expect(nb[0].y + nb[0].h).toBe(0);
+    expect(nb[0].w).toBe(BLOCK);
   });
 });
 
@@ -82,15 +105,34 @@ describe('closeLotId and closeBuildingId', () => {
   });
 });
 
+/**
+ * A 4×4 box (outline 'h', light 'j' inside) with a 2-px hard shadow ('Ω') offset by (dx, dy), on a 7×7 canvas.
+ * The shadow is drawn only where the box is not.
+ */
+function scene(bx: number, by: number, dx: number, dy: number): string[] {
+  const rows: string[] = [];
+  for (let y = 0; y < 7; y++) {
+    let r = '';
+    for (let x = 0; x < 7; x++) {
+      const inBox = x >= bx && x <= bx + 3 && y >= by && y <= by + 3;
+      const inShadow = x >= bx + dx && x <= bx + dx + 3 && y >= by + dy && y <= by + dy + 3;
+      if (inBox) r += x === bx || x === bx + 3 || y === by || y === by + 3 ? 'h' : 'j';
+      else r += inShadow ? SHADOW_KEY : '.';
+    }
+    rows.push(r);
+  }
+  return rows;
+}
+
 describe('lintCloseSprite', () => {
   const shade = outlineKeys();
-  // a 4×4 body: dark outline on every edge, light face in the middle; anchor bottom centre
-  const good = S(['hhhh', 'hjjh', 'hjjh', 'hhhh']);
   const lint = (def: SpriteDef, limits = LIMITS) => lintCloseSprite('bld32.TEST.0.front', def, limits);
+  const shadowed = S(scene(0, 0, 2, 2)); // the shadow down-right: passes
+  const noShadow = S(['hhhh', 'hjjh', 'hjjh', 'hhhh']);
 
-  it('passes a sprite with palette keys, outlines and a bottom-centre anchor', () => {
+  it('passes a sprite with palette keys, outlines, a 2 px shadow down-right and a bottom-centre anchor', () => {
     expect(shade.size).toBeGreaterThan(0);
-    expect(lint(good)).toEqual([]);
+    expect(lint(shadowed)).toEqual([]);
   });
   it('flags a key that is not in the palette', () => {
     expect(lint(S(['hhhh', 'h?hh', 'hhhh']))).toEqual(expect.arrayContaining([expect.stringMatching(/palette/i)]));
@@ -99,23 +141,34 @@ describe('lintCloseSprite', () => {
     // 'j' (light green) on the edge of a 3×3 block
     expect(lint(S(['jjj', 'jhj', 'jjj']))).toEqual(expect.arrayContaining([expect.stringMatching(/edge|outline/i)]));
   });
+  it('accepts a shadow pixel on the edge (the edge rule takes outline or shadow keys)', () => {
+    expect(lint(shadowed).filter((p) => /edge/.test(p))).toEqual([]);
+  });
+  it('flags a sprite with no shadow', () => {
+    expect(lint(noShadow)).toEqual(expect.arrayContaining([expect.stringMatching(/no 2 px hard shadow/)]));
+  });
   it('flags a shadow up or left of the body', () => {
-    // dark pixels only on the top-left: the shadow sits up and left of the body
-    const bad = S(['hhh.', 'hjj.', 'hjj.', '....']);
-    expect(lint(bad)).toEqual(expect.arrayContaining([expect.stringMatching(/shadow/i)]));
+    // the same box with its shadow offset up and left
+    expect(lint(S(scene(2, 2, -2, -2)))).toEqual(expect.arrayContaining([expect.stringMatching(/sits up or left/)]));
+  });
+  it('flags a shadow that is not on the right and bottom silhouette', () => {
+    expect(lint(S(scene(0, 0, 2, 0)))).toEqual(expect.arrayContaining([expect.stringMatching(/right and bottom/)]));
+  });
+  it('flags a shadow 1 px wide', () => {
+    expect(lint(S(scene(0, 0, 1, 1)))).toEqual(expect.arrayContaining([expect.stringMatching(/2 px/)]));
   });
   it('flags a sprite over the size limit', () => {
     expect(lint(S(['h'.repeat(17), 'h'.repeat(17)]))).toEqual(expect.arrayContaining([expect.stringMatching(/size/i)]));
     expect(lint(S(Array(27).fill('hhhh')))).toEqual(expect.arrayContaining([expect.stringMatching(/size/i)]));
   });
   it('flags an anchor that is not bottom centre', () => {
-    expect(lint({ ...good, ax: 0 })).toEqual(expect.arrayContaining([expect.stringMatching(/anchor/i)]));
-    expect(lint({ ...good, ay: 0 })).toEqual(expect.arrayContaining([expect.stringMatching(/anchor/i)]));
+    expect(lint({ ...shadowed, ax: 0 })).toEqual(expect.arrayContaining([expect.stringMatching(/anchor/i)]));
+    expect(lint({ ...shadowed, ay: 0 })).toEqual(expect.arrayContaining([expect.stringMatching(/anchor/i)]));
   });
   it('flags team keys over 15 % of opaque pixels', () => {
     const team = S(['hhhh', 'hTTh', 'hhhh']); // 2 of 12 opaque = 16.7 %
     expect(lint(team)).toEqual(expect.arrayContaining([expect.stringMatching(/team/i)]));
-    expect(lint(S(['hhhh', 'hThh', 'hhhh']))).toEqual([]); // 1 of 12 = 8.3 %
+    expect(lint(S(['hhhh', 'hThh', 'hhhh'])).filter((p) => /team/.test(p))).toEqual([]); // 1 of 12 = 8.3 %
   });
   it('flags a back facing that is the front mirrored', () => {
     const front = S(['hhhh', 'hjjh', 'hhhh']);
@@ -127,7 +180,74 @@ describe('lintCloseSprite', () => {
     expect(lintMirror(asym, flipped)).toEqual(expect.arrayContaining([expect.stringMatching(/mirror/i)]));
     expect(lintMirror(front, mirrored)).toEqual(expect.arrayContaining([expect.stringMatching(/mirror/i)]));
   });
-  it('the palette is the source of the outline keys', () => {
+  it('the palette is the source of the outline keys, and the shadow key is not an outline key', () => {
     for (const k of shade) expect(PALETTE[k]).toBeDefined();
+    expect(PALETTE[SHADOW_KEY]).toBeDefined();
+    expect(shade.has(SHADOW_KEY)).toBe(false);
+  });
+});
+
+/**
+ * The largest sizes the composer gives each home kind and each main lot (district building), measured over the same
+ * grid the cityBlocks tests use, so the registry lint's limits come from the real layout, not from a guess.
+ */
+function measureLimits(): { lot: Record<string, { w: number; h: number }>; main: { w: number; h: number } } {
+  const lot: Record<string, { w: number; h: number }> = {};
+  const main = { w: 0, h: 0 };
+  for (const b of Object.values(B))
+    if (BUILDINGS[b]) for (let tier = 0; tier <= 7; tier++)
+      for (const band of ['village', 'town', 'city', 'metropolis'] as const)
+        for (const h of [1, 77, 4242, 99999]) {
+          const p = composeBlock(ctx({ b, tier, band, h }));
+          for (const l of p.lots) {
+            if (l.mapSprite) { main.w = Math.max(main.w, l.w); main.h = Math.max(main.h, l.h); }
+            else if (HOME_KINDS.has(l.kind)) {
+              const cur = lot[l.kind] ?? { w: 0, h: 0 };
+              lot[l.kind] = { w: Math.max(cur.w, l.w), h: Math.max(cur.h, l.h) };
+            }
+          }
+        }
+  return { lot, main };
+}
+
+/** The site limits for a close-art id: a lot home, a 2-tile building, a district main lot, or a lone-tile building. */
+function limitsFor(id: string, lot: Record<string, { w: number; h: number }>, main: { w: number; h: number }): { maxW: number; maxH: number } {
+  const home = /^lot\.([a-z]+)\./.exec(id);
+  if (home) {
+    const l = lot[home[1]] ?? { w: 0, h: 0 };
+    return { maxW: l.w, maxH: l.h + 16 };
+  }
+  const key = /^bld32\.([A-Z_]+)\./.exec(id)![1] as BuildingKey;
+  const def = BUILDINGS[B[key]];
+  if (def.footprint === 2) return { maxW: 64, maxH: 64 + 16 };
+  if (def.category === 'civic' || def.category === 'industry' || def.category === 'energy') return { maxW: main.w, maxH: main.h + 16 };
+  return { maxW: 32, maxH: 32 + 16 };
+}
+
+describe('registry: close art passes the style lint and the facing rules', () => {
+  const { lot, main } = measureLimits();
+  const sprites = ALL_SPRITES as Record<string, SpriteDef>;
+  const ids = closeArtIds(sprites);
+
+  it('holds the art ids the slice needs (the hook: Task 2 raises CLOSE_ART_MIN_IDS)', () => {
+    expect(ids.length).toBeGreaterThanOrEqual(CLOSE_ART_MIN_IDS);
+  });
+  it('measures the real layout: homes and district main lots have room to draw', () => {
+    expect(main.w).toBeGreaterThan(0);
+    expect(lot.house?.w ?? 0).toBeGreaterThan(0);
+  });
+  it('every close-art sprite passes the lint with its site limits', () => {
+    const problems: string[] = [];
+    for (const id of ids) problems.push(...lintCloseSprite(id, sprites[id], limitsFor(id, lot, main)));
+    expect(problems).toEqual([]);
+  });
+  it('no front and back pair is a mirror of the other', () => {
+    const problems: string[] = [];
+    for (const id of ids) {
+      if (!id.endsWith('.front')) continue;
+      const back = id.replace(/\.front$/, '.back');
+      if (sprites[back]) problems.push(...lintMirror(sprites[id], sprites[back]).map((p) => `${id}: ${p}`));
+    }
+    expect(problems).toEqual([]);
   });
 });
