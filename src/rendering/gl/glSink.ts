@@ -7,7 +7,7 @@
 import type { DrawSink } from '../layers/sink';
 import type { GLBackend } from './backend';
 import type { GLSpriteAtlas } from './spriteAtlas';
-import { snapRect, type DeviceTransform } from './quads';
+import { snapRect, snapUV, type DeviceTransform } from './quads';
 
 /** Premultiplied-ready rgba (0..1, not premultiplied) of a CSS colour, resolved once per string by a 1x1 canvas. */
 const colours = new Map<string, [number, number, number, number]>();
@@ -44,7 +44,7 @@ export class GLSink implements DrawSink {
   image(src: HTMLCanvasElement, sx: number, sy: number, sw: number, sh: number, dx: number, dy: number, dw: number, dh: number): void {
     const tex = this.b.textureOf(src);
     const uv = [sx / src.width, sy / src.height, (sx + sw) / src.width, (sy + sh) / src.height];
-    this.b.quad(tex, snapRect(this.t, dx, dy, dw, dh), uv, this.tint());
+    this.b.quad(tex, snapRect(this.t, dx, dy, dw, dh), snapUV(this.t, dx, dy, dw, dh, uv), this.tint());
   }
 
   rect(x: number, y: number, w: number, h: number, color: string): void {
@@ -76,6 +76,6 @@ export class GLSink implements DrawSink {
     const [u0, v0, u1, v1] = s.uv;
     // quads.ts: u0 > u1 is a horizontal flip
     const uv = flip ? [u1, v0, u0, v1] : [u0, v0, u1, v1];
-    this.b.quad(s.tex, snapRect(this.t, left, top, s.w * k, s.h * k), uv, this.tint());
+    this.b.quad(s.tex, snapRect(this.t, left, top, s.w * k, s.h * k), snapUV(this.t, left, top, s.w * k, s.h * k, uv), this.tint());
   }
 }

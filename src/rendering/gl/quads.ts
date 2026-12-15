@@ -17,6 +17,19 @@ export function snapRect(t: DeviceTransform, x: number, y: number, w: number, h:
   return [left, top, right - left, bottom - top];
 }
 
+/**
+ * The uv of a snapped rect (the same rect as snapRect). Canvas2D rounds the device edges for coverage, but maps each pixel
+ * centre through the unrounded rect: a 10-texel ramp drawn to [3.6, 10.2) shows texels 1 2 4 5 7 8 on pixels 4 to 9 (a
+ * probe in Chromium). The uv is linear across the rect, so each snapped edge takes the unrounded uv at its own position.
+ */
+export function snapUV(t: DeviceTransform, x: number, y: number, w: number, h: number, uv: readonly number[]): [number, number, number, number] {
+  const X0 = x * t.z + t.tx, X1 = (x + w) * t.z + t.tx;
+  const Y0 = y * t.z + t.ty, Y1 = (y + h) * t.z + t.ty;
+  const at = (p: number, a: number, b: number, p0: number, p1: number): number => (p1 === p0 ? a : a + ((p - p0) / (p1 - p0)) * (b - a));
+  const left = Math.round(X0), right = Math.round(X1), top = Math.round(Y0), bottom = Math.round(Y1);
+  return [at(left, uv[0], uv[2], X0, X1), at(top, uv[1], uv[3], Y0, Y1), at(right, uv[0], uv[2], X0, X1), at(bottom, uv[1], uv[3], Y0, Y1)];
+}
+
 /** Floats per instance: dst x,y,w,h | uv u0,v0,u1,v1 | tint r,g,b,a (premultiplied). */
 export const INSTANCE_FLOATS = 12;
 const INITIAL_INSTANCES = 4096;

@@ -70,3 +70,24 @@ describe('GLSink flip, alpha, image', () => {
     expect(quads[0].tex).toBe('tex-of-canvas');
   });
 });
+
+describe('GLSink image texel mapping at fractional edges (Canvas2D probe)', () => {
+  it('a fractional destination keeps the rounded edges and maps pixel centres through the unrounded rect', () => {
+    const quads: Quad[] = [];
+    const b = {
+      quad: (tex: unknown, dst: number[], uv: number[], tint: number[]) => quads.push({ tex, dst, uv, tint }),
+      textureOf: () => 'tex',
+    } as unknown as GLBackend;
+    const sink = new GLSink(b, { white: { tex: 'w', uv: [0, 0, 0, 0] } } as unknown as GLSpriteAtlas, { z: 1, tx: 0, ty: 0 });
+    // a 10-texel ramp drawn to device [3.6, 10.2): the Canvas probe shows texels 1 2 4 5 7 8 on pixels 4 to 9
+    sink.image({ width: 10, height: 1 } as HTMLCanvasElement, 0, 0, 10, 1, 3.6, 0, 6.6, 1);
+    const [q] = quads;
+    expect(q.dst).toEqual([4, 0, 6, 1]); // rounded edges: 4 to 10
+    const [uL, , uR] = q.uv;
+    const texels = Array.from({ length: 6 }, (_, i) => {
+      const p = 4 + i; // pixel centre p + 0.5 inside the snapped rect
+      return Math.floor((uL + ((p + 0.5 - 4) / 6) * (uR - uL)) * 10);
+    });
+    expect(texels).toEqual([1, 2, 4, 5, 7, 8]);
+  });
+});
