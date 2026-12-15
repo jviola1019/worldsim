@@ -2097,3 +2097,93 @@ the settlement, which depends on the generated world (known gap; it is skipped, 
 State hash (`npx tsx scripts/state-hash.ts`, 3 seeds × 120 years) changes, as expected for model changes
 (`ENGINE_VERSION` 0.3.0): `171658a` b1f20a1202aa0181 / fee32913f6b63989 / d63e30b75672ee0a; `b0c22e9`
 c4c4a0bc3fc19dca / a9d4665346bcff52 / 5856cc40d7146ae4.
+
+## R11 WebGL renderer (Task 10: gate and measurement)
+
+Hybrid WebGL2 renderer, layer by layer (spec `docs/superpowers/specs/2026-12-14-webgl-renderer-design.md`, plan `docs/superpowers/plans/2026-12-14-webgl-renderer.md`, ledger `.superpowers/sdd/2026-12-14-webgl-renderer/progress.md`). Branch `r11-webgl-art`, Tasks 1 to 9 committed (`e0a47ff..ff8843f`), Task 10 commits on top. Measured 2026-12-15 on the dev machine (AMD Ryzen 9 5900HX, RTX 3070 Laptop GPU). **Status: implemented, awaiting the final whole-branch review. Not merged, not pushed by this task.**
+
+Phone results are **emulated** (412×823, DPR 1.75, touch, CDP CPU ×4) and ran on the host GPU through the `--gpu` launch, not SwiftShader. **Real phone: pending, read with Settings → Show frame rate on the live site.** Nothing here is a device test.
+
+### Performance (spec Validation 4)
+
+Interleaved A/B, 3 rounds per renderer, `BENCH_RENDERER=canvas|webgl node benchmarks/tier-bench.mjs <profile> --gpu`. Full tables, columns and data: [PERFORMANCE §R11 WebGL renderer](PERFORMANCE.md#r11-webgl-renderer-task-10-measured-2026-12-15-branch-r11-webgl-art); raw output in `docs/data/round11/webgl/`.
+
+| Gate | Target | Result | Verdict |
+|---|---|---|---|
+| Desktop `--gpu`, mid p95 | ≤ 16.7 ms | WebGL **16.7 / 16.7 / 16.7** ms; Canvas 33.4 / 33.4 / 33.4 ms | **met** (no lever applied) |
+| Desktop `--gpu`, far and close p95 | (no target) | WebGL 16.7 to 16.8; Canvas 16.7 to 16.8 | at the vsync interval for both |
+| Emulated phone, p95 | reported, not a target | both renderers 83 to 133 ms; no gain from WebGL | reported |
+| Real phone | ≤ 33 ms (spec) | not measured | **pending** |
+
+Quality was Low in every run for both renderers (Auto's guard), so these are the Low path. Each run failed unless the 2D canvas's `data-renderer` matched the request; all 12 runs drew with the requested renderer (`renderer=... requested=X drawn=X`). The bench now has `BENCH_RENDERER` (commit `d215a90`). Its first WebGL attempt failed on a selector (the GL canvas shares the `canvas` class); the failed runs were discarded and all 12 were rerun on the final bench.
+
+No performance lever was applied. The target was met without one, so the profile-first lever list (chunk texture packing, per-quad allocations, per-frame GLSink in `drawAuroraGL`, sky re-upload on fade) was not needed. These stay open for a future round, if the real phone misses.
+
+### State hash (spec Validation 2)
+
+`npx tsx scripts/state-hash.ts` (saved in `docs/data/round11/webgl/state-hash.txt`):
+
+```
+probe-a y120 herds=136 settlements=37 events=993 hash=c4c4a0bc3fc19dca
+probe-b y120 herds=136 settlements=41 events=1015 hash=a9d4665346bcff52
+probe-c y120 herds=136 settlements=33 events=856 hash=5856cc40d7146ae4
+```
+
+All three match the baseline `c4c4a0bc3fc19dca / a9d4665346bcff52 / 5856cc40d7146ae4`.
+
+### Pixel diff (spec Validation 1, `node benchmarks/gl-diff.mjs`)
+
+Paused frames only. Same seed, camera and time; Canvas vs WebGL at far, mid, close and with the aurora on. The threshold is at most 0.5 % of pixels beyond 8/255 per channel.
+
+```
+canvas vs webgl (the gate)
+  far    0.313 % of pixels differ by more than 8/255 (6494 of 2073600) PASS
+  mid    0.345 % of pixels differ by more than 8/255 (7150 of 2073600) PASS
+  close  0.147 % of pixels differ by more than 8/255 (3057 of 2073600) PASS
+  aurora 0.147 % of pixels differ by more than 8/255 (3039 of 2073600) PASS
+control: canvas vs canvas
+  far    0.000 % ... info
+  mid    0.000 % ... info
+  close  0.024 % ... info
+  aurora 0.024 % ... info
+all 4 shots at or under 0.5 %
+```
+
+What the residuals are (stated, not hidden):
+
+- **The far and mid residuals (0.313 %, 0.345 %) are 2D-layer compositing, mostly label text.** A diagnostic with a transparent 2D canvas gave 0.051 % far and 0.002 % mid. It was not kept, so Canvas-mode text is unchanged. The diagnostic's numbers are recorded here; the code is not in the repo.
+- **The far control drift came from sim state differing at equal step counts between sessions.** In the Task 8 review the far Canvas-vs-Canvas control drifted 0.27 to 0.29 %. In this run it was 0.000 %. The cause is not root-caused and is open.
+- **Sim-running frames are not compared pixel for pixel.** The gate compares paused frames only.
+
+### Gate (Step 3)
+
+| Command | Result |
+|---|---|
+| `npx tsc --noEmit` | exit 0 |
+| `npx vitest run --maxWorkers=4` (full, from `C:\Users\jviol\Downloads\worldsim`) | `Test Files 121 passed (121)`; `Tests 1302 passed | 1 expected fail (1303)`; 893.95 s. Full output in the session scratchpad, not in the repo. |
+| `npm run build` (tsc, `sprites:export`, vite build) | exit 0 |
+| e2e Chromium (`URL=http://localhost:4197/ node tests/e2e/run-e2e.mjs`) | run 1: **179/180** (one FAIL, below); run 2: **180/180** |
+| e2e WebKit (`BROWSER=webkit`) | **180/180** (one run) |
+| a11y Chromium (`node tests/e2e/run-a11y.mjs`) | **88/88**, 0 moderate or minor findings |
+| a11y WebKit (`BROWSER=webkit`) | run 1: 86/87 (one FAIL, below); run 2: **88/88**, 0 moderate or minor |
+| `node tools/viewports.mjs` | 6 of 6 OK: 0 off-screen, 0 errors, 0 small targets, 0 text under 12 px, 0 contrast below AA |
+| `node benchmarks/gl-diff.mjs` | exit 0; above |
+| `npx tsx scripts/state-hash.ts` | matches baseline; above |
+| `node tools/guide-facts.mjs` | exit 0; `public/guide/facts.json` updated (new source files) |
+| `node tools/param-registry.mjs` | not run: `src/config/balance.ts` is unchanged |
+
+**Flaky checks (rerun once, both runs reported):**
+
+- **Chromium e2e, `webgl: close tier: ... sprite layers issue ≤ 8 draw calls`.** Run 1 FAIL: 153 people, **11** sprite draw calls (79 GL draw calls in total). Run 2 PASS: 175 people, **5** sprite draw calls (69 total). The count is the number of texture-page switches among the sprites drawn that frame, and it depends on the world state at the moment of the read. It is **not a structural bound**: the ≤ 8 threshold is a guess that held in the Task 7 and Task 8 runs (4 at close) and failed once here. Open: either make the check read a fixed state or drop the cap to a recorded number, as the chunk total already is. Not changed in this task.
+- **WebKit a11y, `phone: keyboard focus is visible on every stop`.** Run 1 FAIL: an off-screen stop, `SELECT` "Decree a mission" (in the Inspector, `src/ui/panels/Inspector.tsx`). Run 2 PASS 88/88. The same signature was seen once before (VALIDATION §R11 owner decisions, 2026-12-14) and was passed on rerun then too. The check names the off-screen control, so this is recorded, not hidden.
+
+### Context loss (spec Validation 5)
+
+The Chromium and WebKit runs include: `a lost WebGL context keeps the map painted, and the restore is handled within 1 s` (restored 1, 8 samples), `the frame stats keep publishing through the loss and the restore`, and the Leave→Load and Branch GL-picture checks. The frame recovers within one second with no unpainted chunk (the spec's test 5).
+
+### Facts for the record
+
+- **Aurora draw order.** In GL mode the aurora is the last GL pass, so it sits under weather, fx and marks. In Canvas mode it is drawn in the screen layer as before.
+- **Trade routes.** In Trade overlay mode, trade routes sit above walkers (a Task 7 ruling).
+- **Sprite batching.** A batch splits only on a texture change. The Task 7 commit title "one batch per layer" overstates this: it is 4 sprite draws for 7 layers at close (the count varies, see the flaky check above).
+- **Emulation is not a device.** The phone row is emulated on the host GPU. Real phone: pending.

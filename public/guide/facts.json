@@ -2,15 +2,15 @@
  "generated": "2026-12-15",
  "totals": {
   "srcFiles": 188,
-  "srcLines": 48788,
-  "testFiles": 120,
-  "testCases": 949
+  "srcLines": 48909,
+  "testFiles": 121,
+  "testCases": 953
  },
  "folders": [
   {
    "name": "rendering",
    "files": 66,
-   "lines": 22006,
+   "lines": 22121,
    "deps": {
     "sim": 27,
     "world": 18,
@@ -27,7 +27,7 @@
   {
    "name": "ui",
    "files": 27,
-   "lines": 3630,
+   "lines": 3636,
    "deps": {
     "sim": 39,
     "persistence": 7,
@@ -936,7 +936,7 @@
   {
    "path": "src/rendering/gl/backend.ts",
    "folder": "rendering",
-   "lines": 107,
+   "lines": 136,
    "about": "Round 11 WebGL phase 1 (Task 6): the WebGL2 backend for the ground, the close chunks and the overlay."
   },
   {
@@ -960,7 +960,7 @@
   {
    "path": "src/rendering/gl/quads.ts",
    "folder": "rendering",
-   "lines": 126,
+   "lines": 145,
    "about": "Round 11 WebGL: one instanced, textured-quad program for baked chunk images and sprites."
   },
   {
@@ -1026,7 +1026,7 @@
   {
    "path": "src/rendering/layers/screen.ts",
    "folder": "rendering",
-   "lines": 152,
+   "lines": 204,
    "about": "Round 11 Foundations, the renderer split: the screen-space layer, drawn last in CSS px: the aurora band, the town and nation labels (fading under tall effects) and the full-screen flash tint."
   },
   {
@@ -1122,7 +1122,7 @@
   {
    "path": "src/rendering/renderer.ts",
    "folder": "rendering",
-   "lines": 277,
+   "lines": 292,
    "about": "Frame renderer: the frame loop and the public API."
   },
   {
@@ -1290,7 +1290,7 @@
   {
    "path": "src/ui/game/Game.tsx",
    "folder": "ui",
-   "lines": 438,
+   "lines": 444,
    "about": ""
   },
   {
@@ -1800,6 +1800,11 @@
    "about": "Round 10 addendum: Realistic and Observer worlds contain only what could exist in the real world: no fantasy peoples or monsters, no god-only horrors, no alien land or wildlife, no exotic matter."
   },
   {
+   "path": "tests/rendering/backend.test.ts",
+   "cases": 3,
+   "about": ""
+  },
+  {
    "path": "tests/rendering/boundary.test.ts",
    "cases": 1,
    "about": "Round 11 Foundations: the rendering layer reads the simulation, it does not drive it."
@@ -1871,7 +1876,7 @@
   },
   {
    "path": "tests/rendering/glSink.test.ts",
-   "cases": 6,
+   "cases": 7,
    "about": "Round 11 WebGL phase 1 (Task 6): GLSink reproduces CanvasSink's rounding and flip."
   },
   {
@@ -2287,6 +2292,11 @@
    "about": "Browser frame-rate benchmark: creates a world, runs at max speed and measures requestAnimationFrame rate and simulated years per real second."
   },
   {
+   "path": "benchmarks/gl-diff.mjs",
+   "lines": 275,
+   "about": "Pixel diff, Canvas against WebGL: the same save, the same camera, the same renderer clock, at far (2 px a tile), mid (8) and close (24), and with the aurora on (a Solar storm: the world aurora)."
+  },
+  {
    "path": "benchmarks/lib/profiles.mjs",
    "lines": 5,
    "about": "Emulated device profiles for the round-11 benchmarks."
@@ -2313,7 +2323,7 @@
   },
   {
    "path": "benchmarks/tier-bench.mjs",
-   "lines": 110,
+   "lines": 119,
    "about": "Frame-time bench per zoom tier (far, mid, close) on a Large (256²) world in era 10, Fast speed then normal."
   }
  ],

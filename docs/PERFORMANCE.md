@@ -407,3 +407,65 @@ No single pass dominates any more. On the main thread, the simulation alone take
 so the emulated-phone budget cannot be reached by trimming passes. The remaining levers are architectural: run the
 simulation in a Web Worker (it also removes the year-start spikes from the frame), and cut raster cost (fewer, larger
 draws, or a WebGL ground). Both are owner decisions; neither was started.
+
+## R11 WebGL renderer (Task 10, measured 2026-12-15, branch `r11-webgl-art`)
+
+Interleaved A/B, 3 rounds per renderer, `BENCH_RENDERER=canvas|webgl node benchmarks/tier-bench.mjs <profile> --gpu`
+(raw output and stderr in `docs/data/round11/webgl/ab-*`, run order in `run-log.txt`). Each run fails unless the 2D
+canvas reports the requested `data-renderer`; every run's `renderer=` line shows `drawn=` equal to `requested=`.
+Machine: AMD Ryzen 9 5900HX, RTX 3070 Laptop GPU (D3D11 via ANGLE, `--gpu`), Windows 11. Same run shape as the
+Foundations tables (Large 256² world, era 10, Fast then normal speed).
+
+**Target (spec Validation 4): desktop `--gpu`, mid p95 at most 16.7 ms. Met: WebGL 16.7 / 16.7 / 16.7 ms over three
+rounds; Canvas 33.4 / 33.4 / 33.4 ms.** No performance lever was applied, so no profile-driven commit was needed.
+
+### Desktop, GPU-backed (`--gpu`, 1920×1080), interleaved A/B
+
+| tier | renderer | p50 (r1 / r2 / r3) | p95 (r1 / r2 / r3) | work p95 (r1 / r2 / r3) |
+|---|---|---|---|---|
+| far | Canvas | 16.7 / 16.7 / 16.7 | 16.8 / 16.7 / 16.7 | 2.3 / 2.2 / 2.1 |
+| far | WebGL | 16.7 / 16.7 / 16.7 | 16.7 / 16.7 / 16.8 | 3.6 / 3.4 / 3.8 |
+| mid | Canvas | 33.3 / 33.3 / 33.3 | 33.4 / 33.4 / 33.4 | 21.8 / 21.9 / 21.3 |
+| mid | WebGL | 16.7 / 16.7 / 16.7 | **16.7 / 16.7 / 16.7** | 12.8 / 11.6 / 12.6 |
+| close 40 px | Canvas | 16.7 / 16.7 / 16.7 | 16.8 / 16.7 / 16.8 | 9.3 / 8.6 / 7.4 |
+| close 40 px | WebGL | 16.7 / 16.7 / 16.7 | 16.7 / 16.8 / 16.7 | 6.6 / 5.9 / 7.9 |
+
+16.7 ms is one vsync interval, so the far and close rows sit on the budget line for both renderers; the mid row is
+where the renderers differ. The `work p95` column is the renderer's own frame function (`data-frame-p95`), so the
+WebGL mid frame has about 4 ms of headroom in work terms. Bake p95 (close chunks, sticky once set) was 5.5–6.6 ms
+at close for both; far and mid WebGL report a startup bake of 6–22 ms, which is a one-off value kept by the hook.
+
+**Quality was Low in every run, for both renderers** (`data-quality`). Auto's guard dropped to Low at startup on this
+machine, as in the Foundations runs. These numbers are the Low path. High was not measured.
+
+### Phone, emulated (412×823, DPR 1.75, touch, CDP CPU ×4), `--gpu` launch
+
+Emulated, not a device. The WebGL context here is the host GPU (ANGLE D3D11 on the RTX 3070, the same `renderer=` line as
+the desktop runs), so this is **not** a SwiftShader result. The ×4 CPU throttle applies to the page's JavaScript and
+draw submission. Auto keeps Canvas on software GPUs, so on a real software-rendered phone Auto would not pick WebGL. Reported, not
+a target.
+
+| tier | renderer | p50 (r1 / r2 / r3) | p95 (r1 / r2 / r3) | work p95 (r1 / r2 / r3) |
+|---|---|---|---|---|
+| far | Canvas | 50.0 / 33.4 / 33.4 | 83.3 / 66.6 / 83.2 | 25.9 / 18.5 / 18.1 |
+| far | WebGL | 50.0 / 66.6 / 50.1 | 83.3 / 100.0 / 83.4 | 30.4 / 30.1 / 29.1 |
+| mid | Canvas | 83.4 / 83.3 / 66.7 | 133.3 / 116.7 / 100.1 | 65.8 / 69.6 / 55.3 |
+| mid | WebGL | 66.7 / 83.3 / 50.0 | 116.7 / 133.3 / 100.0 | 56.6 / 63.7 / 53.2 |
+| close 40 px | Canvas | 83.3 / 66.6 / 66.7 | 133.3 / 99.9 / 116.7 | 79.0 / 77.0 / 74.2 |
+| close 40 px | WebGL | 66.6 / 66.7 / 66.7 | 116.6 / 116.7 / 116.6 | 69.7 / 78.5 / 70.9 |
+
+Reading: the emulated phone misses the 33 ms budget at every tier with either renderer. WebGL is not faster here
+(far is slower under the throttle; mid and close are within the run-to-run spread). The close-tier work is mostly the
+close-chunk bake (46–70 ms bake p95 at ×4 CPU), which WebGL does not change: the bake is still 2D canvas work.
+
+### Real phone
+
+**Real phone: pending, read with Settings → Show frame rate on the live site.** Nothing in this table is a device
+measurement.
+
+### What the numbers do not say
+
+- Only desktop mid is a target, and it is met on this one machine with one GPU. Other GPUs are not measured.
+- The desktop run is the default Auto path after the guard drops to Low; High quality is not in the table.
+- The aurora is drawn in the GL pass (see ARCHITECTURE, Rendering). It shows only during a geomagnetic storm; the bench does not check whether a storm was on screen, so the aurora's cost is not separately measured.
+- The pixel-diff gate (VALIDATION §R11 WebGL) compares paused frames only. Frame times here are sim-running runs.
