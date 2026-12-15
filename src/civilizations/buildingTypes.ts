@@ -85,11 +85,19 @@ export const B = {
   CRATER: 62,
   DATA_CENTER: 63,
   MEGASTRUCTURE: 64,
+  // art sub-project 2 (round 11): civic, commerce and transport additions
+  FIRE_STATION: 65,
+  POLICE_STATION: 66,
+  LIGHTHOUSE: 67,
+  GUILD_HALL: 68,
+  STOCK_EXCHANGE: 69,
+  MINT: 70,
+  PLAZA: 71,
 } as const;
 
 export type BuildingKey = keyof typeof B;
 export type BuildingId = (typeof B)[BuildingKey];
-export const BUILDING_COUNT = 65;
+export const BUILDING_COUNT = 72;
 export const BUILDING_KEYS = Object.keys(B) as BuildingKey[];
 export const BUILDING_KEY_BY_ID: readonly BuildingKey[] = (() => {
   const arr: BuildingKey[] = [];

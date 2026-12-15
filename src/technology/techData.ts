@@ -89,7 +89,7 @@ t('horseback_riding', 'Horseback Riding', 3, 'military', ['domestication'], { ca
 t('chariots', 'Chariots', 3, 'military', ['the_wheel', 'horseback_riding'], { militaryAttack: 0.12, mobility: 0.1 }, 'Fast war wagons dominate open battlefields.', { k: 1, req: { resources: ['HORSES'] } });
 t('standing_army', 'Standing Army', 3, 'military', ['bronze_working', 'code_of_laws'], { militaryAttack: 0.1, militaryDefense: 0.1, adminCapacity: 0.1 }, 'Professional soldiers paid by the state.', { k: 1, unlock: ['BARRACKS'] });
 t('astronomy', 'Astronomy', 3, 'science', ['mathematics', 'priesthood'], { research: 0.15, farming: 0.05 }, 'Calendars predict floods and seasons.', { k: 1.1 });
-t('urban_planning', 'Urban Planning', 3, 'civic', ['mathematics', 'mudbrick'], { urbanCapacity: 0.2, construction: 0.1, sanitation: 0.05 }, 'Streets, drains and districts for the first cities.', { k: 1.1, unlock: ['PARK'] });
+t('urban_planning', 'Urban Planning', 3, 'civic', ['mathematics', 'mudbrick'], { urbanCapacity: 0.2, construction: 0.1, sanitation: 0.05 }, 'Streets, drains and districts for the first cities.', { k: 1.1, unlock: ['PARK', 'PLAZA'] });
 
 // ===================================================================== Era 4 — Iron & classical
 t('iron_working', 'Iron Working', 4, 'materials', ['bronze_working'], { metalTier: 3, landTier: 3, farming: 0.1, militaryAttack: 0.1 }, 'Abundant iron makes tools and weapons cheap — if iron ore is available.', { k: 1, req: { resources: ['IRON'] } });
@@ -100,11 +100,11 @@ t('engineering', 'Engineering', 4, 'science', ['mathematics', 'masonry'], { cons
 t('roads', 'Paved Roads', 4, 'transport', ['engineering', 'the_wheel'], { roadTier: 2, landSpeed: 0.2, logistics: 0.2, tradeEfficiency: 0.08, communication: 0.3, adminCapacity: 0.2 }, 'Stone roads knit provinces together for trade, armies and messengers.', { k: 1.1 });
 t('fortifications', 'Fortifications', 4, 'military', ['masonry', 'standing_army'], { fortification: 2, militaryDefense: 0.15 }, 'Stone walls and towers.', { k: 1, unlock: ['FORT'] });
 t('siege_engines', 'Siege Engines', 4, 'military', ['engineering', 'standing_army'], { siege: 0.3 }, 'Catapults and rams breach walls.', { k: 1 });
-t('coinage', 'Coinage', 4, 'economy', ['currency', 'iron_working'], { markets: 0.2, taxEfficiency: 0.15, tradeEfficiency: 0.04 }, 'Minted coins of guaranteed weight.', { k: 0.9, req: { anyResources: ['GOLD', 'COPPER', 'METAL'] } });
+t('coinage', 'Coinage', 4, 'economy', ['currency', 'iron_working'], { markets: 0.2, taxEfficiency: 0.15, tradeEfficiency: 0.04 }, 'Minted coins of guaranteed weight.', { k: 0.9, req: { anyResources: ['GOLD', 'COPPER', 'METAL'] }, unlock: ['MINT'] });
 t('bureaucracy', 'Bureaucracy', 4, 'civic', ['code_of_laws', 'alphabet'], { adminCapacity: 0.5, taxEfficiency: 0.15, ruleOfLaw: 0.1 }, 'Salaried officials, censuses and archives extend the reach of the state.', { k: 1.1, req: { minPopulation: 5000 } });
 t('republicanism', 'Republicanism', 4, 'civic', ['philosophy', 'code_of_laws'], { participation: 0.5, ruleOfLaw: 0.1 }, 'Citizens elect magistrates and debate in assemblies.', { k: 1 });
 t('classical_medicine', 'Classical Medicine', 4, 'medicine', ['herbal_remedies', 'philosophy'], { healthcare: 0.07, infantCare: 0.05, lifespan: 0.03 }, 'Physicians observe, record and treat illness.', { k: 1, unlock: ['HOSPITAL'] });
-t('shipbuilding', 'Shipbuilding', 4, 'maritime', ['sailing', 'carpentry'], { navalTier: 3, navalPower: 0.2, tradeEfficiency: 0.05 }, 'Keeled sailing ships and war galleys.', { k: 1, req: { features: ['coast'] } });
+t('shipbuilding', 'Shipbuilding', 4, 'maritime', ['sailing', 'carpentry'], { navalTier: 3, navalPower: 0.2, tradeEfficiency: 0.05 }, 'Keeled sailing ships and war galleys.', { k: 1, req: { features: ['coast'] }, unlock: ['LIGHTHOUSE'] });
 t('postal_relay', 'Postal Relays', 4, 'communication', ['roads', 'horseback_riding'], { communication: 0.3, adminCapacity: 0.2 }, 'Mounted couriers carry orders across an empire in days.', { k: 0.9 });
 t('cavalry_tactics', 'Cavalry Tactics', 4, 'military', ['horseback_riding', 'iron_working'], { mobility: 0.15, militaryAttack: 0.1 }, 'Disciplined horsemen screen, flank and pursue.', { k: 1, req: { resources: ['HORSES'] } });
 
@@ -114,7 +114,7 @@ t('heavy_plow', 'Heavy Plow', 5, 'agriculture', ['iron_working', 'domestication'
 t('crop_rotation', 'Crop Rotation', 5, 'agriculture', ['heavy_plow'], { farming: 0.2, farmMechanization: 0.05 }, 'Three-field rotation keeps soils fertile.', { k: 1 });
 t('castles', 'Castles', 5, 'military', ['feudalism'], { fortification: 3, militaryDefense: 0.2 }, 'Stone keeps and curtain walls.', { k: 1 });
 t('stirrup', 'Stirrup and Heavy Cavalry', 5, 'military', ['cavalry_tactics', 'feudalism'], { landTier: 4, militaryAttack: 0.15 }, 'Armoured knights dominate battlefields.', { k: 1, req: { resources: ['HORSES'] } });
-t('guilds', 'Guilds', 5, 'economy', ['coinage', 'urban_planning'], { crafts: 0.2, housingTier: 3, markets: 0.15 }, 'Craft associations train apprentices and build dense town quarters.', { k: 1, unlock: ['TOWNHOUSE'] });
+t('guilds', 'Guilds', 5, 'economy', ['coinage', 'urban_planning'], { crafts: 0.2, housingTier: 3, markets: 0.15 }, 'Craft associations train apprentices and build dense town quarters.', { k: 1, unlock: ['TOWNHOUSE', 'GUILD_HALL'] });
 t('watermills', 'Water and Windmills', 5, 'energy', ['engineering'], { energyTier: 1, crafts: 0.15, farming: 0.05 }, 'Mechanical power for grinding, sawing and fulling.', { k: 1, unlock: ['MILL'] });
 t('monasticism', 'Monasticism', 5, 'culture', ['priesthood', 'literature'], { literacy: 0.03, research: 0.1, culturalOutput: 0.1 }, 'Monasteries preserve books and learning.', { k: 0.9 });
 t('universities', 'Universities', 5, 'science', ['philosophy', 'monasticism'], { research: 0.4, literacy: 0.05 }, 'Corporations of scholars teach law, medicine and natural philosophy.', { k: 1.1, req: { minPopulation: 20000 }, unlock: ['UNIVERSITY'] });
@@ -132,7 +132,7 @@ t('bastion_forts', 'Bastion Fortresses', 6, 'military', ['gunpowder', 'castles']
 t('navigation', 'Ocean Navigation', 6, 'maritime', ['compass', 'astronomy', 'shipbuilding'], { navalTier: 4, tradeEfficiency: 0.08, navalPower: 0.15 }, 'Ocean-going ships and charts open distant shores to trade and colonies.', { k: 1.2, req: { features: ['coast'] } });
 t('cartography', 'Cartography', 6, 'science', ['navigation', 'printing'], { intelligence: 0.1, logistics: 0.1 }, 'Accurate maps of coasts and continents.', { k: 0.9 });
 t('double_entry', 'Double-Entry Bookkeeping', 6, 'economy', ['banking', 'printing'], { finance: 0.15, taxEfficiency: 0.1, adminCapacity: 0.3 }, 'Rigorous accounts for merchants and treasuries.', { k: 0.9 });
-t('joint_stock', 'Joint-Stock Companies', 6, 'economy', ['double_entry', 'navigation'], { finance: 0.3, markets: 0.25, tradeEfficiency: 0.05 }, 'Pooled capital finances voyages and enterprises.', { k: 1.1 });
+t('joint_stock', 'Joint-Stock Companies', 6, 'economy', ['double_entry', 'navigation'], { finance: 0.3, markets: 0.25, tradeEfficiency: 0.05 }, 'Pooled capital finances voyages and enterprises.', { k: 1.1, unlock: ['STOCK_EXCHANGE'] });
 t('scientific_method', 'Scientific Method', 6, 'science', ['printing', 'philosophy'], { research: 0.8, diffusion: 0.2 }, 'Experiment and peer correspondence accelerate discovery.', { k: 1.2, req: { minPopulation: 50000 } });
 t('optics', 'Optics', 6, 'science', ['scientific_method'], { research: 0.2, navalPower: 0.05, intelligence: 0.05 }, 'Lenses, telescopes and microscopes.', { k: 0.9 });
 t('anatomy', 'Anatomy', 6, 'medicine', ['classical_medicine', 'scientific_method'], { healthcare: 0.05, infantCare: 0.04 }, 'Dissection and observation correct ancient errors.', { k: 1 });
@@ -150,8 +150,8 @@ t('coke_smelting', 'Coke Smelting', 7, 'materials', ['steam_engine', 'steelmakin
 t('railways', 'Railways', 7, 'transport', ['steam_engine', 'coke_smelting'], { railTier: 1, landSpeed: 0.5, logistics: 0.4, tradeEfficiency: 0.15, mobility: 0.2, adminCapacity: 0.2 }, 'Iron rails move goods, people and armies at unheard-of speeds.', { k: 1.2, req: { resources: ['COAL', 'IRON'] }, ay: 45, unlock: ['STATION', 'WAREHOUSE'] });
 t('steamships', 'Steamships', 7, 'maritime', ['steam_engine', 'navigation'], { navalTier: 5, tradeEfficiency: 0.1, navalPower: 0.2 }, 'Ships no longer wait for the wind.', { k: 1, req: { resources: ['COAL'] } });
 t('vaccination', 'Vaccination', 7, 'medicine', ['anatomy', 'scientific_method'], { healthcare: 0.1, infantCare: 0.2, diseaseControl: 0.2 }, 'Immunization prevents smallpox-like epidemics.', { k: 1 });
-t('sanitation', 'Public Sanitation', 7, 'medicine', ['engineering', 'vaccination'], { sanitation: 0.4, diseaseControl: 0.15, healthcare: 0.05 }, 'Sewers and clean water end the urban death trap.', { k: 1.1 });
-t('telegraph', 'Telegraph', 7, 'communication', ['railways', 'scientific_method'], { communication: 1, adminCapacity: 0.5, intelligence: 0.1 }, 'Messages cross continents in minutes.', { k: 1, req: { anyResources: ['COPPER', 'METAL'] } });
+t('sanitation', 'Public Sanitation', 7, 'medicine', ['engineering', 'vaccination'], { sanitation: 0.4, diseaseControl: 0.15, healthcare: 0.05 }, 'Sewers and clean water end the urban death trap.', { k: 1.1, unlock: ['FIRE_STATION'] });
+t('telegraph', 'Telegraph', 7, 'communication', ['railways', 'scientific_method'], { communication: 1, adminCapacity: 0.5, intelligence: 0.1 }, 'Messages cross continents in minutes.', { k: 1, req: { anyResources: ['COPPER', 'METAL'] }, unlock: ['POLICE_STATION'] });
 t('mass_education', 'Mass Education', 7, 'culture', ['humanism', 'printing'], { literacy: 0.3, research: 0.2 }, 'Compulsory schooling for all children.', { k: 1.1, ay: 40 });
 t('rifles', 'Rifled Firearms', 7, 'military', ['muskets', 'coke_smelting'], { landTier: 7, militaryAttack: 0.15 }, 'Accurate rifles and breech-loaders.', { k: 1 });
 t('political_economy', 'Political Economy', 7, 'economy', ['joint_stock', 'printing'], { markets: 0.2, finance: 0.1 }, 'Theories of markets, labour and trade shape policy.', { k: 0.9 });

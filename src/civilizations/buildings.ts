@@ -139,6 +139,15 @@ const LIST: BuildingDef[] = [
   D('HOSPITAL', 'Hospital', 'civic', { jobs: 120, cost: { STONE: 150, METAL: 40 }, labor: 120, minPop: 3000, tiers: [2, 5, 6] }),
   D('LAB', 'Research laboratory', 'civic', { jobs: 200, cost: { STONE: 300, METAL: 200, MACHINERY: 80, ELECTRONICS: 20 }, labor: 300, minPop: 20000, tiers: [6, 7] }),
   D('ARENA', 'Arena', 'civic', { jobs: 40, cost: { STONE: 600 }, labor: 400, minPop: 20000, max: 1, footprint: 2, landmark: true, tiers: [2, 6] }),
+  // civic, commerce, transport additions (art sub-project 2). Jobs and costs follow the neighbours of the same
+  // category and era: a fire or police station like a school or hospital, a plaza like a park, a mint like a market.
+  D('FIRE_STATION', 'Fire station', 'civic', { jobs: 30, cost: { STONE: 120, METAL: 60 }, labor: 60, minPop: 5000, max: 2, tiers: [5, 6, 7] }),
+  D('POLICE_STATION', 'Police station', 'civic', { jobs: 40, cost: { STONE: 120, METAL: 60 }, labor: 60, minPop: 5000, max: 2, tiers: [5, 6, 7] }),
+  D('LIGHTHOUSE', 'Lighthouse', 'transport', { jobs: 3, cost: { WOOD: 30, STONE: 40 }, labor: 30, placement: 'coast', minPop: 500, max: 1, tiers: [2, 4, 5, 6] }),
+  D('GUILD_HALL', 'Guild hall', 'commerce', { jobs: 30, cost: { WOOD: 60, STONE: 80 }, labor: 40, placement: 'center', minPop: 2000, max: 1, tiers: [3, 4] }),
+  D('STOCK_EXCHANGE', 'Stock exchange', 'commerce', { jobs: 150, cost: { STONE: 400, METAL: 120 }, labor: 150, placement: 'center', minPop: 20000, max: 1, tiers: [4, 5, 6, 7] }),
+  D('MINT', 'Mint', 'commerce', { jobs: 20, cost: { WOOD: 20, STONE: 60 }, labor: 40, placement: 'center', minPop: 2000, max: 1, tiers: [2, 3, 4, 5, 6] }),
+  D('PLAZA', 'Plaza', 'civic', { jobs: 2, cost: { WOOD: 10, STONE: 10 }, labor: 15, placement: 'center', minPop: 1000, max: 2, tiers: [1, 3, 5, 6] }),
   D('MONUMENT', 'Monument', 'civic', { jobs: 2, cost: { STONE: 120 }, labor: 80, placement: 'center', minPop: 2000, max: 2, landmark: true, tiers: [0, 1, 2, 4, 6, 7] }),
   D('PARK', 'Park', 'civic', { jobs: 5, cost: { WOOD: 10 }, labor: 20, minPop: 2000, max: 24, tiers: [5] }),
   D('GRANARY', 'Granary', 'civic', { jobs: 6, cost: { WOOD: 20, STONE: 20 }, labor: 12, minPop: 250, max: 3, tiers: [1, 5] }),

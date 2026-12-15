@@ -140,7 +140,7 @@ describe('divergence and settlement', () => {
     }
     expect(ethos.size).toBeGreaterThanOrEqual(4);
     expect(gov.size).toBeGreaterThanOrEqual(3);
-  }, 300000);
+  }, 600000); // budget raised from 300 s (Task 3): five 100-year worlds exceed 300 s under full-suite load; assertions unchanged
 
   it('most settlements stand on or beside water (rivers, lakes, coasts)', () => {
     // Measured over 8 seeds x 250 years: 82.4% of settlements by water (27.1% by fresh water); the extra

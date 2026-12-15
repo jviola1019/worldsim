@@ -455,6 +455,7 @@ export function planConstruction(sim: Sim, s: Settlement, civ: Civ): void {
   const parkTarget = Math.max(resDistricts / BALANCE.parkPerResidential, cityDistricts * PARK_SHARE[streetBand(tier)]);
   const parkGap = parkTarget > 0 ? Math.min(1, (parkTarget - s.bld[B.PARK]) / parkTarget) : 0;
   add(B.PARK, pop > BALANCE.parkMinPop && s.bld[B.PARK] < parkTarget ? 2.0 + 2 * parkGap : 0.7);
+  add(B.PLAZA, 1 + parkGap);
   // Regulated green space (round 7): a city below its era's park share sets aside one district in every
   // 1/share it develops as a park, ahead of other needs, as zoning rules do.
   const works = worksOf(s);
@@ -465,6 +466,13 @@ export function planConstruction(sim: Sim, s: Settlement, civ: Civ): void {
   add(B.OFFICE, 1 + caps.finance * 0.5 + pop / 300000 - s.bld[B.OFFICE] * 0.5);
   add(B.WAREHOUSE, 0.8);
   add(B.DATA_CENTER, 1 + caps.computing * 0.3);
+  // public safety: a fire station per 50,000 people, less those built; a police station where unrest is high
+  add(B.FIRE_STATION, 1 + pop / 50000 - s.bld[B.FIRE_STATION] * 0.9);
+  add(B.POLICE_STATION, 1 + s.unrest * 4 - s.bld[B.POLICE_STATION] * 0.9);
+  add(B.GUILD_HALL, 1 + caps.crafts);
+  // one stock exchange and one mint per nation, in its largest city and capital respectively
+  if (isLargestCity(sim, civ, s) && !civHasBuilding(sim, civ, B.STOCK_EXCHANGE)) add(B.STOCK_EXCHANGE, 1.5);
+  if (s.capital && !civHasBuilding(sim, civ, B.MINT)) add(B.MINT, 1.5);
   // seat of government
   if (s.capital) {
     if (s.bld[B.PALACE] === 0) add(B.PALACE, 4);
@@ -484,6 +492,7 @@ export function planConstruction(sim: Sim, s: Settlement, civ: Civ): void {
   if (caps.nuclearWeapons > 0 && sim.w.laws.advancedWeapons && s.capital) add(B.SILO, 1 + civ.personality.caution);
   // transport
   if (caps.navalTier >= 2 && s.coastal) add(B.HARBOR, 2 + civ.personality.trade - s.bld[B.HARBOR] * 1.5);
+  if (s.bld[B.HARBOR] > 0 || s.bld[B.FISHERY] > 0) add(B.LIGHTHOUSE, 1.2);
   if (caps.railTier >= 1) add(B.STATION, 2);
   if (caps.airTier >= 2) add(B.AIRPORT, 2);
   // one launch site per nation, in a large city (not necessarily the capital); priority grows with
@@ -526,9 +535,7 @@ export function planConstruction(sim: Sim, s: Settlement, civ: Civ): void {
   if (!cands.length) return;
   // ruling R-C1: with a food deficit, a repair ranks below every farm candidate. The cap is taken from the farms' final
   // scores (after the ethos and mission multipliers), so no multiplier can lift a repair above them.
-  const farmFloor = hungry ? Math.min(Infinity, ...cands.filter((c) => c.type === B.FARM && !c.repair).map((c) => c.score)) : Infinity;
-  const rank = (c: { score: number; repair?: boolean }) => c.repair && farmFloor < Infinity ? Math.min(c.score, farmFloor - 1e-6) : c.score;
-  cands.sort((a, b) => rank(b) - rank(a) || a.type - b.type);
+  cands = rankCandidates(cands, hungry);
   if (!repairing && parkDue && canAfford(civ, BUILDINGS[B.PARK])) {
     // a park's site: open land, else a brownfield (era-obsolete district), else the oldest huts or houses
     const def = BUILDINGS[B.PARK];
@@ -705,6 +712,20 @@ function obsoleteSite(sim: Sim, s: Settlement, civ: Civ): number | null {
     if (d2 > bestD) { bestD = d2; best = i; }
   });
   return best;
+}
+
+/** Types whose wants rank below every farm while a town is hungry (ruling A, extending R-C1). */
+const FOOD_FIRST_CAP = new Set<number>([B.FIRE_STATION, B.POLICE_STATION, B.LIGHTHOUSE, B.GUILD_HALL, B.STOCK_EXCHANGE, B.MINT, B.PLAZA]);
+
+/**
+ * Ranked candidates, best first (a copy; the input is not changed). While the town is hungry, a repair and each new
+ * civic type rank just below the lowest farm candidate (R-C1; ruling A). Their scores are unchanged, only their rank.
+ * With no farm candidate there is no floor, so the score order stands.
+ */
+export function rankCandidates<T extends { type: number; score: number; repair?: boolean }>(cands: T[], hungry: boolean): T[] {
+  const farmFloor = hungry ? Math.min(Infinity, ...cands.filter((c) => c.type === B.FARM && !c.repair).map((c) => c.score)) : Infinity;
+  const rank = (c: T) => farmFloor < Infinity && (c.repair || FOOD_FIRST_CAP.has(c.type)) ? Math.min(c.score, farmFloor - 1e-6) : c.score;
+  return [...cands].sort((a, b) => rank(b) - rank(a) || a.type - b.type);
 }
 
 function civHasBuilding(sim: Sim, civ: Civ, type: number): boolean {

@@ -16,6 +16,7 @@ import type { WorldState } from '../sim/types';
 import { TileMap } from '../world/tilemap';
 import { TERRAIN } from '../world/terrain';
 import { hasCondition } from '../civilizations/condition';
+import { BUILDING_COUNT } from '../civilizations/buildingTypes';
 import { SAVE_VERSION } from '../config/laws';
 import { migrate } from './migrations';
 
@@ -195,6 +196,12 @@ function decodeChecked(bytes: Uint8Array): WorldState {
   for (const k of MAPS) {
     const list = st[k] ?? [];
     if (!Array.isArray(list) || !list.every((x: unknown) => isObj(x) && isInt(x.id, 1))) throw new SaveError(`Save list "${k}" is corrupted`);
+  }
+  // settlement building counts are indexed by building id: a save from before the newest types holds shorter arrays.
+  // Padding happens here, on the parsed header, so a refused save never yields a half-padded world.
+  for (const s of st.settlements ?? []) {
+    if (!Array.isArray(s.bld) || s.bld.length > BUILDING_COUNT || !s.bld.every((v: unknown) => isInt(v))) throw new SaveError('Save settlement buildings are corrupted');
+    while (s.bld.length < BUILDING_COUNT) s.bld.push(0);
   }
   for (const c of st.civs ?? []) if (!HEX.test(c.color) || (c.emblem && !HEX.test(c.emblem.c2))) throw new SaveError('Save contains an invalid nation colour');
   validateStats(st.stats, W, H);

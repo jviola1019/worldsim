@@ -106,7 +106,7 @@ describe('endings', () => {
       expect(c.ending, c.name).toBeTruthy();
       expect(c.ending!.year).toBe(c.fell);
     }
-  }, 180000);
+  }, 360000); // budget raised from 180 s (Task 3): a 250-year world exceeds 180 s under full-suite load; assertions unchanged
 
   it('killing a nation directly still records an ending (defaults when none is given)', () => {
     const sim = makeSim('end-kill', 64, (c) => { c.settings.startEra = 4; });
