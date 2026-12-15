@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Balance parameters. Every gameplay coefficient lives here (not scattered as
  * magic numbers) so it can be tuned, tested for sensitivity and adjusted at
  * runtime from the developer panel.

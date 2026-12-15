@@ -16,10 +16,13 @@ describe('police stations', () => {
     expect(nextUnrest(0.5, 1, 0, true)).toBeCloseTo(0.5 * BALANCE.policeUnrestDecay, 12);
   });
 
-  it('with policed false the result is the unchanged monthly formula (0.97 carry-over)', () => {
-    expect(nextUnrest(0.5, 1, 0)).toBeCloseTo(0.485, 12);
-    expect(nextUnrest(0.5, 1, 0, false)).toBeCloseTo(0.485, 12);
+  it('with policed false the result is exactly the unchanged monthly formula (0.97 carry-over)', () => {
+    // the old formula, written out with the same operation order so the comparison is exact
+    const old = (u: number, a: number, p: number) => Math.min(1, Math.max(0, u * 0.97 + (a < 0.85 ? (0.85 - a) * 0.08 : 0) + BALANCE.condUnrest * p * 0.03));
+    expect(nextUnrest(0.5, 1, 0)).toBe(old(0.5, 1, 0));
+    expect(nextUnrest(0.5, 1, 0, false)).toBe(old(0.5, 1, 0));
     // food shortfall and poor buildings still add on top
-    expect(nextUnrest(0.5, 0.5, 0.4, false)).toBeCloseTo(0.5 * 0.97 + 0.35 * 0.08 + BALANCE.condUnrest * 0.4 * 0.03, 12);
+    expect(nextUnrest(0.5, 0.5, 0.4, false)).toBe(old(0.5, 0.5, 0.4));
+    expect(nextUnrest(0.5, 0.5, 0.4)).toBe(old(0.5, 0.5, 0.4));
   });
 });

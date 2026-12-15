@@ -59,6 +59,7 @@ describe('fire stations', () => {
     const protectedCity = burningCity(true);
     expect(protectedCity.s.bld[B.FIRE_STATION]).toBe(1);
     expect(control.s.bld[B.FIRE_STATION]).toBe(0);
+    // 600, not the brief's 60: at 150 ticks the control fire had not yet cleared the city, so no end tick was recorded to compare
     const a = runFire(control.sim, control.s, 600);
     const b = runFire(protectedCity.sim, protectedCity.s, 600);
     expect(a.everBurned.size).toBeGreaterThan(1); // the control fire must actually spread, or the test proves nothing
