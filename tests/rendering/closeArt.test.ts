@@ -342,6 +342,19 @@ describe('housing art: every home city_lots generates has a front and a back, an
     expect(sprites[`${id}.front`], `${id}.front`).toBeDefined();
     expect(sprites[`${id}.back`], `${id}.back`).toBeDefined();
   });
+  // the faces must read apart: a dark door (front) or posts (back) and a lit transom differ from the other facing by cells
+  const differ = (a: SpriteDef, b: SpriteDef) => a.frames[0].reduce((n, row, y) => n + [...row].filter((ch, x) => ch !== b.frames[0][y][x]).length, 0);
+  it.each([...lotIds, 'bld32.ARCOLOGY.7'])('%s: front and back differ in at least 4 cells', (id) => {
+    expect(differ(sprites[`${id}.front`], sprites[`${id}.back`]), id).toBeGreaterThanOrEqual(4);
+  });
+  // sprites.test.ts skips faced ids in its 30 x 30 rule (their heights run past 30), so their width bands live here
+  it.each(lotIds.filter((id) => id.startsWith('lot.house.')))('%s is 8 to 12 px wide, both facings', (id) => {
+    for (const facing of ['front', 'back'] as const) expect(sprites[`${id}.${facing}`].w, `${id}.${facing}`).toBeGreaterThanOrEqual(8);
+    for (const facing of ['front', 'back'] as const) expect(sprites[`${id}.${facing}`].w, `${id}.${facing}`).toBeLessThanOrEqual(12);
+  });
+  it.each(lotIds.filter((id) => id.startsWith('lot.tower.')))('%s is at most 28 px wide, both facings', (id) => {
+    for (const facing of ['front', 'back'] as const) expect(sprites[`${id}.${facing}`].w, `${id}.${facing}`).toBeLessThanOrEqual(28);
+  });
   it('the arcology has a front and a back, within 64 x 64 + 16', () => {
     for (const facing of ['front', 'back'] as const) {
       const d = sprites[`bld32.ARCOLOGY.7.${facing}`];

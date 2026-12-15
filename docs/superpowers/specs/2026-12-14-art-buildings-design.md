@@ -116,7 +116,7 @@ drawn**:
 
 | Where | Key | Size |
 |---|---|---|
-| Homes on lots | `lot.<kind>.<band>.<v>.<facing>` (the lot scheme plus a facing) | width ≤ the lot's width; height ≤ the lot's height + 16 |
+| Homes on lots | `lot.<kind>.<band>.<v>.<facing>` (the lot scheme plus a facing) | width ≤ the largest lot that kind gets; height ≤ that kind's largest lot height + 16. The sprite is centred on its lot and may overhang a narrower lot, as today's sprites already do |
 | A district's own building (main lot) | `bld32.<TYPE>.<tier>.<facing>` | width ≤ 18; height ≤ the block's height + 16 |
 | A building alone on its tile | `bld32.<TYPE>.<tier>.<facing>` | 32 × 32 + 16 |
 | 2-tile buildings | `bld32.<TYPE>.<tier>.<facing>` | 64 × 64 + 16 |
@@ -125,6 +125,16 @@ Slice 1 (housing) is therefore the hand-drawn lot homes (5 kinds × 4 bands × t
 arcology landmark. A lot's facing comes from the street nearest its edges in the block plan (`front` when it is south,
 east or west; `back` when only north); a lone tile's facing comes from an adjacent road tile, `front` when none. This
 correction is a planning call reported to the owner with the plan.
+
+Decided during slice 1 (2026-12-15), at the owner's ruling on the review of the housing round:
+
+- **Lot-width overhang is accepted.** The limit is each kind's largest lot; a sprite centred on a narrower lot may
+  overhang it, as today's sprites do. No clipping.
+- **Storeys.** Towers, apartments, houses and rowhouses have 10-row walls (the last row is the plinth) wherever the lot
+  height allows. Exceptions, each with its reason: a **hut** keeps a 6-row wall, because its typical lot is about 12 × 14
+  and a taller wall would read as a house; the arcology is drawn at its own 63-row height, not by storeys.
+- **Faces read apart at contact-sheet scale.** Every front has a dark door under a lit transom; every back has no door,
+  only two dark posts on the foot wall; the arcology's two faces differ the same way. `lintMirror` still applies.
 
 ## Left to the builder
 
