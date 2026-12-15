@@ -390,11 +390,13 @@ describe('rowhouse terrace: full-width eave, one eave line per band, off-centre 
     const mean = cols.reduce((s, x) => s + x, 0) / cols.length;
     expect(mean).toBeLessThan((W - 1) / 2);
   });
-  it("a chimney, where a rowhouse has one, stands on the party wall (the body's last column)", () => {
-    for (const id of rowIds) {
-      const d = sprites[id];
-      const x = d.frames[0][0].slice(0, d.w - 2).indexOf('Γ');
-      if (x >= 0) expect(x, id).toBe(d.w - 3);
-    }
+  // the design: bands b and c have a chimney on every variant's ridge, on the party wall; bands a and d have none
+  it.each(rowIds.filter((id) => /^lot\.rowhouse\.[bc]\./.test(id)))('%s (band b or c) has a chimney on the party wall', (id) => {
+    const d = sprites[id];
+    expect(d.frames[0][0].slice(0, d.w - 2).indexOf('Γ'), id).toBe(d.w - 3);
+  });
+  it.each(rowIds.filter((id) => /^lot\.rowhouse\.[ad]\./.test(id)))('%s (band a or d) has no chimney', (id) => {
+    const d = sprites[id];
+    expect(d.frames[0][0].slice(0, d.w - 2).indexOf('Γ'), id).toBe(-1);
   });
 });

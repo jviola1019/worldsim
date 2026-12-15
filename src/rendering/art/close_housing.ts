@@ -313,11 +313,11 @@ export const CLOSE_HOUSING_SPRITES: SpriteSheet = {
   // rowhouse, band b: stone with tile (v0), brick with tile (v1)
   'lot.rowhouse.b.0.front': home(rowhouse(TILE_R, STONE, true), false, false, 1),
   'lot.rowhouse.b.0.back': home(rowhouse(TILE_R, STONE, true), true, true),
-  'lot.rowhouse.b.1.front': home(rowhouse(TILE_R, BRICK), false, false, 1),
-  'lot.rowhouse.b.1.back': home(rowhouse(TILE_R, BRICK), true, true),
+  'lot.rowhouse.b.1.front': home(rowhouse(TILE_R, BRICK, true), false, false, 1),
+  'lot.rowhouse.b.1.back': home(rowhouse(TILE_R, BRICK, true), true, true),
   // rowhouse, band c: brick with slate (v0), concrete with slate (v1)
-  'lot.rowhouse.c.0.front': home(rowhouse(SLATE_R, BRICK), false, false, 1),
-  'lot.rowhouse.c.0.back': home(rowhouse(SLATE_R, BRICK), true, true),
+  'lot.rowhouse.c.0.front': home(rowhouse(SLATE_R, BRICK, true), false, false, 1),
+  'lot.rowhouse.c.0.back': home(rowhouse(SLATE_R, BRICK, true), true, true),
   'lot.rowhouse.c.1.front': home(rowhouse(SLATE_R, CONC, true), false, false, 1),
   'lot.rowhouse.c.1.back': home(rowhouse(SLATE_R, CONC, true), true, true),
   // rowhouse, band d: glass with a planted roof (v0), concrete with a planted roof (v1)
