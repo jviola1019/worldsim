@@ -195,6 +195,11 @@ describe('lintCloseSprite', () => {
   it('flags a sprite with no shadow', () => {
     expect(lint(noShadow)).toEqual(expect.arrayContaining([expect.stringMatching(/no 2 px hard shadow/)]));
   });
+  it('flags a bare frame: every frame with a body must carry its cast, even when another frame is shadowed', () => {
+    // frame 0 has the 2 px cast; frame 1 is the same body with no shadow (scene with zero offset draws no cast)
+    expect(lint(S([scene(0, 0, 2, 2), scene(0, 0, 0, 0)]))).toEqual(expect.arrayContaining([expect.stringMatching(/2 px cast/)]));
+    expect(lint(S([scene(0, 0, 2, 2), scene(0, 0, 2, 2)]))).toEqual([]);
+  });
   it('flags a shadow up or left of the body', () => {
     // the same box with its shadow offset up and left
     expect(lint(S(scene(2, 2, -2, -2)))).toEqual(expect.arrayContaining([expect.stringMatching(/2 px cast/)]));

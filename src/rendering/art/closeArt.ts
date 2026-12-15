@@ -103,10 +103,11 @@ export function lintCloseSprite(id: string, def: SpriteDef, limits: { maxW: numb
       const c = cell(x, y);
       return c !== '.' && c !== SHADOW_KEY;
     };
-    let ideal = 0, hit = 0, outside = 0, shadowHere = false;
+    let ideal = 0, hit = 0, outside = 0, shadowHere = false, bodyHere = false;
     for (let y = 0; y < def.h; y++)
       for (let x = 0; x < def.w; x++) {
         const ch = cell(x, y);
+        if (isBody(x, y)) bodyHere = true;
         // the ideal cast: a cell that is not body but lies where the body shifted by (2, 2) reaches (may be transparent)
         if (!isBody(x, y) && isBody(x - 2, y - 2)) {
           ideal++;
@@ -125,7 +126,10 @@ export function lintCloseSprite(id: string, def: SpriteDef, limits: { maxW: numb
         }
       }
     if (shadowHere) shadowAny = true;
-    if (shadowHere && (ideal === 0 || hit / ideal < CAST_COVERAGE)) coverageFail = true;
+    // every frame with a body must carry its cast (a bare frame cannot ride on a shadowed one); a body with no in-bounds
+    // ideal cell is not penalised
+    if (bodyHere && ideal > 0 && hit / ideal < CAST_COVERAGE) coverageFail = true;
+    if (shadowHere && ideal === 0) coverageFail = true;
     if (outside) outsideFail = true;
   }
   if (badKeys.size) problems.push(`${id}: unknown palette key ${[...badKeys].map((k) => `'${k}'`).join(' ')}`);
