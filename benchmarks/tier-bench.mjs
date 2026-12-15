@@ -32,8 +32,9 @@ const GPU_ARGS = ['--use-angle=d3d11', '--enable-gpu-rasterization', '--ignore-g
 const browser = await chromium.launch(gpu ? { headless: true, args: GPU_ARGS } : {});
 const { context, page, errors } = await openPage(browser, profile);
 // Graphics quality for the run: BENCH_QUALITY=low|high|auto writes the stored pref (the one the Settings select sets) before load.
-// BENCH_RENDERER=webgl|canvas writes the renderer pref the same way; the run then fails unless the canvas really drew with it
-// (data-renderer is the backend that drew, set at construction; a lost context keeps it, so it is the launch choice).
+// BENCH_RENDERER=webgl|canvas writes the renderer pref the same way; the run then fails unless the selected backend matches.
+// `selected` is data-renderer, set once at construction: it checks the launch choice, not per-frame backend changes
+// (a mid-run context loss that falls back to Canvas is not detected here).
 const quality = process.env.BENCH_QUALITY;
 const rendererPref = process.env.BENCH_RENDERER;
 if (rendererPref && !['webgl', 'canvas'].includes(rendererPref)) { console.error('BENCH_RENDERER must be webgl or canvas'); process.exit(2); }
@@ -41,8 +42,8 @@ const storedPrefs = { ...(quality ? { quality } : {}), ...(rendererPref ? { rend
 if (Object.keys(storedPrefs).length) await context.addInitScript((p) => localStorage.setItem('epoch-prefs', JSON.stringify(p)), storedPrefs);
 await startWorld(page);
 const drawn = await page.locator('canvas.canvas:not(.gl)').getAttribute('data-renderer');
-console.error(`renderer requested=${rendererPref ?? 'default'} drawn=${drawn}`);
-if (rendererPref && drawn !== rendererPref) { console.error(`renderer mismatch: requested ${rendererPref}, drawn ${drawn}`); await browser.close(); process.exit(1); }
+console.error(`renderer requested=${rendererPref ?? 'default'} selected=${drawn}`);
+if (rendererPref && drawn !== rendererPref) { console.error(`renderer mismatch: requested ${rendererPref}, selected ${drawn}`); await browser.close(); process.exit(1); }
 // the GL renderer of a fresh WebGL context (not the game canvas): shows whether this browser has a GPU or SwiftShader
 const renderer = await page.evaluate(() => {
   const g = document.createElement('canvas').getContext('webgl2');
@@ -109,7 +110,7 @@ await measure(closeFloor ? 'close-floor' : 'close');
 const bake = await page.locator('canvas.canvas:not(.gl)').getAttribute('data-bake-p95'); // Task 7 hook; absent before it
 const cpus = os.cpus();
 console.log(`machine=${cpus[0].model} cores=${cpus.length}`);
-console.log(`renderer=${renderer} launch=${gpu ? 'gpu (d3d11 flags)' : 'default'} requested=${rendererPref ?? 'default'} drawn=${drawn}`);
+console.log(`renderer=${renderer} launch=${gpu ? 'gpu (d3d11 flags)' : 'default'} requested=${rendererPref ?? 'default'} selected=${drawn}`);
 if (bake !== null) console.log(`bake p95=${bake} ms`);
 if (errors.length) console.log(`pageerrors=${errors.length} ${errors.slice(0, 3).join(' | ')}`);
 console.log(`profile=${profileName} ${profileName === 'phone' ? 'emulated (412×823, ×4 CPU)' : 'emulated desktop 1920×1080'}`);

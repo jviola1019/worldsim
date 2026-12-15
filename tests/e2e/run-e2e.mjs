@@ -1066,12 +1066,13 @@ async function glChecks() {
       // a blank or black GL canvas shows one colour (the #0d1424 clear or black): at least 16 colours and some spread
       check(`${label}: ${name} tier: the WebGL picture is not blank (screenshot)`, pic.colours >= 16 && pic.top < 0.85 && pic.sd > 10, `${pic.colours} colours, top colour ${pic.top.toFixed(2)}, sd ${pic.sd.toFixed(1)}`);
       if (name === 'close') {
-        // the sprite layers (animated, details, walkers, traffic, agents, armies, monsters) issue at most 8 draw calls at close
-        // zoom, with people drawn. The total (chunks included) is recorded, not capped: chunk packing is a later lever (Task 10)
+        // the sprite layers (animated, details, walkers, traffic, agents, armies, monsters) issue at most 16 draw calls at close
+        // zoom, with people drawn. Draws are texture-page switches in draw order, so the count depends on world state
+        // (4, 5 and 11 were seen; Task 10 ruling: the cap was 8, now 16). The total (chunks included) is recorded, not capped.
         const people = Number(await attr('data-people'));
         const spriteCalls = Number(await attr('data-gl-sprite-draws'));
         const closeCalls = Number(await attr('data-gl-draw-calls'));
-        check(`${label}: close tier: people are drawn on WebGL and the sprite layers issue ≤ 8 draw calls`, people > 0 && spriteCalls <= 8, `${people} people, ${spriteCalls} sprite draw calls, ${closeCalls} GL draw calls in total`);
+        check(`${label}: close tier: people are drawn on WebGL and the sprite layers issue ≤ 16 draw calls`, people > 0 && spriteCalls <= 16, `${people} people, ${spriteCalls} sprite draw calls, ${closeCalls} GL draw calls in total`);
       }
     }
     // resize: the GL canvas follows the 2D canvas (the same backing size), and the map stays painted at the new size
