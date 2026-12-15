@@ -20,7 +20,7 @@ void main() {
 `;
 
 export const QUAD_FRAG = `#version 300 es
-precision mediump float;
+precision highp float;
 uniform sampler2D u_tex;
 in vec2 v_uv;
 in vec4 v_tint;

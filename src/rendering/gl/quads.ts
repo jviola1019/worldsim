@@ -1,6 +1,6 @@
 /**
  * Round 11 WebGL: one instanced, textured-quad program for baked chunk images and sprites. Device px in (the caller
- * snaps world rects with snapRect), premultiplied blending, NEAREST sampling. Nothing calls this yet (Task 6).
+ * snaps world rects with snapRect), premultiplied blending, NEAREST sampling. QuadBatcher is used by GLBackend.
  */
 import { QUAD_FRAG, QUAD_VERT, linkProgram } from './shaders';
 
