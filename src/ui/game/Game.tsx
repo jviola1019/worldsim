@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Simulation } from '../../sim/simulation';
 import { SPEEDS } from '../../sim/simulation';
 import { Renderer } from '../../rendering/renderer';
-import { GLBackend, cachedProbe } from '../../rendering/gl/backend';
+import { GLBackend, cachedProbe, loseGL } from '../../rendering/gl/backend';
 import { pickBackend } from '../../rendering/gl/pick';
 import { InputHandler } from '../input';
 import { getAtlas, Icon } from '../shared';
@@ -290,6 +290,12 @@ export function Game({ sim, prefs, exit, replaceSim }: { sim: Simulation; prefs:
       gl?.dispose();
     };
   }, [sim, backend]);
+
+  // the GL context goes with its backend (a switch or an unmount); a new sim keeps the canvas, so keeps the context
+  useEffect(() => {
+    const el = backend === 'webgl' ? glRef.current : null;
+    return () => loseGL(el);
+  }, [backend]);
 
   useEffect(() => {
     if (renderer.current) renderer.current.showLabels = prefs.labels;

@@ -904,13 +904,42 @@ async function glChecks() {
     check(`${label}: a WebGL pref without WebGL2 falls back to Canvas`, (await attr('data-renderer')) === 'canvas', await attr('data-renderer'));
   } else {
     check(`${label}: the WebGL backend draws the map (data-renderer webgl, one GL canvas)`, (await attr('data-renderer')) === 'webgl' && (await page.locator('canvas.canvas.gl').count()) === 1, await attr('data-renderer'));
-    // far, mid and close: no chunk unpainted for 1 s, and the GL canvas issued draw calls
+    // the picture of the map (below the top HUD, above the dock), both canvases composited: a page screenshot, decoded in the page (a blob, so the
+    // app's img-src CSP does not apply). Colours are counted at 4 bits a channel; hash is FNV over the pixels.
+    const picture = async () => {
+      const png = await page.screenshot({ clip: { x: 0, y: 110, width: 1280, height: 520 } });
+      return page.evaluate(async (b64) => {
+        const bytes = Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0));
+        const bmp = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
+        const c = document.createElement('canvas');
+        c.width = bmp.width; c.height = bmp.height;
+        const g = c.getContext('2d', { willReadFrequently: true });
+        g.drawImage(bmp, 0, 0);
+        const d = g.getImageData(0, 0, c.width, c.height).data;
+        const seen = new Map();
+        let h = 2166136261, sum = 0, sum2 = 0, bg = 0, n = 0;
+        for (let i = 0; i < d.length; i += 4) {
+          const q = ((d[i] >> 4) << 8) | ((d[i + 1] >> 4) << 4) | (d[i + 2] >> 4); seen.set(q, (seen.get(q) ?? 0) + 1);
+          if (d[i] === 13 && d[i + 1] === 20 && d[i + 2] === 36) bg++; // #0d1424, the background
+          const l = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+          sum += l; sum2 += l * l; n++;
+          h = Math.imul(h ^ (d[i] | (d[i + 1] << 8) | (d[i + 2] << 16)), 16777619);
+        }
+        const mean = sum / n;
+        let top = 0; for (const v of seen.values()) top = Math.max(top, v);
+        return { colours: seen.size, top: top / n, sd: Math.sqrt(Math.max(0, sum2 / n - mean * mean)), bgShare: bg / n, hash: h >>> 0 };
+      }, png.toString('base64'));
+    };
+    // far, mid and close: no chunk unpainted for 1 s, the GL canvas issued draw calls, and the picture is not blank
     for (const [name, goal] of [['far', 2.0], ['mid', 8], ['close', 24]]) {
       await zoomTo(goal);
       await page.waitForTimeout(400);
       const samples = await sampleUnpainted(1000);
       const calls = Number(await attr('data-gl-draw-calls'));
       check(`${label}: ${name} tier: no unpainted chunk on WebGL (1 s), GL draws`, samples.length >= 3 && samples.every((s) => s === '0') && calls > 0, `tier ${await attr('data-tier')}, ${samples.length} samples, ${calls} GL draw calls`);
+      const pic = await picture();
+      // a blank or black GL canvas shows one colour (the #0d1424 clear or black): at least 16 colours and some spread
+      check(`${label}: ${name} tier: the WebGL picture is not blank (screenshot)`, pic.colours >= 16 && pic.top < 0.85 && pic.sd > 10, `${pic.colours} colours, top colour ${pic.top.toFixed(2)}, sd ${pic.sd.toFixed(1)}`);
     }
     // context loss: the 2D canvas carries the ground while lost (never blank), and the restore is handled within 1 s
     await page.evaluate(() => {
@@ -927,8 +956,31 @@ async function glChecks() {
     const restoredSamples = await sampleUnpainted(1000);
     const restored = await page.evaluate(() => window.__glRestored);
     check(`${label}: a lost WebGL context keeps the map painted, and the restore is handled within 1 s`, restored === 1 && [...lostSamples, ...restoredSamples].every((s) => s === '0'), `restored ${restored}, ${lostSamples.length + restoredSamples.length} samples`);
+    // the stale-texture guard on WebGL (the Canvas version is closeLayerChecks C, which reads 2D pixels): a second world is
+    // drawn, then the saved world is loaded at close zoom; its picture must differ from the second world's, and stay painted
+    await page.getByLabel('Menu').click();
+    await page.getByText('Leave to title').click();
+    await startWorld();
+    await zoomTo(24);
+    await page.waitForTimeout(800);
+    const second = await picture();
+    await page.getByLabel('Menu').click();
+    await page.getByText('Leave to title').click();
+    await page.getByText(/^Load|Continue|Saved worlds/).first().click();
+    await page.locator('.device-group').getByRole('button', { name: 'Load' }).first().click();
+    await page.waitForSelector('canvas.canvas:not(.gl)', { timeout: 60000 });
+    await page.waitForTimeout(500);
+    await zoomTo(24);
+    await page.waitForTimeout(800);
+    const loadedSamples = await sampleUnpainted(1500);
+    const loaded = await picture();
+    check(`${label}: WebGL: loading a save at close zoom draws nothing of the world before it (screenshot)`, loaded.hash !== second.hash && loaded.colours >= 16, `hash ${second.hash} → ${loaded.hash}, ${loaded.colours} colours`);
+    check(`${label}: WebGL: after the load, every chunk stays painted (1.5 s)`, loadedSamples.every((s) => s === '0'), `non-zero ${loadedSamples.filter((s) => s !== '0').length} of ${loadedSamples.length}`);
   }
-  check(`${label}: no console errors`, errors.length === 0, errors.slice(0, 3).join(' | '));
+  // WebKit: Playwright's own screenshot injects a stylesheet that the page CSP refuses (reproduced without the game), so
+  // that one message is not the game's; every other error counts
+  const gameErrors = errors.filter((e) => !/Refused to apply a stylesheet/.test(e));
+  check(`${label}: no console errors`, gameErrors.length === 0, gameErrors.slice(0, 3).join(' | '));
   await browser.close();
 }
 

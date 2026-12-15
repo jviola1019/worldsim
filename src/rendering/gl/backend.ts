@@ -17,6 +17,11 @@ export function cachedProbe(): GLProbe {
   return probe;
 }
 
+/** Releases a canvas's WebGL context, for a backend that is gone for good (a switch or an unmount, not a sim swap). */
+export function loseGL(canvas: HTMLCanvasElement | null): void {
+  canvas?.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext();
+}
+
 /** '#rrggbb' to 0..1 rgb (the clear colour). */
 function rgbOf(hex: string): [number, number, number] {
   const n = parseInt(hex.slice(1), 16);
@@ -39,11 +44,16 @@ export class GLBackend {
     this.lost = true;
   };
   private readonly onRestored = () => {
-    this.lost = false;
     // the old context's objects are gone: rebuild the program and buffers, and forget the textures
-    this.batcher = new QuadBatcher(this.gl);
-    this.textures.reset(this.gl);
-    this.sprites.reset(this.gl);
+    try {
+      this.batcher = new QuadBatcher(this.gl);
+      this.textures.reset(this.gl);
+      this.sprites.reset(this.gl);
+      this.lost = false;
+    } catch (err) {
+      // stays lost: the renderer keeps the CanvasSink fallback
+      console.error('WebGL context restored, but the backend could not be rebuilt; staying on Canvas:', err);
+    }
   };
 
   private constructor(private readonly canvas: HTMLCanvasElement, gl: WebGL2RenderingContext, atlas: Atlas) {
