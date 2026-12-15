@@ -2191,3 +2191,20 @@ The Chromium and WebKit runs include: `a lost WebGL context keeps the map painte
 - **Trade routes (GL mode only).** In Trade overlay mode the routes are 2D vector strokes drawn on the 2D canvas in `overlay.ts` `draw()`, during the overlay pass, before the GL sprite passes. In GL mode the 2D canvas sits above the GL canvas, so the routes appear above the GL walkers (a Task 7 ruling). In Canvas mode the order is unchanged: the walkers draw after the routes on the same canvas, so they stay above.
 - **Sprite batching.** A batch splits only on a texture change. The Task 7 commit title "one batch per layer" overstates this: it is 4 sprite draws for 7 layers at close (the count varies, see the flaky check above).
 - **Emulation is not a device.** The phone row is emulated on the host GPU. Real phone: pending.
+
+### Merge (2026-12-15)
+
+- Final whole-branch review (most capable model) of `961156f..6fc6a71`: "with fixes". The fix wave `505cc3a..ee6b31d`
+  made a throwing GL frame fall back to Canvas and keep the loop alive, stopped a loaded world from inheriting the
+  previous session's camera (the carry is keyed by the world's `createdAt|seed`), set the quad fragment shader to
+  `highp`, and aligned the docs with the data. Its scoped re-review found every finding addressed. Its gate: tsc 0,
+  vitest 123 files / 1313 passed + 1 expected fail, build 0, e2e Chromium 180/180 and WebKit 180/180 (single runs),
+  gl-diff all PASS, state hash unchanged.
+- CI green on `r11-webgl-art` at `ee6b31d` (run 49558762940: unit-tests, browser chromium, browser webkit), then on
+  `main` (49561183362), `round11` (49561184888) and the work branch (49561183258) after the fast-forward.
+- Pages: run 49563697466 built and deployed `ee6b31d`; the run triggered by the other branch's CI (49563572451) was
+  cancelled by the deploy concurrency group, as designed. The live bundle `assets/index-C8fFarBH.js` contains
+  `precision highp float`, `webgl2` and the readout's `draw p50`.
+- Left open (recorded, not blocking): no unit test drives `Renderer.frame`'s fallback or the frame-loop guard (the
+  extracted helper is tested; e2e covers the loop); a Branch shares its parent's camera key, so it resumes at the
+  parent's camera; after a fallback the dropped context is kept until unmount; real phone pending.
