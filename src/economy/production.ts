@@ -86,6 +86,11 @@ export function forageCapacity(sim: Sim, x: number, y: number, r: number): numbe
   return total;
 }
 
+/** Fish a city's fisheries land per year at full staff; a lighthouse in the city lifts it (BALANCE.lighthouseFishery). */
+export function fisheryYieldYear(fishPot: number, fishing: number, lighthouse: boolean): number {
+  return fishPot * BALANCE.fisheryYield * (1 + fishing) * (lighthouse ? 1 + BALANCE.lighthouseFishery : 1);
+}
+
 export function markSitesDirty(sim: Sim, sid: number): void {
   const s = sim.w.settlements.get(sid);
   if (s) s.sites = undefined;
@@ -295,7 +300,7 @@ export function settlementEconomy(sim: Sim, s: Settlement, civ: Civ, month: numb
     srcs.push({ yieldYear: sites.pastures * BALANCE.pastureYield * (1 + Math.max(0, caps.herding - 1)) * (0.45 + sites.pastureVeg / sites.pastures / 255) * clamp(1 + 0.5 * rain, 0.3, 1.2) * winter, labor: sites.pastures * BALANCE.pastureLabor * Math.max(0.05, 1 - mech * 0.8), seasonal: false, kind: 1 });
   }
   if (sites.fisheries > 0) {
-    srcs.push({ yieldYear: sites.fishPot * BALANCE.fisheryYield * (1 + caps.fishing), labor: sites.fisheries * BALANCE.fisheryLabor * Math.max(0.1, 1 - mech * 0.5), seasonal: false, kind: 2 });
+    srcs.push({ yieldYear: fisheryYieldYear(sites.fishPot, caps.fishing, s.bld[B.LIGHTHOUSE] > 0), labor: sites.fisheries * BALANCE.fisheryLabor * Math.max(0.1, 1 - mech * 0.5), seasonal: false, kind: 2 });
   }
   if (s.bld[B.GREENHOUSE] > 0) {
     srcs.push({ yieldYear: s.bld[B.GREENHOUSE] * 25000 * (1 + caps.biotech), labor: s.bld[B.GREENHOUSE] * 60 * Math.max(0.2, 1 - caps.automation), seasonal: false, kind: 3 });

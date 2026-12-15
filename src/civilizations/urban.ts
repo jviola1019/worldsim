@@ -759,7 +759,7 @@ export function rankCandidates<T extends { type: number; score: number; repair?:
   return [...cands].sort((a, b) => rank(b) - rank(a) || a.type - b.type);
 }
 
-function civHasBuilding(sim: Sim, civ: Civ, type: number): boolean {
+export function civHasBuilding(sim: Sim, civ: Civ, type: number): boolean {
   for (const id of civ.settlements) if ((sim.w.settlements.get(id)?.bld[type] ?? 0) > 0) return true;
   return false;
 }

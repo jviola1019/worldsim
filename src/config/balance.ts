@@ -125,6 +125,12 @@ export const BALANCE = {
   fisheryYield: 260,
   /** [S] Workers a fishery employs. */
   fisheryLabor: 90,
+  /** [S] Task 5 (art buildings): extra fishery output in a city with a lighthouse (a bonus, so x1.15). */
+  lighthouseFishery: 0.15,
+  /** [S] Task 5: a sea route costs this share of its base cost when either port city has a lighthouse (applied once). */
+  lighthouseSeaCost: 0.85,
+  /** [S] Task 5: a trade route costs this share when either nation on it has a mint (applied once, not per nation). */
+  mintTradeCost: 0.9,
   /** [S] Share of stored food lost per year at foodPreservation 0. */
   foodSpoilage: 0.35,
   /** [S] Target food reserve, in years of need. */

@@ -25,6 +25,9 @@ import { ensureRelation, revealAround } from '../civilizations/knowledge';
 import { atWarWith, hasTreaty } from '../politics/diplomacy';
 import { logEvent } from '../history/events';
 import { INFRA } from '../world/tilemap';
+import { B } from '../civilizations/buildingTypes';
+import { civHasBuilding } from '../civilizations/urban';
+import { BALANCE } from '../config/balance';
 
 /** Cost of shipping per tile relative to land transport. */
 const SEA_COST = 0.6;
@@ -191,7 +194,10 @@ export function tradeYearly(sim: Sim): Map<number, { exp: number; imp: number }>
       continue;
     }
     const eff = 1 - clamp(Math.max(a.caps.tradeEfficiency, b.caps.tradeEfficiency), 0, 0.9);
-    r.cost = (r.length / 10) * eff * (r.mode === 'sea' ? SEA_COST : 1);
+    // a lighthouse at either port cheapens a sea route; a mint in either nation cheapens any route (each applied once)
+    const lit = r.mode === 'sea' && (sa.bld[B.LIGHTHOUSE] > 0 || sb.bld[B.LIGHTHOUSE] > 0) ? BALANCE.lighthouseSeaCost : 1;
+    const mint = civHasBuilding(sim, a, B.MINT) || civHasBuilding(sim, b, B.MINT) ? BALANCE.mintTradeCost : 1;
+    r.cost = (r.length / 10) * eff * (r.mode === 'sea' ? SEA_COST : 1) * lit * mint;
     const gravity = Math.sqrt(Math.max(1, a.econ.gdp) * Math.max(1, b.econ.gdp)) / (1 + r.cost);
     r.capacity = gravity * 0.15;
     const tariff = (c: Civ) => (c.policies.trade === 'tariffs' ? 0.85 : 1);

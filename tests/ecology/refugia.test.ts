@@ -10,5 +10,5 @@ describe('hunting leaves refuge populations (regression: total ungulate extincti
     expect(alive).toBeGreaterThan(50);
     const civs = [...sim.w.civs.values()].filter((c) => c.alive);
     expect(civs.some((c) => c.techs.domestication?.known)).toBe(true);
-  }, 180000);
+  }, 240000); // measured alone: 81.96 s (task 5, 2026-12-15); 240 s is 2.9x, so load in the full run does not fail it
 });
