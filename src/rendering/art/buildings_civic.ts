@@ -1289,63 +1289,63 @@ export const CIVIC_BUILDING_SPRITES: SpriteSheet = {
   ),
   // ───────────────────── NEW CIVIC, COMMERCE AND TRANSPORT (art sub-project 2, mid tier: 8 × 8, no outlines) ─────────────────────
   'bld.FIRE_STATION.5': S(px(`
-    ..mm....
-    .mmmmm..
-    .tttttt.
-    ttLttLtt
-    tttttttt
-    tmmttmmt
-    tmmttmmt
-    ssssssss
+    mm......
+    NN......
+    NN......
+    NNtttttt
+    NNttLttt
+    NNtmmmmt
+    NNtmmmmt
+    NNssssss
   `)),
   'bld.FIRE_STATION.6': S(px(`
-    ...U....
-    ..mmm...
-    ..mNm...
-    MMMMMMMM
-    MNLNLNNM
-    MNNNNNNM
-    MMmmMMMM
+    ......mm
+    ......NN
+    ......NN
+    MMMMMMNN
+    MLMLMMNN
+    MmmmmMNN
+    MmmmmMNN
     MMMMMMMM
   `)),
   'bld.FIRE_STATION.7': S(px(`
-    ...G....
-    ..6666..
-    .66G666.
+    ......GG
+    ......66
+    ......66
     66666666
     6L6L6L66
-    66666666
-    6mm66mm6
+    6mmmm666
+    6mmmm666
     77777777
   `)),
   'bld.POLICE_STATION.5': S(px(`
-    ...o....
+    ...z....
     ..yyy...
     .yyyyy..
     tttttttt
     tLtLtLtt
     tttttttt
-    tttbbttt
+    tttyyttt
     ssssssss
   `)),
   'bld.POLICE_STATION.6': S(px(`
+    ...z....
     ..xxxx..
     ..xzzx..
-    ..xxxx..
-    MMMTTMMM
+    MMMMMMMM
     MNLNNLNM
     MNNNNNNM
-    MMMbbMMM
+    MMMyyMMM
     MMMMMMMM
   `)),
   'bld.POLICE_STATION.7': S(px(`
-    ...G....
+    ...z....
     ..yyyy..
     .yyzzyy.
     66666666
     6L6L6L66
     66666666
-    66GG6666
+    66yy6666
     77777777
   `)),
   'bld.LIGHTHOUSE.2': S(px(`
@@ -1389,24 +1389,24 @@ export const CIVIC_BUILDING_SPRITES: SpriteSheet = {
     LLLLLLLL
   `)),
   'bld.GUILD_HALL.3': S(px(`
-    ...TT...
     ..cccc..
     .cbbbbb.
     cbbbbbbb
-    eaeeeaee
-    eeeeeeee
-    eaeeebbe
+    eaeeeabb
+    eeeeeeTT
+    eaeeeeTT
+    eeebbeee
     tttttttt
   `)),
   'bld.GUILD_HALL.4': S(px(`
-    ...UU...
     ..tttt..
     .tttttt.
     tttttttt
-    taatttaa
-    tttttttt
-    taatttaa
+    taatttbb
+    ttttttTT
+    taatttTT
     tttbbttt
+    ssssssss
   `)),
   'bld.STOCK_EXCHANGE.4': S(px(`
     ...o....
@@ -1453,18 +1453,18 @@ export const CIVIC_BUILDING_SPRITES: SpriteSheet = {
     ..oOOo..
     .oooooo.
     tttttttt
-    tuttuttu
-    tttttttt
-    tttbbttt
+    tutoOout
+    tutooout
+    tuttttut
     ssssssss
   `)),
   'bld.MINT.3': S(px(`
-    ...o....
+    ...b....
     ..bbbb..
     .bbbbbb.
     eeeeeeee
-    eoeeeoee
-    eeeeeeee
+    eaeoOoea
+    eeeoooee
     eeebbeee
     dddddddd
   `)),
@@ -1473,8 +1473,8 @@ export const CIVIC_BUILDING_SPRITES: SpriteSheet = {
     .oOOOOo.
     tttttttt
     tLtLtLtt
-    tttttttt
-    tttoottt
+    tttoOott
+    tttoootu
     tttbbttt
     ssssssss
   `)),
@@ -1483,20 +1483,20 @@ export const CIVIC_BUILDING_SPRITES: SpriteSheet = {
     .....MM.
     oooooooo
     tttttttt
+    tttoOott
+    tttooott
     tLtLtLtt
-    tttttttt
-    tttbbttt
     ssssssss
   `)),
   'bld.MINT.6': S(px(`
-    ...oo...
-    ..oooo..
     ..LLLL..
     MMMMMMMM
     MNLNLNNM
-    MNoNNNNM
+    MNoOoNNM
+    MNoooNNM
     MNNNNNNM
     MMMMMMMM
+    LLLLLLLL
   `)),
   'bld.PLAZA.1': S(px(`
     utututut

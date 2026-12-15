@@ -455,7 +455,6 @@ export function planConstruction(sim: Sim, s: Settlement, civ: Civ): void {
   const parkTarget = Math.max(resDistricts / BALANCE.parkPerResidential, cityDistricts * PARK_SHARE[streetBand(tier)]);
   const parkGap = parkTarget > 0 ? Math.min(1, (parkTarget - s.bld[B.PARK]) / parkTarget) : 0;
   add(B.PARK, pop > BALANCE.parkMinPop && s.bld[B.PARK] < parkTarget ? 2.0 + 2 * parkGap : 0.7);
-  add(B.PLAZA, 1 + parkGap);
   // Regulated green space (round 7): a city below its era's park share sets aside one district in every
   // 1/share it develops as a park, ahead of other needs, as zoning rules do.
   const works = worksOf(s);
@@ -466,13 +465,11 @@ export function planConstruction(sim: Sim, s: Settlement, civ: Civ): void {
   add(B.OFFICE, 1 + caps.finance * 0.5 + pop / 300000 - s.bld[B.OFFICE] * 0.5);
   add(B.WAREHOUSE, 0.8);
   add(B.DATA_CENTER, 1 + caps.computing * 0.3);
-  // public safety: a fire station per 50,000 people, less those built; a police station where unrest is high
-  add(B.FIRE_STATION, 1 + pop / 50000 - s.bld[B.FIRE_STATION] * 0.9);
-  add(B.POLICE_STATION, 1 + s.unrest * 4 - s.bld[B.POLICE_STATION] * 0.9);
-  add(B.GUILD_HALL, 1 + caps.crafts);
-  // one stock exchange and one mint per nation, in its largest city and capital respectively
-  if (isLargestCity(sim, civ, s) && !civHasBuilding(sim, civ, B.STOCK_EXCHANGE)) add(B.STOCK_EXCHANGE, 1.5);
-  if (s.capital && !civHasBuilding(sim, civ, B.MINT)) add(B.MINT, 1.5);
+  for (const w of newTypeWants({
+    pop, unrest: s.unrest, fireStations: s.bld[B.FIRE_STATION], policeStations: s.bld[B.POLICE_STATION], crafts: caps.crafts,
+    largestCity: isLargestCity(sim, civ, s), capital: s.capital, nationHasExchange: civHasBuilding(sim, civ, B.STOCK_EXCHANGE),
+    nationHasMint: civHasBuilding(sim, civ, B.MINT), harbourOrFishery: s.bld[B.HARBOR] > 0 || s.bld[B.FISHERY] > 0, parkGap,
+  })) add(w.type, w.score);
   // seat of government
   if (s.capital) {
     if (s.bld[B.PALACE] === 0) add(B.PALACE, 4);
@@ -492,7 +489,6 @@ export function planConstruction(sim: Sim, s: Settlement, civ: Civ): void {
   if (caps.nuclearWeapons > 0 && sim.w.laws.advancedWeapons && s.capital) add(B.SILO, 1 + civ.personality.caution);
   // transport
   if (caps.navalTier >= 2 && s.coastal) add(B.HARBOR, 2 + civ.personality.trade - s.bld[B.HARBOR] * 1.5);
-  if (s.bld[B.HARBOR] > 0 || s.bld[B.FISHERY] > 0) add(B.LIGHTHOUSE, 1.2);
   if (caps.railTier >= 1) add(B.STATION, 2);
   if (caps.airTier >= 2) add(B.AIRPORT, 2);
   // one launch site per nation, in a large city (not necessarily the capital); priority grows with
@@ -712,6 +708,41 @@ function obsoleteSite(sim: Sim, s: Settlement, civ: Civ): number | null {
     if (d2 > bestD) { bestD = d2; best = i; }
   });
   return best;
+}
+
+export interface NewTypeWantInput {
+  pop: number;
+  unrest: number;
+  fireStations: number;
+  policeStations: number;
+  crafts: number;
+  largestCity: boolean;
+  capital: boolean;
+  nationHasExchange: boolean;
+  nationHasMint: boolean;
+  harbourOrFishery: boolean;
+  parkGap: number;
+}
+
+/**
+ * Planner wants for the seven new building types (art sub-project 2). The formulas are the brief's; the planner's add()
+ * still applies each type's unlock, minPop and max. Pinned by tests/civilizations/newBuildingWants.test.ts.
+ */
+export function newTypeWants(i: NewTypeWantInput): { type: number; score: number }[] {
+  const wants: { type: number; score: number }[] = [
+    // public safety: a fire station per 50,000 people, less those built; a police station where unrest is high
+    { type: B.FIRE_STATION, score: 1 + i.pop / 50000 - i.fireStations * 0.9 },
+    { type: B.POLICE_STATION, score: 1 + i.unrest * 4 - i.policeStations * 0.9 },
+    { type: B.GUILD_HALL, score: 1 + i.crafts },
+    { type: B.PLAZA, score: 1 + i.parkGap },
+  ];
+  // one stock exchange and one mint per nation, in its largest city and capital respectively
+  if (i.largestCity && !i.nationHasExchange) wants.push({ type: B.STOCK_EXCHANGE, score: 1.5 });
+  if (i.capital && !i.nationHasMint) wants.push({ type: B.MINT, score: 1.5 });
+  // harbour and fishery planning both require s.coastal (ports and fisheries are only planned there), and the 'coast'
+  // placement in findSite then finds a coast tile for the lighthouse.
+  if (i.harbourOrFishery) wants.push({ type: B.LIGHTHOUSE, score: 1.2 });
+  return wants;
 }
 
 /** Types whose wants rank below every farm while a town is hungry (ruling A, extending R-C1). */
