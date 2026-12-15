@@ -55,7 +55,10 @@ export function civEconomyYearly(sim: Sim, civ: Civ, exportsValue: number, impor
   // --- government
   const capacity = clamp01(0.15 + civ.inst.capacity * 0.6 + civ.caps.adminCapacity * 0.05);
   const cons = acc.cons;
-  const inv = acc.inv;
+  // a stock exchange in the nation lifts investment once, however many it holds (Task 6). Applied where investment is
+  // first read, so revenue, growth, credit and the investment line all see the same figure.
+  const exchange = civHasBuilding(sim, civ, B.STOCK_EXCHANGE) ? 1 + BALANCE.exchangeInvestment : 1;
+  const inv = acc.inv * exchange;
   const servicesVA = acc.services;
   const baseIncome = cons + inv + servicesVA * 0.4;
   const revenue = Math.max(0, civ.taxRate * baseIncome * capacity * (1 + civ.caps.taxEfficiency * 0.3) * (1 - civ.corruption * 0.6));
@@ -130,9 +133,7 @@ export function civEconomyYearly(sim: Sim, civ: Civ, exportsValue: number, impor
   // a financial crisis depresses private demand (C and I); GDP stays the exact sum of its components
   const crisisDrag = civ.crisis > 0 ? 0.92 : 1;
   const C = cons * crisisDrag;
-  // a stock exchange in the nation lifts investment once, however many it holds (Task 6)
-  const exchange = civHasBuilding(sim, civ, B.STOCK_EXCHANGE) ? 1 + BALANCE.exchangeInvestment : 1;
-  const I = inv * crisisDrag * exchange;
+  const I = inv * crisisDrag;
   const gdp = C + I + G + NX + dInv;
   const e = civ.econ;
   e.growth = prevGdp > 0 ? gdp / prevGdp - 1 : 0;

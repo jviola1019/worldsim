@@ -69,8 +69,11 @@ describe('a guild hall lifts workshop and smithy output in its own city', () => 
   it('a guild hall in another city does not lift this city\'s workshop', () => {
     const { sim, s, civ } = developedCity('guild-other-city');
     s.bld.fill(0);
-    s.bld[B.WORKSHOP] = 3;
+    s.bld[B.WORKSHOP] = 1000;
+    // the same discarded warm-up month as the other tests, then a plain-vs-plain check on unchanged state
+    monthOutput(sim, s, civ, [Good.GOODS]);
     const plain = monthOutput(sim, s, civ, [Good.GOODS]);
+    expect(monthOutput(sim, s, civ, [Good.GOODS])).toBeCloseTo(plain, 6);
     const other = [...civ.settlements].map((id) => sim.w.settlements.get(id)).find((o) => o && o !== s);
     expect(other).toBeDefined();
     other!.bld[B.GUILD_HALL] = 1;
@@ -182,3 +185,58 @@ function capacityOf(sim: Simulation, r: TradeRoute): number {
   expect(r.capacity).toBeGreaterThan(0);
   return r.capacity;
 }
+
+/**
+ * Two nations from the same seed, identical in every way but the exchange. Each is run for several years on the same
+ * constant inputs, so any difference is the exchange's alone. The exchange must not make the nation look poorer to
+ * the growth and credit rules: its investment is in the same income base that growth is read from (Task 6 fix round 1).
+ */
+const STEADY_YEARS = 8;
+function steadyNation(seed: string, exchange: boolean): { sim: Simulation; civ: Civ } {
+  const { sim, s, civ } = developedCity(seed);
+  clearExchanges(sim, civ);
+  if (exchange) s.bld[B.STOCK_EXCHANGE] = 1;
+  return { sim, civ };
+}
+
+function steadyRun(sim: Simulation, civ: Civ): { inflation: number; creditDelta: number; invShare: number } {
+  civ.caps.currency = Math.max(1, civ.caps.currency);
+  civ.caps.finance = 0.5;
+  let creditDelta = 0;
+  for (let y = 0; y < STEADY_YEARS; y++) {
+    civ.acc.cons = 1000;
+    civ.acc.inv = 500;
+    civ.acc.services = 200;
+    civ.acc.prod.fill(0);
+    civ.acc.use.fill(0);
+    civ.acc.want.fill(0);
+    civ.crisis = 0;
+    civ.debt = 0;
+    civ.treasury = 1e9;
+    const credit = civ.credit;
+    civEconomyYearly(sim, civ, 0, 0);
+    creditDelta = civ.credit - credit;
+  }
+  return { inflation: civ.inflation, creditDelta, invShare: civ.econ.investment / Math.max(1, civ.econ.gdp) };
+}
+
+describe('an exchange does not distort the growth and credit rules', () => {
+  it('an exchange nation and its identical twin without one have the same inflation and credit direction', () => {
+    const plain = steadyNation('steady-twin', false);
+    const ex = steadyNation('steady-twin', true);
+    const p = steadyRun(plain.sim, plain.civ);
+    const e = steadyRun(ex.sim, ex.civ);
+    expect(e.inflation).toBeCloseTo(p.inflation, 3);
+    expect(Math.sign(e.creditDelta)).toBe(Math.sign(p.creditDelta));
+  });
+
+  it('an exchange nation invests a share of output at least as large as its twin, so its research factor is not lower', () => {
+    const plain = steadyNation('steady-research', false);
+    const ex = steadyNation('steady-research', true);
+    const p = steadyRun(plain.sim, plain.civ);
+    const e = steadyRun(ex.sim, ex.civ);
+    // the research factor (research.ts, adoption step): 0.5 + clamp01(investment / gdp * 4); mirrored here because it is local
+    const factor = (share: number): number => 0.5 + Math.min(1, Math.max(0, share * 4));
+    expect(factor(e.invShare)).toBeGreaterThanOrEqual(factor(p.invShare));
+  });
+});
