@@ -1070,9 +1070,11 @@ async function glChecks() {
         // zoom, with people drawn. Draws are texture-page switches in draw order, so the count depends on world state
         // (4, 5 and 11 were seen; Task 10 ruling: the cap was 8, now 16). The total (chunks included) is recorded, not capped.
         const people = Number(await attr('data-people'));
-        const spriteCalls = Number(await attr('data-gl-sprite-draws'));
+        // a missing or non-numeric hook fails the check (Number('') is 0, which would pass the cap)
+        const spriteRaw = await canvas.getAttribute('data-gl-sprite-draws');
+        const spriteCalls = spriteRaw === null || spriteRaw.trim() === '' ? NaN : Number(spriteRaw);
         const closeCalls = Number(await attr('data-gl-draw-calls'));
-        check(`${label}: close tier: people are drawn on WebGL and the sprite layers issue ≤ 16 draw calls`, people > 0 && spriteCalls <= 16, `${people} people, ${spriteCalls} sprite draw calls, ${closeCalls} GL draw calls in total`);
+        check(`${label}: close tier: people are drawn on WebGL and the sprite layers issue ≤ 16 draw calls`, people > 0 && Number.isFinite(spriteCalls) && spriteCalls <= 16, `${people} people, ${spriteCalls} sprite draw calls, ${closeCalls} GL draw calls in total`);
       }
     }
     // resize: the GL canvas follows the 2D canvas (the same backing size), and the map stays painted at the new size
