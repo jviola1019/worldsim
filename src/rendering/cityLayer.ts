@@ -9,8 +9,10 @@ import { TILE } from './camera';
 import type { Atlas } from './atlas';
 import { BLDF, type TileMap } from '../world/tilemap';
 import { BUILDINGS } from '../civilizations/buildings';
-import { blockContext, composeBlock, blockSignature, isDetailTile, streetColor, STREET_COLORS, BLOCK, type BlockContext, type BlockPlan, type Feature } from './cityBlocks';
+import { blockContext, composeBlock, blockSignature, isDetailTile, streetColor, STREET_COLORS, BLOCK, HOME_KINDS, type BlockContext, type BlockPlan, type Feature } from './cityBlocks';
 import { hash3 } from '../core/rng';
+import { closeBuildingId, closeLotId, lotFacing, tileFacing } from './art/closeArt';
+import { BUILDING_KEY_BY_ID, type BuildingKey } from '../civilizations/buildingTypes';
 
 /** Detail pixels per map art pixel. */
 export const DETAIL = 4;
@@ -153,6 +155,12 @@ export class BlockPainter {
   drawLandmark(ctx: CanvasRenderingContext2D, i: number, ox: number, oy: number): boolean {
     const m = this.sim.w.map;
     if (m.bldFlags[i] & BLDF.PART || !isDetailTile(m, i) || BUILDINGS[m.bld[i]].footprint !== 2) return false;
+    const hand = closeBuildingId(this.atlas, BUILDING_KEY_BY_ID[m.bld[i]], m.bldFlags[i] & BLDF.TIER_MASK, tileFacing(m, i));
+    if (hand) {
+      // a hand-drawn 64×64 (+16) grid at 1:1, its anchor on the bottom centre of the 2×2 footprint
+      this.atlas.draw(ctx, hand, ox + BLOCK, oy + 2 * BLOCK - 1, 0, this.ownerColor(i), false, true);
+      return true;
+    }
     const id = this.spriteIdFor(i);
     const spr = id ? this.atlas.get(id, this.ownerColor(i), true) : undefined;
     if (!spr) return false;
@@ -174,7 +182,7 @@ export class BlockPainter {
     const cx = blockContext(this.sim, i);
     if (!cx) return false;
     if (BUILDINGS[cx.b].footprint === 2) { this.plaza(ctx, ox, oy); return true; }
-    this.drawPlan(ctx, this.plans.of(i, cx), ox, oy, cx.color, cx.tier, x, y, this.spriteIdFor(i));
+    this.drawPlan(ctx, this.plans.of(i, cx), ox, oy, cx.color, cx.tier, x, y, this.spriteIdFor(i), BUILDING_KEY_BY_ID[cx.b]);
     return true;
   }
 
@@ -234,7 +242,7 @@ export class BlockPainter {
   }
 
   /** Paint one composed block at (ox, oy) in detail pixels. Also used by the aerial photo. */
-  drawPlan(ctx: CanvasRenderingContext2D, plan: BlockPlan, ox: number, oy: number, color: string | undefined, tier: number, x: number, y: number, mapSpriteId?: string): void {
+  drawPlan(ctx: CanvasRenderingContext2D, plan: BlockPlan, ox: number, oy: number, color: string | undefined, tier: number, x: number, y: number, mapSpriteId?: string, key?: BuildingKey): void {
     ctx.fillStyle = plan.ground;
     ctx.fillRect(ox, oy, BLOCK, BLOCK);
     for (const s of plan.streets) {
@@ -296,6 +304,12 @@ export class BlockPainter {
         continue;
       }
       if (l.mapSprite && mapSpriteId) {
+        const hand = key ? closeBuildingId(this.atlas, key, tier, lotFacing(plan, l)) : null;
+        if (hand) {
+          // the district's hand-drawn building at 1:1, standing on its grounds
+          this.atlas.draw(ctx, hand, ox + l.x + (l.w >> 1), oy + l.y + l.h - 1, 0, color, false, true);
+          continue;
+        }
         // the district's own map sprite at double size, standing on its grounds
         const spr = this.atlas.get(mapSpriteId, color, true);
         if (spr) {
@@ -304,7 +318,8 @@ export class BlockPainter {
           continue;
         }
       }
-      this.atlas.draw(ctx, l.sprite, ox + l.x + (l.w >> 1), oy + l.y + l.h - 1, 0, color, false, true);
+      const home = HOME_KINDS.has(l.kind) ? closeLotId(this.atlas, l.sprite, lotFacing(plan, l)) : l.sprite;
+      this.atlas.draw(ctx, home, ox + l.x + (l.w >> 1), oy + l.y + l.h - 1, 0, color, false, true);
       // a pool in some modern back yards, a parked car by modern homes
       const h = hash3(x * 32 + l.x, y * 32 + l.y, 7);
       if (l.kind === 'house' && tier >= 6 && h % 4 === 0 && l.w >= 9) this.atlas.draw(ctx, 'lot.pool.0', ox + l.x + 2, oy + l.y + 3);

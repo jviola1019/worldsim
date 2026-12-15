@@ -7,6 +7,7 @@
  *   npm run sprites:sheet -- --prefix veh. --out tools/output/veh.png
  *   npm run sprites:sheet -- --tint #3a7bd5   (team colour slots tinted with that colour)
  *   npm run sprites:sheet -- --painters       -> docs/images/sprites/painters.png (32-px terrain painters, every terrain x edge masks)
+ *   npm run sprites:sheet -- --ground grass   -> a 32-px tile of grass, sand (desert) or snow painted behind each sprite
  *
  * Node only: sprites go through the same DOM-free rasterizer the game atlas
  * uses (src/rendering/art/raster.ts), labels use tools/pixel-font.ts and the
@@ -24,7 +25,7 @@ import { SPORTS_VENUES } from '../src/rendering/art/select';
 import { CLOSE_PX, paintTile } from '../src/rendering/painters/index';
 import { overviewRgb } from '../src/rendering/painters/terrain';
 import { silhouetteRects, SILHOUETTE_OUTLINE } from '../src/rendering/silhouette';
-import { TERRAIN } from '../src/world/terrain';
+import { TERRAIN, T, type TerrainId } from '../src/world/terrain';
 
 const args = process.argv.slice(2);
 const opt = (name: string): string | undefined => {
@@ -37,6 +38,17 @@ const TINT = opt('--tint');
 const SPLIT = args.includes('--split');
 
 const SCALE = Number(opt('--scale') ?? 3); // sprite magnification
+const GROUND = opt('--ground');
+/** --ground: the painted 32-px tile behind each sprite (the sprite stands on its bottom centre, at the sheet's scale). */
+const GROUND_TERRAIN: Record<string, TerrainId> = { grass: T.GRASS as TerrainId, sand: T.DESERT as TerrainId, snow: T.SNOW as TerrainId };
+if (GROUND !== undefined && !(GROUND in GROUND_TERRAIN)) {
+  console.error(`--ground must be grass, sand or snow (got '${GROUND}')`);
+  process.exit(1);
+}
+const GROUND_IMG = GROUND !== undefined ? paintTile(GROUND_TERRAIN[GROUND], 0, 0, 0) : undefined;
+const TILE_PX = CLOSE_PX * SCALE;
+/** Height of a cell's sprite box: the sprite, or the ground tile when that is taller. */
+const boxH = (d: { h: number }): number => (GROUND_IMG ? Math.max(d.h * SCALE, TILE_PX) : d.h * SCALE);
 const LABEL = 2; // font magnification
 const SHEET_W = 1680;
 const PAD = 10;
@@ -127,7 +139,7 @@ function cellSize(id: string): [number, number] {
   const frames = Math.min(d.frames.length, 4);
   const fw = frames * d.w * SCALE + (frames - 1) * 6;
   const label = textWidth(id) * LABEL;
-  return [Math.max(fw, label, 64) + PAD * 2, d.h * SCALE + FONT_H * LABEL + PAD * 3];
+  return [Math.max(fw, label, 64, GROUND_IMG ? TILE_PX : 0) + PAD * 2, boxH(d) + FONT_H * LABEL + PAD * 3];
 }
 
 function layout(groupIds: string[]): { sections: Section[]; height: number } {
@@ -178,14 +190,25 @@ function render(groupIds: string[], out: string): void {
     for (const c of sec.cells) {
       const d = ALL_SPRITES[c.id];
       const spriteH = d.h * SCALE;
+      const box = boxH(d);
       // checkerboard so transparency and dark outlines both read
-      for (let y = c.y; y < c.y + spriteH + PAD * 2; y++)
+      for (let y = c.y; y < c.y + box + PAD * 2; y++)
         for (let x = c.x; x < c.x + c.w; x++) {
           const chk = (Math.floor((x - c.x) / (SCALE * 2)) + Math.floor((y - c.y) / (SCALE * 2))) % 2;
           const v = chk ? 92 : 104;
           fill(x, y, 1, 1, [v, v + 10, v + 4]);
         }
-      fill(c.x, c.y + spriteH + PAD * 2, c.w, c.h - spriteH - PAD * 2, [30, 36, 52]);
+      fill(c.x, c.y + box + PAD * 2, c.w, c.h - box - PAD * 2, [30, 36, 52]);
+      if (GROUND_IMG) {
+        // the ground tile at close-zoom scale, its bottom centre on the sprite's (sprites stand on the bottom of the box)
+        const tx = c.x + Math.floor((c.w - TILE_PX) / 2), ty = c.y + PAD + box - TILE_PX;
+        for (let y = 0; y < CLOSE_PX; y++)
+          for (let x = 0; x < CLOSE_PX; x++) {
+            const o = (y * CLOSE_PX + x) * 4;
+            fill(tx + x * SCALE, ty + y * SCALE, SCALE, SCALE, [GROUND_IMG.data[o], GROUND_IMG.data[o + 1], GROUND_IMG.data[o + 2]]);
+          }
+      }
+      const top = c.y + PAD + box - spriteH;
       const img = rasterizeSprite(d, team);
       const frames = Math.min(d.frames.length, 4);
       const fwTotal = frames * d.w * SCALE + (frames - 1) * 6;
@@ -195,11 +218,11 @@ function render(groupIds: string[], out: string): void {
           for (let x = 0; x < d.w; x++) {
             const o = (y * img.width + f * d.w + x) * 4;
             if (!img.data[o + 3]) continue;
-            fill(ox + x * SCALE, c.y + PAD + y * SCALE, SCALE, SCALE, [img.data[o], img.data[o + 1], img.data[o + 2]]);
+            fill(ox + x * SCALE, top + y * SCALE, SCALE, SCALE, [img.data[o], img.data[o + 1], img.data[o + 2]]);
           }
         ox += d.w * SCALE + 6;
       }
-      drawText(px, W, H, c.id, c.x + Math.floor((c.w - textWidth(c.id) * LABEL) / 2), c.y + spriteH + PAD * 2 + 4, LABEL, [230, 230, 236]);
+      drawText(px, W, H, c.id, c.x + Math.floor((c.w - textWidth(c.id) * LABEL) / 2), c.y + box + PAD * 2 + 4, LABEL, [230, 230, 236]);
       if (d.frames.length > 1) drawText(px, W, H, `${d.frames.length}f`, c.x + 3, c.y + 3, 1, [255, 240, 150]);
     }
   }

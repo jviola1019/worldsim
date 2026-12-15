@@ -208,6 +208,15 @@ export const RAMPS: Readonly<Record<Material, readonly string[]>> = {
   ocean: ['#0e2449', '#173f78', '#1d4f8c', '#2b6cb0', '#3584c4'],
 };
 
+/**
+ * Palette keys whose colour is the darkest shade of a material ramp (style bible §6). They are the only keys a close
+ * sprite may use on its silhouette edge, and the shadow keys of its 2-px hard shadow. Keys with no palette letter are absent.
+ */
+export function outlineKeys(): ReadonlySet<string> {
+  const darkest = new Set(Object.values(RAMPS).map((r) => r[0].toLowerCase()));
+  return new Set(Object.keys(PALETTE).filter((k) => darkest.has(PALETTE[k].toLowerCase())));
+}
+
 /** Shade i of a material ramp as [r, g, b] (0-255). Index 0 is the darkest. */
 export function shade(m: Material, i: number): [number, number, number] {
   return hexToRgb(RAMPS[m][i]);

@@ -18,6 +18,9 @@ import { FrameStats } from './frameStats';
 import { drawOps, networkOps, radiationOf, RADIATION_TINT, smogColor, smogOf, type NetOp } from './networks';
 import type { Quality } from './quality';
 import { markPainted } from './gl/canvasVersion';
+import { closeBuildingId, tileFacing } from './art/closeArt';
+import { BUILDING_KEY_BY_ID } from '../civilizations/buildingTypes';
+import { BUILDINGS } from '../civilizations/buildings';
 
 /** Placeholder scale of the map sprites at close zoom (sub-project 2 replaces them with 32-px art). */
 const SPRITE_SCALE = 4;
@@ -298,8 +301,13 @@ export class CloseLayer {
       const ox = (e.x - x0) * CLOSE_PX, oy = (e.y - y0) * CLOSE_PX + DPAD;
       if (e.nature) this.stamp(ctx, e.nature, undefined, false, ox, oy);
       else if (e.bld && !e.city && !(m.bldFlags[e.i] & BLDF.PART)) {
-        const id = this.spriteIdFor(e.i);
-        if (id) this.stamp(ctx, id, this.ownerColor(e.i), true, ox, oy);
+        // a hand-drawn 32×32 (+16) grid at 1:1 when the atlas has one; the 2-tile types keep today's sprite
+        const hand = BUILDINGS[e.bld].footprint === 1 ? closeBuildingId(this.atlas, BUILDING_KEY_BY_ID[e.bld], m.bldFlags[e.i] & BLDF.TIER_MASK, tileFacing(m, e.i)) : null;
+        if (hand) this.atlas.draw(ctx, hand, ox + CLOSE_PX / 2, oy + CLOSE_PX - 1, 0, this.ownerColor(e.i), false, true);
+        else {
+          const id = this.spriteIdFor(e.i);
+          if (id) this.stamp(ctx, id, this.ownerColor(e.i), true, ox, oy);
+        }
       }
     }
     // 3. city blocks of the district tiles (and the plazas of 2×2 parts)

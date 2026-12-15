@@ -1,20 +1,20 @@
 {
  "generated": "2026-12-15",
  "totals": {
-  "srcFiles": 190,
-  "srcLines": 48994,
-  "testFiles": 123,
-  "testCases": 964
+  "srcFiles": 194,
+  "srcLines": 49158,
+  "testFiles": 124,
+  "testCases": 981
  },
  "folders": [
   {
    "name": "rendering",
-   "files": 67,
-   "lines": 22169,
+   "files": 71,
+   "lines": 22333,
    "deps": {
+    "world": 19,
+    "civilizations": 17,
     "sim": 27,
-    "world": 18,
-    "civilizations": 13,
     "core": 15,
     "population": 1,
     "ecology": 2,
@@ -790,6 +790,30 @@
    "about": "Close-up city lot sprites (round 6): lot.<kind>.<band>.<variant> and street props (lot.tree.n, lot.fence.h/v, lot.hedge.h/v, lot.pool.0, lot.car.h/v.n, lot.bench.0, lot.lamp.0, lot.fountain.0)."
   },
   {
+   "path": "src/rendering/art/close_civic.ts",
+   "folder": "rendering",
+   "lines": 7,
+   "about": "Close-zoom building art (art part 1): hand-drawn bld32.<TYPE>.<tier>.<facing> grids."
+  },
+  {
+   "path": "src/rendering/art/close_housing.ts",
+   "folder": "rendering",
+   "lines": 7,
+   "about": "Close-zoom building art (art part 1): hand-drawn bld32.<TYPE>.<tier>.<facing> grids."
+  },
+  {
+   "path": "src/rendering/art/close_industry.ts",
+   "folder": "rendering",
+   "lines": 7,
+   "about": "Close-zoom building art (art part 1): hand-drawn bld32.<TYPE>.<tier>.<facing> grids."
+  },
+  {
+   "path": "src/rendering/art/closeArt.ts",
+   "folder": "rendering",
+   "lines": 105,
+   "about": "Close-zoom art (art part 1): keys, facing, the hand-drawn fallback resolver and the style-bible lint."
+  },
+  {
    "path": "src/rendering/art/effects_disaster.ts",
    "folder": "rendering",
    "lines": 340,
@@ -810,13 +834,13 @@
   {
    "path": "src/rendering/art/index.ts",
    "folder": "rendering",
-   "lines": 47,
+   "lines": 53,
    "about": "Sprite registry: merges every sheet into one id -> SpriteDef map."
   },
   {
    "path": "src/rendering/art/palette.ts",
    "folder": "rendering",
-   "lines": 247,
+   "lines": 256,
    "about": "EPOCH master palette."
   },
   {
@@ -894,13 +918,13 @@
   {
    "path": "src/rendering/cityLayer.ts",
    "folder": "rendering",
-   "lines": 339,
+   "lines": 354,
    "about": "Close-up block helpers (round 6, generalized in round 11 Task 7)."
   },
   {
    "path": "src/rendering/closeLayer.ts",
    "folder": "rendering",
-   "lines": 331,
+   "lines": 339,
    "about": "The close layer (round 11 Task 7): at close zoom every tile is drawn at 32 px (CLOSE_PX), not only the city districts."
   },
   {
@@ -1847,6 +1871,11 @@
    "about": "Round 7: streets and parks at real-world rates, homes in many forms past huts and caves, traffic from demand over street capacity, and highways on simulated roads."
   },
   {
+   "path": "tests/rendering/closeArt.test.ts",
+   "cases": 17,
+   "about": "Art part 1, Task 1: close-art plumbing."
+  },
+  {
    "path": "tests/rendering/closeLayer.test.ts",
    "cases": 16,
    "about": "Round 11 Foundations, Task 7: the close layer draws every tile at 32 px."
@@ -2205,7 +2234,7 @@
   },
   {
    "path": "tools/contact-sheet.ts",
-   "lines": 321,
+   "lines": 344,
    "about": "Labelled contact sheet of EVERY registered sprite (all frames), grouped by family, for visual review of the pixel art."
   },
   {

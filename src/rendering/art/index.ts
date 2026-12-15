@@ -18,6 +18,9 @@ import { HOUSING_VARIANT_SPRITES } from './buildings_housing';
 import { ERA_VEHICLE_SPRITES } from './vehicles_era';
 import { CHARACTER_SPRITES } from './characters';
 import { CITY_LOT_SPRITES } from './city_lots';
+import { CLOSE_HOUSING_SPRITES } from './close_housing';
+import { CLOSE_CIVIC_SPRITES } from './close_civic';
+import { CLOSE_INDUSTRY_SPRITES } from './close_industry';
 
 /** Every sheet, in registration order (also used by tests to detect duplicate ids). */
 export const SPRITE_SHEETS: Readonly<Record<string, SpriteSheet>> = {
@@ -35,6 +38,9 @@ export const SPRITE_SHEETS: Readonly<Record<string, SpriteSheet>> = {
   venues: BUILDING_VENUE_SPRITES,
   icons: ICON_SPRITES,
   cityLots: CITY_LOT_SPRITES,
+  closeHousing: CLOSE_HOUSING_SPRITES,
+  closeCivic: CLOSE_CIVIC_SPRITES,
+  closeIndustry: CLOSE_INDUSTRY_SPRITES,
 };
 
 export const ALL_SPRITES: SpriteSheet = Object.assign({}, ...Object.values(SPRITE_SHEETS)) as SpriteSheet;
