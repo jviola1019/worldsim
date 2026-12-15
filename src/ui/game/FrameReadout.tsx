@@ -5,7 +5,7 @@ import type { QualityPref } from '../../rendering/quality';
 
 /**
  * Settings: Show frame rate. The fps is what the screen presents (rAF deltas, so it cannot exceed the refresh rate);
- * the draw p95 is the renderer's own frame() time, and the graphics quality is shown as text (Low, or Low (auto)).
+ * the draw p50 and p95 are the renderer's own frame() times, the renderer names what draws, and the graphics quality is shown as text (Low, or Low (auto)).
  * Refreshes once a second; not announced (it changes every second).
  */
 export function FrameReadout({ renderer, mode }: { renderer: { current: Renderer | null }; mode: QualityPref }) {
@@ -23,7 +23,7 @@ export function FrameReadout({ renderer, mode }: { renderer: { current: Renderer
     const tick = () => {
       const s = renderer.current?.stats;
       const q = renderer.current?.quality;
-      if (s) setText(`${formatFrameReadout(presented.fps(), s.p95())} · quality ${q === 'low' ? 'Low' : 'High'}${mode === 'auto' ? ' (auto)' : ''}`);
+      if (s) setText(`${formatFrameReadout(presented.fps(), s.p50(), s.p95(), renderer.current?.backend ?? 'canvas')} · quality ${q === 'low' ? 'Low' : 'High'}${mode === 'auto' ? ' (auto)' : ''}`);
     };
     tick();
     const id = setInterval(tick, 1000);

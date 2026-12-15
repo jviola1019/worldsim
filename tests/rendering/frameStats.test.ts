@@ -47,9 +47,10 @@ describe('FrameStats', () => {
 });
 
 describe('formatFrameReadout', () => {
-  it('shows presented fps and the draw p95, one decimal each', () => {
-    expect(formatFrameReadout(59.94, 3.2)).toBe('59.9 fps · draw p95 3.2 ms');
-    expect(formatFrameReadout(0, 0)).toBe('0.0 fps · draw p95 0.0 ms');
+  it('shows presented fps, the draw p50 and p95, and the renderer, one decimal each', () => {
+    expect(formatFrameReadout(59.94, 12.34, 21.06, 'webgl')).toBe('59.9 fps · draw p50 12.3 ms, p95 21.1 ms · WebGL');
+    expect(formatFrameReadout(59.94, 12.34, 21.06, 'canvas')).toMatch(/ · Canvas$/);
+    expect(formatFrameReadout(0, 0, 0, 'canvas')).toBe('0.0 fps · draw p50 0.0 ms, p95 0.0 ms · Canvas');
   });
 });
 

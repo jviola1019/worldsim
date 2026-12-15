@@ -99,7 +99,7 @@ export class PassTimes {
   }
 }
 
-/** The frame-rate readout line: presented fps (from rAF deltas) and the renderer's draw-time p95. */
-export function formatFrameReadout(fps: number, drawP95: number): string {
-  return `${fps.toFixed(1)} fps · draw p95 ${drawP95.toFixed(1)} ms`;
+/** The frame-rate readout line: presented fps (from rAF deltas), the draw-time p50 and p95, and the renderer drawing. */
+export function formatFrameReadout(fps: number, p50: number, p95: number, backend: 'webgl' | 'canvas'): string {
+  return `${fps.toFixed(1)} fps · draw p50 ${p50.toFixed(1)} ms, p95 ${p95.toFixed(1)} ms · ${backend === 'webgl' ? 'WebGL' : 'Canvas'}`;
 }

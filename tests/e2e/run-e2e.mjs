@@ -925,6 +925,38 @@ async function glReducedBody(browser, label) {
   check(`${label}: no console errors`, errors.length === 0, errors.slice(0, 3).join(' | '));
 }
 
+// Settings → Show frame rate: the readout names the draw p50, p95, the renderer drawing the frame, and the quality
+async function frameReadoutCheck() {
+  const label = 'frame readout';
+  const browser = await engine.launch();
+  try {
+    const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+    page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+    await page.goto(url);
+    await page.getByRole('button', { name: 'Settings' }).click();
+    await page.getByLabel('Show frame rate').check();
+    await page.getByRole('button', { name: 'Back' }).click();
+    await page.getByText('New world').first().click();
+    await page.getByRole('slider', { name: 'Start in era' }).fill('6');
+    await page.getByRole('button', { name: 'Create world' }).click();
+    await page.getByRole('dialog', { name: /^Start in the/ }).getByRole('button', { name: /^Start in/ }).click();
+    await page.waitForSelector('canvas.canvas:not(.gl)', { timeout: 60000 });
+    if (await page.getByText('Skip').count()) await page.getByText('Skip').click();
+    await page.waitForFunction(() => /\S/.test(document.querySelector('.frame-readout')?.textContent ?? ''), null, { timeout: 15000 });
+    const text = (await page.locator('.frame-readout').textContent()) ?? '';
+    const shape = /^\d+\.\d fps · draw p50 \d+\.\d ms, p95 \d+\.\d ms · (WebGL|Canvas) · quality /;
+    check(`${label}: the readout shows fps, draw p50 and p95, the renderer and the quality`, shape.test(text), text);
+    const word = text.match(/ · (WebGL|Canvas) · /)?.[1].toLowerCase();
+    const hook = await page.locator('canvas.canvas:not(.gl)').getAttribute('data-renderer');
+    check(`${label}: the renderer word agrees with data-renderer`, !!word && word === hook, `readout ${word}, data-renderer ${hook}`);
+    check(`${label}: no console errors`, errors.length === 0, errors.slice(0, 3).join(' | '));
+  } finally {
+    await browser.close();
+  }
+}
+
 async function glChecks() {
   const label = 'webgl';
   const browser = await engine.launch();
@@ -1207,6 +1239,13 @@ async function glChecks() {
   await browser.close();
 }
 
+if (process.env.ONLY === 'readout') {
+  // the frame readout check alone: ONLY=readout node tests/e2e/run-e2e.mjs
+  await frameReadoutCheck();
+  const f = results.filter((r) => !r.ok).length;
+  console.log(`\n${results.length - f}/${results.length} checks passed`);
+  process.exit(f ? 1 : 0);
+}
 if (process.env.ONLY === 'gl') {
   // the GL checks alone (faster iteration): ONLY=gl node tests/e2e/run-e2e.mjs
   await glChecks();
@@ -1227,6 +1266,7 @@ await closeLayerChecks();
 await tiersNoFlicker();
 await glChecks();
 await glReducedCheck();
+await frameReadoutCheck();
 await run('reduced', { viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
 const failed = results.filter((r) => !r.ok).length;
 console.log(`\n${results.length - failed}/${results.length} checks passed`);

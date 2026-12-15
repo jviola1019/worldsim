@@ -62,6 +62,8 @@ export class Renderer {
   quality: Quality = 'high';
   /** Frame times of the last 600 frames; the readout and the data-frame-* hooks read it. */
   stats = new FrameStats();
+  /** What draws the frame now: WebGL only while the GL context exists and is not lost (a lost context paints on 2D). */
+  get backend(): 'webgl' | 'canvas' { return this.gl && !this.gl.lost ? 'webgl' : 'canvas'; }
   /** Work time per render pass (the data-pass-ms hook, tier-bench's breakdown). */
   private passes = new PassTimes();
   private statsPublishedAt = -Infinity;
