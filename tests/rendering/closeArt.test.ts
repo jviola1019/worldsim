@@ -148,6 +148,30 @@ function scene(bx: number, by: number, dx: number, dy: number): string[] {
   return rows;
 }
 
+/** Renders a canvas: body cells outlined ('h') on their edge and light ('j') inside, shadow cells as SHADOW_KEY. */
+function renderScene(w: number, h: number, body: (x: number, y: number) => boolean, shadow: (x: number, y: number) => boolean): string[] {
+  const rows: string[] = [];
+  for (let y = 0; y < h; y++) {
+    let r = '';
+    for (let x = 0; x < w; x++) {
+      if (body(x, y)) r += body(x - 1, y) && body(x + 1, y) && body(x, y - 1) && body(x, y + 1) ? 'j' : 'h';
+      else r += shadow(x, y) ? SHADOW_KEY : '.';
+    }
+    rows.push(r);
+  }
+  return rows;
+}
+
+/** The true 2 px hard cast down-right of a body: shadow where the body shifted by (2, 2) is not body. */
+function castFrom(body: (x: number, y: number) => boolean, w: number, h: number): string[] {
+  return renderScene(w, h, body, (x, y) => !body(x, y) && body(x - 2, y - 2));
+}
+
+/** A plinth: rows 0-2 span x 0-3 and row 3 spans x 0-5, so the bottom row protrudes 2 px past the rows above. */
+const plinthBody = (x: number, y: number) => x >= 0 && y >= 0 && ((y <= 2 && x <= 3) || (y === 3 && x <= 5));
+/** A notched silhouette: a 6×6 block with an inset porch missing from its top right. */
+const notchBody = (x: number, y: number) => x >= 0 && y >= 0 && x <= 5 && y <= 5 && !(x >= 3 && y <= 1);
+
 describe('lintCloseSprite', () => {
   const shade = outlineKeys();
   const lint = (def: SpriteDef, limits = LIMITS) => lintCloseSprite('bld32.TEST.0.front', def, limits);
@@ -173,10 +197,10 @@ describe('lintCloseSprite', () => {
   });
   it('flags a shadow up or left of the body', () => {
     // the same box with its shadow offset up and left
-    expect(lint(S(scene(2, 2, -2, -2)))).toEqual(expect.arrayContaining([expect.stringMatching(/sits up or left/)]));
+    expect(lint(S(scene(2, 2, -2, -2)))).toEqual(expect.arrayContaining([expect.stringMatching(/2 px cast/)]));
   });
   it('flags a shadow that is not on the right and bottom silhouette', () => {
-    expect(lint(S(scene(0, 0, 2, 0)))).toEqual(expect.arrayContaining([expect.stringMatching(/right and bottom/)]));
+    expect(lint(S(scene(0, 0, 2, 0)))).toEqual(expect.arrayContaining([expect.stringMatching(/2 px cast/)]));
   });
   it('flags a detached shadow: pieces at the body\'s corners, not along its right and bottom sides', () => {
     // a 4×4 body at (0..3, 0..3) with a 2×2 shadow beside its top-right and another beside its bottom-left
@@ -189,7 +213,18 @@ describe('lintCloseSprite', () => {
       'SS.....',
       '.......',
     ].map((r) => r.replace(/S/g, SHADOW_KEY));
-    expect(lint(S(rows))).toEqual(expect.arrayContaining([expect.stringMatching(/right and bottom/)]));
+    expect(lint(S(rows))).toEqual(expect.arrayContaining([expect.stringMatching(/2 px cast/)]));
+  });
+  it('passes a plinth: a bottom row that protrudes 2 px past the rows above, with its true 2 px cast', () => {
+    expect(lint(S(castFrom(plinthBody, 8, 8)))).toEqual([]);
+  });
+  it('passes a notched silhouette (an inset porch) with its true 2 px cast', () => {
+    expect(lint(S(castFrom(notchBody, 9, 9)))).toEqual([]);
+  });
+  it('flags a 1-px-thin shadow along a long edge (coverage under 75 %)', () => {
+    const body = (x: number, y: number) => x >= 0 && y >= 0 && x <= 7 && y <= 7;
+    const rows = renderScene(10, 10, body, (x, y) => x === 8 && y >= 2 && y <= 7);
+    expect(lint(S(rows))).toEqual(expect.arrayContaining([expect.stringMatching(/2 px cast/)]));
   });
   it('flags a shadow 1 px wide', () => {
     expect(lint(S(scene(0, 0, 1, 1)))).toEqual(expect.arrayContaining([expect.stringMatching(/2 px/)]));

@@ -83,86 +83,57 @@ export function closeBuildingId(atlas: { has(id: string): boolean }, key: Buildi
   return null;
 }
 
-/** True when the covered flags form one unbroken run of at least 2 that ends at the last item (the shadow's silhouette). */
-function trailingRun(cov: boolean[]): boolean {
-  let t = 0;
-  for (let i = cov.length - 1; i >= 0 && cov[i]; i--) t++;
-  return t >= 2 && cov.filter(Boolean).length === t;
-}
-
-/** Lengths of the runs of `hit` pixels that end at a transparent (or out of bounds) pixel, along rows or columns. */
-function edgeRuns(frame: readonly string[], w: number, h: number, hit: (x: number, y: number) => boolean, along: 'x' | 'y'): number[] {
-  const out: number[] = [];
-  const at = (x: number, y: number) => (y >= 0 && y < h && x >= 0 && x < w ? frame[y]?.[x] ?? '.' : '.');
-  const lines = along === 'x' ? h : w; // rows are scanned along x, columns along y
-  const len = along === 'x' ? w : h;
-  for (let line = 0; line < lines; line++) {
-    let run = 0;
-    for (let k = 0; k <= len; k++) {
-      const x = along === 'x' ? k : line, y = along === 'x' ? line : k;
-      if (k < len && hit(x, y)) { run++; continue; }
-      if (run && at(x, y) === '.') out.push(run);
-      run = 0;
-    }
-  }
-  return out;
-}
+/** The fraction of the ideal 2 px cast that must be shadow-keyed (a stepped or notched silhouette may leave a few cells bare). */
+const CAST_COVERAGE = 0.75;
 
 /**
  * Style-bible checks on one sprite: returns the broken rules (empty when it passes).
- * Shadow rule (§2): the close-tier shadow is SHADOW_KEY, a 2-px hard shadow down-right. A sprite must have one, on the
- * right and on the bottom silhouette, every run on those edges at least 2 px long, and the shadow's centroid must not sit
- * up or left of the body's. Shortcut: the centroid test is coarse; a deliberately asymmetric silhouette may need a person.
+ * Shadow rule (§2): the close-tier shadow is SHADOW_KEY, a hard cast down-right. Per frame, the ideal cast is the body
+ * shifted by (2, 2) minus the body, clipped to the sprite. At least CAST_COVERAGE of it must be shadow, and every shadow
+ * cell must lie in the body shifted by (1 or 2, 1 or 2): nothing may fall outside a 1–2 px down-right cast.
  */
 export function lintCloseSprite(id: string, def: SpriteDef, limits: { maxW: number; maxH: number }): string[] {
   const problems: string[] = [];
   const outline = outlineKeys();
   const badKeys = new Set<string>();
-  let opaque = 0, team = 0, edge = false, shadowAny = false, rightOk = false, bottomOk = false, thin = false, direction = false;
+  let opaque = 0, team = 0, edge = false, shadowAny = false, coverageFail = false, outsideFail = false;
   for (const frame of def.frames) {
     const cell = (x: number, y: number) => (y >= 0 && y < def.h && x >= 0 && x < def.w ? frame[y]?.[x] ?? '.' : '.');
-    const shadow: [number, number][] = [], body: [number, number][] = [];
+    const isBody = (x: number, y: number) => {
+      const c = cell(x, y);
+      return c !== '.' && c !== SHADOW_KEY;
+    };
+    let ideal = 0, hit = 0, outside = 0, shadowHere = false;
     for (let y = 0; y < def.h; y++)
       for (let x = 0; x < def.w; x++) {
         const ch = cell(x, y);
+        // the ideal cast: a cell that is not body but lies where the body shifted by (2, 2) reaches (may be transparent)
+        if (!isBody(x, y) && isBody(x - 2, y - 2)) {
+          ideal++;
+          if (ch === SHADOW_KEY) hit++;
+        }
         if (ch === '.') continue;
         if (!(ch in PALETTE)) { badKeys.add(ch); continue; }
         opaque++;
         if ((TEAM_KEYS as readonly string[]).includes(ch)) team++;
         const open = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => cell(x + dx, y + dy) === '.');
         if (open && !outline.has(ch) && ch !== SHADOW_KEY) edge = true;
-        (ch === SHADOW_KEY ? shadow : body).push([x, y]);
+        if (ch === SHADOW_KEY) {
+          shadowHere = true;
+          const inCast = [1, 2].some((dx) => [1, 2].some((dy) => isBody(x - dx, y - dy)));
+          if (!inCast) outside++;
+        }
       }
-    const isShadow = (x: number, y: number) => cell(x, y) === SHADOW_KEY;
-    if (shadow.length) {
-      shadowAny = true;
-      // down-right, along the silhouette: the shadow sits against the body's right side on its lowest rows, and against
-      // its bottom on its rightmost columns; every covered row or column is in that unbroken run (no detached pieces)
-      const rightmost = new Map<number, number>(), lowest = new Map<number, number>();
-      for (const [x, y] of body) {
-        rightmost.set(y, Math.max(rightmost.get(y) ?? -1, x));
-        lowest.set(x, Math.max(lowest.get(x) ?? -1, y));
-      }
-      const rightCov = [...rightmost.keys()].sort((a, b) => a - b).map((y) => cell(rightmost.get(y)! + 1, y) === SHADOW_KEY);
-      const bottomCov = [...lowest.keys()].sort((a, b) => a - b).map((x) => cell(x, lowest.get(x)! + 1) === SHADOW_KEY);
-      if (trailingRun(rightCov)) rightOk = true;
-      if (trailingRun(bottomCov)) bottomOk = true;
-      const right = edgeRuns(frame, def.w, def.h, isShadow, 'x');
-      const bottom = edgeRuns(frame, def.w, def.h, isShadow, 'y');
-      if ([...right, ...bottom].some((n) => n < 2)) thin = true;
-      if (body.length) {
-        const mean = (ps: [number, number][], a: 0 | 1) => ps.reduce((s, p) => s + p[a], 0) / ps.length;
-        if (mean(shadow, 0) - mean(body, 0) < -0.5 || mean(shadow, 1) - mean(body, 1) < -0.5) direction = true;
-      }
-    }
+    if (shadowHere) shadowAny = true;
+    if (shadowHere && (ideal === 0 || hit / ideal < CAST_COVERAGE)) coverageFail = true;
+    if (outside) outsideFail = true;
   }
   if (badKeys.size) problems.push(`${id}: unknown palette key ${[...badKeys].map((k) => `'${k}'`).join(' ')}`);
   if (edge) problems.push(`${id}: an edge pixel is not an outline or shadow key (use the darkest ramp shade)`);
   if (!shadowAny) problems.push(`${id}: no 2 px hard shadow (shadow key ${SHADOW_KEY} down-right)`);
   else {
-    if (!rightOk || !bottomOk) problems.push(`${id}: the shadow must run on the right and bottom silhouette`);
-    if (thin) problems.push(`${id}: the shadow is 1 px wide where it should be 2 px`);
-    if (direction) problems.push(`${id}: the shadow sits up or left of the body (light comes from the top left)`);
+    if (coverageFail) problems.push(`${id}: the shadow does not match a 2 px cast down-right of the body (need ${CAST_COVERAGE * 100}% of the cast)`);
+    if (outsideFail) problems.push(`${id}: shadow falls outside a 1–2 px down-right cast of the body`);
   }
   if (def.w > limits.maxW || def.h > limits.maxH) problems.push(`${id}: size ${def.w}x${def.h} is over the limit ${limits.maxW}x${limits.maxH}`);
   if ((def.ax ?? Math.floor(def.w / 2)) !== Math.floor(def.w / 2) || (def.ay ?? def.h - 1) !== def.h - 1)
