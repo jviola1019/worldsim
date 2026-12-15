@@ -4,6 +4,7 @@ import type { Simulation } from '../../sim/simulation';
 import { SPEEDS } from '../../sim/simulation';
 import { Renderer } from '../../rendering/renderer';
 import { GLBackend, cachedProbe, loseGL } from '../../rendering/gl/backend';
+import { setCarriedView, takeCarriedView, worldKey } from './carry';
 import { pickBackend } from '../../rendering/gl/pick';
 import { InputHandler } from '../input';
 import { getAtlas, Icon } from '../shared';
@@ -37,13 +38,6 @@ import { DEFAULT_PERSON, handLabel, nextOneAfterTap, showsPersonPicker } from '.
 import type { PersonChoice } from '../../population/bands';
 
 export type Sheet = 'none' | 'inspect' | 'history' | 'stats' | 'laws' | 'menu' | 'overlays' | 'civs' | 'feed';
-
-/** The camera of the last map mount. Settings sits between two mounts, so a renderer switch carries the view across. */
-let carried: { x: number; y: number; zoom: number; backend: string } | null = null;
-/** A new world opens at the whole-world view, not at the last camera. */
-export function forgetCarriedCamera(): void {
-  carried = null;
-}
 
 interface Toast {
   id: number;
@@ -135,13 +129,13 @@ export function Game({ sim, prefs, exit, replaceSim }: { sim: Simulation; prefs:
     const hudEl = document.querySelector('.hud-top');
     if (hudObserver && hudEl) hudObserver.observe(hudEl);
     r.cam.fitWorld(sim.w.map.w, sim.w.map.h);
-    // a renderer switch (Settings between two mounts) keeps the view; anything else opens the whole world
-    if (carried && carried.backend !== backend) {
-      r.cam.x = carried.x;
-      r.cam.y = carried.y;
-      r.cam.zoom = carried.zoom;
+    // a renderer switch of the same world (Settings between two mounts) keeps the view; anything else opens the whole world
+    const carry = takeCarriedView(worldKey(sim.w.meta), backend);
+    if (carry) {
+      r.cam.x = carry.x;
+      r.cam.y = carry.y;
+      r.cam.zoom = carry.zoom;
     }
-    carried = null;
     window.addEventListener('resize', resize);
     window.addEventListener('orientationchange', resize);
     const selectAt = (sx: number, sy: number) => {
@@ -259,7 +253,12 @@ export function Game({ sim, prefs, exit, replaceSim }: { sim: Simulation; prefs:
         guard.idle();
         r.quality = mode === 'auto' ? guard.level : mode;
       }
-      r.frame(dt);
+      // the loop is rescheduled even when a frame throws (the error still surfaces), so the game never freezes
+      try {
+        r.frame(dt);
+      } finally {
+        raf = requestAnimationFrame(loop);
+      }
       uiTimer += dt;
       if (uiTimer > 0.25) {
         uiTimer = 0;
@@ -271,7 +270,6 @@ export function Game({ sim, prefs, exit, replaceSim }: { sim: Simulation; prefs:
         sim.syncRng();
         store.autosave(sim.w, r.thumbnail()).catch(() => toast('Autosave failed — storage may be full', true));
       }
-      raf = requestAnimationFrame(loop);
     };
     // the first frame waits for the sprite overrides, for at most 2 s (code sprites stand in for any still loading)
     let alive = true;
@@ -286,7 +284,7 @@ export function Game({ sim, prefs, exit, replaceSim }: { sim: Simulation; prefs:
       window.removeEventListener('resize', resize);
       hudObserver?.disconnect();
       window.removeEventListener('orientationchange', resize);
-      carried = { x: r.cam.x, y: r.cam.y, zoom: r.cam.zoom, backend };
+      setCarriedView({ world: worldKey(sim.w.meta), x: r.cam.x, y: r.cam.y, zoom: r.cam.zoom, backend });
       gl?.dispose();
     };
   }, [sim, backend]);
