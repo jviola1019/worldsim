@@ -12,11 +12,11 @@ describe('explorers', () => {
   // within 40 years (it still meets 10 more nations). Re-measured over 36 worlds (0 to 35): a world both logs an
   // exploration and gains more than 2 contacts in 30 of 36 before the change and 29 of 36 after. The no-exploration
   // count moved from 1 of 36 worlds to 6 of 36, so the 'rate unchanged' claim of the first note was wrong; the contact
-  // count held. The test asks it of at least half of worlds 0 to 7 (5 of 8 after the change).
-  // Task 5 (lighthouse fishery bonus, lighthouseFishery 0.15): the same criterion over all 36 worlds fell from 29 of 36
-  // (the three new coefficients neutral: sea cost 1, fishery 0, mint 1) to 28 of 36 (real values), one world, within
-  // the 2-world rule pre-registered for this change. Worlds 0 to 7 went from 4 of 8 to 3 of 8, so the threshold of 4
-  // became 3 (this commit; the 36-world counts are in task-5-report.md).
+  // count held. Task 5 (lighthouse fishery bonus, lighthouseFishery 0.15) lowered the threshold from 4 to 3 of worlds
+  // 0 to 7 (this commit). The test asks at least 3 of worlds 0 to 7, which equals the measured 3 of 8, so there is no
+  // margin. The evidence is the 36-world rate: 28 of 36 with the real coefficients against 29 of 36 neutral (sea 1,
+  // fishery 0, mint 1; one world, within the pre-registered 2-world rule; details in task-5-report.md). The next history
+  // change that moves a world will trip this test and calls for a new 36-world re-measure, not a quiet threshold change.
   it('island sailors go exploring and meet other nations (most worlds)', () => {
     let ok = 0;
     for (let i = 0; i < 8; i++) {

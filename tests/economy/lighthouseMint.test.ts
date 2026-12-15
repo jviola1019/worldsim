@@ -7,7 +7,8 @@ import { describe, it, expect } from 'vitest';
 import { makeSim } from '../helpers';
 import { B } from '../../src/civilizations/buildingTypes';
 import { tradeYearly } from '../../src/economy/trade';
-import { fisheryYieldYear } from '../../src/economy/production';
+import { fisheryYieldYear, getSites, markSitesDirty, settlementEconomy } from '../../src/economy/production';
+import { Good } from '../../src/world/resources';
 import { atWarWith, hasTreaty } from '../../src/politics/diplomacy';
 import { BALANCE } from '../../src/config/balance';
 import { GOOD_COUNT } from '../../src/world/resources';
@@ -93,6 +94,37 @@ describe('fisheries', () => {
     const lit = fisheryYieldYear(1.2, 0.3, true);
     expect(plain).toBeGreaterThan(0);
     expect(lit / plain).toBeCloseTo(1 + BALANCE.lighthouseFishery, 9);
+  });
+});
+
+describe('the lighthouse reaches the fishery through the settlement economy', () => {
+  it('a city with a lighthouse gets lighthouseFishery more fish a month than the same city without (everything else equal)', () => {
+    // a developed world; the largest settlement gets one fishery on a free tile. The same city is measured twice,
+    // with the lighthouse off and on. Food demand is unbounded (national stock at zero) so the fishery runs at full staff.
+    const sim = makeSim('lh-wire', 96, (c) => { c.settings.startEra = 7; });
+    sim.runYears(2);
+    const s = [...sim.w.settlements.values()].filter((x) => sim.w.civs.get(x.civId)?.alive).sort((p, q) => q.pop - p.pop)[0]!;
+    const civ = sim.w.civs.get(s.civId)!;
+    const m = sim.w.map;
+    let tile = -1;
+    m.forRadius(s.x, s.y, 4, (i) => { if (tile < 0 && m.settle[i] === s.id && !m.bld[i]) tile = i; });
+    expect(tile).toBeGreaterThanOrEqual(0);
+    m.bld[tile] = B.FISHERY;
+    s.bld[B.FISHERY] = 1;
+    markSitesDirty(sim, s.id);
+    const foodMonth = (): number => {
+      civ.stock[Good.FOOD] = 0;
+      civ.acc.prod[Good.FOOD] = 0;
+      settlementEconomy(sim, s, civ, 0);
+      return civ.acc.prod[Good.FOOD];
+    };
+    const plain = foodMonth();
+    s.bld[B.LIGHTHOUSE] = 1;
+    const lit = foodMonth();
+    // the fishery's full-staff output a month, from the same sites the economy reads (not from the function under test)
+    const fishMonth = getSites(sim, s).fishPot * BALANCE.fisheryYield * (1 + civ.caps.fishing) / 12;
+    expect(fishMonth).toBeGreaterThan(0);
+    expect(lit - plain).toBeCloseTo(BALANCE.lighthouseFishery * fishMonth, 6);
   });
 });
 
