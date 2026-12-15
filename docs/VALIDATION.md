@@ -2151,8 +2151,8 @@ all 4 shots at or under 0.5 %
 
 What the residuals are (stated, not hidden):
 
-- **The far and mid residuals (0.313 %, 0.345 %) are 2D-layer compositing, mostly label text.** A diagnostic with a transparent 2D canvas gave 0.051 % far and 0.002 % mid. It was not kept, so Canvas-mode text is unchanged. The diagnostic's numbers are recorded here; the code is not in the repo.
-- **The far control drift came from sim state differing at equal step counts between sessions.** In the Task 8 review the far Canvas-vs-Canvas control drifted 0.27 to 0.29 %. In this run it was 0.000 %. The cause is not root-caused and is open.
+- **The far and mid residuals (0.313 %, 0.345 %) are 2D-layer compositing, mostly label text.** A diagnostic with the Canvas-mode 2D canvas transparent gave 0.051 % far and 0.002 % mid. It was a reverted local diagnostic from Task 8, not reproducible from a commit; its numbers are recorded in the notes of `docs/data/round11/webgl/gl-diff.txt`. It was not kept, so Canvas-mode text is unchanged.
+- **Far control drift (open).** Observed: in the Task 8 review, two Canvas sessions reached different sim states at equal step counts, and the far Canvas-vs-Canvas control drifted 0.27 to 0.29 %. In this run the far control was 0.000 %. The reason is not known. It is open, and a possible browser-loop determinism gap is one hypothesis, not a finding.
 - **Sim-running frames are not compared pixel for pixel.** The gate compares paused frames only.
 
 ### Gate (Step 3)
@@ -2162,10 +2162,10 @@ What the residuals are (stated, not hidden):
 | `npx tsc --noEmit` | exit 0 |
 | `npx vitest run --maxWorkers=4` (full, from `C:\Users\jviol\Downloads\worldsim`) | `Test Files 121 passed (121)`; `Tests 1302 passed | 1 expected fail (1303)`; 893.95 s. Full output in the session scratchpad, not in the repo. |
 | `npm run build` (tsc, `sprites:export`, vite build) | exit 0 |
-| e2e Chromium (`URL=http://localhost:4197/ node tests/e2e/run-e2e.mjs`) | run 1: **179/180** (one FAIL, below); run 2: **180/180** |
+| e2e Chromium (`URL=http://localhost:4197/ node tests/e2e/run-e2e.mjs`) | first run **179/180** (one FAIL, the sprite check, below); rerun **180/180**. Not a clean pass on one run. |
 | e2e WebKit (`BROWSER=webkit`) | **180/180** (one run) |
 | a11y Chromium (`node tests/e2e/run-a11y.mjs`) | **88/88**, 0 moderate or minor findings |
-| a11y WebKit (`BROWSER=webkit`) | run 1: 86/87 (one FAIL, below); run 2: **88/88**, 0 moderate or minor |
+| a11y WebKit (`BROWSER=webkit`) | first run **86/87** (one FAIL, the focus check, below); rerun **88/88**, 0 moderate or minor |
 | `node tools/viewports.mjs` | 6 of 6 OK: 0 off-screen, 0 errors, 0 small targets, 0 text under 12 px, 0 contrast below AA |
 | `node benchmarks/gl-diff.mjs` | exit 0; above |
 | `npx tsx scripts/state-hash.ts` | matches baseline; above |
@@ -2174,7 +2174,7 @@ What the residuals are (stated, not hidden):
 
 **Flaky checks (rerun once, both runs reported):**
 
-- **Chromium e2e, `webgl: close tier: ... sprite layers issue ≤ 8 draw calls`.** Run 1 FAIL: 153 people, **11** sprite draw calls (79 GL draw calls in total). Run 2 PASS: 175 people, **5** sprite draw calls (69 total). The count is the number of texture-page switches among the sprites drawn that frame, and it depends on the world state at the moment of the read. It is **not a structural bound**: the ≤ 8 threshold is a guess that held in the Task 7 and Task 8 runs (4 at close) and failed once here. Open: either make the check read a fixed state or drop the cap to a recorded number, as the chunk total already is. Not changed in this task.
+- **Chromium e2e, `webgl: close tier: ... sprite layers issue ≤ 8 draw calls` (now ≤ 16, see the ruling above).** Run 1 FAIL: 153 people, **11** sprite draw calls (79 GL draw calls in total). Run 2 PASS: 175 people, **5** sprite draw calls (69 total). The count is the number of texture-page switches among the sprites drawn that frame, and it depends on the world state at the moment of the read. It is **not a structural bound**: the ≤ 8 threshold is a guess that held in the Task 7 and Task 8 runs (4 at close) and failed once here. **Ruling (controller, Task 10 fix round 1):** the cap of 8 was a Task 7 call and is state-dependent, so the check is now ≤ 16 and keeps its count in the message. Spec asks only for "few draw calls". **Cost:** a batching regression between 9 and 16 sprite draws goes unflagged; the count is still printed in every run (the chunk total too). After the change, the GL e2e group ran on both engines: Chromium `20/20 checks passed` (sprite draws 3, 129 people) and WebKit `20/20 checks passed` (sprite draws 3, 135 people).
 - **WebKit a11y, `phone: keyboard focus is visible on every stop`.** Run 1 FAIL: an off-screen stop, `SELECT` "Decree a mission" (in the Inspector, `src/ui/panels/Inspector.tsx`). Run 2 PASS 88/88. The same signature was seen once before (VALIDATION §R11 owner decisions, 2026-12-14) and was passed on rerun then too. The check names the off-screen control, so this is recorded, not hidden.
 
 ### Context loss (spec Validation 5)
@@ -2184,6 +2184,6 @@ The Chromium and WebKit runs include: `a lost WebGL context keeps the map painte
 ### Facts for the record
 
 - **Aurora draw order.** In GL mode the aurora is the last GL pass, so it sits under weather, fx and marks. In Canvas mode it is drawn in the screen layer as before.
-- **Trade routes.** In Trade overlay mode, trade routes sit above walkers (a Task 7 ruling).
+- **Trade routes (GL mode only).** In Trade overlay mode the routes are 2D vector strokes drawn on the 2D canvas in `overlay.ts` `draw()`, during the overlay pass, before the GL sprite passes. In GL mode the 2D canvas sits above the GL canvas, so the routes appear above the GL walkers (a Task 7 ruling). In Canvas mode the order is unchanged: the walkers draw after the routes on the same canvas, so they stay above.
 - **Sprite batching.** A batch splits only on a texture change. The Task 7 commit title "one batch per layer" overstates this: it is 4 sprite draws for 7 layers at close (the count varies, see the flaky check above).
 - **Emulation is not a device.** The phone row is emulated on the host GPU. Real phone: pending.

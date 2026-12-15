@@ -2323,7 +2323,7 @@
   },
   {
    "path": "benchmarks/tier-bench.mjs",
-   "lines": 119,
+   "lines": 120,
    "about": "Frame-time bench per zoom tier (far, mid, close) on a Large (256²) world in era 10, Fast speed then normal."
   }
  ],

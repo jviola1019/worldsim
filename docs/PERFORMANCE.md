@@ -412,7 +412,7 @@ draws, or a WebGL ground). Both are owner decisions; neither was started.
 
 Interleaved A/B, 3 rounds per renderer, `BENCH_RENDERER=canvas|webgl node benchmarks/tier-bench.mjs <profile> --gpu`
 (raw output and stderr in `docs/data/round11/webgl/ab-*`, run order in `run-log.txt`). Each run fails unless the 2D
-canvas reports the requested `data-renderer`; every run's `renderer=` line shows `drawn=` equal to `requested=`.
+canvas reports the requested backend. The bench reads `data-renderer` on the 2D canvas, which is set once at construction (the launch choice), so it does not detect per-frame backend changes such as a mid-run context loss. The committed raw files print that value as `drawn=`; from fix round 1 the label is `selected=` (renamed, same value, no rerun).
 Machine: AMD Ryzen 9 5900HX, RTX 3070 Laptop GPU (D3D11 via ANGLE, `--gpu`), Windows 11. Same run shape as the
 Foundations tables (Large 256² world, era 10, Fast then normal speed).
 
@@ -432,8 +432,8 @@ rounds; Canvas 33.4 / 33.4 / 33.4 ms.** No performance lever was applied, so no 
 
 16.7 ms is one vsync interval, so the far and close rows sit on the budget line for both renderers; the mid row is
 where the renderers differ. The `work p95` column is the renderer's own frame function (`data-frame-p95`), so the
-WebGL mid frame has about 4 ms of headroom in work terms. Bake p95 (close chunks, sticky once set) was 5.5–6.6 ms
-at close for both; far and mid WebGL report a startup bake of 6–22 ms, which is a one-off value kept by the hook.
+WebGL mid frame has 4 to 5 ms of headroom in work terms (12.8, 11.6 and 12.6 ms of 16.7). Close-tier bake p95 (`data-bake-p95`, sticky once set) was 5.9 / 8.3 / 6.1 ms
+for Canvas and 5.9 / 6.6 / 5.5 ms for WebGL (r1 / r2 / r3). The far and mid rows show a startup bake of 5.3 to 21.9 ms (WebGL 16.3 / 6.0 / 21.9; Canvas 5.3 in r2, otherwise not set): a one-off value kept by the hook, not a per-frame cost.
 
 **Quality was Low in every run, for both renderers** (`data-quality`). Auto's guard dropped to Low at startup on this
 machine, as in the Foundations runs. These numbers are the Low path. High was not measured.
