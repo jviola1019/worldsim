@@ -186,6 +186,8 @@ export class Renderer {
     this.setData('cityChunks', String(this.cityChunksDrawn));
     // the zoom the frame was drawn at (screen px per tile): the e2e test zooms to a measured threshold, not a guess
     this.setData('tilePx', tilePx.toFixed(1));
+    // the camera centre (world px): the e2e centring waits until it stops moving (tests/e2e/run-e2e.mjs untilCameraSettles)
+    this.setData('camera', `${cam.x.toFixed(1)},${cam.y.toFixed(1)}`);
     this.setData('tier', view.tier);
     this.setData('overviewRepaints', String(this.layer.overviewRepaints));
     this.setData('overlayRepaints', String(this.overlay.repaints));

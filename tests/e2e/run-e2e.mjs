@@ -846,6 +846,19 @@ async function founders() {
  * in Settings. An engine without WebGL2 falls back to Canvas, and the WebGL checks skip with a logged reason. Emulation,
  * not a device test.
  */
+/** Waits until the camera stops moving: the follow lerp converges and holds. Read from data-camera (renderer.ts), 100 ms apart. */
+async function untilCameraSettles(p) {
+  const cam = p.locator('canvas.canvas:not(.gl)');
+  let last = null;
+  for (let k = 0; k < 100; k++) {
+    await p.waitForTimeout(100);
+    const now = await cam.getAttribute('data-camera');
+    if (now !== null && now === last) return;
+    last = now;
+  }
+  throw new Error('the camera did not settle on the capital');
+}
+
 /** The capital, centred as the soak does: open it from its nation, follow it, unfollow, close the sheet. Land, not open ocean. */
 async function centreOnCapital(p) {
   await p.getByLabel('Nations').click();
@@ -853,7 +866,7 @@ async function centreOnCapital(p) {
   await p.waitForTimeout(300);
   await p.locator('[data-testid=open-capital]').first().click();
   await p.locator('[data-testid=follow]').first().click();
-  await p.waitForTimeout(300);
+  await untilCameraSettles(p);
   await p.locator('[data-testid=follow]').first().click();
   await p.getByLabel('Close').first().click().catch(() => {});
   await p.waitForTimeout(300);
@@ -867,13 +880,21 @@ async function centreOnCapital(p) {
 async function glReducedCheck() {
   const label = 'webgl (Reduce motion)';
   const browser = await engine.launch();
+  try {
+    await glReducedBody(browser, label);
+  } finally {
+    await browser.close();
+  }
+}
+
+async function glReducedBody(browser, label) {
   const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' })).newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   await page.goto(url);
   if (!(await page.evaluate(() => !!document.createElement('canvas').getContext('webgl2')))) {
     console.log(`SKIP  ${label}: this engine has no WebGL2`);
-    await browser.close();
     return;
   }
   await page.getByRole('button', { name: 'Settings' }).click();
@@ -901,7 +922,7 @@ async function glReducedCheck() {
   const renderer = await canvas.getAttribute('data-renderer');
   const people = Number(await canvas.getAttribute('data-people'));
   check(`${label}: zoomed in, people are drawn up close (data-people > 0, as on Canvas)`, renderer === 'webgl' && people > 0, `renderer ${renderer}, ${people} people`);
-  await browser.close();
+  check(`${label}: no console errors`, errors.length === 0, errors.slice(0, 3).join(' | '));
 }
 
 async function glChecks() {
@@ -1020,8 +1041,32 @@ async function glChecks() {
         check(`${label}: close tier: people are drawn on WebGL and the sprite layers issue ≤ 8 draw calls`, people > 0 && spriteCalls <= 8, `${people} people, ${spriteCalls} sprite draw calls, ${closeCalls} GL draw calls in total`);
       }
     }
+    // resize: the GL canvas follows the 2D canvas (the same backing size), and the map stays painted at the new size
+    await page.setViewportSize({ width: 900, height: 700 });
+    await page.waitForTimeout(800);
+    const sizes = await page.evaluate(() => { const g = document.querySelector('canvas.gl'); const c = document.querySelector('canvas.canvas:not(.gl)'); return [g.width, g.height, c.width, c.height]; });
+    const resizedSamples = await sampleUnpainted(600);
+    check(`${label}: resizing the window keeps the GL canvas the size of the 2D canvas and the map painted`, sizes[0] === sizes[2] && sizes[1] === sizes[3] && resizedSamples.every((s) => s === '0'), `GL ${sizes[0]}x${sizes[1]}, 2D ${sizes[2]}x${sizes[3]}, ${resizedSamples.filter((s) => s !== '0').length} unpainted samples of ${resizedSamples.length}`);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.waitForTimeout(800);
+    // a save under WebGL: the slot thumbnail is drawn from the overview, so it is a real image (not empty)
+    await page.getByLabel('Menu').click();
+    await page.getByRole('button', { name: 'Save world' }).click();
+    await page.waitForTimeout(800);
+    await page.getByLabel('Close').first().click().catch(() => {});
+    await page.getByLabel('Menu').click();
+    await page.getByText('Leave to title').click();
+    await page.getByText(/^Load|Continue|Saved worlds/).first().click();
+    const thumb = (await page.locator('img[src^="data:image/png"]').first().getAttribute('src').catch(() => '')) ?? '';
+    check(`${label}: a save made on WebGL has a non-empty thumbnail`, thumb.length > 2000, `thumbnail ${thumb.length} characters`);
+    await page.locator('.device-group').getByRole('button', { name: 'Load' }).first().click(); // back on the WebGL map (the newest save)
+    await page.waitForSelector('canvas.gl', { timeout: 60000 });
+    await page.waitForTimeout(500);
     // context loss: the 2D canvas carries the ground while lost (never blank), and the restore is handled within 1 s
     await page.evaluate(() => {
+      // the frame stats publish about once a second (renderer.ts): a change in data-frame-p95 counts a publish
+      window.__p95Changes = 0;
+      new MutationObserver(() => { window.__p95Changes++; }).observe(document.querySelector('canvas.canvas:not(.gl)'), { attributes: true, attributeFilter: ['data-frame-p95'] });
       const c = document.querySelector('canvas.gl');
       const g = c?.getContext('webgl2');
       window.__glRestored = 0;
@@ -1034,7 +1079,9 @@ async function glChecks() {
     await page.evaluate(() => { window.__glExt?.restoreContext(); });
     const restoredSamples = await sampleUnpainted(1000);
     const restored = await page.evaluate(() => window.__glRestored);
+    const p95Publishes = await page.evaluate(() => window.__p95Changes);
     check(`${label}: a lost WebGL context keeps the map painted, and the restore is handled within 1 s`, restored === 1 && [...lostSamples, ...restoredSamples].every((s) => s === '0'), `restored ${restored}, ${lostSamples.length + restoredSamples.length} samples`);
+    check(`${label}: the frame stats keep publishing through the loss and the restore (data-frame-p95 changes)`, p95Publishes >= 1, `${p95Publishes} data-frame-p95 publishes in 1.5 s`);
     // the GL canvas alone: every element is hidden except the GL canvas, over the page background. A <style> element would be
     // refused by the app's style-src 'self', so each element gets an inline visibility (CSSOM, allowed) and the old values return in finally
     const glOnlyPicture = async () => {
@@ -1099,49 +1146,50 @@ async function glChecks() {
   }
   // tap parity: input is sim-side, so a tap on data-person-at must open the same inspector target under Canvas and WebGL.
   // The same save is loaded twice; the camera is carried over the Settings round trip (the backend changes), so both taps see one view
-  if (hasGL2) {
-  const tapTarget = async () => {
-    const spot = await attr('data-person-at');
-    if (!spot) return { spot, kind: null, id: null, people: await attr('data-people'), tile: await attr('data-tile-px'), tier: await attr('data-tier') };
-    const [px, py] = spot.split(',').map(Number);
-    await page.mouse.click(px, py);
-    await page.waitForTimeout(400);
-    const sheet = page.locator('aside.sheet').first();
-    const kind = await sheet.getAttribute('data-kind').catch(() => null);
-    const id = await sheet.getAttribute('data-id').catch(() => null);
-    await page.getByLabel('Close').first().click().catch(() => {});
-    await page.waitForTimeout(300);
-    return { spot, kind, id, people: await attr('data-people'), tile: await attr('data-tile-px') };
-  };
-  await page.getByLabel('Menu').click();
-  await page.getByText('Leave to title').click();
-  await setRenderer('canvas');
-  await startWorld();
-  await centreOnCapital(page);
-  await zoomTo(24);
-  await page.waitForTimeout(500);
-  await page.getByLabel('Menu').click();
-  const saveNow = page.getByRole('button', { name: 'Save world' });
-  if (await saveNow.count()) { await saveNow.click(); await page.waitForTimeout(800); }
-  await page.getByText('Leave to title').click();
-  await page.getByText(/^Load|Continue|Saved worlds/).first().click();
-  await page.locator('.device-group').getByRole('button', { name: 'Load' }).first().click();
-  await page.waitForSelector('canvas.canvas:not(.gl)', { timeout: 60000 });
-  await page.waitForTimeout(500);
-  await centreOnCapital(page);
-  await zoomTo(24);
-  await page.waitForTimeout(800);
-  const tapCanvas = await tapTarget();
-  await page.getByLabel('Menu').click();
-  await page.getByText('Leave to title').click();
-  await setRenderer('webgl');
-  await page.getByText(/^Load|Continue|Saved worlds/).first().click();
-  await page.locator('.device-group').getByRole('button', { name: 'Load' }).first().click();
-  await page.waitForSelector('canvas.canvas:not(.gl)', { timeout: 60000 });
-  await page.waitForTimeout(800);
-  const tapGL = await tapTarget();
-  const same = tapCanvas.kind !== null && tapCanvas.kind === tapGL.kind && tapCanvas.id === tapGL.id;
-  check(`${label}: tap parity: a tap on data-person-at opens the same inspector target under Canvas and WebGL`, same, `Canvas ${JSON.stringify(tapCanvas)}, WebGL ${JSON.stringify(tapGL)}`);
+  if (!hasGL2) console.log(`SKIP  ${label}: tap parity needs WebGL2`);
+  else {
+    const tapTarget = async () => {
+      const spot = await attr('data-person-at');
+      if (!spot) return { spot, kind: null, id: null, people: await attr('data-people'), tile: await attr('data-tile-px'), tier: await attr('data-tier') };
+      const [px, py] = spot.split(',').map(Number);
+      await page.mouse.click(px, py);
+      await page.waitForTimeout(400);
+      const sheet = page.locator('aside.sheet').first();
+      const kind = await sheet.getAttribute('data-kind').catch(() => null);
+      const id = await sheet.getAttribute('data-id').catch(() => null);
+      await page.getByLabel('Close').first().click().catch(() => {});
+      await page.waitForTimeout(300);
+      return { spot, kind, id, people: await attr('data-people'), tile: await attr('data-tile-px') };
+    };
+    await page.getByLabel('Menu').click();
+    await page.getByText('Leave to title').click();
+    await setRenderer('canvas');
+    await startWorld();
+    await centreOnCapital(page);
+    await zoomTo(24);
+    await page.waitForTimeout(500);
+    await page.getByLabel('Menu').click();
+    const saveNow = page.getByRole('button', { name: 'Save world' });
+    if (await saveNow.count()) { await saveNow.click(); await page.waitForTimeout(800); }
+    await page.getByText('Leave to title').click();
+    await page.getByText(/^Load|Continue|Saved worlds/).first().click();
+    await page.locator('.device-group').getByRole('button', { name: 'Load' }).first().click();
+    await page.waitForSelector('canvas.canvas:not(.gl)', { timeout: 60000 });
+    await page.waitForTimeout(500);
+    await centreOnCapital(page);
+    await zoomTo(24);
+    await page.waitForTimeout(800);
+    const tapCanvas = await tapTarget();
+    await page.getByLabel('Menu').click();
+    await page.getByText('Leave to title').click();
+    await setRenderer('webgl');
+    await page.getByText(/^Load|Continue|Saved worlds/).first().click();
+    await page.locator('.device-group').getByRole('button', { name: 'Load' }).first().click();
+    await page.waitForSelector('canvas.canvas:not(.gl)', { timeout: 60000 });
+    await page.waitForTimeout(800);
+    const tapGL = await tapTarget();
+    const same = tapCanvas.kind !== null && tapCanvas.kind === tapGL.kind && tapCanvas.id === tapGL.id;
+    check(`${label}: tap parity: a tap on data-person-at opens the same inspector target under Canvas and WebGL`, same, `Canvas ${JSON.stringify(tapCanvas)}, WebGL ${JSON.stringify(tapGL)}`);
   }
   check(`${label}: no console errors`, errors.length === 0, errors.slice(0, 3).join(' | '));
   await browser.close();
