@@ -83,6 +83,13 @@ export function closeBuildingId(atlas: { has(id: string): boolean }, key: Buildi
   return null;
 }
 
+/** True when the covered flags form one unbroken run of at least 2 that ends at the last item (the shadow's silhouette). */
+function trailingRun(cov: boolean[]): boolean {
+  let t = 0;
+  for (let i = cov.length - 1; i >= 0 && cov[i]; i--) t++;
+  return t >= 2 && cov.filter(Boolean).length === t;
+}
+
 /** Lengths of the runs of `hit` pixels that end at a transparent (or out of bounds) pixel, along rows or columns. */
 function edgeRuns(frame: readonly string[], w: number, h: number, hit: (x: number, y: number) => boolean, along: 'x' | 'y'): number[] {
   const out: number[] = [];
@@ -129,10 +136,17 @@ export function lintCloseSprite(id: string, def: SpriteDef, limits: { maxW: numb
     const isShadow = (x: number, y: number) => cell(x, y) === SHADOW_KEY;
     if (shadow.length) {
       shadowAny = true;
-      // down-right: the shadow reaches past the body's right and bottom extents, on runs at least 2 px long
-      const maxOf = (ps: [number, number][], a: 0 | 1) => Math.max(...ps.map((p) => p[a]));
-      if (body.length && maxOf(shadow, 0) > maxOf(body, 0)) rightOk = true;
-      if (body.length && maxOf(shadow, 1) > maxOf(body, 1)) bottomOk = true;
+      // down-right, along the silhouette: the shadow sits against the body's right side on its lowest rows, and against
+      // its bottom on its rightmost columns; every covered row or column is in that unbroken run (no detached pieces)
+      const rightmost = new Map<number, number>(), lowest = new Map<number, number>();
+      for (const [x, y] of body) {
+        rightmost.set(y, Math.max(rightmost.get(y) ?? -1, x));
+        lowest.set(x, Math.max(lowest.get(x) ?? -1, y));
+      }
+      const rightCov = [...rightmost.keys()].sort((a, b) => a - b).map((y) => cell(rightmost.get(y)! + 1, y) === SHADOW_KEY);
+      const bottomCov = [...lowest.keys()].sort((a, b) => a - b).map((x) => cell(x, lowest.get(x)! + 1) === SHADOW_KEY);
+      if (trailingRun(rightCov)) rightOk = true;
+      if (trailingRun(bottomCov)) bottomOk = true;
       const right = edgeRuns(frame, def.w, def.h, isShadow, 'x');
       const bottom = edgeRuns(frame, def.w, def.h, isShadow, 'y');
       if ([...right, ...bottom].some((n) => n < 2)) thin = true;

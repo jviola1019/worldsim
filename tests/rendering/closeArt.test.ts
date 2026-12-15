@@ -5,6 +5,7 @@ import { describe, it, expect } from 'vitest';
 import {
   lotFacing, tileFacing, closeLotId, closeBuildingId, lintCloseSprite, lintMirror, northWestStreets, closeArtIds, CLOSE_ART_MIN_IDS,
 } from '../../src/rendering/art/closeArt';
+import { isComposedBlock, neighbourStreetsAt } from '../../src/rendering/cityLayer';
 import { S } from '../../src/rendering/art/types';
 import type { SpriteDef } from '../../src/rendering/art/types';
 import { BuildingSpriteIndex } from '../../src/rendering/art/select';
@@ -49,10 +50,33 @@ describe('lotFacing', () => {
     expect(lotFacing(plan([], [top]), top, northWestStreets(north, null))).toBe('back');
     expect(lotFacing(plan([], [top]), top, northWestStreets(null, null))).toBe('front');
   });
-  it('a lot on the west edge with a city block to the west is front (the west street wins over the north)', () => {
+  it('the west rule changes the outcome: a corner lot touching north and west is front, back without the west block', () => {
+    // a corner lot touches the north street and the west street. The west street wins (front); without it the lot is back.
+    const corner: Lot = { x: 1, y: 1, w: 10, h: 10, kind: 'house', sprite: 'lot.house.a.0', yard: 'grass' };
+    const north = composeBlock(ctx({ tier: 5 })); // a south street, bordering the block to the north
+    const west = composeBlock(ctx({ tier: 5 })); // an east street, bordering the block to the west
+    expect(lotFacing(plan([], [corner]), corner, northWestStreets(north, west))).toBe('front');
+    expect(lotFacing(plan([], [corner]), corner, northWestStreets(north, null))).toBe('back');
+    // a lot touching only the west street is front, as is one with no neighbour (the west rule is also a front rule)
     const left: Lot = { x: 1, y: 4, w: 10, h: 10, kind: 'house', sprite: 'lot.house.a.0', yard: 'grass' };
-    const west = composeBlock(ctx({ tier: 5 }));
-    expect(lotFacing(plan([], [left]), left, northWestStreets(null, west))).toBe('front');
+    const westOnly = northWestStreets(null, west);
+    expect(westOnly.length).toBe(1);
+    expect(westOnly[0].x + westOnly[0].w).toBe(0); // the east street ends at the block's west edge
+    expect(lotFacing(plan([], [left]), left, westOnly)).toBe('front');
+    expect(lotFacing(plan([], [left]), left, [])).toBe('front');
+  });
+  it('a footprint-2 anchor is not a composed block, so its plan never shapes a neighbour (the block to its south is not back)', () => {
+    const m = new TileMap(4, 4);
+    const north = m.idx(1, 1), here = m.idx(1, 2);
+    m.settle[north] = 1; m.settle[here] = 1;
+    m.bld[here] = B.HOUSE;
+    m.bld[north] = B.ARCOLOGY; // a 2×2 landmark: drawn as a plaza, not as a composed block
+    const planAt = () => composeBlock(ctx({ tier: 5 }));
+    expect(isComposedBlock(m, north)).toBe(false);
+    expect(isComposedBlock(m, here)).toBe(true);
+    expect(neighbourStreetsAt(m, 1, 2, planAt)).toEqual([]);
+    m.bld[north] = B.HOUSE; // control: the same north tile as an ordinary composed block does give a street
+    expect(neighbourStreetsAt(m, 1, 2, planAt).length).toBe(1);
   });
   it('northWestStreets takes only the neighbours\' border streets, in this block\'s coordinates', () => {
     const north = composeBlock(ctx({ tier: 5 }));
@@ -153,6 +177,19 @@ describe('lintCloseSprite', () => {
   });
   it('flags a shadow that is not on the right and bottom silhouette', () => {
     expect(lint(S(scene(0, 0, 2, 0)))).toEqual(expect.arrayContaining([expect.stringMatching(/right and bottom/)]));
+  });
+  it('flags a detached shadow: pieces at the body\'s corners, not along its right and bottom sides', () => {
+    // a 4×4 body at (0..3, 0..3) with a 2×2 shadow beside its top-right and another beside its bottom-left
+    const rows = [
+      'hhhhSS.',
+      'hjjhSS.',
+      'hjjh...',
+      'hhhh...',
+      'SS.....',
+      'SS.....',
+      '.......',
+    ].map((r) => r.replace(/S/g, SHADOW_KEY));
+    expect(lint(S(rows))).toEqual(expect.arrayContaining([expect.stringMatching(/right and bottom/)]));
   });
   it('flags a shadow 1 px wide', () => {
     expect(lint(S(scene(0, 0, 1, 1)))).toEqual(expect.arrayContaining([expect.stringMatching(/2 px/)]));

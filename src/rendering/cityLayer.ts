@@ -182,7 +182,7 @@ export class BlockPainter {
     }
     const cx = blockContext(this.sim, i);
     if (!cx) return false;
-    if (BUILDINGS[cx.b].footprint === 2) { this.plaza(ctx, ox, oy); return true; }
+    if (!isComposedBlock(m, i)) { this.plaza(ctx, ox, oy); return true; }
     this.drawPlan(ctx, this.plans.of(i, cx), ox, oy, cx.color, cx.tier, x, y, this.spriteIdFor(i), BUILDING_KEY_BY_ID[cx.b]);
     return true;
   }
@@ -244,9 +244,7 @@ export class BlockPainter {
 
   /** The north and west neighbours' streets for the block of tile (x, y), in this block's coordinates (closeArt northWestStreets). */
   private neighbourStreets(x: number, y: number): StreetSeg[] {
-    const m = this.sim.w.map;
-    const plan = (xx: number, yy: number) => (m.inBounds(xx, yy) ? this.plans.at(this.sim, m.idx(xx, yy)) : null);
-    return northWestStreets(plan(x, y - 1), plan(x - 1, y));
+    return neighbourStreetsAt(this.sim.w.map, x, y, (i) => this.plans.at(this.sim, i));
   }
 
   /** Paint one composed block at (ox, oy) in detail pixels. Also used by the aerial photo. */
@@ -355,6 +353,20 @@ export class BlockPainter {
       this.atlas.draw(ctx, 'lot.lamp.0', ox + s.x + (horiz ? 12 : 0), oy + s.y + (horiz ? 0 : 14) + 3);
     }
   }
+}
+
+/**
+ * True when tile i is drawn as a composed block: a city district that is not a 2×2 footprint. A 2×2 anchor is drawn as a
+ * plaza (BlockPainter.drawTileBlock), so its composed plan is never drawn and must not shape a neighbour's facing.
+ */
+export function isComposedBlock(m: TileMap, i: number): boolean {
+  return isDetailTile(m, i) && BUILDINGS[m.bld[i]].footprint !== 2;
+}
+
+/** The north and west neighbour streets of the block at tile (x, y), counting only neighbours drawn as composed blocks. */
+export function neighbourStreetsAt(m: TileMap, x: number, y: number, planAt: (i: number) => BlockPlan | null): StreetSeg[] {
+  const at = (xx: number, yy: number) => (m.inBounds(xx, yy) && isComposedBlock(m, m.idx(xx, yy)) ? planAt(m.idx(xx, yy)) : null);
+  return northWestStreets(at(x, y - 1), at(x - 1, y));
 }
 
 /** Close-up chunks in row order (chunk keys grow left to right, then top to bottom), so overhangs stack correctly. */
