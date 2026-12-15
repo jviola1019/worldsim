@@ -1,0 +1,23 @@
+engine: webkit
+PASS  webgl: switching Renderer Canvas → WebGL in Settings keeps data-tilePx within 0.1 — 12 → 12
+PASS  webgl: the WebGL backend draws the map (data-renderer webgl, one GL canvas) — webgl
+PASS  webgl: far tier: no unpainted chunk on WebGL (1 s), GL draws — tier far, 5 samples, 3 GL draw calls
+PASS  webgl: far tier: the WebGL picture is not blank (screenshot) — 598 colours, top colour 0.78, sd 38.8
+PASS  webgl: mid tier: no unpainted chunk on WebGL (1 s), GL draws — tier mid, 5 samples, 69 GL draw calls
+PASS  webgl: mid tier: the WebGL picture is not blank (screenshot) — 374 colours, top colour 0.36, sd 47.2
+PASS  webgl: close tier: no unpainted chunk on WebGL (1 s), GL draws — tier close, 5 samples, 56 GL draw calls
+PASS  webgl: close tier: the WebGL picture is not blank (screenshot) — 256 colours, top colour 0.23, sd 45.2
+PASS  webgl: close tier: people are drawn on WebGL and the sprite layers issue ≤ 16 draw calls — 126 people, 3 sprite draw calls, 63 GL draw calls in total
+PASS  webgl: resizing the window keeps the GL canvas the size of the 2D canvas and the map painted — GL 900x700, 2D 900x700, 0 unpainted samples of 3
+PASS  webgl: a branch made in WebGL mode adds a slot whose card has a drawn image — slots 1 → 2, newest thumbnail 16878 characters
+PASS  webgl: a lost WebGL context keeps the map painted, and the restore is handled within 1 s — restored 1, 8 samples
+PASS  webgl: the frame stats keep publishing through the loss and the restore (data-frame-p95 changes) — 2 data-frame-p95 publishes in 1.5 s
+PASS  webgl: WebGL: the loaded save's GL ground is drawn and differs from the previous world (screenshot) — hash 4026030143 → 33744324, 177 colours
+PASS  webgl: WebGL: after the load, every chunk stays painted (1.5 s) — non-zero 0 of 7
+PASS  webgl: WebGL: Branch timeline repaints the GL ground (screenshot, two paused branches at the default view, ≤ 5 % of cells differ) — 0.01 % of cells differ (3 of 41600), colours 627 / 627, clock {"paused":"true","dial":"Year 1Rains"} / {"paused":"true","dial":"Year 1Rains"}, hash 1420197103 → 615338170
+PASS  webgl: tap parity: a tap on data-person-at opens the same inspector target under Canvas and WebGL — Canvas {"spot":"627,343","kind":"person","id":"4","people":"154","tile":"24.0"}, WebGL {"spot":"651,343","kind":"person","id":"4","people":"154","tile":"24.0"}
+PASS  webgl: no console errors
+PASS  webgl (Reduce motion): zoomed in, people are drawn up close (data-people > 0, as on Canvas) — renderer webgl, 134 people
+PASS  webgl (Reduce motion): no console errors
+
+20/20 checks passed
