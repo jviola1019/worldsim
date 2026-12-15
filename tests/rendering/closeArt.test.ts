@@ -15,6 +15,7 @@ import { BUILDINGS } from '../../src/civilizations/buildings';
 import { outlineKeys, PALETTE, SHADOW_KEY } from '../../src/rendering/art/palette';
 import { BLOCK, HOME_KINDS, composeBlock, type BlockContext, type BlockPlan, type Lot, type StreetSeg } from '../../src/rendering/cityBlocks';
 import { TileMap } from '../../src/world/tilemap';
+import { CITY_LOT_SPRITES } from '../../src/rendering/art/city_lots';
 
 const atlasOf = (ids: string[]) => ({ has: (id: string) => ids.includes(id) });
 const plan = (streets: Partial<StreetSeg>[], lots: Lot[] = []): BlockPlan => ({
@@ -326,5 +327,27 @@ describe('registry: close art passes the style lint and the facing rules', () =>
       if (sprites[back]) problems.push(...lintMirror(sprites[id], sprites[back]).map((p) => `${id}: ${p}`));
     }
     expect(problems).toEqual([]);
+  });
+});
+
+/** Art part 1, slice 1 (housing): every lot city_lots generates, and the arcology, have both facings. */
+describe('housing art: every home city_lots generates has a front and a back, and the arcology has both facings', () => {
+  const sprites = ALL_SPRITES as Record<string, SpriteDef>;
+  // 34 lots: hut a (2), house a-d (3 each), rowhouse a-d (2), apartment a-d (2), tower a-d (1)
+  const lotIds = Object.keys(CITY_LOT_SPRITES).filter((id) => /^lot\.(hut|house|rowhouse|apartment|tower)\.[abcd]\.\d+$/.test(id));
+  it('city_lots generates the 34 home lots this slice draws', () => {
+    expect(lotIds.length).toBe(34);
+  });
+  it.each(lotIds)('%s has a front and a back', (id) => {
+    expect(sprites[`${id}.front`], `${id}.front`).toBeDefined();
+    expect(sprites[`${id}.back`], `${id}.back`).toBeDefined();
+  });
+  it('the arcology has a front and a back, within 64 x 64 + 16', () => {
+    for (const facing of ['front', 'back'] as const) {
+      const d = sprites[`bld32.ARCOLOGY.7.${facing}`];
+      expect(d, facing).toBeDefined();
+      expect(d.w, facing).toBeLessThanOrEqual(64);
+      expect(d.h, facing).toBeLessThanOrEqual(80);
+    }
   });
 });

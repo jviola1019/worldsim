@@ -111,6 +111,35 @@ export const PALETTE: Readonly<Record<string, string>> = {
   // close-tier hard shadow (art part 1): the slate ramp's second step, a dark cool tone that is not any ramp's darkest
   // shade (so it is not an outline colour). Only close sprites use it.
   'Ω': '#34445a',
+  // art part 1 (housing) materials: one key per ramp shade (RAMPS in this file). The darkest shade of each ramp is its
+  // outline key (outlineKeys) and is a Greek capital. Slate's second shade is SHADOW_KEY, so slate uses shades 2 to 4.
+  'Σ': '#4a443c', // stone 0 (outline)
+  'Φ': '#5e4319', // thatch 0 (outline)
+  '&': '#8f6b2b', // thatch 1
+  '*': '#bd9440', // thatch 2
+  '+': '#dcb866', // thatch 3
+  'Ξ': '#5a2a1a', // terracotta 0 (outline)
+  '#': '#8a3f25', // terracotta 1
+  '%': '#b8593a', // terracotta 2
+  '^': '#d98055', // terracotta 3
+  'Γ': '#4a1d17', // brick 0 (outline)
+  '=': '#7a2f24', // brick 1
+  '<': '#a8432f', // brick 2
+  '>': '#c96a4e', // brick 3
+  'Π': '#4c4f52', // concrete 0 (outline)
+  '[': '#6d7074', // concrete 1
+  ']': '#8f9296', // concrete 2
+  '{': '#b3b6b9', // concrete 3
+  '}': '#d4d6d8', // concrete 4
+  'Ψ': '#1d4f63', // glass 0 (outline)
+  '(': '#2f7890', // glass 1
+  ')': '#4fa3c0', // glass 2
+  ',': '#8fd0e6', // glass 3
+  ';': '#c9f0fa', // glass 4
+  'Θ': '#1f2a36', // slate 0 (outline)
+  '_': '#4f637a', // slate 2
+  '~': '#6f8298', // slate 3
+  '@': '#93a4b6', // slate 4
   // team color placeholders (neutral fallbacks)
   T: '#c9463d',
   U: '#7a2620',

@@ -263,7 +263,9 @@ describe('close-up city lot sprites', () => {
     expect(missing).toEqual([]);
   });
   it('lot sprites fit their scale: houses 8–12 px wide, towers at most 28 px, nothing over 30×30', () => {
-    for (const id of Object.keys(ALL_SPRITES).filter((k) => k.startsWith('lot.'))) {
+    // faced ids (lot.<kind>.<band>.<v>.front|back) are the hand-drawn close-zoom homes (art part 1): drawn 1:1 at close
+    // zoom, so they are checked by the closeArt registry lint with their own limits, not by this detail-scale rule
+    for (const id of Object.keys(ALL_SPRITES).filter((k) => k.startsWith('lot.') && !/\.(front|back)$/.test(k))) {
       const d = ALL_SPRITES[id];
       expect(d.w, id).toBeLessThanOrEqual(30);
       expect(d.h, id).toBeLessThanOrEqual(30);
