@@ -1049,17 +1049,29 @@ async function glChecks() {
     check(`${label}: resizing the window keeps the GL canvas the size of the 2D canvas and the map painted`, sizes[0] === sizes[2] && sizes[1] === sizes[3] && resizedSamples.every((s) => s === '0'), `GL ${sizes[0]}x${sizes[1]}, 2D ${sizes[2]}x${sizes[3]}, ${resizedSamples.filter((s) => s !== '0').length} unpainted samples of ${resizedSamples.length}`);
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.waitForTimeout(800);
-    // a save under WebGL: the slot thumbnail is drawn from the overview, so it is a real image (not empty)
+    // a branch timeline made in WebGL mode (Branch is a save that adds a slot, unlike Save world, which overwrites this
+    // world's slot): the Load list gains a slot, and the newest slot's card has a drawn image. The slot image comes from the
+    // WebGL renderer's thumbnail(), which builds it from the overview, not from the GL canvas.
+    const openLoad = async () => {
+      await page.getByLabel('Menu').click();
+      await page.getByText('Leave to title').click();
+      await page.getByText(/^Load|Continue|Saved worlds/).first().click();
+      await page.locator('.device-group .slot').first().waitFor({ timeout: 30000 });
+    };
+    await openLoad();
+    const slotsBefore = await page.locator('.device-group .slot').count();
+    await page.locator('.device-group').getByRole('button', { name: 'Load' }).first().click(); // the newest save, on WebGL
+    await page.waitForSelector('canvas.gl', { timeout: 60000 });
+    await page.waitForTimeout(500);
     await page.getByLabel('Menu').click();
-    await page.getByRole('button', { name: 'Save world' }).click();
+    await page.getByRole('button', { name: 'Branch timeline here' }).click();
     await page.waitForTimeout(800);
-    await page.getByLabel('Close').first().click().catch(() => {});
-    await page.getByLabel('Menu').click();
-    await page.getByText('Leave to title').click();
-    await page.getByText(/^Load|Continue|Saved worlds/).first().click();
-    const thumb = (await page.locator('img[src^="data:image/png"]').first().getAttribute('src').catch(() => '')) ?? '';
-    check(`${label}: a save made on WebGL has a non-empty thumbnail`, thumb.length > 2000, `thumbnail ${thumb.length} characters`);
-    await page.locator('.device-group').getByRole('button', { name: 'Load' }).first().click(); // back on the WebGL map (the newest save)
+    await openLoad();
+    const slotsAfter = await page.locator('.device-group .slot').count();
+    const newest = page.locator('.device-group .slot').first();
+    const thumb = (await newest.locator('img').getAttribute('src').catch(() => '')) ?? '';
+    check(`${label}: a branch made in WebGL mode adds a slot whose card has a drawn image`, slotsAfter === slotsBefore + 1 && thumb.startsWith('data:image/png') && thumb.length > 2000, `slots ${slotsBefore} → ${slotsAfter}, newest thumbnail ${thumb.length} characters`);
+    await page.locator('.device-group').getByRole('button', { name: 'Load' }).first().click(); // back on the WebGL map (the branch)
     await page.waitForSelector('canvas.gl', { timeout: 60000 });
     await page.waitForTimeout(500);
     // context loss: the 2D canvas carries the ground while lost (never blank), and the restore is handled within 1 s

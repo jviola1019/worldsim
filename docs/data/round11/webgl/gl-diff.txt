@@ -1,28 +1,39 @@
 gl-diff against http://localhost:4197/, seed "epoch-gl-diff", viewport 1920x1080, Reduce motion on
 canvas: data-renderer "canvas"
-  canvas far: steps 220, tilePx 2.0, tier far, renderer canvas, overview repaints 360, dial "Year 0Frost"
-  canvas mid: steps 230, tilePx 8.0, tier mid, renderer canvas, overview repaints 360, dial "Year 0Frost"
-  canvas close: steps 240, tilePx 24.0, tier close, renderer canvas, overview repaints 360, dial "Year 0Frost"
+  canvas far: steps 220, tilePx 2.0, tier far, renderer canvas, overview repaints 353, dial "Year 0Ember"
+  canvas mid: steps 230, tilePx 8.0, tier mid, renderer canvas, overview repaints 353, dial "Year 0Ember"
+  canvas close: steps 240, tilePx 24.0, tier close, renderer canvas, overview repaints 353, dial "Year 0Ember"
   canvas aurora: data-fx "fx.aurora fx.sparkle"
 webgl: data-renderer "webgl"
-  webgl far: steps 220, tilePx 2.0, tier far, renderer webgl, overview repaints 360, dial "Year 0Frost"
-  webgl mid: steps 230, tilePx 8.0, tier mid, renderer webgl, overview repaints 360, dial "Year 0Frost"
-  webgl close: steps 240, tilePx 24.0, tier close, renderer webgl, overview repaints 360, dial "Year 0Frost"
+  webgl far: steps 220, tilePx 2.0, tier far, renderer webgl, overview repaints 353, dial "Year 0Ember"
+  webgl mid: steps 230, tilePx 8.0, tier mid, renderer webgl, overview repaints 353, dial "Year 0Ember"
+  webgl close: steps 240, tilePx 24.0, tier close, renderer webgl, overview repaints 353, dial "Year 0Ember"
   webgl aurora: data-fx "fx.aurora fx.sparkle"
 control: data-renderer "canvas"
-  control far: steps 220, tilePx 2.0, tier far, renderer canvas, overview repaints 360, dial "Year 0Frost"
-  control mid: steps 230, tilePx 8.0, tier mid, renderer canvas, overview repaints 360, dial "Year 0Frost"
-  control close: steps 240, tilePx 24.0, tier close, renderer canvas, overview repaints 360, dial "Year 0Frost"
+  control far: steps 220, tilePx 2.0, tier far, renderer canvas, overview repaints 353, dial "Year 0Ember"
+  control mid: steps 230, tilePx 8.0, tier mid, renderer canvas, overview repaints 353, dial "Year 0Ember"
+  control close: steps 240, tilePx 24.0, tier close, renderer canvas, overview repaints 353, dial "Year 0Ember"
   control aurora: data-fx "fx.aurora fx.sparkle"
 canvas vs webgl (the gate)
   far    0.313 % of pixels differ by more than 8/255 (6494 of 2073600) PASS
   mid    0.345 % of pixels differ by more than 8/255 (7150 of 2073600) PASS
-  close  0.147 % of pixels differ by more than 8/255 (3056 of 2073600) PASS
-  aurora 0.147 % of pixels differ by more than 8/255 (3038 of 2073600) PASS
+  close  0.148 % of pixels differ by more than 8/255 (3063 of 2073600) PASS
+  aurora 0.147 % of pixels differ by more than 8/255 (3045 of 2073600) PASS
 control: canvas vs canvas
   far    0.000 % of pixels differ by more than 8/255 (0 of 2073600) info
   mid    0.000 % of pixels differ by more than 8/255 (0 of 2073600) info
-  close  0.024 % of pixels differ by more than 8/255 (490 of 2073600) info
-  aurora 0.023 % of pixels differ by more than 8/255 (483 of 2073600) info
+  close  0.024 % of pixels differ by more than 8/255 (505 of 2073600) info
+  aurora 0.024 % of pixels differ by more than 8/255 (498 of 2073600) info
 all 4 shots at or under 0.5 %
 EXIT 0
+
+Notes (diagnostics, not the gate; the gate above is unchanged)
+- Far residual 0.313 %: 2D label antialiasing. Canvas mode uses an opaque 2D canvas (alpha:false, LCD text), WebGL
+  needs a transparent one (alpha:true). Diagnostic with the Canvas-mode 2D canvas transparent (alpha:true, reverted):
+  far 0.313 -> 0.051 %, mid 0.345 -> 0.002 %, close 0.148 -> 0.052 %, aurora 0.147 -> 0.051 %. Canvas text is not changed.
+- Mid residual 0.345 %: the same cause, measured by the same diagnostic (mid 0.345 -> 0.002 %). The differing pixels in
+  tools/output/gl-diff-mid.png sit mostly on the town and nation labels, with scattered specks on tree and rock sprites.
+  The diagnostic removes the whole residual, so the cause is 2D-layer compositing; it is not separated per draw call.
+- Close residual 0.148 % and aurora 0.147 %: the same diagnostic brings each to about 0.05 %; the remainder is the same
+  2D-layer effect.
+- Control (Canvas vs Canvas) stays at 0.000 % far and mid in both runs, so the residuals above are not pipeline noise.
