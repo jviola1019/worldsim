@@ -33,6 +33,10 @@ export class GLBackend {
   lost = false;
   /** Draw calls of the last frame. */
   drawCalls = 0;
+  /** Draw calls issued so far this frame (the sprite-batch count is a delta of this). */
+  get issuedDraws(): number {
+    return this.batcher.drawCalls;
+  }
   private gl: WebGL2RenderingContext;
   private batcher: QuadBatcher;
   private textures: GLTextures;
@@ -96,6 +100,11 @@ export class GLBackend {
   /** The texture of a baked canvas, brought up to date for this frame. Used by GLSink. */
   textureOf(c: HTMLCanvasElement): WebGLTexture {
     return this.textures.of(c, this.frame);
+  }
+
+  /** Issues the queued quads now (the same draws in the same order; a split point for the sprite count). */
+  flush(): void {
+    this.batcher.flush();
   }
 
   /** Flushes the last batch, and deletes textures unused for EVICT_AFTER frames. */

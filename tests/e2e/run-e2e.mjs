@@ -846,6 +846,64 @@ async function founders() {
  * in Settings. An engine without WebGL2 falls back to Canvas, and the WebGL checks skip with a logged reason. Emulation,
  * not a device test.
  */
+/** The capital, centred as the soak does: open it from its nation, follow it, unfollow, close the sheet. Land, not open ocean. */
+async function centreOnCapital(p) {
+  await p.getByLabel('Nations').click();
+  await firstNation(p).click();
+  await p.waitForTimeout(300);
+  await p.locator('[data-testid=open-capital]').first().click();
+  await p.locator('[data-testid=follow]').first().click();
+  await p.waitForTimeout(300);
+  await p.locator('[data-testid=follow]').first().click();
+  await p.getByLabel('Close').first().click().catch(() => {});
+  await p.waitForTimeout(300);
+  await p.mouse.move(640, 400); // the wheel must land on the map, not on a panel the centring just closed
+}
+
+/**
+ * Reduce motion on WebGL: the same expectation as run('reduced') on Canvas (people drawn up close, data-people > 0), with the
+ * same world and zoom procedure. The people stand still under Reduce motion (not changed here).
+ */
+async function glReducedCheck() {
+  const label = 'webgl (Reduce motion)';
+  const browser = await engine.launch();
+  const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' })).newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto(url);
+  if (!(await page.evaluate(() => !!document.createElement('canvas').getContext('webgl2')))) {
+    console.log(`SKIP  ${label}: this engine has no WebGL2`);
+    await browser.close();
+    return;
+  }
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.locator('#graphics-renderer').selectOption('webgl');
+  await page.getByRole('button', { name: 'Back' }).click();
+  // the same start as the GL checks (era 6, a settled world): the default Realistic start is empty at year 0
+  await page.getByText('New world').first().click();
+  await page.getByRole('slider', { name: 'Start in era' }).fill('6');
+  await page.getByRole('button', { name: 'Create world' }).click();
+  await page.getByRole('dialog', { name: /^Start in the/ }).getByRole('button', { name: /^Start in/ }).click();
+  await page.waitForSelector('canvas.canvas:not(.gl)', { timeout: 60000 });
+  if (await page.getByText('Skip').count()) await page.getByText('Skip').click();
+  await page.getByLabel('Paused', { exact: true }).click();
+  // the capital, centred (as the Canvas expectation needs people in view), then zoomed in with the wheel
+  await centreOnCapital(page);
+  const canvas = page.locator('canvas.canvas:not(.gl)');
+  // zoom to close (24 px a tile), as the close checks do
+  for (let k = 0; k < 60; k++) {
+    const px = Number(await canvas.getAttribute('data-tile-px'));
+    if (Math.abs(px - 24) < 0.02) break;
+    await page.mouse.wheel(0, Math.round(Math.log(px / 24) / 0.0015));
+    await page.waitForTimeout(60);
+  }
+  await page.waitForTimeout(1500);
+  const renderer = await canvas.getAttribute('data-renderer');
+  const people = Number(await canvas.getAttribute('data-people'));
+  check(`${label}: zoomed in, people are drawn up close (data-people > 0, as on Canvas)`, renderer === 'webgl' && people > 0, `renderer ${renderer}, ${people} people`);
+  await browser.close();
+}
+
 async function glChecks() {
   const label = 'webgl';
   const browser = await engine.launch();
@@ -879,6 +937,7 @@ async function glChecks() {
   // Canvas first: a world at 12 px per tile, saved; then Settings switches to WebGL and the save loads
   await setRenderer('canvas');
   await startWorld();
+  await centreOnCapital(page); // the picture checks read land, not open sea
   const canvas = page.locator('canvas.canvas:not(.gl)');
   const attr = async (n) => (await canvas.getAttribute(n)) ?? '';
   const tilePx = async () => Number(await attr('data-tile-px'));
@@ -943,6 +1002,7 @@ async function glChecks() {
     };
     // far, mid and close: no chunk unpainted for 1 s, the GL canvas issued draw calls, and the picture is not blank
     for (const [name, goal] of [['far', 2.0], ['mid', 8], ['close', 24]]) {
+      await centreOnCapital(page); // every tier is read on the capital (land), so a random world's open sea cannot decide it
       await zoomTo(goal);
       await page.waitForTimeout(400);
       const samples = await sampleUnpainted(1000);
@@ -951,6 +1011,14 @@ async function glChecks() {
       const pic = await picture();
       // a blank or black GL canvas shows one colour (the #0d1424 clear or black): at least 16 colours and some spread
       check(`${label}: ${name} tier: the WebGL picture is not blank (screenshot)`, pic.colours >= 16 && pic.top < 0.85 && pic.sd > 10, `${pic.colours} colours, top colour ${pic.top.toFixed(2)}, sd ${pic.sd.toFixed(1)}`);
+      if (name === 'close') {
+        // the sprite layers (animated, details, walkers, traffic, agents, armies, monsters) issue at most 8 draw calls at close
+        // zoom, with people drawn. The total (chunks included) is recorded, not capped: chunk packing is a later lever (Task 10)
+        const people = Number(await attr('data-people'));
+        const spriteCalls = Number(await attr('data-gl-sprite-draws'));
+        const closeCalls = Number(await attr('data-gl-draw-calls'));
+        check(`${label}: close tier: people are drawn on WebGL and the sprite layers issue ≤ 8 draw calls`, people > 0 && spriteCalls <= 8, `${people} people, ${spriteCalls} sprite draw calls, ${closeCalls} GL draw calls in total`);
+      }
     }
     // context loss: the 2D canvas carries the ground while lost (never blank), and the restore is handled within 1 s
     await page.evaluate(() => {
@@ -988,6 +1056,7 @@ async function glChecks() {
     await page.getByLabel('Menu').click();
     await page.getByText('Leave to title').click();
     await startWorld();
+    await centreOnCapital(page);
     await zoomTo(24);
     await page.waitForTimeout(800);
     const second = await glOnlyPicture();
@@ -997,6 +1066,7 @@ async function glChecks() {
     await page.locator('.device-group').getByRole('button', { name: 'Load' }).first().click();
     await page.waitForSelector('canvas.canvas:not(.gl)', { timeout: 60000 });
     await page.waitForTimeout(500);
+    await centreOnCapital(page);
     await zoomTo(24);
     await page.waitForTimeout(800);
     const loadedSamples = await sampleUnpainted(1500);
@@ -1027,6 +1097,52 @@ async function glChecks() {
     const sameClock = branchA.at.paused === 'true' && branchB.at.paused === 'true' && branchA.at.dial === branchB.at.dial;
     check(`${label}: WebGL: Branch timeline repaints the GL ground (screenshot, two paused branches at the default view, ≤ 5 % of cells differ)`, sameClock && branchA.colours >= 16 && branchB.colours >= 16 && diffFrac <= 0.05, `${(diffFrac * 100).toFixed(2)} % of cells differ (${diffCells} of ${branchA.grid.length}), colours ${branchA.colours} / ${branchB.colours}, clock ${JSON.stringify(branchA.at)} / ${JSON.stringify(branchB.at)}, hash ${branchA.hash} → ${branchB.hash}`);
   }
+  // tap parity: input is sim-side, so a tap on data-person-at must open the same inspector target under Canvas and WebGL.
+  // The same save is loaded twice; the camera is carried over the Settings round trip (the backend changes), so both taps see one view
+  if (hasGL2) {
+  const tapTarget = async () => {
+    const spot = await attr('data-person-at');
+    if (!spot) return { spot, kind: null, id: null, people: await attr('data-people'), tile: await attr('data-tile-px'), tier: await attr('data-tier') };
+    const [px, py] = spot.split(',').map(Number);
+    await page.mouse.click(px, py);
+    await page.waitForTimeout(400);
+    const sheet = page.locator('aside.sheet').first();
+    const kind = await sheet.getAttribute('data-kind').catch(() => null);
+    const id = await sheet.getAttribute('data-id').catch(() => null);
+    await page.getByLabel('Close').first().click().catch(() => {});
+    await page.waitForTimeout(300);
+    return { spot, kind, id, people: await attr('data-people'), tile: await attr('data-tile-px') };
+  };
+  await page.getByLabel('Menu').click();
+  await page.getByText('Leave to title').click();
+  await setRenderer('canvas');
+  await startWorld();
+  await centreOnCapital(page);
+  await zoomTo(24);
+  await page.waitForTimeout(500);
+  await page.getByLabel('Menu').click();
+  const saveNow = page.getByRole('button', { name: 'Save world' });
+  if (await saveNow.count()) { await saveNow.click(); await page.waitForTimeout(800); }
+  await page.getByText('Leave to title').click();
+  await page.getByText(/^Load|Continue|Saved worlds/).first().click();
+  await page.locator('.device-group').getByRole('button', { name: 'Load' }).first().click();
+  await page.waitForSelector('canvas.canvas:not(.gl)', { timeout: 60000 });
+  await page.waitForTimeout(500);
+  await centreOnCapital(page);
+  await zoomTo(24);
+  await page.waitForTimeout(800);
+  const tapCanvas = await tapTarget();
+  await page.getByLabel('Menu').click();
+  await page.getByText('Leave to title').click();
+  await setRenderer('webgl');
+  await page.getByText(/^Load|Continue|Saved worlds/).first().click();
+  await page.locator('.device-group').getByRole('button', { name: 'Load' }).first().click();
+  await page.waitForSelector('canvas.canvas:not(.gl)', { timeout: 60000 });
+  await page.waitForTimeout(800);
+  const tapGL = await tapTarget();
+  const same = tapCanvas.kind !== null && tapCanvas.kind === tapGL.kind && tapCanvas.id === tapGL.id;
+  check(`${label}: tap parity: a tap on data-person-at opens the same inspector target under Canvas and WebGL`, same, `Canvas ${JSON.stringify(tapCanvas)}, WebGL ${JSON.stringify(tapGL)}`);
+  }
   check(`${label}: no console errors`, errors.length === 0, errors.slice(0, 3).join(' | '));
   await browser.close();
 }
@@ -1034,6 +1150,7 @@ async function glChecks() {
 if (process.env.ONLY === 'gl') {
   // the GL checks alone (faster iteration): ONLY=gl node tests/e2e/run-e2e.mjs
   await glChecks();
+  await glReducedCheck();
   const f = results.filter((r) => !r.ok).length;
   console.log(`\n${results.length - f}/${results.length} checks passed`);
   process.exit(f ? 1 : 0);
@@ -1049,6 +1166,7 @@ await cachePressure();
 await closeLayerChecks();
 await tiersNoFlicker();
 await glChecks();
+await glReducedCheck();
 await run('reduced', { viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
 const failed = results.filter((r) => !r.ok).length;
 console.log(`\n${results.length - failed}/${results.length} checks passed`);

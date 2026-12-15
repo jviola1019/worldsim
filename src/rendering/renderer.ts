@@ -160,8 +160,9 @@ export class Renderer {
     // world transform: world px -> device px
     const tx = -cam.x * z + (cam.viewW * this.dpr) / 2, ty = -cam.y * z + (cam.viewH * this.dpr) / 2;
     ctx.setTransform(z, 0, 0, z, tx, ty);
-    // the layers that move to GL in phase 1 (ground, close chunks, overlay) paint through this sink; the rest use `sink`
-    const baked: DrawSink = gl ? gl.beginFrame(this.canvas.width, this.canvas.height, BACKGROUND, { z, tx, ty }) : sink;
+    // the GL layers (ground, close chunks, overlay, sprites) paint through this sink: GLSink with WebGL, the 2D CanvasSink
+    // otherwise (Canvas, or a lost context, so nothing disappears). Weather, fx, marks and screen stay on the 2D ctx.
+    const main: DrawSink = gl ? gl.beginFrame(this.canvas.width, this.canvas.height, BACKGROUND, { z, tx, ty }) : sink;
     this.layer.syncDirty((k) => {
       // a player or disaster change (chunkUrgent) skips Low's rebake wait; the flag is consumed here, as chunkDirty is
       const urgent = this.sim.chunkUrgent[k] === 1;
@@ -179,8 +180,8 @@ export class Renderer {
     const closeUp = view.tier === 'close';
     this.unitScale = unitScaleOf(view);
     this.actors.peopleHits = []; // only what this frame draws can be tapped
-    this.setData('unpainted', String(this.pass('ground', () => this.ground.draw(baked, view))));
-    this.pass('closeTier.draw', () => this.closeTier.draw(baked, view));
+    this.setData('unpainted', String(this.pass('ground', () => this.ground.draw(main, view))));
+    this.pass('closeTier.draw', () => this.closeTier.draw(main, view));
     this.cityChunksDrawn = this.closeTier.drawn;
     this.setData('cityChunks', String(this.cityChunksDrawn));
     // the zoom the frame was drawn at (screen px per tile): the e2e test zooms to a measured threshold, not a guess
@@ -188,23 +189,28 @@ export class Renderer {
     this.setData('tier', view.tier);
     this.setData('overviewRepaints', String(this.layer.overviewRepaints));
     this.setData('overlayRepaints', String(this.overlay.repaints));
-    this.pass('overlay', () => this.overlayPass.draw(baked, ctx, view));
+    this.pass('overlay', () => this.overlayPass.draw(main, ctx, view));
+    // the sprite layers' draw calls are counted from an empty batch (the overlay's quads are issued first)
+    if (gl) gl.flush();
+    const spriteBase = gl ? gl.issuedDraws : 0;
+    if (!far) {
+      this.pass('animated', () => this.animated.draw(main, view));
+      if (closeUp) this.pass('closeTier.drawDetails', () => this.closeTier.drawDetails(main, view));
+      this.pass('walkers', () => this.actors.drawWalkers(main, view));
+      this.pass('traffic', () => this.traffic.draw(main, view));
+      this.pass('agents', () => this.actors.drawAgents(main, view));
+      this.pass('armies', () => this.actors.drawArmies(main, view));
+      this.pass('monsters', () => this.actors.drawMonsters(main, view));
+    } else {
+      this.pass('armies', () => this.actors.drawArmies(main, view));
+    }
     if (gl) {
       gl.endFrame();
       this.setData('glDrawCalls', String(gl.drawCalls));
+      // draw calls issued by the sprite layers this frame (animated, details, walkers, traffic, agents, armies, monsters)
+      this.setData('glSpriteDraws', String(gl.issuedDraws - spriteBase));
     }
-    if (!far) {
-      this.pass('animated', () => this.animated.draw(sink, view));
-      if (closeUp) this.pass('closeTier.drawDetails', () => this.closeTier.drawDetails(sink, view));
-      this.pass('walkers', () => this.actors.drawWalkers(sink, view));
-      this.pass('traffic', () => this.traffic.draw(sink, view));
-      this.pass('agents', () => this.actors.drawAgents(sink, view));
-      this.pass('armies', () => this.actors.drawArmies(sink, view));
-      this.pass('monsters', () => this.actors.drawMonsters(sink, view));
-      this.pass('weather', () => this.traffic.drawWeather(ctx, view));
-    } else {
-      this.pass('armies', () => this.actors.drawArmies(sink, view));
-    }
+    if (!far) this.pass('weather', () => this.traffic.drawWeather(ctx, view));
     this.pass('fx', () => this.fx.draw(ctx, view));
     this.pass('marks', () => this.marks.draw(ctx, view));
     // labels and the flash are in screen space

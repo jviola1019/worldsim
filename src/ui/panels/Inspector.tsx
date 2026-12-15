@@ -251,7 +251,7 @@ export function Inspector(p: P) {
       </>
     );
   return (
-    <aside class="sheet" aria-label="Inspector" data-kind={sel.kind} data-medium={sel.kind === 'civ' && medium ? medium : undefined}>
+    <aside class="sheet" aria-label="Inspector" data-kind={sel.kind} data-id={'id' in sel ? String(sel.id) : undefined} data-medium={sel.kind === 'civ' && medium ? medium : undefined}>
       <HeadActions.Provider value={<ActionBar {...p} />}>{body}</HeadActions.Provider>
     </aside>
   );
