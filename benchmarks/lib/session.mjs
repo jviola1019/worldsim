@@ -28,7 +28,7 @@ export async function startWorld(page) {
   await page.getByRole('button', { name: 'Large', exact: true }).click();
   await page.getByText('Create world').click();
   await page.getByRole('dialog', { name: /^Start in the/ }).getByRole('button', { name: /^Start in / }).click();
-  await page.waitForSelector('canvas.canvas', { timeout: 60000 });
+  await page.waitForSelector('canvas.canvas:not(.gl)', { timeout: 60000 });
   const skip = page.getByText('Skip');
   if (await skip.count()) await skip.click();
   await page.locator('.playback button').last().click(); // Fast
@@ -39,7 +39,7 @@ export async function startWorld(page) {
 /** Camera read-outs from the canvas hooks. */
 // The renderer sets dataset.tilePx, which is the attribute data-tile-px (getAttribute lowercases, so data-tilePx finds nothing).
 export async function tilePx(page) {
-  const v = await page.locator('canvas.canvas').getAttribute('data-tile-px');
+  const v = await page.locator('canvas.canvas:not(.gl)').getAttribute('data-tile-px');
   if (v === null) throw new Error('canvas has no data-tile-px');
   return Number(v);
 }

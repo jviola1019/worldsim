@@ -1,0 +1,13 @@
+desktop canvas r1 exit=0
+desktop webgl r1 exit=0
+desktop canvas r2 exit=0
+desktop webgl r2 exit=0
+desktop canvas r3 exit=0
+desktop webgl r3 exit=0
+phone canvas r1 exit=0
+phone webgl r1 exit=0
+phone canvas r2 exit=0
+phone webgl r2 exit=0
+phone canvas r3 exit=0
+phone webgl r3 exit=0
+ALLDONE

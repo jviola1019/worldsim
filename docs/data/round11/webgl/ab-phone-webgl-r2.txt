@@ -1,0 +1,44 @@
+tier=far p50=66.6 p95=100.0 max=316.6 fps=15.9 frames=159
+tier=far work p95=30.1 bake p95=69.50 quality=low rendererTier=far
+tier=far pass=overlay p95=14.3
+tier=far pass=ground p95=10.2
+tier=far pass=screen p95=2.9
+tier=far pass=marks p95=2.2
+tier=far pass=fx p95=1.7
+tier=far pass=armies p95=0.4
+tier=far pass=closeTier.draw p95=0.2
+tier=mid p50=83.3 p95=133.3 max=616.7 fps=11.1 frames=111
+tier=mid work p95=63.7 bake p95=69.50 quality=low rendererTier=mid
+tier=mid pass=ground p95=46.2
+tier=mid pass=overlay p95=10.0
+tier=mid pass=animated p95=4.6
+tier=mid pass=walkers p95=3.4
+tier=mid pass=screen p95=2.7
+tier=mid pass=marks p95=2.0
+tier=mid pass=fx p95=1.6
+tier=mid pass=traffic p95=1.5
+tier=mid pass=armies p95=0.6
+tier=mid pass=weather p95=0.6
+tier=mid pass=agents p95=0.5
+tier=mid pass=closeTier.draw p95=0.2
+tier=mid pass=monsters p95=0.2
+tier=close p50=66.7 p95=116.7 max=699.9 fps=12.9 frames=129
+tier=close work p95=78.5 bake p95=69.50 quality=low rendererTier=close
+tier=close pass=ground p95=51.3
+tier=close pass=closeTier.draw p95=34.8
+tier=close pass=overlay p95=9.9
+tier=close pass=walkers p95=5.3
+tier=close pass=screen p95=2.5
+tier=close pass=animated p95=2.1
+tier=close pass=traffic p95=2.1
+tier=close pass=marks p95=1.8
+tier=close pass=fx p95=1.7
+tier=close pass=armies p95=1.2
+tier=close pass=closeTier.drawDetails p95=0.9
+tier=close pass=weather p95=0.5
+tier=close pass=agents p95=0.3
+tier=close pass=monsters p95=0.2
+machine=AMD Ryzen 9 5900HX with Radeon Graphics         cores=16
+renderer=ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Laptop GPU (0x000024DD) Direct3D11 vs_5_0 ps_5_0, D3D11) launch=gpu (d3d11 flags) requested=webgl drawn=webgl
+bake p95=69.50 ms
+profile=phone emulated (412×823, ×4 CPU)

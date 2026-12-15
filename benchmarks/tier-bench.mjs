@@ -3,6 +3,7 @@
 //   npm run build && npx vite preview --port 4196 --strictPort &   node benchmarks/tier-bench.mjs [desktop|phone] [--gpu] [--close-floor]
 // --close-floor samples the close tier at the floor (~18.5 px per tile, the worst case: most chunks visible) instead of 40 px.
 // BENCH_QUALITY=low forces the Graphics quality Low (a stored pref, the same one the Settings select writes).
+// BENCH_RENDERER=webgl|canvas forces the renderer pref and fails the run if another backend drew the frames.
 // --gpu launches Chromium with the D3D11 ANGLE flags so the page uses the GPU. Without it, headless Chromium
 // may draw with SwiftShader (software GL); the renderer line on stdout says which one ran.
 // The phone profile is emulated (412×823, DPR 1.75, touch, CDP CPU ×4): label it that way, not "phone".
@@ -30,17 +31,25 @@ function rank(sorted, p) {
 const GPU_ARGS = ['--use-angle=d3d11', '--enable-gpu-rasterization', '--ignore-gpu-blocklist'];
 const browser = await chromium.launch(gpu ? { headless: true, args: GPU_ARGS } : {});
 const { context, page, errors } = await openPage(browser, profile);
-// Graphics quality for the run: BENCH_QUALITY=low|high|auto writes the stored pref (the one the Settings select sets) before load
+// Graphics quality for the run: BENCH_QUALITY=low|high|auto writes the stored pref (the one the Settings select sets) before load.
+// BENCH_RENDERER=webgl|canvas writes the renderer pref the same way; the run then fails unless the canvas really drew with it
+// (data-renderer is the backend that drew, set at construction; a lost context keeps it, so it is the launch choice).
 const quality = process.env.BENCH_QUALITY;
-if (quality) await context.addInitScript((q) => localStorage.setItem('epoch-prefs', JSON.stringify({ quality: q })), quality);
+const rendererPref = process.env.BENCH_RENDERER;
+if (rendererPref && !['webgl', 'canvas'].includes(rendererPref)) { console.error('BENCH_RENDERER must be webgl or canvas'); process.exit(2); }
+const storedPrefs = { ...(quality ? { quality } : {}), ...(rendererPref ? { renderer: rendererPref } : {}) };
+if (Object.keys(storedPrefs).length) await context.addInitScript((p) => localStorage.setItem('epoch-prefs', JSON.stringify(p)), storedPrefs);
 await startWorld(page);
+const drawn = await page.locator('canvas.canvas:not(.gl)').getAttribute('data-renderer');
+console.error(`renderer requested=${rendererPref ?? 'default'} drawn=${drawn}`);
+if (rendererPref && drawn !== rendererPref) { console.error(`renderer mismatch: requested ${rendererPref}, drawn ${drawn}`); await browser.close(); process.exit(1); }
 // the GL renderer of a fresh WebGL context (not the game canvas): shows whether this browser has a GPU or SwiftShader
 const renderer = await page.evaluate(() => {
   const g = document.createElement('canvas').getContext('webgl2');
   const ext = g?.getExtension('WEBGL_debug_renderer_info');
   return ext ? g.getParameter(ext.UNMASKED_RENDERER_WEBGL) : 'no WebGL';
 });
-console.error(`quality pref=${quality ?? 'default'} data-quality=${await page.evaluate(() => document.querySelector('canvas.canvas')?.dataset.quality ?? 'none')}`);
+console.error(`quality pref=${quality ?? 'default'} data-quality=${await page.evaluate(() => document.querySelector('canvas.canvas:not(.gl)')?.dataset.quality ?? 'none')}`);
 const vp = page.viewportSize();
 await page.mouse.move(vp.width / 2, vp.height / 2);
 
@@ -54,10 +63,10 @@ async function measure(tier) {
   console.log(`tier=${tier} p50=${p50.toFixed(1)} p95=${p95.toFixed(1)} max=${max.toFixed(1)} fps=${fps.toFixed(1)} frames=${deltas.length}`);
   // renderer side at the end of the sample: work time p95 (renderer frame function, last 600 frames), chunk bake p95
   // (close only; the value sticks once set), the Auto guard's quality and the renderer's tier
-  const hooks = await page.locator('canvas.canvas').evaluate((c) => ({ work: c.dataset.frameP95, bake: c.dataset.bakeP95 ?? 'n/a', quality: c.dataset.quality, tier: c.dataset.tier }));
+  const hooks = await page.locator('canvas.canvas:not(.gl)').evaluate((c) => ({ work: c.dataset.frameP95, bake: c.dataset.bakeP95 ?? 'n/a', quality: c.dataset.quality, tier: c.dataset.tier }));
   console.log(`tier=${tier} work p95=${hooks.work} bake p95=${hooks.bake} quality=${hooks.quality} rendererTier=${hooks.tier}`);
   // per-pass work p95 (Task 12, the data-pass-ms hook), slowest first: the breakdown the cuts were ranked on
-  const passMs = JSON.parse((await page.locator('canvas.canvas').getAttribute('data-pass-ms')) || '{}');
+  const passMs = JSON.parse((await page.locator('canvas.canvas:not(.gl)').getAttribute('data-pass-ms')) || '{}');
   for (const [name, ms] of Object.entries(passMs).sort((x, y) => y[1] - x[1])) console.log(`tier=${tier} pass=${name} p95=${ms.toFixed(1)}`);
 }
 
@@ -97,10 +106,10 @@ const closePx = await tilePx(page);
 if (closeFloor ? closePx < 18 || closePx > 19.5 : closePx < 40) throw new Error(`close tier missed: data-tile-px=${closePx}`);
 await measure(closeFloor ? 'close-floor' : 'close');
 
-const bake = await page.locator('canvas.canvas').getAttribute('data-bake-p95'); // Task 7 hook; absent before it
+const bake = await page.locator('canvas.canvas:not(.gl)').getAttribute('data-bake-p95'); // Task 7 hook; absent before it
 const cpus = os.cpus();
 console.log(`machine=${cpus[0].model} cores=${cpus.length}`);
-console.log(`renderer=${renderer} launch=${gpu ? 'gpu (d3d11 flags)' : 'default'}`);
+console.log(`renderer=${renderer} launch=${gpu ? 'gpu (d3d11 flags)' : 'default'} requested=${rendererPref ?? 'default'} drawn=${drawn}`);
 if (bake !== null) console.log(`bake p95=${bake} ms`);
 if (errors.length) console.log(`pageerrors=${errors.length} ${errors.slice(0, 3).join(' | ')}`);
 console.log(`profile=${profileName} ${profileName === 'phone' ? 'emulated (412×823, ×4 CPU)' : 'emulated desktop 1920×1080'}`);
