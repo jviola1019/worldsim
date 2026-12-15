@@ -205,16 +205,20 @@ export class Renderer {
       this.pass('armies', () => this.actors.drawArmies(main, view));
     }
     if (gl) {
+      // draw calls issued by the sprite layers this frame (animated, details, walkers, traffic, agents, armies, monsters)
+      const spriteDraws = gl.issuedDraws - spriteBase;
+      // the aurora is the last GL pass: its sky wash and additive curtains (screen layer), drawn in screen px
+      this.screen.drawAuroraGL(gl.screenSink(this.dpr), gl, view);
       gl.endFrame();
       this.setData('glDrawCalls', String(gl.drawCalls));
-      // draw calls issued by the sprite layers this frame (animated, details, walkers, traffic, agents, armies, monsters)
-      this.setData('glSpriteDraws', String(gl.issuedDraws - spriteBase));
+      this.setData('glSpriteDraws', String(spriteDraws));
     }
     if (!far) this.pass('weather', () => this.traffic.drawWeather(ctx, view));
     this.pass('fx', () => this.fx.draw(ctx, view));
     this.pass('marks', () => this.marks.draw(ctx, view));
     // labels and the flash are in screen space
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    this.screen.glAurora = !!gl;
     this.pass('screen', () => this.screen.draw(ctx, view));
     this.frameMs = performance.now() - t0;
     this.stats.push(this.frameMs);
