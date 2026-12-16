@@ -8,8 +8,10 @@
 import type { Sim } from '../sim/context';
 import type { Civ } from '../sim/types';
 import { B } from '../civilizations/buildingTypes';
+import { civHasBuilding } from '../civilizations/urban';
 import { makeTreaty, hasTreaty, atWarWith } from '../politics/diplomacy';
 import { ensureRelation } from '../civilizations/knowledge';
+import { BALANCE } from '../config/balance';
 
 function ports(sim: Sim, civ: Civ): { harbor: number; airport: number } {
   let harbor = 0, airport = 0;
@@ -33,8 +35,11 @@ export function visitorsYearly(sim: Sim): void {
     if (!a?.alive || !b?.alive || atWarWith(sim, t.a, t.b) || t.end <= sim.year) { t.active = false; continue; }
     // visitors spend money and come home with friendlier views
     const air = ports(sim, a).airport > 0 && ports(sim, b).airport > 0 ? 2 : 1;
-    a.treasury += Math.max(0, b.econ.gdp) * 0.001 * air;
-    b.treasury += Math.max(0, a.econ.gdp) * 0.001 * air;
+    // a nation with a plaza receives more visitor spending (once, however many plazas)
+    const plazaA = civHasBuilding(sim, a, B.PLAZA) ? 1 + BALANCE.plazaVisitors : 1;
+    const plazaB = civHasBuilding(sim, b, B.PLAZA) ? 1 + BALANCE.plazaVisitors : 1;
+    a.treasury += Math.max(0, b.econ.gdp) * 0.001 * air * plazaA;
+    b.treasury += Math.max(0, a.econ.gdp) * 0.001 * air * plazaB;
     const r = ensureRelation(sim, t.a, t.b);
     r.opinion = Math.min(100, r.opinion + 1);
   }

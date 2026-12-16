@@ -137,6 +137,10 @@ export const BALANCE = {
   exchangeInvestment: 0.05,
   /** [S] Task 6: a trade route of a nation with a stock exchange (either end, applied once) carries this much more capacity. */
   exchangeTradeCapacity: 0.05,
+  /** [S] Task 7 (art buildings): extra loyalty a city gains in its yearly update when it has a plaza (applied once, under the existing clamp). */
+  plazaLoyalty: 0.01,
+  /** [S] Task 7: visitor spending a nation receives is this much higher (x1.1) when it has at least one plaza (applied once, not per plaza). */
+  plazaVisitors: 0.1,
   /** [S] Share of stored food lost per year at foodPreservation 0. */
   foodSpoilage: 0.35,
   /** [S] Target food reserve, in years of need. */

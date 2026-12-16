@@ -453,14 +453,16 @@ export function planConstruction(sim: Sim, s: Settlement, civ: Civ): void {
   let cityDistricts = 0;
   for (let t = 1; t < s.bld.length; t++) if (s.bld[t] && t !== B.PARK && CITY_CATS.has(BUILDINGS[t]?.category)) cityDistricts += s.bld[t];
   const parkTarget = Math.max(resDistricts / BALANCE.parkPerResidential, cityDistricts * PARK_SHARE[streetBand(tier)]);
-  const parkGap = parkTarget > 0 ? Math.min(1, (parkTarget - s.bld[B.PARK]) / parkTarget) : 0;
-  add(B.PARK, pop > BALANCE.parkMinPop && s.bld[B.PARK] < parkTarget ? 2.0 + 2 * parkGap : 0.7);
+  // plazas count as green space too (art Task 7): a plaza lowers the park gap, and so the plaza's own want, as it is built
+  const green = s.bld[B.PARK] + s.bld[B.PLAZA];
+  const parkGap = parkTarget > 0 ? Math.min(1, (parkTarget - green) / parkTarget) : 0;
+  add(B.PARK, pop > BALANCE.parkMinPop && green < parkTarget ? 2.0 + 2 * parkGap : 0.7);
   // Regulated green space (round 7): a city below its era's park share sets aside one district in every
   // 1/share it develops as a park, ahead of other needs, as zoning rules do.
   const works = worksOf(s);
   const done = works.built + works.builtUp + works.renovated + works.redeveloped;
   const every = Math.max(4, Math.round(1 / PARK_SHARE[streetBand(tier)]));
-  const parkDue = pop > BALANCE.parkMinPop && s.bld[B.PARK] < Math.floor(parkTarget) && done % every === every - 1 && hasUnlocked(civ, B.PARK);
+  const parkDue = pop > BALANCE.parkMinPop && green < Math.floor(parkTarget) && done % every === every - 1 && hasUnlocked(civ, B.PARK);
   add(B.BANK, 1 + caps.finance);
   add(B.OFFICE, 1 + caps.finance * 0.5 + pop / 300000 - s.bld[B.OFFICE] * 0.5);
   add(B.WAREHOUSE, 0.8);

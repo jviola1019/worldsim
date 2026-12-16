@@ -348,7 +348,7 @@ function settlementYearly(sim: Sim, s: Settlement, civ: Civ): void {
     const reach = 10 + civ.caps.roadTier * 6 + civ.caps.railTier * 12 + civ.caps.communication * 2 + (s.coastal && cap.coastal ? civ.caps.navalTier * 6 : 0) + road * 4;
     s.access = clamp(1.15 - d / Math.max(4, reach), 0.15, 1);
   } else s.access = 1;
-  s.loyalty = clamp01(s.loyalty + 0.03 - s.unrest * 0.05);
+  s.loyalty = clamp01(s.loyalty + 0.03 + (s.bld[B.PLAZA] > 0 ? BALANCE.plazaLoyalty : 0) - s.unrest * 0.05);
   s.ecoStress = ecoStressOf(sim, s);
   revealAround(sim, civ, s.x, s.y, s.radius + 4);
   if (s.flows.famine > s.pop * 0.05 && s.pop > 50)
