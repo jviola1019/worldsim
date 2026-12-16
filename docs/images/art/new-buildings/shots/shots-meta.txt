@@ -1,0 +1,3 @@
+seed-7-era10.png data-tier=close data-tile-px=36.2 data-renderer=webgl shot-canvas-class=canvas gl dial-before-zoom="Year 0 Bloom" dial-at-shot="Year 0 Bloom" paused=yes errors=0
+seed-11-era10.png data-tier=close data-tile-px=36.2 data-renderer=webgl shot-canvas-class=canvas gl dial-before-zoom="Year 0 Bloom" dial-at-shot="Year 0 Bloom" paused=yes errors=0
+seed-42-era10.png data-tier=close data-tile-px=36.2 data-renderer=webgl shot-canvas-class=canvas gl dial-before-zoom="Year 0 Bloom" dial-at-shot="Year 0 Bloom" paused=yes errors=0

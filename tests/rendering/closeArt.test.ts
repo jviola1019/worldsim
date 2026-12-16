@@ -400,3 +400,47 @@ describe('rowhouse terrace: full-width eave, one eave line per band, off-centre 
     expect(d.frames[0][0].slice(0, d.w - 2).indexOf('Γ'), id).toBe(-1);
   });
 });
+
+/** Art sub-project 2 (new buildings, Task 8): each of the seven has a front and a back for every tier its definition lists. */
+describe('new buildings: close art has a front and a back for every tier, and the faces differ', () => {
+  const sprites = ALL_SPRITES as Record<string, SpriteDef>;
+  const NEW = ['FIRE_STATION', 'POLICE_STATION', 'LIGHTHOUSE', 'GUILD_HALL', 'STOCK_EXCHANGE', 'MINT', 'PLAZA'] as const;
+  const tiersOf = (key: (typeof NEW)[number]) => BUILDINGS[B[key]].tiers;
+
+  it('the seven lists 25 tiers between them (50 close sprites: two facings each)', () => {
+    expect(NEW.reduce((n, k) => n + tiersOf(k).length, 0)).toBe(25);
+  });
+  for (const key of NEW) {
+    it(`${key} has bld32 front and back for every tier in its definition`, () => {
+      const missing: string[] = [];
+      for (const t of tiersOf(key)) for (const f of ['front', 'back']) if (!sprites[`bld32.${key}.${t}.${f}`]) missing.push(`${t}.${f}`);
+      expect(missing).toEqual([]);
+    });
+  }
+  it('front and back of each tier differ in at least 4 cells', () => {
+    const problems: string[] = [];
+    for (const key of NEW) for (const t of tiersOf(key)) {
+      const f = sprites[`bld32.${key}.${t}.front`], b = sprites[`bld32.${key}.${t}.back`];
+      if (!f || !b) continue;
+      let diff = 0;
+      f.frames[0].forEach((row, y) => [...row].forEach((c, x) => { if (c !== b.frames[0][y]?.[x]) diff++; }));
+      if (diff < 4) problems.push(`${key}.${t}: ${diff} cells`);
+    }
+    expect(problems).toEqual([]);
+  });
+  it('no lit pixel on the bottom edge: the lowest body row holds only outline keys', () => {
+    const outline = outlineKeys();
+    const problems: string[] = [];
+    for (const key of NEW) for (const t of tiersOf(key)) for (const f of ['front', 'back'] as const) {
+      const def = sprites[`bld32.${key}.${t}.${f}`];
+      if (!def) continue;
+      for (const frame of def.frames) {
+        // the lowest row with body (not cast) cells; cast cells are shadow keys and are not body
+        let bottom = -1;
+        frame.forEach((row, y) => { if ([...row].some((c) => c !== '.' && c !== SHADOW_KEY)) bottom = y; });
+        [...frame[bottom]].forEach((c) => { if (c !== '.' && c !== SHADOW_KEY && !outline.has(c)) problems.push(`${key}.${t}.${f}: '${c}' on the bottom edge`); });
+      }
+    }
+    expect(problems).toEqual([]);
+  });
+});

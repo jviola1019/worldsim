@@ -19,9 +19,9 @@ const TOUCH = 2;
 const TEAM_LIMIT = 0.15;
 /**
  * Hook for the registry test: the number of close-art ids the sheets must hold. Slice 1 (housing) raises it to its count,
- * so the test then asserts the art exists rather than passing on an empty set.
+ * so the test then asserts the art exists rather than passing on an empty set. Slice 2 (new buildings) adds 50: 70 + 50.
  */
-export const CLOSE_ART_MIN_IDS = 70;
+export const CLOSE_ART_MIN_IDS = 120;
 
 const BLD32_RE = /^bld32\.([A-Z_]+)\.(\d)\.(front|back)$/;
 const LOT_HOME_RE = /^lot\.(hut|house|rowhouse|apartment|tower)\.[abcd]\.\d+\.(front|back)$/;

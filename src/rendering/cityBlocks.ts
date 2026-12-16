@@ -307,6 +307,10 @@ function layoutFor(c: BlockContext): Layout {
     case B.BANK: case B.OFFICE: return { kind: 'office', cols: 2, rows: 1, yard: 'paved' };
     case B.WAREHOUSE: return { kind: 'warehouse', cols: 1, rows: 1, yard: 'paved' };
     case B.PARK: return { kind: 'park', cols: 1, rows: 1, yard: 'grass' };
+    // art sub-project 2: the plaza is a paved square with its fountain drawn in the sprite; the guild hall, exchange and mint
+    // are civic main lots (not shop rows), so their own sprite is the district building
+    case B.PLAZA: return { kind: 'civic', cols: 1, rows: 1, yard: 'paved' };
+    case B.GUILD_HALL: case B.STOCK_EXCHANGE: case B.MINT: return { kind: 'civic', cols: 1, rows: 1, yard: 'paved' };
   }
   const cat = BUILDINGS[b].category;
   if (cat === 'industry' || cat === 'energy') return { kind: 'industry', cols: 1, rows: 1, yard: 'paved' };
