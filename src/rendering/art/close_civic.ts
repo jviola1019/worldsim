@@ -15,6 +15,9 @@
  */
 import { S, type SpriteDef, type SpriteSheet } from './types';
 import { cast } from './close_housing';
+import { BUILDINGS } from '../../civilizations/buildings';
+import { outlineKeys } from './palette';
+import { B, type BuildingKey } from '../../civilizations/buildingTypes';
 
 export interface Mat { o: string; w: string; l: string; g: string }
 export const BRICK: Mat = { o: 'Γ', w: '=', l: '>', g: ')' };
@@ -88,7 +91,53 @@ function face(body: string[], door: Door | null, front: boolean, gate: boolean):
 }
 
 /** Both faces of one tier. `door` is the entrance; the back gets posts, and a gate when `gate` is set. `extra` paints a face's own features. */
-export function faces(id: string, body: string[], door: Door | null, gate = false, extra: Extra = {}): SpriteSheet {
+/** Opaque cells with a transparent 4-neighbour that are not outline keys (the lint's edge rule, before the cast). */
+function edgeFaults(rows: string[]): number {
+  const out = outlineKeys();
+  const at = (y: number, x: number) => (y < 0 || y >= rows.length || x < 0 || x >= rows[y].length ? '.' : rows[y][x]);
+  let n = 0;
+  rows.forEach((r, y) => [...r].forEach((c, x) => {
+    if (c !== '.' && !out.has(c) && [at(y - 1, x), at(y + 1, x), at(y, x - 1), at(y, x + 1)].includes('.')) n++;
+  }));
+  return n;
+}
+
+/**
+ * Narrows a body to `maxW` cells by deleting one interior column at a time (the cheapest one), never a door column or the cells beside it. Leaves the body unchanged when no such column exists (the lint then reports it).
+ */
+export function narrow(body: string[], door: Door | null, maxW: number): { body: string[]; door: Door | null } {
+  let rows = body, d = door;
+  while (rows[0].length > maxW) {
+    const W = rows[0].length;
+    // the column whose removal leaves no edge cell that is not an outline key, then the fewest rows that change
+    let x = -1, best = Infinity;
+    for (let c = 1; c < W - 1; c++) {
+      if (d && c >= d.at - 1 && c <= d.at + d.w) continue;
+      const cut = rows.map((r) => r.slice(0, c) + r.slice(c + 1));
+      const cost = edgeFaults(cut) * 1000 + rows.filter((r) => r[c] !== r[c - 1]).length;
+      if (cost < best) { best = cost; x = c; }
+    }
+    if (x < 0) return { body, door };
+    rows = rows.map((r) => r.slice(0, x) + r.slice(x + 1));
+    if (d && d.at > x) d = { ...d, at: d.at - 1 };
+  }
+  return { body: rows, door: d };
+}
+
+/**
+ * A footprint-1 non-residential sprite is drawn as a district main lot (cityBlocks composeBlock and layoutFor: 15 cells at
+ * tiers 0 to 4, 14 at tiers 5 to 7; closeArt.test.ts measures it), so its body is narrowed to 12 cells plus the 2-cell cast.
+ */
+function fitLot(id: string, body: string[], door: Door | null): { body: string[]; door: Door | null } {
+  const m = /^bld32\.([A-Z_]+)\.(\d)$/.exec(id);
+  if (!m) return { body, door };
+  const def = BUILDINGS[B[m[1] as BuildingKey]];
+  if (!def || def.footprint !== 1 || def.category === 'residential') return { body, door };
+  return narrow(body, door, 12); // 12 fits the tier 5 to 7 lot (14) less the cast; a sprite can serve those tiers
+}
+
+export function faces(id: string, body0: string[], door0: Door | null, gate = false, extra: Extra = {}): SpriteSheet {
+  const { body, door } = fitLot(id, body0, door0);
   return {
     [`${id}.front`]: S(cast(face(extra.front ? extra.front(body) : body, door, true, gate))),
     [`${id}.back`]: S(cast(face(extra.back ? extra.back(body) : body, door, false, gate))),
@@ -96,7 +145,8 @@ export function faces(id: string, body: string[], door: Door | null, gate = fals
 }
 
 /** The plaza's faces: front has steps across its foot, back has planters at each end. */
-function plazaFaces(id: string, body: string[]): SpriteSheet {
+function plazaFaces(id: string, body0: string[]): SpriteSheet {
+  const body = fitLot(id, body0, null).body;
   const n = body.length, W = body[0].length;
   const front = [...body], back = [...body];
   for (const y of [n - 3, n - 2]) {
@@ -406,12 +456,12 @@ function palace(t: number): Built {
 
 /** Temple: low tiers a stepped ziggurat with its altar fire; later tiers a spire (gold, slate or terracotta), pale walls at 6. */
 function temple(t: number): Built {
-  const W = 13;
+  const W = 12; // the main lot's 12-cell body (tiers 5 to 7 lot 14 less the cast)
   const m = MAT[t];
   if (t <= 2) return { body: ziggurat(m, W), door: doorOf(W, 3, 'r', 2) };
   if (t === 7) {
     // a round stone dome on a gold finial, over plain stone walls (no columns)
-    const dome = [run(STONE, 'E'), run(STONE, 'EoE'), ...[3, 5, 7, 9, 11].map((k) => run(STONE, `E${'u'.repeat(k)}E`))];
+    const dome = [run(STONE, 'E'), run(STONE, 'EoE'), ...[2, 4, 6, 8, 10].map((k) => run(STONE, `E${'u'.repeat(k)}E`))];
     const walls = Array.from({ length: 8 }, () => wallW(STONE, 'WWWWWWWWWWW', W));
     return { body: [...centre(dome, W), ...walls, plain(STONE.o, W)], door: doorOf(W, 3, 'r', 3) };
   }
@@ -539,15 +589,15 @@ function warehouse(): Built {
 
 /** Park: a light lawn with a path-side bench, two trees (outline canopies on a hedge base), and a hedge edge with a gate. */
 function park(): Built {
-  const W = 13;
+  const W = 12;
   // one large tree: a six-row crown (light fill on dark outline, so it shows on grass), a bush, a trunk
-  const crown = centre(gable('h', 'j', 11, 6), W);
+  const crown = centre(gable('h', 'j', 10, 6), W);
   const lawn = 'h' + 'k'.repeat(W - 2) + 'h';
   // a stone walkway (kerbs above and below) leads to the gate; a timber fence with posts and a rail stands at the foot
   const walk = [plain('Σ', W), 'Σ' + 'u'.repeat(W - 2) + 'Σ', plain('Σ', W)];
-  const fence = ['a.a.a.a.a.a.a', plain('a', W)];
+  const fence = ['a.a.a.a.a.a.', plain('a', W)];
   return {
-    body: [...crown, centre([plain('h', 11)], W)[0], ...centre([plain('a', 3), plain('a', 3)], W), plain('h', W), lawn, lawn, lawn, ...walk, ...fence],
+    body: [...crown, centre([plain('h', 10)], W)[0], ...centre([plain('a', 3), plain('a', 3)], W), plain('h', W), lawn, lawn, lawn, ...walk, ...fence],
     door: doorOf(W, 3, 'j', 2, 'h'),
   };
 }

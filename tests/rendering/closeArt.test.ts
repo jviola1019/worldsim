@@ -271,55 +271,72 @@ describe('lintCloseSprite', () => {
  * The largest sizes the composer gives each home kind and each main lot (district building), measured over the same
  * grid the cityBlocks tests use, so the registry lint's limits come from the real layout, not from a guess.
  */
-function measureLimits(): { lot: Record<string, { w: number; h: number }>; main: { w: number; h: number } } {
+/**
+ * The site a sprite may fill. Source of truth: cityBlocks composeBlock (a main lot, the sprite the district draws, cityLayer)
+ * and closeLayer/cityLayer (a lone 32 px tile for a footprint-1 type outside a settlement, a 2x2 landmark for footprint 2).
+ * A footprint-1 sprite must pass every place it is drawn, so the limit is the smallest main lot over the bands, heights and
+ * tiers that draw its tier (a sprite tier serves every tier up to the next sprite tier, as closeBuildingId picks it).
+ */
+function measureLimits(has: (id: string) => boolean): { lot: Record<string, { w: number; h: number }>; mainBy: Record<string, { w: number; h: number }> } {
   const lot: Record<string, { w: number; h: number }> = {};
-  const main = { w: 0, h: 0 };
-  for (const b of Object.values(B))
-    if (BUILDINGS[b]) for (let tier = 0; tier <= 7; tier++)
+  const mainBy: Record<string, { w: number; h: number }> = {};
+  for (const key of BUILDING_KEYS) {
+    const b = B[key];
+    if (!BUILDINGS[b]) continue;
+    for (let tier = 0; tier <= 7; tier++) {
+      let t = -1;
+      for (let u = Math.min(7, tier); u >= 0 && t < 0; u--) if (has(`bld32.${key}.${u}.front`) || has(`bld32.${key}.${u}.back`)) t = u;
       for (const band of ['village', 'town', 'city', 'metropolis'] as const)
         for (const h of [1, 77, 4242, 99999]) {
           const p = composeBlock(ctx({ b, tier, band, h }));
           for (const l of p.lots) {
-            if (l.mapSprite) { main.w = Math.max(main.w, l.w); main.h = Math.max(main.h, l.h); }
-            else if (HOME_KINDS.has(l.kind)) {
+            if (l.mapSprite) {
+              if (t < 0) continue;
+              const k = `${key}.${t}`;
+              const cur = mainBy[k] ?? { w: Infinity, h: Infinity };
+              mainBy[k] = { w: Math.min(cur.w, l.w), h: Math.min(cur.h, l.h) };
+            } else if (HOME_KINDS.has(l.kind)) {
               const cur = lot[l.kind] ?? { w: 0, h: 0 };
               lot[l.kind] = { w: Math.max(cur.w, l.w), h: Math.max(cur.h, l.h) };
             }
           }
         }
-  return { lot, main };
+    }
+  }
+  return { lot, mainBy };
 }
 
-/** The site limits for a close-art id: a lot home, a 2-tile building, a district main lot, or a lone-tile building. */
-function limitsFor(id: string, lot: Record<string, { w: number; h: number }>, main: { w: number; h: number }): { maxW: number; maxH: number } {
+/** The site limits for a close-art id, by where its type is drawn (see measureLimits). */
+function limitsFor(id: string, lot: Record<string, { w: number; h: number }>, mainBy: Record<string, { w: number; h: number }>): { maxW: number; maxH: number } {
   const home = /^lot\.([a-z]+)\./.exec(id);
   if (home) {
     const l = lot[home[1]] ?? { w: 0, h: 0 };
     return { maxW: l.w, maxH: l.h + 16 };
   }
-  const key = /^bld32\.([A-Z_]+)\./.exec(id)![1] as BuildingKey;
-  const def = BUILDINGS[B[key]];
+  const m = /^bld32\.([A-Z_]+)\.(\d)\./.exec(id)!;
+  const def = BUILDINGS[B[m[1] as BuildingKey]];
   if (def.footprint === 2) return { maxW: 64, maxH: 64 + 16 };
-  // every non-residential type is drawn as a district main lot (cityBlocks layoutFor); only homes sit on a lone tile
-  if (def.category !== 'residential') return { maxW: main.w, maxH: main.h + 16 };
+  // a footprint-1 type drawn as a district main lot keeps the lot limit (the strictest place it is drawn); otherwise a lone tile
+  const main = mainBy[`${m[1]}.${m[2]}`];
+  if (main) return { maxW: main.w, maxH: main.h + 16 };
   return { maxW: 32, maxH: 32 + 16 };
 }
 
 describe('registry: close art passes the style lint and the facing rules', () => {
-  const { lot, main } = measureLimits();
   const sprites = ALL_SPRITES as Record<string, SpriteDef>;
+  const { lot, mainBy } = measureLimits((id) => id in sprites);
   const ids = closeArtIds(sprites);
 
   it('holds the art ids the slice needs (the hook: Task 2 raises CLOSE_ART_MIN_IDS)', () => {
     expect(ids.length).toBeGreaterThanOrEqual(CLOSE_ART_MIN_IDS);
   });
   it('measures the real layout: homes and district main lots have room to draw', () => {
-    expect(main.w).toBeGreaterThan(0);
+    expect(Object.keys(mainBy).length).toBeGreaterThan(0);
     expect(lot.house?.w ?? 0).toBeGreaterThan(0);
   });
   it('every close-art sprite passes the lint with its site limits', () => {
     const problems: string[] = [];
-    for (const id of ids) problems.push(...lintCloseSprite(id, sprites[id], limitsFor(id, lot, main)));
+    for (const id of ids) problems.push(...lintCloseSprite(id, sprites[id], limitsFor(id, lot, mainBy)));
     expect(problems).toEqual([]);
   });
   it('no front and back pair is a mirror of the other', () => {
@@ -430,12 +447,13 @@ describe('civic and commerce: close art has a front and a back for every tier, a
     }
   });
   it('each passes lintCloseSprite directly, at its site limits (every tier, both facings)', () => {
-    const { lot, main } = measureLimits();
+    const sprites = ALL_SPRITES as Record<string, SpriteDef>;
+    const { lot, mainBy } = measureLimits((id) => id in sprites);
     for (const key of CIVIC) {
       const problems: string[] = [];
       for (const t of tiersOfC(key)) for (const f of ['front', 'back']) {
         const id = `bld32.${key}.${t}.${f}`;
-        problems.push(...lintCloseSprite(id, sprites[id], limitsFor(id, lot, main)));
+        problems.push(...lintCloseSprite(id, sprites[id], limitsFor(id, lot, mainBy)));
       }
       expect(problems, key).toEqual([]);
     }
@@ -533,12 +551,13 @@ describe('new buildings: close art has a front and a back for every tier, and th
     }
   });
   it('each building passes lintCloseSprite directly, at its site limits (every tier, both facings)', () => {
-    const { lot, main } = measureLimits();
+    const sprites = ALL_SPRITES as Record<string, SpriteDef>;
+    const { lot, mainBy } = measureLimits((id) => id in sprites);
     for (const key of NEW) {
       const problems: string[] = [];
       for (const t of tiersOf(key)) for (const f of ['front', 'back']) {
         const id = `bld32.${key}.${t}.${f}`;
-        problems.push(...lintCloseSprite(id, sprites[id], limitsFor(id, lot, main)));
+        problems.push(...lintCloseSprite(id, sprites[id], limitsFor(id, lot, mainBy)));
       }
       expect(problems, key).toEqual([]);
     }
@@ -606,12 +625,13 @@ describe('industry, energy, military, transport and special: close art has a fro
     }
   });
   it('each passes lintCloseSprite directly, at its site limits (every tier, both facings)', () => {
-    const { lot, main } = measureLimits();
+    const sprites = ALL_SPRITES as Record<string, SpriteDef>;
+    const { lot, mainBy } = measureLimits((id) => id in sprites);
     for (const key of SLICE) {
       const problems: string[] = [];
       for (const t of tiersOfI(key)) for (const f of ['front', 'back']) {
         const id = `bld32.${key}.${t}.${f}`;
-        if (sprites[id]) problems.push(...lintCloseSprite(id, sprites[id], limitsFor(id, lot, main)));
+        if (sprites[id]) problems.push(...lintCloseSprite(id, sprites[id], limitsFor(id, lot, mainBy)));
       }
       expect(problems, key).toEqual([]);
     }
@@ -644,6 +664,23 @@ describe('industry, energy, military, transport and special: close art has a fro
     const keys = SLICE.map((k) => INDUSTRY_ENTRANCE[k]);
     expect(keys.every((k) => typeof k === 'string')).toBe(true);
     expect(new Set(keys).size).toBe(keys.length);
+  });
+  it('the 2-tile entrances sit on a building wall row: the cells either side of the door on its bottom row are wall keys', () => {
+    // Body rows are n = h - 2; the ground row is n-1 and the door's bottom row is n-2 = h-4. Wall keys: IRON.w '3', CONCRETE.w '['.
+    const WALL_KEYS = new Set(['3', '[']);
+    const problems: string[] = [];
+    for (const key of ['AIRBASE', 'AIRPORT', 'SPACEPORT'] as const) {
+      for (const t of tiersOfI(key)) {
+        const f = sprites[`bld32.${key}.${t}.front`];
+        if (!f) continue;
+        const row = f.frames[0][f.h - 4] ?? '';
+        const xs = [...row].map((c, x) => (c === INDUSTRY_ENTRANCE[key] ? x : -1)).filter((x) => x >= 0);
+        if (xs.length === 0) { problems.push(`${key}.${t}: no door cells on the door's bottom row`); continue; }
+        const left = row[xs[0] - 1] ?? '.', right = row[xs[xs.length - 1] + 1] ?? '.';
+        if (!WALL_KEYS.has(left) || !WALL_KEYS.has(right)) problems.push(`${key}.${t}: door bottom row sits beside '${left}' and '${right}', not on a wall row`);
+      }
+    }
+    expect(problems).toEqual([]);
   });
   it('no lit pixel on the bottom edge: the lowest body row holds only outline keys', () => {
     const outline = outlineKeys();
