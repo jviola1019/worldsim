@@ -27,6 +27,9 @@ const TIMBER: Mat = { o: 'a', w: 'c', l: 'd', g: ')' };
 /** Each building's entrance key (its door or bays), stamped on the front foot. Fire bays use 'n' (bright red), not the trim's 'm'. */
 export const CIVIC_ENTRANCE: Record<string, string> = {
   FIRE_STATION: 'n', POLICE_STATION: 'Θ', LIGHTHOUSE: 'Φ', GUILD_HALL: 'b', STOCK_EXCHANGE: 'Γ', MINT: 'Θ',
+  // Task 10 (civic and commerce): one key each, none used by its own body's outline or wall cells
+  PALACE: 'b', TEMPLE: 'r', SCHOOL: 'd', LIBRARY: 'g', UNIVERSITY: 'p', HOSPITAL: '2', MARKET: 'F', BANK: '1', OFFICE: 'Δ',
+  HARBOR: 'v', WAREHOUSE: 'N', PARK: 'j', GRANARY: 'e', ARENA: 'λ', MONUMENT: 'x', LAB: 'z',
 };
 
 const codes = (m: Mat): Record<string, string> => ({ W: m.w, V: m.l, G: m.g, E: m.o, N: 'O', K: 'y', Q: 'z', R: 'm', Y: 'o', H: 'i', T: 'T' });
@@ -302,6 +305,260 @@ function plaza(tier: number): string[] {
   return rows;
 }
 
+// ───────────────────────────── CIVIC AND COMMERCE (Task 10): sixteen types, 48 tiers, both facings ─────────────────────────────
+
+interface Built { body: string[]; door: Door; extra?: Extra }
+const MAT: Record<number, Mat> = { 0: TIMBER, 1: TIMBER, 2: STONE, 3: STONE, 4: BRICK, 5: BRICK, 6: CONCRETE, 7: GLASS };
+
+/** A row `n` cells wide: `s` cut or padded with `fill`. */
+const fitTo = (s: string, n: number, fill = 'W'): string => (s + fill.repeat(n)).slice(0, n);
+/** A wall row `W` cells wide, its inner pattern fitted between the outline cells. */
+const wallW = (m: Mat, inner: string, W: number): string => wall(m, fitTo(inner, W - 2));
+/** `n` identical wall rows. */
+const storeys = (m: Mat, inner: string, W: number, n: number): string[] => Array.from({ length: n }, () => wallW(m, inner, W));
+/** Rows of any width, centred in a `W`-wide row (towers, spires and crowns sit on the body's centre line). */
+function centre(rows: string[], W: number): string[] {
+  return rows.map((r) => {
+    const left = Math.floor((W - r.length) / 2);
+    return '.'.repeat(left) + r + '.'.repeat(W - r.length - left);
+  });
+}
+/** A light pillar every third cell (the civic colonnade). */
+const colonnade = (W: number): string => fitTo('VWW'.repeat(W), W - 2);
+/** A window band: dark glazing (literal shade 2) in a wall. Blue glass is reserved for the office and the tier-7 lab. */
+const windows = (W: number, glass = '2'): string => fitTo(`W${glass}${glass}W`.repeat(W), W - 2);
+/** A library's shelves: book spines in purple, brown and blue between light pillars. */
+const books = (W: number): string => fitTo('Vpcy'.repeat(W), W - 2);
+/** A pale wall row with literal shades (white stucco), outline at both ends. */
+const pale = (inner: string, W: number, o = 'Π'): string => o + fitTo(inner, W - 2) + o;
+/** The entrance of a `w`-wide door, centred on a `W`-wide front. */
+const doorOf = (W: number, w: number, key: string, h = 2, transom = 'O'): Door => ({ at: Math.floor((W - w) / 2), w, key, transom, h });
+/** Set one cell of a row (a banner, a clock face). */
+const setCell = (row: string, at: number, ch: string): string => row.slice(0, at) + ch + row.slice(at + 1);
+/** A large red cross (3-cell arms, 5 by 5) on a pale front: every arm cell has wall cells around it. */
+const crossBig = (x0: number, y0: number): Painter => (rows) => {
+  for (let dy = 0; dy < 5; dy++) rows[y0 + dy] = put(rows[y0 + dy], x0 + 1, 'nnn');
+  for (let dy = 1; dy <= 3; dy++) rows[y0 + dy] = put(rows[y0 + dy], x0, 'nnnnn');
+  return rows;
+};
+/** An awning band across a shopfront: team-coloured and pale stripes between the outline cells. */
+const awning = (m: Mat, W: number): string => run(m, `E${fitTo('TO'.repeat(W), W - 2)}E`);
+/** A ziggurat: an altar with its fire, then five stepped terraces (outline cap, stone body) over a plinth. */
+function ziggurat(m: Mat, W: number): string[] {
+  const rows = [centre([run(m, 'EEE')], W)[0], centre([run(m, 'EoE')], W)[0]];
+  for (const w of [5, 7, 9, 11, W]) {
+    rows.push(centre([run(m, 'E'.repeat(w))], W)[0]);
+    rows.push(centre([run(m, `E${'W'.repeat(w - 2)}E`)], W)[0]);
+  }
+  rows.push(plain(m.o, W));
+  return rows;
+}
+
+/** Palace: the widest civic front. Low tiers: a fortified hall with corner towers and a banner. Later tiers: a central
+ * tower with a dome, a gold cornice, and wings of colonnade. */
+function palace(t: number): Built {
+  const W = 14; // the widest civic body (16 px with the cast)
+  const m = [TIMBER, TIMBER, STONE, STONE, BRICK, BRICK, STONE, CONCRETE][t];
+  const rows: string[] = [];
+  if (t <= 3) {
+    const [o, f] = t <= 1 ? ['a', 'd'] : ['Σ', 'u'];
+    const hall = gable(o, f, 8, 4);
+    const tower = (y: number): string => run(m, y === 0 ? 'EEE' : y === 1 ? 'ETE' : 'EWE');
+    for (let y = 0; y < 4; y++) rows.push(tower(y) + hall[y] + tower(y));
+    rows.push(run(m, 'EWE') + plain(o, 8) + run(m, 'EWE'));
+  } else {
+    const [o, f] = t <= 5 ? ['Θ', 'o'] : ['Θ', '~'];
+    rows.push(...centre(gable(o, f, 4, 3), W));
+    rows.push(...centre([run(m, 'EWTE'), run(m, 'EWWE')], W));
+    rows.push(plain(m.o, W));
+    rows.push(wallW(m, 'Y'.repeat(W - 2), W));
+  }
+  const banner = wallW(m, setCell(colonnade(W), 6, 'T'), W);
+  const count = t <= 3 ? 8 : 7;
+  for (let i = 0; i < count; i++) rows.push(i === 1 && t <= 3 ? banner : wallW(m, colonnade(W), W));
+  rows.push(plain(m.o, W));
+  return { body: rows, door: doorOf(W, 3, 'b', 3) };
+}
+
+/** Temple: low tiers a stepped ziggurat with its altar fire; later tiers a spire (gold, slate or terracotta), pale walls at 6. */
+function temple(t: number): Built {
+  const W = 13;
+  const m = MAT[t];
+  if (t <= 2) return { body: ziggurat(m, W), door: doorOf(W, 3, 'r', 2) };
+  const [o, f] = ({ 3: ['Θ', 'o'], 4: ['Ξ', '%'], 6: ['Θ', 'o'], 7: ['Θ', '_'] } as Record<number, string[]>)[t];
+  const palewalls = t === 6;
+  const rows = palewalls
+    ? Array.from({ length: 9 }, () => pale(fitTo('}}{'.repeat(6), 11), W))
+    : storeys(m, colonnade(W), W, 9);
+  if (t === 4) rows.splice(0, 1, wallW(m, 'Y'.repeat(W - 2), W));
+  const steps = run(STONE, `E${'u'.repeat(W - 2)}E`);
+  return { body: [...gable(o, f, W, 6), plain(o, W), ...rows, steps, plain(STONE.o, W)], door: doorOf(W, 3, 'r', 3) };
+}
+
+/** School: a bell cupola on the roof over classroom windows, and a small fenced yard (timber posts and a rail) at the foot. */
+function school(t: number): Built {
+  const W = 13;
+  const m = MAT[t];
+  const top = [...centre(gable('Ξ', '%', 5, 3), W), ...centre([run(m, 'EoE')], W), ...centre([run(m, 'EWWWE'), run(m, 'EWWWE')], W), plain(m.o, W)];
+  const yard = ['a.a.a.a.a.a.a', 'a'.repeat(W)];
+  return { body: [...top, ...storeys(m, windows(W), W, 9), plain(m.o, W), ...yard], door: doorOf(W, 3, 'd') };
+}
+
+/** Library: a darker stone front, a pediment with a lamp on the apex, and shelves of book spines in the storeys (no gold ticker). */
+function library(t: number): Built {
+  const W = 13;
+  const m = t === 2 ? STONE : BRICK;
+  const roof = t === 2
+    ? [...centre([run(STONE, 'EEE'), run(STONE, 'EoE')], W), ...gable('Σ', 's', W, 4), plain('Σ', W)]
+    : [...gable('Ξ', '%', W, 4), plain('Ξ', W)];
+  return { body: [...roof, ...storeys(m, books(W), W, 9), plain(m.o, W)], door: doorOf(W, 3, 'g') };
+}
+
+/** University: a clock tower (stone) or a glass-topped tower (concrete) over a long front, on a lawn strip. */
+function university(t: number): Built {
+  const W = 13;
+  const m = MAT[t];
+  const tower = t === 3
+    ? [...centre(gable('Σ', 'u', 5, 3), W), ...centre([run(m, 'EWoWE'), run(m, 'EWWWE')], W)]
+    : [...centre(gable('Θ', ';', 5, 3), W), ...centre([run(m, 'EGYGE'), run(m, 'EGGGE')], W)];
+  return { body: [...tower, plain(m.o, W), ...storeys(m, windows(W), W, 8), plain(m.o, W), plain('h', W)], door: doorOf(W, 3, 'p') };
+}
+
+/** Hospital: white stucco walls, rows of steel-framed windows, and a large red cross on the front. */
+function hospital(t: number): Built {
+  const W = 13;
+  const body = [plain('Π', W)];
+  for (let i = 0; i < (t === 6 ? 12 : 10); i++) body.push(pale(i % 2 === 0 ? '}}M}}}M}}M' : '}}}}}}}}}}}', W));
+  body.push(plain('Π', W));
+  return { body, door: doorOf(W, 3, '2'), extra: { front: crossBig(4, 2) } };
+}
+
+/** Market: striped awnings over the shopfronts, one at each storey and one above the door. */
+function market(t: number): Built {
+  const W = 13;
+  const m = t === 1 ? TIMBER : t === 3 ? BRICK : CONCRETE;
+  const rows = [plain(m.o, W), wallW(m, windows(W), W), awning(m, W), wallW(m, windows(W), W), wallW(m, windows(W), W),
+    awning(m, W), wallW(m, windows(W), W), wallW(m, windows(W), W), wallW(m, windows(W), W), plain(m.o, W)];
+  return { body: rows, door: doorOf(W, 3, 'F') };
+}
+
+/** Bank: dark stone with barred windows, a balustrade on a flat roof, and a gold coin medallion above the door. */
+function bank(t: number): Built {
+  const W = 13;
+  const body = [plain('Σ', W), `Σ${fitTo('sΣsΣsΣsΣsΣs', W - 2)}Σ`, ...storeys(STONE, fitTo('sΘssΘssΘssΘ', W - 2), W, t === 6 ? 11 : 9), plain('Σ', W)];
+  const coin: Painter = (rows) => {
+    const n = rows.length;
+    ['ooo', 'oOo', 'ooo'].forEach((s, i) => { rows[n - 8 + i] = put(rows[n - 8 + i], 5, s); });
+    return rows;
+  };
+  return { body, door: doorOf(W, 3, '1'), extra: { front: coin } };
+}
+
+/** Office tower: floors of glass bands between concrete, a plant box on top (concrete); a glass curtain wall (glass). */
+function office(t: number): Built {
+  const W = 13;
+  const m = t === 6 ? CONCRETE : GLASS;
+  const rows = Array.from({ length: 10 }, (_, i) => (i % 2 === 0 ? wallW(m, 'GGGGGGGGGGG', W) : wallW(m, 'WWWWWWWWWWW', W)));
+  const crown = t === 6 ? centre([run(m, 'EEEEEEE'), run(m, 'EWWWWWE')], W) : centre(gable('Θ', '_', 7, 3), W);
+  return { body: [...crown, plain(m.o, W), ...rows, plain(m.o, W)], door: doorOf(W, 3, 'Δ') };
+}
+
+/** Harbour: a warehouse on a stone quay, with a slate crane standing over the water side. */
+function harbor(t: number): Built {
+  const W = 13, B = 9;
+  const m = MAT[t];
+  const shed = [...gable(m.o, t === 1 ? 'd' : m.l, B, 4), ...storeys(m, 'WWWWWWW', B, 7), plain(m.o, B)];
+  // the quay: an outline course, the paving, an outline course (every paved cell has outline above and below)
+  const quay = [plain(STONE.o, W), run(STONE, `E${fitTo('u'.repeat(W), W - 2)}E`), plain(STONE.o, W)];
+  const body = shed.map((r) => r + '.'.repeat(W - B));
+  for (let y = 0; y < 8; y++) body[y] = put(body[y], 11, 'Θ'); // the crane's post
+  for (let x = 9; x <= 11; x++) body[0] = put(body[0], x, 'Θ'); // its jib
+  return { body: [...body, ...quay], door: doorOf(B, 3, 'v') };
+}
+
+/** Warehouse: a long low timber barn: a flat roof, a steel roll door, and crates stacked either side of it. */
+function warehouse(): Built {
+  const W = 13, m = TIMBER;
+  const rows = [plain(m.o, W), `a${'d'.repeat(W - 2)}a`, ...storeys(m, 'WWWWWWWWWWW', W, 4), plain(m.o, W)];
+  const crate = ['bbb', 'beb', 'bbb'];
+  crate.forEach((s, i) => {
+    const y = rows.length - 5 + i; // the wall rows sit between the roof (above) and the plinth (below)
+    rows[y] = put(put(rows[y], 1, s), 9, s);
+  });
+  return { body: rows, door: doorOf(W, 5, 'N', 3) };
+}
+
+/** Park: a light lawn with a path-side bench, two trees (outline canopies on a hedge base), and a hedge edge with a gate. */
+function park(): Built {
+  const W = 13;
+  const tree = gable('h', 'i', 5, 3);
+  const canopy = tree.map((r) => r + '...' + r);
+  const base = 'h'.repeat(5) + '...' + 'h'.repeat(5);
+  const trunkRow = '..a' + '.'.repeat(7) + 'a..'; // trunks at cols 2 and 10
+  const hedge = 'h'.repeat(W);
+  const lawnA = 'h' + 'a' + 'k'.repeat(W - 3) + 'h'; // a bench (outline) at the lawn's left
+  const lawn = 'h' + 'k'.repeat(W - 2) + 'h';
+  return { body: [...canopy, base, trunkRow, hedge, lawnA, lawn, lawn, lawn, hedge], door: doorOf(W, 3, 'j', 2, 'h') };
+}
+
+/** Granary: two round-topped silos on a shed, with a gold-banded roof (timber at tier 1, concrete at tier 5). */
+function granary(t: number): Built {
+  const W = 13, m = t === 1 ? TIMBER : CONCRETE;
+  const roof = t === 1 ? 'Φ' : 'Θ', fill = t === 1 ? '*' : '~';
+  const top = gable(roof, fill, 4, 3); // each silo's dome: three rows, 4 wide
+  const siloWall = run(m, 'EWWE');
+  const rows: string[] = [];
+  for (let y = 0; y < 11; y++) {
+    if (y < 3) rows.push(top[y] + '.'.repeat(5) + top[y]);
+    else rows.push(siloWall + (y === 3 ? plain(m.o, 5) : run(m, 'EWWWE')) + siloWall); // the shed's roof, then its walls
+  }
+  rows.push(plain(m.o, W));
+  return { body: rows, door: doorOf(W, 3, 'e') };
+}
+
+/** Arena (a 2-tile landmark): an oval roof over a long windowed front, the arch door in the centre. */
+function arena(t: number): Built {
+  const W = 21;
+  const m = t === 2 ? STONE : CONCRETE;
+  const [o, f] = t === 2 ? ['Ξ', '%'] : ['Ψ', ';'];
+  // each course adds one cell a side, so a fill cell always has a cell above it
+  const roof = [9, 11, 13, 15, 17, 19, 21].map((w, i) => centre([i === 0 ? o.repeat(w) : o + f.repeat(w - 2) + o], W)[0]);
+  const body = [...roof, plain(o, W), ...storeys(m, windows(W), W, 10), plain(m.o, W)];
+  return { body, door: doorOf(W, 5, 'λ', 4) };
+}
+
+/** Monument: an obelisk on a stepped plinth, a gold tip from tier 4. */
+function monument(t: number): Built {
+  const W = 9;
+  const m = t <= 2 ? STONE : t === 4 ? BRICK : t === 6 ? CONCRETE : GLASS;
+  const [o, f] = t <= 2 ? ['Σ', 'u'] : t === 4 ? ['Θ', 'o'] : t === 6 ? ['Π', '{'] : ['Θ', ';'];
+  const shaft = [
+    ...Array.from({ length: 8 }, () => centre([run(m, 'EWWWE')], W)[0]),
+    ...Array.from({ length: 3 }, () => centre([run(m, 'EWWWWWE')], W)[0]),
+    run(m, 'EWWWWWWWE'),
+  ];
+  return { body: [...centre(gable(o, f, 5, 3), W), ...shaft, plain(m.o, W)], door: doorOf(W, 3, 'x', 2) };
+}
+
+/** Research laboratory: pale walls under a slate observatory dome with an antenna (a glass dome and glass walls at tier 7). */
+function lab(t: number): Built {
+  const W = 13;
+  const top = t === 7
+    ? [...centre(['Θ', 'Θ'], W), ...centre(gable('Θ', ';', 7, 4), W)]
+    : [...centre(['Θ', 'Θ'], W), ...centre(gable('Θ', '~', 7, 4), W)];
+  const body = t === 7
+    ? [...top, plain('Ψ', W), ...storeys(GLASS, windows(W, 'G'), W, 9), plain('Ψ', W)]
+    : [...top, plain('Π', W), ...Array.from({ length: 9 }, (_, i) => pale(i % 2 === 0 ? '}M}}M}}M}}' : '}}}}}}}}}}}', W)), plain('Π', W)];
+  return { body, door: doorOf(W, 3, 'z') };
+}
+
+/** One type's faces across its tiers (faces() stamps the entrance on the front and the posts on the back). */
+const civicFaces = (key: string, tiers: number[], make: (t: number) => Built): SpriteSheet =>
+  Object.assign({}, ...tiers.map((t) => {
+    const { body, door, extra } = make(t);
+    return faces(`bld32.${key}.${t}`, body, door, false, extra);
+  }));
+
 /** Every new building, keyed by the building key and tier. */
 export const CLOSE_CIVIC_SPRITES: SpriteSheet = {
   ...faces('bld32.FIRE_STATION.5', fire5(), BAYS),
@@ -329,6 +586,22 @@ export const CLOSE_CIVIC_SPRITES: SpriteSheet = {
   ...plazaFaces('bld32.PLAZA.3', plaza(3)),
   ...plazaFaces('bld32.PLAZA.5', plaza(5)),
   ...plazaFaces('bld32.PLAZA.6', plaza(6)),
+  ...civicFaces('PALACE', [0, 1, 2, 3, 4, 5, 6, 7], palace),
+  ...civicFaces('TEMPLE', [0, 1, 2, 3, 4, 6, 7], temple),
+  ...civicFaces('SCHOOL', [4, 6], school),
+  ...civicFaces('LIBRARY', [2, 4], library),
+  ...civicFaces('UNIVERSITY', [3, 6], university),
+  ...civicFaces('HOSPITAL', [2, 5, 6], hospital),
+  ...civicFaces('MARKET', [1, 3, 6], market),
+  ...civicFaces('BANK', [4, 6], bank),
+  ...civicFaces('OFFICE', [6, 7], office),
+  ...civicFaces('HARBOR', [1, 4, 6], harbor),
+  ...civicFaces('WAREHOUSE', [5], warehouse),
+  ...civicFaces('PARK', [5], park),
+  ...civicFaces('GRANARY', [1, 5], granary),
+  ...civicFaces('ARENA', [2, 6], arena),
+  ...civicFaces('MONUMENT', [0, 1, 2, 4, 6, 7], monument),
+  ...civicFaces('LAB', [6, 7], lab),
 };
 
 export type { SpriteDef };

@@ -108,7 +108,8 @@ if (problems.length) {
 }
 
 const team = TINT ? teamShades(TINT) : undefined;
-const ids = Object.keys(ALL_SPRITES).filter((id) => id.startsWith(PREFIX));
+const MATCH = opt('--match'); // optional regex on the id, after the prefix (Task 10: the civic types only)
+const ids = Object.keys(ALL_SPRITES).filter((id) => id.startsWith(PREFIX) && (!MATCH || new RegExp(MATCH).test(id)));
 const groups = new Map<string, string[]>();
 for (const id of ids) {
   const g = groupOf(id);

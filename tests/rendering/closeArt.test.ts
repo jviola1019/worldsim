@@ -402,6 +402,64 @@ describe('rowhouse terrace: full-width eave, one eave line per band, off-centre 
   });
 });
 
+/**
+ * Art sub-project 2, Task 10 (civic and commerce): the sixteen types below have a front and a back for every tier their
+ * definition lists, pass the lint at their site limits, and keep the entrance and rule checks of the new buildings.
+ */
+describe('civic and commerce: close art has a front and a back for every tier, and each passes the lint', () => {
+  const sprites = ALL_SPRITES as Record<string, SpriteDef>;
+  const CIVIC = ['PALACE', 'TEMPLE', 'SCHOOL', 'LIBRARY', 'UNIVERSITY', 'HOSPITAL', 'MARKET', 'BANK', 'OFFICE', 'HARBOR', 'WAREHOUSE', 'PARK', 'GRANARY', 'ARENA', 'MONUMENT', 'LAB'] as const;
+  const tiersOfC = (key: (typeof CIVIC)[number]) => BUILDINGS[B[key]].tiers;
+
+  it('the sixteen list 48 tiers between them (96 close sprites: two facings each)', () => {
+    expect(CIVIC.reduce((n, k) => n + tiersOfC(k).length, 0)).toBe(48);
+  });
+  for (const key of CIVIC) {
+    it(`${key} has bld32 front and back for every tier in its definition`, () => {
+      const missing: string[] = [];
+      for (const t of tiersOfC(key)) for (const f of ['front', 'back']) if (!sprites[`bld32.${key}.${t}.${f}`]) missing.push(`${t}.${f}`);
+      expect(missing).toEqual([]);
+    });
+  }
+  it('every face has rows of one width (no ragged body)', () => {
+    for (const key of CIVIC) for (const t of tiersOfC(key)) for (const f of ['front', 'back']) {
+      const d = sprites[`bld32.${key}.${t}.${f}`];
+      expect(d.frames.every((fr) => fr.every((row) => row.length === d.w)), `${key}.${t}.${f}`).toBe(true);
+    }
+  });
+  it('each passes lintCloseSprite directly, at its site limits (every tier, both facings)', () => {
+    const { lot, main } = measureLimits();
+    for (const key of CIVIC) {
+      const problems: string[] = [];
+      for (const t of tiersOfC(key)) for (const f of ['front', 'back']) {
+        const id = `bld32.${key}.${t}.${f}`;
+        problems.push(...lintCloseSprite(id, sprites[id], limitsFor(id, lot, main)));
+      }
+      expect(problems, key).toEqual([]);
+    }
+  });
+  it('the front has its entrance and the back has none, for every civic type', () => {
+    const foot = (def: SpriteDef) => { const nb = def.h - 2; const rows: string[] = []; for (let y = nb - 6; y <= nb - 2; y++) rows.push(def.frames[0][y] ?? ''); return rows.join(''); };
+    const problems: string[] = [];
+    for (const key of CIVIC) {
+      const entrance = CIVIC_ENTRANCE[key];
+      for (const t of tiersOfC(key)) {
+        const f = sprites[`bld32.${key}.${t}.front`], b = sprites[`bld32.${key}.${t}.back`];
+        if (!f || !b) continue;
+        if (!foot(f).includes(entrance)) problems.push(`${key}.${t}: the front has no '${entrance}' entrance cells`);
+        if (foot(b).includes(entrance)) problems.push(`${key}.${t}: the back has '${entrance}' entrance cells`);
+        if (f.frames[0].join('') === b.frames[0].join('')) problems.push(`${key}.${t}: back is a copy of the front`);
+      }
+    }
+    expect(problems).toEqual([]);
+  });
+  it('the sixteen have distinct entrance keys (no two civic buildings share a door key)', () => {
+    const keys = CIVIC.map((k) => CIVIC_ENTRANCE[k]);
+    expect(keys.every((k) => typeof k === 'string')).toBe(true);
+    expect(new Set(keys).size).toBe(keys.length);
+  });
+});
+
 /** Art sub-project 2 (new buildings, Task 8): each of the seven has a front and a back for every tier its definition lists. */
 describe('new buildings: close art has a front and a back for every tier, and the faces differ', () => {
   const sprites = ALL_SPRITES as Record<string, SpriteDef>;
