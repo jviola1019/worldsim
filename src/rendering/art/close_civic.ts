@@ -65,7 +65,7 @@ export const plain = (ch: string, W: number): string => ch.repeat(W);
 export const put = (row: string, at: number, s: string): string => row.slice(0, at) + s + row.slice(at + s.length);
 
 /** The entrance, stamped on the body's foot: its rows, its transom, and an optional one-cell pillar at its centre. */
-export interface Door { at: number; w: number; key: string; transom: string; h?: number; pillar?: string }
+export interface Door { at: number; w: number; key: string; transom: string; h?: number; pillar?: string; brace?: string[] }
 export type Painter = (rows: string[]) => string[];
 export interface Extra { front?: Painter; back?: Painter }
 
@@ -76,7 +76,9 @@ function face(body: string[], door: Door | null, front: boolean, gate: boolean):
   if (door && front) {
     const cells = [...door.key.repeat(door.w)];
     if (door.pillar) cells[Math.floor(door.w / 2)] = door.pillar;
-    for (let y = n - 1 - h; y <= n - 2; y++) out[y] = put(out[y], door.at, cells.join(''));
+    // brace: one string per door row (w cells each, '#' = the door key), e.g. an X-braced barn door
+    const rowsOf = (y: number) => (door.brace ? door.brace[y - (n - 1 - h)].replace(/#/g, door.key) : cells.join(''));
+    for (let y = n - 1 - h; y <= n - 2; y++) out[y] = put(out[y], door.at, rowsOf(y));
     const t = n - 2 - h;
     out[t] = put(out[t], door.at, door.transom.repeat(door.w));
   } else if (!front) {

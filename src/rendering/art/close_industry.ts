@@ -398,11 +398,13 @@ function farmPlot(): Built {
   return { body: [edge(TIMBER, W), crop, soil, crop, soil, crop, edge(TIMBER, W)], door: door(5, 2, INDUSTRY_ENTRANCE.FARM, 2, TIMBER.o) };
 }
 
-/** Farm, tier 1: a timber barn with a large barn door and a strip of crop rows beside it. */
+/** Farm, tier 1: a wide timber barn (gambrel roof, X-braced barn door) with crop rows beside it. */
 function farmBarn(): Built {
-  const barn = [...roofGable(TIMBER.o, 'd', 8, 4), ...storeys(TIMBER, 'WWWWWW', 8, 5)];
-  const field = [edge(TIMBER, 4), bar(TIMBER.o, 'hj', 4), bar(TIMBER.o, 'jh', 4), bar(TIMBER.o, 'hj', 4), edge(TIMBER, 4)];
-  return { body: [...beside([barn, field], 0), edge(TIMBER, 12)], door: door(2, 4, INDUSTRY_ENTRANCE.FARM, 4, TIMBER.o) };
+  const roof = [pad(run(TIMBER, '..EEEE'), 9), pad(run(TIMBER, '.EEEEEE'), 9), run(TIMBER, `E${'d'.repeat(6)}EE`), run(TIMBER, `E${'d'.repeat(7)}E`)];
+  const barn = [...roof, ...storeys(TIMBER, 'WWWWWWW', 9, 5)];
+  const field = [edge(TIMBER, 3), bar(TIMBER.o, 'h', 3), bar(TIMBER.o, 'j', 3), bar(TIMBER.o, 'h', 3), edge(TIMBER, 3)];
+  const o = TIMBER.o, brace = [`${o}##${o}`, `#${o}${o}#`, `#${o}${o}#`, `${o}##${o}`]; // an X of outline across the door, '#' = the door key
+  return { body: [...beside([barn, field], 0), edge(TIMBER, 12)], door: { at: 2, w: 4, key: INDUSTRY_ENTRANCE.FARM, transom: TIMBER.o, h: 4, brace } };
 }
 
 /** Pasture: a fenced paddock with a cow standing on the grass, and a gate in the foot. Timber at 1, steel at 5. */
@@ -436,7 +438,7 @@ function plantation(): Built {
 
 /** Workshop: a closed shed with a wide roller door and a saw blade on its wall. */
 function workshop(t: number): Built {
-  const W = 12, m = t === 1 ? TIMBER : BRICK, [o, f] = t === 1 ? [THATCH.o, THATCH.f] : [TILE.o, TILE.f];
+  const W = 12, m = t === 1 ? TIMBER : BRICK, [o, f] = t === 1 ? [THATCH.o, THATCH.f] : [SLATE.o, SLATE.l]; // slate, not tile: SMITHY.3 is a red brick lean-to
   const hall = [...roofGable(o, f, W, 3), ...storeys(m, 'WWWWWWWWWW', W, 6), edge(m, W)];
   return { body: hall, door: door(4, 4, INDUSTRY_ENTRANCE.WORKSHOP, 3) };
 }
@@ -498,14 +500,14 @@ function navalBase(): Built {
   return { body: [...crane, ...ship, ...dock], door: door(4, 3, INDUSTRY_ENTRANCE.NAVAL_BASE, 1) };
 }
 
-/** Fusion hall (tier 7): a large tokamak hall. A gold torus ring stands on a finned concrete drum, with a pylon and a cross-arm at each side. */
+/** Fusion hall (tier 7): a large tokamak hall. A gold torus ring stands on a finned concrete drum, with a pylon and a power line between the two pylons. */
 function fusion(): Built {
   const W = 12;
   const ringRows = ['..EEEEEE..', '..EYYYYE..', '.EYEEEEYE.', 'EYE....EYE', 'EYE....EYE', '.EYEEEEYE.', '..EYYYYE..', '..EEEEEE..'];
   const ring = ringRows.map((r) => pad(` ${run(IRON, r)}`, W));
   const pylons = ring.map((r, y) => {
-    const side = run(IRON, 'E'), arm = y === 2 ? run(IRON, 'E') : side;
-    return y < 8 ? `${side}${r.slice(1, W - 1)}${arm}` : r;
+    const side = run(IRON, 'E');
+    return y === 0 ? run(IRON, 'E'.repeat(W)) : y < 8 ? `${side}${r.slice(1, W - 1)}${side}` : r;
   });
   const drum = [edge(CONCRETE, W), storeys(CONCRETE, 'WEWEWEWEWE', W, 6), edge(CONCRETE, W)].flat();
   return { body: [...pylons, ...drum], door: door(4, 4, INDUSTRY_ENTRANCE.FUSION, 3) };
