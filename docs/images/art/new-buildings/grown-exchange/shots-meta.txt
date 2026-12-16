@@ -1,1 +1,0 @@
-grown-Republic_of_Quystquast.png save=grown-civic3-y25.epoch nation="Republic of Quystquast" capital=166,233 data-tier=close data-tile-px=36.2 data-renderer=webgl dial="Year 25 Bloom" paused=yes in-window(nearby, +-14x +-8y)=STOCK_EXCHANGE@149,236 crop=grown-Republic_of_Quystquast-crop3x.png errors=0

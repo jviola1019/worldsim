@@ -9,8 +9,8 @@
  * Pattern codes (one char per cell, `run`): W wall, V light wall, G glass, E outline, N lit cell, K blue band,
  * Q blue lens, R red trim, Y gold, H planting, T team accent. Any other char is a literal palette key.
  * Materials: brick Γ = > (fire, police, guild, mint), concrete Π [ ] (fire, police, mint, exchange 6), stone Σ s u
- * (lighthouse base, exchange 4 and 5, mint, plaza), glass Ψ , ; (police 7, fire 7 walls), slate Θ _ ~ @ (fire 7 tower,
- * exchange 7), timber a c d (guild, tier 3).
+ * (lighthouse base, exchange 6 and 7 columns, mint, plaza), glass Ψ , ; (fire 7 walls, exchange 4 and 5), slate Θ _ ~ @
+ * (fire 7 tower, the police lamp), timber a c d (guild, tier 3). Fire bays use the key 'n' (CIVIC_ENTRANCE), not the trim 'm'.
  * Storeys are 10-12 rows; exceptions: the lighthouse lamp room and dome, and the plaza (a flat paved square).
  */
 import { S, type SpriteDef, type SpriteSheet } from './types';
@@ -24,9 +24,9 @@ const GLASS: Mat = { o: 'Ψ', w: ',', l: ';', g: '(' };
 const SLATE: Mat = { o: 'Θ', w: '_', l: '~', g: '@' };
 const TIMBER: Mat = { o: 'a', w: 'c', l: 'd', g: ')' };
 
-/** The key of each building's entrance (its door or bays). Not used by the body's foot except on the front. */
+/** Each building's entrance key (its door or bays), stamped on the front foot. Fire bays use 'n' (bright red), not the trim's 'm'. */
 export const CIVIC_ENTRANCE: Record<string, string> = {
-  FIRE_STATION: 'm', POLICE_STATION: 'Θ', LIGHTHOUSE: 'Φ', GUILD_HALL: 'b', STOCK_EXCHANGE: 'Ψ', MINT: 'Θ',
+  FIRE_STATION: 'n', POLICE_STATION: 'Θ', LIGHTHOUSE: 'Φ', GUILD_HALL: 'b', STOCK_EXCHANGE: 'Γ', MINT: 'Θ',
 };
 
 const codes = (m: Mat): Record<string, string> => ({ W: m.w, V: m.l, G: m.g, E: m.o, N: 'O', K: 'y', Q: 'z', R: 'm', Y: 'o', H: 'i', T: 'T' });
@@ -103,7 +103,7 @@ function plazaFaces(id: string, body: string[]): SpriteSheet {
 // ───────────────────────────── FIRE STATION (65): two red bays with a pillar, a red-trimmed hose tower ─────────────────────────────
 
 /** The bays: two 3 px red bays and a 1 px pillar, four rows tall, under a lit transom. */
-const BAYS: Door = { at: 3, w: 7, key: 'm', transom: 'O', h: 4, pillar: 'Γ' };
+const BAYS: Door = { at: 3, w: 7, key: 'n', transom: 'O', h: 4, pillar: 'Γ' };
 
 /** A hose tower with red trim belts (the same at every tier; the walls change with the tier). */
 const fireTower = (m: Mat, glow: string): string[] => [
@@ -151,7 +151,7 @@ function fire7(): string[] {
 
 // ───────────────────────────── POLICE STATION (66): a slate-capped lamp, a blue canopy, a flag at tier 7 ─────────────────────────────
 
-/** The roof lamp: a slate cap, a 3 px blue lens, a slate base (5 by 3). */
+/** The roof lamp, 5 by 3: a slate cap over a 3 px blue lens, with slate at the sides. */
 const LAMP3: string[] = ['....' + 'ΘΘΘΘΘ' + '....', '....' + 'Θzzz' + 'Θ....', '....' + 'ΘΘΘΘΘ' + '....'];
 /** A blue canopy over the door, one row above the transom (front only). */
 const canopy = (at: number, w: number): Painter => (rows) => {
@@ -180,14 +180,20 @@ function police6(): string[] {
   const ground = Array.from({ length: 10 }, () => wall(m, 'WWWWWWWWWWW'));
   return [...LAMP3, plain('Π', 13), 'Π' + '{'.repeat(11) + 'Π', plain('Π', 13), ...upper, wall(m, 'KKKKKKKKKKK'), ...ground, plain('Π', 13)];
 }
-/** Tier 7 glass: no lamp. A slate flag on a pole is the silhouette; blue glass in the upper storey. */
+/** Tier 7: brick masonry with no window columns. A flag on a slate pole stands on the blue lamp; one blue band. */
 function police7(): string[] {
-  const m = GLASS;
-  const FLAG: string[] = ['....' + 'ΘΘΘΘΘ' + '.'.repeat(4), '....' + 'Θyyy' + 'Θ' + '.'.repeat(4), '....' + 'ΘΘΘΘΘ' + '.'.repeat(4), '....Θ' + '.'.repeat(8), '....Θ' + '.'.repeat(8)];
-  const row = wall(m, 'WEWKKEWEWWW');
-  const upper = [row, row, row, wall(m, 'WEWWEWWEWWW'), row, row, row, wall(m, 'WEWWEWWEWWW'), row, row];
-  const ground = Array.from({ length: 10 }, () => wall(m, 'WEWWEWWEWWW'));
-  return [...FLAG, plain('Θ', 13), 'Θ' + '_'.repeat(11) + 'Θ', plain('Θ', 13), ...upper, wall(m, 'KKKKKKKKKKK'), ...ground, plain('Ψ', 13)];
+  const m = BRICK;
+  const FLAG: string[] = [
+    '......Θ' + 'yyyy' + '..', // the pole and a waving flag, five rows
+    '......Θ' + 'yyyyy' + '.',
+    '......Θ' + 'yyyy' + '..',
+    '......Θ' + 'yy' + '....',
+    '......Θ' + '......',
+  ];
+  const wallRow = wall(m, 'WWWWWWWWWWW');
+  const upper = Array.from({ length: 10 }, (_, i) => (i === 4 ? wall(m, 'KKKKKKKKKKK') : wallRow));
+  const ground = Array.from({ length: 10 }, () => wallRow);
+  return [...FLAG, ...LAMP3, plain('Γ', 13), ...upper, ...ground, plain('Γ', 13)];
 }
 
 // ───────────────────────────── LIGHTHOUSE (67): a banded tower and a lamp room (lone tile, 9 px wide) ─────────────────────────────
@@ -238,11 +244,11 @@ function guild4(): string[] {
 // ───────────────────────────── STOCK EXCHANGE (69): a columned front, a lit ticker, a slate palette at tier 7 ─────────────────────────────
 
 /** A columned front: a pediment, an entablature, a lit ticker row, pillars across the storey (at 0, 3, 7 and 10). */
-function exchange(m: Mat, col: string): string[] {
+function exchange(m: Mat, col: string, pediment: string = m.l): string[] {
   const storey = Array.from({ length: 10 }, () => wall(m, col));
-  return [...gable(m.o, m.l, 13, 4), plain(m.o, 13), wall(m, 'NNNNNNNNNNN'), ...storey, plain(m.o, 13)];
+  return [...gable(m.o, pediment, 13, 4), plain(m.o, 13), wall(m, 'YYYYYYYYYYY'), ...storey, plain(m.o, 13)];
 }
-const EXCHANGE_DOOR: Door = { at: 5, w: 3, key: 'Ψ', transom: 'o' };
+const EXCHANGE_DOOR: Door = { at: 5, w: 3, key: 'Γ', transom: 'o' };
 
 // ───────────────────────────── MINT (70): a strongroom, a stack, gold ─────────────────────────────
 
@@ -312,8 +318,8 @@ export const CLOSE_CIVIC_SPRITES: SpriteSheet = {
   ...faces('bld32.GUILD_HALL.4', guild4(), GUILD_DOOR, true),
   ...faces('bld32.STOCK_EXCHANGE.4', exchange(STONE, 'VWWVWWWVWWV'), EXCHANGE_DOOR),
   ...faces('bld32.STOCK_EXCHANGE.5', exchange(STONE, 'VGGVWGGWVGV'), EXCHANGE_DOOR),
-  ...faces('bld32.STOCK_EXCHANGE.6', exchange(CONCRETE, 'VGGVWGGWVGV'), EXCHANGE_DOOR),
-  ...faces('bld32.STOCK_EXCHANGE.7', exchange(SLATE, 'VGGVWGGWVGV'), EXCHANGE_DOOR),
+  ...faces('bld32.STOCK_EXCHANGE.6', exchange(STONE, 'VWWVWWWVWWV'), EXCHANGE_DOOR),
+  ...faces('bld32.STOCK_EXCHANGE.7', exchange(STONE, 'VWWVWWWVWWV', 'o'), EXCHANGE_DOOR),
   ...faces('bld32.MINT.2', mint(2), { at: 4, w: 5, key: 'Θ', transom: 'o' }, false, { front: vaultWheel, back: vaultBars }),
   ...faces('bld32.MINT.3', mint(3), { at: 4, w: 5, key: 'Θ', transom: 'o' }),
   ...faces('bld32.MINT.4', mint(4), { at: 4, w: 5, key: 'Θ', transom: 'o' }),

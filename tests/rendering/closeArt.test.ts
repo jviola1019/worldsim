@@ -434,6 +434,21 @@ describe('new buildings: close art has a front and a back for every tier, and th
     }
     expect(problems).toEqual([]);
   });
+  it('police 7 is masonry with a flag and no window columns; exchange 6 and 7 have no blue or cyan', () => {
+    const BLUE = new Set(['y', 'z', 'K', 'Q', 'x', 'w', 'Δ', 'Λ', 'ω', 'ψ', 'Ψ', '(', ')', ',', ';', 'G', 'H', 'σ', 'ε', 'ζ', 'q']);
+    const p7 = sprites['bld32.POLICE_STATION.7.front'].frames[0];
+    const glass = new Set(['Ψ', '(', ')', ',', ';', 'G', 'H']);
+    expect(p7.join('').split('').some((c) => glass.has(c))).toBe(false);
+    expect(p7.slice(0, 5).join('')).toContain('y'); // the flag rests above the lamp
+    for (const t of [6, 7]) {
+      const cells = sprites[`bld32.STOCK_EXCHANGE.${t}.front`].frames[0].join('');
+      const bad = [...cells].filter((c) => BLUE.has(c));
+      expect(bad, `STOCK_EXCHANGE.${t} has blue or cyan cells`).toEqual([]);
+    }
+  });
+  it('the fire entrance key is not the red trim key', () => {
+    expect(CIVIC_ENTRANCE.FIRE_STATION).not.toBe('m');
+  });
   it('the plaza front has steps and the back has planters (and no entrance)', () => {
     for (const t of tiersOf('PLAZA')) {
       const f = sprites[`bld32.PLAZA.${t}.front`], b = sprites[`bld32.PLAZA.${t}.back`];
