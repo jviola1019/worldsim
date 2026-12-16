@@ -16,6 +16,7 @@ import { outlineKeys, PALETTE, SHADOW_KEY } from '../../src/rendering/art/palett
 import { BLOCK, HOME_KINDS, composeBlock, type BlockContext, type BlockPlan, type Lot, type StreetSeg } from '../../src/rendering/cityBlocks';
 import { TileMap } from '../../src/world/tilemap';
 import { CITY_LOT_SPRITES } from '../../src/rendering/art/city_lots';
+import { CIVIC_ENTRANCE } from '../../src/rendering/art/close_civic';
 
 const atlasOf = (ids: string[]) => ({ has: (id: string) => ids.includes(id) });
 const plan = (streets: Partial<StreetSeg>[], lots: Lot[] = []): BlockPlan => ({
@@ -417,16 +418,55 @@ describe('new buildings: close art has a front and a back for every tier, and th
       expect(missing).toEqual([]);
     });
   }
-  it('front and back of each tier differ in at least 4 cells', () => {
+  it('the front has its entrance and the back has none (the foot: the transom and the rows to the plinth)', () => {
     const problems: string[] = [];
-    for (const key of NEW) for (const t of tiersOf(key)) {
-      const f = sprites[`bld32.${key}.${t}.front`], b = sprites[`bld32.${key}.${t}.back`];
-      if (!f || !b) continue;
-      let diff = 0;
-      f.frames[0].forEach((row, y) => [...row].forEach((c, x) => { if (c !== b.frames[0][y]?.[x]) diff++; }));
-      if (diff < 4) problems.push(`${key}.${t}: ${diff} cells`);
+    // the foot is the body's bottom six rows (the entrance is up to four rows tall, with its transom above)
+    const foot = (def: SpriteDef) => { const nb = def.h - 2; const rows: string[] = []; for (let y = nb - 6; y <= nb - 2; y++) rows.push(def.frames[0][y] ?? ''); return rows.join(''); };
+    for (const key of NEW) {
+      if (key === 'PLAZA') continue; // the plaza has steps on its front and planters on its back, not an entrance
+      const entrance = CIVIC_ENTRANCE[key];
+      for (const t of tiersOf(key)) {
+        const f = sprites[`bld32.${key}.${t}.front`], b = sprites[`bld32.${key}.${t}.back`];
+        if (!f || !b) continue;
+        if (!foot(f).includes(entrance)) problems.push(`${key}.${t}: the front has no '${entrance}' entrance cells`);
+        if (foot(b).includes(entrance)) problems.push(`${key}.${t}: the back has '${entrance}' entrance cells`);
+      }
     }
     expect(problems).toEqual([]);
+  });
+  it('the plaza front has steps and the back has planters (and no entrance)', () => {
+    for (const t of tiersOf('PLAZA')) {
+      const f = sprites[`bld32.PLAZA.${t}.front`], b = sprites[`bld32.PLAZA.${t}.back`];
+      expect(f.frames[0].join('')).toContain('u');
+      expect(b.frames[0].join('')).toContain('i');
+    }
+  });
+  it('a back facing differs from its front by at least one cell per tier (not a copy)', () => {
+    for (const key of NEW) for (const t of tiersOf(key)) {
+      const f = sprites[`bld32.${key}.${t}.front`], b = sprites[`bld32.${key}.${t}.back`];
+      expect(f.frames[0].join('') !== b.frames[0].join(''), `${key}.${t}`).toBe(true);
+    }
+  });
+  it('each building passes lintCloseSprite directly, at its site limits (every tier, both facings)', () => {
+    const { lot, main } = measureLimits();
+    for (const key of NEW) {
+      const problems: string[] = [];
+      for (const t of tiersOf(key)) for (const f of ['front', 'back']) {
+        const id = `bld32.${key}.${t}.${f}`;
+        problems.push(...lintCloseSprite(id, sprites[id], limitsFor(id, lot, main)));
+      }
+      expect(problems, key).toEqual([]);
+    }
+  });
+  it('the layout kinds: six are civic main lots, and the plaza is a civic paved square', () => {
+    const main = (b: BuildingKey, tier: number) => composeBlock(ctx({ b: B[b], tier, band: 'city' })).lots.find((l) => l.mapSprite);
+    for (const key of ['FIRE_STATION', 'POLICE_STATION', 'LIGHTHOUSE', 'GUILD_HALL', 'STOCK_EXCHANGE', 'MINT'] as const)
+      for (const t of tiersOf(key)) expect(main(key, t)?.kind, `${key}.${t}`).toBe('civic');
+    for (const t of tiersOf('PLAZA')) {
+      const lot = main('PLAZA', t);
+      expect(lot?.kind, `PLAZA.${t}`).toBe('civic');
+      expect(lot?.yard, `PLAZA.${t}`).toBe('paved');
+    }
   });
   it('no lit pixel on the bottom edge: the lowest body row holds only outline keys', () => {
     const outline = outlineKeys();
