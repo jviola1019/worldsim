@@ -455,8 +455,8 @@ export function planConstruction(sim: Sim, s: Settlement, civ: Civ): void {
   const parkTarget = Math.max(resDistricts / BALANCE.parkPerResidential, cityDistricts * PARK_SHARE[streetBand(tier)]);
   // plazas count as green space too (art Task 7): a plaza lowers the park gap, and so the plaza's own want, as it is built
   const green = s.bld[B.PARK] + s.bld[B.PLAZA];
-  const parkGap = parkTarget > 0 ? Math.min(1, (parkTarget - green) / parkTarget) : 0;
-  add(B.PARK, pop > BALANCE.parkMinPop && green < parkTarget ? 2.0 + 2 * parkGap : 0.7);
+  const { want: parkWant, gap: parkGap } = parkScores(pop, s.bld[B.PARK], s.bld[B.PLAZA], parkTarget);
+  add(B.PARK, parkWant);
   // Regulated green space (round 7): a city below its era's park share sets aside one district in every
   // 1/share it develops as a park, ahead of other needs, as zoning rules do.
   const works = worksOf(s);
@@ -745,6 +745,17 @@ export function newTypeWants(i: NewTypeWantInput): { type: number; score: number
   // placement in findSite then finds a coast tile for the lighthouse.
   if (i.harbourOrFishery) wants.push({ type: B.LIGHTHOUSE, score: 1.2 });
   return wants;
+}
+
+/**
+ * The park want and the park gap the planner uses (art Task 7). Plazas count as green space, so N parks and N-1 parks
+ * with one plaza score the same. Pinned by tests/civilizations/plaza.test.ts.
+ */
+export function parkScores(pop: number, parks: number, plazas: number, parkTarget: number): { want: number; gap: number } {
+  const green = parks + plazas;
+  const gap = parkTarget > 0 ? Math.min(1, (parkTarget - green) / parkTarget) : 0;
+  const want = pop > BALANCE.parkMinPop && green < parkTarget ? 2.0 + 2 * gap : 0.7;
+  return { want, gap };
 }
 
 /** Types whose wants rank below every farm while a town is hungry (ruling A, extending R-C1). */

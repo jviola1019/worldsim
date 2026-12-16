@@ -6,12 +6,13 @@
 import { describe, it, expect } from 'vitest';
 import { makeSim } from '../helpers';
 import { B, eraToTier } from '../../src/civilizations/buildingTypes';
-import { planConstruction, worksOf } from '../../src/civilizations/urban';
+import { planConstruction, parkScores, worksOf } from '../../src/civilizations/urban';
 import { settlementMonthly } from '../../src/civilizations/settlement';
 import { visitorsYearly } from '../../src/economy/visitors';
 import { PARK_SHARE, streetBand } from '../../src/economy/traffic';
 import { makeTreaty, hasTreaty, atWarWith } from '../../src/politics/diplomacy';
-import { BALANCE } from '../../src/config/balance';import type { Civ, Settlement } from '../../src/sim/types';
+import { BALANCE } from '../../src/config/balance';
+import type { Civ, Settlement } from '../../src/sim/types';
 import type { Simulation } from '../../src/sim/simulation';
 
 /** A developed world's largest living settlement, with its nation. */
@@ -24,14 +25,15 @@ function developedCity(seed: string): { sim: Simulation; s: Settlement; civ: Civ
 
 describe('a plaza counts as green space in the park rule', () => {
   /**
-   * A city of 24 residential districts has a park target of 3 (residential / parkPerResidential = 3, and the
-   * street-share term stays under 4 in every band). With 2 parks and no plaza the park-due rule sets a park aside
+   * A city of 24 residential districts: its park target is max(24 / parkPerResidential, cityDistricts x share), which is
+   * 3 to 3.5 in every street band (the share term is at most 25 x 0.14). Its floor is 3 in all five bands, so the rule
+   * is pinned to that floor, not to the target itself. With 2 parks and no plaza the park-due rule sets a park aside
    * on this construction; with 1 plaza the green space is 3 and the rule does not fire.
    */
   function parkDueProject(seed: string, plazas: number): number | undefined {
     const { sim, s, civ } = developedCity(seed);
     civ.stock.fill(1e6);
-    s.construction = null as Settlement['construction'];
+    Object.assign(s, { construction: null });
     s.bld.fill(0);
     s.bld[B.HOUSE] = 24;
     s.bld[B.PARK] = 2;
@@ -45,12 +47,33 @@ describe('a plaza counts as green space in the park rule', () => {
     return s.construction?.type;
   }
 
-  it('control: a city with 2 parks, no plaza and a park target of 3 starts a park under the park-due rule', () => {
+  it('control: a city with 2 parks, no plaza and a park target whose floor is 3 starts a park under the park-due rule', () => {
     expect(parkDueProject('plaza-park-control', 0)).toBe(B.PARK);
   });
 
-  it('a city with 2 parks and 1 plaza (green space 3 against a target of 3) no longer gets the park-due boost', () => {
+  it('a city with 2 parks and 1 plaza (green space 3, floor of the target 3) no longer gets the park-due boost', () => {
     expect(parkDueProject('plaza-park-control', 1)).not.toBe(B.PARK);
+  });
+});
+
+describe('plazas and parks score the same park want and gap (parkScores, the planner\'s own call)', () => {
+  const POP = 5000; // above parkMinPop, so the want is live
+  const TARGET = 3;
+
+  it('2 parks and 1 park with 1 plaza give the same park want and gap, and the want is 2 + 2 x gap (gate open)', () => {
+    const parks = parkScores(POP, 2, 0, TARGET);
+    const plaza = parkScores(POP, 1, 1, TARGET);
+    expect(plaza).toEqual(parks);
+    expect(parks.gap).toBeCloseTo(1 / 3, 10);
+    expect(parks.want).toBeCloseTo(2 + 2 / 3, 10);
+  });
+
+  it('3 parks and 2 parks with 1 plaza give the same park want and gap, with the gate closed (green space at target)', () => {
+    const parks = parkScores(POP, 3, 0, TARGET);
+    const plaza = parkScores(POP, 2, 1, TARGET);
+    expect(plaza).toEqual(parks);
+    expect(parks.want).toBe(0.7);
+    expect(parks.gap).toBe(0);
   });
 });
 
