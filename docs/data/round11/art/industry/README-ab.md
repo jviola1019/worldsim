@@ -33,6 +33,23 @@ Presented p95 sits at the vsync cap (16.7 to 16.8) in every run except off round
 
 No difference detected at about ±5 ms (n=3 interleaved rounds per arm). The run-to-run spread on this machine
 (11 to 26 ms for the same arm) is wider than any effect this design could resolve; a cost smaller than that cannot be excluded.
-The bake p95 (4.0 to 5.0 ms) does not separate the arms either. The close-tier draw is a chunk blit, and the sprites are drawn in the bake.
+The bake p95 (4.0 to 5.0 ms) does not separate the arms either.
 
 Files: `tier-bench-industry-{off,on}-r{1,2,3}.txt`, `ab-off-arm.patch`, `gl-diff.txt`.
+
+## Fix round 1 (final build, n = 3 interleaved rounds per arm)
+
+- **on arm**: commit `8572dc4` (`art(industry): fix round 1 (2)`), built to `dist/` and served on port 4197 (vite preview).
+- **off arm**: the same commit with `closeIndustry: CLOSE_INDUSTRY_SPRITES` replaced by `closeIndustry: {}` (the same one-line change as `ab-off-arm.patch`), built to a scratch folder and served on port 4198. `src/rendering/art/index.ts` was restored after the build (git clean).
+- **script**: `scratch/fix1/ab-fix1.sh`, order off, on, off, on, off, on. Desktop GPU, quality high, close tier.
+- **files**: `tier-bench-industry-fix1-{off,on}-r{1,2,3}.txt`. The e13d3ba files stay unchanged.
+
+| round | off work p95 | on work p95 | off bake p95 | on bake p95 | off presented p95 | on presented p95 |
+|---|---|---|---|---|---|---|
+| 1 | 8.9 | 12.3 | 2.80 | 3.80 | 16.7 | 16.7 |
+| 2 | 12.3 | 12.0 | 3.70 | 4.20 | 16.8 | 16.7 |
+| 3 | 11.0 | 10.5 | 4.10 | 3.90 | 16.8 | 16.7 |
+
+Close-tier work p95 medians: off 11.0, on 12.0 (a +1.0 ms median, inside the off arm's own 8.9 to 12.3 spread and the on arm's 10.5 to 12.3 spread). Presented p95 is at the vsync cap (16.7 to 16.8) in all six runs.
+
+Conclusion: no difference is detectable at n = 3 per arm. The +1.0 ms median is within run-to-run noise, so a cost below about 2 ms cannot be excluded.
