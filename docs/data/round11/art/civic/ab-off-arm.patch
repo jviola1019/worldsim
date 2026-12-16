@@ -1,0 +1,11 @@
+--- a/src/rendering/art/index.ts
++++ b/src/rendering/art/index.ts
+@@ -39,7 +39,7 @@
+   icons: ICON_SPRITES,
+   cityLots: CITY_LOT_SPRITES,
+   closeHousing: CLOSE_HOUSING_SPRITES,
+-  closeCivic: CLOSE_CIVIC_SPRITES,
++  closeCivic: {}, // OFF ARM: civic close sprites removed from the registry (A/B only)
+   closeIndustry: CLOSE_INDUSTRY_SPRITES,
+ };
+ 

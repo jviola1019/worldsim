@@ -357,9 +357,7 @@ function ziggurat(m: Mat, W: number): string[] {
   return rows;
 }
 
-/** Palace: the widest civic front. Low tiers: a fortified hall with corner towers and a banner. Later tiers: a central
- * tower with a dome, a gold cornice, and wings of colonnade. */
-/** Palace tiers 0-1: a timber palace on a stone base course, with flanking towers, a flagged central tower, gold trim and a gate. */
+/** Palace tiers 0-1: timber on a stone base, with flanking towers, a flagged central tower, gold trim and a gate. */
 function palaceLow(t: number): Built {
   const W = 14, m = TIMBER; // the widest civic body (16 px with the cast)
   const hall = gable('a', 'd', 8, 4);
@@ -374,6 +372,8 @@ function palaceLow(t: number): Built {
   return { body: rows, door: doorOf(W, 3, 'b', 3, 'O') };
 }
 
+/** Palace: the widest civic front. Low tiers: a fortified hall with corner towers and a banner. Later tiers: a central
+ * tower with a dome, a gold cornice, and wings of colonnade. */
 function palace(t: number): Built {
   if (t <= 1) return palaceLow(t);
   const W = 14; // the widest civic body (16 px with the cast)
@@ -514,12 +514,27 @@ function harbor(t: number): Built {
   return { body: [...body, ...quay], door: doorOf(B, 3, 'v') };
 }
 
-/** Warehouse: a long low timber barn: a flat roof, a steel roll door, and crates stacked either side of it. */
+/** Warehouse: a two-storey timber storehouse with a tall gable roof, a loft door under a hoist beam and pulley, and a wide ground door. */
 function warehouse(): Built {
   const W = 14, m = TIMBER; // the palace's 14-cell body is the widest civic front that passes the lint
-  // a low pitched barn: a three-row roof over an eave, four timber wall rows, a plinth; a wide door fills the front
-  const rows = [...centre(gable(m.o, 'd', 10, 3), W), plain(m.o, W), ...storeys(m, 'WWWWWWWWWWWW', W, 4), plain(m.o, W)];
-  return { body: rows, door: doorOf(W, 8, 'N', 4, 'a') }; // outline transom: the eave is only 5 cells under the roof
+  const roof = centre(gable(m.o, 'd', 9, 5), W); // five rows: a tall gable
+  const rows = [
+    ...roof,
+    plain(m.o, W), // eave
+    ...storeys(m, 'WWWWWWWWWWWW', W, 4), // upper storey (loft)
+    plain(m.o, W), // floor beam
+    ...storeys(m, 'WWWWWWWWWWWW', W, 4), // ground storey
+    plain(m.o, W), // plinth
+  ];
+  const loft: Painter = (r) => {
+    const out = [...r];
+    out[5] = put(out[5], 7, 'o'); // pulley on the eave
+    out[6] = put(out[6], 4, 'aaaaaa'); // hoist beam over the loft door
+    out[7] = put(out[7], 5, 'aaaa'); // loft door: dark opening
+    out[8] = put(out[8], 5, 'aaaa');
+    return out;
+  };
+  return { body: rows, door: doorOf(W, 8, 'N', 4, 'a'), extra: { front: loft } }; // outline transom: the floor beam row
 }
 
 /** Park: a light lawn with a path-side bench, two trees (outline canopies on a hedge base), and a hedge edge with a gate. */
