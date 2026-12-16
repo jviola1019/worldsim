@@ -364,6 +364,8 @@ function palace(t: number): Built {
     const [o, f] = t <= 1 ? ['a', 'd'] : ['Σ', 'u'];
     const hall = gable(o, f, 8, 4);
     const tower = (y: number): string => run(m, y === 0 ? 'EEE' : y === 1 ? 'ETE' : 'EWE');
+    // low tiers: a central tower on the hall's apex, with a flag (team colour) on a pole
+    if (t <= 1) rows.push(...centre([run(m, 'EEE'), run(m, 'ETE'), run(m, 'EEE'), run(m, 'EWE')], W));
     for (let y = 0; y < 4; y++) rows.push(tower(y) + hall[y] + tower(y));
     rows.push(run(m, 'EWE') + plain(o, 8) + run(m, 'EWE'));
   } else {
@@ -374,8 +376,11 @@ function palace(t: number): Built {
     rows.push(wallW(m, 'Y'.repeat(W - 2), W));
   }
   const banner = wallW(m, setCell(colonnade(W), 6, 'T'), W);
+  const trim = wallW(m, 'o'.repeat(W - 2), W); // gold cornice band on the low tiers
   const count = t <= 3 ? 8 : 7;
-  for (let i = 0; i < count; i++) rows.push(i === 1 && t <= 3 ? banner : wallW(m, colonnade(W), W));
+  for (let i = 0; i < count; i++) {
+    rows.push(i === 1 && t <= 3 ? banner : i === 0 && t <= 1 ? trim : wallW(m, colonnade(W), W));
+  }
   rows.push(plain(m.o, W));
   return { body: rows, door: doorOf(W, 3, 'b', 3) };
 }
@@ -383,9 +388,9 @@ function palace(t: number): Built {
 /** Temple: low tiers a stepped ziggurat with its altar fire; later tiers a spire (gold, slate or terracotta), pale walls at 6. */
 function temple(t: number): Built {
   const W = 13;
-  const m = MAT[t];
+  const m = t === 7 ? STONE : MAT[t]; // tier 7: stone walls under a gold spire (no glass)
   if (t <= 2) return { body: ziggurat(m, W), door: doorOf(W, 3, 'r', 2) };
-  const [o, f] = ({ 3: ['Θ', 'o'], 4: ['Ξ', '%'], 6: ['Θ', 'o'], 7: ['Θ', '_'] } as Record<number, string[]>)[t];
+  const [o, f] = ({ 3: ['Θ', 'o'], 4: ['Ξ', '%'], 6: ['Θ', 'o'], 7: ['Θ', 'o'] } as Record<number, string[]>)[t];
   const palewalls = t === 6;
   const rows = palewalls
     ? Array.from({ length: 9 }, () => pale(fitTo('}}{'.repeat(6), 11), W))
@@ -399,7 +404,8 @@ function temple(t: number): Built {
 function school(t: number): Built {
   const W = 13;
   const m = MAT[t];
-  const top = [...centre(gable('Ξ', '%', 5, 3), W), ...centre([run(m, 'EoE')], W), ...centre([run(m, 'EWWWE'), run(m, 'EWWWE')], W), plain(m.o, W)];
+  // a square bell tower: a flat parapet, a belfry with a gold bell, and a course over the roof
+  const top = [...centre([run(m, 'EEEEE'), run(m, 'EWWWE'), run(m, 'EWoWE'), run(m, 'EWWWE'), run(m, 'EEEEE')], W), plain(m.o, W)];
   const yard = ['a.a.a.a.a.a.a', 'a'.repeat(W)];
   return { body: [...top, ...storeys(m, windows(W), W, 9), plain(m.o, W), ...yard], door: doorOf(W, 3, 'd') };
 }
@@ -408,9 +414,11 @@ function school(t: number): Built {
 function library(t: number): Built {
   const W = 13;
   const m = t === 2 ? STONE : BRICK;
+  // tier 4: a copper-coloured dome (its own silhouette, not a pediment or a tower)
+  const DOME: Mat = { o: 'Ξ', w: '%', l: '%', g: ')' };
   const roof = t === 2
     ? [...centre([run(STONE, 'EEE'), run(STONE, 'EoE')], W), ...gable('Σ', 's', W, 4), plain('Σ', W)]
-    : [...gable('Ξ', '%', W, 4), plain('Ξ', W)];
+    : [...centre([run(DOME, 'EEE'), run(DOME, 'EWWWE'), run(DOME, 'EWWWWWE'), run(DOME, 'EWWWWWWWE')], W), plain('Ξ', W)];
   return { body: [...roof, ...storeys(m, books(W), W, 9), plain(m.o, W)], door: doorOf(W, 3, 'g') };
 }
 
@@ -420,7 +428,7 @@ function university(t: number): Built {
   const m = MAT[t];
   const tower = t === 3
     ? [...centre(gable('Σ', 'u', 5, 3), W), ...centre([run(m, 'EWoWE'), run(m, 'EWWWE')], W)]
-    : [...centre(gable('Θ', ';', 5, 3), W), ...centre([run(m, 'EGYGE'), run(m, 'EGGGE')], W)];
+    : [...centre(gable('Π', '[', 5, 3), W), ...centre([run(m, 'EWoWE'), run(m, 'EWWWE')], W)];
   return { body: [...tower, plain(m.o, W), ...storeys(m, windows(W), W, 8), plain(m.o, W), plain('h', W)], door: doorOf(W, 3, 'p') };
 }
 
@@ -445,7 +453,8 @@ function market(t: number): Built {
 /** Bank: dark stone with barred windows, a balustrade on a flat roof, and a gold coin medallion above the door. */
 function bank(t: number): Built {
   const W = 13;
-  const body = [plain('Σ', W), `Σ${fitTo('sΣsΣsΣsΣsΣs', W - 2)}Σ`, ...storeys(STONE, fitTo('sΘssΘssΘssΘ', W - 2), W, t === 6 ? 11 : 9), plain('Σ', W)];
+  // a stone pediment over the front (bank silhouette, not the mint's box with a chimney)
+  const body = [...centre(gable('Σ', 's', 7, 3), W), plain('Σ', W), `Σ${fitTo('sΣsΣsΣsΣsΣs', W - 2)}Σ`, ...storeys(STONE, fitTo('sΘssΘssΘssΘ', W - 2), W, t === 6 ? 11 : 9), plain('Σ', W)];
   const coin: Painter = (rows) => {
     const n = rows.length;
     ['ooo', 'oOo', 'ooo'].forEach((s, i) => { rows[n - 8 + i] = put(rows[n - 8 + i], 5, s); });
@@ -479,26 +488,24 @@ function harbor(t: number): Built {
 /** Warehouse: a long low timber barn: a flat roof, a steel roll door, and crates stacked either side of it. */
 function warehouse(): Built {
   const W = 13, m = TIMBER;
-  const rows = [plain(m.o, W), `a${'d'.repeat(W - 2)}a`, ...storeys(m, 'WWWWWWWWWWW', W, 4), plain(m.o, W)];
-  const crate = ['bbb', 'beb', 'bbb'];
-  crate.forEach((s, i) => {
-    const y = rows.length - 5 + i; // the wall rows sit between the roof (above) and the plinth (below)
-    rows[y] = put(put(rows[y], 1, s), 9, s);
-  });
-  return { body: rows, door: doorOf(W, 5, 'N', 3) };
+  // a low pitched barn: a three-row roof over an eave, four timber wall rows, a plinth; a wide door fills the front
+  const rows = [...centre(gable(m.o, 'd', 9, 3), W), plain(m.o, W), ...storeys(m, 'WWWWWWWWWWW', W, 4), plain(m.o, W)];
+  return { body: rows, door: doorOf(W, 7, 'N', 4, 'a') }; // outline transom: the eave is only 5 cells under the roof
 }
 
 /** Park: a light lawn with a path-side bench, two trees (outline canopies on a hedge base), and a hedge edge with a gate. */
 function park(): Built {
   const W = 13;
-  const tree = gable('h', 'i', 5, 3);
-  const canopy = tree.map((r) => r + '...' + r);
-  const base = 'h'.repeat(5) + '...' + 'h'.repeat(5);
-  const trunkRow = '..a' + '.'.repeat(7) + 'a..'; // trunks at cols 2 and 10
-  const hedge = 'h'.repeat(W);
-  const lawnA = 'h' + 'a' + 'k'.repeat(W - 3) + 'h'; // a bench (outline) at the lawn's left
+  // one large tree: a six-row crown (light fill on dark outline, so it shows on grass), a bush, a trunk
+  const crown = centre(gable('h', 'j', 11, 6), W);
   const lawn = 'h' + 'k'.repeat(W - 2) + 'h';
-  return { body: [...canopy, base, trunkRow, hedge, lawnA, lawn, lawn, lawn, hedge], door: doorOf(W, 3, 'j', 2, 'h') };
+  // a stone walkway (kerbs above and below) leads to the gate; a timber fence with posts and a rail stands at the foot
+  const walk = [plain('Σ', W), 'Σ' + 'u'.repeat(W - 2) + 'Σ', plain('Σ', W)];
+  const fence = ['a.a.a.a.a.a.a', plain('a', W)];
+  return {
+    body: [...crown, centre([plain('h', 11)], W)[0], ...centre([plain('a', 3), plain('a', 3)], W), plain('h', W), lawn, lawn, lawn, ...walk, ...fence],
+    door: doorOf(W, 3, 'j', 2, 'h'),
+  };
 }
 
 /** Granary: two round-topped silos on a shed, with a gold-banded roof (timber at tier 1, concrete at tier 5). */
@@ -520,7 +527,7 @@ function granary(t: number): Built {
 function arena(t: number): Built {
   const W = 21;
   const m = t === 2 ? STONE : CONCRETE;
-  const [o, f] = t === 2 ? ['Ξ', '%'] : ['Ψ', ';'];
+  const [o, f] = t === 2 ? ['Ξ', '%'] : ['Θ', '~']; // tier 6: slate roof, no glass
   // each course adds one cell a side, so a fill cell always has a cell above it
   const roof = [9, 11, 13, 15, 17, 19, 21].map((w, i) => centre([i === 0 ? o.repeat(w) : o + f.repeat(w - 2) + o], W)[0]);
   const body = [...roof, plain(o, W), ...storeys(m, windows(W), W, 10), plain(m.o, W)];
@@ -530,8 +537,8 @@ function arena(t: number): Built {
 /** Monument: an obelisk on a stepped plinth, a gold tip from tier 4. */
 function monument(t: number): Built {
   const W = 9;
-  const m = t <= 2 ? STONE : t === 4 ? BRICK : t === 6 ? CONCRETE : GLASS;
-  const [o, f] = t <= 2 ? ['Σ', 'u'] : t === 4 ? ['Θ', 'o'] : t === 6 ? ['Π', '{'] : ['Θ', ';'];
+  const m = t <= 2 ? STONE : t === 4 ? BRICK : t === 6 ? CONCRETE : SLATE;
+  const [o, f] = t <= 2 ? ['Σ', 'u'] : t === 4 ? ['Θ', 'o'] : t === 6 ? ['Π', '{'] : ['Θ', '~'];
   const shaft = [
     ...Array.from({ length: 8 }, () => centre([run(m, 'EWWWE')], W)[0]),
     ...Array.from({ length: 3 }, () => centre([run(m, 'EWWWWWE')], W)[0]),

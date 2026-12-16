@@ -453,6 +453,16 @@ describe('civic and commerce: close art has a front and a back for every tier, a
     }
     expect(problems).toEqual([]);
   });
+  it('blue glass only on the office and on the tier-7 lab (no glass key in any other civic face)', () => {
+    const GLASS_KEYS = new Set(['Ψ', '(', ')', ',', ';']);
+    const problems: string[] = [];
+    for (const key of CIVIC) for (const t of tiersOfC(key)) for (const f of ['front', 'back']) {
+      if (key === 'OFFICE' || (key === 'LAB' && t === 7)) continue;
+      const id = `bld32.${key}.${t}.${f}`;
+      if ([...sprites[id].frames.flat().join('')].some((c) => GLASS_KEYS.has(c))) problems.push(id);
+    }
+    expect(problems).toEqual([]);
+  });
   it('the sixteen have distinct entrance keys (no two civic buildings share a door key)', () => {
     const keys = CIVIC.map((k) => CIVIC_ENTRANCE[k]);
     expect(keys.every((k) => typeof k === 'string')).toBe(true);
