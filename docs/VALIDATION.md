@@ -2208,3 +2208,163 @@ The Chromium and WebKit runs include: `a lost WebGL context keeps the map painte
 - Left open (recorded, not blocking): no unit test drives `Renderer.frame`'s fallback or the frame-loop guard (the
   extracted helper is tested; e2e covers the loop); a Branch shares its parent's camera key, so it resumes at the
   parent's camera; after a fallback the dropped context is kept until unmount; real phone pending.
+
+## §R11 Art: new buildings audits (Task 9, 2026-12-15)
+
+Branch `r11-webgl-art` at 7614610 plus the owner's floor repair and builder reserve (uncommitted until the Task 9
+commit). Base is `ee6b31d`. Data: `docs/data/round11/new-buildings/` (README there names every command).
+
+### Pre-registered rules (fixed before the data; never edited)
+- (a) Era-7 condition audit, 24 worlds x 150 years: B5 fails in no more worlds than base (0).
+- (b) Era-1 condition audit, 6 worlds x 300 years: B1–B5 PASS, except B2 (not evaluable).
+- (c) Famine, the owner line: no nation below 0.5 of its start population at year 20, over the 12 famine worlds
+  (observer e10 seeds 1–4, realistic e10 seeds 1–4, observer e7 seeds 1–2, realistic e7 seeds 1–2; 50 years, 128
+  map). The 0.777 worst-nation line does not bind (owner, 2026-12-06). Measured with the committed
+  `docs/data/round11/t8d-famine/v5/measure.mts`: its `WORST20` is the year-20 population of each nation, minus
+  transfers in and plus transfers out, over the start population, minimum over the nations of the world. Its
+  `famine50` is the 50-year famine flow sum. This is the metric RESULT.md's acceptance table used; the script
+  subtracts transfers, it does not isolate starvation deaths, so this section does not relabel it "starvation-only".
+- (d) Mode audit, 12 seeds (`industrial,islands,islands4,space_race`): no branch promise drops by 0.25 or more
+  against base.
+- (e) Events audit (empty and era10): fiction 0.
+- (f) Gate: tsc, full vitest, `npm run build`. Tests that assert famine or food numbers may move; none may be
+  loosened to pass.
+- Owner decisions: the floor repair (2026-12-15: a hungry town may repair a building below `condCollapse` once its
+  farm need is met) and the builder reserve (2026-12-15, "Fix it now": 10 % of free labour held for builders before
+  food, in each city with an open project; `BALANCE.builderReserve`, [S]).
+
+### Diagnosis (B5, era 7, branch worlds 6 and 14)
+The two failing branch worlds had small food-starved cities. In a starved nation, `production.ts` (`nationalShort`)
+lets farms take the whole free labour pool, so builders get 0. A zero-labour job never progresses and is never
+cancelled (`urban.ts` returns before the cancel path), and it holds the city's only slot (`urban.ts:324`), so no
+repair can start. The mechanism is pre-existing on base (base world 6 shows the same zero-builder jobs and transient
+wrecks); none of the new types is in the wrecks. The floor repair alone left worlds 6 and 14 byte-identical. The
+builder reserve fixes the mechanism directly: a test (`tests/economy/builderReserve.test.ts`) failed on the unfixed
+code (builders 0 in a starved town with an open project) and passes now. A city with no project is unchanged.
+
+### Condition audit (B1–B5)
+
+Era 7, 24 worlds x 150 years (`condition-audit.ts 24 150 128 7`):
+
+| Run | B1 (ratio, rushed collapses) | B3 | B4 worst | B5 (min world, worlds < 0.5) |
+|---|---|---|---|---|
+| base `ee6b31d` | FAIL 1.93 (27 of 3,155) | PASS, 16 failures, 184 transfers | 1.00 % | PASS 0.512, 0 |
+| branch, floor repair only | FAIL 1.97 (22 of 3,275) | PASS, 13 failures, 164 transfers | 0.98 % | **FAIL**, 0.479 and 0.487, **2** |
+| branch, floor repair + builder reserve | FAIL 0.85 (4 of 949) | PASS, 15 failures, 147 transfers | 2.15 % | PASS 0.623, 0 |
+
+Acceptance (a): met (0 worlds below 0.5, base 0).
+
+Era 1, 6 worlds x 300 years (`condition-audit.ts 6 300 128 1`):
+
+| Run | B1 | B3 | B4 worst | B5 (per world) |
+|---|---|---|---|---|
+| base `ee6b31d` | PASS 3.90 (6 of 56) | PASS, 7 failures | 4.09 % | PASS 0.659–0.778 |
+| branch, floor repair only | PASS 4.25 (6 of 52) | PASS, 7 failures | 4.09 % | PASS 0.659–0.771 |
+| branch, floor repair + builder reserve | **FAIL 1.71 (1 of 28)** | PASS, 9 failures, 0 transfers | 1.33 % | PASS 0.711–0.798 |
+
+Acceptance (b): **NOT met as written.** B1 fails at era 1 with 1 rushed collapse out of 28 (rushed 0.199 vs unrushed
+0.117 per 1,000 building-years). Base passed with 6 of 56. The rule was not loosened. B2 is not evaluable, as
+pre-registered. B3, B4 and B5 pass.
+
+**Owner decision (2026-12-15): "Accept, redesign B1 later."** The era-1 B1 failure stands on the record as a failure.
+It is accepted for this round and the B1 measure is to be redesigned. Reasons on the record:
+- Repairs now prevent most collapses, so total collapses are small and the rushed-to-unrushed collapse-count ratio
+  says little about what rushing costs. A count ratio cannot show the cost of rushing once repair catches most decline.
+- Repair timing for rushed buildings was not measured (the audit records per-world funded-city repair counts only).
+- The era-1 count (1 rushed collapse of 28) is too small to read as an effect, and the base count (6 of 56) is also
+  small. Neither run can separate noise from a real difference.
+- Era-7 values for the same measure: base 1.93 FAIL (27 of 3,155); reserve 0.85 FAIL (4 of 949). Both are below 2 and
+  are reported as numbers, not as passes.
+- Redesign item (STATUS): measure the cost of rushing by condition wear (rushed vs unrushed condition loss per year),
+  not by collapse counts. Not tuned in this task.
+
+B1 at era 7 is reported as-is, not as a gate: base 1.93 and branch 0.85 are both below 2 at 24 worlds (STATUS line).
+The era-1 B1 failure is under acceptance (b) and is open; it needs a ruling before the branch is called clean.
+
+### B1 detail: rushed collapses per world (rushed / total collapses)
+
+Base and post-reserve runs use the same seeds, but the histories diverge, so per-world values are not paired
+comparisons. The pre-reserve (floor-repair-only) per-world counts were not saved as JSON; only its totals are known.
+
+| Run | Per-world rushed / total |
+|---|---|
+| era 1, base (6 worlds) | 0/2, 0/5, 1/14, 0/1, 5/30, 0/4 (total 6 of 56) |
+| era 1, with reserve (6 worlds) | 0/0, 1/2, 0/4, 0/5, 0/3, 0/14 (total 1 of 28) |
+| era 7, base (24 worlds) | 0/94, 0/89, 1/120, 0/204, 9/219, 0/53, 0/118, 1/151, 0/50, 0/154, 1/131, 3/150, 0/112, 5/162, 1/132, 1/96, 1/124, 0/182, 0/60, 0/130, 1/245, 3/97, 0/115, 0/167 (total 27 of 3,155) |
+| era 7, with reserve (24 worlds) | 0/44, 0/0, 0/430, 0/40, 0/0, 0/27, 0/2, 1/36, 2/32, 0/54, 0/62, 0/1, 0/7, 0/0, 0/13, 1/3, 0/0, 0/40, 0/2, 0/45, 0/0, 0/30, 0/11, 0/70 (total 4 of 949) |
+
+Rushed building-years and rates (per 1,000 building-years, rushed vs unrushed):
+- era 1: base 6,253 rushed-years, 0.960 vs 0.246 (3.90); reserve 5,023, 0.199 vs 0.117 (1.71).
+- era 7: base 63,820, 0.423 vs 0.219 (1.93); pre-reserve 49,566, 0.444 vs 0.226 (1.97); reserve 75,292, 0.053 vs 0.063 (0.85).
+
+Why the ratio moved: total collapses fell by about 70 % at era 7 (3,155 to 949) and about 50 % at era 1 (56 to 28).
+The rushed rate fell more than the unrushed rate, so the ratio dropped toward 1. The audit records funded-city
+repair counts and condition per world, but not per-building repair timing, so this section does NOT establish that
+rushed buildings are now repaired before they reach `condCollapse`. That claim is untested.
+
+### Famine (acceptance (c))
+
+Same 12 worlds, `docs/data/round11/t8d-famine/v5/measure.mts`, 50 years, 128 map. Per-world rows in
+`docs/data/round11/new-buildings/famine/{no-reserve,reserve}/`.
+
+| Group | No reserve (floor repair only) | With builder reserve | Earlier reference |
+|---|---|---|---|
+| observer e10 famine sum (4 worlds) | 2,347,747 | 2,202,763 | target <= 1.52M (not met) |
+| realistic e10 famine sum (4 worlds) | 801,655 | 811,889 | target <= 0.72M (not met) |
+| observer e7 famine sum (2 worlds) | 227,510 | 206,332 | |
+| realistic e7 famine sum (2 worlds) | 30,717 | 36,663 | |
+| worst nation, WORST20 (min over 12) | 0.773 (observer-e7-famine-1) | **0.715 (realistic-e7-famine-1, civ 7)** | 0.618 realistic-e7-famine-1; 0.714 observer-e7-famine-1 |
+
+Acceptance (c): met. The lowest nation is at 0.715 of its start population, above the 0.5 owner line in all 12
+worlds. The famine sums move in both directions (observer e10 down 6 %, realistic e10 up 1 %); the e10 sum targets
+stay not met, as before.
+
+### Mode audit (acceptance (d))
+
+`mode-audit.ts industrial,islands,islands4,space_race 12` (base: `base-mode12.txt`; branch: `branch-mode12.log`):
+
+| Promise | Base | Branch | Gap | Verdict |
+|---|---|---|---|---|
+| industrial `late` | 10/12 | 9/12 | 0.08 | below 0.25 |
+| industrial `coal` | 6/12 | 9/12 | branch higher | no regression |
+| islands `sea_trade` | 11/12 | 9/12 | 0.17 | below 0.25 |
+| islands4 `sea_trade` | 12/12 | 11/12 | 0.08 | below 0.25 |
+| space_race `race` | 9/12 | 8/12 | 0.08 | below 0.25 |
+| space_race `station` | 11/12 | 10/12 | 0.08 | below 0.25 |
+
+Acceptance (d): met (no drop of 0.25 or more). Before the reserve (floor repair only, 12 seeds), the same promises
+read industrial late 10/12, coal 8/12, islands sea_trade 9/12, islands4 sea_trade 10/12, space race 9/12 and station
+(not recorded). The reserve moved space race from 9/12 to 8/12 and islands4 from 10/12 to 11/12, both within the
+rule.
+
+### Events audit (acceptance (e))
+
+Fiction at the end of the runs: monsters 0, horror settlements 0, fictional endings 0 (empty, 6 x 1000 years, and
+era10, 6 x 300 years). Base shows the same zeros (`base-events-empty.txt`, `base-events-era10.txt`). Acceptance (e):
+met.
+
+### State hash (ENGINE_VERSION 0.4.0)
+`npx tsx scripts/state-hash.ts`, main checkout, with the builder reserve:
+
+| Probe | 0.3.0 (before) | 0.4.0 floor repair only | 0.4.0 floor repair + reserve |
+|---|---|---|---|
+| probe-a | 6dd106bdf665a083 | ea3815d9fbdbd21c | acd2924caba1e00a |
+| probe-b | 9a24170d0dcf5cf5 | 478e659cd743149a | 33112eb57fcb1004 |
+| probe-c | 20903e8a2ed539bf | 41c904bd8cd6c123 | 46ab418b0085daf6 |
+
+`ENGINE_VERSION` 0.4.0 comment: "new buildings, floor repair and builder reserve change histories".
+`docs/PARAMETERS.md` regenerated (175 parameters: E 21, S 141, C 10, T 3). `public/guide/facts.json` regenerated.
+
+### Gate
+- `npx tsc --noEmit`: exit 0 (`nb/gate/tsc.txt`).
+- First full vitest (before the ruling): 136 files, 1 failed; 1,565 passed, 1 failed, 1 expected fail. The failure was
+  `foodBeforeRepair.test.ts` "a failing building with a food deficit of 0.05 is not repaired first": the owner's floor
+  repair allowed the repair because the fixture's building was at condition 0 (below `condCollapse`) and `s.farmYear`
+  was 0 at year 0.
+- Controller ruling: the fixture's failing building is now above `condCollapse` and below `condRepair`
+  (`(condCollapse + condRepair) / 2` x 255), so R-C1 still pins "not repaired first". A companion case asserts the floor
+  repair: a building below `condCollapse` with a farm started this year is repaired first. No other assertion changed.
+- Final full vitest (`npx vitest run`, PowerShell, cwd `C:\Users\jviol\Downloads\worldsim`): **136 files passed;
+  1,567 tests passed, 1 expected fail (1,568).** `nb/gate2/vitest.txt`.
+- `npx tsc --noEmit`: exit 0. `npm run build`: exit 0. `node tools/guide-facts.mjs`, `node tools/param-registry.mjs`: exit 0.
+- Owner decision (2026-12-15) on B1: "Accept, redesign B1 later" (see the era-1 paragraph above).

@@ -1,0 +1,65 @@
+
+## industrial (preset, 120 years, 12 seeds)
+  industrial 12/12  every nation starts in the Early Industrial era
+  late       10/12  someone reaches the Late Industrial era within 120 years
+  coal       6/12  coal-rich nations industrialise first (rank correlation of coal with industrial-tech adoption > 0)
+  seed 0: {"era":8,"nations":10,"tribes":0,"wars":44,"settlements":55,"pop":2899641,"year":120}
+  seed 1: {"era":7,"nations":9,"tribes":0,"wars":40,"settlements":45,"pop":3095880,"year":120}
+  seed 2: {"era":8,"nations":9,"tribes":0,"wars":23,"settlements":57,"pop":2604583,"year":120}
+  seed 3: {"era":8,"nations":9,"tribes":0,"wars":34,"settlements":62,"pop":3941242,"year":120}
+  seed 4: {"era":8,"nations":12,"tribes":0,"wars":57,"settlements":48,"pop":2767651,"year":120}
+  seed 5: {"era":8,"nations":11,"tribes":0,"wars":29,"settlements":64,"pop":3390068,"year":120}
+  seed 6: {"era":8,"nations":9,"tribes":0,"wars":48,"settlements":51,"pop":3103090,"year":120}
+  seed 7: {"era":8,"nations":10,"tribes":0,"wars":31,"settlements":75,"pop":2714128,"year":120}
+  seed 8: {"era":8,"nations":10,"tribes":0,"wars":34,"settlements":49,"pop":2588167,"year":120}
+  seed 9: {"era":8,"nations":11,"tribes":0,"wars":28,"settlements":53,"pop":1912956,"year":120}
+  seed 10: {"era":8,"nations":10,"tribes":0,"wars":33,"settlements":52,"pop":2841581,"year":120}
+  seed 11: {"era":7,"nations":13,"tribes":0,"wars":48,"settlements":54,"pop":1963536,"year":120}
+
+## islands (scenario, 200 years, 12 seeds)
+  sail       12/12  objective: ocean navigation
+  sea_trade  11/12  objective: a sea trade route
+  seed 0: {"era":6,"nations":12,"tribes":0,"wars":72,"settlements":93,"pop":1399160,"year":200}
+  seed 1: {"era":6,"nations":7,"tribes":0,"wars":26,"settlements":91,"pop":1261187,"year":200}
+  seed 2: {"era":5,"nations":10,"tribes":0,"wars":58,"settlements":79,"pop":899273,"year":200}
+  seed 3: {"era":6,"nations":7,"tribes":0,"wars":58,"settlements":80,"pop":1370027,"year":200}
+  seed 4: {"era":5,"nations":11,"tribes":0,"wars":57,"settlements":86,"pop":913567,"year":200}
+  seed 5: {"era":5,"nations":9,"tribes":0,"wars":75,"settlements":92,"pop":1304052,"year":200}
+  seed 6: {"era":6,"nations":8,"tribes":0,"wars":35,"settlements":97,"pop":1221240,"year":200}
+  seed 7: {"era":5,"nations":8,"tribes":0,"wars":49,"settlements":90,"pop":917884,"year":200}
+  seed 8: {"era":5,"nations":8,"tribes":0,"wars":60,"settlements":94,"pop":1155740,"year":200}
+  seed 9: {"era":6,"nations":9,"tribes":0,"wars":60,"settlements":89,"pop":1336598,"year":200}
+  seed 10: {"era":6,"nations":10,"tribes":0,"wars":75,"settlements":88,"pop":1558752,"year":200}
+  seed 11: {"era":6,"nations":9,"tribes":0,"wars":46,"settlements":93,"pop":1378872,"year":200}
+
+## islands4 (scenario, 200 years, 12 seeds)
+  sail       12/12  objective: ocean navigation
+  sea_trade  12/12  objective: a sea trade route
+  seed 0: {"era":6,"nations":12,"tribes":0,"wars":61,"settlements":85,"pop":1276648,"year":200}
+  seed 1: {"era":6,"nations":9,"tribes":0,"wars":100,"settlements":85,"pop":1419177,"year":200}
+  seed 2: {"era":6,"nations":12,"tribes":0,"wars":66,"settlements":87,"pop":1674492,"year":200}
+  seed 3: {"era":6,"nations":9,"tribes":0,"wars":65,"settlements":89,"pop":1283928,"year":200}
+  seed 4: {"era":6,"nations":10,"tribes":0,"wars":72,"settlements":91,"pop":1184618,"year":200}
+  seed 5: {"era":6,"nations":11,"tribes":0,"wars":112,"settlements":88,"pop":1345000,"year":200}
+  seed 6: {"era":6,"nations":13,"tribes":0,"wars":77,"settlements":96,"pop":1195806,"year":200}
+  seed 7: {"era":7,"nations":10,"tribes":0,"wars":63,"settlements":89,"pop":1045721,"year":200}
+  seed 8: {"era":6,"nations":9,"tribes":0,"wars":58,"settlements":82,"pop":1182517,"year":200}
+  seed 9: {"era":6,"nations":8,"tribes":0,"wars":89,"settlements":91,"pop":1409464,"year":200}
+  seed 10: {"era":7,"nations":9,"tribes":0,"wars":35,"settlements":81,"pop":1424155,"year":200}
+  seed 11: {"era":6,"nations":11,"tribes":0,"wars":85,"settlements":87,"pop":1194196,"year":200}
+
+## space_race (scenario, 150 years, 12 seeds)
+  race       9/12  objective: two rival nations launch rockets into space
+  station    11/12  objective: a space station
+  seed 0: {"era":11,"nations":5,"tribes":0,"wars":1,"settlements":51,"pop":6520507,"year":150,"colony":null}
+  seed 1: {"era":12,"nations":5,"tribes":0,"wars":1,"settlements":53,"pop":5562167,"year":150,"colony":null}
+  seed 2: {"era":13,"nations":5,"tribes":0,"wars":3,"settlements":54,"pop":8089130,"year":150,"colony":null}
+  seed 3: {"era":11,"nations":5,"tribes":0,"wars":6,"settlements":63,"pop":5808478,"year":150,"colony":null}
+  seed 4: {"era":11,"nations":5,"tribes":0,"wars":1,"settlements":63,"pop":6471591,"year":150,"colony":null}
+  seed 5: {"era":12,"nations":5,"tribes":0,"wars":1,"settlements":50,"pop":6029273,"year":150,"colony":null}
+  seed 6: {"era":11,"nations":5,"tribes":0,"wars":8,"settlements":58,"pop":5622039,"year":150,"colony":null}
+  seed 7: {"era":11,"nations":6,"tribes":0,"wars":4,"settlements":46,"pop":6743292,"year":150,"colony":null}
+  seed 8: {"era":11,"nations":5,"tribes":0,"wars":11,"settlements":40,"pop":5009924,"year":150,"colony":null}
+  seed 9: {"era":12,"nations":5,"tribes":0,"wars":2,"settlements":49,"pop":8524258,"year":150,"colony":null}
+  seed 10: {"era":12,"nations":6,"tribes":0,"wars":2,"settlements":70,"pop":6431007,"year":150,"colony":null}
+  seed 11: {"era":11,"nations":5,"tribes":0,"wars":0,"settlements":69,"pop":5916842,"year":150,"colony":null}

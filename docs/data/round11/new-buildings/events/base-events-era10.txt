@@ -1,0 +1,107 @@
+events audit (era10) · 6 worlds × 300 years · 96² · Realistic rules from era 10 (Atomic & Space) with 6 nations
+  events-0: highest era Near Future · nations alive 4 · monsters 0 · events 2759
+  events-1: highest era Advanced Future · nations alive 7 · monsters 0 · events 3961
+  events-2: highest era Advanced Future · nations alive 6 · monsters 0 · events 3641
+  events-3: highest era Spacefaring · nations alive 5 · monsters 0 · events 3145
+  events-4: highest era Advanced Future · nations alive 6 · monsters 0 · events 4144
+  events-5: highest era Advanced Future · nations alive 6 · monsters 0 · events 3465
+
+natural disasters (no human cause), by kind:
+  An earthquake struck             52   0.0289 per world-year
+  A storm struck                   27   0.0150 per world-year
+  A volcanic eruption               2   0.0011 per world-year
+
+catastrophes logged (world/endings log; the log keeps the last 200 per world):
+  geomagnetic_storm                 3   0.0017 per world-year
+  vei7                              2   0.0011 per world-year
+  airburst                          1   0.0006 per world-year
+
+how nations ended:
+  conquest                          4   0.0022 per world-year
+
+fictional endings: none
+fiction at the end of the runs: monsters 0 · horror settlements 0 · fictional endings 0
+realistic endings that did not occur in these worlds (possible, not observed): civil_war, union, assimilation, fragmentation, economic_collapse, war, nuclear_war, nuclear_winter, famine, ecological_collapse, climate_runaway, pandemic, engineered_pandemic, infertility, demographic_collapse, asteroid, supervolcano, cosmic, disaster, ai_takeover, grey_goo, dispersal
+
+all event types:
+  sports_champion                4386   2.4367 per world-year
+  election                       2008   1.1156 per world-year
+  sports_cup                     1755   0.9750 per world-year
+  notable_death                  1614   0.8967 per world-year
+  battle                         1261   0.7006 per world-year
+  leader                         1240   0.6889 per world-year
+  tech                            790   0.4389 per world-year
+  construction                    754   0.4189 per world-year
+  building_collapse               682   0.3789 per world-year
+  outlet_founded                  615   0.3417 per world-year
+  treaty_trade                    604   0.3356 per world-year
+  ai_launched                     525   0.2917 per world-year
+  mission_start                   477   0.2650 per world-year
+  world_games                     444   0.2467 per world-year
+  tech_first                      408   0.2267 per world-year
+  treaty_visitors                 318   0.1767 per world-year
+  mission_failed                  301   0.1672 per world-year
+  domestication                   240   0.1333 per world-year
+  outlet_closed                   235   0.1306 per world-year
+  subspecies                      211   0.1172 per world-year
+  treaty_arms_control             165   0.0917 per world-year
+  mission_success                 145   0.0806 per world-year
+  ultimatum                       130   0.0722 per world-year
+  government_change               114   0.0633 per world-year
+  league_founded                  108   0.0600 per world-year
+  war_declared                    108   0.0600 per world-year
+  peace                           108   0.0600 per world-year
+  ruler_death                      99   0.0550 per world-year
+  online_protest                   97   0.0539 per world-year
+  ai_incident                      89   0.0494 per world-year
+  disaster                         84   0.0467 per world-year
+  pandemic                         81   0.0450 per world-year
+  weapon_first                     68   0.0378 per world-year
+  trade_route                      68   0.0378 per world-year
+  epidemic                         62   0.0344 per world-year
+  exploration                      59   0.0328 per world-year
+  settlement_founded               58   0.0322 per world-year
+  deposit_exhausted                48   0.0267 per world-year
+  famine                           43   0.0239 per world-year
+  schism                           39   0.0217 per world-year
+  trade_disrupted                  37   0.0206 per world-year
+  religion_extinct                 37   0.0206 per world-year
+  ethos_change                     34   0.0189 per world-year
+  sea_level                        28   0.0156 per world-year
+  siege                            27   0.0150 per world-year
+  religion_founded                 26   0.0144 per world-year
+  state_religion                   24   0.0133 per world-year
+  cyberattack                      24   0.0133 per world-year
+  financial_crisis                 24   0.0133 per world-year
+  rush_start                       21   0.0117 per world-year
+  nuclear_state                    19   0.0106 per world-year
+  space_first_launch               14   0.0078 per world-year
+  space_satellite                  14   0.0078 per world-year
+  space_crewed                     14   0.0078 per world-year
+  rush_end                         13   0.0072 per world-year
+  war_joined                       12   0.0067 per world-year
+  space_station                    12   0.0067 per world-year
+  first_contact                     9   0.0050 per world-year
+  independence                      7   0.0039 per world-year
+  alliance_broken                   6   0.0033 per world-year
+  debt_crisis                       6   0.0033 per world-year
+  climate_tipping                   5   0.0028 per world-year
+  tech_lead                         5   0.0028 per world-year
+  culture_diverged                  5   0.0028 per world-year
+  org_founded                       4   0.0022 per world-year
+  chemical_attack                   4   0.0022 per world-year
+  chemical_ban                      4   0.0022 per world-year
+  civ_fell                          4   0.0022 per world-year
+  culture_blend                     4   0.0022 per world-year
+  space_lunar_base                  4   0.0022 per world-year
+  space_colony                      4   0.0022 per world-year
+  geomagnetic_storm                 3   0.0017 per world-year
+  royal_marriage                    3   0.0017 per world-year
+  species_extinct                   3   0.0017 per world-year
+  org_join                          3   0.0017 per world-year
+  bombing                           3   0.0017 per world-year
+  secession                         2   0.0011 per world-year
+  great_eruption                    2   0.0011 per world-year
+  secularization                    2   0.0011 per world-year
+  treaty_defensive                  1   0.0006 per world-year
+  settlement_lost                   1   0.0006 per world-year

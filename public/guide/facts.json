@@ -1,16 +1,16 @@
 {
- "generated": "2026-12-15",
+ "generated": "2026-12-16",
  "totals": {
   "srcFiles": 195,
-  "srcLines": 49985,
-  "testFiles": 132,
-  "testCases": 1032
+  "srcLines": 50386,
+  "testFiles": 136,
+  "testCases": 1071
  },
  "folders": [
   {
    "name": "rendering",
    "files": 71,
-   "lines": 23046,
+   "lines": 23378,
    "deps": {
     "world": 19,
     "civilizations": 17,
@@ -50,7 +50,7 @@
   {
    "name": "civilizations",
    "files": 11,
-   "lines": 3204,
+   "lines": 3221,
    "deps": {
     "world": 8,
     "sim": 24,
@@ -69,7 +69,7 @@
   {
    "name": "sim",
    "files": 11,
-   "lines": 2868,
+   "lines": 2870,
    "deps": {
     "powers": 3,
     "culture": 5,
@@ -122,14 +122,14 @@
   {
    "name": "economy",
    "files": 6,
-   "lines": 1640,
+   "lines": 1672,
    "deps": {
     "sim": 12,
     "world": 7,
-    "config": 2,
+    "config": 4,
     "core": 4,
     "history": 3,
-    "civilizations": 12,
+    "civilizations": 17,
     "media": 1,
     "ecology": 1,
     "population": 1,
@@ -263,7 +263,7 @@
   {
    "name": "config",
    "files": 2,
-   "lines": 708,
+   "lines": 726,
    "deps": {
     "sim": 1,
     "world": 3
@@ -402,13 +402,13 @@
   {
    "path": "src/civilizations/urban.ts",
    "folder": "civilizations",
-   "lines": 1025,
+   "lines": 1042,
    "about": "Urban development. Each settlement runs at most one construction project at a time, chosen by utility from its measured needs (housing pressure, food deficit, material shortages, unworked deposits, energy deficit, services per capita, threats, transport links)"
   },
   {
    "path": "src/config/balance.ts",
    "folder": "config",
-   "lines": 424,
+   "lines": 442,
    "about": "Balance parameters. Every gameplay coefficient lives here (not scattered as magic numbers) so it can be tuned, tested for sensitivity and adjusted at runtime from the developer panel."
   },
   {
@@ -492,7 +492,7 @@
   {
    "path": "src/economy/market.ts",
    "folder": "economy",
-   "lines": 206,
+   "lines": 211,
    "about": "National market & public finance (yearly)."
   },
   {
@@ -504,13 +504,13 @@
   {
    "path": "src/economy/production.ts",
    "folder": "economy",
-   "lines": 903,
+   "lines": 917,
    "about": "Settlement economy (monthly): labour allocation, food, materials, industry, energy, services and household consumption — all in physical units that flow through the settlement's food store and the civilization's national market stock."
   },
   {
    "path": "src/economy/trade.ts",
    "folder": "economy",
-   "lines": 245,
+   "lines": 253,
    "about": "Transport networks & trade (yearly)."
   },
   {
@@ -522,7 +522,7 @@
   {
    "path": "src/economy/visitors.ts",
    "folder": "economy",
-   "lines": 55,
+   "lines": 60,
    "about": "VISITOR ACCORDS (yearly): friendly nations at peace that both have a harbour (and later an airport) open their borders to each other's travellers: pilgrims and merchants by sea in the age of sail, tourists by air in the jet age."
   },
   {
@@ -792,8 +792,8 @@
   {
    "path": "src/rendering/art/close_civic.ts",
    "folder": "rendering",
-   "lines": 7,
-   "about": "Close-zoom building art (art part 1): hand-drawn bld32.<TYPE>.<tier>.<facing> grids."
+   "lines": 335,
+   "about": "Close-zoom art for the seven new buildings (art sub-project 2, Task 8): bld32.<TYPE>.<tier>.<front|back> grids."
   },
   {
    "path": "src/rendering/art/close_housing.ts",
@@ -912,7 +912,7 @@
   {
    "path": "src/rendering/cityBlocks.ts",
    "folder": "rendering",
-   "lines": 507,
+   "lines": 511,
    "about": "Close-up city blocks (round 6)."
   },
   {
@@ -1248,7 +1248,7 @@
   {
    "path": "src/sim/types.ts",
    "folder": "sim",
-   "lines": 1177,
+   "lines": 1179,
    "about": "EPOCH world state model."
   },
   {
@@ -1542,8 +1542,13 @@
    "about": "Round 5, P2: what societies value (ethos), the missions they pursue, how much they differ, and where they settle."
   },
   {
+   "path": "tests/civilizations/floorRepair.test.ts",
+   "cases": 6,
+   "about": "Owner decision (B5, 2026-12-15, \"Floor repair\"): while a town is hungry, farms still come first, except that a repair of a building about to collapse (condition below condCollapse) goes ahead once the town's farm need is met for the year (a farm under construc"
+  },
+  {
    "path": "tests/civilizations/foodBeforeRepair.test.ts",
-   "cases": 4,
+   "cases": 5,
    "about": ""
   },
   {
@@ -1580,6 +1585,11 @@
    "path": "tests/civilizations/planning.test.ts",
    "cases": 9,
    "about": "Round 6: a light planning rule."
+  },
+  {
+   "path": "tests/civilizations/plaza.test.ts",
+   "cases": 10,
+   "about": "Round 11 art Task 7: a plaza counts as green space in the park rule, lifts its city's loyalty, and lifts visitor spending in its nation (once per nation)."
   },
   {
    "path": "tests/civilizations/police.test.ts",
@@ -1662,6 +1672,11 @@
    "about": "Round 10 addendum: more real animals, every real species placeable by hand, growth rates checked against docs/data/round10/research-notes.md (sourced ranges where a source exists; stylized otherwise)."
   },
   {
+   "path": "tests/economy/builderReserve.test.ts",
+   "cases": 2,
+   "about": "Owner decision (2026-12-15, \"Fix it now\"): a food-starved nation's farms took the whole free labour pool, so a city with an open project had no builders and its project never moved (B5 wreck cities)."
+  },
+  {
    "path": "tests/economy/electricityShare.test.ts",
    "cases": 3,
    "about": "Round 11 Task 8d (owner decision): in an electricity shortage every user (electric steel, factories, chip fabs, robots, households) gets the same share of what it asks for."
@@ -1697,8 +1712,13 @@
    "about": "Round 11 pass 2 (review I3c): goodsPerCap is the goods and food a person gets, not household electricity."
   },
   {
+   "path": "tests/economy/guildExchange.test.ts",
+   "cases": 9,
+   "about": "Round 11 art Task 6: a guild hall lifts the workshop and smithy output of its own city; a stock exchange lifts its nation's investment and the capacity of its nation's trade routes (each applied once however many exchanges)."
+  },
+  {
    "path": "tests/economy/lighthouseMint.test.ts",
-   "cases": 8,
+   "cases": 9,
    "about": "Round 11 art Task 5: a lighthouse cheapens sea routes between its port and lifts fisheries in its city; a mint cheapens every route of its nation."
   },
   {
@@ -1908,7 +1928,7 @@
   },
   {
    "path": "tests/rendering/closeArt.test.ts",
-   "cases": 37,
+   "cases": 47,
    "about": "Art part 1, Task 1: close-art plumbing."
   },
   {

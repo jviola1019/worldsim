@@ -1,0 +1,44 @@
+
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+(node:49628) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ tests/civilizations/foodBeforeRepair.test.ts (4 tests | 1 failed) 1987ms
+   ❯ food before repair (round 4, ruling R-C1) (3)
+     × a failing building with a food deficit of 0.05 is not repaired first 1072ms
+(node:29008) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:37356) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/civilizations/foodBeforeRepair.test.ts > food before repair (round 4, ruling R-C1) > a failing building with a food deficit of 0.05 is not repaired first
+AssertionError: expected true to be undefined
+
+- Expected:
+undefined
+
++ Received:
+true
+
+ ❯ tests/civilizations/foodBeforeRepair.test.ts:34:36
+     32|     // the farm (2.4) now outranks the repair (2.5); the town's own wi…
+     33|     // here), which the ruling allows: it constrains food against repa…
+     34|     expect(s.construction?.repair).toBeUndefined();
+       |                                    ^
+     35|     expect(s.construction).not.toBeNull();
+     36|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 135 passed (136)
+      Tests  1 failed | 1565 passed | 1 expected fail (1567)
+   Start at  22:27:43
+   Duration  677.11s (tests 90%, import 10%)
+
+    Isolate  136 workers spawned · ~1.74s startup each (spawn + environment, per file)
+             at least ~14.02s faster with isolate: false — reuses workers across files instead of one per file
+
+VITEST_EXIT=0  

@@ -8,7 +8,9 @@ import { BALANCE } from '../../src/config/balance';
 // A developed-start town (era 7) has more food than it needs locally, so its farm deficit is the national
 // shortage x 0.8: a 6.25 % shortage gives 0.05 (a farm scores 2 + 8 x 0.05 = 2.4, below the repair's 2.5).
 // The town is 30 % full so that housing wishes (pressure above 0.7) do not outrank the farm.
-function failingCity(opts: { foodShort: number; share?: number }) {
+// The building is failing (below condRepair) but above condCollapse by default: the owner's floor repair (2026-12-15)
+// lets a building below condCollapse jump the farms, and R-C1 is pinned here on the case it does not change.
+function failingCity(opts: { foodShort: number; share?: number; cond?: number }) {
   const sim = makeSim('food-first', 64, (c) => { c.settings.startEra = 7; });
   const m = sim.w.map;
   const s = [...sim.w.settlements.values()][0];
@@ -21,7 +23,7 @@ function failingCity(opts: { foodShort: number; share?: number }) {
   s.construction = null;
   let tile = -1;
   for (let i = 0; i < m.n && tile < 0; i++) if (m.settle[i] === s.id && hasCondition(m, i)) tile = i;
-  m.cond[tile] = 0; // a failing building: below condRepair
+  m.cond[tile] = opts.cond ?? Math.round(((BALANCE.condCollapse + BALANCE.condRepair) / 2) * 255); // failing, above condCollapse
   return { sim, s, civ, tile };
 }
 
@@ -33,6 +35,14 @@ describe('food before repair (round 4, ruling R-C1)', () => {
     // here), which the ruling allows: it constrains food against repair only, so the test asserts the repair is not started
     expect(s.construction?.repair).toBeUndefined();
     expect(s.construction).not.toBeNull();
+  });
+
+  it('floor repair (owner 2026-12-15): a building below condCollapse, with a farm started this year, is repaired first', () => {
+    const { sim, s, civ, tile } = failingCity({ foodShort: 0.0625, cond: 0 });
+    s.farmYear = sim.year; // the farm need is met this year
+    planConstruction(sim, s, civ);
+    expect(s.construction?.repair).toBe(true);
+    expect(s.construction?.tile).toBe(tile);
   });
 
   it('with no food deficit the failing building is repaired', () => {

@@ -309,6 +309,12 @@ export function settlementEconomy(sim: Sim, s: Settlement, civ: Civ, month: numb
   const forageYear = sites.forage * (1 + caps.forage * 0.5) * clamp(1 + 0.4 * rain, 0.4, 1.2) * winter;
   srcs.push({ yieldYear: forageYear, labor: forageYear / forProd, seasonal: false, kind: 4 });
 
+  // builders' reserve (owner decision 2026-12-15): a town with an open project holds a share of its free labour for
+  // builders before food, so a starved nation's farms cannot leave the project with no workers
+  const want = s.construction ? s.construction.labor * 12 * 0.5 + s.pop * 0.01 + 2 : 0;
+  const reserved = Math.max(0, Math.min(free * BALANCE.builderReserve, want));
+  free -= reserved;
+
   // desired annual production: need + reserve gap (+ a little for the national pool)
   const reserve = needYear * BALANCE.foodReserveYears;
   const gap = clamp((reserve - s.food) / Math.max(1, needYear), -0.25, 0.5);
@@ -355,11 +361,12 @@ export function settlementEconomy(sim: Sim, s: Settlement, civ: Civ, month: numb
   civ.acc.prod[Good.FOOD] += producedMonth;
   out[Good.FOOD] += producedMonth * 12 * 0.1;
   // --- construction labour
-  let builders = 0;
+  // the reserve counts toward the normal builder allocation, so it tops up rather than adds
+  let builders = reserved;
   if (s.construction || s.pop > s.housing * 0.85) {
-    const want = (s.construction ? s.construction.labor * 12 * 0.5 : 0) + s.pop * 0.01 + 2;
-    builders = Math.max(0, Math.min(free * 0.3, want)); // never negative: free can dip below 0 after allocation rounding
-    free -= builders;
+    const normal = Math.max(0, Math.min(free * 0.3, s.construction ? want : s.pop * 0.01 + 2)); // never negative: free can dip below 0 after allocation rounding
+    builders = Math.max(reserved, normal);
+    free -= builders - reserved;
   }
   emp[SECTOR.CONSTRUCTION] = builders;
 

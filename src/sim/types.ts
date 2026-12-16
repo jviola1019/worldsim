@@ -338,6 +338,8 @@ export interface Settlement {
   rushing?: boolean;
   /** The rushing value last logged as an event, so rush_start and rush_end fire on changes only. */
   rushingLogged?: boolean;
+  /** Year a farm was last started here (absent means never): the town's farm need is met this year (floor repair). */
+  farmYear?: number;
   /** Year the city last changed hands (absent means never). */
   transferredYear?: number;
   radius: number;

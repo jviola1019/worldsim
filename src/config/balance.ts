@@ -117,6 +117,8 @@ export const BALANCE = {
   farmYield: 1300,
   /** [S] Workers needed per farm tile before mechanization. */
   farmLabor: 520,
+  /** [S] Share of a town's free labour held for builders before food, when the town has an open project (a starved nation's farms would otherwise take every worker and the project never moves; owner decision 2026-12-15). */
+  builderReserve: 0.1,
   /** [S] Food per year from a pasture district at full staff. */
   pastureYield: 420,
   /** [S] Workers a pasture district employs. */

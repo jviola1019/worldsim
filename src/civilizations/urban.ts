@@ -328,7 +328,7 @@ export function planConstruction(sim: Sim, s: Settlement, civ: Civ): void {
   const sites = getSites(sim, s);
   const tier = eraToTier(civ.era);
   const pop = s.pop;
-  let cands: { type: number; score: number; upgrade?: number; repair?: boolean }[] = [];
+  let cands: { type: number; score: number; upgrade?: number; repair?: boolean; cond?: number }[] = [];
   let hungry = false; // a food deficit (ruling R-C1)
   const add = (type: number, score: number, upgrade?: number) => {
     if (score <= 0) return;
@@ -523,7 +523,7 @@ export function planConstruction(sim: Sim, s: Settlement, civ: Civ): void {
   // repairs are paid from the nation's infrastructure budget: the score scales with its share against the default (capped at 1).
   // Repairs bypass add() and its score <= 0 guard, so the zero-score repair of a broke nation is not added.
   const repairScore = repairCandidateScore(civ.budget.infrastructure);
-  if (failing !== null && repairScore > 0) cands.push({ type: m.bld[failing], score: repairScore, upgrade: failing, repair: true });
+  if (failing !== null && repairScore > 0) cands.push({ type: m.bld[failing], score: repairScore, upgrade: failing, repair: true, cond: m.cond[failing] / 255 });
 
   // a repair in flight is displaced only by a farm, and only under a food deficit: no other wish gets a side effect
   if (repairing) {
@@ -533,7 +533,8 @@ export function planConstruction(sim: Sim, s: Settlement, civ: Civ): void {
   if (!cands.length) return;
   // ruling R-C1: with a food deficit, a repair ranks below every farm candidate. The cap is taken from the farms' final
   // scores (after the ethos and mission multipliers), so no multiplier can lift a repair above them.
-  cands = rankCandidates(cands, hungry);
+  // the farm need is met this year when a farm was started here this year (floor repair, owner 2026-12-15)
+  cands = rankCandidates(cands, hungry, s.farmYear === sim.year);
   if (!repairing && parkDue && canAfford(civ, BUILDINGS[B.PARK])) {
     // a park's site: open land, else a brownfield (era-obsolete district), else the oldest huts or houses
     const def = BUILDINGS[B.PARK];
@@ -766,9 +767,11 @@ const FOOD_FIRST_CAP = new Set<number>([B.FIRE_STATION, B.POLICE_STATION, B.LIGH
  * civic type rank just below the lowest farm candidate (R-C1; ruling A). Their scores are unchanged, only their rank.
  * With no farm candidate there is no floor, so the score order stands.
  */
-export function rankCandidates<T extends { type: number; score: number; repair?: boolean }>(cands: T[], hungry: boolean): T[] {
+export function rankCandidates<T extends { type: number; score: number; repair?: boolean; cond?: number }>(cands: T[], hungry: boolean, farmMet = false): T[] {
   const farmFloor = hungry ? Math.min(Infinity, ...cands.filter((c) => c.type === B.FARM && !c.repair).map((c) => c.score)) : Infinity;
-  const rank = (c: T) => farmFloor < Infinity && (c.repair || FOOD_FIRST_CAP.has(c.type)) ? Math.min(c.score, farmFloor - 1e-6) : c.score;
+  // owner decision 2026-12-15 (floor repair): with the farm need met, a building about to collapse is repaired above the farms
+  const floorRepair = (c: T) => farmMet && !!c.repair && (c.cond ?? 1) < BALANCE.condCollapse;
+  const rank = (c: T) => farmFloor < Infinity && ((c.repair && !floorRepair(c)) || FOOD_FIRST_CAP.has(c.type)) ? Math.min(c.score, farmFloor - 1e-6) : c.score;
   return [...cands].sort((a, b) => rank(b) - rank(a) || a.type - b.type);
 }
 
@@ -873,6 +876,7 @@ function startProject(sim: Sim, s: Settlement, civ: Civ, type: number, tile: num
     type, tile, progress: 0, need, labor: def.labor * laborMult, upgrade,
     ...(renovate ? { renovate } : {}), ...(repair ? { repair } : {}), ...(rush ? { rush } : {}),
   };
+  if (type === B.FARM && !repair) s.farmYear = sim.year; // the farm need is met for this year (floor repair)
   if (!upgrade) {
     // scaffolding is visible while the district is built
     const m = sim.w.map;
