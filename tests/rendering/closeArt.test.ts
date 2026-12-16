@@ -17,6 +17,7 @@ import { BLOCK, HOME_KINDS, composeBlock, type BlockContext, type BlockPlan, typ
 import { TileMap } from '../../src/world/tilemap';
 import { CITY_LOT_SPRITES } from '../../src/rendering/art/city_lots';
 import { CIVIC_ENTRANCE } from '../../src/rendering/art/close_civic';
+import { INDUSTRY_ENTRANCE } from '../../src/rendering/art/close_industry';
 
 const atlasOf = (ids: string[]) => ({ has: (id: string) => ids.includes(id) });
 const plan = (streets: Partial<StreetSeg>[], lots: Lot[] = []): BlockPlan => ({
@@ -299,7 +300,8 @@ function limitsFor(id: string, lot: Record<string, { w: number; h: number }>, ma
   const key = /^bld32\.([A-Z_]+)\./.exec(id)![1] as BuildingKey;
   const def = BUILDINGS[B[key]];
   if (def.footprint === 2) return { maxW: 64, maxH: 64 + 16 };
-  if (def.category === 'civic' || def.category === 'industry' || def.category === 'energy') return { maxW: main.w, maxH: main.h + 16 };
+  // every non-residential type is drawn as a district main lot (cityBlocks layoutFor); only homes sit on a lone tile
+  if (def.category !== 'residential') return { maxW: main.w, maxH: main.h + 16 };
   return { maxW: 32, maxH: 32 + 16 };
 }
 
@@ -559,6 +561,97 @@ describe('new buildings: close art has a front and a back for every tier, and th
       if (!def) continue;
       for (const frame of def.frames) {
         // the lowest row with body (not cast) cells; cast cells are shadow keys and are not body
+        let bottom = -1;
+        frame.forEach((row, y) => { if ([...row].some((c) => c !== '.' && c !== SHADOW_KEY)) bottom = y; });
+        [...frame[bottom]].forEach((c) => { if (c !== '.' && c !== SHADOW_KEY && !outline.has(c)) problems.push(`${key}.${t}.${f}: '${c}' on the bottom edge`); });
+      }
+    }
+    expect(problems).toEqual([]);
+  });
+});
+
+/** Art sub-project 2, slice 4 (Task 11): every food, extraction, industry, energy, military, transport and special type not yet drawn. */
+describe('industry, energy, military, transport and special: close art has a front and a back for every tier, and each passes the lint', () => {
+  const sprites = ALL_SPRITES as Record<string, SpriteDef>;
+  const SLICE = [
+    'FARM', 'PASTURE', 'FISHERY', 'PLANTATION', 'GREENHOUSE', 'LUMBER', 'QUARRY', 'MINE', 'OIL_WELL',
+    'WORKSHOP', 'SMITHY', 'MILL', 'FACTORY', 'STEEL_MILL', 'REFINERY', 'CHIP_FAB', 'ROBOT_FACTORY',
+    'POWER_FOSSIL', 'POWER_NUCLEAR', 'SOLAR', 'WIND', 'FUSION', 'HYDRO',
+    'BARRACKS', 'WALL', 'FORT', 'MILITARY_BASE', 'AIRBASE', 'NAVAL_BASE', 'SILO',
+    'STATION', 'AIRPORT', 'SPACEPORT', 'MEGASTRUCTURE', 'DATA_CENTER', 'AQUEDUCT',
+  ] as const;
+  const tiersOfI = (key: (typeof SLICE)[number]) => BUILDINGS[B[key]].tiers;
+  const EXCLUDED = new Set(['NONE', 'RUINS', 'CONSTRUCTION', 'CRATER']);
+  const drawnByEarlierSlices = (k: string) => Object.keys(sprites).some((id) => id.startsWith(`bld32.${k}.`));
+
+  it('the slice lists 68 tiers between them (136 close sprites: two facings each)', () => {
+    expect(SLICE.reduce((n, k) => n + tiersOfI(k).length, 0)).toBe(68);
+  });
+  it('every building key is drawn by a slice, is residential (drawn as lots), or is one of NONE, RUINS, CONSTRUCTION, CRATER', () => {
+    const uncovered = (BUILDING_KEYS as BuildingKey[]).filter((k) =>
+      !EXCLUDED.has(k) && BUILDINGS[B[k]].category !== 'residential' && !SLICE.includes(k as (typeof SLICE)[number]) && !drawnByEarlierSlices(k));
+    expect(uncovered).toEqual([]);
+  });
+  for (const key of SLICE) {
+    it(`${key} has bld32 front and back for every tier in its definition`, () => {
+      const missing: string[] = [];
+      for (const t of tiersOfI(key)) for (const f of ['front', 'back']) if (!sprites[`bld32.${key}.${t}.${f}`]) missing.push(`${t}.${f}`);
+      expect(missing).toEqual([]);
+    });
+  }
+  it('every face has rows of one width (no ragged body)', () => {
+    for (const key of SLICE) for (const t of tiersOfI(key)) for (const f of ['front', 'back']) {
+      const d = sprites[`bld32.${key}.${t}.${f}`];
+      if (d) expect(d.frames.every((fr) => fr.every((row) => row.length === d.w)), `${key}.${t}.${f}`).toBe(true);
+    }
+  });
+  it('each passes lintCloseSprite directly, at its site limits (every tier, both facings)', () => {
+    const { lot, main } = measureLimits();
+    for (const key of SLICE) {
+      const problems: string[] = [];
+      for (const t of tiersOfI(key)) for (const f of ['front', 'back']) {
+        const id = `bld32.${key}.${t}.${f}`;
+        if (sprites[id]) problems.push(...lintCloseSprite(id, sprites[id], limitsFor(id, lot, main)));
+      }
+      expect(problems, key).toEqual([]);
+    }
+  });
+  it('the front has its entrance in the foot and the back has none; the back is not a copy of the front', () => {
+    const foot = (def: SpriteDef) => { const nb = def.h - 2; const rows: string[] = []; for (let y = nb - 6; y <= nb - 2; y++) rows.push(def.frames[0][y] ?? ''); return rows.join(''); };
+    const problems: string[] = [];
+    for (const key of SLICE) {
+      const entrance = INDUSTRY_ENTRANCE[key];
+      for (const t of tiersOfI(key)) {
+        const f = sprites[`bld32.${key}.${t}.front`], b = sprites[`bld32.${key}.${t}.back`];
+        if (!f || !b) continue;
+        if (!foot(f).includes(entrance)) problems.push(`${key}.${t}: the front has no '${entrance}' entrance cells`);
+        if (foot(b).includes(entrance)) problems.push(`${key}.${t}: the back has '${entrance}' entrance cells`);
+        if (f.frames[0].join('') === b.frames[0].join('')) problems.push(`${key}.${t}: back is a copy of the front`);
+      }
+    }
+    expect(problems).toEqual([]);
+  });
+  it('no glass key anywhere on these faces (blue glass stays with the office and the tier-7 lab); steel is grey, not blue', () => {
+    const GLASS_KEYS = new Set(['Ψ', '(', ')', ',', ';']);
+    const problems: string[] = [];
+    for (const key of SLICE) for (const t of tiersOfI(key)) for (const f of ['front', 'back']) {
+      const id = `bld32.${key}.${t}.${f}`;
+      if (sprites[id] && [...sprites[id].frames.flat().join('')].some((c) => GLASS_KEYS.has(c))) problems.push(id);
+    }
+    expect(problems).toEqual([]);
+  });
+  it('the 36 slice types have distinct entrance keys (no two share a door key)', () => {
+    const keys = SLICE.map((k) => INDUSTRY_ENTRANCE[k]);
+    expect(keys.every((k) => typeof k === 'string')).toBe(true);
+    expect(new Set(keys).size).toBe(keys.length);
+  });
+  it('no lit pixel on the bottom edge: the lowest body row holds only outline keys', () => {
+    const outline = outlineKeys();
+    const problems: string[] = [];
+    for (const key of SLICE) for (const t of tiersOfI(key)) for (const f of ['front', 'back'] as const) {
+      const def = sprites[`bld32.${key}.${t}.${f}`];
+      if (!def) continue;
+      for (const frame of def.frames) {
         let bottom = -1;
         frame.forEach((row, y) => { if ([...row].some((c) => c !== '.' && c !== SHADOW_KEY)) bottom = y; });
         [...frame[bottom]].forEach((c) => { if (c !== '.' && c !== SHADOW_KEY && !outline.has(c)) problems.push(`${key}.${t}.${f}: '${c}' on the bottom edge`); });

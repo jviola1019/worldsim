@@ -1,0 +1,38 @@
+# Industry art: tier-bench close A/B (Task 11)
+
+Question: does drawing the 136 industry, energy, military, transport and special bld32 sprites at close zoom cost frame time?
+
+## Arms
+
+- **on**: this build (`r11-webgl-art`, the source as committed by Task 11). Served from `dist/` on port 4197.
+- **off**: the same source with `closeIndustry: CLOSE_INDUSTRY_SPRITES` replaced by `closeIndustry: {}` in `src/rendering/art/index.ts`
+  (patch: `ab-off-arm.patch` in this folder). The 36 industry types fall back to the stamped sprite path, as before the industry art.
+  Built with `npx vite build --outDir <scratch>/dist-off-ind`, served on port 4198 (static server). The working tree was restored afterwards.
+
+## Commands
+
+```
+BENCH_QUALITY=high URL=http://localhost:4198/ node benchmarks/tier-bench.mjs desktop --gpu   # off, rounds 1 to 3
+BENCH_QUALITY=high URL=http://localhost:4197/ node benchmarks/tier-bench.mjs desktop --gpu   # on, rounds 1 to 3
+```
+
+Interleaved off, on, off, on, off, on (script: scratch `ab-industry.sh`). Desktop GPU, quality high, close tier.
+
+## Raw results (close tier, ms)
+
+| round | off work p95 | on work p95 | off bake p95 | on bake p95 | off presented p95 | on presented p95 |
+|---|---|---|---|---|---|---|
+| 1 | 25.6 | 11.6 | 5.00 | 4.00 | 33.3 | 16.7 |
+| 2 | 13.7 | 15.9 | 4.50 | 4.10 | 16.8 | 16.8 |
+| 3 | 11.0 | 13.7 | 4.00 | 4.30 | 16.7 | 16.7 |
+
+Medians of close work p95: off 13.7, on 13.7. Ranges: off 11.0 to 25.6 (round 1 is the outlier), on 11.6 to 15.9.
+Presented p95 sits at the vsync cap (16.7 to 16.8) in every run except off round 1 (33.3), which is the same outlier.
+
+## Conclusion
+
+No difference detected at about ±5 ms (n=3 interleaved rounds per arm). The run-to-run spread on this machine
+(11 to 26 ms for the same arm) is wider than any effect this design could resolve; a cost smaller than that cannot be excluded.
+The bake p95 (4.0 to 5.0 ms) does not separate the arms either. The close-tier draw is a chunk blit, and the sprites are drawn in the bake.
+
+Files: `tier-bench-industry-{off,on}-r{1,2,3}.txt`, `ab-off-arm.patch`, `gl-diff.txt`.

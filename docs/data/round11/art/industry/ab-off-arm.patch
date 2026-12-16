@@ -1,0 +1,13 @@
+diff --git a/src/rendering/art/index.ts b/src/rendering/art/index.ts
+index 9c27103..37b924d 100644
+--- a/src/rendering/art/index.ts
++++ b/src/rendering/art/index.ts
+@@ -40,7 +40,7 @@ export const SPRITE_SHEETS: Readonly<Record<string, SpriteSheet>> = {
+   cityLots: CITY_LOT_SPRITES,
+   closeHousing: CLOSE_HOUSING_SPRITES,
+   closeCivic: CLOSE_CIVIC_SPRITES,
+-  closeIndustry: CLOSE_INDUSTRY_SPRITES,
++  closeIndustry: {},
+ };
+ 
+ export const ALL_SPRITES: SpriteSheet = Object.assign({}, ...Object.values(SPRITE_SHEETS)) as SpriteSheet;

@@ -16,16 +16,16 @@
 import { S, type SpriteDef, type SpriteSheet } from './types';
 import { cast } from './close_housing';
 
-interface Mat { o: string; w: string; l: string; g: string }
-const BRICK: Mat = { o: 'Γ', w: '=', l: '>', g: ')' };
-const CONCRETE: Mat = { o: 'Π', w: '[', l: ']', g: ')' };
-const STONE: Mat = { o: 'Σ', w: 's', l: 'u', g: ')' };
-const GLASS: Mat = { o: 'Ψ', w: ',', l: ';', g: '(' };
-const SLATE: Mat = { o: 'Θ', w: '_', l: '~', g: '@' };
-const OCHRE: Mat = { o: 'a', w: 'B', l: 'A', g: ')' };
-const LIGHT: Mat = { o: 'Σ', w: 'u', l: 'u', g: ')' }; // light stone walls
-const PALE: Mat = { o: 'Π', w: '}', l: '{', g: '(' }; // white stucco
-const TIMBER: Mat = { o: 'a', w: 'c', l: 'd', g: ')' };
+export interface Mat { o: string; w: string; l: string; g: string }
+export const BRICK: Mat = { o: 'Γ', w: '=', l: '>', g: ')' };
+export const CONCRETE: Mat = { o: 'Π', w: '[', l: ']', g: ')' };
+export const STONE: Mat = { o: 'Σ', w: 's', l: 'u', g: ')' };
+export const GLASS: Mat = { o: 'Ψ', w: ',', l: ';', g: '(' };
+export const SLATE: Mat = { o: 'Θ', w: '_', l: '~', g: '@' };
+export const OCHRE: Mat = { o: 'a', w: 'B', l: 'A', g: ')' };
+export const LIGHT: Mat = { o: 'Σ', w: 'u', l: 'u', g: ')' }; // light stone walls
+export const PALE: Mat = { o: 'Π', w: '}', l: '{', g: '(' }; // white stucco
+export const TIMBER: Mat = { o: 'a', w: 'c', l: 'd', g: ')' };
 
 /** Each building's entrance key (its door or bays), stamped on the front foot. Fire bays use 'n' (bright red), not the trim's 'm'. */
 export const CIVIC_ENTRANCE: Record<string, string> = {
@@ -38,16 +38,16 @@ export const CIVIC_ENTRANCE: Record<string, string> = {
 const codes = (m: Mat): Record<string, string> => ({ W: m.w, V: m.l, G: m.g, E: m.o, N: 'O', K: 'y', Q: 'z', R: 'm', Y: 'o', H: 'i', T: 'T' });
 
 /** A row of pattern cells, optionally indented by transparent cells. */
-function run(m: Mat, pattern: string, indent = 0): string {
+export function run(m: Mat, pattern: string, indent = 0): string {
   const map = codes(m);
   return '.'.repeat(indent) + [...pattern].map((c) => map[c] ?? c).join('');
 }
 /** A full-width wall: outline at both ends, the pattern between. */
-const wall = (m: Mat, inner: string): string => run(m, `E${inner}E`);
+export const wall = (m: Mat, inner: string): string => run(m, `E${inner}E`);
 /** A tower row (inner pattern between outline), indented to its place on the roof. */
 const tower = (m: Mat, indent: number, inner: string): string => run(m, `E${inner}E`, indent);
 /** A centred gable: `n` rows of widths 1, 3, 5, ... with outline edges and a fill inside. */
-function gable(outline: string, fill: string, W: number, n: number): string[] {
+export function gable(outline: string, fill: string, W: number, n: number): string[] {
   const out: string[] = [];
   for (let k = 0; k < n; k++) {
     const width = Math.min(2 * k + 1, W);
@@ -57,14 +57,14 @@ function gable(outline: string, fill: string, W: number, n: number): string[] {
   }
   return out;
 }
-const plain = (ch: string, W: number): string => ch.repeat(W);
+export const plain = (ch: string, W: number): string => ch.repeat(W);
 /** Write `s` into `row` starting at column `at`. */
-const put = (row: string, at: number, s: string): string => row.slice(0, at) + s + row.slice(at + s.length);
+export const put = (row: string, at: number, s: string): string => row.slice(0, at) + s + row.slice(at + s.length);
 
 /** The entrance, stamped on the body's foot: its rows, its transom, and an optional one-cell pillar at its centre. */
-interface Door { at: number; w: number; key: string; transom: string; h?: number; pillar?: string }
-type Painter = (rows: string[]) => string[];
-interface Extra { front?: Painter; back?: Painter }
+export interface Door { at: number; w: number; key: string; transom: string; h?: number; pillar?: string }
+export type Painter = (rows: string[]) => string[];
+export interface Extra { front?: Painter; back?: Painter }
 
 function face(body: string[], door: Door | null, front: boolean, gate: boolean): string[] {
   const n = body.length;
@@ -88,7 +88,7 @@ function face(body: string[], door: Door | null, front: boolean, gate: boolean):
 }
 
 /** Both faces of one tier. `door` is the entrance; the back gets posts, and a gate when `gate` is set. `extra` paints a face's own features. */
-function faces(id: string, body: string[], door: Door | null, gate = false, extra: Extra = {}): SpriteSheet {
+export function faces(id: string, body: string[], door: Door | null, gate = false, extra: Extra = {}): SpriteSheet {
   return {
     [`${id}.front`]: S(cast(face(extra.front ? extra.front(body) : body, door, true, gate))),
     [`${id}.back`]: S(cast(face(extra.back ? extra.back(body) : body, door, false, gate))),
@@ -310,17 +310,17 @@ function plaza(tier: number): string[] {
 
 // ───────────────────────────── CIVIC AND COMMERCE (Task 10): sixteen types, 48 tiers, both facings ─────────────────────────────
 
-interface Built { body: string[]; door: Door; extra?: Extra }
+export interface Built { body: string[]; door: Door; extra?: Extra }
 const MAT: Record<number, Mat> = { 0: TIMBER, 1: TIMBER, 2: STONE, 3: STONE, 4: BRICK, 5: BRICK, 6: CONCRETE, 7: GLASS };
 
 /** A row `n` cells wide: `s` cut or padded with `fill`. */
-const fitTo = (s: string, n: number, fill = 'W'): string => (s + fill.repeat(n)).slice(0, n);
+export const fitTo = (s: string, n: number, fill = 'W'): string => (s + fill.repeat(n)).slice(0, n);
 /** A wall row `W` cells wide, its inner pattern fitted between the outline cells. */
-const wallW = (m: Mat, inner: string, W: number): string => wall(m, fitTo(inner, W - 2));
+export const wallW = (m: Mat, inner: string, W: number): string => wall(m, fitTo(inner, W - 2));
 /** `n` identical wall rows. */
-const storeys = (m: Mat, inner: string, W: number, n: number): string[] => Array.from({ length: n }, () => wallW(m, inner, W));
+export const storeys = (m: Mat, inner: string, W: number, n: number): string[] => Array.from({ length: n }, () => wallW(m, inner, W));
 /** Rows of any width, centred in a `W`-wide row (towers, spires and crowns sit on the body's centre line). */
-function centre(rows: string[], W: number): string[] {
+export function centre(rows: string[], W: number): string[] {
   return rows.map((r) => {
     const left = Math.floor((W - r.length) / 2);
     return '.'.repeat(left) + r + '.'.repeat(W - r.length - left);
@@ -335,9 +335,9 @@ const books = (W: number): string => fitTo('Vpcy'.repeat(W), W - 2);
 /** A pale wall row with literal shades (white stucco), outline at both ends. */
 const pale = (inner: string, W: number, o = 'Π'): string => o + fitTo(inner, W - 2) + o;
 /** The entrance of a `w`-wide door, centred on a `W`-wide front. */
-const doorOf = (W: number, w: number, key: string, h = 2, transom = 'O'): Door => ({ at: Math.floor((W - w) / 2), w, key, transom, h });
+export const doorOf = (W: number, w: number, key: string, h = 2, transom = 'O'): Door => ({ at: Math.floor((W - w) / 2), w, key, transom, h });
 /** Set one cell of a row (a banner, a clock face). */
-const setCell = (row: string, at: number, ch: string): string => row.slice(0, at) + ch + row.slice(at + 1);
+export const setCell = (row: string, at: number, ch: string): string => row.slice(0, at) + ch + row.slice(at + 1);
 /** A large red cross (3-cell arms, 5 by 5) on a pale front: every arm cell has wall cells around it. */
 const crossBig = (x0: number, y0: number): Painter => (rows) => {
   for (let dy = 0; dy < 5; dy++) rows[y0 + dy] = put(rows[y0 + dy], x0 + 1, 'nnn');
