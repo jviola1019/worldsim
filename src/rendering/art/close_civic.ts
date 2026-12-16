@@ -22,6 +22,9 @@ const CONCRETE: Mat = { o: 'Π', w: '[', l: ']', g: ')' };
 const STONE: Mat = { o: 'Σ', w: 's', l: 'u', g: ')' };
 const GLASS: Mat = { o: 'Ψ', w: ',', l: ';', g: '(' };
 const SLATE: Mat = { o: 'Θ', w: '_', l: '~', g: '@' };
+const OCHRE: Mat = { o: 'a', w: 'B', l: 'A', g: ')' };
+const LIGHT: Mat = { o: 'Σ', w: 'u', l: 'u', g: ')' }; // light stone walls
+const PALE: Mat = { o: 'Π', w: '}', l: '{', g: '(' }; // white stucco
 const TIMBER: Mat = { o: 'a', w: 'c', l: 'd', g: ')' };
 
 /** Each building's entrance key (its door or bays), stamped on the front foot. Fire bays use 'n' (bright red), not the trim's 'm'. */
@@ -356,7 +359,23 @@ function ziggurat(m: Mat, W: number): string[] {
 
 /** Palace: the widest civic front. Low tiers: a fortified hall with corner towers and a banner. Later tiers: a central
  * tower with a dome, a gold cornice, and wings of colonnade. */
+/** Palace tiers 0-1: a timber palace on a stone base course, with flanking towers, a flagged central tower, gold trim and a gate. */
+function palaceLow(t: number): Built {
+  const W = 14, m = TIMBER; // the widest civic body (16 px with the cast)
+  const hall = gable('a', 'd', 8, 4);
+  // flag on a pole, then a central tower (cap and two storeys) over the hall's apex
+  const rows: string[] = centre([run(m, 'EEE'), run(m, 'ETE'), run(m, 'EEE'), run(m, 'EWE'), run(m, 'EWE')], W);
+  for (let j = 0; j < 11; j++) {
+    const side = run(m, j === 0 ? 'EEE' : j === 1 ? 'EoE' : j === 6 ? 'ETE' : 'EWE'); // gold cap, banner on the flanks
+    const mid = j < 4 ? hall[j] : run(m, `E${(j === 4 ? 'o' : 'W').repeat(6)}E`); // hall roof, then the gold trim and the walls
+    rows.push(side + mid + side);
+  }
+  rows.push(plain(STONE.o, W), `${STONE.o}${'u'.repeat(W - 2)}${STONE.o}`, plain(STONE.o, W)); // stone base course
+  return { body: rows, door: doorOf(W, 3, 'b', 3, 'O') };
+}
+
 function palace(t: number): Built {
+  if (t <= 1) return palaceLow(t);
   const W = 14; // the widest civic body (16 px with the cast)
   const m = [TIMBER, TIMBER, STONE, STONE, BRICK, BRICK, STONE, CONCRETE][t];
   const rows: string[] = [];
@@ -388,9 +407,15 @@ function palace(t: number): Built {
 /** Temple: low tiers a stepped ziggurat with its altar fire; later tiers a spire (gold, slate or terracotta), pale walls at 6. */
 function temple(t: number): Built {
   const W = 13;
-  const m = t === 7 ? STONE : MAT[t]; // tier 7: stone walls under a gold spire (no glass)
+  const m = MAT[t];
   if (t <= 2) return { body: ziggurat(m, W), door: doorOf(W, 3, 'r', 2) };
-  const [o, f] = ({ 3: ['Θ', 'o'], 4: ['Ξ', '%'], 6: ['Θ', 'o'], 7: ['Θ', 'o'] } as Record<number, string[]>)[t];
+  if (t === 7) {
+    // a round stone dome on a gold finial, over plain stone walls (no columns)
+    const dome = [run(STONE, 'E'), run(STONE, 'EoE'), ...[3, 5, 7, 9, 11].map((k) => run(STONE, `E${'u'.repeat(k)}E`))];
+    const walls = Array.from({ length: 8 }, () => wallW(STONE, 'WWWWWWWWWWW', W));
+    return { body: [...centre(dome, W), ...walls, plain(STONE.o, W)], door: doorOf(W, 3, 'r', 3) };
+  }
+  const [o, f] = ({ 3: ['Θ', 'o'], 4: ['Ξ', '%'], 6: ['Θ', 'o'] } as Record<number, string[]>)[t];
   const palewalls = t === 6;
   const rows = palewalls
     ? Array.from({ length: 9 }, () => pale(fitTo('}}{'.repeat(6), 11), W))
@@ -403,7 +428,7 @@ function temple(t: number): Built {
 /** School: a bell cupola on the roof over classroom windows, and a small fenced yard (timber posts and a rail) at the foot. */
 function school(t: number): Built {
   const W = 13;
-  const m = MAT[t];
+  const m = t === 6 ? OCHRE : BRICK; // red brick at tier 4, ochre brick at tier 6 (never pale or grey)
   // a square bell tower: a flat parapet, a belfry with a gold bell, and a course over the roof
   const top = [...centre([run(m, 'EEEEE'), run(m, 'EWWWE'), run(m, 'EWoWE'), run(m, 'EWWWE'), run(m, 'EEEEE')], W), plain(m.o, W)];
   const yard = ['a.a.a.a.a.a.a', 'a'.repeat(W)];
@@ -413,9 +438,9 @@ function school(t: number): Built {
 /** Library: a darker stone front, a pediment with a lamp on the apex, and shelves of book spines in the storeys (no gold ticker). */
 function library(t: number): Built {
   const W = 13;
-  const m = t === 2 ? STONE : BRICK;
-  // tier 4: a copper-coloured dome (its own silhouette, not a pediment or a tower)
-  const DOME: Mat = { o: 'Ξ', w: '%', l: '%', g: ')' };
+  const m = t === 2 ? STONE : LIGHT;
+  // tier 4: a verdigris (green copper) dome on light stone walls
+  const DOME: Mat = { o: 'g', w: 'K', l: 'K', g: ')' };
   const roof = t === 2
     ? [...centre([run(STONE, 'EEE'), run(STONE, 'EoE')], W), ...gable('Σ', 's', W, 4), plain('Σ', W)]
     : [...centre([run(DOME, 'EEE'), run(DOME, 'EWWWE'), run(DOME, 'EWWWWWE'), run(DOME, 'EWWWWWWWE')], W), plain('Ξ', W)];
@@ -425,11 +450,15 @@ function library(t: number): Built {
 /** University: a clock tower (stone) or a glass-topped tower (concrete) over a long front, on a lawn strip. */
 function university(t: number): Built {
   const W = 13;
-  const m = MAT[t];
-  const tower = t === 3
-    ? [...centre(gable('Σ', 'u', 5, 3), W), ...centre([run(m, 'EWoWE'), run(m, 'EWWWE')], W)]
-    : [...centre(gable('Π', '[', 5, 3), W), ...centre([run(m, 'EWoWE'), run(m, 'EWWWE')], W)];
-  return { body: [...tower, plain(m.o, W), ...storeys(m, windows(W), W, 8), plain(m.o, W), plain('h', W)], door: doorOf(W, 3, 'p') };
+  // pale stucco front; the clock tower has a 3x3 light face in a gold ring; a green roof (tier 3) or slate (tier 6)
+  const [ro, rf] = t === 3 ? ['h', 'i'] : ['Θ', '_'];
+  const tower = [
+    ...centre(gable(ro, rf, 5, 3), W),
+    ...centre([run(PALE, 'EoooE'), run(PALE, 'EoOoE'), run(PALE, 'EoooE'), run(PALE, 'EWWWE')], W),
+    plain(PALE.o, W),
+  ];
+  const front = Array.from({ length: 8 }, () => pale('}2}}2}}2}}2}', W));
+  return { body: [...tower, ...front, plain(PALE.o, W), plain('h', W)], door: doorOf(W, 3, 'p') };
 }
 
 /** Hospital: white stucco walls, rows of steel-framed windows, and a large red cross on the front. */
@@ -487,10 +516,10 @@ function harbor(t: number): Built {
 
 /** Warehouse: a long low timber barn: a flat roof, a steel roll door, and crates stacked either side of it. */
 function warehouse(): Built {
-  const W = 13, m = TIMBER;
+  const W = 14, m = TIMBER; // the palace's 14-cell body is the widest civic front that passes the lint
   // a low pitched barn: a three-row roof over an eave, four timber wall rows, a plinth; a wide door fills the front
-  const rows = [...centre(gable(m.o, 'd', 9, 3), W), plain(m.o, W), ...storeys(m, 'WWWWWWWWWWW', W, 4), plain(m.o, W)];
-  return { body: rows, door: doorOf(W, 7, 'N', 4, 'a') }; // outline transom: the eave is only 5 cells under the roof
+  const rows = [...centre(gable(m.o, 'd', 10, 3), W), plain(m.o, W), ...storeys(m, 'WWWWWWWWWWWW', W, 4), plain(m.o, W)];
+  return { body: rows, door: doorOf(W, 8, 'N', 4, 'a') }; // outline transom: the eave is only 5 cells under the roof
 }
 
 /** Park: a light lawn with a path-side bench, two trees (outline canopies on a hedge base), and a hedge edge with a gate. */
