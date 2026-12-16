@@ -2211,8 +2211,8 @@ The Chromium and WebKit runs include: `a lost WebGL context keeps the map painte
 
 ## §R11 Art: new buildings audits (Task 9, 2026-12-15)
 
-Branch `r11-webgl-art` at 7614610 plus the owner's floor repair and builder reserve (uncommitted until the Task 9
-commit). Base is `ee6b31d`. Data: `docs/data/round11/new-buildings/` (README there names every command).
+Branch `r11-webgl-art` at 7614610, then the Task 9 commit `fb675f7` (owner's floor repair, builder reserve, ENGINE_VERSION
+0.4.0). Base is `ee6b31d`. Data: `docs/data/round11/new-buildings/` (README there names every command).
 
 ### Pre-registered rules (fixed before the data; never edited)
 - (a) Era-7 condition audit, 24 worlds x 150 years: B5 fails in no more worlds than base (0).
@@ -2232,6 +2232,52 @@ commit). Base is `ee6b31d`. Data: `docs/data/round11/new-buildings/` (README the
 - Owner decisions: the floor repair (2026-12-15: a hungry town may repair a building below `condCollapse` once its
   farm need is met) and the builder reserve (2026-12-15, "Fix it now": 10 % of free labour held for builders before
   food, in each city with an open project; `BALANCE.builderReserve`, [S]).
+
+**Floor repair, what "farm need met" means (controller ruling, fix round 1).** The farm need is met when a farm was
+started this year: `Settlement.farmYear` is set by the planner's `startProject` for a farm (not a repair). A farm
+under construction cannot reach `rankCandidates`, because `planConstruction` returns while any project holds the
+slot (`urban.ts:322-323`), so "under construction" is not a case the rule can see. The floorRepair test that exercises
+"no farm started this year" is named accordingly.
+
+**Founding farms do not set `farmYear`.** Farms laid out by the bootstrap (`src/sim/bootstrap.ts:459-461`) do not set
+`farmYear`, because the owner's wording is "started", meaning a planner start. A year-0 town with only bootstrap farms
+therefore has no `farmYear` until its own planner starts a farm. The bootstrap layout places farms with `placeBuilding`
+(`bootstrap.ts:459-461`), which does not call `startProject`. The fixture's `farmYear` of 0 at year 0 therefore
+came from a planner-started farm during the fixture's setup (not traced further; see the gate block).
+
+**Builder reserve scope.** The reserve holds labour for any open project, including one stalled on goods (the
+project's material gate is not checked before the reserve is taken). Its only trigger is an open project.
+
+### Census of the new types (fix round 1, evidence I1)
+
+`scripts/census-new-buildings.ts` (committed with this round). Same observer worlds and seeds as the condition audit
+(`cond-a..f`, 128 map). Per world it records, for each new type and for PARK (the base control, same gate family),
+the first year the type stands on the map, the owning nation's era (`eraOf`) at that moment, whether the owner has
+the type unlocked (`civ.unlocked`) and knows the tech that unlocks it (`TechDef.unlocks.buildings`), and the horizon
+count. Data: `docs/data/round11/new-buildings/census/era1-6w.json` (6 x 300 years) and `era7-6w.json` (6 x 150 years),
+with logs. Run on the code at `fb675f7` (no sim change since).
+
+| Type (gate tech) | Era 1: worlds present (of 6) | Era 1: earliest owner era | Era 1: all unlocked and known | Era 7: worlds present (of 6) | Era 7: earliest owner era | Era 7: all unlocked and known |
+|---|---|---|---|---|---|---|
+| PARK (urban_planning, base control) | 4 | 2 | yes | 6 (6 at year 0, the start) | 7 | yes |
+| PLAZA (urban_planning) | 3 | 3 | yes | 6 | 7 | yes |
+| LIGHTHOUSE (shipbuilding) | 5 | 2 | yes | 6 | 7 | yes |
+| GUILD_HALL (guilds) | 0 | not reached | n/a (never present) | 6 | 7 | yes |
+| MINT (coinage) | 0 | not reached | n/a (never present) | 5 | 7 | yes |
+| STOCK_EXCHANGE (joint_stock) | 0 | not reached | n/a (never present) | 1 | 7 | yes |
+| FIRE_STATION (sanitation) | 0 | not reached | n/a (never present) | 6 | 7 | yes |
+| POLICE_STATION (telegraph) | 0 | not reached | n/a (never present) | 6 | 7 | yes |
+
+Every first appearance in both runs had the type unlocked and its unlock tech known. The era-7 start is year 0 (six
+PARK rows are bootstrap placements); the other era-7 first appearances are in years 0 to 71. "Earliest owner era" is
+the era label (`eraOf`), which can lag a tech already known.
+
+PARK on base, from the earlier v2 census (**pre-floor-repair and pre-reserve data**, not re-run on this code): PARK first
+appeared at owner era 2 with urban_planning known, in base worlds 0, 2 and 3 of era 1.
+
+The v2 census predates the floor repair and the builder reserve; the table above is from `fb675f7` and is the evidence to cite.
+
+### Diagnosis (B5, era 7, branch worlds 6 and 14)
 
 ### Diagnosis (B5, era 7, branch worlds 6 and 14)
 The two failing branch worlds had small food-starved cities. In a starved nation, `production.ts` (`nationalShort`)
@@ -2356,7 +2402,7 @@ met.
 `docs/PARAMETERS.md` regenerated (175 parameters: E 21, S 141, C 10, T 3). `public/guide/facts.json` regenerated.
 
 ### Gate
-- `npx tsc --noEmit`: exit 0 (`nb/gate/tsc.txt`).
+- `npx tsc --noEmit`: exit 0 (`docs/data/round11/new-buildings/gate/tsc.txt`).
 - First full vitest (before the ruling): 136 files, 1 failed; 1,565 passed, 1 failed, 1 expected fail. The failure was
   `foodBeforeRepair.test.ts` "a failing building with a food deficit of 0.05 is not repaired first": the owner's floor
   repair allowed the repair because the fixture's building was at condition 0 (below `condCollapse`) and `s.farmYear`
@@ -2365,6 +2411,6 @@ met.
   (`(condCollapse + condRepair) / 2` x 255), so R-C1 still pins "not repaired first". A companion case asserts the floor
   repair: a building below `condCollapse` with a farm started this year is repaired first. No other assertion changed.
 - Final full vitest (`npx vitest run`, PowerShell, cwd `C:\Users\jviol\Downloads\worldsim`): **136 files passed;
-  1,567 tests passed, 1 expected fail (1,568).** `nb/gate2/vitest.txt`.
+  1,567 tests passed, 1 expected fail (1,568).** `docs/data/round11/new-buildings/gate/vitest-final.txt`.
 - `npx tsc --noEmit`: exit 0. `npm run build`: exit 0. `node tools/guide-facts.mjs`, `node tools/param-registry.mjs`: exit 0.
 - Owner decision (2026-12-15) on B1: "Accept, redesign B1 later" (see the era-1 paragraph above).

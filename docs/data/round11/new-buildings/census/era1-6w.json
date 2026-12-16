@@ -1,0 +1,243 @@
+{
+  "worlds": 6,
+  "years": 300,
+  "size": 128,
+  "startEra": 1,
+  "types": [
+    "FIRE_STATION",
+    "POLICE_STATION",
+    "LIGHTHOUSE",
+    "GUILD_HALL",
+    "STOCK_EXCHANGE",
+    "MINT",
+    "PLAZA",
+    "PARK"
+  ],
+  "newTypes": [
+    "FIRE_STATION",
+    "POLICE_STATION",
+    "LIGHTHOUSE",
+    "GUILD_HALL",
+    "STOCK_EXCHANGE",
+    "MINT",
+    "PLAZA"
+  ],
+  "data": [
+    {
+      "world": 0,
+      "seed": "cond-a",
+      "firsts": [
+        {
+          "type": "LIGHTHOUSE",
+          "year": 272,
+          "civ": 2,
+          "ownerEra": 2,
+          "unlocked": true,
+          "techKnown": true,
+          "tech": "shipbuilding",
+          "techEra": 4
+        }
+      ],
+      "horizon": {
+        "FIRE_STATION": 0,
+        "POLICE_STATION": 0,
+        "LIGHTHOUSE": 3,
+        "GUILD_HALL": 0,
+        "STOCK_EXCHANGE": 0,
+        "MINT": 0,
+        "PLAZA": 0,
+        "PARK": 0
+      }
+    },
+    {
+      "world": 1,
+      "seed": "cond-b",
+      "firsts": [
+        {
+          "type": "LIGHTHOUSE",
+          "year": 286,
+          "civ": 2,
+          "ownerEra": 2,
+          "unlocked": true,
+          "techKnown": true,
+          "tech": "shipbuilding",
+          "techEra": 4
+        },
+        {
+          "type": "PLAZA",
+          "year": 291,
+          "civ": 5,
+          "ownerEra": 3,
+          "unlocked": true,
+          "techKnown": true,
+          "tech": "urban_planning",
+          "techEra": 3
+        },
+        {
+          "type": "PARK",
+          "year": 291,
+          "civ": 5,
+          "ownerEra": 3,
+          "unlocked": true,
+          "techKnown": true,
+          "tech": "urban_planning",
+          "techEra": 3
+        }
+      ],
+      "horizon": {
+        "FIRE_STATION": 0,
+        "POLICE_STATION": 0,
+        "LIGHTHOUSE": 1,
+        "GUILD_HALL": 0,
+        "STOCK_EXCHANGE": 0,
+        "MINT": 0,
+        "PLAZA": 2,
+        "PARK": 18
+      }
+    },
+    {
+      "world": 2,
+      "seed": "cond-c",
+      "firsts": [
+        {
+          "type": "LIGHTHOUSE",
+          "year": 281,
+          "civ": 2,
+          "ownerEra": 2,
+          "unlocked": true,
+          "techKnown": true,
+          "tech": "shipbuilding",
+          "techEra": 4
+        }
+      ],
+      "horizon": {
+        "FIRE_STATION": 0,
+        "POLICE_STATION": 0,
+        "LIGHTHOUSE": 2,
+        "GUILD_HALL": 0,
+        "STOCK_EXCHANGE": 0,
+        "MINT": 0,
+        "PLAZA": 0,
+        "PARK": 0
+      }
+    },
+    {
+      "world": 3,
+      "seed": "cond-d",
+      "firsts": [
+        {
+          "type": "LIGHTHOUSE",
+          "year": 263,
+          "civ": 1,
+          "ownerEra": 2,
+          "unlocked": true,
+          "techKnown": true,
+          "tech": "shipbuilding",
+          "techEra": 4
+        },
+        {
+          "type": "PARK",
+          "year": 295,
+          "civ": 2,
+          "ownerEra": 3,
+          "unlocked": true,
+          "techKnown": true,
+          "tech": "urban_planning",
+          "techEra": 3
+        },
+        {
+          "type": "PLAZA",
+          "year": 295,
+          "civ": 2,
+          "ownerEra": 3,
+          "unlocked": true,
+          "techKnown": true,
+          "tech": "urban_planning",
+          "techEra": 3
+        }
+      ],
+      "horizon": {
+        "FIRE_STATION": 0,
+        "POLICE_STATION": 0,
+        "LIGHTHOUSE": 4,
+        "GUILD_HALL": 0,
+        "STOCK_EXCHANGE": 0,
+        "MINT": 0,
+        "PLAZA": 3,
+        "PARK": 31
+      }
+    },
+    {
+      "world": 4,
+      "seed": "cond-e",
+      "firsts": [
+        {
+          "type": "PARK",
+          "year": 282,
+          "civ": 2,
+          "ownerEra": 2,
+          "unlocked": true,
+          "techKnown": true,
+          "tech": "urban_planning",
+          "techEra": 3
+        }
+      ],
+      "horizon": {
+        "FIRE_STATION": 0,
+        "POLICE_STATION": 0,
+        "LIGHTHOUSE": 0,
+        "GUILD_HALL": 0,
+        "STOCK_EXCHANGE": 0,
+        "MINT": 0,
+        "PLAZA": 0,
+        "PARK": 24
+      }
+    },
+    {
+      "world": 5,
+      "seed": "cond-f",
+      "firsts": [
+        {
+          "type": "PLAZA",
+          "year": 278,
+          "civ": 5,
+          "ownerEra": 3,
+          "unlocked": true,
+          "techKnown": true,
+          "tech": "urban_planning",
+          "techEra": 3
+        },
+        {
+          "type": "PARK",
+          "year": 278,
+          "civ": 5,
+          "ownerEra": 3,
+          "unlocked": true,
+          "techKnown": true,
+          "tech": "urban_planning",
+          "techEra": 3
+        },
+        {
+          "type": "LIGHTHOUSE",
+          "year": 289,
+          "civ": 4,
+          "ownerEra": 2,
+          "unlocked": true,
+          "techKnown": true,
+          "tech": "shipbuilding",
+          "techEra": 4
+        }
+      ],
+      "horizon": {
+        "FIRE_STATION": 0,
+        "POLICE_STATION": 0,
+        "LIGHTHOUSE": 2,
+        "GUILD_HALL": 0,
+        "STOCK_EXCHANGE": 0,
+        "MINT": 0,
+        "PLAZA": 10,
+        "PARK": 44
+      }
+    }
+  ]
+}

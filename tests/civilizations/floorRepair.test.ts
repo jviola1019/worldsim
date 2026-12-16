@@ -1,20 +1,19 @@
 /**
  * Owner decision (B5, 2026-12-15, "Floor repair"): while a town is hungry, farms still come first, except that a repair
  * of a building about to collapse (condition below condCollapse) goes ahead once the town's farm need is met for the
- * year (a farm under construction, or one started this year). Otherwise the food cap holds exactly as before, and the
- * new civic types stay capped.
+ * year (a farm started this year by the planner). Otherwise the food cap holds exactly as before, and the new civic
+ * types stay capped.
  */
 import { describe, it, expect } from 'vitest';
 import { rankCandidates } from '../../src/civilizations/urban';
 import { B } from '../../src/civilizations/buildingTypes';
 import { BALANCE } from '../../src/config/balance';
+import { makeSim } from '../helpers';
+import { encodeWorld, decodeWorld } from '../../src/persistence/serialize';
 
 type C = { type: number; score: number; repair?: boolean; cond?: number };
 const REPAIR_TYPE = B.HOUSE;
 const farms = (): C[] => [{ type: B.FARM, score: 1.2 }, { type: B.FARM, score: 1.6 }];
-
-import { makeSim } from '../helpers';
-import { encodeWorld, decodeWorld } from '../../src/persistence/serialize';
 
 describe('floor repair: farmYear survives a save', () => {
   it('round-trips the year a farm was last started', () => {
@@ -26,6 +25,17 @@ describe('floor repair: farmYear survives a save', () => {
     const b = decodeWorld(encodeWorld(a.w));
     expect([...b.settlements.values()].find((x) => x.id === s.id)?.farmYear).toBe(123);
   });
+
+  it('an older save with no farmYear loads with farmYear undefined (no farm start recorded)', () => {
+    const a = makeSim('floor-save-old', 64);
+    a.runYears(5);
+    const s = [...a.w.settlements.values()][0];
+    delete s.farmYear;
+    const b = decodeWorld(encodeWorld(a.w));
+    const loaded = [...b.settlements.values()].find((x) => x.id === s.id);
+    expect(loaded).toBeDefined();
+    expect(loaded!.farmYear).toBeUndefined();
+  });
 });
 
 describe('rankCandidates: floor repair (owner decision 2026-12-15)', () => {
@@ -35,7 +45,7 @@ describe('rankCandidates: floor repair (owner decision 2026-12-15)', () => {
     expect(ranked[0].repair).toBe(true);
   });
 
-  it('a hungry town with no farm started or under construction keeps the cap: farms first', () => {
+  it('a hungry town with no farm started this year keeps the cap: farms first', () => {
     const cands: C[] = [...farms(), { type: REPAIR_TYPE, score: 2.5, repair: true, cond: BALANCE.condCollapse / 2 }];
     const ranked = rankCandidates(cands, true, false);
     expect(ranked[0].type).toBe(B.FARM);

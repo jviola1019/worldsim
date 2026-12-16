@@ -4,7 +4,7 @@
   "srcFiles": 195,
   "srcLines": 50386,
   "testFiles": 136,
-  "testCases": 1071
+  "testCases": 1073
  },
  "folders": [
   {
@@ -1543,8 +1543,8 @@
   },
   {
    "path": "tests/civilizations/floorRepair.test.ts",
-   "cases": 6,
-   "about": "Owner decision (B5, 2026-12-15, \"Floor repair\"): while a town is hungry, farms still come first, except that a repair of a building about to collapse (condition below condCollapse) goes ahead once the town's farm need is met for the year (a farm under construc"
+   "cases": 7,
+   "about": "Owner decision (B5, 2026-12-15, \"Floor repair\"): while a town is hungry, farms still come first, except that a repair of a building about to collapse (condition below condCollapse) goes ahead once the town's farm need is met for the year (a farm started this y"
   },
   {
    "path": "tests/civilizations/foodBeforeRepair.test.ts",
@@ -1673,7 +1673,7 @@
   },
   {
    "path": "tests/economy/builderReserve.test.ts",
-   "cases": 2,
+   "cases": 3,
    "about": "Owner decision (2026-12-15, \"Fix it now\"): a food-starved nation's farms took the whole free labour pool, so a city with an open project had no builders and its project never moved (B5 wreck cities)."
   },
   {
@@ -2197,6 +2197,11 @@
    "path": "scripts/advance-audit.ts",
    "lines": 93,
    "about": "Round 10 second addendum (Task 8f): do developed starts advance?"
+  },
+  {
+   "path": "scripts/census-new-buildings.ts",
+   "lines": 94,
+   "about": "Round 11 art Task 9 census of the seven new civic buildings (fix round 1, evidence I1)."
   },
   {
    "path": "scripts/colony-audit.ts",

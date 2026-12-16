@@ -5,7 +5,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { makeSim } from '../helpers';
-import { settlementEconomy, getSites } from '../../src/economy/production';
+import { settlementEconomy, getSites, freeLabour } from '../../src/economy/production';
 import { progressConstruction } from '../../src/civilizations/urban';
 import { hasCondition } from '../../src/civilizations/condition';
 import { SECTOR } from '../../src/civilizations/buildings';
@@ -46,6 +46,18 @@ describe('builder reserve (owner decision 2026-12-15)', () => {
     const before = s.construction!.labor;
     progressConstruction(sim, s, civ, econ.builders);
     expect(!s.construction || s.construction.labor < before).toBe(true);
+  });
+
+  it('with no starvation and a small want, the reserve is the whole want: reserved = min(free x 0.1, want)', () => {
+    const { sim, s, civ, tile } = starvedTown();
+    civ.stock[Good.FOOD] = 1e9; // not starved: the national food stock is ample
+    const need = new Array(GOOD_COUNT).fill(0);
+    s.construction = { type: B.WORKSHOP, tile, progress: 0, need, labor: 0.1, upgrade: true };
+    const free = freeLabour(sim, s, civ);
+    const want = 0.1 * 12 * 0.5 + s.pop * 0.01 + 2; // the construction want as settlementEconomy computes it
+    expect(want).toBeLessThanOrEqual(free * 0.1); // the small-want premise of this case
+    const econ = settlementEconomy(sim, s, civ, 0);
+    expect(econ.builders).toBeCloseTo(Math.min(free * 0.1, want), 9);
   });
 
   it('a city with no open project allocates no builders and gives its labour to food and jobs', () => {

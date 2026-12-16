@@ -2,8 +2,9 @@
 
 Results and rules: `docs/VALIDATION.md` §R11 Art: new buildings audits.
 
-Commits: base `ee6b31d` (art plan base); branch `7614610` (new buildings, art fix rounds). The Task 9 changes
-(floor repair, builder reserve, ENGINE_VERSION 0.4.0) are uncommitted until the Task 9 commit.
+Commits: base `ee6b31d` (art plan base); branch `7614610` (new buildings, art fix rounds); Task 9 commit `fb675f7`
+(floor repair, builder reserve, ENGINE_VERSION 0.4.0, audits and docs). The census script was added in the fix round
+after `fb675f7`.
 
 Runs were made in a scratch worktree of the branch (`wt-art-branch`), which held the same code as the main checkout.
 The condition audit writes into that tree's `docs/data/round11/condition/`; the copies here are from that tree.
@@ -25,4 +26,7 @@ The condition audit writes into that tree's `docs/data/round11/condition/`; the 
   (`events/branch-events-*.log`; base `events/base-events-*.txt`)
 - State hash: `npx tsx scripts/state-hash.ts` (`hash/state-hash-0.4.0.txt`)
 
-The census probe (`scratchpad/nb` `census-probe.ts`) is not committed: VALIDATION does not cite it.
+- Census of the new types, era 1 (6 x 300) and era 7 (6 x 150), on the main checkout:
+  `npx tsx scripts/census-new-buildings.ts docs/data/round11/new-buildings/census/era1-6w.json 6 300 128 1` and
+  `... era7-6w.json 6 150 128 7` (outputs `census/*.json`, logs `census/*.log`). Written after `fb675f7`; the older v2 census
+  (pre-floor-repair, pre-reserve) is quoted in VALIDATION only.
