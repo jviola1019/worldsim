@@ -450,20 +450,22 @@ function smithy(t: number): Built {
   return { body: [...lean, ...forge, anvil, edge(m, W), ...storeys(m, 'WWWWWWWWWW', W, 2), edge(m, W)], door: door(4, 3, INDUSTRY_ENTRANCE.SMITHY, 2, 'F') };
 }
 
-/** Barracks: a long low bunk hall with a row of windows, and a drill yard with a flagpole beside it. */
+/** Barracks: a long low bunk hall with three doors along its wall, and a drill yard with a flagpole beside it. */
 function barracks(t: number): Built {
   const m = t === 1 ? TIMBER : t === 3 ? BRICK : CONCRETE;
   const hall = [edge(m, 9), ...storeys(m, 'W2WW2WW', 9, 4), edge(m, 9)];
   const yard = [pad(run(STONE, '.E.'), 3), pad(run(STONE, '.E.'), 3), pad(run(STONE, '.E.'), 3), edge(STONE, 3), edge(STONE, 3)];
-  return { body: beside([hall, yard], 0), door: door(3, 3, INDUSTRY_ENTRANCE.BARRACKS, 3) };
+  // two more doors, one column wide each, in the hall's two wall rows above its ground edge (front only)
+  const extra = (b: string[]) => b.map((r, y) => (y >= b.length - 3 && y <= b.length - 2 ? r.slice(0, 1) + INDUSTRY_ENTRANCE.BARRACKS + r.slice(2, 3) + INDUSTRY_ENTRANCE.BARRACKS + r.slice(4) : r));
+  return { body: beside([hall, yard], 0), door: door(5, 2, INDUSTRY_ENTRANCE.BARRACKS, 2), extra: { front: extra } };
 }
 
-/** Fort (every tier): a keep with merlons between two taller corner towers, its gate in the foot. */
+/** Fort (every tier): a keep with merlons between two taller corner towers that stand above the wall line, its gate in the foot. */
 function fort(t: number): Built {
   const m = t === 1 ? TIMBER : t === 3 ? STONE : t === 4 ? BRICK : CONCRETE;
-  const tower = [run(m, 'E.E'), run(m, 'EEE'), ...rep(run(m, 'EWE'), 5), run(m, 'EEE')];
+  const tower = [run(m, 'E.E'), run(m, 'EEE'), ...rep(run(m, 'EWE'), 11), run(m, 'EEE')];
   const merlon = Array.from({ length: 6 }, (_, x) => (x % 2 === 0 ? m.o : '.')).join('');
-  const keep = [merlon, under(merlon, m, m.w), ...storeys(m, 'WWWW', 6, 3), edge(m, 6)];
+  const keep = [merlon, under(merlon, m, m.w), ...storeys(m, 'WWWW', 6, 7), edge(m, 6)];
   return { body: beside([tower, keep, tower]), door: door(4, 2, INDUSTRY_ENTRANCE.FORT, 3) };
 }
 
@@ -496,13 +498,17 @@ function navalBase(): Built {
   return { body: [...crane, ...ship, ...dock], door: door(4, 3, INDUSTRY_ENTRANCE.NAVAL_BASE, 1) };
 }
 
-/** Fusion hall (tier 7): a large tokamak hall. A gold torus ring stands on a concrete drum, with a pylon and power line at each side. */
+/** Fusion hall (tier 7): a large tokamak hall. A gold torus ring stands on a finned concrete drum, with a pylon and a cross-arm at each side. */
 function fusion(): Built {
   const W = 12;
   const ringRows = ['..EEEEEE..', '..EYYYYE..', '.EYEEEEYE.', 'EYE....EYE', 'EYE....EYE', '.EYEEEEYE.', '..EYYYYE..', '..EEEEEE..'];
-  const ring = ringRows.map((r) => pad(run(IRON, r), W));
-  const drum = [edge(CONCRETE, W), storeys(CONCRETE, 'WWWWWWWWWW', W, 6), edge(CONCRETE, W)].flat();
-  return { body: [...ring, ...drum], door: door(4, 4, INDUSTRY_ENTRANCE.FUSION, 3) };
+  const ring = ringRows.map((r) => pad(` ${run(IRON, r)}`, W));
+  const pylons = ring.map((r, y) => {
+    const side = run(IRON, 'E'), arm = y === 2 ? run(IRON, 'E') : side;
+    return y < 8 ? `${side}${r.slice(1, W - 1)}${arm}` : r;
+  });
+  const drum = [edge(CONCRETE, W), storeys(CONCRETE, 'WEWEWEWEWE', W, 6), edge(CONCRETE, W)].flat();
+  return { body: [...pylons, ...drum], door: door(4, 4, INDUSTRY_ENTRANCE.FUSION, 3) };
 }
 
 /** Hydro dam (tier 6): a concrete dam wall across the bottom with a sluice gate, and a reservoir above with a white foam line at its face. */
