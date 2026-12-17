@@ -15,7 +15,7 @@ Builds compared:
 | Gate | Command | Result |
 |---|---|---|
 | Typecheck | `npx tsc --noEmit` | exit 0 (after commit `a1d007b`) |
-| Full suite | `npx vitest run` (PowerShell, uppercase cwd), log `full-vitest-task2.txt` | 136 files: 129 passed, 7 failed; 1644 passed, 1 expected fail, 2 skipped, **6 failed tests, all timeouts** (no assertion failures). Ran on `3e6f44c`-era code, before the type-only fix `a1d007b`. |
+| Full suite | `npx vitest run` (PowerShell, uppercase cwd), log `full-vitest-task2.txt` | 136 files: 129 passed, 7 failed; 1644 passed, 1 expected fail, 2 skipped, **6 failed tests, all timeouts** (no assertion failures). Started on `318a4b1`; the type-only fix `a1d007b` landed during the run (no runtime change). |
 | Isolated reruns | each failing file alone, log `rerun-isolated-task2.txt` | ethos, causal2, endings, media, explorers, ledger: pass alone. **causal.test.ts "#9 religions spread across borders" still times out alone** (306 s against a 240 s limit; not an assertion). The sim does not import the render code (`grep` over `src/sim`, `civilizations`, `economy`, `world`, `persistence`: no hit), so this is load, not this change, but it is not proven green. |
 | State hash | `npx tsx scripts/state-hash.ts` | `probe-a` acd2924caba1e00a, `probe-b` 33112eb57fcb1004, `probe-c` 46ab418b0085daf6: **all three match** (log `state-hash-and-build.txt`) |
 | Build | `npm run build` | exit 0 (tsc + sprites:export + vite build; same log) |
