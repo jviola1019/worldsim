@@ -1,0 +1,94 @@
+/**
+ * Style pass 1b-T (water bands, spec addendum §3): past the foam, water beside land takes a lighter shallow band on
+ * every coast side, 2 px wide. Where the land lies to the north (light from the top left casts that shadow) the band is
+ * darker instead, 2 px, and takes the place of the lighter band on that side. No land, no band.
+ */
+import { describe, it, expect } from 'vitest';
+import { T } from '../../src/world/terrain';
+import { RAMPS, hexToRgb } from '../../src/rendering/art/palette';
+import type { RgbaImage } from '../../src/rendering/art/raster';
+import { CLOSE_PX, edgeTo, materialOf, midBorder, N, E, S, W, NO_EDGE } from '../../src/rendering/painters/index';
+import { paintWater } from '../../src/rendering/painters/water';
+
+const LAST = CLOSE_PX - 1;
+const rgb = (img: RgbaImage, x: number, y: number) => {
+  const o = (y * img.width + x) * 4;
+  return [img.data[o], img.data[o + 1], img.data[o + 2]].join();
+};
+const hex = (h: string) => hexToRgb(h).join();
+
+/** Every pixel of a row (or column) holds the given colour. */
+const rowAll = (img: RgbaImage, y: number, colour: string) => {
+  for (let x = 0; x < CLOSE_PX; x++) if (rgb(img, x, y) !== colour) return false;
+  return true;
+};
+const colAll = (img: RgbaImage, x: number, colour: string) => {
+  for (let y = 0; y < CLOSE_PX; y++) if (rgb(img, x, y) !== colour) return false;
+  return true;
+};
+
+describe('water bands: lighter band on every coast side, darker band only where land lies north', () => {
+  for (const t of [T.SHALLOW, T.DEEP]) {
+    const ramp = RAMPS[materialOf(t)];
+    const light = hex(ramp[2]), dark = hex(ramp[0]);
+
+    for (const variant of [0, 1]) {
+      it(`${t} v${variant}: land north gives a dark band at rows 3-4, not a light band`, () => {
+        const img = paintWater(t, edgeTo(N, T.GRASS), variant);
+        expect(rowAll(img, 3, dark), 'row 3 dark').toBe(true);
+        expect(rowAll(img, 4, dark), 'row 4 dark').toBe(true);
+        expect(rowAll(img, 3, light), 'row 3 is not the light band').toBe(false);
+      });
+
+      it(`${t} v${variant}: land south gives a light band at rows ${LAST - 4}-${LAST - 3}, never dark`, () => {
+        const img = paintWater(t, edgeTo(S, T.GRASS), variant);
+        expect(rowAll(img, LAST - 3, light), 'row d=3 light').toBe(true);
+        expect(rowAll(img, LAST - 4, light), 'row d=4 light').toBe(true);
+        expect(rowAll(img, LAST - 3, dark)).toBe(false);
+        expect(rowAll(img, LAST - 4, dark)).toBe(false);
+      });
+
+      it(`${t} v${variant}: land east gives a light band at columns ${LAST - 4}-${LAST - 3}`, () => {
+        const img = paintWater(t, edgeTo(E, T.GRASS), variant);
+        expect(colAll(img, LAST - 3, light)).toBe(true);
+        expect(colAll(img, LAST - 4, light)).toBe(true);
+        expect(colAll(img, LAST - 3, dark)).toBe(false);
+      });
+
+      it(`${t} v${variant}: land west gives a light band at columns 3-4, never dark`, () => {
+        const img = paintWater(t, edgeTo(W, T.GRASS), variant);
+        expect(colAll(img, 3, light)).toBe(true);
+        expect(colAll(img, 4, light)).toBe(true);
+        expect(colAll(img, 3, dark)).toBe(false);
+      });
+    }
+
+    it(`${t}: the bands sit past the foam (foam on row 0, bands start at row 3)`, () => {
+      const img = paintWater(t, edgeTo(N, T.GRASS), 0);
+      const foam = RAMPS.foam.map((h) => hex(h));
+      let foamPx = 0;
+      for (let x = 0; x < CLOSE_PX; x++) if (foam.includes(rgb(img, x, 0))) foamPx++;
+      expect(foamPx, 'foam on the land edge').toBeGreaterThan(0);
+      expect(rowAll(img, 3, dark), 'dark band starts after foam').toBe(true);
+    });
+  }
+
+  // mid tier (8 px): the band is distances 1 and 2 past the foam row at distance 0
+  it('mid: land north gives the dark band at rows 1-2, land south the light band at rows 5-6', () => {
+    const ramp = RAMPS[materialOf(T.SHALLOW)];
+    const at = (px: ReturnType<typeof midBorder>, x: number, y: number) => px.find((p) => p.x === x && p.y === y)?.c.join();
+    const north = midBorder(T.SHALLOW, edgeTo(N, T.GRASS), 0);
+    expect(at(north, 3, 1)).toBe(hexToRgb(ramp[0]).join());
+    expect(at(north, 3, 2)).toBe(hexToRgb(ramp[0]).join());
+    const south = midBorder(T.SHALLOW, edgeTo(S, T.GRASS), 0);
+    expect(at(south, 3, 6)).toBe(hexToRgb(ramp[2]).join());
+    expect(at(south, 3, 5)).toBe(hexToRgb(ramp[2]).join());
+  });
+
+  it('no land across: no band (not every row 3 pixel is the dark band)', () => {
+    const img = paintWater(T.SHALLOW, NO_EDGE, 0);
+    const dark = hex(RAMPS.waterShallow[0]);
+    expect(rowAll(img, 3, dark)).toBe(false);
+    expect(colAll(img, 3, hex(RAMPS.waterShallow[2]))).toBe(false);
+  });
+});

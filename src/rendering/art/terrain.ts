@@ -955,7 +955,7 @@ T['mtn.alien.0'] = S([
   '.QQGPPp.',
   'HQPGPPpH',
   'QPpGPppQ',
-  'QPpQPpPp',
+  'QPpQPpPP',
   'pp.pppp.',
 ]);
 
@@ -977,10 +977,13 @@ function slope(rows: string[], face: string, lit: string, dark: string): string[
       .join(''),
   );
 }
+// the dark step is never the outline (the darkest ramp shade): ash face 4 (its mid), dark 3; alien face Q (its mid), dark P
 for (const [prefix, face, lit, dark] of [
   ['mtn.peak.', 't', 'u', 's'],
   ['mtn.snowpeak.', 't', 'u', 's'],
   ['mtn.hill.', 'j', 'k', 'i'],
+  ['mtn.volcano', '4', '5', '3'],
+  ['mtn.alien.', 'Q', 'Ж', 'P'],
 ] as const)
   for (const id of Object.keys(T))
     if (id.startsWith(prefix)) T[id] = { ...T[id], frames: T[id].frames.map((f) => slope(f, face, lit, dark)) };

@@ -169,6 +169,12 @@ export function applyEdges(img: RgbaImage, t: TerrainId, edge: Edge, variant: nu
 }
 
 /**
+ * The water step of a shore band (style pass 1b-T, spec addendum 3): the dark step (ramp 0) where the land lies north
+ * (directions N, NE, NW: its shadow under the top-left light), else the light step (ramp 2, one above the base).
+ */
+export const shoreTone = (k: number): number => (k === 0 || k === 1 || k === 7 ? 0 : 2);
+
+/**
  * The mid tier's 8 px border (style pass 1b-T): a dithered band toward the neighbour ramp, drawn over the flat 8 px
  * sprite. Each entry is one pixel and its ramp colour. Pure, so it bakes into the cached chunk.
  */
@@ -177,8 +183,19 @@ export function midBorder(t: TerrainId, edge: Edge, variant: number): { x: numbe
   if (!edge.mask) return out;
   const size = 8;
   const seed = seedOf(t, variant);
+  // water beside land: a 2 px shore band past the foam (distances 1 and 2), see shoreTone
+  let land = 0;
+  if (isWaterTerrain(t)) edge.across.forEach((u, k) => { if (u !== null && !isWaterTerrain(u)) land |= 1 << k; });
+  const R = rampRgb(materialOf(t));
   for (let y = 0; y < size; y++)
     for (let x = 0; x < size; x++) {
+      if (land) {
+        const s = nearestEdge(land, x, y, size);
+        if (s.d >= 1 && s.d < 3) {
+          out.push({ x, y, c: tone(R, shoreTone(s.k)) });
+          continue;
+        }
+      }
       const { d, k } = nearestEdge(edge.mask, x, y, size);
       const u = k < 0 ? null : edge.across[k];
       const b = u === null || u === undefined ? undefined : blendFor(t, u, size);

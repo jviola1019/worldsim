@@ -1,0 +1,38 @@
+command: npx vitest run
+
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/painters.test.ts (14 tests | 1 failed) 9029ms
+   ❯ performance smoke (1)
+     × 512 mixed tiles paint in under 600 ms in node (smoke; quiet-machine reference 200 ms) 2678ms
+(node:33608) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:46360) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:23168) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/painters.test.ts > performance smoke > 512 mixed tiles paint in under 600 ms in node (smoke; quiet-machine reference 200 ms)
+AssertionError: expected 756.8143999999993 to be less than 600
+ ❯ tests/rendering/painters.test.ts:201:31
+    199|     }
+    200|     // The binding speed budget is the browser bake p95 measured by be…
+    201|     expect(Math.min(...runs)).toBeLessThan(600);
+       |                               ^
+    202|   });
+    203| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 138 passed (139)
+      Tests  1 failed | 1808 passed | 1 expected fail (1810)
+   Start at  16:48:25
+   Duration  813.57s (tests 91%, import 8%)
+
+    Isolate  139 workers spawned · ~1.39s startup each (spawn + environment, per file)
+             at least ~11.53s faster with isolate: false — reuses workers across files instead of one per file
+
+exit 

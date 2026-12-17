@@ -7,7 +7,7 @@ import type { TerrainId } from '../../world/terrain';
 import type { RgbaImage } from '../art/raster';
 import { isWaterTerrain } from '../../world/terrain';
 import { CLOSE_PX, blank, materialOf, put, rampRgb, seedOf, tone } from './terrain';
-import { nearestEdge, type Edge } from './edges';
+import { nearestEdge, shoreTone, type Edge } from './edges';
 
 /** Quantises TileMap.river (a flow amount) to 0-3, the same bands as terrainLayer.ts. */
 export function riverLevel(flow: number): number {
@@ -40,6 +40,13 @@ export function paintWater(t: TerrainId, edge: Edge, variant: number): RgbaImage
         if (d >= 3) continue; // foam is 2 or 3 px deep
         const depth = 2 + (hash3(x, y, seed + 5) % 2);
         if (d < depth) put(img, x, y, tone(FOAM, d === 0 ? 3 : hash3(x, y, seed + 6) % 3 === 0 ? 2 : 1));
+      }
+  if (landMask)
+    for (let y = 0; y < CLOSE_PX; y++)
+      for (let x = 0; x < CLOSE_PX; x++) {
+        // the shore band, 2 px past the foam (distances 3 and 4)
+        const { d, k } = nearestEdge(landMask, x, y);
+        if (d >= 3 && d < 5) put(img, x, y, tone(R, shoreTone(k)));
       }
   return img;
 }

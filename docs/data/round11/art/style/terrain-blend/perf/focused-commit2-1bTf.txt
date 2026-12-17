@@ -1,0 +1,54 @@
+﻿
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/terrainSlope.test.ts (10 tests | 1 failed) 27ms
+   ❯ mountain and hill slope shading (10)
+     × mtn.alien.* has lit NW cells, dark SE cells and a dark contact row 9ms
+ ❯ tests/rendering/painters.test.ts (14 tests | 1 failed) 3267ms
+   ❯ pixel regression (1)
+     × every tile is byte-identical to the recorded baseline 1963ms
+node.exe : 
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/painters.test.ts > pixel regression > every tile is byte-identical to the recorded baseline
+AssertionError: expected '0b94a930d9e0907358b6c8ba1bd5c2679d302…' to be '4395fc8e4b97d47db72fe055810c72c0e0724…' // 
+Object.is equality
+
+Expected: "4395fc8e4b97d47db72fe055810c72c0e0724ce35dcd41c7b0e2efb927f2abe8"
+Received: "0b94a930d9e0907358b6c8ba1bd5c2679d30286ec4c1862cb64715219fdf4736"
+
+ ❯ tests/rendering/painters.test.ts:181:73
+    179|             lines.push(`${t}:${m}:${v}:${r}=${sha}`);
+    180|           }
+    181|     expect(createHash('sha256').update(lines.join('\n')).digest('hex')…
+       |                                                                         ^
+    182|   });
+    183| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/rendering/terrainSlope.test.ts > mountain and hill slope shading > mtn.alien.* has lit NW cells, dark SE 
+cells and a dark contact row
+AssertionError: mtn.alien.0 dark cells: expected 1 to be greater than or equal to 2
+ ❯ tests/rendering/terrainSlope.test.ts:64:42
+     62|         // count guard: the sprite really has both sides lit and shaded
+     63|         expect(lit, `${id} lit cells`).toBeGreaterThanOrEqual(2);
+     64|         expect(dark, `${id} dark cells`).toBeGreaterThanOrEqual(2);
+       |                                          ^
+     65|       }
+     66|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 5 passed (7)
+      Tests  2 failed | 89 passed (91)
+   Start at  16:30:16
+   Duration  4.13s (tests 56%, transform 22%, import 20%, worker 1%)
+

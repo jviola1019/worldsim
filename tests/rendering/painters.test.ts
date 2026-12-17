@@ -168,7 +168,10 @@ describe('pixel regression', () => {
   // re-baseline (style pass 1b-T, 2026-12-17): edges now blend toward the terrain across each side, corners are radial,
   // deep sea blends into the shallows and sand or open ground beside water takes a wet-sand band. The old value was
   // 74785a2efaaa6db7d238128f05cda3c5732cdcb9265acc55628df2e85c680281
-  const GOLDEN = '4395fc8e4b97d47db72fe055810c72c0e0724ce35dcd41c7b0e2efb927f2abe8';
+  // re-baseline (style pass 1b-T, water bands, 2026-12-17): the shore band (2 px past the foam; dark where land lies N, NE or NW)
+  // changed only the water tiles (terrain ids 0-3: deep, ocean, shallow, lake) with an edge; 320 of 3072 keys changed,
+  // none with a zero mask. The old value was 4395fc8e4b97d47db72fe055810c72c0e0724ce35dcd41c7b0e2efb927f2abe8
+  const GOLDEN = '0b94a930d9e0907358b6c8ba1bd5c2679d30286ec4c1862cb64715219fdf4736';
   it('every tile is byte-identical to the recorded baseline', () => {
     const lines: string[] = [];
     for (let t = 0; t < TERRAIN_COUNT; t++)

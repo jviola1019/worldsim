@@ -1,0 +1,223 @@
+﻿
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/waterBands.test.ts (19 tests | 18 failed) 68ms
+   ❯ water bands: lighter band on every coast side, darker band only where land lies north (19)
+     × 2 v0: land north gives a dark band at rows 3-4, not a light band 24ms
+     × 2 v0: land south gives a light band at rows 27-28, never dark 4ms
+     × 2 v0: land east gives a light band at columns 27-28 3ms
+     × 2 v0: land west gives a light band at columns 3-4, never dark 3ms
+     × 2 v1: land north gives a dark band at rows 3-4, not a light band 5ms
+     × 2 v1: land south gives a light band at rows 27-28, never dark 2ms
+     × 2 v1: land east gives a light band at columns 27-28 2ms
+     × 2 v1: land west gives a light band at columns 3-4, never dark 2ms
+     × 2: the bands sit past the foam (foam on row 0, bands start at row 3) 2ms
+     × 0 v0: land north gives a dark band at rows 3-4, not a light band 2ms
+     × 0 v0: land south gives a light band at rows 27-28, never dark 2ms
+     × 0 v0: land east gives a light band at columns 27-28 2ms
+     × 0 v0: land west gives a light band at columns 3-4, never dark 2ms
+     × 0 v1: land north gives a dark band at rows 3-4, not a light band 2ms
+     × 0 v1: land south gives a light band at rows 27-28, never dark 2ms
+     × 0 v1: land east gives a light band at columns 27-28 1ms
+     × 0 v1: land west gives a light band at columns 3-4, never dark 1ms
+     × 0: the bands sit past the foam (foam on row 0, bands start at row 3) 2ms
+ ❯ tests/rendering/terrainSlope.test.ts (10 tests | 3 failed) 40ms
+   ❯ mountain and hill slope shading (10)
+     × mtn.volcano* has lit NW cells, dark SE cells and a dark contact row 15ms
+     × mtn.alien.* keys are the declared alien ramp, one step apart 3ms
+     × mtn.alien.* has lit NW cells, dark SE cells and a dark contact row 2ms
+node.exe : 
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯ Failed Tests 21 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/terrainSlope.test.ts > mountain and hill slope shading > mtn.volcano* has lit NW cells, dark SE 
+cells and a dark contact row
+AssertionError: mtn.volcano NW cell 3,2: expected '4' to be '5' // Object.is equality
+
+Expected: "5"
+Received: "4"
+
+ ❯ tests/rendering/terrainSlope.test.ts:50:54
+     48|               // a NW-facing face cell is lit; a SE-facing face cell i…
+     49|               if (nw && (c === fam.face || c === fam.lit)) {
+     50|                 expect(c, `${id} NW cell ${x},${y}`).toBe(fam.lit);
+       |                                                      ^
+     51|                 lit++;
+     52|               } else if (se && (c === fam.face || c === fam.dark)) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  tests/rendering/terrainSlope.test.ts > mountain and hill slope shading > mtn.alien.* keys are the declared 
+alien ramp, one step apart
+AssertionError: expected undefined to be '#c9aee6' // Object.is equality
+
+- Expected:
+"#c9aee6"
+
++ Received:
+undefined
+
+ ❯ tests/rendering/terrainSlope.test.ts:29:32
+     27|       const mid = ramp.indexOf(PALETTE[fam.face]);
+     28|       expect(mid, 'face colour is on the declared ramp').toBeGreaterTh…
+     29|       expect(PALETTE[fam.lit]).toBe(ramp[mid + 1]);
+       |                                ^
+     30|       expect(PALETTE[fam.dark]).toBe(ramp[mid - 1]);
+     31|       // the outline is the darkest shade of the ramp (index 0); the d…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  tests/rendering/terrainSlope.test.ts > mountain and hill slope shading > mtn.alien.* has lit NW cells, dark SE 
+cells and a dark contact row
+AssertionError: mtn.alien.0 NW cell 4,1: expected 'Q' to be 'Ж' // Object.is equality
+
+Expected: "Ж"
+Received: "Q"
+
+ ❯ tests/rendering/terrainSlope.test.ts:50:54
+     48|               // a NW-facing face cell is lit; a SE-facing face cell i…
+     49|               if (nw && (c === fam.face || c === fam.lit)) {
+     50|                 expect(c, `${id} NW cell ${x},${y}`).toBe(fam.lit);
+       |                                                      ^
+     51|                 lit++;
+     52|               } else if (se && (c === fam.face || c === fam.dark)) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  tests/rendering/waterBands.test.ts > water bands: lighter band on every coast side, darker band only where land 
+lies north > 2 v0: land north gives a dark band at rows 3-4, not a light band
+ FAIL  tests/rendering/waterBands.test.ts > water bands: lighter band on every coast side, darker band only where land 
+lies north > 2 v1: land north gives a dark band at rows 3-4, not a light band
+ FAIL  tests/rendering/waterBands.test.ts > water bands: lighter band on every coast side, darker band only where land 
+lies north > 0 v0: land north gives a dark band at rows 3-4, not a light band
+ FAIL  tests/rendering/waterBands.test.ts > water bands: lighter band on every coast side, darker band only where land 
+lies north > 0 v1: land north gives a dark band at rows 3-4, not a light band
+AssertionError: row 3 dark: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/waterBands.test.ts:38:52
+     36|       it(`${t} v${variant}: land north gives a dark band at rows 3-4, …
+     37|         const img = paintWater(t, edgeTo(N, T.GRASS), variant);
+     38|         expect(rowAll(img, 3, dark), 'row 3 dark').toBe(true);
+       |                                                    ^
+     39|         expect(rowAll(img, 4, dark), 'row 4 dark').toBe(true);
+     40|         expect(rowAll(img, 3, light), 'row 3 is not the light band').t…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  tests/rendering/waterBands.test.ts > water bands: lighter band on every coast side, darker band only where land 
+lies north > 2 v0: land south gives a light band at rows 27-28, never dark
+ FAIL  tests/rendering/waterBands.test.ts > water bands: lighter band on every coast side, darker band only where land 
+lies north > 2 v1: land south gives a light band at rows 27-28, never dark
+ FAIL  tests/rendering/waterBands.test.ts > water bands: lighter band on every coast side, darker band only where land 
+lies north > 0 v0: land south gives a light band at rows 27-28, never dark
+ FAIL  tests/rendering/waterBands.test.ts > water bands: lighter band on every coast side, darker band only where land 
+lies north > 0 v1: land south gives a light band at rows 27-28, never dark
+AssertionError: row d=3 light: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/waterBands.test.ts:45:63
+     43|       it(`${t} v${variant}: land south gives a light band at rows ${LA…
+     44|         const img = paintWater(t, edgeTo(S, T.GRASS), variant);
+     45|         expect(rowAll(img, LAST - 3, light), 'row d=3 light').toBe(tru…
+       |                                                               ^
+     46|         expect(rowAll(img, LAST - 4, light), 'row d=4 light').toBe(tru…
+     47|         expect(rowAll(img, LAST - 3, dark)).toBe(false);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  tests/rendering/waterBands.test.ts > water bands: lighter band on every coast side, darker band only where land 
+lies north > 2 v0: land east gives a light band at columns 27-28
+ FAIL  tests/rendering/waterBands.test.ts > water bands: lighter band on every coast side, darker band only where land 
+lies north > 2 v1: land east gives a light band at columns 27-28
+ FAIL  tests/rendering/waterBands.test.ts > water bands: lighter band on every coast side, darker band only where land 
+lies north > 0 v0: land east gives a light band at columns 27-28
+ FAIL  tests/rendering/waterBands.test.ts > water bands: lighter band on every coast side, darker band only where land 
+lies north > 0 v1: land east gives a light band at columns 27-28
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/waterBands.test.ts:53:46
+     51|       it(`${t} v${variant}: land east gives a light band at columns ${…
+     52|         const img = paintWater(t, edgeTo(E, T.GRASS), variant);
+     53|         expect(colAll(img, LAST - 3, light)).toBe(true);
+       |                                              ^
+     54|         expect(colAll(img, LAST - 4, light)).toBe(true);
+     55|         expect(colAll(img, LAST - 3, dark)).toBe(false);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ FAIL  tests/rendering/waterBands.test.ts > water bands: lighter band on every coast side, darker band only where land 
+lies north > 2 v0: land west gives a light band at columns 3-4, never dark
+ FAIL  tests/rendering/waterBands.test.ts > water bands: lighter band on every coast side, darker band only where land 
+lies north > 2 v1: land west gives a light band at columns 3-4, never dark
+ FAIL  tests/rendering/waterBands.test.ts > water bands: lighter band on every coast side, darker band only where land 
+lies north > 0 v0: land west gives a light band at columns 3-4, never dark
+ FAIL  tests/rendering/waterBands.test.ts > water bands: lighter band on every coast side, darker band only where land 
+lies north > 0 v1: land west gives a light band at columns 3-4, never dark
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
+
+ Test Files  2 failed (2)
+      Tests  21 failed | 8 passed (29)
+   Start at  16:29:22
+   Duration  1.24s (import 48%, transform 38%, tests 11%, worker 3%)
+
++ false
+
+ ❯ tests/rendering/waterBands.test.ts:60:39
+     58|       it(`${t} v${variant}: land west gives a light band at columns 3-…
+     59|         const img = paintWater(t, edgeTo(W, T.GRASS), variant);
+     60|         expect(colAll(img, 3, light)).toBe(true);
+       |                                       ^
+     61|         expect(colAll(img, 4, light)).toBe(true);
+     62|         expect(colAll(img, 3, dark)).toBe(false);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+ FAIL  tests/rendering/waterBands.test.ts > water bands: lighter band on every coast side, darker band only where land 
+lies north > 2: the bands sit past the foam (foam on row 0, bands start at row 3)
+ FAIL  tests/rendering/waterBands.test.ts > water bands: lighter band on every coast side, darker band only where land 
+lies north > 0: the bands sit past the foam (foam on row 0, bands start at row 3)
+AssertionError: dark band starts after foam: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/waterBands.test.ts:72:67
+     70|       for (let x = 0; x < CLOSE_PX; x++) if (foam.includes(rgb(img, x,…
+     71|       expect(foamPx, 'foam on the land edge').toBeGreaterThan(0);
+     72|       expect(rowAll(img, 3, dark), 'dark band starts after foam').toBe…
+       |                                                                   ^
+     73|     });
+     74|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯
+

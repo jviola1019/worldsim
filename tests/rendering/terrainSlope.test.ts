@@ -10,6 +10,10 @@ const FAMILIES = [
   { prefix: 'mtn.peak.', face: 't', lit: 'u', dark: 's', material: 'stone' as const },
   { prefix: 'mtn.snowpeak.', face: 't', lit: 'u', dark: 's', material: 'stone' as const },
   { prefix: 'mtn.hill.', face: 'j', lit: 'k', dark: 'i', material: 'grass' as const },
+  // volcano rock is the ash ramp (2 outline, 3, 4, 5); the face is its mid shade 4, so the dark step 3 is not the outline 2
+  { prefix: 'mtn.volcano', face: '4', lit: '5', dark: '3', material: 'ash' as const },
+  // the alien ramp is p (outline), P, Q, and a top shade with its own key; the face is Q, the dark step P (not p)
+  { prefix: 'mtn.alien.', face: 'Q', lit: 'Ж', dark: 'P', material: 'alien' as const },
 ];
 
 const lum = (hex: string) => { const [r, g, b] = hexToRgb(hex); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
@@ -24,6 +28,8 @@ describe('mountain and hill slope shading', () => {
       expect(mid, 'face colour is on the declared ramp').toBeGreaterThan(0);
       expect(PALETTE[fam.lit]).toBe(ramp[mid + 1]);
       expect(PALETTE[fam.dark]).toBe(ramp[mid - 1]);
+      // the outline is the darkest shade of the ramp (index 0); the dark step must not be it
+      expect(PALETTE[fam.dark], 'dark step is not the outline').not.toBe(ramp[0]);
     });
 
     it(`${fam.prefix}* has lit NW cells, dark SE cells and a dark contact row`, () => {

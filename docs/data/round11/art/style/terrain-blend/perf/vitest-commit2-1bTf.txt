@@ -1,0 +1,49 @@
+
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+(node:38832) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:40044) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:46328) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ tests/rendering/palette.test.ts (26 tests | 1 failed) 308ms
+   ❯ material ramps (style bible) (7)
+     × TERRAIN_MATERIAL_KEYS is exactly the ter/mtn/veg letters minus 0-7 44ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/palette.test.ts > material ramps (style bible) > TERRAIN_MATERIAL_KEYS is exactly the ter/mtn/veg letters minus 0-7
+AssertionError: expected [ 'A', 'B', 'C', 'F', 'G', 'H', …(29) ] to deeply equal [ 'A', 'B', 'C', 'F', 'G', 'H', …(30) ]
+
+- Expected
++ Received
+
+@@ -32,7 +32,6 @@
+    "u",
+    "w",
+    "x",
+    "y",
+    "z",
+-   "Ж",
+  ]
+
+ ❯ tests/rendering/palette.test.ts:101:47
+     99|     }
+    100|     const want = [...terrain].filter((k) => !'01234567'.includes(k)).s…
+    101|     expect([...TERRAIN_MATERIAL_KEYS].sort()).toEqual(want);
+       |                                               ^
+    102|   });
+    103|   it('every fx.* sprite rasterizes byte-identical to base (sha256 of r…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 138 passed (139)
+      Tests  1 failed | 1808 passed | 1 expected fail (1810)
+   Start at  16:32:48
+   Duration  807.69s (tests 92%, import 8%)
+
+    Isolate  139 workers spawned · ~1.23s startup each (spawn + environment, per file)
+             at least ~10.17s faster with isolate: false — reuses workers across files instead of one per file
+

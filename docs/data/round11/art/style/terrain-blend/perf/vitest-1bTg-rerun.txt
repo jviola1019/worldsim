@@ -1,0 +1,21 @@
+command: npx vitest run
+
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+(node:29324) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:17284) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:41992) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ Test Files  139 passed (139)
+      Tests  1809 passed | 1 expected fail (1810)
+   Start at  17:02:26
+   Duration  730.80s (tests 92%, import 8%)
+
+    Isolate  139 workers spawned · ~1.21s startup each (spawn + environment, per file)
+             at least ~10.01s faster with isolate: false — reuses workers across files instead of one per file
+
+
+harness note: the cmd wrapper wrote no exit line; the background task completed with exit code 0 (task bc7lndyua).

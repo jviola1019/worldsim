@@ -61,6 +61,7 @@ export const PALETTE: Readonly<Record<string, string>> = {
   p: '#3a2550',
   P: '#6b3f8f',
   Q: '#a77fcf',
+  Ж: '#c9aee6', // alien ramp top shade (the lit step over Q; alien mountains, style pass 1b-T)
   // skin tones
   S: '#f2c7a0',
   D: '#c78f63',
@@ -160,7 +161,7 @@ export const PALETTE: Readonly<Record<string, string>> = {
  * recolour may change ONLY these keys (the neutral keys are shared by design and stay as they are).
  * A test checks this list against the sprites.
  */
-export const TERRAIN_MATERIAL_KEYS: readonly string[] = ['A', 'B', 'C', 'F', 'G', 'H', 'K', 'O', 'P', 'Q', 'X', 'Y', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'w', 'x', 'y', 'z'];
+export const TERRAIN_MATERIAL_KEYS: readonly string[] = ['A', 'B', 'C', 'F', 'G', 'H', 'K', 'O', 'P', 'Q', 'X', 'Y', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'w', 'x', 'y', 'z', 'Ж'];
 
 export const TEAM_KEYS = ['T', 'U', 'V'] as const;
 
