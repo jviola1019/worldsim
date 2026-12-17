@@ -5,7 +5,7 @@
  * Corners blend on a radius. Pure and deterministic: the dither is hash3, never a random source or sim.rng.
  */
 import { hash3 } from '../../core/rng';
-import { TERRAIN, isWaterTerrain, type TerrainId } from '../../world/terrain';
+import { TERRAIN, TERRAIN_COUNT, isWaterTerrain, type TerrainId } from '../../world/terrain';
 import type { Material } from '../art/palette';
 import type { RgbaImage } from '../art/raster';
 import { CLOSE_PX, groupOf, materialOf, put, rampRgb, seedOf, tone, type Group, type Rgb } from './terrain';
@@ -36,13 +36,14 @@ export function edgeTo(mask: number, u: TerrainId): Edge {
   return { mask, across: DX.map((_, k) => (mask & (1 << k) ? u : null)) };
 }
 
-/** Deep water is its own edge group, so deep sea and the shallows get a border; the other terrains use groupOf. */
-function edgeGroupOf(t: TerrainId): Group {
-  const k = TERRAIN[t].key;
-  return k === 'DEEP' || k === 'OCEAN' ? 'deep' : groupOf(t);
-}
+/** Deep water is its own edge group, so deep sea and the shallows get a border; the other terrains use groupOf. One lookup per terrain, not per tile. */
+const EDGE_GROUP: readonly Group[] = Array.from({ length: TERRAIN_COUNT }, (_, t) => {
+  const k = TERRAIN[t as TerrainId].key;
+  return k === 'DEEP' || k === 'OCEAN' ? 'deep' : groupOf(t as TerrainId);
+});
+const edgeGroupOf = (t: TerrainId): Group => EDGE_GROUP[t];
 
-/** Off-map neighbours count as the same group, so the map border never gets an edge. */
+/** Off-map neighbours count as the same group, so the map border never gets an edge. Interior tiles return NO_EDGE (no allocation). */
 export function neighbourMask(terrain: Uint8Array, w: number, h: number, x: number, y: number): Edge {
   const g = edgeGroupOf(terrain[y * w + x] as TerrainId);
   let mask = 0;
@@ -57,7 +58,7 @@ export function neighbourMask(terrain: Uint8Array, w: number, h: number, x: numb
       across[k] = u;
     }
   }
-  return { mask, across };
+  return mask ? { mask, across } : NO_EDGE;
 }
 
 /**

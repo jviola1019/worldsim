@@ -9,12 +9,13 @@ import type { Sim } from '../sim/context';
 import { CHUNK, pollutionLook } from '../sim/context';
 import { TILE } from './camera';
 import type { Atlas } from './atlas';
-import { TERRAIN, T, isWaterTerrain, type TerrainId } from '../world/terrain';
+import { TERRAIN, TERRAIN_COUNT, T, isWaterTerrain, type TerrainId } from '../world/terrain';
 import { hash3 } from '../core/rng';
 import { BLDF, HAZARD } from '../world/tilemap';
 import { BUILDING_KEY_BY_ID, B } from '../civilizations/buildingTypes';
 import { overviewRgb } from './painters/terrain';
-import { midBorder, neighbourMask } from './painters/index';
+import { midBorder, neighbourMask, type Edge } from './painters/index';
+import { edgeCode } from './painters/edges';
 import { sportsVenueSprite, eraVenueSprite, airportSprite, portSprite, housingStyleForEthos, type Sport } from './art/select';
 import type { SportKey } from '../culture/sports';
 import { isDetailTile } from './cityBlocks';
@@ -38,6 +39,12 @@ export class TerrainLayer {
   dirty: Uint8Array;
   /** Per chunk: the render time (ms) of its last bake (Low's rebake wait, rebakeAllowed). */
   private bakedAt: Float64Array;
+  /** Mid-tier coast borders per terrain, by edge code and variant (pixel lists, no canvas per key). */
+  private readonly borders: Map<number, ReturnType<typeof midBorder>>[] = Array.from({ length: TERRAIN_COUNT }, () => new Map());
+  /** The chunk's border pixels, stamped once per bake (one putImageData, one drawImage). */
+  private readonly borderCanvas: HTMLCanvasElement;
+  private readonly borderCtx: CanvasRenderingContext2D;
+  private readonly borderPx: ImageData;
   overview: HTMLCanvasElement;
   private overviewData: ImageData;
   private overviewDirty = true;
@@ -67,6 +74,11 @@ export class TerrainLayer {
     this.overview.height = m.h;
     this.overviewData = this.overview.getContext('2d')!.createImageData(m.w, m.h);
     this.overviewZones = new ChunkSweep(this.cx * this.cy);
+    this.borderCanvas = document.createElement('canvas');
+    this.borderCanvas.width = this.borderCanvas.height = CHUNK * TILE;
+    // a CPU-side staging canvas: it is written with putImageData once per bake, and a GPU canvas would upload each time
+    this.borderCtx = this.borderCanvas.getContext('2d', { willReadFrequently: true })!;
+    this.borderPx = this.borderCtx.createImageData(CHUNK * TILE, CHUNK * TILE);
   }
 
   /** Pull dirty flags from the simulation; `onDirty` lets other layers follow the same changes. */
@@ -157,6 +169,32 @@ export class TerrainLayer {
     }
   }
 
+  /**
+   * Writes the tile's 8 px coast and foothill border into the chunk's overlay at (ox, oy). Border pixels are opaque ramp
+   * colours, so one putImageData and one drawImage per chunk give the same pixels as 64 fillRects per tile.
+   * Returns false when the tile has no border.
+   */
+  private stampBorder(t: TerrainId, edge: Edge, v: number, ox: number, oy: number): boolean {
+    const px = (this.borders[t].get(edgeCode(edge) * 3 + v) ?? this.cacheBorder(t, edge, v));
+    if (!px.length) return false;
+    const data = this.borderPx.data, row = CHUNK * TILE;
+    for (const p of px) {
+      const o = ((oy + p.y) * row + ox + p.x) * 4;
+      data[o] = p.c[0];
+      data[o + 1] = p.c[1];
+      data[o + 2] = p.c[2];
+      data[o + 3] = 255;
+    }
+    return true;
+  }
+
+  /** Computes a border once per (terrain, edge code, variant); edgeCode is injective (base 25 over 24 terrains). */
+  private cacheBorder(t: TerrainId, edge: Edge, v: number): ReturnType<typeof midBorder> {
+    const px = midBorder(t, edge, v);
+    this.borders[t].set(edgeCode(edge) * 3 + v, px);
+    return px;
+  }
+
   private drawChunk(k: number): void {
     const c = this.alloc(k);
     const ctx = c.getContext('2d')!;
@@ -168,6 +206,8 @@ export class TerrainLayer {
     const x1 = Math.min(m.w, x0 + CHUNK);
     const y1 = Math.min(m.h, y0 + CHUNK);
     const seed = 7;
+    this.borderPx.data.fill(0);
+    let stamped = false;
     // pass 1: ground
     for (let y = y0; y < y1; y++)
       for (let x = x0; x < x1; x++) {
@@ -204,11 +244,14 @@ export class TerrainLayer {
           }
         }
         // coast, sand band and foothill border: ramp-dithered pixels toward the terrain across (style pass 1b-T)
-        for (const p of midBorder(m.terrain[i] as TerrainId, neighbourMask(m.terrain, m.w, m.h, x, y), v)) {
-          ctx.fillStyle = `rgb(${p.c[0]},${p.c[1]},${p.c[2]})`;
-          ctx.fillRect(px + p.x, py + p.y, 1, 1);
-        }
+        const edge = neighbourMask(m.terrain, m.w, m.h, x, y);
+        if (edge.mask && this.stampBorder(m.terrain[i] as TerrainId, edge, v, (x - x0) * TILE, (y - y0) * TILE)) stamped = true;
       }
+    // the borders sit inside their own tiles and nothing later in pass 1 touches them, so one stamp here is the same pixels
+    if (stamped) {
+      this.borderCtx.putImageData(this.borderPx, 0, 0);
+      ctx.drawImage(this.borderCanvas, 0, PAD);
+    }
     // pass 2: rivers, roads, rails (line networks, networks.ts)
     const ops: NetOp[] = [];
     for (let y = y0; y < y1; y++)

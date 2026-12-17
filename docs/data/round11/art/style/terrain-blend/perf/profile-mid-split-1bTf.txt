@@ -1,0 +1,8 @@
+tilePx=8.4
+== cold-window-1 frames=218 p95=66.7 ms
+counters {"nm":293.9,"bf":690.9,"mb":26.9,"mbKeys":1912,"cv":301.5,"dr":657.5,"drN":90844,"bakeMs":4651.5,"chunks":924}
+pass-ms {"ground":30.9,"closeTier.draw":0,"overlay":6.4,"animated":1.9,"walkers":2,"traffic":0.7,"agents":0.2,"armies":0.4,"monsters":0.1,"weather":0.1,"fx":0.2,"marks":0.3,"screen":0.7}
+== warm-window-2 frames=216 p95=66.7 ms
+counters {"nm":284.7,"bf":540.7,"mb":12.8,"mbKeys":1018,"cv":172.8,"dr":649.9,"drN":94233,"bakeMs":4418.8,"chunks":920}
+pass-ms {"ground":33.7,"closeTier.draw":0,"overlay":6.8,"animated":1.8,"walkers":2,"traffic":0.7,"agents":0.1,"armies":0.4,"monsters":0.1,"weather":0.1,"fx":0.3,"marks":0.2,"screen":0.7}
+pageerrors=0 

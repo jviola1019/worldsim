@@ -1,0 +1,4 @@
+mid work p95 (n=16, df 15, T975 2.131): base 31.31 head 32.23 diff 0.91 95% t-int -0.06 to 1.89
+mid ground pass p95 (n=16, df 15, T975 2.131): base 21.84 head 23.07 diff 1.23 95% t-int 0.42 to 2.03
+close work p95 (n=16, df 15, T975 2.131): base 12.65 head 16.41 diff 3.76 95% t-int -0.99 to 8.52
+close bake p95 (n=16, df 15, T975 2.131): base 9.08 head 11.92 diff 2.84 95% t-int -4.75 to 10.42

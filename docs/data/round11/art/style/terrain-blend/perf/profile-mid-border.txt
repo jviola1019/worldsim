@@ -1,0 +1,4 @@
+map 256x256 tiles=65536 edged tiles=38824 border pixels=275098 reps=5
+(a) neighbourMask for all tiles: 44.9 ms per map pass
+(b) midBorder for all tiles (uncached): 6620.0 ms per map pass
+(c) midBorder with per-(terrain,edge,variant) cache: 1449.7 ms per map pass, 7994 keys

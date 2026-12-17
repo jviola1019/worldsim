@@ -1,0 +1,8 @@
+tilePx=8.4
+== cold-window-1 frames=289 p95=50.0 ms
+counters {"chunks":1224,"bakeMs":5410.6,"fill":7.7,"stamp":299.1,"put":1309.9,"draw":20.4,"nm":212.1,"drN":143170}
+pass-ms {"ground":24.5,"closeTier.draw":0,"overlay":5.9,"animated":2,"walkers":2.1,"traffic":0.7,"agents":0.1,"armies":0.4,"monsters":0.1,"weather":0.1,"fx":0.2,"marks":0.3,"screen":0.7}
+== warm-window-2 frames=291 p95=50.0 ms
+counters {"chunks":1232,"bakeMs":5499.6,"fill":7.5,"stamp":289.5,"put":1371.1,"draw":20.4,"nm":215.4,"drN":139485}
+pass-ms {"ground":25.3,"closeTier.draw":0,"overlay":6,"animated":1.6,"walkers":2.1,"traffic":0.7,"agents":0.1,"armies":0.5,"monsters":0.1,"weather":0.1,"fx":0.2,"marks":0.2,"screen":0.7}
+pageerrors=0 

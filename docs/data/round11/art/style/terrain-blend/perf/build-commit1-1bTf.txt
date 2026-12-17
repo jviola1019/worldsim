@@ -1,0 +1,3 @@
+﻿dist/assets/index-DdqR-WC_.js                                          1,006.41 kB │ gzip: 323.59 kB │ map: 3,415.04 kB
+✓ built in 1.36s
+build exit 0

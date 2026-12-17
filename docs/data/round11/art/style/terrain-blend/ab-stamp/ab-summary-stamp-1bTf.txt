@@ -1,0 +1,4 @@
+mid work p95: base mean 30.91 head mean 33.25 diff 2.34 95% t-int 0.66 to 4.01
+mid ground pass p95: base mean 21.60 head mean 24.30 diff 2.70 95% t-int 1.55 to 3.85
+close work p95: base mean 13.10 head mean 15.36 diff 2.26 95% t-int -2.45 to 6.98
+close bake p95: base mean 9.01 head mean 16.66 diff 7.65 95% t-int -1.90 to 17.20
