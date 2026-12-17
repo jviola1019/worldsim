@@ -54,3 +54,36 @@ Reading: the base alone spans 3.4 to 7.5 ms closeTier.draw p95 across identical 
 - Tests: `tests/rendering/{palette,closeArt,sprites}.test.ts`
 - Docs: `docs/design/STYLE-BIBLE.md` §2
 - Tool: `tools/housing-sheets.ts` (3x and 6x sheets)
+
+## Fix round 1: frame budget (N = 3 ms) and atlas check
+
+### Atlas pages and sprite area (`atlas-base-ed114e7.json`, `atlas-head-4d8d047.json`)
+Measured offline: the sprite registry (`ALL_SPRITES`, sheets = frames side by side) packed with the GL atlas's own `ShelfPacker` at the 2048 px page size (`spriteAtlas.ts`). No runtime logging was added.
+
+| | BASE ed114e7 | HEAD 4d8d047 |
+|---|---|---|
+| sprite sheets | 1217 | 1217 |
+| pages, all sheets | 1 | 1 |
+| total sheet area, all sprites | 269,866 px | 272,606 px (+2,740) |
+| housing sheets (104 ids) | 32,016 px | 34,756 px (+2,740) |
+
+The +2,740 px delta equals the size changes exactly: arcology 2 x 386, 16 apartments 16 x 35, 8 towers 8 x 176.
+
+Result: both trees fit all sprite sheets on one 2048 px page (about 6 % of a page). Neither page spill nor the per-page texture change in `quads.ts` flush applies to the static sprite set. The atlas hypothesis is not the cause.
+
+### Quieter n = 8 A/B (`tier-bench-{base,head}-fix1-p{1..8}.txt`, summary `ab-fix1-summary.txt`)
+Same bench as before (`desktop --gpu`, `BENCH_QUALITY=high`, WebGL on all 16 runs). Pairs alternate order (odd pairs base first). Nothing else ran on the machine during the runs.
+
+| Metric (close tier) | Paired diff, head minus base (mean) | 95 % CI (t, df 7) | Head higher in | BASE range (sd) | HEAD range (sd) |
+|---|---|---|---|---|---|
+| work p95 | +0.70 ms | −0.65 to +2.05 | 5 of 8 | 6.5–10.1 ms (1.30) | 6.8–10.7 ms (1.16) |
+| closeTier.draw p95 | +0.51 ms | −0.59 to +1.61 | 5 of 8 | 4.9–8.1 ms (1.05) | 4.9–8.0 ms (0.90) |
+
+Per-pair differences: work [+2.4, −1.1, +1.5, +1.3, −2.0, +2.2, +1.5, −0.2]; closeTier.draw [+2.1, −0.8, +0.7, +1.3, −1.1, +2.0, +0.9, −1.0].
+
+Conclusion (rule c, no fix applied): no difference detected at ±2.1 ms for work p95 and ±1.6 ms for closeTier.draw p95 (95 % CI upper bounds). The mean paired cost is +0.5 to +0.7 ms, with a mixed sign, so it does not reach the 3 ms budget. The earlier n = 3 result (+2.6 / +1.5 ms) was within run-to-run noise. Emulated desktop on one machine: not device testing.
+
+### Minors
+- Renamed the closeArt test to "housing: every composer home id has hand-drawn front and back".
+- `faceOf` (sprites.test.ts) keeps the palette rule, mid = ramp[floor(len/2)] (STYLE-BIBLE §2). An attempt to use each sprite's dominant key as the mid failed 34 sprites, because TIMBER_D's main colour is index 1. The gap is documented in the comment; the art was not changed, so the reviewed sheets still stand.
+- STYLE-BIBLE §2 bullet re-wrapped.

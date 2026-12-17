@@ -305,7 +305,10 @@ function materialOf(key: string): { name: string; i: number } | null {
 
 /**
  * The face of a sprite: the material ramp that holds the most of its non-outline body cells (frame 0). Its mid shade is
- * ramp[floor(len / 2)]; the lighter step is mid + 1 and the darker step is mid - 1. Returns null when no body cell is in a ramp.
+ * ramp[floor(len / 2)], the palette rule (STYLE-BIBLE §2), not the sprite's own Mat.m key. So the lighter step is mid + 1 and
+ * the darker step is mid - 1. Known gap: TIMBER_D (dark timber) uses Mat.m = 'b' (index 1) as its main face colour, one step
+ * below the palette mid 'c'; the check reads 'b' as its dark step and 'd' as its lit step. Returns null when no body cell
+ * is in a ramp.
  */
 function faceOf(def: Def): { name: string; len: number } | null {
   const counts = new Map<string, number>();

@@ -813,7 +813,7 @@ describe('housing: every hand-drawn housing sprite uses the soft cast and none u
 
 // Layer 1b ruling (housing): the generated lot.<kind> home sprites are only a fallback. Every home lot id the city layer
 // can produce must have both hand-drawn facings in the registry, so the fallback is never drawn at close zoom.
-describe('housing: the generated home lot sprites are never drawn (every home id the composer makes has both hand-drawn facings)', () => {
+describe('housing: every composer home id has hand-drawn front and back', () => {
   const sprites = ALL_SPRITES as Record<string, SpriteDef>;
   it('every home lot sprite the composer can request has a .front and a .back', () => {
     const ids = new Set<string>();

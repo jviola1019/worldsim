@@ -1,0 +1,17 @@
+pair 1 base exit=0
+pair 1 head exit=0
+pair 2 head exit=0
+pair 2 base exit=0
+pair 3 base exit=0
+pair 3 head exit=0
+pair 4 head exit=0
+pair 4 base exit=0
+pair 5 base exit=0
+pair 5 head exit=0
+pair 6 head exit=0
+pair 6 base exit=0
+pair 7 base exit=0
+pair 7 head exit=0
+pair 8 head exit=0
+pair 8 base exit=0
+done

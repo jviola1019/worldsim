@@ -1,0 +1,32 @@
+base 1 work=8.3 draw=5.9 selected=webgl
+selected=webgl
+base 2 work=7.9 draw=5.7 selected=webgl
+selected=webgl
+base 3 work=8.0 draw=6.0 selected=webgl
+selected=webgl
+base 4 work=6.9 draw=5.3 selected=webgl
+selected=webgl
+base 5 work=10.1 draw=7.1 selected=webgl
+selected=webgl
+base 6 work=6.5 draw=4.9 selected=webgl
+selected=webgl
+base 7 work=6.5 draw=5.4 selected=webgl
+selected=webgl
+base 8 work=9.3 draw=8.1 selected=webgl
+selected=webgl
+head 1 work=10.7 draw=8.0 selected=webgl
+selected=webgl
+head 2 work=6.8 draw=4.9 selected=webgl
+selected=webgl
+head 3 work=9.5 draw=6.7 selected=webgl
+selected=webgl
+head 4 work=8.2 draw=6.6 selected=webgl
+selected=webgl
+head 5 work=8.1 draw=6.0 selected=webgl
+selected=webgl
+head 6 work=8.7 draw=6.9 selected=webgl
+selected=webgl
+head 7 work=8.0 draw=6.3 selected=webgl
+selected=webgl
+head 8 work=9.1 draw=7.1 selected=webgl
+selected=webgl
