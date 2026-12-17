@@ -3,7 +3,7 @@
 // (render-only work does not touch the sim), so run once per build, each served on its own port:
 //   LABEL=before URL=http://localhost:4198/ ERA=3 node tools/style-palette-shots.mjs
 //   LABEL=after  URL=http://localhost:4197/ ERA=3 node tools/style-palette-shots.mjs
-// Writes docs/images/art/style/palette/<LABEL>-era<ERA>-<shot>.png for shot = mid, close, night, fire, damaged, and
+// Writes docs/images/art/style/<OUT>/<LABEL>-era<ERA>-<shot>.png (OUT=palette unless set) for shot = mid, close, night, fire, damaged, and
 // prints one `shot=<name> tile=<px> sha256=<hash of the canvas RGBA> file=<path>` line per shot.
 // The night shot is NOT a game feature: the game has no time-of-day tint yet (TINTS.night has no consumer). The tool
 // composites TINTS.night over the canvas with the same alpha, so it shows what the tint does to this town.
@@ -21,7 +21,9 @@ const era = process.env.ERA;
 if (!label || !era) { console.error('usage: LABEL=<before|after> ERA=<3|6|10> [SEED=city-blocks] URL=... node tools/style-palette-shots.mjs'); process.exit(2); }
 const SEED = process.env.SEED ?? 'city-blocks';
 const here = dirname(fileURLToPath(import.meta.url));
-const outDir = join(here, '..', 'docs', 'images', 'art', 'style', 'palette');
+// OUT names the evidence folder (default palette; the civic slice uses OUT=shade-civic).
+const OUT = process.env.OUT ?? 'palette';
+const outDir = join(here, '..', 'docs', 'images', 'art', 'style', OUT);
 mkdirSync(outDir, { recursive: true });
 const FRAME_MS = 1000 / 60;
 // night overlay: the TINTS.night entry (r, g, b, a) as the game would composite it
@@ -145,7 +147,7 @@ await page.mouse.click(vp.width / 2, vp.height / 2);
 await step(240);
 await grab('damaged');
 
-const dataDir = join(here, '..', 'docs', 'data', 'round11', 'art', 'style', 'palette');
+const dataDir = join(here, '..', 'docs', 'data', 'round11', 'art', 'style', OUT);
 mkdirSync(dataDir, { recursive: true });
 writeFileSync(join(dataDir, `shots-${label}-era${era}.txt`), results.join('\n') + '\n');
 console.log(`year=${y}`);

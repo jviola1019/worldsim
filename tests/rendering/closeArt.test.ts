@@ -12,7 +12,7 @@ import { BuildingSpriteIndex } from '../../src/rendering/art/select';
 import { ALL_SPRITES } from '../../src/rendering/art/index';
 import { BUILDING_KEYS, B, type BuildingKey } from '../../src/civilizations/buildingTypes';
 import { BUILDINGS } from '../../src/civilizations/buildings';
-import { outlineKeys, PALETTE, SHADOW_KEY } from '../../src/rendering/art/palette';
+import { outlineKeys, PALETTE, SHADOW_KEY, SHADOW_SOFT_KEY } from '../../src/rendering/art/palette';
 import { BLOCK, HOME_KINDS, composeBlock, type BlockContext, type BlockPlan, type Lot, type NeighbourKind, type StreetSeg } from '../../src/rendering/cityBlocks';
 import { TileMap } from '../../src/world/tilemap';
 import { CITY_LOT_SPRITES } from '../../src/rendering/art/city_lots';
@@ -537,10 +537,12 @@ describe('new buildings: close art has a front and a back for every tier, and th
   it('the fire entrance key is not the red trim key', () => {
     expect(CIVIC_ENTRANCE.FIRE_STATION).not.toBe('m');
   });
-  it('the plaza front has steps and the back has planters (and no entrance)', () => {
+  it('the plaza front has a shaded foot and the back has planters (and no entrance)', () => {
     for (const t of tiersOf('PLAZA')) {
       const f = sprites[`bld32.PLAZA.${t}.front`], b = sprites[`bld32.PLAZA.${t}.back`];
-      expect(f.frames[0].join('')).toContain('u');
+      // the front's foot is one shade step across the paving (the contact band), not the lit 'u' of the stone paver
+      const foot = f.frames[0][f.frames[0].length - 2];
+      expect(/(.)\1{9,}/.test(foot), `${t} front foot`).toBe(true);
       expect(b.frames[0].join('')).toContain('i');
     }
   });
@@ -579,10 +581,10 @@ describe('new buildings: close art has a front and a back for every tier, and th
       const def = sprites[`bld32.${key}.${t}.${f}`];
       if (!def) continue;
       for (const frame of def.frames) {
-        // the lowest row with body (not cast) cells; cast cells are shadow keys and are not body
+        // the lowest row with body (not cast) cells; cast cells (hard or soft) are shadow keys and are not body
         let bottom = -1;
-        frame.forEach((row, y) => { if ([...row].some((c) => c !== '.' && c !== SHADOW_KEY)) bottom = y; });
-        [...frame[bottom]].forEach((c) => { if (c !== '.' && c !== SHADOW_KEY && !outline.has(c)) problems.push(`${key}.${t}.${f}: '${c}' on the bottom edge`); });
+        frame.forEach((row, y) => { if ([...row].some((c) => c !== '.' && c !== SHADOW_KEY && c !== SHADOW_SOFT_KEY)) bottom = y; });
+        [...frame[bottom]].forEach((c) => { if (c !== '.' && c !== SHADOW_KEY && c !== SHADOW_SOFT_KEY && !outline.has(c)) problems.push(`${key}.${t}.${f}: '${c}' on the bottom edge`); });
       }
     }
     expect(problems).toEqual([]);
@@ -707,8 +709,8 @@ describe('industry, energy, military, transport and special: close art has a fro
       if (!def) continue;
       for (const frame of def.frames) {
         let bottom = -1;
-        frame.forEach((row, y) => { if ([...row].some((c) => c !== '.' && c !== SHADOW_KEY)) bottom = y; });
-        [...frame[bottom]].forEach((c) => { if (c !== '.' && c !== SHADOW_KEY && !outline.has(c)) problems.push(`${key}.${t}.${f}: '${c}' on the bottom edge`); });
+        frame.forEach((row, y) => { if ([...row].some((c) => c !== '.' && c !== SHADOW_KEY && c !== SHADOW_SOFT_KEY)) bottom = y; });
+        [...frame[bottom]].forEach((c) => { if (c !== '.' && c !== SHADOW_KEY && c !== SHADOW_SOFT_KEY && !outline.has(c)) problems.push(`${key}.${t}.${f}: '${c}' on the bottom edge`); });
       }
     }
     expect(problems).toEqual([]);

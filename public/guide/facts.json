@@ -1,19 +1,19 @@
 {
- "generated": "2026-12-16",
+ "generated": "2026-12-17",
  "totals": {
-  "srcFiles": 195,
-  "srcLines": 50386,
+  "srcFiles": 196,
+  "srcLines": 51753,
   "testFiles": 136,
-  "testCases": 1073
+  "testCases": 1142
  },
  "folders": [
   {
    "name": "rendering",
-   "files": 71,
-   "lines": 23378,
+   "files": 72,
+   "lines": 24745,
    "deps": {
     "world": 19,
-    "civilizations": 17,
+    "civilizations": 19,
     "sim": 27,
     "core": 15,
     "population": 1,
@@ -778,6 +778,12 @@
    "about": "Economic buildings: residential, food, extraction, industry, energy, commerce (bld.*)"
   },
   {
+   "path": "src/rendering/art/cast.ts",
+   "folder": "rendering",
+   "lines": 33,
+   "about": "The see-through cast of a close sprite (style pass layer 1b), shared by every family."
+  },
+  {
    "path": "src/rendering/art/characters.ts",
    "folder": "rendering",
    "lines": 1273,
@@ -792,25 +798,25 @@
   {
    "path": "src/rendering/art/close_civic.ts",
    "folder": "rendering",
-   "lines": 335,
+   "lines": 780,
    "about": "Close-zoom art for the seven new buildings (art sub-project 2, Task 8): bld32.<TYPE>.<tier>.<front|back> grids."
   },
   {
    "path": "src/rendering/art/close_housing.ts",
    "folder": "rendering",
-   "lines": 361,
-   "about": "Close-zoom housing art (art part 1, slice 1): hand-drawn grids for the home lots and the arcology."
+   "lines": 408,
+   "about": "Close-zoom housing art (art part 1, slice 1; hand shading, style pass layer 1b): hand-drawn grids for the home lots and the arcology."
   },
   {
    "path": "src/rendering/art/close_industry.ts",
    "folder": "rendering",
-   "lines": 7,
-   "about": "Close-zoom building art (art part 1): hand-drawn bld32.<TYPE>.<tier>.<facing> grids."
+   "lines": 646,
+   "about": "Close-zoom art for the food, extraction, industry, energy, military, transport and special types (art sub-project 2, Task 11): bld32.<TYPE>.<tier>.<front|back> grids for the 36 types the earlier slices did not draw."
   },
   {
    "path": "src/rendering/art/closeArt.ts",
    "folder": "rendering",
-   "lines": 156,
+   "lines": 194,
    "about": "Close-zoom art (art part 1): keys, facing, the hand-drawn fallback resolver and the style-bible lint."
   },
   {
@@ -840,7 +846,7 @@
   {
    "path": "src/rendering/art/palette.ts",
    "folder": "rendering",
-   "lines": 291,
+   "lines": 309,
    "about": "EPOCH master palette."
   },
   {
@@ -912,7 +918,7 @@
   {
    "path": "src/rendering/cityBlocks.ts",
    "folder": "rendering",
-   "lines": 511,
+   "lines": 658,
    "about": "Close-up city blocks (round 6)."
   },
   {
@@ -1913,7 +1919,7 @@
   },
   {
    "path": "tests/rendering/cityBlocks.test.ts",
-   "cases": 22,
+   "cases": 41,
    "about": "Round 6: close-up city blocks."
   },
   {
@@ -1928,7 +1934,7 @@
   },
   {
    "path": "tests/rendering/closeArt.test.ts",
-   "cases": 47,
+   "cases": 75,
    "about": "Art part 1, Task 1: close-art plumbing."
   },
   {
@@ -2003,7 +2009,7 @@
   },
   {
    "path": "tests/rendering/palette.test.ts",
-   "cases": 13,
+   "cases": 26,
    "about": "Round 6: nation colour on buildings becomes an accent (muted), so cities are not one flat hue."
   },
   {
@@ -2033,7 +2039,7 @@
   },
   {
    "path": "tests/rendering/sprites.test.ts",
-   "cases": 18,
+   "cases": 27,
    "about": ""
   },
   {
@@ -2304,8 +2310,13 @@
    "about": "Compare two sets of 1,000-year modernization runs (scripts/modernization.ts output)."
   },
   {
+   "path": "tools/city-block-shots.mjs",
+   "lines": 102,
+   "about": "Close-zoom city shots for the varied city blocks evidence (round 11 art, city-blocks task)."
+  },
+  {
    "path": "tools/contact-sheet.ts",
-   "lines": 344,
+   "lines": 345,
    "about": "Labelled contact sheet of EVERY registered sprite (all frames), grouped by family, for visual review of the pixel art."
   },
   {
@@ -2317,6 +2328,11 @@
    "path": "tools/design-metrics.mjs",
    "lines": 58,
    "about": "Design floors measured inside the page (round 6 design review), shared by tools/design-capture.mjs and tools/viewports.mjs."
+  },
+  {
+   "path": "tools/dev-place-render.ts",
+   "lines": 58,
+   "about": "Render-only: copy a grown save and place one building of a type on a free land tile inside a live capital's settlement, so the close-zoom art of a type the world never built can be shot."
   },
   {
    "path": "tools/export-sheets.ts",
@@ -2352,6 +2368,11 @@
    "path": "tools/hand-capture.mjs",
    "lines": 47,
    "about": "Round 10 addendum: capture the placing hand for the design review (descend, open and drop, landed), at 2x."
+  },
+  {
+   "path": "tools/housing-sheets.ts",
+   "lines": 78,
+   "about": "Housing (slice 1) and civic (slice 2) sprite sheets for the hand-shading evidence (style pass layer 1b)."
   },
   {
    "path": "tools/make-icons.ts",
@@ -2402,6 +2423,11 @@
    "path": "tools/screenshot.mjs",
    "lines": 39,
    "about": "Usage: node tools/screenshot.mjs [mode] ; serves dist via vite preview externally"
+  },
+  {
+   "path": "tools/style-palette-shots.mjs",
+   "lines": 154,
+   "about": "Palette before/after shots for the style pass, layer 1 (2026-12-16)."
   },
   {
    "path": "tools/viewports.mjs",

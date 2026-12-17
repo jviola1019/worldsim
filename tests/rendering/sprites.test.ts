@@ -327,19 +327,21 @@ function specProblems(name: string, s: Spec): string[] {
   return out;
 }
 
+/** The housing wall and roof specs (slice 1). */
+const HOUSING_POOL = [...Object.entries(HOUSING_SPECS.mats), ...Object.entries(HOUSING_SPECS.roofs)] as [string, Spec][];
+
 /** The wall and roof specs a sprite is built from: those whose outline, hi and deep keys all appear in its frame 0. */
-function specsIn(def: Def): [string, Spec][] {
+function specsIn(def: Def, pool: [string, Spec][] = HOUSING_POOL): [string, Spec][] {
   const present = new Set(def.frames[0].join(''));
-  const all = [...Object.entries(HOUSING_SPECS.mats), ...Object.entries(HOUSING_SPECS.roofs)] as [string, Spec][];
-  return all.filter(([, s]) => present.has(s.e ?? s.o!) && present.has(s.hi) && present.has(s.deep));
+  return pool.filter(([, s]) => present.has(s.e ?? s.o!) && present.has(s.hi) && present.has(s.deep));
 }
 
 /** The pixel problems of one sprite against each spec it is built from: m painted, hi on a top-left edge, deep on a bottom-right edge. */
-function paintProblems(id: string, def: Def): string[] {
+function paintProblems(id: string, def: Def, pool: [string, Spec][] = HOUSING_POOL): string[] {
   const rows = def.frames[0];
   const cell = (y: number, x: number) => (y >= 0 && y < rows.length ? rows[y][x] ?? '.' : '.');
   const out: string[] = [];
-  for (const [name, s] of specsIn(def)) {
+  for (const [name, s] of specsIn(def, pool)) {
     if (!rows.join('').includes(s.m)) out.push(`${id}: ${name} does not paint its declared m ${s.m}`);
     let lit = false, dark = false;
     for (let y = 0; y < rows.length; y++) for (let x = 0; x < rows[y].length; x++) {
@@ -421,3 +423,51 @@ describe('housing: hand shading, the see-through cast and the contact band (styl
     expect(problems).toEqual([]);
   });
 });
+
+// ---- Style pass layer 1b, slice 2 (civic and commerce): hand shading per face, the soft cast and the contact band
+import { CIVIC_SPECS, CLOSE_CIVIC_SPRITES } from '../../src/rendering/art/close_civic';
+
+const CIVIC_POOL = Object.entries(CIVIC_SPECS.mats).map(([n, mt]) => [n, { o: mt.o, m: mt.w, hi: mt.l, deep: mt.d }] as [string, Spec]);
+const CIVIC = Object.keys(CLOSE_CIVIC_SPRITES).sort();
+const CIVIC_FRAME0 = (id: string) => ((ALL_SPRITES as Record<string, Def>)[id].frames[0]).join('');
+
+describe('civic: hand shading, the see-through cast and the contact band (style pass layer 1b, slice 2)', () => {
+  it('finds every civic and commerce sprite (146 ids, both facings)', () => {
+    expect(CIVIC.length).toBe(146);
+    expect(CIVIC.every((id) => id in ALL_SPRITES)).toBe(true);
+  });
+  it('every civic material spec has its declared steps: hi one above w, deep one below, the outline the darkest', () => {
+    expect(CIVIC_POOL.length).toBe(9); // non-vacuous
+    const problems = CIVIC_POOL.flatMap(([name, s]) => specProblems(name, s));
+    expect(problems).toEqual([]);
+  });
+  it('every civic sprite paints the declared w of each spec it uses, with hi on a top-left edge and deep on a bottom-right edge', () => {
+    const problems: string[] = [];
+    let withSpec = 0;
+    for (const id of CIVIC) {
+      const def = (ALL_SPRITES as Record<string, Def>)[id];
+      if (specsIn(def, CIVIC_POOL).length > 0) withSpec++;
+      problems.push(...paintProblems(id, def, CIVIC_POOL));
+    }
+    expect(withSpec).toBe(CIVIC.length); // non-vacuous: every sprite matched at least one spec
+    expect(problems).toEqual([]);
+  });
+  it('every civic sprite has a contact band: at least half its body cells above the plinth are the darkest two shades', () => {
+    const problems: string[] = [];
+    let measured = 0;
+    for (const id of CIVIC) {
+      const r = contactProblems(id, (ALL_SPRITES as Record<string, Def>)[id]);
+      if (r.cells > 0) measured++;
+      problems.push(...r.problems);
+    }
+    expect(measured).toBe(CIVIC.length); // non-vacuous
+    expect(problems).toEqual([]);
+  });
+  it('every civic sprite uses the soft cast and none uses the hard key (count guard: all 146)', () => {
+    const soft = CIVIC.filter((id) => CIVIC_FRAME0(id).includes(SOFT_KEY));
+    const hard = CIVIC.filter((id) => CIVIC_FRAME0(id).includes(HARD_KEY));
+    expect(soft.length).toBe(CIVIC.length);
+    expect(hard).toEqual([]);
+  });
+});
+

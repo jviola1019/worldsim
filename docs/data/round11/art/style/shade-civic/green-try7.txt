@@ -1,0 +1,75 @@
+﻿
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/closeArt.test.ts (314 tests | 1 failed) 1237ms
+   ❯ civic and commerce: close art has a front and a back for every tier, and each passes the lint (22)
+     × the front has its entrance and the back has none, for every civic type 22ms
+ ❯ tests/rendering/sprites.test.ts (27 tests | 1 failed) 438ms
+   ❯ civic: hand shading, the see-through cast and the contact band (style pass layer 1b, slice 2) (5)
+     × every civic sprite paints the declared w of each spec it uses, with hi on a top-left edge and deep on a bottom-right edge 30ms
+node.exe : 
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > civic and commerce: close art has a front and a back for every tier, and 
+each passes the lint > the front has its entrance and the back has none, for every civic type
+AssertionError: expected [ …(2) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "SCHOOL.4: the front has no 'K' entrance cells",
++   "SCHOOL.6: the front has no 'K' entrance cells",
++ ]
+
+ ❯ tests/rendering/closeArt.test.ts:474:22
+    472|       }
+    473|     }
+    474|     expect(problems).toEqual([]);
+       |                      ^
+    475|   });
+    476|   it('blue glass only on the office and on the tier-7 lab (no glass ke…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/rendering/sprites.test.ts > civic: hand shading, the see-through cast and the contact band (style pass 
+layer 1b, slice 2) > every civic sprite paints the declared w of each spec it uses, with hi on a top-left edge and 
+deep on a bottom-right edge
+AssertionError: expected [ …(6) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "bld32.MINT.4.back: BRICK does not paint its declared m <",
++   "bld32.MINT.4.front: BRICK does not paint its declared m <",
++   "bld32.MINT.5.back: BRICK does not paint its declared m <",
++   "bld32.MINT.5.front: BRICK does not paint its declared m <",
++   "bld32.MINT.6.back: BRICK does not paint its declared m <",
++   "bld32.MINT.6.front: BRICK does not paint its declared m <",
++ ]
+
+ ❯ tests/rendering/sprites.test.ts:453:22
+    451|     }
+    452|     expect(withSpec).toBe(CIVIC.length); // non-vacuous: every sprite …
+    453|     expect(problems).toEqual([]);
+       |                      ^
+    454|   });
+    455|   it('every civic sprite has a contact band: at least half its body ce…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 1 passed (3)
+      Tests  2 failed | 365 passed (367)
+   Start at  11:34:51
+   Duration  4.15s (import 58%, tests 25%, transform 17%, worker 1%)
+

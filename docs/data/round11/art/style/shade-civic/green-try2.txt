@@ -1,0 +1,40 @@
+﻿
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/closeArt.test.ts (0 test)
+ ❯ tests/rendering/palette.test.ts (0 test)
+ ❯ tests/rendering/sprites.test.ts (0 test)
+node.exe : 
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯ Failed Suites 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/closeArt.test.ts [ tests/rendering/closeArt.test.ts ]
+ FAIL  tests/rendering/palette.test.ts [ tests/rendering/palette.test.ts ]
+ FAIL  tests/rendering/sprites.test.ts [ tests/rendering/sprites.test.ts ]
+RangeError: Invalid count value: -1
+ ❯ src/rendering/art/close_civic.ts:425:16
+    423|   return rows.map((r) => {
+    424|     const left = Math.floor((W - r.length) / 2);
+    425|     return '.'.repeat(left) + r + '.'.repeat(W - r.length - left);
+       |                ^
+    426|   });
+    427| }
+ ❯ centre src/rendering/art/close_civic.ts:423:15
+ ❯ temple src/rendering/art/close_civic.ts:516:24
+ ❯ src/rendering/art/close_civic.ts:709:35
+ ❯ civicFaces src/rendering/art/close_civic.ts:708:30
+ ❯ src/rendering/art/close_civic.ts:741:6
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  no tests
+   Start at  11:28:17
+   Duration  1.17s (worker 96%, environment 4%)
+

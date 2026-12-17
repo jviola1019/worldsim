@@ -1,0 +1,43 @@
+
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+(node:34416) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:24440) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:45844) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ tests/ui/guide.test.ts (3 tests | 1 failed) 151ms
+   ❯ the code guide page (3)
+     × its facts match the code (file count and every source file described) 92ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/ui/guide.test.ts > the code guide page > its facts match the code (file count and every source file described)
+AssertionError: run node tools/guide-facts.mjs: expected 195 to be 196 // Object.is equality
+
+- Expected
++ Received
+
+- 196
++ 195
+
+ ❯ tests/ui/guide.test.ts:26:69
+     24|     const facts = JSON.parse(readFileSync('public/guide/facts.json', '…
+     25|     const src = walk('src').filter((f) => /\.(ts|tsx)$/.test(f));
+     26|     expect(facts.totals.srcFiles, 'run node tools/guide-facts.mjs').to…
+       |                                                                     ^
+     27|     const listed = new Set(facts.files.map((f: { path: string }) => f.…
+     28|     for (const f of src) expect(listed.has(f), f).toBe(true);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 135 passed (136)
+      Tests  1 failed | 1757 passed | 1 expected fail (1759)
+   Start at  11:36:44
+   Duration  668.21s (tests 91%, import 9%)
+
+    Isolate  136 workers spawned · ~1.50s startup each (spawn + environment, per file)
+             at least ~12.09s faster with isolate: false — reuses workers across files instead of one per file
+

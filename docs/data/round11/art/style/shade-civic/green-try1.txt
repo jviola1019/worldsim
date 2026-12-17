@@ -1,0 +1,805 @@
+﻿
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/closeArt.test.ts (314 tests | 5 failed) 1278ms
+   ❯ registry: close art passes the style lint and the facing rules (4)
+     × every close-art sprite passes the lint with its site limits 214ms
+   ❯ civic and commerce: close art has a front and a back for every tier, and each passes the lint (22)
+     × each passes lintCloseSprite directly, at its site limits (every tier, both facings) 112ms
+   ❯ new buildings: close art has a front and a back for every tier, and the faces differ (16)
+     × the front has its entrance and the back has none (the foot: the transom and the rows to the plinth) 3ms
+     × no lit pixel on the bottom edge: the lowest body row holds only outline keys 8ms
+   ❯ industry, energy, military, transport and special: close art has a front and a back for every tier, and each passes the lint (46)
+     × the 2-tile entrances sit on a building wall row: the cells either side of the door on its bottom row are wall keys 3ms
+ ❯ tests/rendering/sprites.test.ts (27 tests | 2 failed) 437ms
+   ❯ civic: hand shading, the see-through cast and the contact band (style pass layer 1b, slice 2) (5)
+     × every civic sprite paints the declared w of each spec it uses, with hi on a top-left edge and deep on a bottom-right edge 27ms
+     × every civic sprite has a contact band: at least half its body cells above the plinth are the darkest two shades 31ms
+node.exe : 
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > registry: close art passes the style lint and the facing rules > every 
+close-art sprite passes the lint with its site limits
+AssertionError: expected [ …(6) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "bld32.TEMPLE.3.front: an edge pixel is not an outline or shadow key (use the darkest ramp shade)",
++   "bld32.TEMPLE.3.back: an edge pixel is not an outline or shadow key (use the darkest ramp shade)",
++   "bld32.TEMPLE.4.front: an edge pixel is not an outline or shadow key (use the darkest ramp shade)",
++   "bld32.TEMPLE.4.back: an edge pixel is not an outline or shadow key (use the darkest ramp shade)",
++   "bld32.TEMPLE.6.front: an edge pixel is not an outline or shadow key (use the darkest ramp shade)",
++   "bld32.TEMPLE.6.back: an edge pixel is not an outline or shadow key (use the darkest ramp shade)",
++ ]
+
+ ❯ tests/rendering/closeArt.test.ts:340:22
+    338|     const problems: string[] = [];
+    339|     for (const id of ids) problems.push(...lintCloseSprite(id, sprites…
+    340|     expect(problems).toEqual([]);
+       |                      ^
+    341|   });
+    342|   it('no front and back pair is a mirror of the other', () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > civic and commerce: close art has a front and a back for every tier, and 
+each passes the lint > each passes lintCloseSprite directly, at its site limits (every tier, both facings)
+AssertionError: TEMPLE: expected [ …(6) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "bld32.TEMPLE.3.front: an edge pixel is not an outline or shadow key (use the darkest ramp shade)",
++   "bld32.TEMPLE.3.back: an edge pixel is not an outline or shadow key (use the darkest ramp shade)",
++   "bld32.TEMPLE.4.front: an edge pixel is not an outline or shadow key (use the darkest ramp shade)",
++   "bld32.TEMPLE.4.back: an edge pixel is not an outline or shadow key (use the darkest ramp shade)",
++   "bld32.TEMPLE.6.front: an edge pixel is not an outline or shadow key (use the darkest ramp shade)",
++   "bld32.TEMPLE.6.back: an edge pixel is not an outline or shadow key (use the darkest ramp shade)",
++ ]
+
+ ❯ tests/rendering/closeArt.test.ts:458:29
+    456|         problems.push(...lintCloseSprite(id, sprites[id], limitsFor(id…
+    457|       }
+    458|       expect(problems, key).toEqual([]);
+       |                             ^
+    459|     }
+    460|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > new buildings: close art has a front and a back for every tier, and the 
+faces differ > the front has its entrance and the back has none (the foot: the transom and the rows to the plinth)
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "GUILD_HALL.3: the back has 'b' entrance cells",
++ ]
+
+ ❯ tests/rendering/closeArt.test.ts:523:22
+    521|       }
+    522|     }
+    523|     expect(problems).toEqual([]);
+       |                      ^
+    524|   });
+    525|   it('police 7 is masonry with a flag and no window columns; exchange …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > new buildings: close art has a front and a back for every tier, and the 
+faces differ > no lit pixel on the bottom edge: the lowest body row holds only outline keys
+AssertionError: expected [ …(538) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "FIRE_STATION.5.front: '¤' on the bottom edge",
++   "FIRE_STATION.5.front: '¤' on the bottom edge",
++   "FIRE_STATION.5.front: '¤' on the bottom edge",
++   "FIRE_STATION.5.front: '¤' on the bottom edge",
++   "FIRE_STATION.5.front: '¤' on the bottom edge",
++   "FIRE_STATION.5.front: '¤' on the bottom edge",
++   "FIRE_STATION.5.front: '¤' on the bottom edge",
++   "FIRE_STATION.5.front: '¤' on the bottom edge",
++   "FIRE_STATION.5.front: '¤' on the bottom edge",
++   "FIRE_STATION.5.front: '¤' on the bottom edge",
++   "FIRE_STATION.5.front: '¤' on the bottom edge",
++   "FIRE_STATION.5.back: '¤' on the bottom edge",
++   "FIRE_STATION.5.back: '¤' on the bottom edge",
++   "FIRE_STATION.5.back: '¤' on the bottom edge",
++   "FIRE_STATION.5.back: '¤' on the bottom edge",
++   "FIRE_STATION.5.back: '¤' on the bottom edge",
++   "FIRE_STATION.5.back: '¤' on the bottom edge",
++   "FIRE_STATION.5.back: '¤' on the bottom edge",
++   "FIRE_STATION.5.back: '¤' on the bottom edge",
++   "FIRE_STATION.5.back: '¤' on the bottom edge",
++   "FIRE_STATION.5.back: '¤' on the bottom edge",
++   "FIRE_STATION.5.back: '¤' on the bottom edge",
++   "FIRE_STATION.6.front: '¤' on the bottom edge",
++   "FIRE_STATION.6.front: '¤' on the bottom edge",
++   "FIRE_STATION.6.front: '¤' on the bottom edge",
++   "FIRE_STATION.6.front: '¤' on the bottom edge",
++   "FIRE_STATION.6.front: '¤' on the bottom edge",
++   "FIRE_STATION.6.front: '¤' on the bottom edge",
++   "FIRE_STATION.6.front: '¤' on the bottom edge",
++   "FIRE_STATION.6.front: '¤' on the bottom edge",
++   "FIRE_STATION.6.front: '¤' on the bottom edge",
++   "FIRE_STATION.6.front: '¤' on the bottom edge",
++   "FIRE_STATION.6.front: '¤' on the bottom edge",
++   "FIRE_STATION.6.back: '¤' on the bottom edge",
++   "FIRE_STATION.6.back: '¤' on the bottom edge",
++   "FIRE_STATION.6.back: '¤' on the bottom edge",
++   "FIRE_STATION.6.back: '¤' on the bottom edge",
++   "FIRE_STATION.6.back: '¤' on the bottom edge",
++   "FIRE_STATION.6.back: '¤' on the bottom edge",
++   "FIRE_STATION.6.back: '¤' on the bottom edge",
++   "FIRE_STATION.6.back: '¤' on the bottom edge",
++   "FIRE_STATION.6.back: '¤' on the bottom edge",
++   "FIRE_STATION.6.back: '¤' on the bottom edge",
++   "FIRE_STATION.6.back: '¤' on the bottom edge",
++   "FIRE_STATION.7.front: '¤' on the bottom edge",
++   "FIRE_STATION.7.front: '¤' on the bottom edge",
++   "FIRE_STATION.7.front: '¤' on the bottom edge",
++   "FIRE_STATION.7.front: '¤' on the bottom edge",
++   "FIRE_STATION.7.front: '¤' on the bottom edge",
++   "FIRE_STATION.7.front: '¤' on the bottom edge",
++   "FIRE_STATION.7.front: '¤' on the bottom edge",
++   "FIRE_STATION.7.front: '¤' on the bottom edge",
++   "FIRE_STATION.7.front: '¤' on the bottom edge",
++   "FIRE_STATION.7.front: '¤' on the bottom edge",
++   "FIRE_STATION.7.front: '¤' on the bottom edge",
++   "FIRE_STATION.7.back: '¤' on the bottom edge",
++   "FIRE_STATION.7.back: '¤' on the bottom edge",
++   "FIRE_STATION.7.back: '¤' on the bottom edge",
++   "FIRE_STATION.7.back: '¤' on the bottom edge",
++   "FIRE_STATION.7.back: '¤' on the bottom edge",
++   "FIRE_STATION.7.back: '¤' on the bottom edge",
++   "FIRE_STATION.7.back: '¤' on the bottom edge",
++   "FIRE_STATION.7.back: '¤' on the bottom edge",
++   "FIRE_STATION.7.back: '¤' on the bottom edge",
++   "FIRE_STATION.7.back: '¤' on the bottom edge",
++   "FIRE_STATION.7.back: '¤' on the bottom edge",
++   "POLICE_STATION.5.front: '¤' on the bottom edge",
++   "POLICE_STATION.5.front: '¤' on the bottom edge",
++   "POLICE_STATION.5.front: '¤' on the bottom edge",
++   "POLICE_STATION.5.front: '¤' on the bottom edge",
++   "POLICE_STATION.5.front: '¤' on the bottom edge",
++   "POLICE_STATION.5.front: '¤' on the bottom edge",
++   "POLICE_STATION.5.front: '¤' on the bottom edge",
++   "POLICE_STATION.5.front: '¤' on the bottom edge",
++   "POLICE_STATION.5.front: '¤' on the bottom edge",
++   "POLICE_STATION.5.front: '¤' on the bottom edge",
++   "POLICE_STATION.5.front: '¤' on the bottom edge",
++   "POLICE_STATION.5.back: '¤' on the bottom edge",
++   "POLICE_STATION.5.back: '¤' on the bottom edge",
++   "POLICE_STATION.5.back: '¤' on the bottom edge",
++   "POLICE_STATION.5.back: '¤' on the bottom edge",
++   "POLICE_STATION.5.back: '¤' on the bottom edge",
++   "POLICE_STATION.5.back: '¤' on the bottom edge",
++   "POLICE_STATION.5.back: '¤' on the bottom edge",
++   "POLICE_STATION.5.back: '¤' on the bottom edge",
++   "POLICE_STATION.5.back: '¤' on the bottom edge",
++   "POLICE_STATION.5.back: '¤' on the bottom edge",
++   "POLICE_STATION.5.back: '¤' on the bottom edge",
++   "POLICE_STATION.6.front: '¤' on the bottom edge",
++   "POLICE_STATION.6.front: '¤' on the bottom edge",
++   "POLICE_STATION.6.front: '¤' on the bottom edge",
++   "POLICE_STATION.6.front: '¤' on the bottom edge",
++   "POLICE_STATION.6.front: '¤' on the bottom edge",
++   "POLICE_STATION.6.front: '¤' on the bottom edge",
++   "POLICE_STATION.6.front: '¤' on the bottom edge",
++   "POLICE_STATION.6.front: '¤' on the bottom edge",
++   "POLICE_STATION.6.front: '¤' on the bottom edge",
++   "POLICE_STATION.6.front: '¤' on the bottom edge",
++   "POLICE_STATION.6.back: '¤' on the bottom edge",
++   "POLICE_STATION.6.back: '¤' on the bottom edge",
++   "POLICE_STATION.6.back: '¤' on the bottom edge",
++   "POLICE_STATION.6.back: '¤' on the bottom edge",
++   "POLICE_STATION.6.back: '¤' on the bottom edge",
++   "POLICE_STATION.6.back: '¤' on the bottom edge",
++   "POLICE_STATION.6.back: '¤' on the bottom edge",
++   "POLICE_STATION.6.back: '¤' on the bottom edge",
++   "POLICE_STATION.6.back: '¤' on the bottom edge",
++   "POLICE_STATION.6.back: '¤' on the bottom edge",
++   "POLICE_STATION.7.front: '¤' on the bottom edge",
++   "POLICE_STATION.7.front: '¤' on the bottom edge",
++   "POLICE_STATION.7.front: '¤' on the bottom edge",
++   "POLICE_STATION.7.front: '¤' on the bottom edge",
++   "POLICE_STATION.7.front: '¤' on the bottom edge",
++   "POLICE_STATION.7.front: '¤' on the bottom edge",
++   "POLICE_STATION.7.front: '¤' on the bottom edge",
++   "POLICE_STATION.7.front: '¤' on the bottom edge",
++   "POLICE_STATION.7.front: '¤' on the bottom edge",
++   "POLICE_STATION.7.back: '¤' on the bottom edge",
++   "POLICE_STATION.7.back: '¤' on the bottom edge",
++   "POLICE_STATION.7.back: '¤' on the bottom edge",
++   "POLICE_STATION.7.back: '¤' on the bottom edge",
++   "POLICE_STATION.7.back: '¤' on the bottom edge",
++   "POLICE_STATION.7.back: '¤' on the bottom edge",
++   "POLICE_STATION.7.back: '¤' on the bottom edge",
++   "POLICE_STATION.7.back: '¤' on the bottom edge",
++   "POLICE_STATION.7.back: '¤' on the bottom edge",
++   "LIGHTHOUSE.2.front: '¤' on the bottom edge",
++   "LIGHTHOUSE.2.front: '¤' on the bottom edge",
++   "LIGHTHOUSE.2.front: '¤' on the bottom edge",
++   "LIGHTHOUSE.2.front: '¤' on the bottom edge",
++   "LIGHTHOUSE.2.front: '¤' on the bottom edge",
++   "LIGHTHOUSE.2.front: '¤' on the bottom edge",
++   "LIGHTHOUSE.2.front: '¤' on the bottom edge",
++   "LIGHTHOUSE.2.front: '¤' on the bottom edge",
++   "LIGHTHOUSE.2.front: '¤' on the bottom edge",
++   "LIGHTHOUSE.2.back: '¤' on the bottom edge",
++   "LIGHTHOUSE.2.back: '¤' on the bottom edge",
++   "LIGHTHOUSE.2.back: '¤' on the bottom edge",
++   "LIGHTHOUSE.2.back: '¤' on the bottom edge",
++   "LIGHTHOUSE.2.back: '¤' on the bottom edge",
++   "LIGHTHOUSE.2.back: '¤' on the bottom edge",
++   "LIGHTHOUSE.2.back: '¤' on the bottom edge",
++   "LIGHTHOUSE.2.back: '¤' on the bottom edge",
++   "LIGHTHOUSE.2.back: '¤' on the bottom edge",
++   "LIGHTHOUSE.4.front: '¤' on the bottom edge",
++   "LIGHTHOUSE.4.front: '¤' on the bottom edge",
++   "LIGHTHOUSE.4.front: '¤' on the bottom edge",
++   "LIGHTHOUSE.4.front: '¤' on the bottom edge",
++   "LIGHTHOUSE.4.front: '¤' on the bottom edge",
++   "LIGHTHOUSE.4.front: '¤' on the bottom edge",
++   "LIGHTHOUSE.4.front: '¤' on the bottom edge",
++   "LIGHTHOUSE.4.front: '¤' on the bottom edge",
++   "LIGHTHOUSE.4.front: '¤' on the bottom edge",
++   "LIGHTHOUSE.4.back: '¤' on the bottom edge",
++   "LIGHTHOUSE.4.back: '¤' on the bottom edge",
++   "LIGHTHOUSE.4.back: '¤' on the bottom edge",
++   "LIGHTHOUSE.4.back: '¤' on the bottom edge",
++   "LIGHTHOUSE.4.back: '¤' on the bottom edge",
++   "LIGHTHOUSE.4.back: '¤' on the bottom edge",
++   "LIGHTHOUSE.4.back: '¤' on the bottom edge",
++   "LIGHTHOUSE.4.back: '¤' on the bottom edge",
++   "LIGHTHOUSE.4.back: '¤' on the bottom edge",
++   "LIGHTHOUSE.5.front: '¤' on the bottom edge",
++   "LIGHTHOUSE.5.front: '¤' on the bottom edge",
++   "LIGHTHOUSE.5.front: '¤' on the bottom edge",
++   "LIGHTHOUSE.5.front: '¤' on the bottom edge",
++   "LIGHTHOUSE.5.front: '¤' on the bottom edge",
++   "LIGHTHOUSE.5.front: '¤' on the bottom edge",
++   "LIGHTHOUSE.5.front: '¤' on the bottom edge",
++   "LIGHTHOUSE.5.front: '¤' on the bottom edge",
++   "LIGHTHOUSE.5.front: '¤' on the bottom edge",
++   "LIGHTHOUSE.5.back: '¤' on the bottom edge",
++   "LIGHTHOUSE.5.back: '¤' on the bottom edge",
++   "LIGHTHOUSE.5.back: '¤' on the bottom edge",
++   "LIGHTHOUSE.5.back: '¤' on the bottom edge",
++   "LIGHTHOUSE.5.back: '¤' on the bottom edge",
++   "LIGHTHOUSE.5.back: '¤' on the bottom edge",
++   "LIGHTHOUSE.5.back: '¤' on the bottom edge",
++   "LIGHTHOUSE.5.back: '¤' on the bottom edge",
++   "LIGHTHOUSE.5.back: '¤' on the bottom edge",
++   "LIGHTHOUSE.6.front: '¤' on the bottom edge",
++   "LIGHTHOUSE.6.front: '¤' on the bottom edge",
++   "LIGHTHOUSE.6.front: '¤' on the bottom edge",
++   "LIGHTHOUSE.6.front: '¤' on the bottom edge",
++   "LIGHTHOUSE.6.front: '¤' on the bottom edge",
++   "LIGHTHOUSE.6.front: '¤' on the bottom edge",
++   "LIGHTHOUSE.6.front: '¤' on the bottom edge",
++   "LIGHTHOUSE.6.front: '¤' on the bottom edge",
++   "LIGHTHOUSE.6.front: '¤' on the bottom edge",
++   "LIGHTHOUSE.6.back: '¤' on the bottom edge",
++   "LIGHTHOUSE.6.back: '¤' on the bottom edge",
++   "LIGHTHOUSE.6.back: '¤' on the bottom edge",
++   "LIGHTHOUSE.6.back: '¤' on the bottom edge",
++   "LIGHTHOUSE.6.back: '¤' on the bottom edge",
++   "LIGHTHOUSE.6.back: '¤' on the bottom edge",
++   "LIGHTHOUSE.6.back: '¤' on the bottom edge",
++   "LIGHTHOUSE.6.back: '¤' on the bottom edge",
++   "LIGHTHOUSE.6.back: '¤' on the bottom edge",
++   "GUILD_HALL.3.front: '¤' on the bottom edge",
++   "GUILD_HALL.3.front: '¤' on the bottom edge",
++   "GUILD_HALL.3.front: '¤' on the bottom edge",
++   "GUILD_HALL.3.front: '¤' on the bottom edge",
++   "GUILD_HALL.3.front: '¤' on the bottom edge",
++   "GUILD_HALL.3.front: '¤' on the bottom edge",
++   "GUILD_HALL.3.front: '¤' on the bottom edge",
++   "GUILD_HALL.3.front: '¤' on the bottom edge",
++   "GUILD_HALL.3.front: '¤' on the bottom edge",
++   "GUILD_HALL.3.front: '¤' on the bottom edge",
++   "GUILD_HALL.3.front: '¤' on the bottom edge",
++   "GUILD_HALL.3.back: '¤' on the bottom edge",
++   "GUILD_HALL.3.back: '¤' on the bottom edge",
++   "GUILD_HALL.3.back: '¤' on the bottom edge",
++   "GUILD_HALL.3.back: '¤' on the bottom edge",
++   "GUILD_HALL.3.back: '¤' on the bottom edge",
++   "GUILD_HALL.3.back: '¤' on the bottom edge",
++   "GUILD_HALL.3.back: '¤' on the bottom edge",
++   "GUILD_HALL.3.back: '¤' on the bottom edge",
++   "GUILD_HALL.3.back: '¤' on the bottom edge",
++   "GUILD_HALL.3.back: '¤' on the bottom edge",
++   "GUILD_HALL.3.back: '¤' on the bottom edge",
++   "GUILD_HALL.4.front: '¤' on the bottom edge",
++   "GUILD_HALL.4.front: '¤' on the bottom edge",
++   "GUILD_HALL.4.front: '¤' on the bottom edge",
++   "GUILD_HALL.4.front: '¤' on the bottom edge",
++   "GUILD_HALL.4.front: '¤' on the bottom edge",
++   "GUILD_HALL.4.front: '¤' on the bottom edge",
++   "GUILD_HALL.4.front: '¤' on the bottom edge",
++   "GUILD_HALL.4.front: '¤' on the bottom edge",
++   "GUILD_HALL.4.front: '¤' on the bottom edge",
++   "GUILD_HALL.4.front: '¤' on the bottom edge",
++   "GUILD_HALL.4.front: '¤' on the bottom edge",
++   "GUILD_HALL.4.back: '¤' on the bottom edge",
++   "GUILD_HALL.4.back: '¤' on the bottom edge",
++   "GUILD_HALL.4.back: '¤' on the bottom edge",
++   "GUILD_HALL.4.back: '¤' on the bottom edge",
++   "GUILD_HALL.4.back: '¤' on the bottom edge",
++   "GUILD_HALL.4.back: '¤' on the bottom edge",
++   "GUILD_HALL.4.back: '¤' on the bottom edge",
++   "GUILD_HALL.4.back: '¤' on the bottom edge",
++   "GUILD_HALL.4.back: '¤' on the bottom edge",
++   "GUILD_HALL.4.back: '¤' on the bottom edge",
++   "GUILD_HALL.4.back: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.4.front: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.4.front: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.4.front: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.4.front: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.4.front: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.4.front: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.4.front: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.4.front: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.4.front: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.4.front: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.4.front: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.4.back: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.4.back: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.4.back: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.4.back: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.4.back: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.4.back: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.4.back: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.4.back: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.4.back: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.4.back: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.4.back: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.5.front: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.5.front: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.5.front: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.5.front: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.5.front: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.5.front: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.5.front: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.5.front: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.5.front: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.5.front: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.5.front: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.5.back: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.5.back: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.5.back: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.5.back: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.5.back: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.5.back: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.5.back: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.5.back: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.5.back: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.5.back: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.5.back: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.6.front: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.6.front: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.6.front: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.6.front: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.6.front: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.6.front: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.6.front: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.6.front: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.6.front: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.6.front: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.6.front: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.6.back: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.6.back: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.6.back: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.6.back: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.6.back: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.6.back: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.6.back: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.6.back: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.6.back: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.6.back: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.6.back: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.7.front: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.7.front: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.7.front: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.7.front: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.7.front: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.7.front: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.7.front: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.7.front: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.7.front: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.7.front: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.7.front: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.7.back: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.7.back: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.7.back: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.7.back: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.7.back: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.7.back: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.7.back: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.7.back: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.7.back: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.7.back: '¤' on the bottom edge",
++   "STOCK_EXCHANGE.7.back: '¤' on the bottom edge",
++   "MINT.2.front: '¤' on the bottom edge",
++   "MINT.2.front: '¤' on the bottom edge",
++   "MINT.2.front: '¤' on the bottom edge",
++   "MINT.2.front: '¤' on the bottom edge",
++   "MINT.2.front: '¤' on the bottom edge",
++   "MINT.2.front: '¤' on the bottom edge",
++   "MINT.2.front: '¤' on the bottom edge",
++   "MINT.2.front: '¤' on the bottom edge",
++   "MINT.2.front: '¤' on the bottom edge",
++   "MINT.2.front: '¤' on the bottom edge",
++   "MINT.2.front: '¤' on the bottom edge",
++   "MINT.2.front: '¤' on the bottom edge",
++   "MINT.2.back: '¤' on the bottom edge",
++   "MINT.2.back: '¤' on the bottom edge",
++   "MINT.2.back: '¤' on the bottom edge",
++   "MINT.2.back: '¤' on the bottom edge",
++   "MINT.2.back: '¤' on the bottom edge",
++   "MINT.2.back: '¤' on the bottom edge",
++   "MINT.2.back: '¤' on the bottom edge",
++   "MINT.2.back: '¤' on the bottom edge",
++   "MINT.2.back: '¤' on the bottom edge",
++   "MINT.2.back: '¤' on the bottom edge",
++   "MINT.2.back: '¤' on the bottom edge",
++   "MINT.2.back: '¤' on the bottom edge",
++   "MINT.3.front: '¤' on the bottom edge",
++   "MINT.3.front: '¤' on the bottom edge",
++   "MINT.3.front: '¤' on the bottom edge",
++   "MINT.3.front: '¤' on the bottom edge",
++   "MINT.3.front: '¤' on the bottom edge",
++   "MINT.3.front: '¤' on the bottom edge",
++   "MINT.3.front: '¤' on the bottom edge",
++   "MINT.3.front: '¤' on the bottom edge",
++   "MINT.3.front: '¤' on the bottom edge",
++   "MINT.3.front: '¤' on the bottom edge",
++   "MINT.3.front: '¤' on the bottom edge",
++   "MINT.3.back: '¤' on the bottom edge",
++   "MINT.3.back: '¤' on the bottom edge",
++   "MINT.3.back: '¤' on the bottom edge",
++   "MINT.3.back: '¤' on the bottom edge",
++   "MINT.3.back: '¤' on the bottom edge",
++   "MINT.3.back: '¤' on the bottom edge",
++   "MINT.3.back: '¤' on the bottom edge",
++   "MINT.3.back: '¤' on the bottom edge",
++   "MINT.3.back: '¤' on the bottom edge",
++   "MINT.3.back: '¤' on the bottom edge",
++   "MINT.3.back: '¤' on the bottom edge",
++   "MINT.4.front: '¤' on the bottom edge",
++   "MINT.4.front: '¤' on the bottom edge",
++   "MINT.4.front: '¤' on the bottom edge",
++   "MINT.4.front: '¤' on the bottom edge",
++   "MINT.4.front: '¤' on the bottom edge",
++   "MINT.4.front: '¤' on the bottom edge",
++   "MINT.4.front: '¤' on the bottom edge",
++   "MINT.4.front: '¤' on the bottom edge",
++   "MINT.4.front: '¤' on the bottom edge",
++   "MINT.4.front: '¤' on the bottom edge",
++   "MINT.4.front: '¤' on the bottom edge",
++   "MINT.4.back: '¤' on the bottom edge",
++   "MINT.4.back: '¤' on the bottom edge",
++   "MINT.4.back: '¤' on the bottom edge",
++   "MINT.4.back: '¤' on the bottom edge",
++   "MINT.4.back: '¤' on the bottom edge",
++   "MINT.4.back: '¤' on the bottom edge",
++   "MINT.4.back: '¤' on the bottom edge",
++   "MINT.4.back: '¤' on the bottom edge",
++   "MINT.4.back: '¤' on the bottom edge",
++   "MINT.4.back: '¤' on the bottom edge",
++   "MINT.4.back: '¤' on the bottom edge",
++   "MINT.5.front: '¤' on the bottom edge",
++   "MINT.5.front: '¤' on the bottom edge",
++   "MINT.5.front: '¤' on the bottom edge",
++   "MINT.5.front: '¤' on the bottom edge",
++   "MINT.5.front: '¤' on the bottom edge",
++   "MINT.5.front: '¤' on the bottom edge",
++   "MINT.5.front: '¤' on the bottom edge",
++   "MINT.5.front: '¤' on the bottom edge",
++   "MINT.5.front: '¤' on the bottom edge",
++   "MINT.5.front: '¤' on the bottom edge",
++   "MINT.5.front: '¤' on the bottom edge",
++   "MINT.5.back: '¤' on the bottom edge",
++   "MINT.5.back: '¤' on the bottom edge",
++   "MINT.5.back: '¤' on the bottom edge",
++   "MINT.5.back: '¤' on the bottom edge",
++   "MINT.5.back: '¤' on the bottom edge",
++   "MINT.5.back: '¤' on the bottom edge",
++   "MINT.5.back: '¤' on the bottom edge",
++   "MINT.5.back: '¤' on the bottom edge",
++   "MINT.5.back: '¤' on the bottom edge",
++   "MINT.5.back: '¤' on the bottom edge",
++   "MINT.5.back: '¤' on the bottom edge",
++   "MINT.6.front: '¤' on the bottom edge",
++   "MINT.6.front: '¤' on the bottom edge",
++   "MINT.6.front: '¤' on the bottom edge",
++   "MINT.6.front: '¤' on the bottom edge",
++   "MINT.6.front: '¤' on the bottom edge",
++   "MINT.6.front: '¤' on the bottom edge",
++   "MINT.6.front: '¤' on the bottom edge",
++   "MINT.6.front: '¤' on the bottom edge",
++   "MINT.6.front: '¤' on the bottom edge",
++   "MINT.6.front: '¤' on the bottom edge",
++   "MINT.6.front: '¤' on the bottom edge",
++   "MINT.6.back: '¤' on the bottom edge",
++   "MINT.6.back: '¤' on the bottom edge",
++   "MINT.6.back: '¤' on the bottom edge",
++   "MINT.6.back: '¤' on the bottom edge",
++   "MINT.6.back: '¤' on the bottom edge",
++   "MINT.6.back: '¤' on the bottom edge",
++   "MINT.6.back: '¤' on the bottom edge",
++   "MINT.6.back: '¤' on the bottom edge",
++   "MINT.6.back: '¤' on the bottom edge",
++   "MINT.6.back: '¤' on the bottom edge",
++   "MINT.6.back: '¤' on the bottom edge",
++   "PLAZA.1.front: '¤' on the bottom edge",
++   "PLAZA.1.front: '¤' on the bottom edge",
++   "PLAZA.1.front: '¤' on the bottom edge",
++   "PLAZA.1.front: '¤' on the bottom edge",
++   "PLAZA.1.front: '¤' on the bottom edge",
++   "PLAZA.1.front: '¤' on the bottom edge",
++   "PLAZA.1.front: '¤' on the bottom edge",
++   "PLAZA.1.front: '¤' on the bottom edge",
++   "PLAZA.1.front: '¤' on the bottom edge",
++   "PLAZA.1.front: '¤' on the bottom edge",
++   "PLAZA.1.front: '¤' on the bottom edge",
++   "PLAZA.1.front: '¤' on the bottom edge",
++   "PLAZA.1.back: '¤' on the bottom edge",
++   "PLAZA.1.back: '¤' on the bottom edge",
++   "PLAZA.1.back: '¤' on the bottom edge",
++   "PLAZA.1.back: '¤' on the bottom edge",
++   "PLAZA.1.back: '¤' on the bottom edge",
++   "PLAZA.1.back: '¤' on the bottom edge",
++   "PLAZA.1.back: '¤' on the bottom edge",
++   "PLAZA.1.back: '¤' on the bottom edge",
++   "PLAZA.1.back: '¤' on the bottom edge",
++   "PLAZA.1.back: '¤' on the bottom edge",
++   "PLAZA.1.back: '¤' on the bottom edge",
++   "PLAZA.1.back: '¤' on the bottom edge",
++   "PLAZA.3.front: '¤' on the bottom edge",
++   "PLAZA.3.front: '¤' on the bottom edge",
++   "PLAZA.3.front: '¤' on the bottom edge",
++   "PLAZA.3.front: '¤' on the bottom edge",
++   "PLAZA.3.front: '¤' on the bottom edge",
++   "PLAZA.3.front: '¤' on the bottom edge",
++   "PLAZA.3.front: '¤' on the bottom edge",
++   "PLAZA.3.front: '¤' on the bottom edge",
++   "PLAZA.3.front: '¤' on the bottom edge",
++   "PLAZA.3.front: '¤' on the bottom edge",
++   "PLAZA.3.front: '¤' on the bottom edge",
++   "PLAZA.3.front: '¤' on the bottom edge",
++   "PLAZA.3.back: '¤' on the bottom edge",
++   "PLAZA.3.back: '¤' on the bottom edge",
++   "PLAZA.3.back: '¤' on the bottom edge",
++   "PLAZA.3.back: '¤' on the bottom edge",
++   "PLAZA.3.back: '¤' on the bottom edge",
++   "PLAZA.3.back: '¤' on the bottom edge",
++   "PLAZA.3.back: '¤' on the bottom edge",
++   "PLAZA.3.back: '¤' on the bottom edge",
++   "PLAZA.3.back: '¤' on the bottom edge",
++   "PLAZA.3.back: '¤' on the bottom edge",
++   "PLAZA.3.back: '¤' on the bottom edge",
++   "PLAZA.3.back: '¤' on the bottom edge",
++   "PLAZA.5.front: '¤' on the bottom edge",
++   "PLAZA.5.front: '¤' on the bottom edge",
++   "PLAZA.5.front: '¤' on the bottom edge",
++   "PLAZA.5.front: '¤' on the bottom edge",
++   "PLAZA.5.front: '¤' on the bottom edge",
++   "PLAZA.5.front: '¤' on the bottom edge",
++   "PLAZA.5.front: '¤' on the bottom edge",
++   "PLAZA.5.front: '¤' on the bottom edge",
++   "PLAZA.5.front: '¤' on the bottom edge",
++   "PLAZA.5.front: '¤' on the bottom edge",
++   "PLAZA.5.front: '¤' on the bottom edge",
++   "PLAZA.5.front: '¤' on the bottom edge",
++   "PLAZA.5.back: '¤' on the bottom edge",
++   "PLAZA.5.back: '¤' on the bottom edge",
++   "PLAZA.5.back: '¤' on the bottom edge",
++   "PLAZA.5.back: '¤' on the bottom edge",
++   "PLAZA.5.back: '¤' on the bottom edge",
++   "PLAZA.5.back: '¤' on the bottom edge",
++   "PLAZA.5.back: '¤' on the bottom edge",
++   "PLAZA.5.back: '¤' on the bottom edge",
++   "PLAZA.5.back: '¤' on the bottom edge",
++   "PLAZA.5.back: '¤' on the bottom edge",
++   "PLAZA.5.back: '¤' on the bottom edge",
++   "PLAZA.5.back: '¤' on the bottom edge",
++   "PLAZA.6.front: '¤' on the bottom edge",
++   "PLAZA.6.front: '¤' on the bottom edge",
++   "PLAZA.6.front: '¤' on the bottom edge",
++   "PLAZA.6.front: '¤' on the bottom edge",
++   "PLAZA.6.front: '¤' on the bottom edge",
++   "PLAZA.6.front: '¤' on the bottom edge",
++   "PLAZA.6.front: '¤' on the bottom edge",
++   "PLAZA.6.front: '¤' on the bottom edge",
++   "PLAZA.6.front: '¤' on the bottom edge",
++   "PLAZA.6.front: '¤' on the bottom edge",
++   "PLAZA.6.front: '¤' on the bottom edge",
++   "PLAZA.6.front: '¤' on the bottom edge",
++   "PLAZA.6.back: '¤' on the bottom edge",
++   "PLAZA.6.back: '¤' on the bottom edge",
++   "PLAZA.6.back: '¤' on the bottom edge",
++   "PLAZA.6.back: '¤' on the bottom edge",
++   "PLAZA.6.back: '¤' on the bottom edge",
++   "PLAZA.6.back: '¤' on the bottom edge",
++   "PLAZA.6.back: '¤' on the bottom edge",
++   "PLAZA.6.back: '¤' on the bottom edge",
++   "PLAZA.6.back: '¤' on the bottom edge",
++   "PLAZA.6.back: '¤' on the bottom edge",
++   "PLAZA.6.back: '¤' on the bottom edge",
++   "PLAZA.6.back: '¤' on the bottom edge",
++ ]
+
+ ❯ tests/rendering/closeArt.test.ts:588:22
+    586|       }
+    587|     }
+    588|     expect(problems).toEqual([]);
+       |                      ^
+    589|   });
+    590| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > industry, energy, military, transport and special: close art has a front and 
+a back for every tier, and each passes the lint > the 2-tile entrances sit on a building wall row: the cells either 
+side of the door on its bottom row are wall keys
+AssertionError: expected [ …(3) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "AIRPORT.6: door bottom row sits beside '{' and ']', not on a wall row",
++   "SPACEPORT.6: door bottom row sits beside ']' and ']', not on a wall row",
++   "SPACEPORT.7: door bottom row sits beside ']' and ']', not on a wall row",
++ ]
+
+ ❯ tests/rendering/closeArt.test.ts:700:22
+    698|       }
+    699|     }
+    700|     expect(problems).toEqual([]);
+       |                      ^
+    701|   });
+    702|   it('no lit pixel on the bottom edge: the lowest body row holds only …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  tests/rendering/sprites.test.ts > civic: hand shading, the see-through cast and the contact band (style pass 
+layer 1b, slice 2) > every civic sprite paints the declared w of each spec it uses, with hi on a top-left edge and 
+deep on a bottom-right edge
+AssertionError: expected 122 to be 146 // Object.is equality
+
+- Expected
++ Received
+
+- 146
++ 122
+
+ ❯ tests/rendering/sprites.test.ts:452:22
+    450|       problems.push(...paintProblems(id, def, CIVIC_POOL));
+    451|     }
+    452|     expect(withSpec).toBe(CIVIC.length); // non-vacuous: every sprite …
+       |                      ^
+    453|     expect(problems).toEqual([]);
+    454|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  tests/rendering/sprites.test.ts > civic: hand shading, the see-through cast and the contact band (style pass 
+layer 1b, slice 2) > every civic sprite has a contact band: at least half its body cells above the plinth are the 
+darkest two shades
+AssertionError: expected [ …(70) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "bld32.ARENA.2.back: contact band 8/21 cells in the darkest two shades (need 50%)",
++   "bld32.ARENA.2.front: contact band 6/21 cells in the darkest two shades (need 50%)",
++   "bld32.ARENA.6.back: contact band 8/21 cells in the darkest two shades (need 50%)",
++   "bld32.ARENA.6.front: contact band 6/21 cells in the darkest two shades (need 50%)",
++   "bld32.BANK.4.back: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.BANK.4.front: contact band 4/12 cells in the darkest two shades (need 50%)",
++   "bld32.BANK.6.back: contact band 4/11 cells in the darkest two shades (need 50%)",
+
+ Test Files  2 failed | 1 passed (3)
+      Tests  7 failed | 360 passed (367)
+   Start at  11:26:30
+   Duration  4.00s (import 57%, tests 26%, transform 16%, worker 1%)
++   "bld32.BANK.6.front: contact band 4/11 cells in the darkest two shades (need 50%)",
++   "bld32.FIRE_STATION.5.front: contact band 2/11 cells in the darkest two shades (need 50%)",
++   "bld32.FIRE_STATION.6.front: contact band 2/11 cells in the darkest two shades (need 50%)",
++   "bld32.FIRE_STATION.7.back: contact band 2/11 cells in the darkest two shades (need 50%)",
++   "bld32.FIRE_STATION.7.front: contact band 1/11 cells in the darkest two shades (need 50%)",
++   "bld32.GRANARY.1.back: contact band 4/12 cells in the darkest two shades (need 50%)",
++   "bld32.GRANARY.1.front: contact band 3/12 cells in the darkest two shades (need 50%)",
++   "bld32.GRANARY.5.back: contact band 4/12 cells in the darkest two shades (need 50%)",
++   "bld32.GRANARY.5.front: contact band 3/12 cells in the darkest two shades (need 50%)",
++   "bld32.GUILD_HALL.3.back: contact band 3/11 cells in the darkest two shades (need 50%)",
++   "bld32.GUILD_HALL.4.back: contact band 4/11 cells in the darkest two shades (need 50%)",
++   "bld32.HOSPITAL.2.back: contact band 0/12 cells in the darkest two shades (need 50%)",
++   "bld32.HOSPITAL.2.front: contact band 0/12 cells in the darkest two shades (need 50%)",
++   "bld32.HOSPITAL.5.back: contact band 0/12 cells in the darkest two shades (need 50%)",
++   "bld32.HOSPITAL.5.front: contact band 0/12 cells in the darkest two shades (need 50%)",
++   "bld32.HOSPITAL.6.back: contact band 0/12 cells in the darkest two shades (need 50%)",
++   "bld32.HOSPITAL.6.front: contact band 0/12 cells in the darkest two shades (need 50%)",
++   "bld32.LAB.6.back: contact band 0/11 cells in the darkest two shades (need 50%)",
++   "bld32.LAB.6.front: contact band 0/11 cells in the darkest two shades (need 50%)",
++   "bld32.LAB.7.back: contact band 5/11 cells in the darkest two shades (need 50%)",
++   "bld32.LAB.7.front: contact band 4/11 cells in the darkest two shades (need 50%)",
+
++   "bld32.LIBRARY.2.back: contact band 2/11 cells in the darkest two shades (need 50%)",
++   "bld32.LIBRARY.2.front: contact band 2/11 cells in the darkest two shades (need 50%)",
++   "bld32.LIBRARY.4.back: contact band 2/12 cells in the darkest two shades (need 50%)",
++   "bld32.LIBRARY.4.front: contact band 2/12 cells in the darkest two shades (need 50%)",
++   "bld32.LIGHTHOUSE.2.front: contact band 4/9 cells in the darkest two shades (need 50%)",
++   "bld32.LIGHTHOUSE.4.front: contact band 4/9 cells in the darkest two shades (need 50%)",
++   "bld32.LIGHTHOUSE.5.front: contact band 4/9 cells in the darkest two shades (need 50%)",
++   "bld32.LIGHTHOUSE.6.front: contact band 4/9 cells in the darkest two shades (need 50%)",
++   "bld32.MARKET.1.back: contact band 4/12 cells in the darkest two shades (need 50%)",
++   "bld32.MARKET.1.front: contact band 4/12 cells in the darkest two shades (need 50%)",
++   "bld32.MARKET.3.back: contact band 4/12 cells in the darkest two shades (need 50%)",
++   "bld32.MARKET.3.front: contact band 4/12 cells in the darkest two shades (need 50%)",
++   "bld32.MARKET.6.back: contact band 4/12 cells in the darkest two shades (need 50%)",
++   "bld32.MARKET.6.front: contact band 4/12 cells in the darkest two shades (need 50%)",
++   "bld32.MINT.2.front: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.MINT.3.front: contact band 4/11 cells in the darkest two shades (need 50%)",
++   "bld32.MINT.4.front: contact band 4/11 cells in the darkest two shades (need 50%)",
++   "bld32.MINT.5.front: contact band 4/11 cells in the darkest two shades (need 50%)",
++   "bld32.MINT.6.front: contact band 4/11 cells in the darkest two shades (need 50%)",
++   "bld32.MONUMENT.0.front: contact band 4/9 cells in the darkest two shades (need 50%)",
++   "bld32.MONUMENT.1.front: contact band 4/9 cells in the darkest two shades (need 50%)",
++   "bld32.MONUMENT.2.front: contact band 4/9 cells in the darkest two shades (need 50%)",
++   "bld32.MONUMENT.4.front: contact band 4/9 cells in the darkest two shades (need 50%)",
++   "bld32.MONUMENT.6.front: contact band 4/9 cells in the darkest two shades (need 50%)",
++   "bld32.MONUMENT.7.front: contact band 3/9 cells in the darkest two shades (need 50%)",
++   "bld32.PARK.5.back: the contact row has no material face",
++   "bld32.PLAZA.1.front: contact band 0/12 cells in the darkest two shades (need 50%)",
++   "bld32.PLAZA.3.front: contact band 0/12 cells in the darkest two shades (need 50%)",
++   "bld32.PLAZA.5.front: contact band 0/12 cells in the darkest two shades (need 50%)",
++   "bld32.PLAZA.6.front: contact band 0/12 cells in the darkest two shades (need 50%)",
++   "bld32.POLICE_STATION.7.front: contact band 4/9 cells in the darkest two shades (need 50%)",
++   "bld32.SCHOOL.4.back: the contact row has no material face",
++   "bld32.SCHOOL.4.front: contact band 0/9 cells in the darkest two shades (need 50%)",
++   "bld32.SCHOOL.6.back: the contact row has no material face",
++   "bld32.SCHOOL.6.front: contact band 0/9 cells in the darkest two shades (need 50%)",
++   "bld32.STOCK_EXCHANGE.5.back: contact band 4/11 cells in the darkest two shades (need 50%)",
++   "bld32.STOCK_EXCHANGE.5.front: contact band 4/11 cells in the darkest two shades (need 50%)",
++   "bld32.UNIVERSITY.3.back: the contact row has no material face",
++   "bld32.UNIVERSITY.3.front: the contact row has no material face",
++   "bld32.UNIVERSITY.6.back: the contact row has no material face",
++   "bld32.UNIVERSITY.6.front: the contact row has no material face",
++   "bld32.WAREHOUSE.5.front: contact band 4/14 cells in the darkest two shades (need 50%)",
++ ]
+
+ ❯ tests/rendering/sprites.test.ts:464:22
+    462|     }
+    463|     expect(measured).toBe(CIVIC.length); // non-vacuous
+    464|     expect(problems).toEqual([]);
+       |                      ^
+    465|   });
+    466|   it('every civic sprite uses the soft cast and none uses the hard key…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+

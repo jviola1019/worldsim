@@ -1,0 +1,26 @@
+== work p95 (n = 8)
+pair  base  head  head-base
+p1      7.1   8.0  +0.90
+p2     10.0   6.8  -3.20
+p3      7.6   7.9  +0.30
+p4      8.7   8.2  -0.50
+p5      4.3   6.2  +1.90
+p6      9.3   9.9  +0.60
+p7     13.5   5.8  -7.70
+p8     10.1  11.0  +0.90
+paired mean -0.85 ms, sd 3.16, 95% t-interval -3.49 to 1.79 (df 7); head higher in 5 of 8
+base mean 8.82 (sd 2.67, range 4.3-13.5); head mean 7.97 (sd 1.78, range 5.8-11)
+
+== closeTier.draw p95 (n = 8)
+pair  base  head  head-base
+p1      5.7   5.9  +0.20
+p2      8.2   5.3  -2.90
+p3      5.9   6.1  +0.20
+p4      6.6   6.3  -0.30
+p5      2.7   4.5  +1.80
+p6      7.1   7.7  +0.60
+p7      7.9   4.4  -3.50
+p8      7.8   8.1  +0.30
+paired mean -0.45 ms, sd 1.81, 95% t-interval -1.96 to 1.06 (df 7); head higher in 5 of 8
+base mean 6.49 (sd 1.79, range 2.7-8.2); head mean 6.04 (sd 1.35, range 4.4-8.1)
+

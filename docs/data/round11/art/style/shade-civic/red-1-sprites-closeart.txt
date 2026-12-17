@@ -1,0 +1,228 @@
+﻿
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/sprites.test.ts (27 tests | 4 failed | 22 skipped) 63ms
+   ❯ civic: hand shading, the see-through cast and the contact band (style pass layer 1b, slice 2) (5)
+     × every civic material spec has its declared steps: hi one above w, deep one below, the outline the darkest 15ms
+     × every civic sprite paints the declared w of each spec it uses, with hi on a top-left edge and deep on a bottom-right edge 13ms
+     × every civic sprite has a contact band: at least half its body cells above the plinth are the darkest two shades 26ms
+     × every civic sprite uses the soft cast and none uses the hard key (count guard: all 146) 2ms
+node.exe : 
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/sprites.test.ts > civic: hand shading, the see-through cast and the contact band (style pass 
+layer 1b, slice 2) > every civic material spec has its declared steps: hi one above w, deep one below, the outline the 
+darkest
+AssertionError: expected [ …(14) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "BRICK: m = is step 1, so m minus one is the outline",
++   "BRICK: hi > is step 3, not m+1 (2)",
++   "CONCRETE: m [ is step 1, so m minus one is the outline",
++   "STONE: m s is step 1, so m minus one is the outline",
++   "STONE: hi u is step 3, not m+1 (2)",
++   "GLASS: deep Ψ is step 0, not m-1 (2)",
++   "SLATE: deep Θ is step 0, not m-1 (1)",
++   "OCHRE: outline a is step -1, not the darkest (0)",
++   "OCHRE: deep a is step -1, not m-1 (1)",
++   "LIGHT: hi u is step 3, not m+1 (4)",
++   "LIGHT: deep Σ is step 0, not m-1 (2)",
++   "PALE: hi { is step 3, not m+1 (5)",
++   "PALE: deep Π is step 0, not m-1 (3)",
++   "TIMBER: deep a is step 0, not m-1 (1)",
++ ]
+
+ ❯ tests/rendering/sprites.test.ts:442:22
+    440|     expect(CIVIC_POOL.length).toBe(9); // non-vacuous
+    441|     const problems = CIVIC_POOL.flatMap(([name, s]) => specProblems(na…
+    442|     expect(problems).toEqual([]);
+       |                      ^
+    443|   });
+    444|   it('every civic sprite paints the declared w of each spec it uses, w…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  tests/rendering/sprites.test.ts > civic: hand shading, the see-through cast and the contact band (style pass 
+layer 1b, slice 2) > every civic sprite paints the declared w of each spec it uses, with hi on a top-left edge and 
+deep on a bottom-right edge
+AssertionError: expected 78 to be 146 // Object.is equality
+
+- Expected
++ Received
+
+- 146
++ 78
+
+ ❯ tests/rendering/sprites.test.ts:452:22
+    450|       problems.push(...paintProblems(id, def, CIVIC_POOL));
+    451|     }
+    452|     expect(withSpec).toBe(CIVIC.length); // non-vacuous: every sprite …
+       |                      ^
+    453|     expect(problems).toEqual([]);
+    454|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  tests/rendering/sprites.test.ts > civic: hand shading, the see-through cast and the contact band (style pass 
+layer 1b, slice 2) > every civic sprite has a contact band: at least half its body cells above the plinth are the 
+darkest two shades
+AssertionError: expected [ …(105) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "bld32.ARENA.2.back: contact band 8/21 cells in the darkest two shades (need 50%)",
++   "bld32.ARENA.2.front: contact band 6/21 cells in the darkest two shades (need 50%)",
++   "bld32.ARENA.6.back: contact band 8/21 cells in the darkest two shades (need 50%)",
++   "bld32.ARENA.6.front: contact band 6/21 cells in the darkest two shades (need 50%)",
++   "bld32.BANK.4.back: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.BANK.4.front: contact band 4/12 cells in the darkest two shades (need 50%)",
++   "bld32.BANK.6.back: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.BANK.6.front: contact band 4/12 cells in the darkest two shades (need 50%)",
++   "bld32.FIRE_STATION.5.front: contact band 3/12 cells in the darkest two shades (need 50%)",
++   "bld32.FIRE_STATION.6.front: contact band 3/12 cells in the darkest two shades (need 50%)",
++   "bld32.FIRE_STATION.7.back: contact band 0/12 cells in the darkest two shades (need 50%)",
++   "bld32.FIRE_STATION.7.front: contact band 0/12 cells in the darkest two shades (need 50%)",
++   "bld32.GRANARY.1.back: contact band 4/12 cells in the darkest two shades (need 50%)",
++   "bld32.GRANARY.1.front: contact band 3/12 cells in the darkest two shades (need 50%)",
++   "bld32.GRANARY.5.back: contact band 4/12 cells in the darkest two shades (need 50%)",
++   "bld32.GRANARY.5.front: contact band 3/12 cells in the darkest two shades (need 50%)",
++   "bld32.GUILD_HALL.3.back: contact band 4/12 cells in the darkest two shades (need 50%)",
++   "bld32.GUILD_HALL.4.back: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.HARBOR.1.back: contact band 0/12 cells in the darkest two shades (need 50%)",
++   "bld32.HARBOR.1.front: contact band 0/12 cells in the darkest two shades (need 50%)",
++   "bld32.HARBOR.4.back: contact band 0/12 cells in the darkest two shades (need 50%)",
++   "bld32.HARBOR.4.front: contact band 0/12 cells in the darkest two shades (need 50%)",
++   "bld32.HARBOR.6.back: contact band 0/12 cells in the darkest two shades (need 50%)",
++   "bld32.HARBOR.6.front: contact band 0/12 cells in the darkest two shades (need 50%)",
++   "bld32.HOSPITAL.2.back: contact band 0/12 cells in the darkest two shades (need 50%)",
++   "bld32.HOSPITAL.2.front: contact band 0/12 cells in the darkest two shades (need 50%)",
++   "bld32.HOSPITAL.5.back: contact band 0/12 cells in the darkest two shades (need 50%)",
++   "bld32.HOSPITAL.5.front: contact band 0/12 cells in the darkest two shades (need 50%)",
++   "bld32.HOSPITAL.6.back: contact band 0/12 cells in the darkest two shades (need 50%)",
++   "bld32.HOSPITAL.6.front: contact band 0/12 cells in the darkest two shades (need 50%)",
++   "bld32.LAB.6.back: contact band 0/12 cells in the darkest two shades (need 50%)",
++   "bld32.LAB.6.front: contact band 0/12 cells in the darkest two shades (need 50%)",
++   "bld32.LAB.7.back: contact band 4/12 cells in the darkest two shades (need 50%)",
++   "bld32.LAB.7.front: contact band 3/12 cells in the darkest two shades (need 50%)",
++   "bld32.LIBRARY.2.back: contact band 2/12 cells in the darkest two shades (need 50%)",
++   "bld32.LIBRARY.2.front: contact band 2/12 cells in the darkest two shades (need 50%)",
++   "bld32.LIBRARY.4.back: contact band 2/12 cells in the darkest two shades (need 50%)",
++   "bld32.LIBRARY.4.front: contact band 2/12 cells in the darkest two shades (need 50%)",
++   "bld32.LIGHTHOUSE.2.front: contact band 4/9 cells in the darkest two shades (need 50%)",
++   "bld32.LIGHTHOUSE.4.front: contact band 4/9 cells in the darkest two shades (need 50%)",
++   "bld32.LIGHTHOUSE.5.front: contact band 4/9 cells in the darkest two shades (need 50%)",
++   "bld32.LIGHTHOUSE.6.front: contact band 4/9 cells in the darkest two shades (need 50%)",
++   "bld32.MARKET.1.back: contact band 4/12 cells in the darkest two shades (need 50%)",
++   "bld32.MARKET.1.front: contact band 4/12 cells in the darkest two shades (need 50%)",
++   "bld32.MARKET.3.back: contact band 4/12 cells in the darkest two shades (need 50%)",
++   "bld32.MARKET.3.front: contact band 4/12 cells in the darkest two shades (need 50%)",
++   "bld32.MARKET.6.back: contact band 4/12 cells in the darkest two shades (need 50%)",
++   "bld32.MARKET.6.front: contact band 4/12 cells in the darkest two shades (need 50%)",
++   "bld32.MINT.2.front: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.MINT.3.front: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.MINT.4.front: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.MINT.5.front: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.MINT.6.front: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.MONUMENT.0.front: contact band 4/9 cells in the darkest two shades (need 50%)",
++   "bld32.MONUMENT.1.front: contact band 4/9 cells in the darkest two shades (need 50%)",
++   "bld32.MONUMENT.2.front: contact band 4/9 cells in the darkest two shades (need 50%)",
++   "bld32.MONUMENT.4.front: contact band 4/9 cells in the darkest two shades (need 50%)",
++   "bld32.MONUMENT.6.front: contact band 4/9 cells in the darkest two shades (need 50%)",
++   "bld32.MONUMENT.7.front: contact band 4/9 cells in the darkest two shades (need 50%)",
++   "bld32.OFFICE.7.back: contact band 0/12 cells in the darkest two shades (need 50%)",
++   "bld32.OFFICE.7.front: contact band 0/12 cells in the darkest two shades (need 50%)",
++   "bld32.PALACE.0.back: contact band 0/12 cells in the darkest two shades (need 50%)",
++   "bld32.PALACE.0.front: contact band 0/12 cells in the darkest two shades (need 50%)",
++   "bld32.PALACE.1.back: contact band 0/12 cells in the darkest two shades (need 50%)",
++   "bld32.PALACE.1.front: contact band 0/12 cells in the darkest two shades (need 50%)",
++   "bld32.PALACE.2.back: contact band 5/12 cells in the darkest two shades (need 50%)",
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 1 passed | 22 skipped (27)
+   Start at  11:25:01
+   Duration  3.62s (import 83%, transform 14%, tests 2%, worker 1%)
+
++   "bld32.PALACE.2.front: contact band 4/12 cells in the darkest two shades (need 50%)",
++   "bld32.PALACE.3.back: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.PALACE.3.front: contact band 4/12 cells in the darkest two shades (need 50%)",
++   "bld32.PALACE.4.back: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.PALACE.4.front: contact band 4/12 cells in the darkest two shades (need 50%)",
++   "bld32.PALACE.5.back: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.PALACE.5.front: contact band 4/12 cells in the darkest two shades (need 50%)",
++   "bld32.PALACE.6.back: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.PALACE.6.front: contact band 4/12 cells in the darkest two shades (need 50%)",
++   "bld32.PARK.5.back: the contact row has no material face",
++   "bld32.PARK.5.front: contact band 3/7 cells in the darkest two shades (need 50%)",
++   "bld32.PLAZA.1.back: contact band 3/12 cells in the darkest two shades (need 50%)",
++   "bld32.PLAZA.1.front: contact band 0/12 cells in the darkest two shades (need 50%)",
++   "bld32.PLAZA.3.back: contact band 3/12 cells in the darkest two shades (need 50%)",
++   "bld32.PLAZA.3.front: contact band 0/12 cells in the darkest two shades (need 50%)",
++   "bld32.PLAZA.5.back: contact band 3/12 cells in the darkest two shades (need 50%)",
++   "bld32.PLAZA.5.front: contact band 0/12 cells in the darkest two shades (need 50%)",
++   "bld32.PLAZA.6.back: contact band 3/12 cells in the darkest two shades (need 50%)",
++   "bld32.PLAZA.6.front: contact band 0/12 cells in the darkest two shades (need 50%)",
++   "bld32.SCHOOL.4.back: the contact row has no material face",
++   "bld32.SCHOOL.4.front: contact band 0/9 cells in the darkest two shades (need 50%)",
++   "bld32.SCHOOL.6.back: the contact row has no material face",
++   "bld32.SCHOOL.6.front: contact band 0/9 cells in the darkest two shades (need 50%)",
++   "bld32.STOCK_EXCHANGE.4.front: contact band 3/12 cells in the darkest two shades (need 50%)",
++   "bld32.STOCK_EXCHANGE.5.back: contact band 4/12 cells in the darkest two shades (need 50%)",
++   "bld32.STOCK_EXCHANGE.5.front: contact band 1/12 cells in the darkest two shades (need 50%)",
++   "bld32.STOCK_EXCHANGE.6.front: contact band 3/12 cells in the darkest two shades (need 50%)",
++   "bld32.STOCK_EXCHANGE.7.front: contact band 3/12 cells in the darkest two shades (need 50%)",
++   "bld32.TEMPLE.3.back: contact band 0/12 cells in the darkest two shades (need 50%)",
++   "bld32.TEMPLE.3.front: contact band 0/12 cells in the darkest two shades (need 50%)",
++   "bld32.TEMPLE.4.back: contact band 0/12 cells in the darkest two shades (need 50%)",
++   "bld32.TEMPLE.4.front: contact band 0/12 cells in the darkest two shades (need 50%)",
++   "bld32.TEMPLE.6.back: contact band 0/12 cells in the darkest two shades (need 50%)",
++   "bld32.TEMPLE.6.front: contact band 0/12 cells in the darkest two shades (need 50%)",
++   "bld32.UNIVERSITY.3.back: the contact row has no material face",
++   "bld32.UNIVERSITY.3.front: the contact row has no material face",
++   "bld32.UNIVERSITY.6.back: the contact row has no material face",
++   "bld32.UNIVERSITY.6.front: the contact row has no material face",
++   "bld32.WAREHOUSE.5.front: contact band 2/12 cells in the darkest two shades (need 50%)",
++ ]
+
+ ❯ tests/rendering/sprites.test.ts:464:22
+    462|     }
+    463|     expect(measured).toBe(CIVIC.length); // non-vacuous
+    464|     expect(problems).toEqual([]);
+       |                      ^
+    465|   });
+    466|   it('every civic sprite uses the soft cast and none uses the hard key…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  tests/rendering/sprites.test.ts > civic: hand shading, the see-through cast and the contact band (style pass 
+layer 1b, slice 2) > every civic sprite uses the soft cast and none uses the hard key (count guard: all 146)
+AssertionError: expected +0 to be 146 // Object.is equality
+
+- Expected
++ Received
+
+- 146
++ 0
+
+ ❯ tests/rendering/sprites.test.ts:469:25
+    467|     const soft = CIVIC.filter((id) => CIVIC_FRAME0(id).includes(SOFT_K…
+    468|     const hard = CIVIC.filter((id) => CIVIC_FRAME0(id).includes(HARD_K…
+    469|     expect(soft.length).toBe(CIVIC.length);
+       |                         ^
+    470|     expect(hard).toEqual([]);
+    471|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+

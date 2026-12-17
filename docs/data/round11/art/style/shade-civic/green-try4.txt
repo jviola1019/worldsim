@@ -1,0 +1,246 @@
+﻿
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/closeArt.test.ts (314 tests | 4 failed) 1018ms
+   ❯ registry: close art passes the style lint and the facing rules (4)
+     × every close-art sprite passes the lint with its site limits 153ms
+   ❯ civic and commerce: close art has a front and a back for every tier, and each passes the lint (22)
+     × each passes lintCloseSprite directly, at its site limits (every tier, both facings) 90ms
+     × the front has its entrance and the back has none, for every civic type 3ms
+   ❯ new buildings: close art has a front and a back for every tier, and the faces differ (16)
+     × the plaza front has steps and the back has planters (and no entrance) 3ms
+ ❯ tests/rendering/sprites.test.ts (27 tests | 2 failed) 372ms
+   ❯ civic: hand shading, the see-through cast and the contact band (style pass layer 1b, slice 2) (5)
+     × every civic sprite paints the declared w of each spec it uses, with hi on a top-left edge and deep on a bottom-right edge 30ms
+     × every civic sprite has a contact band: at least half its body cells above the plinth are the darkest two shades 34ms
+node.exe : 
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > registry: close art passes the style lint and the facing rules > every 
+close-art sprite passes the lint with its site limits
+AssertionError: expected [ …(4) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "bld32.PALACE.0.front: an edge pixel is not an outline or shadow key (use the darkest ramp shade)",
++   "bld32.PALACE.0.back: an edge pixel is not an outline or shadow key (use the darkest ramp shade)",
++   "bld32.PALACE.1.front: an edge pixel is not an outline or shadow key (use the darkest ramp shade)",
++   "bld32.PALACE.1.back: an edge pixel is not an outline or shadow key (use the darkest ramp shade)",
++ ]
+
+ ❯ tests/rendering/closeArt.test.ts:340:22
+    338|     const problems: string[] = [];
+    339|     for (const id of ids) problems.push(...lintCloseSprite(id, sprites…
+    340|     expect(problems).toEqual([]);
+       |                      ^
+    341|   });
+    342|   it('no front and back pair is a mirror of the other', () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > civic and commerce: close art has a front and a back for every tier, and 
+each passes the lint > each passes lintCloseSprite directly, at its site limits (every tier, both facings)
+AssertionError: PALACE: expected [ …(4) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "bld32.PALACE.0.front: an edge pixel is not an outline or shadow key (use the darkest ramp shade)",
++   "bld32.PALACE.0.back: an edge pixel is not an outline or shadow key (use the darkest ramp shade)",
++   "bld32.PALACE.1.front: an edge pixel is not an outline or shadow key (use the darkest ramp shade)",
++   "bld32.PALACE.1.back: an edge pixel is not an outline or shadow key (use the darkest ramp shade)",
++ ]
+
+ ❯ tests/rendering/closeArt.test.ts:458:29
+    456|         problems.push(...lintCloseSprite(id, sprites[id], limitsFor(id…
+    457|       }
+    458|       expect(problems, key).toEqual([]);
+       |                             ^
+    459|     }
+    460|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > civic and commerce: close art has a front and a back for every tier, and 
+each passes the lint > the front has its entrance and the back has none, for every civic type
+AssertionError: expected [ …(8) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "PALACE.0: the front has no 'M' entrance cells",
++   "PALACE.1: the front has no 'M' entrance cells",
++   "PALACE.2: the front has no 'M' entrance cells",
++   "PALACE.3: the front has no 'M' entrance cells",
++   "PALACE.4: the front has no 'M' entrance cells",
++   "PALACE.5: the front has no 'M' entrance cells",
++   "PALACE.6: the front has no 'M' entrance cells",
++   "PALACE.7: the front has no 'M' entrance cells",
++ ]
+
+ ❯ tests/rendering/closeArt.test.ts:474:22
+    472|       }
+    473|     }
+    474|     expect(problems).toEqual([]);
+       |                      ^
+    475|   });
+    476|   it('blue glass only on the office and on the tier-7 lab (no glass ke…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > new buildings: close art has a front and a back for every tier, and the 
+faces differ > the plaza front has steps and the back has planters (and no entrance)
+AssertionError: expected 'ΓΓΓΓΓΓΓΓΓΓΓΓ..Γ><><<><><>Γ..Γ<><>><><…' to contain 'u'
+
+Expected: "u"
+Received: "ΓΓΓΓΓΓΓΓΓΓΓΓ..Γ><><<><><>Γ..Γ<><>><><><Γ¤¤Γ><><zΓ<><>Γ¤¤Γ<><>zΓ><><Γ¤¤Γ><><zΓ<><>Γ¤¤Γ<>ΓΓΓΓΓΓ><Γ¤¤Γ><ΓyyyyΓ<
+>Γ¤¤Γ<>ΓyyyyΓ><Γ¤¤Γ><ΓΓΓΓΓΓ<>Γ¤¤Γ<><>><><><Γ¤¤Γ==========Γ¤¤Γ==========Γ¤¤ΓΓΓΓΓΓΓΓΓΓΓΓ¤¤..¤¤¤¤¤¤¤¤¤¤¤¤..¤¤¤¤¤¤¤¤¤¤¤¤"
+
+ ❯ tests/rendering/closeArt.test.ts:543:36
+    541|     for (const t of tiersOf('PLAZA')) {
+    542|       const f = sprites[`bld32.PLAZA.${t}.front`], b = sprites[`bld32.…
+    543|       expect(f.frames[0].join('')).toContain('u');
+       |                                    ^
+    544|       expect(b.frames[0].join('')).toContain('i');
+    545|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  tests/rendering/sprites.test.ts > civic: hand shading, the see-through cast and the contact band (style pass 
+layer 1b, slice 2) > every civic sprite paints the declared w of each spec it uses, with hi on a top-left edge and 
+deep on a bottom-right edge
+AssertionError: expected [ …(18) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "bld32.BANK.4.back: STONE does not paint its declared m t",
++   "bld32.BANK.4.back: LIGHT does not paint its declared m t",
++   "bld32.BANK.4.front: STONE does not paint its declared m t",
++   "bld32.BANK.4.front: LIGHT does not paint its declared m t",
++   "bld32.BANK.6.back: STONE does not paint its declared m t",
++   "bld32.BANK.6.back: LIGHT does not paint its declared m t",
++   "bld32.BANK.6.front: STONE does not paint its declared m t",
++   "bld32.BANK.6.front: LIGHT does not paint its declared m t",
++   "bld32.LAB.7.back: GLASS does not paint its declared m ,",
++   "bld32.LAB.7.front: GLASS does not paint its declared m ,",
++   "bld32.MINT.3.back: BRICK does not paint its declared m <",
++   "bld32.MINT.3.front: BRICK does not paint its declared m <",
++   "bld32.TEMPLE.3.back: STONE does not paint its declared m t",
++   "bld32.TEMPLE.3.back: LIGHT does not paint its declared m t",
++   "bld32.TEMPLE.3.front: STONE does not paint its declared m t",
++   "bld32.TEMPLE.3.front: LIGHT does not paint its declared m t",
++   "bld32.TEMPLE.4.back: BRICK does not paint its declared m <",
++   "bld32.TEMPLE.4.front: BRICK does not paint its declared m <",
++ ]
+
+ ❯ tests/rendering/sprites.test.ts:453:22
+    451|     }
+    452|     expect(withSpec).toBe(CIVIC.length); // non-vacuous: every sprite …
+    453|     expect(problems).toEqual([]);
+       |                      ^
+    454|   });
+    455|   it('every civic sprite has a contact band: at least half its body ce…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  tests/rendering/sprites.test.ts > civic: hand shading, the see-through cast and the contact band (style pass 
+layer 1b, slice 2) > every civic sprite has a contact band: at least half its body cells above the plinth are the 
+darkest two shades
+AssertionError: expected [ …(57) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "bld32.ARENA.2.back: contact band 8/21 cells in the darkest two shades (need 50%)",
+
+ Test Files  2 failed | 1 passed (3)
+      Tests  6 failed | 361 passed (367)
+   Start at  11:31:14
++   "bld32.ARENA.2.front: contact band 6/21 cells in the darkest two shades (need 50%)",
++   "bld32.ARENA.6.back: contact band 8/21 cells in the darkest two shades (need 50%)",
++   "bld32.ARENA.6.front: contact band 6/21 cells in the darkest two shades (need 50%)",
++   "bld32.BANK.4.front: contact band 4/12 cells in the darkest two shades (need 50%)",
++   "bld32.BANK.6.back: contact band 5/11 cells in the darkest two shades (need 50%)",
++   "bld32.BANK.6.front: contact band 4/11 cells in the darkest two shades (need 50%)",
++   "bld32.FIRE_STATION.5.front: contact band 2/11 cells in the darkest two shades (need 50%)",
++   "bld32.FIRE_STATION.6.front: contact band 2/11 cells in the darkest two shades (need 50%)",
++   "bld32.FIRE_STATION.7.back: contact band 5/11 cells in the darkest two shades (need 50%)",
++   "bld32.FIRE_STATION.7.front: contact band 1/11 cells in the darkest two shades (need 50%)",
++   "bld32.GRANARY.1.back: contact band 4/12 cells in the darkest two shades (need 50%)",
++   "bld32.GRANARY.1.front: contact band 3/12 cells in the darkest two shades (need 50%)",
++   "bld32.GRANARY.5.back: contact band 4/12 cells in the darkest two shades (need 50%)",
++   "bld32.GRANARY.5.front: contact band 3/12 cells in the darkest two shades (need 50%)",
++   "bld32.GUILD_HALL.3.back: contact band 3/11 cells in the darkest two shades (need 50%)",
++   "bld32.GUILD_HALL.3.front: contact band 5/11 cells in the darkest two shades (need 50%)",
++   "bld32.GUILD_HALL.4.back: contact band 4/11 cells in the darkest two shades (need 50%)",
++   "bld32.LAB.6.back: contact band 5/11 cells in the darkest two shades (need 50%)",
++   "bld32.LAB.6.front: contact band 4/11 cells in the darkest two shades (need 50%)",
++   "bld32.LIBRARY.2.back: contact band 2/11 cells in the darkest two shades (need 50%)",
++   "bld32.LIBRARY.2.front: contact band 2/11 cells in the darkest two shades (need 50%)",
++   "bld32.LIBRARY.4.back: contact band 2/12 cells in the darkest two shades (need 50%)",
++   "bld32.LIBRARY.4.front: contact band 2/12 cells in the darkest two shades (need 50%)",
++   "bld32.LIGHTHOUSE.2.front: contact band 4/9 cells in the darkest two shades (need 50%)",
++   "bld32.LIGHTHOUSE.4.front: contact band 4/9 cells in the darkest two shades (need 50%)",
++   "bld32.LIGHTHOUSE.5.front: contact band 4/9 cells in the darkest two shades (need 50%)",
++   "bld32.LIGHTHOUSE.6.front: contact band 4/9 cells in the darkest two shades (need 50%)",
++   "bld32.MARKET.1.back: contact band 4/12 cells in the darkest two shades (need 50%)",
++   "bld32.MARKET.1.front: contact band 4/12 cells in the darkest two shades (need 50%)",
++   "bld32.MARKET.3.back: contact band 4/12 cells in the darkest two shades (need 50%)",
++   "bld32.MARKET.3.front: contact band 4/12 cells in the darkest two shades (need 50%)",
++   "bld32.MARKET.6.back: contact band 4/12 cells in the darkest two shades (need 50%)",
++   "bld32.MARKET.6.front: contact band 4/12 cells in the darkest two shades (need 50%)",
++   "bld32.MINT.2.front: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.MINT.3.front: contact band 4/11 cells in the darkest two shades (need 50%)",
++   "bld32.MINT.4.front: contact band 4/11 cells in the darkest two shades (need 50%)",
++   "bld32.MINT.5.front: contact band 4/11 cells in the darkest two shades (need 50%)",
+   Duration  3.36s (import 58%, tests 25%, transform 17%, worker 1%)
+
++   "bld32.MINT.6.front: contact band 4/11 cells in the darkest two shades (need 50%)",
++   "bld32.MONUMENT.0.front: contact band 4/9 cells in the darkest two shades (need 50%)",
++   "bld32.MONUMENT.1.front: contact band 4/9 cells in the darkest two shades (need 50%)",
++   "bld32.MONUMENT.2.front: contact band 4/9 cells in the darkest two shades (need 50%)",
++   "bld32.MONUMENT.4.front: contact band 4/9 cells in the darkest two shades (need 50%)",
++   "bld32.MONUMENT.6.front: contact band 4/9 cells in the darkest two shades (need 50%)",
++   "bld32.MONUMENT.7.front: contact band 4/9 cells in the darkest two shades (need 50%)",
++   "bld32.POLICE_STATION.7.front: contact band 4/9 cells in the darkest two shades (need 50%)",
++   "bld32.SCHOOL.4.back: the contact row has no material face",
++   "bld32.SCHOOL.4.front: contact band 0/9 cells in the darkest two shades (need 50%)",
++   "bld32.SCHOOL.6.back: the contact row has no material face",
++   "bld32.SCHOOL.6.front: contact band 0/9 cells in the darkest two shades (need 50%)",
++   "bld32.STOCK_EXCHANGE.5.back: contact band 4/11 cells in the darkest two shades (need 50%)",
++   "bld32.STOCK_EXCHANGE.5.front: contact band 4/11 cells in the darkest two shades (need 50%)",
++   "bld32.UNIVERSITY.3.back: the contact row has no material face",
++   "bld32.UNIVERSITY.3.front: the contact row has no material face",
++   "bld32.UNIVERSITY.6.back: the contact row has no material face",
++   "bld32.UNIVERSITY.6.front: the contact row has no material face",
++   "bld32.WAREHOUSE.5.front: contact band 4/14 cells in the darkest two shades (need 50%)",
++ ]
+
+ ❯ tests/rendering/sprites.test.ts:464:22
+    462|     }
+    463|     expect(measured).toBe(CIVIC.length); // non-vacuous
+    464|     expect(problems).toEqual([]);
+       |                      ^
+    465|   });
+    466|   it('every civic sprite uses the soft cast and none uses the hard key…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+

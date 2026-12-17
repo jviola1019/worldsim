@@ -1,0 +1,5 @@
+shot=mid tile=8.6 sha256=55cee41d84ef6e1ce09c5e5f116a12db25b9d5479f8b02f0cb538e0d8903f88a file=C:\Users\jviol\Downloads\worldsim\docs\images\art\style\shade-civic\before-era3-mid.png
+shot=close tile=25.2 sha256=cdb8f1e960f7612e70bc2a1ec9ce5eb7944bdeff4ac66dc8c7d668aa0f3fbed3 file=C:\Users\jviol\Downloads\worldsim\docs\images\art\style\shade-civic\before-era3-close.png
+shot=night file=C:\Users\jviol\Downloads\worldsim\docs\images\art\style\shade-civic\before-era3-night.png (TINTS.night composited, not a game feature)
+shot=fire tile=25.2 sha256=e7e4acde345a1409f31edf52f375546b7fb554bd39c2faa5ef99f357e8b6ec6c file=C:\Users\jviol\Downloads\worldsim\docs\images\art\style\shade-civic\before-era3-fire.png
+shot=damaged tile=25.2 sha256=7933d652179358592f5d541887239476ef861dd64314fba70773f59c189c4642 file=C:\Users\jviol\Downloads\worldsim\docs\images\art\style\shade-civic\before-era3-damaged.png

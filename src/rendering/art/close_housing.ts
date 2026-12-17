@@ -23,13 +23,10 @@
  * (`j`) between them, above the contact row. Nothing is mirrored.
  */
 import { S, type SpriteSheet, type SpriteDef } from './types';
-import { SHADOW_KEY, SHADOW_SOFT_KEY, castShadowLen } from './palette';
+import { SHADOW_KEY } from './palette';
+import { castSoft } from './cast';
 
-/** The number of rows from a frame's first to its last body row (a row with any cell that is not '.'). */
-export function bodyHeight(body: string[]): number {
-  const rows = body.flatMap((r, y) => (/[^.]/.test(r) ? [y] : []));
-  return rows.length ? rows[rows.length - 1] - rows[0] + 1 : 0;
-}
+export { bodyHeight, castSoft } from './cast';
 
 /**
  * The hard 2 px cast (civic and industry until their slices, style bible §2 before layer 1b): each body cell casts to the body
@@ -45,27 +42,6 @@ export function cast(body: string[]): string[] {
     for (let x = 0; x < W + 2; x++) {
       if (solid(x, y)) r += body[y][x];
       else r += solid(x - 2, y - 2) ? SHADOW_KEY : '.';
-    }
-    rows.push(r);
-  }
-  return rows;
-}
-
-/**
- * The see-through cast (housing, layer 1b): each body cell casts to the body shifted (L, L), drawn in SHADOW_SOFT_KEY where the
- * body is not, with L = castShadowLen(bodyHeight). The grid grows L columns and L rows.
- */
-export function castSoft(body: string[]): string[] {
-  const W = body[0].length, H = body.length;
-  if (body.some((r) => r.length !== W)) throw new Error(`ragged housing body: widths ${body.map((r) => r.length).join(',')}`);
-  const L = castShadowLen(bodyHeight(body));
-  const solid = (x: number, y: number) => x >= 0 && y >= 0 && x < W && y < H && body[y][x] !== '.';
-  const rows: string[] = [];
-  for (let y = 0; y < H + L; y++) {
-    let r = '';
-    for (let x = 0; x < W + L; x++) {
-      if (solid(x, y)) r += body[y][x];
-      else r += solid(x - L, y - L) ? SHADOW_SOFT_KEY : '.';
     }
     rows.push(r);
   }
