@@ -112,8 +112,7 @@ night, fire and damaged (earthquake) shots. Summaries with canvas hashes: `shots
 
 - `before-era{3,6,10}-{mid,close,night,fire,damaged}.png` are HEAD `ad2e514` (port 4198 build in a temporary worktree).
 - `after-era{3,6,10}-{...}.png` are layer 1 (port 4197).
-- `night` is NOT a game feature: the game has no time-of-day tint (`TINTS.night` has no consumer). The tool composites
-  `TINTS.night` over the canvas at alpha 0.40 to show what the tint does to the town.
+- `*-night.png` (`before-era{3,6,10}-night.png`, `after-era{3,6,10}-night.png`) are TOOL MOCK-UPS, not renders. The map has no night: no renderer reads `TINTS.night`, so the map is never dimmed. The tool composites the dormant constant at alpha 0.40 onto the canvas to show what it would do. The files are kept; read them as mock-ups.
 - `fx-before-after.png`: every fx sprite, one row each, left HEAD and right layer 1 (frame 0). Row order and names:
   `fx-before-after-rows.txt`.
 
@@ -122,9 +121,50 @@ Shots are emulated desktop (headless Chromium), not a device.
 
 ## Known limits
 
-- The ocean mid is darker than before (`#143864`, from `#1d4f8c`). Nation blues (`#5560c8`, `#3f6e8c`) sit within 12 ΔE of
-  a clearer blue, so a clearer ocean could not clear 15 ΔE. The shallow water is the clearer blue (`#8fd6f2` mid).
+- Open sea is darker, not clearer. This is a known gap against the spec goal "water a clearer blue". The ocean mid went from `#1d4f8c` to `#143864`, and `waterDeep` to `#0a2040`, because of the 15 ΔE rule. Fix round 1 tried once more for a clearer, cyan or teal ocean. None reached 15 (see Ocean below), so the current ramp is kept. The shallow water carries the clearer blue (`#8fd6f2` mid).
 - The grass mid is a bright lime (`#b4f05c`). Natural greens can't clear 15 ΔE from the nation greens (the best
   mid-saturation green found reached 14.6). The brighter lime keeps the rule and reads as sunny; the owner may find it too
   bright.
-- No in-game night tint exists, so the night shot is a composite of the tint, not a game render.
+- The map has no night. `TINTS.night` is dormant (no consumer). The night test checks the constant only.
+- Nation distance is 15 ΔE only for the mid shade (the spec rule). Other shades of grass, sand, snow and ocean sit closer to some nations (table below). The spec does not ask for those, but the owner should see them at the gate.
+
+## Fix round 1 (owner-review rulings)
+
+**Night.** The map has no night. `TINTS.night` has one reference in the code (its definition), so it is dormant. The
+night test is now titled as a constant check (`dormant TINTS.night constant ...`), not a rendered-output check. The two
+`*-night.png` files are mock-ups (see Shots). The alpha change (0.45 to 0.40) changes only a constant nothing reads.
+
+**Ocean (open sea must be clearer).** Tried once more, with the hue moved toward cyan and teal, lighter and more saturated
+than `#1d4f8c` (HSL S 0.66, L 0.33). Constraints: at least 15 CIEDE2000 to every `CIV_COLORS` entry, the look-alike
+separation of at least 24 RGB units from `lake` and `waterDeep`, and 3:1 outline contrast. Search over hues 170 to 230
+degrees, lightness 0.30 to 0.60:
+- Only neon cyan (`#04fcfc`, ΔE 17.31) and blues close to the nation blues reach 15 in that range. Neon is unusable.
+- Natural teal and cyan top out at about 14.3 (`#208894`, S 0.64, ΔE 14.35), less saturated than the current ramp.
+- Best candidate that is lighter and more saturated than `#1d4f8c`: **`#188c9c`, ΔE 13.72** (S 0.73, L 0.35, hue 187).
+
+Result: **no candidate reaches 15, so the current ramp is kept** (`ocean` mid `#143864`, ΔE 18.97). The best candidate is
+on the swatch for the owner: `docs/images/art/style/palette/ocean-swatch-current-vs-candidate-fix1.png` (top row the
+current ocean ramp; bottom left the current mid `#143864`; bottom right the candidate `#188c9c`). Full per-nation ΔE:
+`ocean-candidates-de.txt`. Min ΔE (current, candidate, `#208894`): 18.97, 13.72, 14.35. No shots were retaken, because
+the palette did not change.
+
+**Minimum ΔE to every shade** (the test checks the mid only, and the test is unchanged). Full table with the nearest
+nation: `measures-allshades-fix1.txt`.
+
+| Ground | shade 0 | shade 1 | shade 2 (mid) | shade 3 | shade 4 |
+|---|---|---|---|---|---|
+| grass | 20.09 | **6.37** | 15.77 | 15.42 | 20.72 |
+| sand | 12.28 | **7.67** | 19.42 | 22.99 | 24.02 |
+| snow | **10.46** | 12.84 | 20.80 | 24.72 | (no shade 4; 4-shade ramp) |
+| ocean | 27.05 | 22.22 | 18.97 | 9.95 | **4.48** |
+
+Bold entries are under 15. The spec test does not cover them, and the owner should look at them at the gate.
+
+**Water key `w`.** `w` is `#081a38` (the `waterDeep` shade 1). It is darker than the ocean ramp's own dark shade `#0a1d3e`
+(both channels are lower). It does not put an outline on the water: the outline is the darkest shade of a ramp, and `w`
+equals no ramp's darkest (`waterDeep` shade 0 is `#040c1c`, ocean shade 0 is `#0a1d3e`), so `w` is not an outline key.
+The 8-px terrain sprites have no outline rule (style bible section 6 applies outlines at the close tier only), and the
+close lint passes, so nothing breaks.
+
+**Tests.** `labOf` is checked directly against sRGB white (L 100, a 0, b 0) and red (L 53.24, a 80.09, b 67.20), so the
+ΔE test rests on a verified conversion.

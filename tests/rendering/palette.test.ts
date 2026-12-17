@@ -234,6 +234,15 @@ function labOf(hex: string): [number, number, number] {
 const midOf = (m: Material) => RAMPS[m][Math.floor(RAMPS[m].length / 2)];
 
 describe('style pass layer 1: a brighter palette', () => {
+  it('labOf matches the standard sRGB to CIELAB (D65) values for white and red', () => {
+    const w = labOf('#ffffff'), r = labOf('#ff0000');
+    expect(w[0]).toBeCloseTo(100, 1);
+    expect(w[1]).toBeCloseTo(0, 1);
+    expect(w[2]).toBeCloseTo(0, 1);
+    expect(r[0]).toBeCloseTo(53.24, 1);
+    expect(r[1]).toBeCloseTo(80.09, 1);
+    expect(r[2]).toBeCloseTo(67.2, 1);
+  });
   it('the deltaE helper matches the Sharma 2005 reference pair (2.0425)', () => {
     expect(deltaE2000([50, 2.6772, -79.7751], [50, 0, -82.7485])).toBeCloseTo(2.0425, 3);
   });
@@ -261,13 +270,13 @@ describe('style pass layer 1: a brighter palette', () => {
       expect(deltaE2000(labOf(c), labOf(midOf(m))), `${c} vs ${m} mid ${midOf(m)}`).toBeGreaterThanOrEqual(15);
     }
   });
-  it('night: the night tint over grass mid lowers its luminance by at least 35 %', () => {
+  it('dormant TINTS.night constant: over grass mid it would lower luminance by at least 35 % (a constant check; no renderer reads TINTS.night, so this is not rendered output)', () => {
     const [tr, tg, tb, a] = TINTS.night;
     const [r, g, b] = hexToRgb(midOf('grass'));
     const hex = rgbToHex(r * (1 - a) + tr * a, g * (1 - a) + tg * a, b * (1 - a) + tb * a);
     expect(1 - lum(hex) / lum(midOf('grass'))).toBeGreaterThanOrEqual(0.35);
   });
-  it('night is lighter than the old 0.45 wash and still a visible wash (0.35 to 0.45)', () => {
+  it('dormant TINTS.night constant: alpha is lighter than the old 0.45 and in 0.35 to 0.45 (a constant check, not rendered output)', () => {
     expect(TINTS.night[3]).toBeLessThan(0.45);
     expect(TINTS.night[3]).toBeGreaterThanOrEqual(0.35);
   });
