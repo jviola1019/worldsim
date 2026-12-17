@@ -1,0 +1,25 @@
+ocean search fix2: hue 170-230, L 0.30-0.60, S 0.50-0.80; 10864 candidates on a step-4 RGB grid
+separations: lake mid #5aa6d2, waterDeep mid #0a2040 (RGB distance, need >= 24)
+passing (min dE >= 15 and all separations >= 24): 104
+top 15 by minimum dE to the nation colours:
+#243478 minDE 17.45 nearest #5560c8 h 229 s 0.54 l 0.31 sep 155.0/64.9
+#20347c minDE 17.19 nearest #5560c8 h 227 s 0.59 l 0.31 sep 154.1/67.0
+#20307c minDE 17.18 nearest #6e3fd1 h 230 s 0.59 l 0.31 sep 157.1/65.9
+#24347c minDE 16.99 nearest #6e3fd1 h 229 s 0.55 l 0.31 sep 152.7/68.4
+#1c3480 minDE 16.95 nearest #5560c8 h 226 s 0.64 l 0.31 sep 153.5/69.4
+#1c3080 minDE 16.95 nearest #6e3fd1 h 228 s 0.64 l 0.31 sep 156.5/68.4
+#203480 minDE 16.77 nearest #6e3fd1 h 228 s 0.60 l 0.31 sep 151.9/70.6
+#243878 minDE 16.77 nearest #5560c8 h 226 s 0.54 l 0.31 sep 152.0/66.2
+#183484 minDE 16.73 nearest #5560c8 h 224 s 0.69 l 0.31 sep 153.1/72.2
+#183084 minDE 16.69 nearest #6e3fd1 h 227 s 0.69 l 0.31 sep 156.1/71.2
+#283878 minDE 16.67 nearest #5560c8 h 228 s 0.50 l 0.31 sep 150.7/67.9
+#182c84 minDE 16.66 nearest #6e3fd1 h 229 s 0.69 l 0.31 sep 159.1/70.5
+#203080 minDE 16.66 nearest #6e3fd1 h 230 s 0.60 l 0.31 sep 155.0/69.5
+#1c3484 minDE 16.54 nearest #6e3fd1 h 226 s 0.65 l 0.31 sep 151.4/73.1
+#143488 minDE 16.51 nearest #5560c8 h 223 s 0.74 l 0.31 sep 152.9/75.4
+top 5 lighter (L > 0.33) and more saturated (S > 0.66) than #1d4f8c:
+#1c3490 minDE 15.02 nearest #6e3fd1 h 228 s 0.67 l 0.34 sep 145.6/84.4
+#1c3090 minDE 14.97 nearest #6e3fd1 h 230 s 0.67 l 0.34 sep 148.7/83.5
+#1c3890 minDE 14.96 nearest #5560c8 h 226 s 0.67 l 0.34 sep 142.5/85.4
+#183494 minDE 14.78 nearest #6e3fd1 h 226 s 0.72 l 0.34 sep 145.6/87.5
+#183894 minDE 14.78 nearest #5560c8 h 225 s 0.72 l 0.34 sep 142.5/88.5

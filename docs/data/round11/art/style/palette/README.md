@@ -138,7 +138,7 @@ night test is now titled as a constant check (`dormant TINTS.night constant ...`
 than `#1d4f8c` (HSL S 0.66, L 0.33). Constraints: at least 15 CIEDE2000 to every `CIV_COLORS` entry, the look-alike
 separation of at least 24 RGB units from `lake` and `waterDeep`, and 3:1 outline contrast. Search over hues 170 to 230
 degrees, lightness 0.30 to 0.60:
-- Only neon cyan (`#04fcfc`, ΔE 17.31) and blues close to the nation blues reach 15 in that range. Neon is unusable.
+- Neon cyan (`#04fcfc`, ΔE 17.31) passes the numeric tests (see fix round 2) and is rejected as not water. A blue, `#1c3490`, reaches 15.02 (fix round 2 correction).
 - Natural teal and cyan top out at about 14.3 (`#208894`, S 0.64, ΔE 14.35), less saturated than the current ramp.
 - Best candidate that is lighter and more saturated than `#1d4f8c`: **`#188c9c`, ΔE 13.72** (S 0.73, L 0.35, hue 187).
 
@@ -161,10 +161,45 @@ nation: `measures-allshades-fix1.txt`.
 Bold entries are under 15. The spec test does not cover them, and the owner should look at them at the gate.
 
 **Water key `w`.** `w` is `#081a38` (the `waterDeep` shade 1). It is darker than the ocean ramp's own dark shade `#0a1d3e`
-(both channels are lower). It does not put an outline on the water: the outline is the darkest shade of a ramp, and `w`
+(all three channels are lower: 08 < 0a, 1a < 1d, 38 < 3e). It does not put an outline on the water: the outline is the darkest shade of a ramp, and `w`
 equals no ramp's darkest (`waterDeep` shade 0 is `#040c1c`, ocean shade 0 is `#0a1d3e`), so `w` is not an outline key.
 The 8-px terrain sprites have no outline rule (style bible section 6 applies outlines at the close tier only), and the
 close lint passes, so nothing breaks.
 
 **Tests.** `labOf` is checked directly against sRGB white (L 100, a 0, b 0) and red (L 53.24, a 80.09, b 67.20), so the
 ΔE test rests on a verified conversion.
+
+## Fix round 2 (re-review)
+
+No palette change this round. Evidence only, and one correction to fix round 1.
+
+**Neon cyan `#04fcfc` measured (not adopted).** The ruling is that a neon cyan brighter than the shallows is not water, so it
+is not adopted. Its numbers are recorded in `neon-candidate-fix2.txt`:
+- ΔE 17.31 (nearest nation `#2fb3b3`), so it passes the 15 ΔE rule.
+- RGB distance 128.7 from the lake mid `#5aa6d2` and 289.4 from the waterDeep mid `#0a2040` (both need at least 24, so both pass).
+- Outline contrast 15.26 (the candidate ramp is `[#0a1d3e, #0f2c58, candidate, 50 % and 80 % toward white]`, so the darkest is unchanged and passes 3:1).
+- L* 90.2, against 82.0 for the waterShallow mid `#8fd6f2`, so it is lighter than the shallows.
+
+Its rejection is therefore on the not-water judgement alone. It passes every numeric test. The row is in
+`ocean-candidates-de-fix2.txt` (new file; the fix-1 table is unchanged) and in the new swatch
+`docs/images/art/style/palette/ocean-swatch-candidates-fix2.png` (cells: current ocean mid, `#188c9c`, `#1c3490`, neon
+`#04fcfc`, waterShallow mid). The fix-1 swatch is unchanged.
+
+**Ocean and waterDeep searches (saved).** One range for both ramps: hue 170 to 230, lightness 0.30 to 0.60, saturation 0.50
+to 0.80, on a step-4 RGB grid (10,864 candidates each). Files: `ocean-search-fix2.txt`, `waterDeep-search-fix2.txt`.
+- Ocean: 104 candidates pass (ΔE at least 15 to every nation, RGB at least 24 from the lake mid and the waterDeep mid).
+  Lighter than `#1d4f8c` (L above 0.33) and more saturated (S above 0.66): **one**, `#1c3490`. It is a blue (hue 228, L 0.34,
+  S 0.67), not teal. Its ΔE is 15.02 (nearest `#6e3fd1`), a margin of only 0.02. Per-nation ΔE: `ocean-candidate-blue-de-fix2.txt`.
+  Teal-leaning (hue 215 or less) passing candidates: **none**.
+- WaterDeep: 104 candidates pass (RGB at least 24 from the lake mid and the ocean mid). Best by minimum ΔE: `#243478`, ΔE 17.45
+  (nearest `#5560c8`, hue 229, L 0.31, S 0.54), 25.9 from the ocean mid and 155.0 from the lake mid. Its L 0.31 is lighter than
+  the ocean mid `#143864` (L about 0.24), so a deep ramp with it would break the rule that deep water is darker than the ocean.
+  Not adopted for that reason.
+
+**Correction to fix round 1.** The fix-1 text said no candidate reaches 15. That was too strong. A deep blue, `#1c3490`, reaches
+15.02 and is lighter and more saturated than `#1d4f8c`. The teal and cyan result (at most 14.35 for natural teal) still holds.
+The current ramp is kept in this round. Whether `#1c3490` should replace the ocean mid is a decision for the controller and
+owner: it passes the numbers, but it is a blue and the margin is only 0.02.
+
+**Typos fixed.** Written as "all three channels are lower": `w` `#081a38` against `#0a1d3e` (08 < 0a, 1a < 1d, 38 < 3e).
+Recorded tsc exit: `fix2-tsc.txt` (`tsc exit 0`; the fix-1 log is empty because tsc prints nothing on success).

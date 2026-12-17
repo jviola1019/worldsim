@@ -1,0 +1,8 @@
+neon candidate #04fcfc (protocol: ramp = [#0a1d3e, #0f2c58, candidate, 50% and 80% toward white])
+  min dE to CIV_COLORS: 17.31 (#2fb3b3)
+  RGB distance to lake mid #5aa6d2: 128.7 (need >= 24)
+  RGB distance to waterDeep mid #0a2040: 289.4 (need >= 24)
+  outline contrast darkest #0a1d3e vs lightest #cdfefe: 15.26 (need >= 3)
+  L* of candidate 90.2 vs waterShallow mid #8fd6f2 L* 82.0
+  lighter than shallow mid: yes
+ocean mid #143864 candidates vs same checks as above, for reference: min dE 18.97
