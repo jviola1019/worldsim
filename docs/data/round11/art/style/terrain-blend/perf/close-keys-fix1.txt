@@ -1,0 +1,4 @@
+command: npx tsx count-keys-fix1.mts <era> 120 (seed city-blocks, 96x80, startCivs 4, 120 years; keys = PainterCache key over planChunk of every chunk)
+era=3 years=120 tiles=7680 distinctPainterKeys=3265 cap=1024 overCap=true
+era=6 years=120 tiles=7680 distinctPainterKeys=3276 cap=1024 overCap=true
+era=10 years=120 tiles=7680 distinctPainterKeys=3268 cap=1024 overCap=true

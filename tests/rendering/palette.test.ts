@@ -97,7 +97,8 @@ describe('material ramps (style bible)', () => {
       if (!/^(ter|mtn|veg)\./.test(id)) continue;
       for (const f of def.frames) for (const r of f) for (const ch of r) if (ch !== '.') terrain.add(ch);
     }
-    const want = [...terrain].filter((k) => !'01234567'.includes(k)).sort();
+    // the neutral shadow key (skirt, style pass 1b-T) is see-through, not a material letter
+    const want = [...terrain].filter((k) => !'01234567'.includes(k) && k !== SHADOW_SOFT_KEY).sort();
     expect([...TERRAIN_MATERIAL_KEYS].sort()).toEqual(want);
   });
   it('every fx.* sprite rasterizes byte-identical to base (sha256 of rasterizeSprite data)', () => {

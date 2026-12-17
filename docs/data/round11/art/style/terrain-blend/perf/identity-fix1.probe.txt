@@ -1,0 +1,27 @@
+import { it } from 'vitest';
+import { appendFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { paintTile, midBorder, CLOSE_PX } from '../../src/rendering/painters/index';
+import { paintWater } from '../../src/rendering/painters/water';
+import { T, TERRAIN_COUNT } from '../../src/world/terrain';
+import type { TerrainId } from '../../src/world/terrain';
+import type { Edge } from '../../src/rendering/painters/edges';
+// temp: pixel-identity probe for the allocation fix (fix round 1 I4b); the hash must not change
+it('identity probe', () => {
+  const h = createHash('sha256');
+  let n = 0;
+  for (let t = 0; t < TERRAIN_COUNT; t++)
+    for (let mask = 0; mask < 256; mask += 1) {
+      // varied across terrains per side, so the blend, not only the mask, is probed
+      const across = Array.from({ length: 8 }, (_, k) => (mask & (1 << k) ? ((t + k * 3 + 1) % TERRAIN_COUNT) as TerrainId : null));
+      const edge: Edge = { mask, across };
+      const v = (t + mask) % 4;
+      const img = paintTile(t as TerrainId, edge, v, (mask >> 3) % 4);
+      h.update(Buffer.from(img.data.buffer, img.data.byteOffset, img.data.byteLength));
+      const mb = midBorder(t as TerrainId, edge, v);
+      h.update(JSON.stringify(mb));
+      if (mask % 16 === 0) { const w = paintWater(t as TerrainId, edge, v); h.update(Buffer.from(w.data.buffer, w.data.byteOffset, w.data.byteLength)); }
+      n++;
+    }
+  appendFileSync(process.env.IDENT_OUT as string, `IDENT n=${n} sha256=${h.digest('hex')} CLOSE_PX=${CLOSE_PX} T.GRASS=${T.GRASS}\n`);
+});

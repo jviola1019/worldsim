@@ -1,0 +1,4 @@
+﻿command: identity probe (tests/rendering/zzIdentityFix1.test.ts, temp), before the allocation change
+IDENT n=6144 sha256=ca2aae8bb41d6339d88c5a4710ac46d08d97237ceeeb9789b6c9f34ca882f8c0 CLOSE_PX=32 T.GRASS=5
+command: identity probe after the allocation change (same probe, appended)
+IDENT n=6144 sha256=ca2aae8bb41d6339d88c5a4710ac46d08d97237ceeeb9789b6c9f34ca882f8c0 CLOSE_PX=32 T.GRASS=5

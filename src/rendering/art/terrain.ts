@@ -1,5 +1,6 @@
 /** Terrain ground tiles (ter.*), mountains/hills (mtn.*), water details and shore pieces (shore.*) */
 import { S, type SpriteSheet } from './types';
+import { SHADOW_SOFT_KEY } from './palette';
 
 /** Register `ter.<name>.0..n` ground tile variants (8x8, fully opaque). */
 function ground(sheet: SpriteSheet, name: string, variants: string[][]): void {
@@ -987,6 +988,25 @@ for (const [prefix, face, lit, dark] of [
 ] as const)
   for (const id of Object.keys(T))
     if (id.startsWith(prefix)) T[id] = { ...T[id], frames: T[id].frames.map((f) => slope(f, face, lit, dark)) };
+
+/**
+ * Contact skirt (style pass 1b-T, spec addendum §4): one row under the base where the mountain meets the ground. It is
+ * see-through (SHADOW_SOFT_KEY, no blur), dithered (every other column) and biased south-east (the right two thirds,
+ * light from the top left). Each skirt pixel sits directly under an opaque base cell.
+ */
+function skirt(rows: string[]): string[] {
+  const base = rows[rows.length - 1];
+  const w = base.length;
+  const row = [...base].map((c, x) => (c !== '.' && x >= Math.floor(w / 3) && x % 2 === 0 ? SHADOW_SOFT_KEY : '.')).join('');
+  return [...rows, row];
+}
+// the sprite grows one row; ay keeps the base where it was (the anchor is the old bottom row)
+for (const id of Object.keys(T))
+  if (id.startsWith('mtn.')) {
+    const def = T[id];
+    const frames = def.frames.map(skirt);
+    T[id] = { ...def, h: frames[0].length, ay: def.ay ?? def.h - 1, frames };
+  }
 
 
 export const TERRAIN_SPRITES: SpriteSheet = T;

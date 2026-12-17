@@ -1,0 +1,22 @@
+command: in-vitest timing, temp tests zzSmokeHeadFix1/zzSmokeBaseFix1 (same 512-tile loop, min of 3 batches, after 1 warm-up), 5 interleaved pairs: npx vitest run <file> per tree; base = worktree at 39ffbc6 (numeric mask API), head = 55d5f7f..a713e3b tree (edgeTo API)
+SMOKE_MIN3=94.35 runs=144.6,114.0,94.4
+base-run1
+SMOKE_MIN3=298.49 runs=370.7,298.5,303.8
+head-run1
+SMOKE_MIN3=95.72 runs=160.5,118.6,95.7
+base-run2
+SMOKE_MIN3=273.13 runs=399.2,309.3,273.1
+head-run2
+SMOKE_MIN3=104.32 runs=160.5,104.3,112.9
+base-run3
+SMOKE_MIN3=301.70 runs=389.1,301.7,345.5
+head-run3
+SMOKE_MIN3=114.68 runs=157.9,114.7,121.7
+base-run4
+SMOKE_MIN3=298.06 runs=375.2,298.1,308.7
+head-run4
+SMOKE_MIN3=112.26 runs=144.5,112.3,114.7
+base-run5
+SMOKE_MIN3=257.42 runs=395.2,276.1,257.4
+head-run5
+summary: base min3 94.35 95.72 104.32 112.26 114.68 ms; head min3 257.42 273.13 298.06 298.49 301.70 ms (non-overlapping: regression beyond noise)

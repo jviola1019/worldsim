@@ -1,0 +1,17 @@
+﻿command: npx vitest run (full suite, no concurrent load)
+
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+(node:40464) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:46412) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:22820) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ Test Files  140 passed (140)
+      Tests  1826 passed | 1 expected fail (1827)
+   Start at  18:01:54
+   Duration  800.79s (tests 92%, import 8%)
+
+exit 0

@@ -9,6 +9,7 @@ import { RAMPS, hexToRgb } from '../../src/rendering/art/palette';
 import type { RgbaImage } from '../../src/rendering/art/raster';
 import { CLOSE_PX, edgeTo, materialOf, midBorder, N, E, S, W, NO_EDGE } from '../../src/rendering/painters/index';
 import { paintWater } from '../../src/rendering/painters/water';
+import { neighbourMask } from '../../src/rendering/painters/edges';
 
 const LAST = CLOSE_PX - 1;
 const rgb = (img: RgbaImage, x: number, y: number) => {
@@ -90,5 +91,55 @@ describe('water bands: lighter band on every coast side, darker band only where 
     const dark = hex(RAMPS.waterShallow[0]);
     expect(rowAll(img, 3, dark)).toBe(false);
     expect(colAll(img, 3, hex(RAMPS.waterShallow[2]))).toBe(false);
+  });
+});
+
+/**
+ * Style pass 1b-T, corner-only land (ruling): land that touches a water tile only at a diagonal, with no side, gives
+ * no shore band at the mid tier. A 3x3 map with one land tile at the NE or NW corner of a centre shallow tile.
+ */
+describe('mid: corner-only land gives no shore band', () => {
+  const bandColours = [hex(RAMPS.waterShallow[0]), hex(RAMPS.waterShallow[2])];
+  for (const [name, landIndex] of [['NE', 2], ['NW', 0]] as const) {
+    it(`${name} only: no band pixels`, () => {
+      const terrain = new Uint8Array(9).fill(T.SHALLOW);
+      terrain[landIndex] = T.GRASS;
+      const edge = neighbourMask(terrain, 3, 3, 1, 1);
+      // non-vacuity: the edge really is a diagonal-only mask (no N, E, S or W side)
+      expect(edge.mask & (N | E | S | W), 'no side bit').toBe(0);
+      expect(edge.mask, 'a diagonal bit is set').not.toBe(0);
+      const band = midBorder(T.SHALLOW, edge, 0).filter((p) => bandColours.includes(p.c.join()));
+      expect(band.length, 'band pixels').toBe(0);
+    });
+  }
+});
+
+/**
+ * The same ruling at the close tier: corner-only land gives no shore band (the foam corner dither stays). The band
+ * pixels at distance 3 and 4 from the corner match the no-land image; a north land does change them (non-vacuity).
+ */
+describe('close: corner-only land gives no shore band', () => {
+  const base = paintWater(T.SHALLOW, NO_EDGE, 0);
+  const same = (img: RgbaImage, pts: readonly (readonly [number, number])[]) => pts.every(([x, y]) => rgb(img, x, y) === rgb(base, x, y));
+  const cases = [
+    ['NE', 2, [[LAST, 3], [LAST, 4], [LAST - 3, 0], [LAST - 4, 0]]],
+    ['NW', 0, [[0, 3], [0, 4], [3, 0], [4, 0]]],
+  ] as const;
+  for (const [name, landIndex, pts] of cases) {
+    it(`${name} only: the band pixels match the no-land image`, () => {
+      const terrain = new Uint8Array(9).fill(T.SHALLOW);
+      terrain[landIndex] = T.GRASS;
+      const edge = neighbourMask(terrain, 3, 3, 1, 1);
+      expect(edge.mask & (N | E | S | W), 'no side bit').toBe(0);
+      expect(same(paintWater(T.SHALLOW, edge, 0), pts), `${name} corner band`).toBe(true);
+    });
+  }
+  it('non-vacuity: north land changes the band rows', () => {
+    const terrain = new Uint8Array(9).fill(T.SHALLOW);
+    terrain[1] = T.GRASS;
+    const img = paintWater(T.SHALLOW, neighbourMask(terrain, 3, 3, 1, 1), 0);
+    let changed = 0;
+    for (let x = 0; x < CLOSE_PX; x++) if (rgb(img, x, 3) !== rgb(base, x, 3)) changed++;
+    expect(changed).toBeGreaterThan(0);
   });
 });

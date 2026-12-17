@@ -1,0 +1,11 @@
+﻿command: in-vitest timing, temp tests/rendering/zzSmokeHeadFix1.test.ts on head with the allocation fix, 5 runs (base numbers in painters-smoke-fix1-before.txt)
+SMOKE_MIN3=224.52 runs=283.3,234.6,224.5
+head-run1
+SMOKE_MIN3=207.74 runs=260.7,207.7,209.3
+head-run2
+SMOKE_MIN3=200.43 runs=265.1,200.4,231.8
+head-run3
+SMOKE_MIN3=232.70 runs=275.3,234.5,232.7
+head-run4
+SMOKE_MIN3=221.50 runs=281.2,221.5,228.1
+head-run5

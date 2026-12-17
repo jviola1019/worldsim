@@ -4,7 +4,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { ALL_SPRITES } from '../../src/rendering/art/index';
-import { PALETTE, RAMPS, hexToRgb } from '../../src/rendering/art/palette';
+import { PALETTE, RAMPS, SHADOW_SOFT_KEY, hexToRgb } from '../../src/rendering/art/palette';
 
 const FAMILIES = [
   { prefix: 'mtn.peak.', face: 't', lit: 'u', dark: 's', material: 'stone' as const },
@@ -63,6 +63,40 @@ describe('mountain and hill slope shading', () => {
         expect(lit, `${id} lit cells`).toBeGreaterThanOrEqual(2);
         expect(dark, `${id} dark cells`).toBeGreaterThanOrEqual(2);
       }
+    });
+  }
+});
+
+/**
+ * Style pass 1b-T, contact skirt (spec addendum §4): every mountain and hill sprite has a skirt on the ground under its
+ * base, dithered see-through shadow (SHADOW_SOFT_KEY, no blur), biased south-east. Each skirt pixel sits directly under
+ * an opaque base cell, and no two skirt pixels touch sideways (the dither).
+ */
+describe('mountain and hill contact skirt', () => {
+  const ids = Object.keys(ALL_SPRITES).filter((id) => /^mtn\.(peak|snowpeak|hill|volcano|alien)/.test(id));
+  it('every family is present (non-vacuity)', () => {
+    for (const prefix of ['mtn.peak.', 'mtn.snowpeak.', 'mtn.hill.', 'mtn.volcano', 'mtn.alien.'])
+      expect(ids.some((id) => id.startsWith(prefix)), prefix).toBe(true);
+  });
+  for (const id of ids) {
+    it(`${id}: at least 2 skirt pixels per frame, each under the base outline, dithered`, () => {
+      const def = ALL_SPRITES[id];
+      let total = 0;
+      for (const frame of def.frames) {
+        const skirt: [number, number][] = [];
+        for (let y = 0; y < frame.length; y++)
+          for (let x = 0; x < frame[y].length; x++) if (frame[y][x] === SHADOW_SOFT_KEY) skirt.push([x, y]);
+        expect(skirt.length, `${id} skirt pixels in a frame`).toBeGreaterThanOrEqual(2);
+        for (const [x, y] of skirt) {
+          const above = y > 0 ? frame[y - 1][x] : '.';
+          expect(above !== '.' && above !== SHADOW_SOFT_KEY, `${id} skirt ${x},${y} is under the base`).toBe(true);
+          const side = [frame[y][x - 1], frame[y][x + 1]];
+          expect(side.includes(SHADOW_SOFT_KEY), `${id} skirt ${x},${y} touches another skirt pixel`).toBe(false);
+        }
+        total += skirt.length;
+      }
+      // non-vacuity: the skirt is really there in the sprite
+      expect(total, `${id} skirt total`).toBeGreaterThanOrEqual(2);
     });
   }
 });

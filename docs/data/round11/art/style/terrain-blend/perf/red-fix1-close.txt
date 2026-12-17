@@ -1,0 +1,38 @@
+﻿command: npx vitest run tests/rendering/waterBands.test.ts (close corner-only cases added)
+
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/waterBands.test.ts (25 tests | 2 failed) 73ms
+   ❯ mid: corner-only land gives no shore band (2)
+     × NE only: no band pixels 16ms
+     × NW only: no band pixels 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/waterBands.test.ts > mid: corner-only land gives no shore band > NE only: no band pixels
+ FAIL  tests/rendering/waterBands.test.ts > mid: corner-only land gives no shore band > NW only: no band pixels
+AssertionError: band pixels: expected 3 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 3
+
+ ❯ tests/rendering/waterBands.test.ts:112:42
+    110|       expect(edge.mask, 'a diagonal bit is set').not.toBe(0);
+    111|       const band = midBorder(T.SHALLOW, edge, 0).filter((p) => bandCol…
+    112|       expect(band.length, 'band pixels').toBe(0);
+       |                                          ^
+    113|     });
+    114|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 23 passed (25)
+   Start at  17:57:32
+   Duration  772ms (transform 47%, tests 24%, import 23%, worker 6%)
+
+exit 1

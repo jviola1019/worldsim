@@ -33,7 +33,10 @@ Round 11, Foundations. This page is the rule set for every pixel-art sprite and 
   its right takes the dark step (one below). The face is the declared key: stone for peaks, grass for hills. The
   contact row is the sprite's lowest row, which carries a dark step. Volcano and alien slopes follow the same rule with
   their own keys: volcano face 4, lit 5, dark 3; alien face Q, lit Ж (`#c9aee6`), dark P. The dark step is never the
-  outline shade. Code: `slope()` in `art/terrain.ts`; tests:
+  outline shade. Every mountain and hill sprite (`mtn.*`) also has a contact skirt: one row under its base of dithered
+  `SHADOW_SOFT_KEY` (see-through, no blur), on every other column of the sprite's right two thirds, each pixel directly
+  under an opaque base cell. The sprite grows one row and keeps its anchor. Code: `slope()` and `skirt()` in
+  `art/terrain.ts`; tests:
   `tests/rendering/terrainSlope.test.ts`.
 - **Air objects** (birds, flags, lamps raised high, kites) get a soft ground shadow. It is a flat, dark ellipse below the object. It is not a hard offset.
 - Do not use blur or gradients. Shade with ramp steps only.
@@ -90,8 +93,9 @@ terrain across it, and never toward a generic target:
 - Shore bands (style pass 1b-T): a 2 px band of water colour lies past the foam (close: distances 3 and 4; mid: distances 1
   and 2, where it wins over the deep-to-shallow dither). The band takes ramp 0 (dark) where the land lies to the north
   (N, NE or NW, the shadow under the top-left light), and ramp 2 (light) otherwise.
-- Corner-only land (land that touches the water only at a diagonal, with no side) gets no band. Only the foam corner
-  dither applies.
+- Corner-only land (land that touches the water only at a diagonal, with no N, E, S or W side) gets no shore band at
+  either tier. At close the corner reach (2.5 px) never reaches the band distances; at mid `midBorder` requires a side
+  bit. Only the foam corner dither applies.
 - Deep sea beside the shallows or a lake: dithers toward that water's ramp. Shallows and lakes take no blend.
 - Corners are radial: inside a masked corner's 4 px square the pixel distance is Euclidean, and a pixel beyond 2.5 px
   (close) or 1.5 px (mid) is not blended. A convex coast reads as a curve, not a stair.

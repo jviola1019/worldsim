@@ -72,35 +72,39 @@ export function edgeCode(e: Edge): number {
 }
 
 /** Corner geometry: a masked corner blends on a radius `reach` inside a `quad` square, so a convex coast reads as a curve. */
-const geometry = (size: number) => (size === CLOSE_PX ? { quad: 3, reach: 2.5 } : { quad: 2, reach: 1.5 });
+const GEOM_CLOSE = { quad: 3, reach: 2.5 };
+const GEOM_MID = { quad: 2, reach: 1.5 };
+const geometry = (size: number) => (size === CLOSE_PX ? GEOM_CLOSE : GEOM_MID);
 
 /**
  * The nearest masked side of a pixel, for a tile `size` px wide: its distance (a corner uses the Euclidean distance)
  * and the direction index k (0 N, 1 NE, 2 E, 3 SE, 4 S, 5 SW, 6 W, 7 NW). k is -1 when nothing is in reach.
  * Inside a masked corner's square, the two straight sides of that corner do not apply, so the corner is rounded.
  */
+/** Shared result of nearestEdge: it runs per pixel, so each call overwrites this object (callers read d and k at once). */
+const NEAR = { d: 99, k: -1 };
+
 export function nearestEdge(mask: number, x: number, y: number, size = CLOSE_PX): { d: number; k: number } {
   const last = size - 1;
   const dN = y, dS = last - y, dE = last - x, dW = x;
   const { quad, reach } = geometry(size);
-  const inq = (a: number, b: number) => a <= quad && b <= quad;
-  const inNE = !!(mask & NE) && inq(dN, dE);
-  const inSE = !!(mask & SE) && inq(dS, dE);
-  const inSW = !!(mask & SW) && inq(dS, dW);
-  const inNW = !!(mask & NW) && inq(dN, dW);
-  let best = { d: 99, k: -1 };
-  const take = (d: number, k: number) => {
-    if (d < best.d) best = { d, k };
-  };
-  if (inNE && Math.hypot(dN, dE) <= reach) take(Math.hypot(dN, dE), 1);
-  if (inSE && Math.hypot(dS, dE) <= reach) take(Math.hypot(dS, dE), 3);
-  if (inSW && Math.hypot(dS, dW) <= reach) take(Math.hypot(dS, dW), 5);
-  if (inNW && Math.hypot(dN, dW) <= reach) take(Math.hypot(dN, dW), 7);
-  if (mask & N && !inNE && !inNW) take(dN, 0);
-  if (mask & E && !inNE && !inSE) take(dE, 2);
-  if (mask & S && !inSE && !inSW) take(dS, 4);
-  if (mask & W && !inSW && !inNW) take(dW, 6);
-  return best;
+  const inNE = !!(mask & NE) && dN <= quad && dE <= quad;
+  const inSE = !!(mask & SE) && dS <= quad && dE <= quad;
+  const inSW = !!(mask & SW) && dS <= quad && dW <= quad;
+  const inNW = !!(mask & NW) && dN <= quad && dW <= quad;
+  let d = 99, k = -1;
+  // the order and the strict < of the candidates are as before: the first equal distance wins
+  if (inNE && Math.hypot(dN, dE) <= reach && Math.hypot(dN, dE) < d) { d = Math.hypot(dN, dE); k = 1; }
+  if (inSE && Math.hypot(dS, dE) <= reach && Math.hypot(dS, dE) < d) { d = Math.hypot(dS, dE); k = 3; }
+  if (inSW && Math.hypot(dS, dW) <= reach && Math.hypot(dS, dW) < d) { d = Math.hypot(dS, dW); k = 5; }
+  if (inNW && Math.hypot(dN, dW) <= reach && Math.hypot(dN, dW) < d) { d = Math.hypot(dN, dW); k = 7; }
+  if (mask & N && !inNE && !inNW && dN < d) { d = dN; k = 0; }
+  if (mask & E && !inNE && !inSE && dE < d) { d = dE; k = 2; }
+  if (mask & S && !inSE && !inSW && dS < d) { d = dS; k = 4; }
+  if (mask & W && !inSW && !inNW && dW < d) { d = dW; k = 6; }
+  NEAR.d = d;
+  NEAR.k = k;
+  return NEAR;
 }
 
 /** The blend of one border: the ramp it dithers toward, a fixed shade (wet sand) or none (own shade mapped), and its falling chance. */
@@ -123,7 +127,17 @@ const MID_FOAM_PROB = [100];
  * and open ground. Water beside land takes foam (mid tier only; close foam is painted by paintWater). Deep sea takes
  * the ramp of the shallows and lakes.
  */
+const BLEND_CACHE = new Map<number, Blend | undefined>();
+/** The blend is a pure function of (t, u, tier), so it is built once per key: blendFor runs per border pixel. */
 function blendFor(t: TerrainId, u: TerrainId, size: number): Blend | undefined {
+  const key = (t * TERRAIN_COUNT + u) * 2 + (size === CLOSE_PX ? 0 : 1);
+  if (BLEND_CACHE.has(key)) return BLEND_CACHE.get(key);
+  const b = buildBlend(t, u, size);
+  BLEND_CACHE.set(key, b);
+  return b;
+}
+
+function buildBlend(t: TerrainId, u: TerrainId, size: number): Blend | undefined {
   const mid = size !== CLOSE_PX;
   if (isWaterTerrain(t)) {
     if (!isWaterTerrain(u)) return mid ? { ramp: rampRgb('foam'), shade: 2, prob: MID_FOAM_PROB } : undefined;
@@ -186,6 +200,8 @@ export function midBorder(t: TerrainId, edge: Edge, variant: number): { x: numbe
   // water beside land: a 2 px shore band past the foam (distances 1 and 2), see shoreTone
   let land = 0;
   if (isWaterTerrain(t)) edge.across.forEach((u, k) => { if (u !== null && !isWaterTerrain(u)) land |= 1 << k; });
+  // corner-only land (a diagonal touch, no N, E, S or W side) gives no band: the foam corner dither stays
+  if (!(land & (N | E | S | W))) land = 0;
   const R = rampRgb(materialOf(t));
   for (let y = 0; y < size; y++)
     for (let x = 0; x < size; x++) {

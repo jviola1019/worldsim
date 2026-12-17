@@ -1,0 +1,170 @@
+﻿command: npx vitest run tests/rendering/terrainSlope.test.ts tests/rendering/waterBands.test.ts tests/rendering/farPin.test.ts
+
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/waterBands.test.ts (22 tests | 2 failed) 73ms
+   ❯ mid: corner-only land gives no shore band (2)
+     × NE only: no band pixels 17ms
+     × NW only: no band pixels 2ms
+ ❯ tests/rendering/terrainSlope.test.ts (21 tests | 10 failed) 40ms
+   ❯ mountain and hill contact skirt (11)
+     × mtn.peak.0: at least 2 skirt pixels per frame, each under the base outline, dithered 9ms
+     × mtn.peak.1: at least 2 skirt pixels per frame, each under the base outline, dithered 1ms
+     × mtn.peak.2: at least 2 skirt pixels per frame, each under the base outline, dithered 1ms
+     × mtn.snowpeak.0: at least 2 skirt pixels per frame, each under the base outline, dithered 1ms
+     × mtn.snowpeak.1: at least 2 skirt pixels per frame, each under the base outline, dithered 1ms
+     × mtn.snowpeak.2: at least 2 skirt pixels per frame, each under the base outline, dithered 1ms
+     × mtn.hill.0: at least 2 skirt pixels per frame, each under the base outline, dithered 1ms
+     × mtn.hill.1: at least 2 skirt pixels per frame, each under the base outline, dithered 1ms
+     × mtn.volcano: at least 2 skirt pixels per frame, each under the base outline, dithered 1ms
+     × mtn.alien.0: at least 2 skirt pixels per frame, each under the base outline, dithered 1ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 12 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/terrainSlope.test.ts > mountain and hill contact skirt > mtn.peak.0: at least 2 skirt pixels per frame, each under the base outline, dithered
+AssertionError: mtn.peak.0 skirt pixels in a frame: expected 0 to be greater than or equal to 2
+ ❯ tests/rendering/terrainSlope.test.ts:89:63
+     87|         for (let y = 0; y < frame.length; y++)
+     88|           for (let x = 0; x < frame[y].length; x++) if (frame[y][x] ==…
+     89|         expect(skirt.length, `${id} skirt pixels in a frame`).toBeGrea…
+       |                                                               ^
+     90|         for (const [x, y] of skirt) {
+     91|           const above = y > 0 ? frame[y - 1][x] : '.';
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/11]⎯
+
+ FAIL  tests/rendering/terrainSlope.test.ts > mountain and hill contact skirt > mtn.peak.1: at least 2 skirt pixels per frame, each under the base outline, dithered
+AssertionError: mtn.peak.1 skirt pixels in a frame: expected 0 to be greater than or equal to 2
+ ❯ tests/rendering/terrainSlope.test.ts:89:63
+     87|         for (let y = 0; y < frame.length; y++)
+     88|           for (let x = 0; x < frame[y].length; x++) if (frame[y][x] ==…
+     89|         expect(skirt.length, `${id} skirt pixels in a frame`).toBeGrea…
+       |                                                               ^
+     90|         for (const [x, y] of skirt) {
+     91|           const above = y > 0 ? frame[y - 1][x] : '.';
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/11]⎯
+
+ FAIL  tests/rendering/terrainSlope.test.ts > mountain and hill contact skirt > mtn.peak.2: at least 2 skirt pixels per frame, each under the base outline, dithered
+AssertionError: mtn.peak.2 skirt pixels in a frame: expected 0 to be greater than or equal to 2
+ ❯ tests/rendering/terrainSlope.test.ts:89:63
+     87|         for (let y = 0; y < frame.length; y++)
+     88|           for (let x = 0; x < frame[y].length; x++) if (frame[y][x] ==…
+     89|         expect(skirt.length, `${id} skirt pixels in a frame`).toBeGrea…
+       |                                                               ^
+     90|         for (const [x, y] of skirt) {
+     91|           const above = y > 0 ? frame[y - 1][x] : '.';
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/11]⎯
+
+ FAIL  tests/rendering/terrainSlope.test.ts > mountain and hill contact skirt > mtn.snowpeak.0: at least 2 skirt pixels per frame, each under the base outline, dithered
+AssertionError: mtn.snowpeak.0 skirt pixels in a frame: expected 0 to be greater than or equal to 2
+ ❯ tests/rendering/terrainSlope.test.ts:89:63
+     87|         for (let y = 0; y < frame.length; y++)
+     88|           for (let x = 0; x < frame[y].length; x++) if (frame[y][x] ==…
+     89|         expect(skirt.length, `${id} skirt pixels in a frame`).toBeGrea…
+       |                                                               ^
+     90|         for (const [x, y] of skirt) {
+     91|           const above = y > 0 ? frame[y - 1][x] : '.';
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/11]⎯
+
+ FAIL  tests/rendering/terrainSlope.test.ts > mountain and hill contact skirt > mtn.snowpeak.1: at least 2 skirt pixels per frame, each under the base outline, dithered
+AssertionError: mtn.snowpeak.1 skirt pixels in a frame: expected 0 to be greater than or equal to 2
+ ❯ tests/rendering/terrainSlope.test.ts:89:63
+     87|         for (let y = 0; y < frame.length; y++)
+     88|           for (let x = 0; x < frame[y].length; x++) if (frame[y][x] ==…
+     89|         expect(skirt.length, `${id} skirt pixels in a frame`).toBeGrea…
+       |                                                               ^
+     90|         for (const [x, y] of skirt) {
+     91|           const above = y > 0 ? frame[y - 1][x] : '.';
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/11]⎯
+
+ FAIL  tests/rendering/terrainSlope.test.ts > mountain and hill contact skirt > mtn.snowpeak.2: at least 2 skirt pixels per frame, each under the base outline, dithered
+AssertionError: mtn.snowpeak.2 skirt pixels in a frame: expected 0 to be greater than or equal to 2
+ ❯ tests/rendering/terrainSlope.test.ts:89:63
+     87|         for (let y = 0; y < frame.length; y++)
+     88|           for (let x = 0; x < frame[y].length; x++) if (frame[y][x] ==…
+     89|         expect(skirt.length, `${id} skirt pixels in a frame`).toBeGrea…
+       |                                                               ^
+     90|         for (const [x, y] of skirt) {
+     91|           const above = y > 0 ? frame[y - 1][x] : '.';
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/11]⎯
+
+ FAIL  tests/rendering/terrainSlope.test.ts > mountain and hill contact skirt > mtn.hill.0: at least 2 skirt pixels per frame, each under the base outline, dithered
+AssertionError: mtn.hill.0 skirt pixels in a frame: expected 0 to be greater than or equal to 2
+ ❯ tests/rendering/terrainSlope.test.ts:89:63
+     87|         for (let y = 0; y < frame.length; y++)
+     88|           for (let x = 0; x < frame[y].length; x++) if (frame[y][x] ==…
+     89|         expect(skirt.length, `${id} skirt pixels in a frame`).toBeGrea…
+       |                                                               ^
+     90|         for (const [x, y] of skirt) {
+     91|           const above = y > 0 ? frame[y - 1][x] : '.';
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/11]⎯
+
+ FAIL  tests/rendering/terrainSlope.test.ts > mountain and hill contact skirt > mtn.hill.1: at least 2 skirt pixels per frame, each under the base outline, dithered
+AssertionError: mtn.hill.1 skirt pixels in a frame: expected 0 to be greater than or equal to 2
+ ❯ tests/rendering/terrainSlope.test.ts:89:63
+     87|         for (let y = 0; y < frame.length; y++)
+     88|           for (let x = 0; x < frame[y].length; x++) if (frame[y][x] ==…
+     89|         expect(skirt.length, `${id} skirt pixels in a frame`).toBeGrea…
+       |                                                               ^
+     90|         for (const [x, y] of skirt) {
+     91|           const above = y > 0 ? frame[y - 1][x] : '.';
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/11]⎯
+
+ FAIL  tests/rendering/terrainSlope.test.ts > mountain and hill contact skirt > mtn.volcano: at least 2 skirt pixels per frame, each under the base outline, dithered
+AssertionError: mtn.volcano skirt pixels in a frame: expected 0 to be greater than or equal to 2
+ ❯ tests/rendering/terrainSlope.test.ts:89:63
+     87|         for (let y = 0; y < frame.length; y++)
+     88|           for (let x = 0; x < frame[y].length; x++) if (frame[y][x] ==…
+     89|         expect(skirt.length, `${id} skirt pixels in a frame`).toBeGrea…
+       |                                                               ^
+     90|         for (const [x, y] of skirt) {
+     91|           const above = y > 0 ? frame[y - 1][x] : '.';
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/11]⎯
+
+ FAIL  tests/rendering/terrainSlope.test.ts > mountain and hill contact skirt > mtn.alien.0: at least 2 skirt pixels per frame, each under the base outline, dithered
+AssertionError: mtn.alien.0 skirt pixels in a frame: expected 0 to be greater than or equal to 2
+ ❯ tests/rendering/terrainSlope.test.ts:89:63
+     87|         for (let y = 0; y < frame.length; y++)
+     88|           for (let x = 0; x < frame[y].length; x++) if (frame[y][x] ==…
+     89|         expect(skirt.length, `${id} skirt pixels in a frame`).toBeGrea…
+       |                                                               ^
+     90|         for (const [x, y] of skirt) {
+     91|           const above = y > 0 ? frame[y - 1][x] : '.';
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/11]⎯
+
+ FAIL  tests/rendering/waterBands.test.ts > mid: corner-only land gives no shore band > NE only: no band pixels
+ FAIL  tests/rendering/waterBands.test.ts > mid: corner-only land gives no shore band > NW only: no band pixels
+AssertionError: band pixels: expected 3 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 3
+
+ ❯ tests/rendering/waterBands.test.ts:112:42
+    110|       expect(edge.mask, 'a diagonal bit is set').not.toBe(0);
+    111|       const band = midBorder(T.SHALLOW, edge, 0).filter((p) => bandCol…
+    112|       expect(band.length, 'band pixels').toBe(0);
+       |                                          ^
+    113|     });
+    114|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/11]⎯
+
+
+ Test Files  2 failed | 1 passed (3)
+      Tests  12 failed | 32 passed (44)
+   Start at  17:57:00
+   Duration  1.27s (import 46%, transform 39%, tests 11%, worker 4%)
+
+exit 1
