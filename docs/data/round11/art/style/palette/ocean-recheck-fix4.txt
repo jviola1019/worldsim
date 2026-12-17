@@ -1,0 +1,27 @@
+check 1: Sharma 2005 pair, expected 2.0425, got 2.0425
+check 2: current ocean mid #143864 min dE, expected 18.97 (ocean-candidates-de.txt, measures-allshades-fix1.txt), got 18.9654 nearest #3f6e8c
+check: #1c3490 expected 15.02 (saved file), got 15.02
+check: #247878 expected 15.34 (saved file), got 15.34
+check: #287878 expected 15.31 (saved file), got 15.31
+check: #188c9c expected 13.72 (saved file), got 13.72
+check: #208894 expected 14.35 (saved file), got 14.35
+check: #1c7c80 expected 14.74 (saved file), got 14.74
+check: #188894 expected 14.45 (saved file), got 14.45
+check: #1c3090 expected 14.97 (saved file), got 14.97
+
+fix-1 range recheck: hue 170-230, L 0.30-0.60, S 0.50-0.80, step 4, 10864 candidates
+  #188c9c (fix-1 claimed best lighter+more-sat teal): #188c9c minDE 13.72 nearest #2fb3b3 h 187 s 0.73 l 0.35 sepLake 89.2 sepDeep 142.6 FAIL lighter+more-sat
+  lighter (L > 0.33137) and more saturated (S > 0.65680) than #1d4f8c, any hue 170-230: 5421 candidates; top 5 by minDE:
+    #1c3490 minDE 15.02 nearest #6e3fd1 h 228 s 0.67 l 0.34 sepLake 145.6 sepDeep 84.4 PASS lighter+more-sat
+    #1c3090 minDE 14.97 nearest #6e3fd1 h 230 s 0.67 l 0.34 sepLake 148.7 sepDeep 83.5 FAIL lighter+more-sat
+    #1c3890 minDE 14.96 nearest #5560c8 h 226 s 0.67 l 0.34 sepLake 142.5 sepDeep 85.4 FAIL lighter+more-sat
+    #183494 minDE 14.78 nearest #6e3fd1 h 226 s 0.72 l 0.34 sepLake 145.6 sepDeep 87.5 FAIL lighter+more-sat
+    #183894 minDE 14.78 nearest #5560c8 h 225 s 0.72 l 0.34 sepLake 142.5 sepDeep 88.5 FAIL lighter+more-sat
+
+fix-3 top-5 rows recheck (ocean-top5-marked-fix3.txt):
+  #1c3490 minDE 15.02 nearest #6e3fd1 h 228 s 0.67 l 0.34 sepLake 145.6 sepDeep 84.4 PASS lighter+more-sat
+  #1c3090 minDE 14.97 nearest #6e3fd1 h 230 s 0.67 l 0.34 sepLake 148.7 sepDeep 83.5 FAIL lighter+more-sat
+  #1c3890 minDE 14.96 nearest #5560c8 h 226 s 0.67 l 0.34 sepLake 142.5 sepDeep 85.4 FAIL lighter+more-sat
+  #183494 minDE 14.78 nearest #6e3fd1 h 226 s 0.72 l 0.34 sepLake 145.6 sepDeep 87.5 FAIL lighter+more-sat
+  #183894 minDE 14.78 nearest #5560c8 h 225 s 0.72 l 0.34 sepLake 142.5 sepDeep 88.5 FAIL lighter+more-sat
+

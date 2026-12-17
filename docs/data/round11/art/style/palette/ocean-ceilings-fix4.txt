@@ -1,0 +1,40 @@
+exact thresholds from #1d4f8c: L 0.33137, S 0.65680. Lighter and more saturated = L > 0.33137 and S > 0.65680 (strict).
+grid: every RGB value (step 1). Passing = min CIEDE2000 >= 15 to every CIV_COLORS and RGB distance >= 24 from lake mid and waterDeep mid.
+
+A. hue 170-215, L 0.30-0.60, S 0.50-0.80 (the saved fix-2/fix-3 window): 517614 candidates, 201 pass.
+   max minDE of any candidate: #26736f minDE 16.42 nearest #3c9e8a h 177 s 0.503 l 0.300 sepLake 122.9 sepDeep 99.4 PASS
+   top 3 passing:
+     #26736f minDE 16.42 nearest #3c9e8a h 177 s 0.503 l 0.300 sepLake 122.9 sepDeep 99.4 PASS
+     #267370 minDE 16.40 nearest #3f6e8c h 178 s 0.503 l 0.300 sepLake 122.1 sepDeep 99.9 PASS
+     #26736e minDE 16.29 nearest #3c9e8a h 176 s 0.503 l 0.300 sepLake 123.7 sepDeep 98.9 PASS
+
+B. teal/cyan, hue 170-215, lighter and more saturated than #1d4f8c, inside the window (L 0.30-0.60, S 0.50-0.80): 260092 candidates, 0 pass.
+   max minDE: #168894 minDE 14.45 nearest #2fb3b3 h 186 s 0.741 l 0.333 sepLake 96.8 sepDeep 134.2 FAIL
+   top 3:
+     #168894 minDE 14.45 nearest #2fb3b3 h 186 s 0.741 l 0.333 sepLake 96.8 sepDeep 134.2 FAIL
+     #178894 minDE 14.45 nearest #2fb3b3 h 186 s 0.731 l 0.335 sepLake 96.1 sepDeep 134.3 FAIL
+     #188894 minDE 14.45 nearest #2fb3b3 h 186 s 0.721 l 0.337 sepLake 95.4 sepDeep 134.4 FAIL
+
+B2. teal/cyan, hue 170-215, lighter and more saturated, no L or S cap (L up to 1.00, S up to 1.00): 1021372 candidates, 78704 pass.
+   max minDE: #feffff minDE 24.69 nearest #9a9a9a h 180 s 1.000 l 0.998 sepLake 191.9 sepDeep 381.8 PASS
+   top 3 (pale, near-neon cyans; ΔE rises with lightness, so this ceiling is set by the cap, not by water):
+     #feffff minDE 24.69 nearest #9a9a9a h 180 s 1.000 l 0.998 sepLake 191.9 sepDeep 381.8 PASS
+     #fdffff minDE 24.66 nearest #9a9a9a h 180 s 1.000 l 0.996 sepLake 191.1 sepDeep 381.1 PASS
+     #fdfeff minDE 24.51 nearest #9a9a9a h 210 s 1.000 l 0.996 sepLake 190.6 sepDeep 380.5 PASS
+
+C. blue and teal, hue 170-230, lighter and more saturated, inside the window: 346788 candidates, 114 pass.
+   max minDE: #1d368d minDE 15.39 nearest #6e3fd1 h 227 s 0.659 l 0.333 sepLake 145.0 sepDeep 82.3 PASS
+   top 5:
+     #1d368d minDE 15.39 nearest #6e3fd1 h 227 s 0.659 l 0.333 sepLake 145.0 sepDeep 82.3 PASS
+     #1d358d minDE 15.35 nearest #6e3fd1 h 227 s 0.659 l 0.333 sepLake 145.8 sepDeep 82.0 PASS
+     #1d378d minDE 15.34 nearest #5560c8 h 226 s 0.659 l 0.333 sepLake 144.2 sepDeep 82.6 PASS
+     #1c368e minDE 15.34 nearest #6e3fd1 h 226 s 0.671 l 0.333 sepLake 145.0 sepDeep 83.0 PASS
+     #1d348d minDE 15.32 nearest #6e3fd1 h 228 s 0.659 l 0.333 sepLake 146.6 sepDeep 81.8 PASS
+
+C2. blue and teal, hue 170-230, lighter and more saturated, no cap: max minDE #feffff minDE 24.69 nearest #9a9a9a h 180 s 1.000 l 0.998 sepLake 191.9 sepDeep 381.8 PASS
+
+check #1c3490 minDE 15.02 nearest #6e3fd1 h 228 s 0.674 l 0.337 sepLake 145.6 sepDeep 84.4 PASS
+check #1c368e minDE 15.34 nearest #6e3fd1 h 226 s 0.671 l 0.333 sepLake 145.0 sepDeep 83.0 PASS
+check #188c9c minDE 13.72 nearest #2fb3b3 h 187 s 0.733 l 0.353 sepLake 89.2 sepDeep 142.6 FAIL
+check #143864 minDE 18.97 nearest #3f6e8c h 213 s 0.667 l 0.235 sepLake 170.6 sepDeep 44.4 PASS
+check #1d4f8c minDE 12.00 nearest #3f6e8c h 213 s 0.657 l 0.331 sepLake 127.2 sepDeep 91.4 FAIL

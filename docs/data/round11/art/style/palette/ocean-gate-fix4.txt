@@ -1,0 +1,16 @@
+ocean gate options (fix 4); sep = RGB distance from lake mid #5aa6d2 and waterDeep mid #0a2040, need >= 24
+
+#143864 minDE 18.97 nearest #3f6e8c h 213 s 0.67 l 0.24 sepLake 170.6 sepDeep 44.4 PASS
+#1c3490 minDE 15.02 nearest #6e3fd1 h 228 s 0.67 l 0.34 sepLake 145.6 sepDeep 84.4 PASS lighter+more-sat
+#1c368e minDE 15.34 nearest #6e3fd1 h 226 s 0.67 l 0.33 sepLake 145.0 sepDeep 83.0 PASS lighter+more-sat
+#1d368d minDE 15.39 nearest #6e3fd1 h 227 s 0.66 l 0.33 sepLake 145.0 sepDeep 82.3 PASS lighter+more-sat
+#247878 minDE 15.34 nearest #3c9e8a h 180 s 0.54 l 0.31 sepLake 114.6 sepDeep 107.5 PASS
+#287878 minDE 15.31 nearest #3c9e8a h 180 s 0.50 l 0.31 sepLake 112.8 sepDeep 108.5 PASS
+#243478 minDE 17.45 nearest #5560c8 h 229 s 0.54 l 0.31 sepLake 155.0 sepDeep 64.9 PASS
+#1d4f8c minDE 12.00 nearest #3f6e8c h 213 s 0.66 l 0.33 sepLake 127.2 sepDeep 91.4 FAIL
+#04fcfc minDE 17.31 nearest #2fb3b3 h 180 s 0.98 l 0.50 sepLake 128.7 sepDeep 289.4 PASS lighter+more-sat
+
+pairwise dE #247878 vs #287878: 0.35; RGB distance 4.0
+pairwise dE #1c3490 vs #243478: 3.98
+pairwise dE #143864 vs #243478: 5.56
+'#04fcfc' is rejected: not water (owner judgement); it passes the numbers: true
