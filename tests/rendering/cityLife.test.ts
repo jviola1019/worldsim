@@ -14,8 +14,11 @@ const ctx = (o: Partial<BlockContext> = {}): BlockContext => ({ b: B.HOUSE, tier
 
 describe('streets at real-world shares', () => {
   it('a block between built neighbours gives the street share of its era (within 5 points)', () => {
+    // averaged over 64 tiles (x, y in 0..7): avenues and superblock skips are per map line
     for (const tier of [1, 3, 5, 6, 7]) {
-      const got = streetShare(composeBlock(ctx({ tier })));
+      let sum = 0;
+      for (let x = 0; x < 8; x++) for (let y = 0; y < 8; y++) sum += streetShare(composeBlock(ctx({ tier, x, y })));
+      const got = sum / 64;
       expect(Math.abs(got - STREET_SHARE[streetBand(tier)]), `tier ${tier}: ${got.toFixed(3)}`).toBeLessThanOrEqual(0.05);
     }
   });

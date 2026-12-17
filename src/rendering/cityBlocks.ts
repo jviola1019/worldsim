@@ -47,6 +47,9 @@ export interface BlockContext {
   worn?: boolean;
   /** Round 11: a repair is under way on this building: scaffolding goes up. */
   scaffold?: boolean;
+  /** Tile coordinates: they key the lane jogs, avenues and superblock skips (default 0). Render-only. */
+  x?: number;
+  y?: number;
 }
 
 /** Round 7: the forms homes take past huts and caves (drawn with the lot sprites, sized by plot). */
@@ -186,6 +189,7 @@ export function blockContext(sim: Sim, i: number): BlockContext | null {
     parks: s ? parkStep(s.bld) : 0,
     worn: (m.bldFlags[i] & BLDF.DAMAGED) !== 0,
     scaffold: !!s?.construction && (!!s.construction.repair || !!s.construction.rush) && s.construction.tile === i,
+    x, y,
   };
 }
 
@@ -227,14 +231,40 @@ export function streetFor(tier: number): { w: number; surface: StreetSeg['surfac
   return { w: 4, surface: 'transit', sidewalk: true, oneSide: false };
 }
 
-/** Share of a block's area that is street (for tests and the rate table). */
+/** Share of a block's area that is street (for tests and the rate table): the union of the street rectangles. */
 export function streetShare(plan: BlockPlan): number {
+  const cover = new Uint8Array(BLOCK * BLOCK);
+  for (const s of plan.streets)
+    for (let y = Math.max(0, s.y); y < Math.min(BLOCK, s.y + s.h); y++)
+      for (let x = Math.max(0, s.x); x < Math.min(BLOCK, s.x + s.w); x++) cover[y * BLOCK + x] = 1;
   let a = 0;
-  for (const s of plan.streets) a += s.w * s.h;
-  // E and S streets overlap in the corner
-  const e = plan.streets.find((s) => s.h === BLOCK && s.x > 0), so = plan.streets.find((s) => s.w === BLOCK && s.y > 0);
-  if (e && so) a -= e.w * so.h;
+  for (const v of cover) a += v;
   return a / (BLOCK * BLOCK);
+}
+
+/** Column lines that carry an avenue (the east edge of tile column x-1): one hash per line, so every tile on it agrees. Row lines never do. */
+export function isAvenueLine(axis: 'col' | 'row', k: number): boolean {
+  return axis === 'col' && hash3(k, 0, 881) % 3 === 0;
+}
+
+/**
+ * Superblocks (tiers 5-7): a whole map line of built-built edges has no street, one hash per line, so neighbouring
+ * streets along that line stay matched. Avenues are never skipped.
+ */
+export function skipsStreet(axis: 'col' | 'row', x: number, y: number, tier: number): boolean {
+  if (tier < 5) return false;
+  if (axis === 'col') return !isAvenueLine('col', x + 1) && hash3(x + 1, 0, 883) % 10 === 0;
+  return hash3(0, y + 1, 884) % 10 === 0;
+}
+
+/**
+ * One lane along an edge, as rectangles: the whole length at its canonical band, or (pre-industrial winding tiles) a
+ * middle run jogged 1 px inward. The ends always sit at the canonical band, so the neighbour's lane meets them exactly.
+ */
+function lanePieces(h: number, tier: number): { a: number; b: number; inset: number }[] {
+  if (tier > 4 || (h & 3) === 0) return [{ a: 0, b: BLOCK, inset: 0 }];
+  const k1 = 6 + ((h >>> 4) % 8), k2 = k1 + 4 + ((h >>> 8) % 8);
+  return [{ a: 0, b: k1, inset: 0 }, { a: k1, b: k2, inset: 1 }, { a: k2, b: BLOCK, inset: 0 }];
 }
 
 /** The settlement's simulated park districts as a share of its city districts, in 2% steps. */
@@ -344,29 +374,40 @@ export function composeBlock(c: BlockContext): BlockPlan {
   const plan: BlockPlan = { ground: '', streets: [], edges: [], lots: [], features: [], trees: [], worn: !!c.worn, scaffold: !!c.scaffold };
   const st = streetFor(c.tier);
   const grid = c.tier >= 5;
+  const x = c.x ?? 0, y = c.y ?? 0;
   // E and S streets are owned by this block; W and N streets belong to the neighbour on that side.
   const side = [c.nb[0], c.nb[2], c.nb[4], c.nb[6]];
-  let ux0 = 0, uy0 = 0, ux1 = BLOCK, uy1 = BLOCK;
   // a paved road or highway the simulation built through this district becomes a wider arterial with lanes
   const arterial = c.road >= 3 && c.tier >= 3;
-  const ew = arterial ? st.w + 2 : st.w;
-  if (side[0] === 'built') { plan.streets.push({ x: BLOCK - ew, y: 0, w: ew, h: BLOCK, ...pick(st), ...(arterial ? { lanes: c.road >= 4 ? 4 : 2 } : {}) }); ux1 = BLOCK - ew; }
-  if (side[1] === 'built' && !st.oneSide) { plan.streets.push({ x: 0, y: BLOCK - st.w, w: BLOCK, h: st.w, ...pick(st) }); uy1 = BLOCK - st.w; }
+  const ewBase = arterial ? st.w + 2 : st.w;
+  const avenue = grid && isAvenueLine('col', x + 1);
+  const ew = arterial ? st.w + 2 : avenue ? st.w + 1 : st.w;
+  const eDrawn = side[0] === 'built' && !(grid && skipsStreet('col', x, y, c.tier));
+  const sDrawn = side[1] === 'built' && !st.oneSide && !(grid && skipsStreet('row', x, y, c.tier));
+  // Main-lot bounds are the plain geometry (no avenue, no skip), so a main lot never shrinks below its BASE size;
+  // the street ground itself (features, home lots) follows the streets actually drawn.
+  let mx1 = side[0] === 'built' ? BLOCK - ewBase : BLOCK - 1;
+  let my1 = side[1] === 'built' && !st.oneSide ? BLOCK - st.w : BLOCK - 1;
+  let ux0 = 0, uy0 = 0, ux1 = eDrawn ? BLOCK - ew : BLOCK - 1, uy1 = sDrawn ? BLOCK - st.w : BLOCK - 1;
+  if (eDrawn) for (const p of lanePieces(hash3(x, y, 811), c.tier))
+    plan.streets.push({ x: BLOCK - ew + p.inset, y: p.a, w: ew - p.inset, h: p.b - p.a, ...pick(st), ...(arterial ? { lanes: c.road >= 4 ? 4 : 2 } : {}) });
+  if (sDrawn) for (const p of lanePieces(hash3(x, y, 812), c.tier))
+    plan.streets.push({ x: p.a, y: BLOCK - st.w + p.inset, w: p.b - p.a, h: st.w - p.inset, ...pick(st) });
   for (let s = 0 as 0 | 1 | 2 | 3; s < 4; s = (s + 1) as 0 | 1 | 2 | 3) {
     const k = side[s];
     if (k === 'water') plan.edges.push({ side: s, kind: 'quay' });
     else if (k === 'open' || k === 'farm') plan.edges.push({ side: s, kind: c.tier >= 3 && (c.h >> s) & 1 ? 'fence' : 'hedge' });
   }
-  // keep 1 px clear of every edge that has no street of ours (fences, the neighbour's street)
-  if (side[0] !== 'built') ux1 -= 1;
-  if (side[1] !== 'built' || st.oneSide) uy1 -= 1;
   ux0 += 1;
   uy0 += 1;
-  if (grid) { ux0 += ux0 & 1; uy0 += uy0 & 1; ux1 -= ux1 & 1; uy1 -= uy1 & 1; }
+  if (grid) {
+    ux0 += ux0 & 1; uy0 += uy0 & 1; ux1 -= ux1 & 1; uy1 -= uy1 & 1;
+    mx1 -= mx1 & 1; my1 -= my1 & 1;
+  }
   const L = layoutFor(c);
   plan.ground = groundFor(c, L.yard);
   if (L.kind === 'civic' || L.kind === 'industry') {
-    groundsBlock(c, plan, L, ux0, uy0, ux1, uy1, grid);
+    groundsBlock(c, plan, L, ux0, uy0, ux1, uy1, mx1, my1, grid);
     return plan;
   }
   const gapX = L.shared ? 0 : 2, gapRow = 2;
@@ -438,8 +479,9 @@ const FIELD_CIVIC = new Set<number>([B.SCHOOL, B.UNIVERSITY, B.LIBRARY]);
 const PARK_CIVIC = new Set<number>([B.HOSPITAL, B.LAB, B.DATA_CENTER]);
 
 /** One main building on its grounds: fields for schools, car parks for hospitals, courts for temples, yards for industry. */
-function groundsBlock(c: BlockContext, plan: BlockPlan, L: Layout, ux0: number, uy0: number, ux1: number, uy1: number, grid: boolean): void {
-  const W = ux1 - ux0, H = uy1 - uy0;
+function groundsBlock(c: BlockContext, plan: BlockPlan, L: Layout, ux0: number, uy0: number, ux1: number, uy1: number, mx1: number, my1: number, grid: boolean): void {
+  // the main lot uses the plain bounds (mx1, my1); the yard takes whatever ground the drawn streets leave (ux1, uy1)
+  const W = mx1 - ux0, H = my1 - uy0, FH = uy1 - uy0;
   let mw = Math.max(8, Math.round((W * 0.56) / 2) * 2);
   if (!grid) mw -= (c.h & 1);
   const main: Lot = { x: ux0, y: uy0, w: mw, h: H, kind: L.kind, sprite: lotSprite(L.kind, c.tier, c.h), yard: L.yard, mapSprite: true };
@@ -449,16 +491,16 @@ function groundsBlock(c: BlockContext, plan: BlockPlan, L: Layout, ux0: number, 
   const modern = c.tier >= 5;
   if (L.kind === 'industry') {
     if (modern) {
-      const hh = Math.floor((H - 2) / 2);
-      plan.features.push({ x: fx, y: uy0, w: fw, h: hh, kind: 'yard' }, { x: fx, y: uy0 + hh + 2, w: fw, h: H - hh - 2, kind: 'parking' });
-    } else plan.features.push({ x: fx, y: uy0, w: fw, h: H, kind: 'yard' });
+      const hh = Math.floor((FH - 2) / 2);
+      plan.features.push({ x: fx, y: uy0, w: fw, h: hh, kind: 'yard' }, { x: fx, y: uy0 + hh + 2, w: fw, h: FH - hh - 2, kind: 'parking' });
+    } else plan.features.push({ x: fx, y: uy0, w: fw, h: FH, kind: 'yard' });
     return;
   }
-  if (FIELD_CIVIC.has(c.b) && c.tier >= 2) plan.features.push({ x: fx, y: uy0, w: fw, h: H, kind: 'field' });
-  else if (PARK_CIVIC.has(c.b) && modern) plan.features.push({ x: fx, y: uy0, w: fw, h: H, kind: 'parking' });
+  if (FIELD_CIVIC.has(c.b) && c.tier >= 2) plan.features.push({ x: fx, y: uy0, w: fw, h: FH, kind: 'field' });
+  else if (PARK_CIVIC.has(c.b) && modern) plan.features.push({ x: fx, y: uy0, w: fw, h: FH, kind: 'parking' });
   else {
-    plan.features.push({ x: fx, y: uy0, w: fw, h: H, kind: 'court' });
-    for (let t = 0; t < 2; t++) plan.trees.push({ x: fx + 1 + ((c.h >> (t * 4)) % Math.max(1, fw - 2)), y: uy0 + 2 + t * Math.max(2, (H >> 1)), size: 1 });
+    plan.features.push({ x: fx, y: uy0, w: fw, h: FH, kind: 'court' });
+    for (let t = 0; t < 2; t++) plan.trees.push({ x: fx + 1 + ((c.h >> (t * 4)) % Math.max(1, fw - 2)), y: uy0 + 2 + t * Math.max(2, (FH >> 1)), size: 1 });
   }
 }
 

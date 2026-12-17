@@ -72,7 +72,7 @@ describe('composeBlock', () => {
   });
 
   it('streets follow the era: dirt lanes, then cobbles, then paved roads with sidewalks', () => {
-    const w = (tier: number) => composeBlock(ctx({ tier })).streets.filter((s) => s.x + s.w === 32)[0];
+    const w = (tier: number) => composeBlock(ctx({ tier, x: plainXs(tier, 1)[0] ?? 0 })).streets.filter((s) => s.x + s.w === 32)[0];
     expect(w(1)).toMatchObject({ w: 3, surface: 'dirt', sidewalk: false });
     expect(w(3)).toMatchObject({ w: 3, surface: 'cobble', sidewalk: false });
     expect(w(5)).toMatchObject({ w: 4, surface: 'paved', sidewalk: true });
@@ -260,5 +260,132 @@ describe('fix round 1: rush scaffolding, signature, home-only wear', () => {
       expect(other.wash ?? []).toEqual([]);
       expect(other.cracks ?? []).toEqual([]);
     }
+  });
+});
+
+// ---- varied city blocks, task 1: winding lanes, avenues, superblocks (render-only; keyed on tile coords)
+import { readFileSync } from 'node:fs';
+import { isAvenueLine, skipsStreet, streetPoint, streetFor, streetShare, type BlockPlan } from '../../src/rendering/cityBlocks';
+
+const at = (o: Partial<BlockContext> = {}): BlockContext => ctx({ x: 0, y: 0, ...o });
+const verticalE = (p: BlockPlan) => p.streets.filter((s) => s.x + s.w === 32 && s.h > s.w);
+const horizontalS = (p: BlockPlan) => p.streets.filter((s) => s.y + s.h === 32 && s.w > s.h);
+const avenueXs = (n: number) => Array.from({ length: 200 }, (_, x) => x).filter((x) => isAvenueLine('col', x + 1)).slice(0, n);
+const plainXs = (tier: number, n: number) => Array.from({ length: 200 }, (_, x) => x)
+  .filter((x) => !isAvenueLine('col', x + 1) && !skipsStreet('col', x, 0, tier)).slice(0, n);
+
+describe('varied city blocks: streets', () => {
+  it('continuity: a street meets its neighbour at the shared corner, for every tier and the 4/5 mix', () => {
+    const tierOf = (mix: boolean, x: number, y: number, tier: number) => (mix ? ((x + y) % 2 ? 4 : 5) : tier);
+    for (let tier = 0; tier <= 8; tier++)
+      for (const mix of tier === 8 ? [true] : [false]) {
+        const X0 = 10, Y0 = 20;
+        const plan = (x: number, y: number) => composeBlock(at({ tier: tierOf(mix, x, y, tier), x, y, nb: Array(8).fill('built') }));
+        for (let x = X0; x < X0 + 6; x++)
+          for (let y = Y0; y < Y0 + 6; y++) {
+            const a = plan(x, y);
+            if (y + 1 < Y0 + 6) {
+              const b = plan(x, y + 1);
+              const bot = verticalE(a).find((s) => s.y + s.h === 32), top = verticalE(b).find((s) => s.y === 0);
+              // avenues are tiers 5-7 only, so a 4/5 pair on an avenue line differs in width by design (reported, not asserted)
+              if (bot && top && !(mix && (isAvenueLine('col', x + 1) || top.w !== bot.w))) {
+                expect(top.x, `E ${x},${y}`).toBe(bot.x);
+                expect(top.w, `E ${x},${y}`).toBe(bot.w);
+              } else if (!mix) expect(!!bot, `E presence ${x},${y}`).toBe(!!top);
+            }
+            if (x + 1 < X0 + 6) {
+              const b = plan(x + 1, y);
+              const right = horizontalS(a).find((s) => s.x + s.w === 32), left = horizontalS(b).find((s) => s.x === 0);
+              if (right && left) {
+                // tiers 4 and 5 differ in street width by design (3 vs 4 px): only equal-width pairs must agree at the corner
+                if (mix && left.h !== right.h) continue;
+                expect(left.y, `S ${x},${y}`).toBe(right.y);
+                expect(left.h, `S ${x},${y}`).toBe(right.h);
+              }
+            }
+          }
+      }
+  });
+
+  it('winding: at tiers 0-4, at least half of the east streets have two or more distinct x-offsets along their length', () => {
+    for (let tier = 0; tier <= 4; tier++) {
+      let winding = 0, total = 0;
+      for (let x = 0; x < 8; x++) for (let y = 0; y < 8; y++) {
+        const e = verticalE(composeBlock(at({ tier, x, y, nb: Array(8).fill('built') })));
+        total++;
+        if (new Set(e.map((s) => s.x)).size >= 2) winding++;
+      }
+      expect(winding / total, `tier ${tier}`).toBeGreaterThanOrEqual(0.5);
+    }
+  });
+
+  it('avenues: at tiers 5-7 every tile on an avenue column draws a street one px wider than the side street', () => {
+    for (let tier = 5; tier <= 7; tier++) {
+      const side = streetFor(tier).w;
+      for (const x of avenueXs(3)) for (let y = 0; y < 4; y++) {
+        const e = verticalE(composeBlock(at({ tier, x, y, nb: Array(8).fill('built') })));
+        expect(e.length, `tier ${tier} avenue ${x},${y}`).toBeGreaterThan(0);
+        expect(e.every((s) => s.w === side + 1), `tier ${tier} avenue ${x},${y}`).toBe(true);
+      }
+      for (const x of plainXs(tier, 3)) {
+        const e = verticalE(composeBlock(at({ tier, x, nb: Array(8).fill('built') })));
+        expect(e.every((s) => s.w === side), `tier ${tier} side ${x}`).toBe(true);
+      }
+    }
+    for (let k = 0; k < 200; k++) expect(isAvenueLine('row', k)).toBe(false);
+  });
+
+  it('superblocks: at tiers 5-7 some built-built edges have no street, and the usable area extends to that edge', () => {
+    for (let tier = 5; tier <= 7; tier++) {
+      const skipped = Array.from({ length: 200 }, (_, x) => x).filter((x) => skipsStreet('col', x, 0, tier));
+      expect(skipped.length, `tier ${tier} skips`).toBeGreaterThan(0);
+      for (const x of skipped.slice(0, 5)) {
+        const p = composeBlock(at({ tier, x, y: 0, b: B.HOUSE, nb: Array(8).fill('built') }));
+        expect(verticalE(p).length, `tier ${tier} skipped ${x}`).toBe(0);
+        expect(Math.max(...p.lots.map((l) => l.x + l.w)), `tier ${tier} skipped ${x}`).toBeGreaterThan(32 - streetFor(tier).w - 1);
+      }
+    }
+    // a row line skip also removes the south street of every tile on that line
+    expect(Array.from({ length: 200 }, (_, y) => y).some((y) => skipsStreet('row', 0, y, 6))).toBe(true);
+  });
+
+  it('a skipped edge is never drawn over, and every returned street point still lies on a street', () => {
+    for (let tier = 5; tier <= 7; tier++) {
+      const side = streetFor(tier).w;
+      for (const x of Array.from({ length: 200 }, (_, k) => k).filter((k) => skipsStreet('col', k, 0, tier)).slice(0, 4)) {
+        const p = composeBlock(at({ tier, x, y: 0, nb: Array(8).fill('built') }));
+        for (let h = 0; h < 64; h++) for (const t of [0, 0.3, 0.7]) for (const lane of [true, false]) {
+          const pt = streetPoint(p, h, t, lane);
+          expect(pt, `tier ${tier} ${x}`).not.toBeNull();
+          const onStreet = p.streets.some((s) => pt!.x >= s.x && pt!.x < s.x + s.w && pt!.y >= s.y && pt!.y < s.y + s.h);
+          expect(onStreet, `tier ${tier} ${x} point off street`).toBe(true);
+          // the joined area: the east band above the south street
+          expect(pt!.x >= 32 - side && pt!.y < 32 - side, `tier ${tier} ${x} point in joined area`).toBe(false);
+        }
+      }
+    }
+  });
+
+  it('fit: every main lot is at least its BASE size (30bab4e fixture), avenue and skipped tiles included', () => {
+    const fixture = JSON.parse(readFileSync(new URL('./fixtures/mainLots.base.json', import.meta.url), 'utf8')) as Record<string, { w: number; h: number }>;
+    const nbFor: Record<string, NeighbourKind[]> = {
+      built: Array(8).fill('built'), open: Array(8).fill('open'),
+      eOnly: ['built', 'open', 'open', 'open', 'open', 'open', 'open', 'open'],
+      sOnly: ['open', 'open', 'built', 'open', 'open', 'open', 'open', 'open'],
+    };
+    const xs = [0, ...avenueXs(2), ...plainXs(6, 2)];
+    let checked = 0;
+    for (const [key, base] of Object.entries(fixture)) {
+      const [name, tier, cfg] = key.split('|');
+      for (const x of xs) for (const y of [0, 1]) for (const h of [0, 1]) {
+        const plan = composeBlock({ b: B[name as keyof typeof B], tier: Number(tier), band: 'city', nb: nbFor[cfg], road: 0, h, x, y });
+        const main = plan.lots.find((l) => l.mapSprite);
+        if (!main) continue;
+        checked++;
+        expect(main.w, `${key} x${x} y${y} h${h}`).toBeGreaterThanOrEqual(base.w);
+        expect(main.h, `${key} x${x} y${y} h${h}`).toBeGreaterThanOrEqual(base.h);
+      }
+    }
+    expect(checked).toBeGreaterThan(1000);
   });
 });
