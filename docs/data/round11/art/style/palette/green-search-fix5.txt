@@ -1,0 +1,12 @@
+green search (fix 5): grass-like natural greens, hue 75-120, L 0.40-0.70, S 0.35-0.70, every RGB value (step 1).
+nation colours: the 30 CIV_COLORS (src/civilizations/civ.ts). minDE = min CIEDE2000 to any nation colour.
+candidates: 489425; passing 15 (minDE >= 15): 0
+highest minDE: #bccd97 minDE 15.00 nearest #6bb84f h 79 s 0.351 l 0.698
+top 5 by minDE:
+  #bccd97 minDE 15.00 nearest #6bb84f h 79 s 0.351 l 0.698
+  #bcce97 minDE 14.88 nearest #6bb84f h 80 s 0.359 l 0.700
+  #bdce97 minDE 14.88 nearest #c9c13c h 79 s 0.359 l 0.700
+  #bdcd97 minDE 14.86 nearest #c9c13c h 78 s 0.351 l 0.698
+  #bbcd97 minDE 14.84 nearest #6bb84f h 80 s 0.351 l 0.698
+reference, old grass mid #6aac47: minDE 3.40 nearest #6bb84f
+reference, shipped grass mid #b4f05c: minDE 15.77 nearest #6bb84f

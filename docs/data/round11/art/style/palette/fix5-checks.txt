@@ -1,0 +1,9 @@
+fix 5 checks (values quoted in the README and the report)
+#bccd97 minDE 14.9956 nearest #6bb84f h 78.89 s 0.3506 l 0.6980
+#b4f05c minDE 15.7695 nearest #6bb84f h 84.32 s 0.8315 l 0.6510
+#6aac47 minDE 3.4023 nearest #6bb84f h 99.21 s 0.4156 l 0.4765
+#1d4f8c minDE 12.0035 nearest #3f6e8c h 212.97 s 0.6568 l 0.3314
+#143864 minDE 18.9654 nearest #3f6e8c h 213.00 s 0.6667 l 0.2353
+#1c368e minDE 15.3354 nearest #6e3fd1 h 226.32 s 0.6706 l 0.3333
+#1d368d minDE 15.3909 nearest #6e3fd1 h 226.61 s 0.6588 l 0.3333
+count of nation colours: 30

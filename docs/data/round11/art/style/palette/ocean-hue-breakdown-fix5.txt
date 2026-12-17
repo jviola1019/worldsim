@@ -1,0 +1,34 @@
+ocean hue breakdown (fix 5), full RGB grid (step 1), window L 0.30-0.60, S 0.50-0.80; passing = min dE >= 15 and RGB >= 24 from lake and waterDeep mids
+exact thresholds from #1d4f8c: L > 0.33137 and S > 0.65680 (strict) for "lighter and more saturated"
+
+BLUE: hue 216-230, lighter and more saturated, passing: 114
+  hue range of the blue set: 224.286 to 230.000
+  hue 220-224: 5
+  hue 225-229: 106
+  hue 230-234: 3
+
+TEAL/CYAN: hue 170-215 (window), passing (any lightness or saturation): 201
+  hue range of the teal set: 170.000 to 181.818
+  lightness range: 0.3000 to 0.3176; saturation range: 0.5000 to 0.6471
+  hue 170-174: 35
+  hue 175-179: 93
+  hue 180-184: 73
+
+TEAL passing, split by the two flags against #1d4f8c:
+  lighter AND more saturated (L > 0.33137, S > 0.65680): 0
+  lighter, NOT more saturated (L > 0.33137, S <= 0.65680): 0
+  more saturated, NOT lighter (L <= 0.33137, S > 0.65680): 0
+  neither lighter nor more saturated (L <= 0.33137, S <= 0.65680): 201
+  check: sum 201 equals 201
+  window teal candidates (all, passing or not): 517614; of these lighter AND more saturated: 260092
+
+top 5 blue (by min dE):
+  #1d368d minDE 15.39 nearest #6e3fd1 h 227 s 0.659 l 0.333
+  #1d358d minDE 15.35 nearest #6e3fd1 h 227 s 0.659 l 0.333
+  #1d378d minDE 15.34 nearest #5560c8 h 226 s 0.659 l 0.333
+  #1c368e minDE 15.34 nearest #6e3fd1 h 226 s 0.671 l 0.333
+  #1d348d minDE 15.32 nearest #6e3fd1 h 228 s 0.659 l 0.333
+near-duplicates in the blue set (from ocean-ceilings-fix4.txt C): #1d358d 15.35, #1d378d 15.34, #1d348d 15.32 (checked below)
+  check #1d358d minDE 15.35 nearest #6e3fd1
+  check #1d378d minDE 15.34 nearest #5560c8
+  check #1d348d minDE 15.32 nearest #6e3fd1

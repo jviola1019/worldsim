@@ -123,9 +123,7 @@ Shots are emulated desktop (headless Chromium), not a device.
 
 - Open sea is darker, not clearer. The ocean mid is `#143864` (ΔE 18.97). Inside the saved window (L 0.30 to 0.60, S 0.50 to 0.80), no teal or cyan candidate that is lighter and more saturated than the old ocean reaches 15 ΔE (best 14.45); the options that do clear 15 are a blue or a darker teal grey. See "Ocean colour: results and owner options" below. The shallow water carries the clearer blue (`#8fd6f2` mid).
 
-- The grass mid is a bright lime (`#b4f05c`). Natural greens can't clear 15 ΔE from the nation greens (the best
-  mid-saturation green found reached 14.6). The brighter lime keeps the rule and reads as sunny; the owner may find it too
-  bright.
+- The grass mid is a bright lime (`#b4f05c`, ΔE 15.77 to its nearest nation). Within the grass-like window (hue 75 to 120, L 0.40 to 0.70, S 0.35 to 0.70; `green-search-fix5.txt`), none of the 489,425 greens reaches 15 ΔE. The best is `#bccd97` at 14.9956 (`fix5-checks.txt`), a pale sage with S 0.35. The shipped lime has S 0.83 (`fix5-checks.txt`), which is outside that window: it is more saturated than any green the window allows near 15. The brighter lime keeps the rule and reads as sunny; the owner may find it too bright.
 - The map has no night. `TINTS.night` is dormant (no consumer). The night test checks the constant only.
 - Nation distance is 15 ΔE only for the mid shade (the spec rule). Other shades of grass, sand, snow and ocean sit closer to some nations (table below). The spec does not ask for those, but the owner should see them at the gate.
 
@@ -181,19 +179,20 @@ No palette change is made here. The ocean mid is `#143864` (layer 1). The choice
 
 ### Measured ceilings (`ocean-ceilings-fix4.txt`)
 
-- Teal and cyan (hue 170 to 215), lighter and more saturated than `#1d4f8c`, inside L 0.30 to 0.60 and S 0.50 to 0.80: **highest ΔE 14.45** (`#168894`). **0 of 260,092 pass.** (A and B)
-- Teal and cyan, same hues and window, any lightness and saturation: 201 pass. The highest is **16.42** (`#26736f`, L 0.30, S 0.50), which is darker and less saturated than `#1d4f8c`, so it fails rule (c). (A)
-- Blue and teal (hue 170 to 230), lighter and more saturated, inside the window: 114 pass. The highest is **15.39** (`#1d368d`, L 0.3333, S 0.659). All 114 are blue (hue 216 to 230). The margins are small: L is only 0.002 above the old value and S 0.002 above it. (C)
+- Teal and cyan (hue 170 to 215), lighter and more saturated than `#1d4f8c`, inside L 0.30 to 0.60 and S 0.50 to 0.80: **highest ΔE 14.45** (`#168894`). **0 of 260,092 pass** (`ocean-ceilings-fix4.txt` B; the same count in `ocean-hue-breakdown-fix5.txt`). (A and B)
+- Teal and cyan, same hues and window, any lightness and saturation: 201 pass. The highest is **16.42** (`#26736f`, L 0.30, S 0.50). All 201 are darker (L 0.3000 to 0.3176) and less saturated (S 0.5000 to 0.6471) than `#1d4f8c` (L 0.33137, S 0.65680), so none fails rule (c) by being lighter and more saturated (`ocean-hue-breakdown-fix5.txt`). (A)
+- Blue and teal (hue 170 to 230), lighter and more saturated, inside the window: 114 pass. The highest is **15.39** (`#1d368d`, L 0.3333, S 0.659). All 114 are blue, with hue from 224.286 to 230.000 (`ocean-hue-breakdown-fix5.txt`). The margins are small: L is only 0.002 above the old value and S 0.002 above it. (C)
 - With no L or S cap, teal and cyan that are lighter and more saturated reach 24.69, but only as near-white (`#feffff`, L 0.998). The cap decides this ceiling, not water. Neon `#04fcfc` reaches 17.31 (`neon-candidate-fix2.txt`), which is not water (see rejected below). (B2)
 
-### Options for the owner's gate (`ocean-gate-fix4.txt`, swatch `docs/images/art/style/palette/ocean-swatch-gate-fix4.png`)
+### Options for the owner's gate (`ocean-gate-fix4.txt`; swatch `docs/images/art/style/palette/ocean-swatch-gate-fix5.png`)
+
+**Cut rule (fix 5).** One option per colour family: the highest ΔE in each family (blue `#1d368d`, teal grey `#247878`, deep blue `#243478`), plus `#1c3490`, which stays because the fix-2 pick and the owner's gate list name it. Current, old and neon are listed as reference or rejected. `#287878` is merged with `#247878`. Near-duplicates are not listed: `#1d358d` 15.35, `#1d378d` 15.34, `#1d348d` 15.32 (`ocean-ceilings-fix4.txt` C; `ocean-hue-breakdown-fix5.txt`), and `#1c368e` 15.34 (`ocean-gate-fix4.txt`; dropped from this table in fix round 5).
 
 | Option | Hex | Min ΔE (nearest nation) | Lighter and more saturated than `#1d4f8c`? | Notes |
 |---|---|---|---|---|
 | Current (layer 1) | `#143864` | 18.97 (`#3f6e8c`) | no, darker (L 0.24) | Kept in the palette now. Largest margin. |
-| Blue | `#1c3490` | 15.02 (`#6e3fd1`) | yes | Margin 0.02. The fix-2 pick. |
-| Blue | `#1c368e` | 15.34 (`#6e3fd1`) | yes | Step-1 neighbour of `#1c3490`. |
-| Blue | `#1d368d` | 15.39 (`#6e3fd1`) | yes, barely | Highest blue in the window. |
+| Blue | `#1c3490` | 15.02 (`#6e3fd1`) | yes | Margin 0.02. The fix-2 pick, kept as the named exception to the cut rule. |
+| Blue | `#1d368d` | 15.39 (`#6e3fd1`) | yes, barely | Highest blue in the window (the blue family's highest ΔE). |
 | Teal grey | `#247878` | 15.34 (`#3c9e8a`) | no, darker (L 0.31) and less saturated (S 0.54) | Merged with `#287878`: 15.31 (`#3c9e8a`), ΔE 0.35 from `#247878` and RGB 4 apart, so they look the same. |
 | Deep blue | `#243478` | 17.45 (`#5560c8`) | no, darker (L 0.31) | A waterDeep candidate in fix 2 (not adopted there). Passes the ocean rules. |
 | Old (reference) | `#1d4f8c` | 12.00 (`#3f6e8c`) | (the reference) | FAILS 15 ΔE. |
@@ -206,7 +205,8 @@ The owner decides between three kinds of answer: keep the dark ocean (`#143864`,
 - `ocean-recheck-fix4.txt`: checks against saved values (eight reproduced), the fix-1 range (`#188c9c` reproduced at 13.72), the top five lighter-and-more-saturated candidates on the step-4 grid, and the missing fields for `#183894` (14.78, nearest `#5560c8`, hue 225, S 0.72, L 0.34).
 - `ocean-ceilings-fix4.txt`: ceilings A, B, B2, C (full RGB grid).
 - `ocean-gate-fix4.txt`: the gate table and pairwise ΔE.
-- `docs/images/art/style/palette/ocean-swatch-gate-fix4.png`: the gate swatch, one cell per option, each with hex and ΔE; the neon cell is marked REJECTED.
+- `docs/images/art/style/palette/ocean-swatch-gate-fix4.png`: the fix-4 swatch. It has no `#1d368d` cell, so it does not match the table; superseded by the fix-5 swatch below.
+- Fix 5 (2026-12-17): `docs/images/art/style/palette/ocean-swatch-gate-fix5.png` (seven cells, exactly the table rows; the neon cell is marked REJECTED); `ocean-hue-breakdown-fix5.txt` (hue histograms and the flag split for the 114 blues and 201 teal); `green-search-fix5.txt` (grass-like greens); `fix5-checks.txt` (every number quoted in the fix-5 text); `fix5-scripts/` (`dE.mts`, `breakdown5.mts`, `green5.mts`, `swatch5.mts`, `checks5.mts`).
 - `fix4-scripts/`: `dE.mts` (CIEDE2000 and CIELAB), `fix4.mts` (recheck and gate table), `ceil4b.mts` (ceilings), `swatch4.mts` (swatch). Run from the repo root with `npx tsx`. Scripts are evidence only and are not part of the build (`tsconfig.json` does not include `docs/`).
 
 ### History of this search
@@ -221,15 +221,16 @@ One line per superseded claim (date and round, what was claimed, what replaced i
 - Fix round 1: "Min ΔE (current, candidate, `#208894`): 18.97, 13.72, 14.35" and the swatch `ocean-swatch-current-vs-candidate-fix1.png` → values reproduced; kept as the fix-1 record. The candidate in that swatch fails 15.
 - Fix round 1, correction in fix round 2: "The fix-1 text said no candidate reaches 15. That was too strong" → stands; the full grid shows the blue family clears 15 (up to 15.39).
 - Fix round 2: "104 candidates pass; lighter and more saturated: one, `#1c3490`" (`ocean-search-fix2.txt`, step-4 grid) → on the full grid, the same window has 114 passing blues; `#1c3490` is one of them, not the only one.
-- Fix round 2: "Teal-leaning (hue 215 or less) passing candidates: none" → wrong (fix round 3 said two on the step-4 grid). On the full grid, 201 teal candidates pass in the window, all darker and less saturated than `#1d4f8c` (`ocean-ceilings-fix4.txt` A); none is lighter and more saturated.
+- Fix round 2: "Teal-leaning (hue 215 or less) passing candidates: none" → wrong (fix round 3 said two on the step-4 grid). On the full grid, 201 teal candidates pass in the window; all 201 are darker (L 0.3000 to 0.3176) and less saturated (S 0.5000 to 0.6471) than `#1d4f8c` (`ocean-hue-breakdown-fix5.txt`); none is lighter and more saturated.
 - Fix round 2: "Full search: `ocean-search-hue215-fix3.txt`" → that file is a top-10 list from a step-4 grid, not a full search. `ocean-search-fix2.txt` is a top-15 list and a top-5 list, also not a full search. The full grid is `ocean-ceilings-fix4.txt`.
 - Fix round 2: "Neon `#04fcfc` ... rejected as not water" → kept; the reason is now in the gate table.
 - Fix round 2: "waterDeep best `#243478`, ΔE 17.45, not adopted" → kept as gate option "Deep blue".
 - Fix round 3 (`22e715e`): "Only two teal pass (`#247878` 15.34, `#287878` 15.31); the search is `ocean-search-hue215-fix3.txt`" → step-4 result only; superseded by the full-grid count of 201 (window) and the 0 that are lighter and more saturated.
 - Fix round 3: "Top-5 marks: `#1c3090` 14.97, `#1c3890` 14.96, `#183494` 14.78, `#183894` 14.78" (`ocean-top5-marked-fix3.txt`) → values reproduced; `#183894` fields (nearest, hue, S, L) are now in `ocean-recheck-fix4.txt`. The saved file is unchanged.
-- Fix round 3: gate swatch `ocean-swatch-gate-fix3.png`, three cells (old, current, blue), with a short owner gate list → superseded by `ocean-swatch-gate-fix4.png` (seven cells, neon marked REJECTED, `#287878` merged, `#1c368e` and `#1d368d` added). The fix-3 files stay as they were.
+- Fix round 3: gate swatch `ocean-swatch-gate-fix3.png`, three cells (old, current, blue), with a short owner gate list → superseded in fix round 4 by `ocean-swatch-gate-fix4.png`, which holds seven cells: current, `#1c3490`, `#1c368e`, `#247878` (with `#287878` noted), `#243478`, old `#1d4f8c` and neon. Its gate table listed `#1d368d`, but the swatch has no cell for it. Fix round 5 replaced it with `ocean-swatch-gate-fix5.png` (seven cells, exactly the table rows). The fix-3 and fix-4 files stay as they were.
 - Fix round 3: owner gate list "Teal-grey `#247878` passes at ΔE 15.34 but is darker and less saturated" → kept; `#287878` is merged with it (ΔE 0.35 apart).
 - Fix round 3: "Blue `#1c3490` passes at ΔE 15.02, margin 0.02, and is a blue, not teal" → kept; the margin is still 0.02, and two blues with more margin are in the table.
 - Fix round 3: "Files this round: `ocean-search-hue215-fix3.txt`, `ocean-top5-marked-fix3.txt`, `ocean-swatch-gate-fix3.png`" → kept as the fix-3 record.
 - Fix round 3: tsc note ("`fix1-tsc.txt` is empty and its exit code was not recorded; `fix2-tsc.txt` records exit 0") → unchanged; `fix2-tsc.txt` is the record, as in fix round 2.
 - Fix round 4 (2026-12-17, documentation only): the ocean text of fix rounds 1 to 3 moved into this history, and this section replaces it. No palette, test or source file changed.
+- Fix round 5 (2026-12-17, documentation only): swatch matched to the table (`ocean-swatch-gate-fix5.png`); `#1c368e` removed from the table under the cut rule; the hue breakdown (`ocean-hue-breakdown-fix5.txt`) replaces the "hue 216 to 230" and "darker and less saturated" wording with exact ranges and counts; the grass limit line now cites `green-search-fix5.txt` (the old "14.6" claim is superseded: the grass-like window's best is 14.9956); no palette, test or source file changed.
