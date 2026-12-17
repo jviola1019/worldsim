@@ -94,6 +94,55 @@ Run it as four sub-tasks (1b-1 … 1b-4), one per slice. Each has its own implem
   - Run the tier-bench A/B, n ≥ 3.
 - [ ] **Step 5: Commit** `style(shade): hand shading, <slice> (layer 1b)`. Slice 1 is shown to the owner with the Task 1 palette at the layer-1 gate; later slices send their sheets and continue.
 
+### Task 1b-T: Terrain shading and blending (owner request 2026-12-17; runs after 1b-2, before 1b-3)
+
+This task takes the terrain half of slice 1b-4 and adds neighbour-aware blending. Spec: the addendum "Terrain blending (owner request 2026-12-17)" in the style-pass design.
+
+**Files:**
+- Modify:
+  - `src/rendering/painters/edges.ts`: neighbour-aware mask and blend; radial corners.
+  - `src/rendering/painters/terrain.ts`: per-group targets if needed.
+  - `src/rendering/terrainLayer.ts`: mid-tier coast bands, replacing the rgba rim and foam fills.
+  - `src/rendering/art/terrain.ts`: `mtn.*` and hill slope shading, contact skirt, shore pieces.
+  - `docs/design/STYLE-BIBLE.md` §2 and §3.
+- Test: `tests/rendering/edges.test.ts` (new or extended), `tests/rendering/terrain*.test.ts`, `tests/rendering/painters.test.ts` (re-baseline the golden once, recorded), `tests/rendering/silhouette.test.ts`.
+- Data: `docs/images/art/style/terrain-blend/`, `docs/data/round11/art/style/terrain-blend/`.
+
+**Interfaces:**
+- Produces: `neighbourMask(terrain, w, h, x, y): { mask: number; across: (Group | null)[8] }`, or an equivalent that names the group across each direction, plus `applyEdges(img, t, edge, variant)` blending toward `across[k]`'s ramp. Callers of `edgeMask` and `applyEdges` are updated. Off-map neighbours stay "same group".
+
+- [ ] **Step 1: Write failing tests.**
+  - `blends toward the neighbour`:
+    - A grass tile with rock to the east has rock-ramp pixels within 4 px of its east edge, and no soil pixels there.
+    - With sand to the east, it has sand pixels instead.
+    - A count guard confirms each pair is actually exercised.
+  - `ramp only`: every pixel of every blended close tile is a colour from the tile's own ramp or the neighbour's ramp, so no new colours appear.
+  - `rounded corner`: on a convex coast corner (water at N, NE and E), the blend boundary follows a radius. Pixels at Chebyshev distance 2 but Euclidean distance > 2.5 from the corner are not blended, so the corner is not square.
+  - `coast bands`:
+    - A shallow tile beside land has a foam pixel row within 1 px of the edge.
+    - A sand or open-land tile beside water has a wet-sand band (one step darker than the beach mid) within 2 px of the edge.
+    - A deep tile beside shallow dithers toward the shallow ramp.
+  - `foothills`: a grass tile beside a mountain or rock tile carries scree (stone-ramp) pixels in its border band.
+  - `slope shading`: each `mtn.*` and hill sprite has a lit step (one above the face mid) on north-west facing cells and a dark step (one below) on south-east facing cells, plus a contact skirt row. Use the declared-spec rule from slice 1b-1: the face colour is the declared material key. Add a non-vacuity guard.
+  - `mid tier`:
+    - The rendered 8 px mid tiles at a coast carry a 2 px dithered border toward the neighbour ramp, not an rgba overlay. Assert that the pixel colours are ramp colours.
+    - The far tier is unchanged (pin its hash).
+- [ ] **Step 2: Run; expect FAIL** for blends-toward-neighbour, rounded corner, coast bands, foothills and mid tier. Record the RED.
+- [ ] **Step 3: Implement.**
+  - Extend the edge mask to carry the group across each direction.
+  - Blend toward that ramp with the existing hash dither and falling probability.
+  - Use radial distance at corners.
+  - Add the coast-band pass and the foothill target (rock → stone ramp as scree).
+  - Shade the mountain and hill sprites.
+  - Replace the mid-tier rgba rim and foam fills with ramp-dithered borders.
+  - Everything stays in the cached bakes.
+- [ ] **Step 4: Gate.**
+  - Run tsc, the full vitest suite (rerun known long-test timeouts alone and quote both), the build, the state hash and gl-diff.
+  - Run a tier-bench A/B at close AND mid, interleaved, n = 8. Report the measured interval against 3 ms, and the bake time, both before and after.
+  - Make before/after shots of the same grown save at close and mid zoom, early, middle and late eras, showing a coast, a mountain range and a grass-to-sand border.
+  - Make 6x crops of: a coast corner, a foothill and a deep-to-shallow edge.
+- [ ] **Step 5: Commit** `style(terrain): neighbour-aware blending, coasts and foothills (layer 1b)`. Send the before/after shots to the owner and continue; this is not a gate.
+
 ### Task 2: Layer 2, era groups and the nature kit
 
 **Files:**

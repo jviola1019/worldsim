@@ -188,3 +188,52 @@ late eras, sent to the owner. Only layer 1 waits for the owner's OK.
 - Scatter densities.
 - How era ramps hook into the atlas tint cache, keeping cache size bounded.
 - Which building types need rounder roofs after layer 3's colour change.
+
+## Addendum: terrain blending (owner request 2026-12-17)
+
+The owner asked: "fix the oceans, grass and mountains to blend each other more gracefully, with shading". At the
+same time they chose the approach and the order (AskUserQuestion, 2026-12-17).
+
+**Today:**
+- At close zoom, a land border dithers toward one generic target ramp, because the edge mask does not say what is
+  across. So grass beside rock fades to soil (`painters/edges.ts`, `EDGE_TARGET`). Water edges get only foam.
+- At mid zoom, tiles are flat 8 px squares. Coasts get a 1 px light rim and a 1 px foam line
+  (`terrainLayer.ts`). Coasts are stair-stepped, and deep sea meets the shallows in a hard square edge.
+
+**Approach (chosen: dithered and neighbour-aware):** each border blends toward the ramp that is actually across it,
+by ordered or hash dithering between ramp shades of matching lightness. Smooth gradients are not used (style bible
+§2). The look is baked into the cached terrain chunks, so there is no per-frame cost. Close and mid zoom both get it.
+
+**Not chosen: hand-drawn transition tiles,** one corner and edge set per terrain pair. This gives the most control,
+but it means many times more art, and every new terrain needs its own set.
+
+**What the owner sees:**
+1. **Neighbour-aware land edges.** The edge mask carries the neighbour's group or material per direction. Grass
+   beside rock dithers toward rock, grass beside sand toward sand, and so on. A band of about 4 to 6 px at close zoom
+   (about 2 px at mid zoom) has falling probability.
+2. **Rounded coasts.** Corners blend on a radial distance instead of a square one. A convex or concave coast reads
+   as a curve, not a staircase, at both zooms.
+3. **Coast bands, from sea to land:**
+   - deep sea dithers into shallows;
+   - shallows (a lighter band hugging the coast);
+   - a foam line;
+   - wet sand, one step darker than the beach;
+   - beach (where the land group is sand or open coast);
+   - grass.
+   Water just below a land edge gets the darker shade band that slice 1b-4 already specified.
+4. **Mountain foothills.** Grass, then scree (a stone ramp dithered with grass), then rock. Hills and mountains get
+   slope shading: lit north-west faces one step lighter, south-east faces one step darker, plus a contact skirt where
+   the mountain sprites meet the ground.
+5. **Mid zoom.** The flat rgba rim and foam overlays are replaced by the same idea at 8 px: a 2 px dithered border
+   toward the neighbour ramp, rounded corners and the coast bands. The far tier stays flat colour.
+
+**Constraints:**
+- Render only (the state hash is unchanged).
+- Colours come only from the ramps.
+- Nation colours stay at ΔE ≥ 15 from the ground mids (unchanged).
+- The far-tier halo stays at least 3:1.
+- Frame cost: tier-bench A/B with n = 8, interval against the 3 ms budget. gl-diff PASS.
+
+**Order:** the terrain part of slice 1b-4 (terrain shading), together with this blending, moves up to run right
+after slice 1b-2 (civic). Industry (1b-3) follows. Vegetation shading stays in slice 1b-4's second half, or ships
+with the nature kit (Task 2), whichever the plan finds cleaner.
