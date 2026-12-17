@@ -714,3 +714,13 @@ describe('industry, energy, military, transport and special: close art has a fro
     expect(problems).toEqual([]);
   });
 });
+
+// ---- varied city blocks, task 2: the outdoor types' sprites use the full width of their main lot (render-only)
+describe('outdoor sprites fill their full-width main lot', () => {
+  const OUTDOOR_SPRITES = ['bld32.FARM.0.front', 'bld32.NAVAL_BASE.5.front', 'bld32.NAVAL_BASE.6.front', 'bld32.FISHERY.0.front',
+    'bld32.FISHERY.3.front', 'bld32.FISHERY.6.front', 'bld32.PASTURE.1.front', 'bld32.PASTURE.5.front', 'bld32.PLANTATION.4.front'];
+  it('each draws at least 20 px wide (the main lot is 24 to 30 px wide; the sprite is its body plus the 2 px cast)', () => {
+    for (const id of OUTDOOR_SPRITES) expect(ALL_SPRITES[id as keyof typeof ALL_SPRITES], id).toBeDefined();
+    for (const id of OUTDOOR_SPRITES) expect((ALL_SPRITES as Record<string, SpriteDef>)[id].w, id).toBeGreaterThanOrEqual(20);
+  });
+});

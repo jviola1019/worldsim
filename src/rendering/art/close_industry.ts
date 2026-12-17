@@ -315,24 +315,23 @@ function aqueduct(): Built {
 /** Fishery: a timber pier on posts over a single water row at its foot, a moored boat with a mast on the deck, and a
  * drying rack of hanging nets. Timber is the body; the only water is the bottom row (concrete pier at tier 6). */
 function fishery(t: number): Built {
-  const W = 14, m = t === 6 ? CONCRETE : TIMBER;
+  const W = 22, m = t === 6 ? CONCRETE : TIMBER;
   const place = (...parts: [number, string][]): string => parts.reduce((r, [x, s]) => put(r, x, s), '.'.repeat(W));
   const body = [
-    place([2, 'a']),
-    place([2, 'a'], [9, 'aaaaa']),
-    place([2, 'a'], [9, 'a5a5a']), // a net: pale cells between outline mesh
-    place([2, 'a'], [9, 'a5a5a']),
-    place([0, 'aaaaaaaa'], [9, 'a5a5a']), // the boat's deck and mast
-    place([0, run(TIMBER, 'EcccccE')], [9, 'a5a5a']),
-    place([1, 'aaaaaa'], [9, 'aaaaa']),
-    edge(m, W), // the pier's deck
-    run(m, `E${'WV'.repeat(6)}E`),
-    run(m, `E${'W'.repeat(12)}E`),
-    run(m, `E${'V'.repeat(12)}E`),
-    `${m.o}${'z'.repeat(12)}${m.o}`, // the water: one row, under the posts
+    place([2, 'a'], [6, 'aaaaa']), // net poles: two posts on the left, the net's top bar
+    place([2, 'a'], [6, 'a5a5a']), // a net: pale cells between outline mesh
+    place([2, 'a'], [6, 'a5a5a']),
+    place([0, 'aaaaaaaaaa'], [6, 'a5a5a'], [15, 'aaaaaaa']), // the boat's deck and its mast
+    place([0, run(TIMBER, 'EcccccccE')], [15, 'a5a5a']),
+    place([1, 'aaaaaaaaaaaaaaaaaaaa']),
+    edge(m, W), // the long pier's deck, the full width of the lot
+    run(m, `E${'WV'.repeat(10)}E`),
+    run(m, `E${'W'.repeat(20)}E`),
+    run(m, `E${'V'.repeat(20)}E`),
+    `${m.o}${'z'.repeat(20)}${m.o}`, // the water: one row, under the posts
     edge(m, W),
   ];
-  return { body, door: door(5, 3, INDUSTRY_ENTRANCE.FISHERY, 2, m.o) };
+  return { body, door: door(9, 3, INDUSTRY_ENTRANCE.FISHERY, 2, m.o) };
 }
 
 /** Lumber: a log stack of round ends beside a saw shed with a blade on its wall. Tier 5 adds a conveyor belt on the log stack. */
@@ -399,15 +398,18 @@ function megastructure(): Built {
 
 /** Farm, tier 0: a wheat field that fills the lot (gold rows with dark furrows) inside a timber fence, and a hay stack
  * beside it on the right, standing on the rail. */
+/** Farm, tier 0: a wide fenced field of crop rows, a hay stack on the timber rail at its right end, and a gate in the foot. */
 function farmPlot(): Built {
-  const W = 12, field = (wheat: boolean) => (wheat ? `a${'oooFooo'}a` : `a${'c'.repeat(7)}a`);
-  const hay = [pad('.........ΦΦ.', W), pad('.........ΦOΦ', W)];
+  const W = 22, field = (wheat: boolean) => pad(`a${(wheat ? 'oFooo' : 'ccccc').repeat(4)}a`, W);
+  const hay = [pad(`${'.'.repeat(16)}ΦΦΦ`, W), pad(`${'.'.repeat(15)}ΦOOOΦ`, W), pad(`${'.'.repeat(14)}ΦOOOOOΦ`, W)];
   const body = [
-    ...hay, edge(TIMBER, W), // the top rail runs under the hay
-    pad(field(true), W), pad(field(false), W), pad(field(true), W), pad(field(false), W), pad(field(true), W), pad(field(false), W),
-    pad(`a${'a'.repeat(7)}a`, W),
+    ...hay, edge(TIMBER, W), // the top rail runs under the hay stack
+    pad(run(TIMBER, 'E.'.repeat(11)), W), // fence posts along the rail
+    edge(TIMBER, W), // a second rail under the posts, so the crop rows have an outline above them
+    field(true), field(false), field(true), field(false), field(true), field(false),
+    edge(TIMBER, W), // the foot rail
   ];
-  return { body, door: door(4, 2, INDUSTRY_ENTRANCE.FARM, 2, TIMBER.o) };
+  return { body, door: door(10, 2, INDUSTRY_ENTRANCE.FARM, 2, TIMBER.o) };
 }
 
 /** Farm, tier 1: a classic red barn: barn-red walls, a white X brace across the door, and a large grey gambrel roof (steep
@@ -423,30 +425,33 @@ function farmBarn(): Built {
 
 /** Pasture: a fenced paddock with a cow standing on the grass, and a gate in the foot. Timber at 1, steel at 5. */
 function pasture(t: number): Built {
-  const W = 12, m = t === 1 ? TIMBER : IRON;
+  const W = 22, m = t === 1 ? TIMBER : IRON;
   const cow = ['.EEEE.', 'EVVVVE', 'EVVVVE', 'EEEEEE', 'EE..EE'].map((r) => run(m, r));
-  const cowRows = cow.map((r) => pad(`...${r}`, W));
+  const cowRows = cow.map((r) => put(put('.'.repeat(W), 3, r), 13, r)); // two cows grazing across the paddock
   return {
     body: [
-      pad(`${m.o}.`.repeat(6), W),
+      pad(`${m.o}.`.repeat(11), W),
       edge(m, W),
       ...cowRows,
       edge(m, W),
-      bar(m.o, 'jkjkjkjkjk', W),
-      bar(m.o, 'kjkjkjkjkj', W),
+      bar(m.o, 'jk'.repeat(10), W),
+      bar(m.o, 'kj'.repeat(10), W),
       edge(m, W),
     ],
-    door: door(5, 2, INDUSTRY_ENTRANCE.PASTURE, 2, m.o),
+    door: door(10, 2, INDUSTRY_ENTRANCE.PASTURE, 2, m.o),
   };
 }
 
-/** Plantation: rows of round bush clumps in a field, and a small drying shed with a door in its foot. */
+/** Plantation: rows of round bush clumps across a wide field, and a drying shed in the middle with its door in the foot. */
 function plantation(): Built {
-  const W = 12;
-  const shed = centre([...roofGable(THATCH.o, THATCH.f, 6, 3), ...storeys(TIMBER, 'WWWW', 6, 3), edge(TIMBER, 6)], W);
+  const W = 22;
+  const shed = centre([...roofGable(THATCH.o, THATCH.f, 8, 3), ...storeys(TIMBER, 'WWWWWW', 8, 3), edge(TIMBER, 8)], W);
   return {
-    body: [pad(run(TIMBER, '.EEE.EEE.EE'), W), pad(run(TIMBER, 'EhhhEEhhhE'), W), pad(run(TIMBER, 'EjhjEEjhjE'), W), edge(TIMBER, W), ...shed],
-    door: door(5, 2, INDUSTRY_ENTRANCE.PLANTATION, 2),
+    body: [
+      pad(run(TIMBER, '.EEE.EEE.EE'.repeat(2)), W), pad(run(TIMBER, 'EhhhEEhhhE'.repeat(2)), W),
+      pad(run(TIMBER, 'EjhjEEjhjE'.repeat(2)), W), edge(TIMBER, W), ...shed,
+    ],
+    door: door(10, 2, INDUSTRY_ENTRANCE.PLANTATION, 2),
   };
 }
 
@@ -535,24 +540,24 @@ function walls(t: number): Built {
 /** Naval base (tiers 5 and 6): a grey warship lying across the lot on a water strip, bow to the right: a low superstructure with
  * a mast and a gun, and a stone quay on the left with a crane on it. The ship reads as ship at a dock, not a tower. */
 function navalBase(): Built {
-  const W = 12;
+  const W = 22;
   const place = (...parts: [number, string][]): string => parts.reduce((r, [x, s]) => put(r, x, s), '.'.repeat(W));
   const quay = (inner: string) => `${STONE.o}${inner}`; // the quay: outline edge, then stone
   const body = [
-    place([1, '1111111'], [8, '1']), // the crane's jib and the mast top
-    place([1, '1'], [6, '1'], [8, '1']), // the tower, the hook
-    place([1, '1'], [8, '1']),
-    place([1, '1'], [5, '13231']), // the bridge, on the mast
-    place([0, 'ΣΣΣ'], [3, '1'.repeat(8)]), // the quay top and the deck edge
-    place([0, 'Σuu'], [4, `1${'6'.repeat(5)}1`], [11, '1']), // the white superstructure and a gun
-    place([0, 'Σuu'], [3, '1'.repeat(9)]), // the hull's top edge
-    place([0, 'Σuu'], [3, `1${'5'.repeat(7)}1`]), // the pale grey hull
-    place([0, 'Σuu'], [4, `1${'5'.repeat(6)}1`]),
-    place([0, 'Σuu'], [4, '1'.repeat(7)]), // the keel
-    place([0, quay('uu')], [3, `y${'z'.repeat(7)}y`]), // the water strip
-    place([0, 'ΣΣΣ'], [3, 'y'.repeat(9)]), // the foot: outline only
+    place([1, '11111'], [8, '1111111111111']), // the crane's jib across the quay, and the long mast top
+    place([1, '1'], [3, '1'], [18, '1']), // the crane's tower and its hook
+    place([1, '1'], [3, '1'], [6, '11111'], [14, '11111'], [18, '1']), // the bridge's and the cab's roofs, over their windows
+    place([1, '1'], [3, '1'], [6, '13231'], [14, '13231']), // the crane's cab; the bridge, on the mast
+    place([0, 'ΣΣΣΣΣΣ'], [6, '1'.repeat(15)]), // the quay top and the deck edge, the hull's length
+    place([0, 'Σuuuuu'], [6, `1${'6'.repeat(13)}1`], [16, '1']), // the white superstructure and two guns
+    place([0, 'Σuuuuu'], [6, '1'.repeat(15)]), // the hull's top edge
+    place([0, 'Σuuuuu'], [6, `1${'5'.repeat(13)}1`]), // the pale grey hull
+    place([0, 'Σuuuuu'], [6, `1${'5'.repeat(12)}1`]),
+    place([0, 'Σuuuuu'], [7, '1'.repeat(11)]), // the keel
+    place([0, quay('uuuuu')], [6, `y${'z'.repeat(13)}y`]), // the water strip
+    place([0, 'ΣΣΣΣΣΣ'], [6, 'y'.repeat(15)]), // the foot: outline only
   ];
-  return { body, door: door(1, 2, INDUSTRY_ENTRANCE.NAVAL_BASE, 1) };
+  return { body, door: door(2, 2, INDUSTRY_ENTRANCE.NAVAL_BASE, 1) };
 }
 
 /** Fusion hall (tier 7): a large tokamak hall. A gold torus ring stands on a finned concrete drum, with a pylon and a power line between the two pylons. */

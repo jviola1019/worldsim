@@ -135,8 +135,11 @@ function fitLot(id: string, body: string[], door: Door | null): { body: string[]
   if (!m) return { body, door };
   const def = BUILDINGS[B[m[1] as BuildingKey]];
   if (!def || def.footprint !== 1 || def.category === 'residential') return { body, door };
+  // the outdoor types fill their full-width main lot (24 px, cityBlocks OUTDOOR_FULL): a 22 px body plus the 2 px cast
+  if (OUTDOOR_WIDE.has(m[1])) return narrow(body, door, 22);
   return narrow(body, door, 12); // 12 fits the tier 5 to 7 lot (14) less the cast; a sprite can serve those tiers
 }
+const OUTDOOR_WIDE = new Set(['FARM', 'PASTURE', 'PLANTATION', 'FISHERY', 'NAVAL_BASE']);
 
 export function faces(id: string, body0: string[], door0: Door | null, gate = false, extra: Extra = {}): SpriteSheet {
   const { body, door } = fitLot(id, body0, door0);
