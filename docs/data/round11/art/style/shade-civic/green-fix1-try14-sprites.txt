@@ -1,0 +1,35 @@
+﻿
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/sprites.test.ts (31 tests | 1 failed) 343ms
+   ❯ civic: per-band painting, shaded runs and the eave highlight (style pass fix round 1) (3)
+     × every civic face paints each spec per band (a roof band and a wall band each carry the declared w, hi and deep) 14ms
+node.exe : 
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/sprites.test.ts > civic: per-band painting, shaded runs and the eave highlight (style pass fix 
+round 1) > every civic face paints each spec per band (a roof band and a wall band each carry the declared w, hi and 
+deep)
+AssertionError: expected 124 to be greater than 146
+ ❯ tests/rendering/sprites.test.ts:557:19
+    555|       }
+    556|     }
+    557|     expect(bands).toBeGreaterThan(CIVIC.length); // non-vacuous: sever…
+       |                   ^
+    558|     expect(problems).toEqual([]);
+    559|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 30 passed (31)
+   Start at  12:41:22
+   Duration  3.19s (import 75%, transform 12%, tests 12%)
+

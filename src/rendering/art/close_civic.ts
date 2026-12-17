@@ -79,8 +79,68 @@ for (const mt of Object.values(CIVIC_SPECS.mats)) for (const k of [mt.o, mt.d!, 
   const hit = rampStep(k);
   if (hit) CIVIC_STEP.set(hit.ramp, (CIVIC_STEP.get(hit.ramp) ?? new Map()).set(hit.i, k));
 }
+/** Civic wall key to its lit and shade keys, and the civic outline keys (fix round 1: the shared shading pass). */
+const CIVIC_LD = new Map(Object.values(CIVIC_SPECS.mats).map((mt) => [mt.w, { l: mt.l, d: mt.d! }] as const));
+const CIVIC_LIT = new Set(Object.values(CIVIC_SPECS.mats).map((mt) => mt.l));
+const CIVIC_OUT = new Set(Object.values(CIVIC_SPECS.mats).map((mt) => mt.o));
+/** The wall keys that are no other material's lit step (`{` is both pale stucco and concrete's lit cell, so the eave rules skip it). */
+const PLAIN_W = new Map([...CIVIC_LD].filter(([k]) => !CIVIC_LIT.has(k)));
+/** Every civic lit and shade key (the cells that carry a wall's shading). */
+const SHADE_KEYS = new Set([...CIVIC_LIT, ...Object.values(CIVIC_SPECS.mats).map((mt) => mt.d!)]);
+/**
+ * Fix round 1: shades what the pattern did not. Every unshaded wall or roof run of two or more cells gets a lit first cell and a
+ * shade last cell (the run convention of `run`); the top row of a band two or more rows thick (under an outline) is the eave
+ * highlight (lit, so a one-row roof keeps its body colour); the wall row under a lit eave is the under-eave recess (shade). Rows that already came from `run` are left alone.
+ */
+function shadeRuns(body: string[]): string[] {
+  const runs = body.map((row) => {
+    const out = [...row];
+    for (const m of row.matchAll(/(.)\1*/g)) {
+      const x = m.index!, ld = CIVIC_LD.get(m[1]);
+      if (ld && m[0].length >= 2) { out[x] = ld.l; out[x + m[0].length - 1] = ld.d; }
+    }
+    return out;
+  });
+  const plain = (y: number, x: number) => PLAIN_W.has(body[y]?.[x] ?? '.') && runs[y][x] === body[y][x];
+  const eaveAt = (y: number, x: number) => plain(y, x) && CIVIC_OUT.has(body[y - 1]?.[x] ?? '.') && PLAIN_W.has(body[y + 1]?.[x] ?? '.');
+  const eave = runs.map((row, y) => row.map((c, x) => (eaveAt(y, x) ? PLAIN_W.get(body[y][x])!.l : c)));
+  return eave.map((row, y) => closeSegments(row.map((c, x) => (plain(y, x) && eaveAt(y - 1, x) ? PLAIN_W.get(body[y][x])!.d : c)).join('')));
+}
+/** The material of each unambiguous wall key (its wall, lit and shade keys as one string); `{` is two materials' keys, so it has none. */
+const TRIPLE_OF = new Map<string, string>();
+{
+  const seen = new Map<string, string>();
+  const wallKeys = new Set(Object.values(CIVIC_SPECS.mats).flatMap((mt) => [mt.w, mt.l, mt.d!]));
+  for (const mt of Object.values(CIVIC_SPECS.mats)) if (!wallKeys.has(mt.g)) seen.set(mt.g, ''); // a window glyph that is no wall key is not a wall
+  for (const mt of Object.values(CIVIC_SPECS.mats)) for (const k of [mt.w, mt.l, mt.d!]) seen.set(k, seen.has(k) && seen.get(k) !== `${mt.w}${mt.l}${mt.d}` ? '' : `${mt.w}${mt.l}${mt.d}`);
+  for (const [k, t] of seen) if (t) TRIPLE_OF.set(k, t);
+}
+/** closeSegments on a finished face, except its contact row (the plinth's band is dark by design). */
+function closeFace(row: string, y: number, all: string[]): string {
+  return y === all.length - 2 ? row : closeSegments(row);
+}
+/**
+ * Fix round 1: a wall segment left without its lit or shade cell (a narrowed run, a post, a door, or a dark rib) gets the step it
+ * lacks: the first cell becomes lit, the last shade. A segment that already has both is left alone (the `run` convention).
+ */
+function closeSegments(row: string): string {
+  const out = [...row];
+  for (let x = 0; x < row.length; ) {
+    const t = TRIPLE_OF.get(row[x]);
+    if (!t) { x++; continue; }
+    let e = x;
+    while (e + 1 < row.length && TRIPLE_OF.get(row[e + 1]) === t) e++;
+    const [w, l, d] = t;
+    const seg = row.slice(x, e + 1);
+    if (e > x && !seg.includes(d)) out[e] = d; // the segment's far edge is its shade
+    if (e > x && !seg.includes(l)) out[x] = l; // and its near edge is its lit step
+    x = e + 1;
+  }
+  return out.join('');
+}
 /** The row above the plinth steps down one shade, so the contact band reads as the darkest two steps (the foot is in shade). */
-function contactBand(body: string[]): string[] {
+function contactBand(body0: string[]): string[] {
+  const body = shadeRuns(body0);
   const out = [...body], y = body.length - 2;
   out[y] = [...body[y]].map((c) => {
     const hit = rampStep(c);
@@ -129,17 +189,18 @@ function face(body: string[], door: Door | null, front: boolean, gate: boolean, 
   const out = [...body];
   const h = door?.h ?? 2; // the entrance's height in rows, above the plinth; the transom is the row above it
   const last = sill ? n - 3 : n - 2; // a civic entrance stops above the foot's contact row: the sill is the shaded band
+  const top = last - h + 1; // the entrance's top row: h rows from top to last, so the sill moves the door up, not shorter
   if (door && front) {
     const cells = [...door.key.repeat(door.w)];
     if (door.pillar) cells[Math.floor(door.w / 2)] = door.pillar;
     // brace: one string per door row (w cells each, '#' = the door key), e.g. an X-braced barn door
-    const rowsOf = (y: number) => (door.brace ? door.brace[y - (n - 1 - h)].replace(/#/g, door.key) : cells.join(''));
-    for (let y = n - 1 - h; y <= last; y++) out[y] = put(out[y], door.at, rowsOf(y));
-    const t = n - 2 - h;
+    const rowsOf = (y: number) => (door.brace ? door.brace[y - top].replace(/#/g, door.key) : cells.join(''));
+    for (let y = top; y <= last; y++) out[y] = put(out[y], door.at, rowsOf(y));
+    const t = top - 1;
     out[t] = put(out[t], door.at, door.transom.repeat(door.w));
   } else if (!front) {
     const W = body[0].length;
-    for (let y = n - 1 - h; y <= last; y++) {
+    for (let y = top; y <= last; y++) {
       let r = out[y];
       if (gate && door) r = put(r, door.at, 'i'.repeat(door.w));
       out[y] = put(put(r, 1, 'a'), W - 2, 'a');
@@ -172,7 +233,8 @@ export function narrow(body: string[], door: Door | null, maxW: number): { body:
     for (let c = 1; c < W - 1; c++) {
       if (d && c >= d.at - 1 && c <= d.at + d.w) continue;
       const cut = rows.map((r) => r.slice(0, c) + r.slice(c + 1));
-      const cost = edgeFaults(cut) * 1000 + rows.filter((r) => r[c] !== r[c - 1]).length;
+      // a lit or shade cell is the wall's shading: deleting its column breaks the run (fix round 1), so it costs most
+      const cost = edgeFaults(cut) * 1000 + rows.filter((r) => SHADE_KEYS.has(r[c])).length * 100 + rows.filter((r) => r[c] !== r[c - 1]).length;
       if (cost < best) { best = cost; x = c; }
     }
     if (x < 0) return { body, door };
@@ -212,8 +274,9 @@ export function softFaces(id: string, body0: string[], door0: Door | null, gate 
   const fit = fitLot(id, body0, door0, true);
   const body = contactBand(fit.body), door = fit.door;
   return {
-    [`${id}.front`]: S(castSoft(face(extra.front ? extra.front(body) : body, door, true, gate, true))),
-    [`${id}.back`]: S(castSoft(face(extra.back ? extra.back(body) : body, door, false, gate, true))),
+    // the posts and the door cut into walls, so each finished face gets its missing lit or shade cells last (fix round 1)
+    [`${id}.front`]: S(castSoft(face(extra.front ? extra.front(body) : body, door, true, gate, true).map(closeFace))),
+    [`${id}.back`]: S(castSoft(face(extra.back ? extra.back(body) : body, door, false, gate, true).map(closeFace))),
   };
 }
 
@@ -226,7 +289,7 @@ function plazaFaces(id: string, body0: string[]): SpriteSheet {
     front[y] = front[y].slice(0, 1) + front[n - 2][1].repeat(W - 2) + front[y].slice(W - 1); // the contact step, as the foot
     back[y] = back[y].slice(0, 1) + 'ii' + back[y].slice(3, W - 3) + 'ii' + back[y].slice(W - 1);
   }
-  return { [`${id}.front`]: S(castSoft(front)), [`${id}.back`]: S(castSoft(back)) };
+  return { [`${id}.front`]: S(castSoft(front.map(closeFace))), [`${id}.back`]: S(castSoft(back.map(closeFace))) };
 }
 
 // ───────────────────────────── FIRE STATION (65): two red bays with a pillar, a red-trimmed hose tower ─────────────────────────────

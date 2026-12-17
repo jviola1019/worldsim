@@ -1,0 +1,117 @@
+﻿
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/sprites.test.ts (31 tests | 3 failed) 348ms
+   ❯ civic: hand shading, the see-through cast and the contact band (style pass layer 1b, slice 2) (5)
+     × every civic sprite has a contact band: at least half its body cells above the plinth are the darkest two shades 33ms
+   ❯ civic: per-band painting, shaded runs and the eave highlight (style pass fix round 1) (3)
+     × every civic face paints each spec per band (a roof band and a wall band each carry the declared w, hi and deep) 8ms
+     × every civic wall or roof segment of two or more cells has a lit and a shade cell (no unshaded wall run) 9ms
+node.exe : 
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/sprites.test.ts > civic: hand shading, the see-through cast and the contact band (style pass 
+layer 1b, slice 2) > every civic sprite has a contact band: at least half its body cells above the plinth are the 
+darkest two shades
+AssertionError: expected [ …(8) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "bld32.GRANARY.1.back: contact band 4/12 cells in the darkest two shades (need 50%)",
++   "bld32.GRANARY.1.front: contact band 4/12 cells in the darkest two shades (need 50%)",
++   "bld32.GRANARY.5.back: contact band 4/12 cells in the darkest two shades (need 50%)",
++   "bld32.GRANARY.5.front: contact band 4/12 cells in the darkest two shades (need 50%)",
++   "bld32.PLAZA.1.back: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.PLAZA.3.back: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.PLAZA.5.back: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.PLAZA.6.back: contact band 5/12 cells in the darkest two shades (need 50%)",
++ ]
+
+ ❯ tests/rendering/sprites.test.ts:465:22
+    463|     }
+    464|     expect(measured).toBe(CIVIC.length); // non-vacuous
+    465|     expect(problems).toEqual([]);
+       |                      ^
+    466|   });
+    467|   it('every civic sprite uses the soft cast and none uses the hard key…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/rendering/sprites.test.ts > civic: per-band painting, shaded runs and the eave highlight (style pass fix 
+round 1) > every civic face paints each spec per band (a roof band and a wall band each carry the declared w, hi and 
+deep)
+AssertionError: expected 122 to be greater than 146
+ ❯ tests/rendering/sprites.test.ts:554:19
+    552|       }
+    553|     }
+    554|     expect(bands).toBeGreaterThan(CIVIC.length); // non-vacuous: sever…
+       |                   ^
+    555|     expect(problems).toEqual([]);
+    556|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/rendering/sprites.test.ts > civic: per-band painting, shaded runs and the eave highlight (style pass fix 
+round 1) > every civic wall or roof segment of two or more cells has a lit and a shade cell (no unshaded wall run)
+AssertionError: expected [ …(28) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "bld32.ARENA.6.back: row 2 cols 8-15 (~@_) has no lit cell",
++   "bld32.ARENA.6.back: row 3 cols 7-16 (~@_) has no lit cell",
++   "bld32.ARENA.6.back: row 4 cols 6-17 (~@_) has no lit cell",
++   "bld32.ARENA.6.back: row 5 cols 5-18 (~@_) has no lit cell",
++   "bld32.ARENA.6.back: row 6 cols 4-19 (~@_) has no lit cell",
++   "bld32.ARENA.6.front: row 2 cols 8-15 (~@_) has no lit cell",
++   "bld32.ARENA.6.front: row 3 cols 7-16 (~@_) has no lit cell",
++   "bld32.ARENA.6.front: row 4 cols 6-17 (~@_) has no lit cell",
++   "bld32.ARENA.6.front: row 5 cols 5-18 (~@_) has no lit cell",
++   "bld32.ARENA.6.front: row 6 cols 4-19 (~@_) has no lit cell",
++   "bld32.FIRE_STATION.7.back: row 8 cols 3-9 (~@_) has no lit cell",
++   "bld32.FIRE_STATION.7.front: row 8 cols 3-9 (~@_) has no lit cell",
++   "bld32.LAB.6.back: row 5 cols 6-7 (~@_) has no lit cell",
++   "bld32.LAB.6.front: row 5 cols 6-7 (~@_) has no lit cell",
++   "bld32.LAB.7.back: row 5 cols 3-5 (,;)) has no shade cell",
++   "bld32.LAB.7.front: row 5 cols 3-5 (,;)) has no shade cell",
++   "bld32.MINT.5.back: row 9 cols 6-7 (]{[) has no lit cell",
++   "bld32.MINT.5.front: row 9 cols 6-7 (]{[) has no lit cell",
++   "bld32.MINT.6.back: row 9 cols 6-7 (]{[) has no lit cell",
++   "bld32.MINT.6.front: row 9 cols 6-7 (]{[) has no lit cell",
++   "bld32.OFFICE.7.back: row 5 cols 1-6 (,;)) has no shade cell",
++   "bld32.OFFICE.7.back: row 7 cols 1-6 (,;)) has no shade cell",
++   "bld32.OFFICE.7.back: row 9 cols 1-6 (,;)) has no shade cell",
++   "bld32.OFFICE.7.back: row 11 cols 2-6 (,;)) has no shade cell",
++   "bld32.OFFICE.7.front: row 5 cols 1-6 (,;)) has no shade cell",
++   "bld32.OFFICE.7.front: row 7 cols 1-6 (,;)) has no shade cell",
++   "bld32.OFFICE.7.front: row 9 cols 1-6 (,;)) has no shade cell",
++   "bld32.OFFICE.7.front: row 11 cols 1-2 (,;)) has no shade cell",
++ ]
+
+ ❯ tests/rendering/sprites.test.ts:559:22
+    557|   it('every civic wall or roof segment of two or more cells has a lit …
+    558|     const problems = CIVIC.flatMap((id) => unshadedRuns(id, ((ALL_SPRI…
+    559|     expect(problems).toEqual([]);
+       |                      ^
+    560|   });
+    561|   it('every civic wall or roof top edge paints the eave highlight (hi)…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 28 passed (31)
+   Start at  12:38:53
+   Duration  3.29s (import 76%, tests 12%, transform 11%, worker 1%)
+

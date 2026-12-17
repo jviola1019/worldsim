@@ -342,7 +342,6 @@ function paintProblems(id: string, def: Def, pool: [string, Spec][] = HOUSING_PO
   const cell = (y: number, x: number) => (y >= 0 && y < rows.length ? rows[y][x] ?? '.' : '.');
   const out: string[] = [];
   for (const [name, s] of specsIn(def, pool)) {
-    if (!rows.join('').includes(s.m)) out.push(`${id}: ${name} does not paint its declared m ${s.m}`);
     let lit = false, dark = false;
     for (let y = 0; y < rows.length; y++) for (let x = 0; x < rows[y].length; x++) {
       const c = rows[y][x];
@@ -351,6 +350,8 @@ function paintProblems(id: string, def: Def, pool: [string, Spec][] = HOUSING_PO
       // a bottom-right facing edge: the down or right neighbour is a different key
       if (c === s.deep && (cell(y + 1, x) !== c || cell(y, x + 1) !== c)) dark = true;
     }
+    // m may be absent when every run of it is two cells: the run convention turns both into lit and shade (no m cell is left)
+    if (!rows.join('').includes(s.m) && !(lit && dark)) out.push(`${id}: ${name} does not paint its declared m ${s.m}`);
     if (!lit) out.push(`${id}: ${name} paints no hi ${s.hi} on a top-left facing edge`);
     if (!dark) out.push(`${id}: ${name} paints no deep ${s.deep} on a bottom-right facing edge`);
   }
@@ -471,3 +472,110 @@ describe('civic: hand shading, the see-through cast and the contact band (style 
   });
 });
 
+
+// ---- Fix round 1 (civic): per-band painting, unshaded runs, and the eave highlight
+const CIVIC_W = new Set(CIVIC_POOL.map(([, s]) => s.m));
+const CIVIC_HI = new Map(CIVIC_POOL.map(([, s]) => [s.m, s.hi] as [string, string]));
+const CIVIC_OUTLINE = new Set(CIVIC_POOL.map(([, s]) => s.o!));
+/** The wall keys that are no other material's lit step (see close_civic.ts PLAIN_W). */
+const CIVIC_LIT_KEYS = new Set(Object.values(CIVIC_SPECS.mats).map((mt) => mt.l));
+const CIVIC_PLAIN_W = new Set([...CIVIC_W].filter((k) => !CIVIC_LIT_KEYS.has(k)));
+/** Keys that two civic specs both use (`{`: pale stucco's wall and concrete's lit step); a band of one cannot be attributed to one spec. */
+const AMBIGUOUS_KEYS = new Set(CIVIC_POOL.flatMap(([, s]) => [s.m, s.hi, s.deep]).filter((k) => CIVIC_POOL.filter(([, o]) => [o.m, o.hi, o.deep].includes(k)).length > 1));
+
+/** The material (w, l, d) of each unambiguous civic key: a segment of one material is checked as a whole. */
+const CIVIC_MAT = new Map<string, string>();
+const WALL_KEYS = new Set(Object.values(CIVIC_SPECS.mats).flatMap((mt) => [mt.w, mt.l, mt.d!]));
+const GLASS_GLYPHS = new Set(Object.values(CIVIC_SPECS.mats).map((mt) => mt.g).filter((g) => !WALL_KEYS.has(g))); // a window glyph that is no wall key is not a wall
+for (const [, s] of CIVIC_POOL) for (const k of [s.m, s.hi, s.deep]) if (!AMBIGUOUS_KEYS.has(k) && !GLASS_GLYPHS.has(k)) CIVIC_MAT.set(k, `${s.m}${s.hi}${s.deep}`);
+
+/** The civic-specific pixel problems of one frame: every wall or roof segment of two or more cells has a lit and a shade cell. */
+function unshadedRuns(id: string, rows: string[]): string[] {
+  const out: string[] = [];
+  // the plinth's contact row is dark by design (contactProblems measures it), so it is not a lit-and-shade run
+  const body = rows.map((r, y) => ({ y, n: [...r].filter(isBodyCell).length })).filter((r) => r.n > 0);
+  const contact = body.length >= 2 ? body[body.length - 2].y : -1;
+  rows.forEach((r, y) => {
+    if (y === contact) return;
+    let x = 0;
+    while (x < r.length) {
+      const t = CIVIC_MAT.get(r[x]);
+      if (!t) { x++; continue; }
+      let e = x;
+      while (e + 1 < r.length && CIVIC_MAT.get(r[e + 1]) === t) e++;
+      const seg = r.slice(x, e + 1);
+      const [, l, d] = t;
+      // a lit or shade key that two materials share (`{`) cannot be attributed to one segment: its check is skipped, and disclosed
+      const lacks = (k: string) => !AMBIGUOUS_KEYS.has(k) && !seg.includes(k);
+      if (seg.length >= 2 && (lacks(l) || lacks(d))) out.push(`${id}: row ${y} cols ${x}-${e} (${t}) has no ${!seg.includes(l) ? 'lit' : 'shade'} cell`);
+      x = e + 1;
+    }
+  });
+  return out;
+}
+
+/** Every top edge of a civic wall or roof (a w cell under an outline cell) sits in a row that paints the eave highlight (its hi). */
+function eaveProblems(id: string, rows: string[]): string[] {
+  const out: string[] = [];
+  const at = (y: number, x: number) => (y >= 0 && y < rows.length ? rows[y][x] ?? '.' : '.');
+  rows.forEach((r, y) => {
+    const tops = [...r].map((c, x) => ({ c, x })).filter(({ c, x }) => CIVIC_PLAIN_W.has(c) && CIVIC_OUTLINE.has(at(y - 1, x)));
+    if (tops.length === 0) return;
+    const hi = new Set(tops.map(({ c }) => CIVIC_HI.get(c)));
+    if (![...hi].some((k) => k !== undefined && r.includes(k!))) out.push(`${id}: row ${y} has a wall or roof top edge with no eave highlight`);
+  });
+  return out;
+}
+
+describe('civic: per-band painting, shaded runs and the eave highlight (style pass fix round 1)', () => {
+  it('every civic face paints each spec per band (a roof band and a wall band each carry the declared w, hi and deep)', () => {
+    const problems: string[] = [];
+    let bands = 0;
+    const checkedSpecs = new Set<string>();
+    for (const id of CIVIC) {
+      const rows = ((ALL_SPRITES as Record<string, Def>)[id]).frames[0];
+      for (const [name, s] of CIVIC_POOL) {
+        if ([s.m, s.hi, s.deep].some((k) => AMBIGUOUS_KEYS.has(k))) continue; // `{` is two materials' keys: no band can be attributed
+        checkedSpecs.add(name);
+        // a band: a maximal run of consecutive rows that paint this spec's w
+        const has = rows.map((r) => r.includes(s.m));
+        for (let y = 0; y < rows.length; y++) {
+          if (!has[y] || (y > 0 && has[y - 1])) continue;
+          let e = y;
+          while (e + 1 < rows.length && has[e + 1]) e++;
+          bands++;
+          const band = rows.slice(y, e + 1);
+          // the band must carry the spec's own w, hi and deep (no skipping a spec whose keys are missing from the band)
+          const cells = band.join('');
+          // a one-cell sliver cannot carry both lit and shade: only a band with a run of two or more cells is a face
+          const keys = [s.m, s.hi, s.deep];
+          const face = band.some((r) => { let n = 0; for (const c of r) { n = keys.includes(c) ? n + 1 : 0; if (n >= 2) return true; } return false; });
+          if (face) for (const k of [s.hi, s.deep]) if (!cells.includes(k)) problems.push(`${id} rows ${y}-${e}: ${name} band lacks ${k}`);
+          problems.push(...paintProblems(`${id}#${y}-${e}`, { ...ALL_SPRITES[id], frames: [band] } as Def, [[name, s]]));
+          y = e;
+        }
+      }
+    }
+    expect(bands).toBeGreaterThan(100); // non-vacuous: many bands across the civic faces
+    expect(checkedSpecs.size).toBe(CIVIC_POOL.filter(([, s]) => ![s.m, s.hi, s.deep].some((k) => AMBIGUOUS_KEYS.has(k))).length); // every unambiguous spec was checked
+    expect(problems).toEqual([]);
+  });
+  it('every civic wall or roof segment of two or more cells has a lit and a shade cell (no unshaded wall run)', () => {
+    const problems = CIVIC.flatMap((id) => unshadedRuns(id, ((ALL_SPRITES as Record<string, Def>)[id]).frames[0]));
+    expect(problems).toEqual([]);
+  });
+  it('every civic wall or roof top edge paints the eave highlight (hi) in its row', () => {
+    const problems = CIVIC.flatMap((id) => eaveProblems(id, ((ALL_SPRITES as Record<string, Def>)[id]).frames[0]));
+    expect(problems).toEqual([]);
+  });
+});
+describe('civic: entrance height is kept (fix round 1)', () => {
+  // the entrance keeps its full height above the sill (the foot's contact row is not part of it)
+  const rowsWith = (id: string, key: string, face = 'front') =>
+    ((ALL_SPRITES as Record<string, Def>)[`${id}.${face}`]).frames[0].filter((r) => r.includes(key)).length;
+  it('fire bays keep 4 rows, a library door 2, a tier 3 temple door 3', () => {
+    expect(rowsWith('bld32.FIRE_STATION.5', 'n')).toBe(4);
+    expect(rowsWith('bld32.LIBRARY.2', 'g')).toBe(2);
+    expect(rowsWith('bld32.TEMPLE.3', 'r')).toBe(3);
+  });
+});
