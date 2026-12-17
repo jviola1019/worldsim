@@ -1,0 +1,13 @@
+probe-a y120 herds=136 settlements=33 events=856 hash=acd2924caba1e00a
+probe-b y120 herds=136 settlements=43 events=1154 hash=33112eb57fcb1004
+probe-c y120 herds=136 settlements=33 events=888 hash=46ab418b0085daf6
+
+--- build
+dist/assets/im-fell-english-latin-400-italic-hN89MLGX.woff              66.74 kB
+dist/assets/im-fell-english-latin-400-normal-CxhBQSzl.woff              69.68 kB
+dist/assets/index-CEs5c4RY.css                                          71.70 kB │ gzip:  22.06 kB
+dist/assets/index-DuYad0R-.js                                          999.17 kB │ gzip: 320.55 kB │ map: 3,361.29 kB
+
+✓ built in 2.15s
+
+[exited with code 0]

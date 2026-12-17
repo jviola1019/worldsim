@@ -1,0 +1,145 @@
+﻿
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/population/ledger.test.ts (9 tests | 1 failed) 160010ms
+   ❯ decomposition over long histories (2)
+     × explainPopulationChange reconciles exactly across many years and after decimation 136526ms
+ ❯ tests/integration/endings.test.ts (10 tests | 1 failed) 471257ms
+   ❯ technological overtaking (2)
+     × the world records who leads in technology and when the lead changes 161930ms
+ ❯ tests/media/media.test.ts (13 tests | 1 failed) 540414ms
+   ❯ media follow technology (4)
+     × digital-age worlds grow named outlets, platforms that rise and shut down, and AI systems (3 worlds, majority) 432701ms
+ ❯ tests/integration/causal2.test.ts (7 tests | 1 failed) 517861ms
+   ❯ #10 advanced technology stays unavailable without prerequisites or credible transfer (3)
+     × across seeds and eras, every known technology has all of its prerequisites known 269889ms
+ ❯ tests/integration/causal.test.ts (9 tests | 1 failed) 460344ms
+   ❯ integration: causal chains (5)
+     × #9 religions spread across borders 313913ms
+node.exe : (node:44948) Warning: `--localstorage-file` was provided without a valid path
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ((node:44948) Wa...ut a valid path:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:27640) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:30788) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ tests/civilizations/ethos.test.ts (9 tests | 1 failed) 748412ms
+   ❯ divergence and settlement (2)
+     × most settlements stand on or beside water (rivers, lakes, coasts) 257257ms
+ ❯ tests/population/explorers.test.ts (4 tests | 2 skipped) 1275965ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/population/explorers.test.ts > sea trade
+HookTimeoutError: Hook timed out in 900000ms.
+If this is a long-running hook, pass a timeout value as the last argument or configure it globally with "hookTimeout".
+ ❯ tests/population/explorers.test.ts:46:3
+     44| describe('sea trade', () => {
+     45|   const sims: ReturnType<typeof createSimulation>[] = [];
+     46|   beforeAll(() => {
+       |   ^
+     47|     for (let i = 0; i < 6; i++) {
+     48|       const sim = createSimulation(configFor('islands', `audit-islands…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/civilizations/ethos.test.ts > divergence and settlement > most settlements stand on or beside water 
+(rivers, lakes, coasts)
+TestTimeoutError: Test timed out in 240000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/civilizations/ethos.test.ts:145:3
+    143|   }, 600000); // budget raised from 300 s (Task 3): five 100-year worl…
+    144|
+    145|   it('most settlements stand on or beside water (rivers, lakes, coasts…
+       |   ^
+    146|     // Measured over 8 seeds x 250 years: 82.4% of settlements by wate…
+    147|     // water weighting in settling and expansion moved this by under o…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  tests/integration/causal.test.ts > integration: causal chains > #9 religions spread across borders
+TestTimeoutError: Test timed out in 240000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/integration/causal.test.ts:129:3
+    127|   }, 240000);
+    128|
+    129|   it('#9 religions spread across borders', () => {
+       |   ^
+    130|     const sim = makeSim('int-rel', 96);
+    131|     sim.runYears(500);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  tests/integration/causal2.test.ts > #10 advanced technology stays unavailable without prerequisites or credible 
+transfer > across seeds and eras, every known technology has all of its prerequisites known
+TestTimeoutError: Test timed out in 240000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/integration/causal2.test.ts:185:3
+    183|
+    184| describe('#10 advanced technology stays unavailable without prerequisi…
+    185|   it('across seeds and eras, every known technology has all of its pre…
+       |   ^
+    186|     for (const [seed, era, years] of [['int-tech-1', 1, 250], ['int-te…
+    187|       const sim = makeSim(seed, 96, (c) => { c.settings.startEra = era…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  tests/integration/endings.test.ts > technological overtaking > the world records who leads in technology and 
+when the lead changes
+TestTimeoutError: Test timed out in 120000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/integration/endings.test.ts:135:3
+    133|   });
+    134|
+    135|   it('the world records who leads in technology and when the lead chan…
+       |   ^
+    136|     const sim = makeSim('lead-1', 96, (c) => { c.settings.startEra = 4…
+    137|     sim.runYears(150);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  tests/media/media.test.ts > media follow technology > digital-age worlds grow named outlets, platforms that 
+rise and shut down, and AI systems (3 worlds, majority)
+TestTimeoutError: Test timed out in 400000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/media/media.test.ts:85:3
+
+     83|   });
+     84|
+     85|   it('digital-age worlds grow named outlets, platforms that rise and s…
+ Test Files  7 failed | 129 passed (136)
+      Tests  6 failed | 1644 passed | 1 expected fail | 2 skipped (1653)
+   Start at  23:30:21
+   Duration  1280.63s (tests 90%, import 9%)
+       |   ^
+     86|     let ok = 0;
+     87|     for (const seed of ['media-2', 'media-3', 'media-4']) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  tests/population/ledger.test.ts > decomposition over long histories > explainPopulationChange reconciles 
+exactly across many years and after decimation
+TestTimeoutError: Test timed out in 120000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/population/ledger.test.ts:130:3
+    128|   }, 60000);
+    129|
+    130|   it('explainPopulationChange reconciles exactly across many years and…
+       |   ^
+    131|     const sim = makeSim('ledger-long', 48);
+    132|     sim.runYears(460); // > 400 samples: the global series is decimate…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+    Isolate  136 workers spawned · ~2.65s startup each (spawn + environment, per file)
+             at least ~21.36s faster with isolate: false — reuses workers across files instead of one per file
+

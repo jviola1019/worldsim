@@ -1,0 +1,103 @@
+﻿== tests/civilizations/ethos.test.ts
+
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  23:52:17
+   Duration  406.00s (tests 100%)
+
+exit 0
+== tests/integration/causal.test.ts
+
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/integration/causal.test.ts (9 tests | 1 failed) 459610ms
+   ❯ integration: causal chains (5)
+     × #9 religions spread across borders 306035ms
+node.exe : 
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/integration/causal.test.ts > integration: causal chains > #9 religions spread across borders
+TestTimeoutError: Test timed out in 240000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/integration/causal.test.ts:129:3
+    127|   }, 240000);
+    128|
+    129|   it('#9 religions spread across borders', () => {
+       |   ^
+    130|     const sim = makeSim('int-rel', 96);
+    131|     sim.runYears(500);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 passed (9)
+   Start at  00:00:03
+   Duration  577.94s (tests 80%, import 19%, transform 1%)
+
+exit 1
+== tests/integration/causal2.test.ts
+
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  00:10:03
+   Duration  297.70s (tests 88%, import 12%, transform 1%)
+
+exit 0
+== tests/integration/endings.test.ts
+
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  00:15:11
+   Duration  296.17s (tests 99%, transform 1%)
+
+exit 0
+== tests/media/media.test.ts
+
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+   Start at  00:20:28
+   Duration  306.49s (tests 99%, import 1%)
+
+exit 0
+== tests/population/explorers.test.ts
+
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  00:25:45
+   Duration  801.04s (tests 100%)
+
+exit 0
+== tests/population/ledger.test.ts
+
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  00:39:14
+   Duration  55.32s (tests 83%, import 16%, transform 2%)
+
+exit 0
+RERUN_DONE
