@@ -55,6 +55,42 @@ the trees as well as from the buildings.
    - Nation colours stay distinguishable on the new ground.
    - UI contrast (WCAG 2.2 AA) is unaffected; UI colours are separate.
 
+## Hand shading (layer 1b, owner decision 2026-12-16)
+
+The owner asked for shading and shadows "with theming and attention to detail" at a higher level than today's. Of
+three options (an automatic lighting pass, hand-shading every sprite, or shadows only), the owner chose to
+**hand-shade every sprite**.
+
+- **Scope:** every existing close-zoom building sprite (housing, civic and commerce, the new buildings, industry),
+  every vegetation and terrain tile at close and mid zoom, and all art drawn later. The nature kit (layer 2) and
+  people and animals (a later part) are drawn shaded from the start.
+- **Light** still comes from the top left (style bible §2). Each sprite gets:
+  - lit faces (facing up and left) one ramp step lighter;
+  - shaded faces (down and right) one step darker;
+  - a one-pixel highlight on the lit roof ridge and eave;
+  - darker recesses under eaves, in doorways and in window reveals;
+  - a contact band where the sprite meets the ground.
+- **Cast shadows:**
+  - they are see-through, so the ground shows through as a darker version of itself;
+  - their length scales with the sprite's height: 2 px for a cottage, up to 6 px for a tower;
+  - trees cast round shadows;
+  - shadows are drawn by hand in the sprite grid with a shadow key, not blurred.
+- **Terrain:**
+  - hills and mountains get slope shading with lit north-west faces;
+  - cliffs and shores get shade lines;
+  - water gets a darker band under the shore.
+- **Style bible amendment:** §2 changes from "hard 2-px shadow" to "see-through shadow, length by height".
+  "No blur or gradients; ramp steps only" still holds.
+- **Order:** shading starts after the palette (layer 1), because shades come from the new ramps. The owner sees
+  the palette and a shaded sample of each slice together at the layer-1 gate, then the slices proceed:
+  1. housing;
+  2. civic, commerce and the new buildings;
+  3. industry;
+  4. terrain and vegetation.
+
+  Each slice sends before and after sheets and continues.
+- **Cost:** this reworks all close art drawn so far and is the largest layer of the pass.
+
 ## Era groups (layer 3)
 
 The 15 eras (`ERA_NAMES`) map to themes. Building tiers 0–7 already follow era; these themes sit on top.
