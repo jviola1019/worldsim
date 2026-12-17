@@ -78,6 +78,15 @@ an edge agree without reading each other's plan, and plans stay cached per tile 
   - `main lots`: for every civic or industry type and tier, the main lot is at least today's size. Pin today's sizes in a fixture before changing anything.
 - [ ] **Step 2: Run the tests and expect FAIL** (variety is 0 % on the grid tiers today).
 - [ ] **Step 3: Implement.** Use a hash-driven split of the usable area: a recursive cut with ratios of about 0.35–0.65 and minimum sizes per kind. Vary the setbacks, use 1-px alleys on some cuts, and an occasional courtyard on large lots. Keep the dwelling mix, amenities, pocket parks, trees and the worn and scaffold overlays.
+- [ ] **Step 3b: Give outdoor types full-width main lots (carried from art Task 11, ledger 2026-12-16).**
+  - In `groundsBlock`, FARM, PASTURE, PLANTATION, FISHERY and NAVAL_BASE take the full usable width for their main lot; they get no side yard and no parking feature.
+  - Test first: for each of these types and tiers, the main lot is wider than today's (pin today's widths in a fixture). Every other type keeps the "main lots never smaller" rule.
+  - Then redraw those sprites in `src/rendering/art/close_industry.ts` to use the width:
+    - FARM.0 as a wide fenced field with a hay stack;
+    - NAVAL_BASE.5/6 as a long warship at a quay with a crane;
+    - FISHERY with a long pier;
+    - PASTURE and PLANTATION wider.
+  - The closeArt lint passes at the new limits. Make a 3x sheet next to lot.hut and look at it.
 - [ ] **Step 4: Gate.**
   - Run tsc, the full vitest suite (rerun any known long-test timeout alone and quote both), the build and the state hash.
   - Take before and after close-zoom screenshots of the same grown save (tiers about 3 and 6), saved to `docs/images/art/city-blocks/`.
