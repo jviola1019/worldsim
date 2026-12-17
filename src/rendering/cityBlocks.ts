@@ -473,8 +473,8 @@ export function composeBlock(c: BlockContext): BlockPlan {
   }
   // Varied city blocks: each column and row is a recursive cut of the usable area, and each gap is a 1 px alley or a 2 px
   // street gap (none inside a shared terrace), so lots come in different sizes and their gaps differ.
-  const colGap = Array.from({ length: L.cols - 1 }, (_, q) => (L.shared ? 0 : hash3(c.h, q, 995) % 4 === 0 ? 1 : 2));
-  const rowGap = Array.from({ length: L.rows - 1 }, (_, r) => (hash3(c.h, r, 996) % 4 === 0 ? 1 : 2));
+  const colGap: number[] = Array.from({ length: L.cols - 1 }, (_, q) => (L.shared ? 0 : hash3(c.h, q, 995) % 4 === 0 ? 1 : 2));
+  const rowGap: number[] = Array.from({ length: L.rows - 1 }, (_, r) => (hash3(c.h, r, 996) % 4 === 0 ? 1 : 2));
   const minCell = L.kind === 'rowhouse' ? 4 : 6;
   const W = ux1 - ux0, H = uy1 - uy0;
   const colW = cutRun(c, W - colGap.reduce((a, g) => a + g, 0), L.cols, 201, minCell);
