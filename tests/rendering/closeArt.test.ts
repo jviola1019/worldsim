@@ -640,13 +640,17 @@ describe('industry, energy, military, transport and special: close art has a fro
     // limitsFor uses the main-lot minimum for every draw of the tier; that is conservative for a lone tile only if main <= lone
     const { mainBy } = measureLimits((id) => id in sprites);
     const looser: string[] = [];
+    let checked = 0;
     for (const key of SLICE) {
       if (BUILDINGS[B[key]].footprint !== 1) continue;
       for (const t of tiersOfI(key)) {
         const main = mainBy[`${key}.${t}`];
-        if (main && (main.w > 32 || main.h + 16 > 48)) looser.push(`${key}.${t}: ${main.w} x ${main.h}`);
+        if (!main) continue;
+        checked++;
+        if (main.w > 32 || main.h + 16 > 48) looser.push(`${key}.${t}: ${main.w} x ${main.h}`);
       }
     }
+    expect(checked).toBeGreaterThan(0); // a vacuous pass (no main-lot tier measured) is a failure
     expect(looser).toEqual([]);
   });
   it('the front has its entrance in the foot and the back has none; the back is not a copy of the front', () => {
