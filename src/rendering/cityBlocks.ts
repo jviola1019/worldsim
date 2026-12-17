@@ -50,8 +50,11 @@ export interface BlockContext {
   /** Tile coordinates: they key the lane jogs, avenues and superblock skips (default 0). Render-only. */
   x?: number;
   y?: number;
-  /** Tiers of the tiles to the north, east, south and west (default: this tile's tier). A shared line end takes the wider of two tiles. */
-  tiers?: { n: number; e: number; s: number; w: number };
+  /**
+   * The 3x3 ring around this tile, in DX8 order (E, SE, S, SW, W, NW, N, NE): each neighbour's tier and arterial road
+   * flag (default: this tile's tier, no road). Shared street ends and skips read it, so both owners of a corner agree.
+   */
+  ring?: { tier: number[]; road: number[] };
 }
 
 /** Round 7: the forms homes take past huts and caves (drawn with the lot sprites, sized by plot). */
@@ -83,6 +86,8 @@ export interface Lot {
 export interface Feature { x: number; y: number; w: number; h: number; kind: 'field' | 'parking' | 'yard' | 'court' }
 export interface StreetSeg {
   x: number; y: number; w: number; h: number; surface: 'dirt' | 'cobble' | 'paved' | 'transit'; sidewalk: boolean;
+  /** Which way the street runs: 'v' an east street, 'h' a south street. Set by composeBlock, never inferred from shape. */
+  axis?: 'v' | 'h';
   /** Round 7: an arterial on a simulated road: 2 = centre line, 4 = divided highway with a median. */
   lanes?: number;
 }
@@ -192,18 +197,21 @@ export function blockContext(sim: Sim, i: number): BlockContext | null {
     worn: (m.bldFlags[i] & BLDF.DAMAGED) !== 0,
     scaffold: !!s?.construction && (!!s.construction.repair || !!s.construction.rush) && s.construction.tile === i,
     x, y,
-    tiers: ringTiers(m, x, y, tier(m, i)),
+    ring: ringOf(m, x, y, tier(m, i)),
   };
 }
 
-/** Tier of a detail tile, or the given own tier for anything else (its street is not drawn, so it has no partner anyway). */
-function ringTiers(m: TileMap, x: number, y: number, own: number): { n: number; e: number; s: number; w: number } {
-  const at = (dx: number, dy: number) => {
-    if (!m.inBounds(x + dx, y + dy)) return own;
-    const j = m.idx(x + dx, y + dy);
-    return isDetailTile(m, j) ? m.bldFlags[j] & BLDF.TIER_MASK : own;
-  };
-  return { n: at(0, -1), e: at(1, 0), s: at(0, 1), w: at(-1, 0) };
+/** The 3x3 ring (DX8 order) of tile (x, y): each neighbour's tier (its own, when it is not a city tile) and road flag. */
+function ringOf(m: TileMap, x: number, y: number, own: number): { tier: number[]; road: number[] } {
+  const tiers: number[] = [], roads: number[] = [];
+  for (let d = 0; d < 8; d++) {
+    const nx = x + DX8[d], ny = y + DY8[d];
+    if (!m.inBounds(nx, ny)) { tiers.push(own); roads.push(0); continue; }
+    const j = m.idx(nx, ny);
+    tiers.push(isDetailTile(m, j) ? tier(m, j) : own);
+    roads.push(m.roadTier(j));
+  }
+  return { tier: tiers, road: roads };
 }
 
 function tier(m: TileMap, i: number): number {
@@ -228,7 +236,7 @@ export function blockSignature(c: BlockContext): number {
   s = (s * 7 + c.road) | 0;
   s = (s * 17 + (c.wealth ?? 0) * 5 + (c.ineq ?? 0)) | 0;
   s = (s * 4 + (c.worn ? 1 : 0) + (c.scaffold ? 2 : 0)) | 0;
-  if (c.tiers) for (const t of [c.tiers.n, c.tiers.e, c.tiers.s, c.tiers.w]) s = (s * 11 + t) | 0; // a neighbour's tier shapes the shared line ends
+  if (c.ring) for (let d = 0; d < 8; d++) s = (((s * 11 + c.ring.tier[d]) | 0) * 5 + c.ring.road[d]) | 0; // the 3x3 ring shapes the shared corners
   return (s * 31 + (c.parks ?? 0)) >>> 0;
 }
 
@@ -266,13 +274,13 @@ export function isAvenueLine(axis: 'col' | 'row', k: number): boolean {
 }
 
 /**
- * Superblocks (tiers 5-7): the street on an edge is skipped when the tile and the tile across it are both tier 5+
- * (`nbTier` is the tile across), one hash per line. Avenues are never skipped.
+ * Superblocks (tiers 5-7): an east street is skipped when the tile and the tile across it are both tier 5+ (`nbTier` is
+ * the tile across), one hash per line. Avenues are never skipped. South edges never are. composeBlock adds the rule that
+ * the south streets at both of its end corners are drawn.
  */
 export function skipsStreet(axis: 'col' | 'row', x: number, y: number, tier: number, nbTier = tier): boolean {
-  if (tier < 5 || nbTier < 5) return false;
-  if (axis === 'col') return !isAvenueLine('col', x + 1) && hash3(x + 1, 0, 883) % 10 === 0;
-  return hash3(0, y + 1, 884) % 10 === 0;
+  if (axis === 'row' || tier < 5 || nbTier < 5) return false; // south edges are never skipped
+  return !isAvenueLine('col', x + 1) && hash3(x + 1, 0, 883) % 10 === 0;
 }
 
 /** A street's thickness on a column line (side width, plus one on an avenue; avenues are tier 5+ only). */
@@ -289,11 +297,12 @@ const END = 7; // the length of each end piece: longer than any street is thick,
  */
 function lanePieces(own: number, endA: number, endB: number, h: number, winding: boolean): { a: number; b: number; w: number }[] {
   const jog = winding && (h & 3) !== 0;
-  const k1 = 8 + ((h >>> 4) % 7), k2 = k1 + 4 + ((h >>> 8) % 8);
+  const k1 = 8 + ((h >>> 4) % 7), k2 = k1 + 4 + ((h >>> 8) % 7); // k2 <= 24: the jog never reaches the end piece
   const body = jog ? [{ a: END, b: k1, w: own }, { a: k1, b: k2, w: own - 1 }, { a: k2, b: BLOCK - END, w: own }] : [{ a: END, b: BLOCK - END, w: own }];
   const segs = [{ a: 0, b: END, w: endA }, ...body, { a: BLOCK - END, b: BLOCK, w: endB }];
   const out: { a: number; b: number; w: number }[] = [];
   for (const q of segs) {
+    if (q.b <= q.a) continue;
     const last = out[out.length - 1];
     if (last && last.w === q.w) last.b = q.b;
     else out.push({ ...q });
@@ -409,31 +418,42 @@ export function composeBlock(c: BlockContext): BlockPlan {
   const st = streetFor(c.tier);
   const grid = c.tier >= 5;
   const x = c.x ?? 0, y = c.y ?? 0;
+  const R = c.ring ?? { tier: Array<number>(8).fill(c.tier), road: Array<number>(8).fill(0) };
+  const built = (d: number) => c.nb[d] === 'built';
   // E and S streets are owned by this block; W and N streets belong to the neighbour on that side.
   const side = [c.nb[0], c.nb[2], c.nb[4], c.nb[6]];
   // a paved road or highway the simulation built through this district becomes a wider arterial with lanes
   const arterial = c.road >= 3 && c.tier >= 3;
   const ewBase = arterial ? st.w + 2 : st.w;
-  const avenue = grid && isAvenueLine('col', x + 1);
-  const ew = arterial ? st.w + 2 : avenue ? st.w + 1 : st.w;
-  const T = c.tiers ?? { n: c.tier, e: c.tier, s: c.tier, w: c.tier };
-  const eDrawn = side[0] === 'built' && !skipsStreet('col', x, y, c.tier, T.e);
-  const sDrawn = side[1] === 'built' && !st.oneSide && !skipsStreet('row', x, y, c.tier, T.s);
-  // the shared line ends: each takes the wider of this tile and the neighbour across the corner
-  const eTop = Math.max(colWidth(c.tier, x + 1), colWidth(T.n, x + 1)), eBot = Math.max(colWidth(c.tier, x + 1), colWidth(T.s, x + 1));
-  const sLeft = Math.max(st.w, streetFor(T.w).w), sRight = Math.max(st.w, streetFor(T.e).w);
-  // Main-lot bounds are the plain geometry (no avenue, no skip, no wider end), so a main lot never shrinks below its BASE
-  // size; the street ground itself (features, home lots) follows the streets actually drawn.
+  // the east street's width on this column line: an arterial, an avenue (tiers 5+ on an avenue line) or a side street
+  const eastW = (tier: number, road: number) => (road >= 3 && tier >= 3 ? streetFor(tier).w + 2 : colWidth(tier, x + 1));
+  const ew = eastW(c.tier, c.road);
+  // Superblock: the east street is skipped only when both tiles across are tier 5+ and the south streets at both of its
+  // end corners are drawn (so a through street meets it at each end, and it never ends as a stub).
+  const topThrough = built(6) && R.tier[6] >= 3 && built(7) && built(0) && R.tier[7] >= 3;
+  const botThrough = built(2) && c.tier >= 3 && built(0) && built(1) && R.tier[0] >= 3;
+  const eDrawn = side[0] === 'built' && !(skipsStreet('col', x, y, c.tier, R.tier[0]) && topThrough && botThrough);
+  const sDrawn = side[1] === 'built' && !st.oneSide;
+  // A shared end takes the narrower of the two streets meeting there, and only when the partner is drawn (its owner and
+  // the tile beside it are built, the test its own owner makes); with no partner the end keeps its own width.
+  const eTopP = built(6) && built(7) ? eastW(R.tier[6], R.road[6]) : null;
+  const eBotP = built(2) && built(1) ? eastW(R.tier[2], R.road[2]) : null;
+  const sLeftP = built(4) && built(3) && R.tier[4] >= 3 ? streetFor(R.tier[4]).w : null;
+  const sRightP = built(0) && built(1) && R.tier[0] >= 3 ? streetFor(R.tier[0]).w : null;
+  const eTop = eTopP === null ? ew : Math.min(ew, eTopP), eBot = eBotP === null ? ew : Math.min(ew, eBotP);
+  const sLeft = sLeftP === null ? st.w : Math.min(st.w, sLeftP), sRight = sRightP === null ? st.w : Math.min(st.w, sRightP);
+  // Main-lot bounds are the plain geometry (no avenue, no skip), so a main lot never shrinks below its BASE size;
+  // the street ground itself (features, home lots) follows the streets actually drawn.
   let mx1 = side[0] === 'built' ? BLOCK - ewBase : BLOCK - 1;
   let my1 = side[1] === 'built' && !st.oneSide ? BLOCK - st.w : BLOCK - 1;
   let ux0 = 0, uy0 = 0;
-  let ux1 = eDrawn ? BLOCK - Math.max(ew, eTop, eBot) : BLOCK - 1;
-  let uy1 = sDrawn ? BLOCK - Math.max(st.w, sLeft, sRight) : BLOCK - 1;
+  let ux1 = eDrawn ? BLOCK - ew : BLOCK - 1;
+  let uy1 = sDrawn ? BLOCK - st.w : BLOCK - 1;
   const winding = c.tier <= 4;
   if (eDrawn) for (const p of lanePieces(ew, eTop, eBot, hash3(x, y, 811), winding))
-    plan.streets.push({ x: BLOCK - p.w, y: p.a, w: p.w, h: p.b - p.a, ...pick(st), ...(arterial ? { lanes: c.road >= 4 ? 4 : 2 } : {}) });
+    plan.streets.push({ x: BLOCK - p.w, y: p.a, w: p.w, h: p.b - p.a, axis: 'v', ...pick(st), ...(arterial ? { lanes: c.road >= 4 ? 4 : 2 } : {}) });
   if (sDrawn) for (const p of lanePieces(st.w, sLeft, sRight, hash3(x, y, 812), winding))
-    plan.streets.push({ x: p.a, y: BLOCK - p.w, w: p.b - p.a, h: p.w, ...pick(st) });
+    plan.streets.push({ x: p.a, y: BLOCK - p.w, w: p.b - p.a, h: p.w, axis: 'h', ...pick(st) });
   for (let s = 0 as 0 | 1 | 2 | 3; s < 4; s = (s + 1) as 0 | 1 | 2 | 3) {
     const k = side[s];
     if (k === 'water') plan.edges.push({ side: s, kind: 'quay' });

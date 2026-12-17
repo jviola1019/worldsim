@@ -25,7 +25,7 @@ describe('streets at real-world shares', () => {
 
   it('a district on a paved road gets a wider arterial with lanes; on a highway, a divided road with a median', () => {
     // the widest east piece: the street's end pieces may be narrower where a side-street neighbour meets them
-    const east = (o: Partial<BlockContext>) => composeBlock(ctx(o)).streets.filter((s) => s.x + s.w === 32 && s.h > s.w);
+    const east = (o: Partial<BlockContext>) => composeBlock(ctx(o)).streets.filter((s) => s.axis === 'v' && s.x + s.w === 32);
     const widest = (o: Partial<BlockContext>) => Math.max(...east(o).map((s) => s.w));
     const plain = widest({ tier: 6 }), paved = widest({ tier: 6, road: 3 });
     expect(paved).toBeGreaterThan(plain);

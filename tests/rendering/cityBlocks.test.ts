@@ -269,61 +269,120 @@ import { isAvenueLine, skipsStreet, streetPoint, streetFor, streetShare, type Bl
 import { hash3 } from '../../src/core/rng';
 
 const at = (o: Partial<BlockContext> = {}): BlockContext => ctx({ x: 0, y: 0, ...o });
-const verticalE = (p: BlockPlan) => p.streets.filter((s) => s.x + s.w === 32 && s.h > s.w);
-const horizontalS = (p: BlockPlan) => p.streets.filter((s) => s.y + s.h === 32 && s.w > s.h);
+const verticalE = (p: BlockPlan) => p.streets.filter((s) => s.axis === 'v' && s.x + s.w === 32);
+const horizontalS = (p: BlockPlan) => p.streets.filter((s) => s.axis === 'h' && s.y + s.h === 32);
 const avenueXs = (n: number) => Array.from({ length: 200 }, (_, x) => x).filter((x) => isAvenueLine('col', x + 1)).slice(0, n);
 const plainXs = (tier: number, n: number) => Array.from({ length: 200 }, (_, x) => x)
   .filter((x) => !isAvenueLine('col', x + 1) && !skipsStreet('col', x, 0, tier)).slice(0, n);
 
+const MAP_N = 30;
+const DXN = [1, 1, 0, -1, -1, -1, 0, 1], DYN = [0, 1, 1, 1, 0, -1, -1, -1]; // DX8 order: E, SE, S, SW, W, NW, N, NE
+type Cell = { built: boolean; tier: number; road: number };
+interface MapCase { name: string; cell: (x: number, y: number) => Cell }
+const hashAt = (x: number, y: number, salt: number) => hash3(x, y, salt);
+/** Random maps: built or open (outside the map is open), tiers 0-7, arterial roads on some tiles. */
+function randomMap(name: string, p: number, tierAt: (x: number, y: number) => number, roadAt: (x: number, y: number) => number): MapCase {
+  return {
+    name,
+    cell: (x, y) => {
+      const inside = x >= 0 && y >= 0 && x < MAP_N && y < MAP_N;
+      return { built: inside && hashAt(x, y, 911) % 100 < p * 100, tier: inside ? tierAt(x, y) : 0, road: inside ? roadAt(x, y) : 0 };
+    },
+  };
+}
+const noRoad = () => 0;
+const MAPS: MapCase[] = [
+  randomMap('uniform 5', 1, () => 5, noRoad),
+  randomMap('random 0-7, p 0.7', 0.7, (x, y) => hashAt(x, y, 909) % 8, noRoad),
+  randomMap('random 0-7, p 0.9', 0.9, (x, y) => hashAt(x, y, 909) % 8, noRoad),
+  randomMap('random 0-7, p 0.5', 0.5, (x, y) => hashAt(x, y, 909) % 8, noRoad),
+  randomMap('checkerboard 4/5', 1, (x, y) => ((x + y) % 2 ? 4 : 5), noRoad),
+  randomMap('4/5 with arterials, p 0.8', 0.8, (x, y) => (hashAt(x, y, 915) % 2 ? 4 : 5), (x, y) => [0, 0, 3, 4][hashAt(x, y, 917) % 4]),
+  randomMap('random 0-7 with arterials, p 0.7', 0.7, (x, y) => hashAt(x, y, 909) % 8, (x, y) => [0, 0, 3, 4][hashAt(x, y, 917) % 4]),
+];
+/** Composes the plan of each built tile of a map (memoised), with its 3x3 ring. */
+function planner(map: MapCase): (x: number, y: number) => BlockPlan | null {
+  const memo = new Map<number, BlockPlan | null>();
+  return (x, y) => {
+    const key = x * 1000 + y;
+    if (memo.has(key)) return memo.get(key)!;
+    const c = map.cell(x, y);
+    let out: BlockPlan | null = null;
+    if (c.built) {
+      const ring = DXN.map((dx, d) => map.cell(x + dx, y + DYN[d]));
+      out = composeBlock({
+        b: B.HOUSE, tier: c.tier, band: 'city', road: c.road, h: hashAt(x, y, 61), x, y,
+        nb: ring.map((n) => (n.built ? 'built' : 'open')) as NeighbourKind[],
+        ring: { tier: ring.map((n) => n.tier), road: ring.map((n) => n.road) },
+      });
+    }
+    memo.set(key, out);
+    return out;
+  };
+}
+/** The drawn street ends meeting at corner (X, Y): east ends of the NW and SW tiles, south ends of the NW and NE tiles. */
+function cornerEnds(plan: (x: number, y: number) => BlockPlan | null, X: number, Y: number) {
+  const vert = (p: BlockPlan | null) => (p ? p.streets.filter((q) => q.axis === 'v' && q.x + q.w === 32) : []);
+  const horz = (p: BlockPlan | null) => (p ? p.streets.filter((q) => q.axis === 'h' && q.y + q.h === 32) : []);
+  const eA = vert(plan(X - 1, Y - 1)).find((q) => q.y + q.h === 32);
+  const eC = vert(plan(X - 1, Y)).find((q) => q.y === 0);
+  const sA = horz(plan(X - 1, Y - 1)).find((q) => q.x + q.w === 32);
+  const sB = horz(plan(X, Y - 1)).find((q) => q.x === 0);
+  return { eA, eC, sA, sB, count: [eA, eC, sA, sB].filter(Boolean).length };
+}
+/** BASE 30bab4e's rule for the same corner: an east street runs between two built tiles; a south street between two built tiles whose owner is tier 3+. */
+function baseCount(map: MapCase, X: number, Y: number): number {
+  const b = (x: number, y: number) => map.cell(x, y).built;
+  const t = (x: number, y: number) => map.cell(x, y).tier;
+  const A = [X - 1, Y - 1], Bt = [X, Y - 1], Cc = [X - 1, Y], Dd = [X, Y];
+  return [
+    b(A[0], A[1]) && b(Bt[0], Bt[1]),
+    b(Cc[0], Cc[1]) && b(Dd[0], Dd[1]),
+    b(A[0], A[1]) && b(Cc[0], Cc[1]) && t(A[0], A[1]) >= 3,
+    b(Bt[0], Bt[1]) && b(Dd[0], Dd[1]) && t(Bt[0], Bt[1]) >= 3,
+  ].filter(Boolean).length;
+}
+
 describe('varied city blocks: streets', () => {
-  it('continuity: at every shared corner both owners draw the same offset and width (4/5 checkerboard and random 0-7 maps)', () => {
-    const X0 = 10, Y0 = 20, N = 6;
-    const maps: [string, (x: number, y: number) => number][] = [
-      ...[0, 1, 2, 3, 4, 5, 6, 7].map((t): [string, (x: number, y: number) => number] => [`tier ${t}`, () => t]),
-      ['checkerboard 4/5', (x, y) => ((x + y) % 2 ? 4 : 5)],
-      ['random 0-7', (x, y) => hash3(x, y, 909) % 8],
-    ];
-    for (const [name, tierAt] of maps) {
-      const plan = (x: number, y: number) => {
-        const t = tierAt(x, y);
-        const tiers = { n: tierAt(x, y - 1), e: tierAt(x + 1, y), s: tierAt(x, y + 1), w: tierAt(x - 1, y) };
-        return composeBlock(at({ tier: t, x, y, tiers, nb: Array(8).fill('built') }));
-      };
-      for (let x = X0; x < X0 + N; x++)
-        for (let y = Y0; y < Y0 + N; y++) {
-          const a = plan(x, y);
-          if (y + 1 < Y0 + N) {
-            const bot = verticalE(a).find((q) => q.y + q.h === 32), top = verticalE(plan(x, y + 1)).find((q) => q.y === 0);
-            // uniform and checkerboard maps: a line is skipped on both sides or neither, so presence must agree too
-            if (name !== 'random 0-7') expect(!!bot, `${name} E presence ${x},${y}`).toBe(!!top);
-            if (bot && top) {
-              expect(top.x, `${name} E ${x},${y}`).toBe(bot.x);
-              expect(top.w, `${name} E ${x},${y}`).toBe(bot.w);
-            }
-          }
-          if (x + 1 < X0 + N) {
-            const right = horizontalS(a).find((q) => q.x + q.w === 32), left = horizontalS(plan(x + 1, y)).find((q) => q.x === 0);
-            if (name !== 'random 0-7') expect(!!right, `${name} S presence ${x},${y}`).toBe(!!left);
-            if (right && left) {
-              expect(left.y, `${name} S ${x},${y}`).toBe(right.y);
-              expect(left.h, `${name} S ${x},${y}`).toBe(right.h);
-            }
-          }
+  it('continuity: at every corner of four built tiles, the drawn ends are never exactly one, and matched partners agree in offset and width', () => {
+    for (const map of MAPS) {
+      const plan = planner(map);
+      for (let X = 1; X < MAP_N; X++) for (let Y = 1; Y < MAP_N; Y++) {
+        if (![[X - 1, Y - 1], [X, Y - 1], [X - 1, Y], [X, Y]].every(([i, j]) => map.cell(i, j).built)) continue;
+        const e = cornerEnds(plan, X, Y);
+        expect(e.count, `${map.name} corner ${X},${Y}`).not.toBe(1);
+        if (e.eA && e.eC) {
+          expect(e.eA.x, `${map.name} E ${X},${Y}`).toBe(e.eC.x);
+          expect(e.eA.w, `${map.name} E ${X},${Y}`).toBe(e.eC.w);
         }
+        if (e.sA && e.sB) {
+          expect(e.sA.y, `${map.name} S ${X},${Y}`).toBe(e.sB.y);
+          expect(e.sA.h, `${map.name} S ${X},${Y}`).toBe(e.sB.h);
+        }
+      }
     }
   });
 
-  it('4/5 lines: a street is never drawn by one side only where no superblock skip applies (checkerboard)', () => {
-    const tierAt = (x: number, y: number) => ((x + y) % 2 ? 4 : 5);
-    for (let x = 10; x < 16; x++) for (let y = 20; y < 26; y++) {
-      const tiers = { n: tierAt(x, y - 1), e: tierAt(x + 1, y), s: tierAt(x, y + 1), w: tierAt(x - 1, y) };
-      const p = composeBlock(at({ tier: tierAt(x, y), x, y, tiers, nb: Array(8).fill('built') }));
-      expect(verticalE(p).length, `E ${x},${y}`).toBeGreaterThan(0);
-      if (tierAt(x, y) >= 4) expect(horizontalS(p).length, `S ${x},${y}`).toBeGreaterThan(0);
+  it('no new dead ends: every corner with exactly one drawn end (town edges included) also has one at BASE 30bab4e', () => {
+    for (const map of MAPS) {
+      const plan = planner(map);
+      for (let X = 0; X <= MAP_N; X++) for (let Y = 0; Y <= MAP_N; Y++) {
+        const e = cornerEnds(plan, X, Y);
+        if (e.count === 1) expect(baseCount(map, X, Y), `${map.name} corner ${X},${Y}`).toBe(1);
+      }
     }
   });
 
-  it('a skip needs both tiles across the edge to be built and tier 5+', () => {
+  it('a 4/5 checkerboard keeps every street: at each all-built corner both sides of the east and south streets are drawn', () => {
+    const map = MAPS.find((m) => m.name === 'checkerboard 4/5')!;
+    const plan = planner(map);
+    for (let X = 1; X < MAP_N; X++) for (let Y = 1; Y < MAP_N; Y++) {
+      const e = cornerEnds(plan, X, Y);
+      expect(!!e.eA && !!e.eC && !!e.sA && !!e.sB, `corner ${X},${Y}`).toBe(true);
+    }
+  });
+
+  it('a skip needs both tiles across the edge to be tier 5+', () => {
     for (let x = 0; x < 64; x++) {
       if (!skipsStreet('col', x, 3, 5, 5)) continue;
       expect(skipsStreet('col', x, 3, 5, 4), `x ${x}`).toBe(false);
@@ -369,8 +428,8 @@ describe('varied city blocks: streets', () => {
         expect(Math.max(...p.lots.map((l) => l.x + l.w)), `tier ${tier} skipped ${x}`).toBeGreaterThan(32 - streetFor(tier).w - 1);
       }
     }
-    // a row line skip also removes the south street of every tile on that line
-    expect(Array.from({ length: 200 }, (_, y) => y).some((y) => skipsStreet('row', 0, y, 6))).toBe(true);
+    // south edges are never skipped (superblocks join east-west only)
+    expect(Array.from({ length: 200 }, (_, y) => y).some((y) => skipsStreet('row', 0, y, 6))).toBe(false);
   });
 
   it('a skipped edge is never drawn over, and every returned street point still lies on a street', () => {

@@ -349,7 +349,7 @@ export class BlockPainter {
     for (const t of plan.trees) this.atlas.draw(ctx, `lot.tree.${t.size}`, ox + t.x, oy + t.y + 3 + t.size * 2);
     // street furniture on paved streets
     if (tier >= 5) for (const s of plan.streets) if (s.sidewalk) {
-      const horiz = s.w > s.h;
+      const horiz = s.axis ? s.axis === 'h' : s.w > s.h;
       this.atlas.draw(ctx, 'lot.lamp.0', ox + s.x + (horiz ? 12 : 0), oy + s.y + (horiz ? 0 : 14) + 3);
     }
   }
