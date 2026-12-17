@@ -1,0 +1,1 @@
+JSON report written to C:/Users/jviol/Downloads/worldsim/docs/data/round11/art/style/shade-housing/red-fix2-sprites.json

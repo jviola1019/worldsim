@@ -116,8 +116,8 @@ function centre(total: number, w: number, s: string): string {
  */
 interface Mat { e: string; m: string; hi: string; deep: string; recess: string }
 const TIMBER: Mat = { e: 'a', m: 'c', hi: 'd', deep: 'b', recess: 'b' };
-const TIMBER_L: Mat = { e: 'a', m: 'd', hi: 'e', deep: 'c', recess: 'b' };
-const TIMBER_D: Mat = { e: 'a', m: 'b', hi: 'd', deep: 'b', recess: 'b' };
+const TIMBER_L: Mat = { e: 'a', m: 'd', hi: 'e', deep: 'c', recess: 'c' };
+const TIMBER_D: Mat = { e: 'a', m: 'c', hi: 'd', deep: 'b', recess: 'b' };
 const STONE: Mat = { e: 'Σ', m: 't', hi: 'u', deep: 's', recess: 's' };
 const BRICK: Mat = { e: 'Γ', m: '<', hi: '>', deep: '=', recess: '=' };
 const CONC: Mat = { e: 'Π', m: ']', hi: '{', deep: '[', recess: '[' };
@@ -126,10 +126,19 @@ const GLASS: Mat = { e: 'Ψ', m: ')', hi: ',', deep: '(', recess: '(' };
 /** A roof: outline `o` for the ridge and the eave, and the plane's lit `hi`, mid `m` and shade `deep`. */
 interface Roof { o: string; hi: string; m: string; deep: string }
 const THATCH: Roof = { o: 'Φ', hi: '+', m: '*', deep: '&' };
-const TIMBER_R: Roof = { o: 'a', hi: 'e', m: 'd', deep: 'b' };
+const TIMBER_R: Roof = { o: 'a', hi: 'd', m: 'c', deep: 'b' };
 const TILE_R: Roof = { o: 'Ξ', hi: '^', m: '%', deep: '#' };
 const SLATE_R: Roof = { o: 'Θ', hi: '@', m: '~', deep: '_' };
 const PLANT_R: Roof = { o: 'h', hi: 'k', m: 'j', deep: 'i' };
+
+/** The concrete cap roof (tower C, apartment C): face ']' (step 2), lit '{' (3), shade '[' (1). */
+const CONC_CAP: Roof = { o: 'Π', hi: '{', m: ']', deep: '[' };
+
+/** Every wall and roof spec the housing sprites are built from (the test reads each one's declared steps). */
+export const HOUSING_SPECS = {
+  mats: { TIMBER, TIMBER_L, TIMBER_D, STONE, BRICK, CONC, GLASS },
+  roofs: { THATCH, TIMBER_R, TILE_R, SLATE_R, PLANT_R, CONC_CAP },
+};
 
 /** A window: a pair of cells at column `at` of a wall row. */
 type Win = [number, string];
@@ -217,7 +226,7 @@ interface Apt { cap: string[]; mt: Mat; pair: string; FLOOR: string; BASE: strin
 const APT_A: Apt = { cap: cap(TIMBER_R, 8), mt: TIMBER, pair: 'OO', FLOOR: 'a'.repeat(8), BASE: 'a'.repeat(8) };
 const APT_B: Apt = { cap: cap(SLATE_R, 8), mt: STONE, pair: 'aa', FLOOR: 'Σ'.repeat(8), BASE: 'Σ'.repeat(8) };
 const APT_BB: Apt = { cap: cap(TILE_R, 8), mt: BRICK, pair: 'OO', FLOOR: 'Γ'.repeat(8), BASE: 'Γ'.repeat(8) };
-const APT_C: Apt = { cap: cap({ o: 'Π', hi: '}', m: '}', deep: ']' }, 8), mt: CONC, pair: ',;', FLOOR: 'Π'.repeat(8), BASE: 'Π'.repeat(8) };
+const APT_C: Apt = { cap: cap(CONC_CAP, 8), mt: CONC, pair: ',;', FLOOR: 'Π'.repeat(8), BASE: 'Π'.repeat(8) };
 const APT_CB: Apt = { cap: cap(SLATE_R, 8), mt: BRICK, pair: ',;', FLOOR: 'Γ'.repeat(8), BASE: 'Γ'.repeat(8) };
 const APT_D: Apt = { cap: cap(PLANT_R, 8), mt: GLASS, pair: ';;', FLOOR: 'hijjijjh', BASE: 'Ψ'.repeat(8) };
 const APT_DP: Apt = { cap: cap(PLANT_R, 8), mt: CONC, pair: ',;', FLOOR: 'hijjijjh', BASE: 'Π'.repeat(8) };
@@ -236,11 +245,11 @@ const TOWER_B: Tower = {
   cap: ['ΣΣ.'.repeat(7) + 'Σ', 'Σ'.repeat(TW)], mt: STONE, wins: [[5, 'aa'], [10, 'aa'], [15, 'aa']], FLOOR: 'Σ'.repeat(TW), BASE: 'Σ'.repeat(TW),
 };
 const TOWER_C: Tower = {
-  cap: cap({ o: 'Π', hi: '{', m: '}', deep: ']' }, TW), mt: CONC, wins: Array.from({ length: 10 }, (_, i) => [1 + 2 * i, ',;'] as Win),
+  cap: cap(CONC_CAP, TW), mt: CONC, wins: Array.from({ length: 10 }, (_, i) => [1 + 2 * i, ',;'] as Win),
   FLOOR: 'Π'.repeat(TW), BASE: 'Π'.repeat(TW),
 };
 const TOWER_D: Tower = {
-  cap: ['Ψ'.repeat(TW), 'Ψ' + ','.repeat(9) + 'GG' + ','.repeat(9) + 'Ψ'], mt: GLASS, wins: Array.from({ length: 10 }, (_, i) => [1 + 2 * i, '(;'] as Win),
+  cap: ['Ψ'.repeat(TW), 'Ψ' + ','.repeat(9) + 'GG' + ','.repeat(9) + 'Ψ'], mt: GLASS, wins: Array.from({ length: 5 }, (_, i) => [2 + 4 * i, '(;'] as Win), // spaced, so the glass face shows its mid between the panes
   FLOOR: 'Π'.repeat(TW), BASE: 'Π'.repeat(TW),
 };
 
@@ -258,7 +267,7 @@ const AW = 58;
 
 function arcology(back: boolean): string[] {
   const towerRows: string[] = ['Ψ'.repeat(12)];
-  for (let k = 0; k < 4; k++) towerRows.push('Ψ' + ';('.repeat(5) + 'Ψ', 'Ψ' + ',O'.repeat(5) + 'Ψ', 'Ψ' + ';('.repeat(5) + 'Ψ', 'Ψ' + ',O'.repeat(5) + 'Ψ', 'Π'.repeat(12));
+  for (let k = 0; k < 4; k++) towerRows.push('Ψ' + ';)'.repeat(5) + 'Ψ', 'Ψ' + ',O'.repeat(5) + 'Ψ', 'Ψ' + ';('.repeat(5) + 'Ψ', 'Ψ' + ',O'.repeat(5) + 'Ψ', 'Π'.repeat(12));
   towerRows.push('Ψ'.repeat(12));
   const terrace1 = [
     'Π'.repeat(24),

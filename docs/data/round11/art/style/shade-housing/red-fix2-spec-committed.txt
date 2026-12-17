@@ -1,0 +1,84 @@
+
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/sprites.test.ts (22 tests | 2 failed) 292ms
+   ❯ housing: hand shading, the see-through cast and the contact band (style pass layer 1b, slice 1) (4)
+     × every housing spec has its declared steps: hi one above m, deep and recess one below, the outline the darkest 15ms
+     × every housing sprite paints the declared m of each spec it uses, with hi on a top-left edge and deep on a bottom-right edge 11ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/sprites.test.ts > housing: hand shading, the see-through cast and the contact band (style pass layer 1b, slice 1) > every housing spec has its declared steps: hi one above m, deep and recess one below, the outline the darkest
+AssertionError: expected [ …(10) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "TIMBER_L: recess b is step 1, not m-1 (2)",
++   "TIMBER_D: m b is step 1, so m minus one is the outline",
++   "TIMBER_D: hi d is step 3, not m+1 (2)",
++   "TIMBER_D: deep b is step 1, not m-1 (0)",
++   "TIMBER_D: recess b is step 1, not m-1 (0)",
++   "TIMBER_R: deep b is step 1, not m-1 (2)",
++   "CONC_CAP: hi { is step 3, not m+1 (5)",
++   "CONC_CAP: deep ] is step 2, not m-1 (3)",
++   "APT_C_CAP: hi } is step 4, not m+1 (5)",
++   "APT_C_CAP: deep ] is step 2, not m-1 (3)",
++ ]
+
+ ❯ tests/rendering/sprites.test.ts:397:22
+    395|     expect(specs.length).toBeGreaterThan(0); // non-vacuous
+    396|     const problems = specs.flatMap(([name, s]) => specProblems(name, s…
+    397|     expect(problems).toEqual([]);
+       |                      ^
+    398|   });
+    399|   it('every housing sprite paints the declared m of each spec it uses,…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/rendering/sprites.test.ts > housing: hand shading, the see-through cast and the contact band (style pass layer 1b, slice 1) > every housing sprite paints the declared m of each spec it uses, with hi on a top-left edge and deep on a bottom-right edge
+AssertionError: expected [ …(18) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "lot.house.a.2.front: TIMBER does not paint its declared m c",
++   "lot.house.a.2.back: TIMBER does not paint its declared m c",
++   "lot.house.c.1.front: CONC_CAP does not paint its declared m }",
++   "lot.house.c.1.back: CONC_CAP does not paint its declared m }",
++   "lot.house.d.1.front: CONC_CAP does not paint its declared m }",
++   "lot.house.d.1.back: CONC_CAP does not paint its declared m }",
++   "lot.rowhouse.c.1.front: CONC_CAP does not paint its declared m }",
++   "lot.rowhouse.c.1.back: CONC_CAP does not paint its declared m }",
++   "lot.rowhouse.d.1.front: CONC_CAP does not paint its declared m }",
++   "lot.rowhouse.d.1.back: CONC_CAP does not paint its declared m }",
++   "lot.apartment.d.1.front: CONC_CAP does not paint its declared m }",
++   "lot.apartment.d.1.back: CONC_CAP does not paint its declared m }",
++   "lot.tower.d.0.front: GLASS does not paint its declared m )",
++   "lot.tower.d.0.back: GLASS does not paint its declared m )",
++   "bld32.ARCOLOGY.7.front: GLASS does not paint its declared m )",
++   "bld32.ARCOLOGY.7.front: CONC_CAP does not paint its declared m }",
++   "bld32.ARCOLOGY.7.back: GLASS does not paint its declared m )",
++   "bld32.ARCOLOGY.7.back: CONC_CAP does not paint its declared m }",
++ ]
+
+ ❯ tests/rendering/sprites.test.ts:410:22
+    408|     expect(inspected).toBe(70); // non-vacuous: every sprite was inspe…
+    409|     expect(withSpec).toBe(70); // non-vacuous: every sprite matched at…
+    410|     expect(problems).toEqual([]);
+       |                      ^
+    411|   });
+    412|   it('every housing sprite has a contact band: at least half its body …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 20 passed (22)
+   Start at  05:18:51
+   Duration  3.09s (import 78%, tests 11%, transform 10%)
+

@@ -284,6 +284,7 @@ describe('close-up city lot sprites', () => {
 
 // ---- Style pass layer 1b, slice 1 (housing): hand shading per sprite, and the contact band
 import { RAMPS, SHADOW_KEY as HARD_KEY, SHADOW_SOFT_KEY as SOFT_KEY, outlineKeys as outlineSet } from '../../src/rendering/art/palette';
+import { HOUSING_SPECS } from '../../src/rendering/art/close_housing';
 import type { SpriteDef as Def } from '../../src/rendering/art/types';
 
 const HOUSING_RE = /^(lot\.(hut|house|rowhouse|apartment|tower)\.[abcd]\.\d+\.(front|back)|bld32\.ARCOLOGY\.7\.(front|back))$/;
@@ -303,45 +304,54 @@ function materialOf(key: string): { name: string; i: number } | null {
   return null;
 }
 
+type Spec = { e?: string; o?: string; m: string; hi: string; deep: string; recess?: string };
+const hexOf = (key: string) => String(PALETTE[key] ?? '').toLowerCase();
+
 /**
- * The face of a sprite: the material ramp that holds the most of its non-outline body cells (frame 0). Its mid shade is
- * ramp[floor(len / 2)], the palette rule (STYLE-BIBLE §2), not the sprite's own Mat.m key. So the lighter step is mid + 1 and
- * the darker step is mid - 1. Known gap: TIMBER_D (dark timber) uses Mat.m = 'b' (index 1) as its main face colour, one step
- * below the palette mid 'c'; the check reads 'b' as its dark step and 'd' as its lit step. Returns null when no body cell
- * is in a ramp.
+ * The declared steps of one wall or roof spec (ruling d: the face colour is the spec's own m). Every step is found in the
+ * palette ramp that holds m: hi is one step above m, deep and recess one below, the outline (e or o) is step 0 (the darkest)
+ * and m - 1 is not the outline. Returns the failures, each naming the spec.
  */
-function faceOf(def: Def): { name: string; len: number } | null {
-  const counts = new Map<string, number>();
-  const outline = outlineSet();
-  for (const row of def.frames[0]) for (const c of row) {
-    if (!isBodyCell(c) || outline.has(c)) continue;
-    const m = materialOf(c);
-    if (m) counts.set(m.name, (counts.get(m.name) ?? 0) + 1);
-  }
-  let best: { name: string; n: number } | null = null;
-  for (const [name, n] of counts) if (!best || n > best.n) best = { name, n };
-  return best ? { name: best.name, len: RAMPS[best.name as keyof typeof RAMPS].length } : null;
+function specProblems(name: string, s: Spec): string[] {
+  const outlineKey = s.e ?? s.o!;
+  const ramp = Object.values(RAMPS).find((r) => r.includes(hexOf(s.m)));
+  if (!ramp) return [`${name}: declared m ${s.m} is in no ramp`];
+  const step = (key: string) => ramp.indexOf(hexOf(key));
+  const i = step(s.m);
+  const out: string[] = [];
+  if (step(outlineKey) !== 0) out.push(`${name}: outline ${outlineKey} is step ${step(outlineKey)}, not the darkest (0)`);
+  if (i < 2) out.push(`${name}: m ${s.m} is step ${i}, so m minus one is the outline`);
+  if (step(s.hi) !== i + 1) out.push(`${name}: hi ${s.hi} is step ${step(s.hi)}, not m+1 (${i + 1})`);
+  if (step(s.deep) !== i - 1) out.push(`${name}: deep ${s.deep} is step ${step(s.deep)}, not m-1 (${i - 1})`);
+  if (s.recess !== undefined && step(s.recess) !== i - 1) out.push(`${name}: recess ${s.recess} is step ${step(s.recess)}, not m-1 (${i - 1})`);
+  return out;
 }
 
-/** The problems with one housing sprite's hand shading (empty when it passes). */
-function shadingProblems(id: string, def: Def): string[] {
-  const face = faceOf(def);
-  if (!face) return [`${id}: no material face (no body cell is in a ramp)`];
-  const mid = Math.floor(face.len / 2);
-  const cell = (rows: string[], x: number, y: number) => (y >= 0 && y < rows.length ? rows[y][x] ?? '.' : '.');
-  let lit = false, dark = false;
-  for (const rows of def.frames) for (let y = 0; y < rows.length; y++) for (let x = 0; x < rows[y].length; x++) {
-    const c = rows[y][x];
-    const m = materialOf(c);
-    if (!m || m.name !== face.name || outlineSet().has(c)) continue;
-    // a top-left facing edge: the cell's up or left neighbour is not the same key (the silhouette or another material is there)
-    if (m.i === mid + 1 && (cell(rows, x, y - 1) !== c || cell(rows, x - 1, y) !== c)) lit = true;
-    // a bottom-right facing edge: the down or right neighbour is not the same key
-    if (m.i === mid - 1 && (cell(rows, x, y + 1) !== c || cell(rows, x + 1, y) !== c)) dark = true;
-  }
+/** The wall and roof specs a sprite is built from: those whose outline, hi and deep keys all appear in its frame 0. */
+function specsIn(def: Def): [string, Spec][] {
+  const present = new Set(def.frames[0].join(''));
+  const all = [...Object.entries(HOUSING_SPECS.mats), ...Object.entries(HOUSING_SPECS.roofs)] as [string, Spec][];
+  return all.filter(([, s]) => present.has(s.e ?? s.o!) && present.has(s.hi) && present.has(s.deep));
+}
+
+/** The pixel problems of one sprite against each spec it is built from: m painted, hi on a top-left edge, deep on a bottom-right edge. */
+function paintProblems(id: string, def: Def): string[] {
+  const rows = def.frames[0];
+  const cell = (y: number, x: number) => (y >= 0 && y < rows.length ? rows[y][x] ?? '.' : '.');
   const out: string[] = [];
-  if (!lit) out.push(`${id}: no lighter step (${face.name} shade ${mid + 1}) on a top-left facing edge`);
-  if (!dark) out.push(`${id}: no darker step (${face.name} shade ${mid - 1}) on a bottom-right facing edge`);
+  for (const [name, s] of specsIn(def)) {
+    if (!rows.join('').includes(s.m)) out.push(`${id}: ${name} does not paint its declared m ${s.m}`);
+    let lit = false, dark = false;
+    for (let y = 0; y < rows.length; y++) for (let x = 0; x < rows[y].length; x++) {
+      const c = rows[y][x];
+      // a top-left facing edge: the up or left neighbour is a different key (the silhouette or another material)
+      if (c === s.hi && (cell(y - 1, x) !== c || cell(y, x - 1) !== c)) lit = true;
+      // a bottom-right facing edge: the down or right neighbour is a different key
+      if (c === s.deep && (cell(y + 1, x) !== c || cell(y, x + 1) !== c)) dark = true;
+    }
+    if (!lit) out.push(`${id}: ${name} paints no hi ${s.hi} on a top-left facing edge`);
+    if (!dark) out.push(`${id}: ${name} paints no deep ${s.deep} on a bottom-right facing edge`);
+  }
   return out;
 }
 
@@ -380,14 +390,23 @@ describe('housing: hand shading, the see-through cast and the contact band (styl
   it('finds the 70 housing sprites', () => {
     expect(housing.length).toBe(70);
   });
-  it('every housing sprite has a lit step on a top-left edge and a dark step on a bottom-right edge of its face', () => {
+  it('every housing spec has its declared steps: hi one above m, deep and recess one below, the outline the darkest', () => {
+    const specs = [...Object.entries(HOUSING_SPECS.mats), ...Object.entries(HOUSING_SPECS.roofs)] as [string, Spec][];
+    expect(specs.length).toBeGreaterThan(0); // non-vacuous
+    const problems = specs.flatMap(([name, s]) => specProblems(name, s));
+    expect(problems).toEqual([]);
+  });
+  it('every housing sprite paints the declared m of each spec it uses, with hi on a top-left edge and deep on a bottom-right edge', () => {
     const problems: string[] = [];
-    let inspected = 0;
+    let inspected = 0, withSpec = 0;
     for (const id of housing) {
       inspected++;
-      problems.push(...shadingProblems(id, (ALL_SPRITES as Record<string, Def>)[id]));
+      const def = (ALL_SPRITES as Record<string, Def>)[id];
+      if (specsIn(def).length > 0) withSpec++;
+      problems.push(...paintProblems(id, def));
     }
     expect(inspected).toBe(70); // non-vacuous: every sprite was inspected
+    expect(withSpec).toBe(70); // non-vacuous: every sprite matched at least one spec
     expect(problems).toEqual([]);
   });
   it('every housing sprite has a contact band: at least half its body cells above the plinth are the darkest two shades', () => {

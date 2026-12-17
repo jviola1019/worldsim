@@ -24,8 +24,7 @@ Round 11, Foundations. This page is the rule set for every pixel-art sprite and 
   ramp step lighter than its face mid shade, a shaded face one step darker. Each sprite has a one-pixel highlight on
   its lit ridge or eave (an outline row cannot carry a highlight, so the eave highlight is the lit roof-plane cell
   beside the eave), darker recesses under eaves, in doorways and in window reveals (a sill), and a contact band (the
-  darkest
-  two non-outline shades) on the row above its plinth. Lint and tests: `lintCloseSprite` (closeArt.ts) and
+  darkest two non-outline shades) on the row above its plinth. Lint and tests: `lintCloseSprite` (closeArt.ts) and
   `tests/rendering/sprites.test.ts` (housing).
 - **Air objects** (birds, flags, lamps raised high, kites) get a soft ground shadow. It is a flat, dark ellipse below the object. It is not a hard offset.
 - Do not use blur or gradients. Shade with ramp steps only.

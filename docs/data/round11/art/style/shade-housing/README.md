@@ -81,9 +81,39 @@ Same bench as before (`desktop --gpu`, `BENCH_QUALITY=high`, WebGL on all 16 run
 
 Per-pair differences: work [+2.4, −1.1, +1.5, +1.3, −2.0, +2.2, +1.5, −0.2]; closeTier.draw [+2.1, −0.8, +0.7, +1.3, −1.1, +2.0, +0.9, −1.0].
 
-Conclusion (rule c, no fix applied): no difference detected at ±2.1 ms for work p95 and ±1.6 ms for closeTier.draw p95 (95 % CI upper bounds). The mean paired cost is +0.5 to +0.7 ms, with a mixed sign, so it does not reach the 3 ms budget. The earlier n = 3 result (+2.6 / +1.5 ms) was within run-to-run noise. Emulated desktop on one machine: not device testing.
+Measured interval (n = 8 pairs, emulated desktop GPU, not a device): work p95 paired +0.70 ms, 95 % CI -0.65 to +2.05; closeTier.draw p95 +0.51 ms, 95 % CI -0.59 to +1.61. The cost is within the 3 ms budget (upper CI bounds 2.05 and 1.61 ms). The earlier n = 3 result (+2.6 / +1.5 ms) was within run-to-run noise.
 
 ### Minors
 - Renamed the closeArt test to "housing: every composer home id has hand-drawn front and back".
 - `faceOf` (sprites.test.ts) keeps the palette rule, mid = ramp[floor(len/2)] (STYLE-BIBLE §2). An attempt to use each sprite's dominant key as the mid failed 34 sprites, because TIMBER_D's main colour is index 1. The gap is documented in the comment; the art was not changed, so the reviewed sheets still stand.
 - STYLE-BIBLE §2 bullet re-wrapped.
+
+## Fix round 2: spec-level shading check (ruling d)
+
+Ruling (d): the face colour is the declared key of each spec (Mat.m, Roof.m). Two checks replace the dominant-key check.
+- Spec check (`every housing spec has its declared steps`): for each Mat and Roof in `HOUSING_SPECS` (close_housing.ts), hi is one step above m, deep and recess are one step below m, m-1 is not the outline, and e/o is step 0. Steps come from the palette ramp that holds m. Failures name the spec.
+- Pixel check (`every housing sprite paints the declared m of each spec it uses`): all 70 sprites. A spec counts as used when its outline, hi and deep keys all appear in the sprite. Each used spec's m must be painted, hi must sit on a top-left facing edge and deep on a bottom-right facing edge. Non-vacuity: 70 sprites inspected, 70 matched at least one spec.
+- The contact band rule is unchanged. Note that the spec match is by keys, so a sprite can be checked against two specs that share keys (TIMBER and TIMBER_D are identical after the fix).
+
+RED (committed art 263ecd0, the spec export appended for the run; `red-fix2-spec-committed.txt`):
+- Spec check, 10 failures: TIMBER_L recess b (step 1, needs 2); TIMBER_D m b (m-1 is the outline), hi d (3, needs 2), deep b (1, needs 0), recess b; TIMBER_R deep b (1, needs 2); CONC cap (tower C) hi { (3, needs 5 = m+1 with m at step 4) and deep ] (2, needs 3); APT_C cap hi } and deep ]. TIMBER_D and TIMBER_R are both caught.
+- Pixel check, 18 failures: the tower D and ARCOLOGY glass (no ')' painted), and the concrete caps. The TIMBER entry on house.a.2 is a key-match artefact of the old TIMBER_D keys (TIMBER and TIMBER_D shared keys before the fix); the TIMBER_D fix removes it.
+
+Art changes (palette-index and layout only; every sprite keeps its size, checked against 263ecd0 frame by frame):
+- TIMBER_D m c (was b). Now identical to TIMBER: house.a.2 looks like the timber walls.
+- TIMBER_L recess c (was b).
+- TIMBER_R m c, hi d (was m d, hi e): the roof plane is one step lower, so the deep is one below the face. Roofs using it: house.a.1, rowhouse.a.0, apartment.a.0 cap, tower.a.0 cap.
+- CONC_CAP (tower C and apartment C caps): m ], hi {, deep [ (was m }, hi {/}, deep ]).
+- Tower D windows: five panes at 2+4i (was ten at 1+2i), so the glass mid shows between the panes.
+- ARCOLOGY tower: one '(' row is now ';)', so the glass mid is painted.
+- Hut thatch re-key from round 2 is reverted (it served only the dominant-key rule).
+
+GREEN: `sprites`, `closeArt`, `palette` 362 of 362 (`fix2-green-try1.txt`); full suite 136 files, 1753 passed, 1 expected fail (`full-vitest-fix2.txt`); tsc exit 0 (`tsc-fix2.txt`); build `build-after-fix2.txt`; state hash `state-hash-fix2.txt` (acd2924caba1e00a / 33112eb57fcb1004 / 46ab418b0085daf6, all match); gl-diff `gl-diff-r11-housing-fix2.txt` (far 0.291 %, mid 0.342 %, close 0.139 %, aurora 0.139 %, all PASS).
+
+Sheets: `docs/images/art/style/shade-housing/after-fix2-housing-{3x,6x}.png`; the changed sprites at 6x, before (round-1 art, 263ecd0) and after: `fix2-changed-6x-crop.png` (24 ids). Reading at 6x: the timber houses and apartments read as before, with the lit column one step lighter and the shade column one step darker; the tower D panes read as separate blue panes with the mid between them; the arcology tower shows the glass mid row; the concrete caps read as a lit left plane over a dark right plane.
+
+Changed sprites (24, sizes unchanged): ARCOLOGY front/back; apartment a.0 and a.1 (front/back, cap TIMBER_R and TIMBER_L recess), apartment c.0 (front/back, CONC_CAP); house a.1 and a.2 (front/back); hut a.1 (front/back); rowhouse a.0 and a.1 (front/back); tower a.0, c.0 and d.0 (front/back).
+
+Tier A/B: not repeated for this round. The art change is a palette-index and window-layout change inside the same sprite sizes and sheet count: the same number of draw calls, the same atlas pages and the same total sheet area (the atlas check in fix round 1 covers this, with 1217 sheets on one page). The draw path is unchanged, so the cost measured in the n = 8 run stands.
+
+Concerns: TIMBER_D and TIMBER are now the same Mat, so the dark timber variant has no separate look. Also, the spec match is key-based, so a sprite can be checked against specs it does not really use when keys overlap.
