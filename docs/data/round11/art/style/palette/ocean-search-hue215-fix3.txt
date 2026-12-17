@@ -1,0 +1,16 @@
+ocean search, hue 170 to 215 (teal and cyan half), L 0.30 to 0.60, S 0.50 to 0.80, step-4 RGB grid
+candidates in range: 8148
+passing (min dE >= 15 to every CIV_COLORS, RGB >= 24 from lake mid #5aa6d2 and waterDeep mid #0a2040): 2
+best by minimum dE (all candidates in range, pass or fail):
+#247878 minDE 15.34 nearest #3c9e8a h 180 s 0.54 l 0.31 sepLake 114.6 sepDeep 107.5 PASS
+#287878 minDE 15.31 nearest #3c9e8a h 180 s 0.50 l 0.31 sepLake 112.8 sepDeep 108.5 PASS
+#1c7c80 minDE 14.74 nearest #3f6e8c h 182 s 0.64 l 0.31 sepLake 111.0 sepDeep 113.5 FAIL
+#207c80 minDE 14.62 nearest #3f6e8c h 183 s 0.60 l 0.31 sepLake 108.9 sepDeep 114.2 FAIL
+#247874 minDE 14.62 nearest #3c9e8a h 177 s 0.54 l 0.31 sepLake 117.8 sepDeep 105.5 FAIL
+#287874 minDE 14.57 nearest #3c9e8a h 177 s 0.50 l 0.31 sepLake 116.0 sepDeep 106.5 FAIL
+#247c80 minDE 14.49 nearest #3f6e8c h 183 s 0.56 l 0.32 sepLake 106.8 sepDeep 115.0 FAIL
+#148894 minDE 14.45 nearest #2fb3b3 h 186 s 0.76 l 0.33 sepLake 98.2 sepDeep 134.1 FAIL
+#188894 minDE 14.45 nearest #2fb3b3 h 186 s 0.72 l 0.34 sepLake 95.4 sepDeep 134.4 FAIL
+#1c8894 minDE 14.44 nearest #3f6e8c h 186 s 0.68 l 0.35 sepLake 92.7 sepDeep 134.9 FAIL
+best passing: #247878 minDE 15.34 h 180
+ocean mid #143864 (current) for reference: minDE 18.97

@@ -1,0 +1,8 @@
+Companion to ocean-search-fix2.txt (not an edit of it). Lighter-and-more-saturated ocean candidates, top 5 by min ΔE.
+PASS = min ΔE >= 15 to every CIV_COLOR shade. FAIL = below 15.
+
+#1c3490 minDE 15.02 nearest #6e3fd1 h 228 s 0.67 l 0.34  PASS
+#1c3090 minDE 14.97 nearest #6e3fd1 h 230 s 0.67 l 0.34  FAIL (below 15)
+#1c3890 minDE 14.96 nearest #5560c8 h 226 s 0.67 l 0.34  FAIL (below 15)
+#183494 minDE 14.78 nearest #6e3fd1 h 226 s 0.72 l 0.34  FAIL (below 15)
+#183894 minDE 14.78                                      FAIL (below 15)

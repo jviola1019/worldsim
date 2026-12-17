@@ -142,7 +142,7 @@ degrees, lightness 0.30 to 0.60:
 - Natural teal and cyan top out at about 14.3 (`#208894`, S 0.64, ΔE 14.35), less saturated than the current ramp.
 - Best candidate that is lighter and more saturated than `#1d4f8c`: **`#188c9c`, ΔE 13.72** (S 0.73, L 0.35, hue 187).
 
-Result: **no candidate reaches 15, so the current ramp is kept** (`ocean` mid `#143864`, ΔE 18.97). The best candidate is
+Result: **no candidate reaches 15, so the current ramp is kept** [SUPERSEDED in fix round 2: neon `#04fcfc` reaches 17.31 and blue `#1c3490` reaches 15.02; see fix round 2] (`ocean` mid `#143864`, ΔE 18.97). The best candidate is
 on the swatch for the owner: `docs/images/art/style/palette/ocean-swatch-current-vs-candidate-fix1.png` (top row the
 current ocean ramp; bottom left the current mid `#143864`; bottom right the candidate `#188c9c`). Full per-nation ΔE:
 `ocean-candidates-de.txt`. Min ΔE (current, candidate, `#208894`): 18.97, 13.72, 14.35. No shots were retaken, because
@@ -180,7 +180,7 @@ is not adopted. Its numbers are recorded in `neon-candidate-fix2.txt`:
 - Outline contrast 15.26 (the candidate ramp is `[#0a1d3e, #0f2c58, candidate, 50 % and 80 % toward white]`, so the darkest is unchanged and passes 3:1).
 - L* 90.2, against 82.0 for the waterShallow mid `#8fd6f2`, so it is lighter than the shallows.
 
-Its rejection is therefore on the not-water judgement alone. It passes every numeric test. The row is in
+Its rejection is therefore on the not-water judgement alone. It passes every numeric test. The column is in
 `ocean-candidates-de-fix2.txt` (new file; the fix-1 table is unchanged) and in the new swatch
 `docs/images/art/style/palette/ocean-swatch-candidates-fix2.png` (cells: current ocean mid, `#188c9c`, `#1c3490`, neon
 `#04fcfc`, waterShallow mid). The fix-1 swatch is unchanged.
@@ -190,7 +190,7 @@ to 0.80, on a step-4 RGB grid (10,864 candidates each). Files: `ocean-search-fix
 - Ocean: 104 candidates pass (ΔE at least 15 to every nation, RGB at least 24 from the lake mid and the waterDeep mid).
   Lighter than `#1d4f8c` (L above 0.33) and more saturated (S above 0.66): **one**, `#1c3490`. It is a blue (hue 228, L 0.34,
   S 0.67), not teal. Its ΔE is 15.02 (nearest `#6e3fd1`), a margin of only 0.02. Per-nation ΔE: `ocean-candidate-blue-de-fix2.txt`.
-  Teal-leaning (hue 215 or less) passing candidates: **none**.
+  Teal-leaning (hue 215 or less) passing candidates: **two** (corrected in fix round 3; the earlier "none" was wrong): `#247878` (ΔE 15.34) and `#287878` (ΔE 15.31). Both are darker (L 0.31) and less saturated (S 0.54 and 0.50) than `#1d4f8c`, so they fail the lighter-and-more-saturated test. Full search: `ocean-search-hue215-fix3.txt`.
 - WaterDeep: 104 candidates pass (RGB at least 24 from the lake mid and the ocean mid). Best by minimum ΔE: `#243478`, ΔE 17.45
   (nearest `#5560c8`, hue 229, L 0.31, S 0.54), 25.9 from the ocean mid and 155.0 from the lake mid. Its L 0.31 is lighter than
   the ocean mid `#143864` (L about 0.24), so a deep ramp with it would break the rule that deep water is darker than the ocean.
@@ -202,4 +202,37 @@ The current ramp is kept in this round. Whether `#1c3490` should replace the oce
 owner: it passes the numbers, but it is a blue and the margin is only 0.02.
 
 **Typos fixed.** Written as "all three channels are lower": `w` `#081a38` against `#0a1d3e` (08 < 0a, 1a < 1d, 38 < 3e).
-Recorded tsc exit: `fix2-tsc.txt` (`tsc exit 0`; the fix-1 log is empty because tsc prints nothing on success).
+tsc: `fix2-tsc.txt` records `tsc exit 0`. The command was `npx tsc --noEmit` (run from the repo root, output redirected to the file, then the exit code appended). The fix-1 log `fix1-tsc.txt` is empty and its exit code was not recorded; `fix2-tsc.txt` (exit 0) covers the same tree, because fix round 2 changed no source file.
+
+## Fix round 3 (documentation only, 2026-12-17)
+
+No palette, test or source file changed. No evidence file was overwritten; new files are listed below.
+
+**Hue 215 or less search (correction).** The fix-2 claim "Teal-leaning (hue 215 or less) passing candidates: none" was
+wrong. Re-run, saved to `ocean-search-hue215-fix3.txt`: 8,148 candidates (hue 170–215, L 0.30–0.60, S 0.50–0.80, RGB step 4),
+**2 pass** (min ΔE ≥ 15 and ≥ 24 RGB from the lake mid `#5aa6d2` and the waterDeep mid `#0a2040`):
+`#247878` (ΔE 15.34, nearest `#3c9e8a`, L 0.31, S 0.54) and `#287878` (ΔE 15.31, nearest `#3c9e8a`, L 0.31, S 0.50).
+Both are darker and less saturated than `#1d4f8c`, so they fail the lighter-and-more-saturated filter. Reference: current
+`#143864` has min ΔE 18.97.
+
+**Top-5 marks.** `ocean-search-fix2.txt` is unchanged. The companion `ocean-top5-marked-fix3.txt` marks the four candidates
+under 15: `#1c3090` 14.97, `#1c3890` 14.96, `#183494` 14.78, `#183894` 14.78. Only `#1c3490` (15.02) passes.
+
+**Gate swatch.** `docs/images/art/style/palette/ocean-swatch-gate-fix3.png`, labelled, three cells: OLD `#1d4f8c` (DE 12.00,
+fails near `#3f6e8c`), CURRENT `#143864` (DE 18.97, passes near `#3f6e8c`), BLUE `#1c3490` (DE 15.02, passes near `#6e3fd1`).
+
+**For the owner's gate (decision needed, not made here).**
+- Old `#1d4f8c` fails the nation-distance rule (ΔE 12.00).
+- Current `#143864` passes at ΔE 18.97 (kept in layer 1).
+- Blue `#1c3490` passes at ΔE 15.02, margin 0.02, and is a blue, not teal.
+- Teal-grey `#247878` passes at ΔE 15.34 but is darker and less saturated, so it fails the brighter-ocean goal.
+- Neon `#04fcfc` passes every number (ΔE 17.31) but is rejected as not water.
+
+**Corrections to earlier text.** README "Result" line (fix round 1 section) and the report round-1 line are marked
+SUPERSEDED in place. Neon is a column in the candidate table, not a row (wording fixed).
+
+**tsc.** `fix1-tsc.txt` is empty and its exit code was not recorded. `fix2-tsc.txt` records `tsc exit 0` from
+`npx tsc --noEmit`; fix round 2 changed no source file, so it covers the same tree.
+
+**Files this round:** `ocean-search-hue215-fix3.txt`, `ocean-top5-marked-fix3.txt`, `ocean-swatch-gate-fix3.png` (new);
+README and this report edited in place (superseded notes, corrected claims).
