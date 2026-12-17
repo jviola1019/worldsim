@@ -1,0 +1,61 @@
+﻿
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/integration/endings.test.ts (10 tests | 1 failed) 423587ms
+   ❯ technological overtaking (2)
+     × the world records who leads in technology and when the lead changes 121454ms
+ ❯ tests/integration/causal.test.ts (9 tests | 1 failed) 421654ms
+   ❯ integration: causal chains (5)
+     × #9 religions spread across borders 271562ms
+node.exe : (node:14492) Warning: `--localstorage-file` was provided without a valid path
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ((node:14492) Wa...ut a valid path:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:37976) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2680) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/integration/causal.test.ts > integration: causal chains > #9 religions spread across borders
+TestTimeoutError: Test timed out in 240000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/integration/causal.test.ts:129:3
+    127|   }, 240000);
+    128|
+    129|   it('#9 religions spread across borders', () => {
+       |   ^
+    130|     const sim = makeSim('int-rel', 96);
+    131|     sim.runYears(500);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/integration/endings.test.ts > technological overtaking > the world records who leads in technology and 
+when the lead changes
+TestTimeoutError: Test timed out in 120000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/integration/endings.test.ts:135:3
+    133|   });
+    134|
+    135|   it('the world records who leads in technology and when the lead chan…
+       |   ^
+    136|     const sim = makeSim('lead-1', 96, (c) => { c.settings.startEra = 4…
+    137|     sim.runYears(150);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 134 passed (136)
+      Tests  2 failed | 1635 passed | 1 expected fail (1638)
+   Start at  19:51:28
+   Duration  1037.53s (tests 90%, import 9%)
+
+    Isolate  136 workers spawned · ~2.41s startup each (spawn + environment, per file)
+             at least ~19.46s faster with isolate: false — reuses workers across files instead of one per file
+
+EXIT=1

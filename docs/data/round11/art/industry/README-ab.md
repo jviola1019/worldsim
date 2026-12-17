@@ -53,3 +53,20 @@ Files: `tier-bench-industry-{off,on}-r{1,2,3}.txt`, `ab-off-arm.patch`, `gl-diff
 Close-tier work p95 medians: off 11.0, on 12.0 (a +1.0 ms median, inside the off arm's own 8.9 to 12.3 spread and the on arm's 10.5 to 12.3 spread). Presented p95 is at the vsync cap (16.7 to 16.8) in all six runs.
 
 Conclusion: no difference is detectable at n = 3 per arm. The +1.0 ms median is within run-to-run noise, so a cost below about 2 ms cannot be excluded.
+
+## Fix round 2 (commit `a2d2c6c`, n = 3 interleaved rounds per arm)
+
+- **on arm**: commit `a2d2c6c` (`art(industry): fix round 2`), built to `dist/` and served on port 4197 (vite preview).
+- **off arm**: the same commit with `closeIndustry: CLOSE_INDUSTRY_SPRITES` replaced by `closeIndustry: {}` in `src/rendering/art/index.ts`. Built to `scratch/fix3/dist-off-fix3` and served on port 4198 (vite preview, `--bypass-lock`). `index.ts` was restored after the build (`git status` clean for it).
+- **script**: `ab-fix3.sh` (this folder), order off, on, off, on, off, on. Desktop GPU, quality high, close tier.
+- **files**: `tier-bench-industry-fix3-{off,on}-r{1,2,3}.txt`. Earlier files are unchanged.
+
+| round | off work p95 | on work p95 | off bake p95 | on bake p95 | off presented p95 | on presented p95 |
+|---|---|---|---|---|---|---|
+| 1 | 11.5 | 10.8 | 3.50 | 3.70 | 16.8 | 16.8 |
+| 2 | 12.1 | 13.7 | 4.20 | 4.70 | 16.7 | 16.7 |
+| 3 | 12.6 | 12.3 | 4.70 | 4.20 | 16.8 | 16.7 |
+
+Close-tier work p95 medians: off 12.1, on 12.3 (+0.2 ms). Ranges: off 11.5 to 12.6 (1.1 ms spread), on 10.8 to 13.7 (2.9 ms spread). Presented p95 is at the vsync cap (16.7 to 16.8) in all six runs. Mean fps (close tier) was off 58.7, 58.0, 58.3 and on 59.4, 59.4, 58.9; this is within the vsync-capped presentation and is not treated as a finding at n = 3.
+
+Conclusion: no difference detected at about ±2 ms (n = 3 per arm). The median gap is +0.2 ms, smaller than the on arm's own 2.9 ms spread, so a cost of about 2 ms or less cannot be excluded. The fix-1 numbers above were on `8572dc4`; this round's drawings changed sprite size and fill for seven types, so these numbers replace them as the current measurement.

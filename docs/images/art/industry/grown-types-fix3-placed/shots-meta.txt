@@ -1,0 +1,1 @@
+crop3x-NAVAL_BASE.png key=NAVAL_BASE tile=93,138 tier=6 nation="Commonwealth of Skaukroall" capital=95,140 camera-minus-tile-centre(tiles)=0.00,0.00 data-tier=close data-tile-px=36.2 data-renderer=webgl hud-at-pause="Year 25 Bloom" hud-2s-later="Year 25 Bloom" paused-stable=true hud-at-shot="Year 25 Bloom" full=grown-naval_base.png errors=0
