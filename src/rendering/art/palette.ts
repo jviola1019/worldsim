@@ -136,6 +136,8 @@ export const PALETTE: Readonly<Record<string, string>> = {
   ']': '#8f9296', // concrete 2
   '{': '#b3b6b9', // concrete 3
   '}': '#d4d6d8', // concrete 4
+  'ƒ': '#b3b6b9', // pale stucco wall (the concrete 3 colour, its own key so no key is two materials)
+  'ǀ': '#8f9296', // pale stucco shade (the concrete 2 colour, its own key)
   'Ψ': '#1d4f63', // glass 0 (outline)
   '(': '#2f7890', // glass 1
   ')': '#4fa3c0', // glass 2

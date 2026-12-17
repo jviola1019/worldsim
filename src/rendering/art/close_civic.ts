@@ -47,7 +47,7 @@ const SH_GLASS: Mat = { o: 'Ψ', w: ',', l: ';', d: ')', g: '(' };
 const SH_SLATE: Mat = { o: 'Θ', w: '~', l: '@', d: '_', g: '@' };
 const SH_OCHRE: Mat = { o: 'Ξ', w: '%', l: '^', d: '#', g: ')' }; // terracotta ochre (there is no ochre ramp)
 const SH_LIGHT: Mat = { o: 'Σ', w: 't', l: 'u', d: 's', g: ')' }; // light stone walls
-const SH_PALE: Mat = { o: 'Π', w: '{', l: '}', d: ']', g: '(' }; // white stucco
+const SH_PALE: Mat = { o: 'Π', w: 'ƒ', l: '}', d: 'ǀ', g: '(' }; // white stucco (its own keys ƒ and ǀ; concrete keeps { and ])
 const SH_TIMBER: Mat = { o: 'a', w: 'c', l: 'd', d: 'b', g: ')' };
 /** The shade specs of every civic material, read by the sprite tests (ruling d: the face colour is the declared w). */
 export const CIVIC_SPECS = { mats: { BRICK: SH_BRICK, CONCRETE: SH_CONCRETE, STONE: SH_STONE, GLASS: SH_GLASS, SLATE: SH_SLATE, OCHRE: SH_OCHRE, LIGHT: SH_LIGHT, PALE: SH_PALE, TIMBER: SH_TIMBER } };
@@ -77,7 +77,7 @@ export function run(m: Mat, pattern: string, indent = 0): string {
 const CIVIC_STEP = new Map<string, Map<number, string>>();
 for (const mt of Object.values(CIVIC_SPECS.mats)) for (const k of [mt.o, mt.d!, mt.w, mt.l]) {
   const hit = rampStep(k);
-  if (hit) CIVIC_STEP.set(hit.ramp, (CIVIC_STEP.get(hit.ramp) ?? new Map()).set(hit.i, k));
+  if (hit && !CIVIC_STEP.get(hit.ramp)?.has(hit.i)) CIVIC_STEP.set(hit.ramp, (CIVIC_STEP.get(hit.ramp) ?? new Map()).set(hit.i, k)); // the first material keeps each step (pale stucco shares concrete's hexes)
 }
 /** Civic wall key to its lit and shade keys, and the civic outline keys (fix round 1: the shared shading pass). */
 const CIVIC_LD = new Map(Object.values(CIVIC_SPECS.mats).map((mt) => [mt.w, { l: mt.l, d: mt.d! }] as const));
@@ -118,6 +118,54 @@ const TRIPLE_OF = new Map<string, string>();
 /** closeSegments on a finished face, except its contact row (the plinth's band is dark by design). */
 function closeFace(row: string, y: number, all: string[]): string {
   return y === all.length - 2 ? row : closeSegments(row);
+}
+/** Window keys: every glass glyph and every glass wall key, minus the keys of the other materials (`@` is slate's lit step). */
+const NON_GLASS_KEYS = new Set(Object.entries(CIVIC_SPECS.mats).filter(([n]) => n !== 'GLASS').flatMap(([, mt]) => [mt.w, mt.l, mt.d!]));
+const WINDOW_GLYPH = new Set([...Object.values(CIVIC_SPECS.mats).map((mt) => mt.g), CIVIC_SPECS.mats.GLASS.w, CIVIC_SPECS.mats.GLASS.l, CIVIC_SPECS.mats.GLASS.d!].filter((k) => !NON_GLASS_KEYS.has(k)));
+/** A finished face: the segment pass, the window reveal, then the segment pass again (the reveal can leave a segment without its lit cell). */
+export const PRE_REVEAL: Record<string, string[]> = {}; // each face's rows before the window reveal (the reveal test finds its openings here)
+function finish(id: string, rows: string[]): string[] {
+  const closed = rows.map(closeFace);
+  PRE_REVEAL[id] = closed;
+  return reveal(closed).map(closeFace);
+}
+/**
+ * Fix round 1b (window reveals): in every window opening of 2x2 or more (a 4-connected group of window glyphs, by bounding box),
+ * the top row and the left column take the host wall's shade key, since light from the top left leaves the inner top and left
+ * edges in shadow. The host is the wall material the opening touches (never the glass); a window of one cell is left alone.
+ */
+function reveal(rows: string[]): string[] {
+  const out = rows.map((r) => [...r]);
+  const seen = new Set<string>();
+  for (let y = 0; y < rows.length; y++) for (let x = 0; x < rows[y].length; x++) {
+    if (!WINDOW_GLYPH.has(rows[y][x]) || seen.has(`${x},${y}`)) continue;
+    const comp: [number, number][] = [], stack: [number, number][] = [[x, y]];
+    seen.add(`${x},${y}`);
+    while (stack.length) {
+      const [cx, cy] = stack.pop()!;
+      comp.push([cx, cy]);
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = cx + dx, ny = cy + dy;
+        if (ny < 0 || ny >= rows.length || nx < 0 || nx >= rows[ny].length || seen.has(`${nx},${ny}`) || !WINDOW_GLYPH.has(rows[ny][nx])) continue;
+        seen.add(`${nx},${ny}`);
+        stack.push([nx, ny]);
+      }
+    }
+    const minX = Math.min(...comp.map((c) => c[0])), minY = Math.min(...comp.map((c) => c[1]));
+    const w = Math.max(...comp.map((c) => c[0])) - minX + 1, h = Math.max(...comp.map((c) => c[1])) - minY + 1;
+    if (w < 2 || h < 2) continue;
+    // the host: the most-touched wall material around the opening (the glass walls are not hosts)
+    const hosts = new Map<string, number>();
+    for (const [cx, cy] of comp) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const t = TRIPLE_OF.get(rows[cy + dy]?.[cx + dx] ?? '.');
+      if (t && t !== TRIPLE_OF.get(')')) hosts.set(t, (hosts.get(t) ?? 0) + 1);
+    }
+    const host = [...hosts].sort((a, b) => b[1] - a[1])[0];
+    if (!host) continue;
+    const recess = host[0][2];
+    for (const [cx, cy] of comp) if (cy === minY || cx === minX) out[cy][cx] = recess;
+  }
+  return out.map((r) => r.join(''));
 }
 /**
  * Fix round 1: a wall segment left without its lit or shade cell (a narrowed run, a post, a door, or a dark rib) gets the step it
@@ -275,8 +323,8 @@ export function softFaces(id: string, body0: string[], door0: Door | null, gate 
   const body = contactBand(fit.body), door = fit.door;
   return {
     // the posts and the door cut into walls, so each finished face gets its missing lit or shade cells last (fix round 1)
-    [`${id}.front`]: S(castSoft(face(extra.front ? extra.front(body) : body, door, true, gate, true).map(closeFace))),
-    [`${id}.back`]: S(castSoft(face(extra.back ? extra.back(body) : body, door, false, gate, true).map(closeFace))),
+    [`${id}.front`]: S(castSoft(finish(`${id}.front`, face(extra.front ? extra.front(body) : body, door, true, gate, true)))),
+    [`${id}.back`]: S(castSoft(finish(`${id}.back`, face(extra.back ? extra.back(body) : body, door, false, gate, true)))),
   };
 }
 
@@ -289,7 +337,7 @@ function plazaFaces(id: string, body0: string[]): SpriteSheet {
     front[y] = front[y].slice(0, 1) + front[n - 2][1].repeat(W - 2) + front[y].slice(W - 1); // the contact step, as the foot
     back[y] = back[y].slice(0, 1) + 'ii' + back[y].slice(3, W - 3) + 'ii' + back[y].slice(W - 1);
   }
-  return { [`${id}.front`]: S(castSoft(front.map(closeFace))), [`${id}.back`]: S(castSoft(back.map(closeFace))) };
+  return { [`${id}.front`]: S(castSoft(finish(`${id}.front`, front))), [`${id}.back`]: S(castSoft(finish(`${id}.back`, back))) };
 }
 
 // ───────────────────────────── FIRE STATION (65): two red bays with a pillar, a red-trimmed hose tower ─────────────────────────────

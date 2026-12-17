@@ -426,7 +426,7 @@ describe('housing: hand shading, the see-through cast and the contact band (styl
 });
 
 // ---- Style pass layer 1b, slice 2 (civic and commerce): hand shading per face, the soft cast and the contact band
-import { CIVIC_SPECS, CLOSE_CIVIC_SPRITES } from '../../src/rendering/art/close_civic';
+import { CIVIC_SPECS, CLOSE_CIVIC_SPRITES, PRE_REVEAL } from '../../src/rendering/art/close_civic';
 
 const CIVIC_POOL = Object.entries(CIVIC_SPECS.mats).map(([n, mt]) => [n, { o: mt.o, m: mt.w, hi: mt.l, deep: mt.d }] as [string, Spec]);
 const CIVIC = Object.keys(CLOSE_CIVIC_SPRITES).sort();
@@ -481,13 +481,12 @@ const CIVIC_OUTLINE = new Set(CIVIC_POOL.map(([, s]) => s.o!));
 const CIVIC_LIT_KEYS = new Set(Object.values(CIVIC_SPECS.mats).map((mt) => mt.l));
 const CIVIC_PLAIN_W = new Set([...CIVIC_W].filter((k) => !CIVIC_LIT_KEYS.has(k)));
 /** Keys that two civic specs both use (`{`: pale stucco's wall and concrete's lit step); a band of one cannot be attributed to one spec. */
-const AMBIGUOUS_KEYS = new Set(CIVIC_POOL.flatMap(([, s]) => [s.m, s.hi, s.deep]).filter((k) => CIVIC_POOL.filter(([, o]) => [o.m, o.hi, o.deep].includes(k)).length > 1));
 
 /** The material (w, l, d) of each unambiguous civic key: a segment of one material is checked as a whole. */
 const CIVIC_MAT = new Map<string, string>();
 const WALL_KEYS = new Set(Object.values(CIVIC_SPECS.mats).flatMap((mt) => [mt.w, mt.l, mt.d!]));
 const GLASS_GLYPHS = new Set(Object.values(CIVIC_SPECS.mats).map((mt) => mt.g).filter((g) => !WALL_KEYS.has(g))); // a window glyph that is no wall key is not a wall
-for (const [, s] of CIVIC_POOL) for (const k of [s.m, s.hi, s.deep]) if (!AMBIGUOUS_KEYS.has(k) && !GLASS_GLYPHS.has(k)) CIVIC_MAT.set(k, `${s.m}${s.hi}${s.deep}`);
+for (const [, s] of CIVIC_POOL) for (const k of [s.m, s.hi, s.deep]) if (!GLASS_GLYPHS.has(k)) CIVIC_MAT.set(k, `${s.m}${s.hi}${s.deep}`);
 
 /** The civic-specific pixel problems of one frame: every wall or roof segment of two or more cells has a lit and a shade cell. */
 function unshadedRuns(id: string, rows: string[]): string[] {
@@ -506,7 +505,7 @@ function unshadedRuns(id: string, rows: string[]): string[] {
       const seg = r.slice(x, e + 1);
       const [, l, d] = t;
       // a lit or shade key that two materials share (`{`) cannot be attributed to one segment: its check is skipped, and disclosed
-      const lacks = (k: string) => !AMBIGUOUS_KEYS.has(k) && !seg.includes(k);
+      const lacks = (k: string) => !seg.includes(k);
       if (seg.length >= 2 && (lacks(l) || lacks(d))) out.push(`${id}: row ${y} cols ${x}-${e} (${t}) has no ${!seg.includes(l) ? 'lit' : 'shade'} cell`);
       x = e + 1;
     }
@@ -535,7 +534,6 @@ describe('civic: per-band painting, shaded runs and the eave highlight (style pa
     for (const id of CIVIC) {
       const rows = ((ALL_SPRITES as Record<string, Def>)[id]).frames[0];
       for (const [name, s] of CIVIC_POOL) {
-        if ([s.m, s.hi, s.deep].some((k) => AMBIGUOUS_KEYS.has(k))) continue; // `{` is two materials' keys: no band can be attributed
         checkedSpecs.add(name);
         // a band: a maximal run of consecutive rows that paint this spec's w
         const has = rows.map((r) => r.includes(s.m));
@@ -557,7 +555,7 @@ describe('civic: per-band painting, shaded runs and the eave highlight (style pa
       }
     }
     expect(bands).toBeGreaterThan(100); // non-vacuous: many bands across the civic faces
-    expect(checkedSpecs.size).toBe(CIVIC_POOL.filter(([, s]) => ![s.m, s.hi, s.deep].some((k) => AMBIGUOUS_KEYS.has(k))).length); // every unambiguous spec was checked
+    expect(checkedSpecs.size).toBe(CIVIC_POOL.length); // every spec was checked
     expect(problems).toEqual([]);
   });
   it('every civic wall or roof segment of two or more cells has a lit and a shade cell (no unshaded wall run)', () => {
@@ -577,5 +575,68 @@ describe('civic: entrance height is kept (fix round 1)', () => {
     expect(rowsWith('bld32.FIRE_STATION.5', 'n')).toBe(4);
     expect(rowsWith('bld32.LIBRARY.2', 'g')).toBe(2);
     expect(rowsWith('bld32.TEMPLE.3', 'r')).toBe(3);
+  });
+});
+
+// ---- Fix round 1b (civic): one material per key, and window reveals
+describe('civic: one material per key, and window reveals (style pass fix round 1b)', () => {
+  it('no civic key is two materials (each wall, lit and shade key names one material)', () => {
+    const roles = new Map<string, Set<string>>();
+    for (const mt of Object.values(CIVIC_SPECS.mats)) for (const k of [mt.w, mt.l, mt.d!]) {
+      if (!roles.has(k)) roles.set(k, new Set());
+      roles.get(k)!.add(`${mt.w}${mt.l}${mt.d}`); // the material's triple (LIGHT and STONE share one)
+    }
+    const shared = [...roles].filter(([, s]) => s.size > 1).map(([k, s]) => `${k} in ${[...s].join(' and ')}`);
+    expect(shared).toEqual([]);
+  });
+
+  // a window opening: a 4-connected group of window glyphs (glass glyphs that are no wall's w or l key), 2x2 or more by bounding box
+  // window keys: every glass glyph and glass wall key, minus the other materials' keys (`@` is slate's lit step)
+  const OTHER = new Set(Object.entries(CIVIC_SPECS.mats).filter(([n]) => n !== 'GLASS').flatMap(([, mt]) => [mt.w, mt.l, mt.d!]));
+  const G = CIVIC_SPECS.mats.GLASS;
+  const WINDOW_GLYPHS = new Set([...Object.values(CIVIC_SPECS.mats).map((mt) => mt.g), G.w, G.l, G.d!].filter((k) => !OTHER.has(k)));
+  const RECESS = new Set(Object.entries(CIVIC_SPECS.mats).filter(([n]) => n !== 'GLASS').map(([, mt]) => mt.d!));
+  // the wall keys of the non-glass materials: an opening needs one of these beside it (a glass wall is not a host)
+  const HOST = new Set(Object.entries(CIVIC_SPECS.mats).filter(([n]) => n !== 'GLASS').flatMap(([, mt]) => [mt.w, mt.l, mt.d!]));
+  function openingsTop(rows: string[]): { minX: number; w: number; h: number; top: [number, number][]; host: boolean }[] {
+    const seen = new Set<string>(), out: { minX: number; w: number; h: number; top: [number, number][]; host: boolean }[] = [];
+    for (let y = 0; y < rows.length; y++) for (let x = 0; x < rows[y].length; x++) {
+      if (!WINDOW_GLYPHS.has(rows[y][x]) || seen.has(`${x},${y}`)) continue;
+      const comp: [number, number][] = [], stack: [number, number][] = [[x, y]];
+      seen.add(`${x},${y}`);
+      while (stack.length) {
+        const [cx, cy] = stack.pop()!;
+        comp.push([cx, cy]);
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const nx = cx + dx, ny = cy + dy;
+          if (ny < 0 || ny >= rows.length || nx < 0 || nx >= rows[ny].length || seen.has(`${nx},${ny}`) || !WINDOW_GLYPHS.has(rows[ny][nx])) continue;
+          seen.add(`${nx},${ny}`);
+          stack.push([nx, ny]);
+        }
+      }
+      const minX = Math.min(...comp.map((c) => c[0])), minY = Math.min(...comp.map((c) => c[1]));
+      const w = Math.max(...comp.map((c) => c[0])) - minX + 1, h = Math.max(...comp.map((c) => c[1])) - minY + 1;
+      if (w < 2 || h < 2) continue;
+      const beside = comp.flatMap(([cx, cy]) => [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => rows[cy + dy]?.[cx + dx] ?? '.'));
+      out.push({ minX, w, h, top: comp.filter((c) => c[1] === minY), host: beside.some((k) => HOST.has(k)) });
+    }
+    return out;
+  }
+  it('every window opening of 2x2 or more has a recess cell on its top edge (a wall shade, not the glass)', () => {
+    // the openings are found on each face before the reveal (PRE_REVEAL); the reveal is checked on the finished frame
+    const problems: string[] = [];
+    let openings = 0;
+    for (const id of CIVIC) {
+      const pre = PRE_REVEAL[id];
+      expect(pre, id).toBeDefined();
+      const fin = ((ALL_SPRITES as Record<string, Def>)[id]).frames[0];
+      for (const o of openingsTop(pre)) {
+        if (!o.host) continue; // a glass wall's own panes: there is no host wall to take a shade from
+        openings++;
+        if (!o.top.some(([x, y]) => RECESS.has(fin[y]?.[x] ?? '.'))) problems.push(`${id}: opening ${o.w}x${o.h} at x${o.minX} has no recess cell on its top edge`);
+      }
+    }
+    expect(openings).toBe(14); // the hosted openings at this commit (FIRE 5 and 6, GUILD 4, STOCK_EXCHANGE 5); the 9 glass-only ones have no host
+    expect(problems).toEqual([]);
   });
 });

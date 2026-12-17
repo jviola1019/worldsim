@@ -1,0 +1,34 @@
+﻿
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/sprites.test.ts (33 tests | 1 failed) 346ms
+   ❯ civic: one material per key, and window reveals (style pass fix round 1b) (2)
+     × every window opening of 2x2 or more has a recess cell on its top edge (a wall shade, not the glass) 14ms
+node.exe : 
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/sprites.test.ts > civic: one material per key, and window reveals (style pass fix round 1b) > 
+every window opening of 2x2 or more has a recess cell on its top edge (a wall shade, not the glass)
+AssertionError: expected 0 to be greater than or equal to 5
+ ❯ tests/rendering/sprites.test.ts:633:22
+    631|       }
+    632|     }
+    633|     expect(openings).toBeGreaterThanOrEqual(5); // non-vacuous: the ci…
+       |                      ^
+    634|     expect(problems).toEqual([]);
+    635|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 32 passed (33)
+   Start at  12:48:11
+   Duration  3.20s (import 74%, transform 13%, tests 12%, worker 1%)
+
