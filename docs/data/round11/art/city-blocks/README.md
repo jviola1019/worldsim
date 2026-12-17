@@ -79,3 +79,23 @@ Images: `docs/images/art/city-blocks/` (listed above). Tool: `tools/city-block-s
 - **gl-diff after the sprite fix:** `gl-diff-fix1.txt`. All four shots PASS; the largest canvas-vs-WebGL share is 0.342 % (mid), against the 0.5 % gate.
 - **State hash after the sprite fix:** unchanged (acd2924caba1e00a / 33112eb57fcb1004 / 46ab418b0085daf6).
 - **Narrowest outdoor main lot:** 22 px (tier 6, road 3), measured with `composeBlock` over every tier, road and neighbour set. Outdoor sprite bodies are 22 px, plus a 2 px cast.
+
+### Evidence refresh (HEAD `294c0ac`, after the terrace fix)
+
+The terrace fix (`294c0ac`: a terrace cell under 6 px stays a rowhouse) changed what is drawn, so the earlier HEAD evidence is stale. This refresh replaces it. No code changed in this step.
+
+- **Build.** `npm run build` at `294c0ac`: exit 0 (`build-fix2.log`).
+- **gl-diff.** `gl-diff-fix2.txt`: **PASS**. Canvas vs WebGL pixels over 8/255: far 0.292 %, mid 0.342 %, close 0.141 %, aurora 0.141 % (gate 0.5 %). Max 0.342 % (mid).
+- **Current after shots (HEAD `294c0ac`):** `after-era3-zoom62.0-fix2.png` and `after-era6-zoom62.0-fix2.png` (block detail, 62 px tiles); `after-era3-zoom25.2-fix2.png` and `after-era6-zoom25.2-fix2.png` (whole town, 25 px). Same tool, seed and settings as before (`tools/city-block-shots.mjs`, `city-blocks`, Medium, year 40, zoom 64 for the 62 px shots and 25 for the 25 px shots). Canvas hashes (sha256 of RGBA, first 8 hex): era3-62 `fd2ca385`, era6-62 `55fc8c04`, era3-25.2 `ca60bc53`, era6-25.2 `734e3a53`.
+- **Pre-terrace-fix after shots (superseded):** `after-era3-zoom62.0.png`, `after-era6-zoom62.0.png`, `after-era3-zoom25.2.png`, `after-era6-zoom25.2.png` were taken at the commit before `294c0ac`. They are kept for comparison and are marked **pre-terrace-fix**; do not use them as current evidence.
+- **Before shots (BASE `30bab4e`): still valid.** They are from the BASE commit, which is immutable and whose render code did not change. I did not re-render them in this refresh (the BASE worktree was rebuilt only for the bench); their canvas hashes are as recorded above (before-era3-62 `9d9de966`).
+- **Close-tier A/B, refreshed.** HEAD `294c0ac` vs BASE `30bab4e`, desktop GPU, quality high, interleaved, n = 3. Logs `tier-bench-{base,head}-r{1,2,3}-fix2.txt`. Values are p95 in ms.
+
+| round | BASE work | HEAD work | HEAD minus BASE (work) | BASE closeTier.draw | HEAD closeTier.draw | HEAD minus BASE (draw) | BASE bake | HEAD bake |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 15.3 | 13.8 | -1.5 | 12.0 | 9.7 | -2.3 | 4.60 | 4.20 |
+| 2 | 12.4 | 20.3 | +7.9 | 9.2 | 15.3 | +6.1 | 3.90 | 6.10 |
+| 3 | 13.4 | 11.5 | -1.9 | 9.8 | 8.5 | -1.3 | 4.00 | 3.70 |
+| **mean** | **13.7** | **15.2** | **+1.5** | **10.3** | **11.2** | **+0.8** | | |
+
+  Reading: the earlier round-1 cost (about +2.8 ms in work p95) does not reproduce on this run. The sign flips between rounds, and HEAD round 2 is high at 20.3 ms. With three rounds and this spread, the honest result is no consistent close-tier cost that these runs can separate from noise. The earlier table in this file was measured at `a1d007b` (before the round-2 composer changes and the terrace fix) and is kept as it was; it is superseded by this one.
