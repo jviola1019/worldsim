@@ -1,0 +1,5 @@
+shot=mid tile=8.6 sha256=f17f5ad9d096a98011f3b836068c41a840b680084d6cf7a837cfe8b042fabf52 file=C:\Users\jviol\Downloads\worldsim\docs\images\art\style\palette\before-era6-mid.png
+shot=close tile=25.2 sha256=d24db4813c4a8712f2857cb72b0b77c9bba89f2ffd712ffa080c3c8d1358c45a file=C:\Users\jviol\Downloads\worldsim\docs\images\art\style\palette\before-era6-close.png
+shot=night file=C:\Users\jviol\Downloads\worldsim\docs\images\art\style\palette\before-era6-night.png (TINTS.night composited, not a game feature)
+shot=fire tile=25.2 sha256=c5320608a116b963db0ec5ad50c9259ceea114fd666750982facea0956ac36c8 file=C:\Users\jviol\Downloads\worldsim\docs\images\art\style\palette\before-era6-fire.png
+shot=damaged tile=25.2 sha256=6d279f658ee45759d753110dedf14e0b7ca5e071cffc3e127e630b83ee38e2dc file=C:\Users\jviol\Downloads\worldsim\docs\images\art\style\palette\before-era6-damaged.png

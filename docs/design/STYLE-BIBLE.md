@@ -23,30 +23,32 @@ Each material has a ramp of 4 to 6 shades. Index 0 is the darkest and the outlin
 
 Materials that already exist in the master palette keep their palette hex values. The mid tier therefore does not jump colour when it is redrawn.
 
+Round 11 style pass, layer 1 (2026-12-16): the table above is the brighter palette. The retune moved grass, sand, stone, terracotta, waterShallow and their palette keys together, so the mid tier still reads the same palette. Its rule is unchanged: a look-alike terrain takes its own ramp, and its overview colour is the mid shade (index floor(length / 2)). Also changed: the darkest shade of `snow`, `foam`, `ice`, `corrupt` and `beach` (so each ramp keeps 3:1 between its darkest and lightest shade, section 6), `waterDeep` and `ocean` (the ocean mid `#143864` keeps 18.97 CIEDE2000 from its nearest nation colour; the clearer blues measured at most 9.8 against the nation colours, so the deep ocean had to darken; see `tests/rendering/palette.test.ts`), and `beach`, `ocean` and `lake` are look-alike ramps that are not in the table. The full ramps are in `RAMPS`.
+
 | Material | Shade 1 (darkest) | Shade 2 | Shade 3 | Shade 4 | Shade 5 | Shade 6 |
 |---|---|---|---|---|---|---|
-| `grass` | `#23592f` | `#3a8238` | `#6aac47` | `#a6d264` | `#d9ec96` |
+| `grass` | `#23592f` | `#4a9a2c` | `#b4f05c` | `#d8f594` | `#f2fccf` |
 | `dryGrass` | `#3e5234` | `#5c7a46` | `#8a9a5a` | `#b5b272` | `#d6cf8c` |
-| `sand` | `#7d6536` | `#a88a4b` | `#d7bd78` | `#efdfa8` | `#faf3d6` |
-| `stone` | `#4a443c` | `#6e655a` | `#978c7c` | `#c3b8a3` | `#dcd3c2` |
+| `sand` | `#8a7140` | `#c4aa6a` | `#ecdfc0` | `#f6eedb` | `#fcf8ec` |
+| `stone` | `#4f4538` | `#7d6f5d` | `#ab9d88` | `#d2c6b0` | `#ebe3d4` |
 | `rock` | `#2b2534` | `#4b4455` | `#716a7a` | `#9d96a3` |
-| `snow` | `#9d96a3` | `#c8c2c9` | `#edeaec` | `#ffffff` |
+| `snow` | `#8f899a` | `#c8c2c9` | `#edeaec` | `#ffffff` |
 | `timber` | `#2f1c13` | `#51301e` | `#794a2b` | `#a16a3b` | `#c99159` |
 | `thatch` | `#5e4319` | `#8f6b2b` | `#bd9440` | `#dcb866` |
-| `terracotta` | `#5a2a1a` | `#8a3f25` | `#b8593a` | `#d98055` | `#eaa77e` |
+| `terracotta` | `#7a3420` | `#a9492b` | `#d0683f` | `#ea9466` | `#f7c29c` |
 | `slate` | `#1f2a36` | `#34445a` | `#4f637a` | `#6f8298` | `#93a4b6` |
 | `brick` | `#4a1d17` | `#7a2f24` | `#a8432f` | `#c96a4e` |
 | `concrete` | `#4c4f52` | `#6d7074` | `#8f9296` | `#b3b6b9` | `#d4d6d8` |
 | `glass` | `#1d4f63` | `#2f7890` | `#4fa3c0` | `#8fd0e6` | `#c9f0fa` |
-| `waterDeep` | `#081a38` | `#0e2449` | `#173f78` | `#2b6cb0` |
-| `waterShallow` | `#2b6cb0` | `#4fa3dc` | `#7cc3ea` | `#9fdcf0` |
-| `foam` | `#7cc3ea` | `#9fdcf0` | `#c9ecf7` | `#f2fbfd` |
-| `ice` | `#5a9ab8` | `#7fbcd6` | `#9fdcf0` | `#cdeff9` | `#eefaff` |
+| `waterDeep` | `#040c1c` | `#081a38` | `#0a2040` | `#2b6cb0` |
+| `waterShallow` | `#2b6cb0` | `#5ab8ea` | `#8fd6f2` | `#c4ecfa` |
+| `foam` | `#3f8fc0` | `#9fdcf0` | `#c9ecf7` | `#f2fbfd` |
+| `ice` | `#3f86a8` | `#7fbcd6` | `#9fdcf0` | `#cdeff9` | `#eefaff` |
 | `soil` | `#2e2218` | `#4a3626` | `#6b4f38` | `#8f6f52` |
 | `ash` | `#4b4455` | `#716a7a` | `#9d96a3` | `#c8c2c9` |
 | `alien` | `#3a2550` | `#6b3f8f` | `#a77fcf` | `#c9aee6` |
 | `crystal` | `#2a4a6e` | `#4f7fb0` | `#9fb8e0` | `#d6e6ff` |
-| `corrupt` | `#2a0f1e` | `#5e1620` | `#9b2730` | `#6b3f8f` |
+| `corrupt` | `#2a0f1e` | `#5e1620` | `#9b2730` | `#b98ad6` |
 
 Use the ramps as follows:
 
@@ -62,12 +64,14 @@ Use the ramps as follows:
 
 ## 5. Tints
 
-`TINTS` holds the overlays for the time of day and the season: `night`, `dawn`, `dusk`, `winter` and `autumn`. Each entry is `[r, g, b, a]`. Here r, g and b run from 0 to 255 and a runs from 0 to 1, so the value can go straight into an `rgba()` fill.
+`TINTS` holds the overlays for the time of day and the season (layer 1: `night` alpha 0.45 to 0.40, still at least a 35 % luminance drop on grass mid): `night`, `dawn`, `dusk`, `winter` and `autumn`. Each entry is `[r, g, b, a]`. Here r, g and b run from 0 to 255 and a runs from 0 to 1, so the value can go straight into an `rgba()` fill.
 
 ## 6. Outlines
 
 - Characters and buildings get a dark outline at the close tier only.
 - The outline colour is the darkest ramp shade of the material. Never use pure black.
+- Outline test (layer 1, 2026-12-16): for every ramp, the darkest shade has at least 3:1 contrast against the lightest shade (WCAG relative luminance). `tests/rendering/palette.test.ts` checks it for all ramps.
+- Silhouette edges: an edge pixel takes an outline key (`outlineKeys()`), not a light shade. A light shade with nothing above it is an edge, so it takes the outline key.
 - The far tier has no outlines.
 - The mid tier has no outlines. Edges come from shade steps.
 

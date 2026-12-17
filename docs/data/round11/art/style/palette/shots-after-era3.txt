@@ -1,0 +1,5 @@
+shot=mid tile=8.6 sha256=55cee41d84ef6e1ce09c5e5f116a12db25b9d5479f8b02f0cb538e0d8903f88a file=C:\Users\jviol\Downloads\worldsim\docs\images\art\style\palette\after-era3-mid.png
+shot=close tile=25.2 sha256=a6876edf927aad15be0184c14d94cbda99299057a9b8a6c31989043d7283337b file=C:\Users\jviol\Downloads\worldsim\docs\images\art\style\palette\after-era3-close.png
+shot=night file=C:\Users\jviol\Downloads\worldsim\docs\images\art\style\palette\after-era3-night.png (TINTS.night composited, not a game feature)
+shot=fire tile=25.2 sha256=6cb269144ccaf08876d3c8a703579fc3e94d6d23d727f5a14829d24f0d4f5c3b file=C:\Users\jviol\Downloads\worldsim\docs\images\art\style\palette\after-era3-fire.png
+shot=damaged tile=25.2 sha256=b9c4e19f7914236fdd884781c806b1cc1ac42352af7498edd11e579efd82056d file=C:\Users\jviol\Downloads\worldsim\docs\images\art\style\palette\after-era3-damaged.png

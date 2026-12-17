@@ -27,25 +27,25 @@ export const PALETTE: Readonly<Record<string, string>> = {
   d: '#a16a3b',
   e: '#c99159',
   // stone
-  s: '#6e655a',
-  t: '#978c7c',
-  u: '#c3b8a3',
+  s: '#7d6f5d',
+  t: '#ab9d88',
+  u: '#d2c6b0',
   // greens
   g: '#15392a', // darkest green (forest shadow)
   h: '#23592f', // dark green
-  i: '#3a8238', // green
-  j: '#6aac47', // light green
-  k: '#a6d264', // pale green / grass highlight
-  l: '#d9ec96', // lime highlight
+  i: '#4a9a2c', // green
+  j: '#b4f05c', // light green
+  k: '#d8f594', // pale green / grass highlight
+  l: '#f2fccf', // lime highlight
   K: '#2a4a3a', // muted teal (taiga, swamp)
   X: '#5c7a46', // olive (steppe, savanna)
   Y: '#8a9a5a', // dry olive
   // blues / water
-  w: '#0e2449', // deep ocean
-  x: '#173f78', // ocean
+  w: '#081a38', // deep ocean
+  x: '#0a2040', // ocean
   y: '#2b6cb0', // water
-  z: '#4fa3dc', // shallow water
-  q: '#9fdcf0', // foam, ice highlight
+  z: '#5ab8ea', // shallow water
+  q: '#c4ecfa', // foam, ice highlight
   // reds / oranges / yellows
   r: '#5e1620', // dark red
   m: '#9b2730', // red
@@ -63,9 +63,9 @@ export const PALETTE: Readonly<Record<string, string>> = {
   D: '#c78f63',
   E: '#7d5236',
   // sand
-  A: '#efdfa8',
-  B: '#d7bd78',
-  C: '#a88a4b',
+  A: '#f6eedb',
+  B: '#ecdfc0',
+  C: '#c4aa6a',
   // steel / glass / tech
   M: '#4b5a6b',
   N: '#7d93a8',
@@ -74,18 +74,18 @@ export const PALETTE: Readonly<Record<string, string>> = {
   H: '#b9fbff', // bright glow
   // effect keys (round 11 Task 5): same hex as the grass and white letters that fx.heal/plague/radiation/pall used.
   // Kept out of ter./mtn./veg. sprites so a terrain recolour cannot touch these effects.
-  I: '#6aac47', // was j
-  J: '#a6d264', // was k
-  R: '#d9ec96', // was l
+  I: '#b4f05c', // was j
+  J: '#d8f594', // was k
+  R: '#f2fccf', // was l
   W: '#ffffff', // was 7
   Z: '#f8e889', // was O
   v: '#5c7a46', // was X
   '9': '#8a9a5a', // was Y
   // effect keys, Greek (round 11 Task 5 follow-up): each has the hex of the terrain letter it replaces, so
   // effect sprites never share a material letter and a terrain recolour cannot touch them.
-  'α': '#efdfa8', // was A
-  'β': '#d7bd78', // was B
-  'γ': '#a88a4b', // was C
+  'α': '#f6eedb', // was A
+  'β': '#ecdfc0', // was B
+  'γ': '#c4aa6a', // was C
   'δ': '#f6a945', // was F
   'ε': '#3fd6e0', // was G
   'ζ': '#b9fbff', // was H
@@ -99,29 +99,29 @@ export const PALETTE: Readonly<Record<string, string>> = {
   'ξ': '#d34a3b', // was n
   'π': '#e8c034', // was o
   'ρ': '#3a2550', // was p
-  'σ': '#9fdcf0', // was q
+  'σ': '#c4ecfa', // was q
   'τ': '#5e1620', // was r
-  'υ': '#6e655a', // was s
-  'φ': '#978c7c', // was t
-  'χ': '#c3b8a3', // was u
-  'ψ': '#0e2449', // was w
-  'ω': '#173f78', // was x
+  'υ': '#7d6f5d', // was s
+  'φ': '#ab9d88', // was t
+  'χ': '#d2c6b0', // was u
+  'ψ': '#081a38', // was w
+  'ω': '#0a2040', // was x
   'Δ': '#2b6cb0', // was y
-  'Λ': '#4fa3dc', // was z
+  'Λ': '#5ab8ea', // was z
   // close-tier hard shadow (art part 1): the slate ramp's second step, a dark cool tone that is not any ramp's darkest
   // shade (so it is not an outline colour). Only close sprites use it.
   'Ω': '#34445a',
   // art part 1 (housing) materials: one key per ramp shade (RAMPS in this file). The darkest shade of each ramp is its
   // outline key (outlineKeys) and is a Greek capital. Slate's second shade is SHADOW_KEY, so slate uses shades 2 to 4.
-  'Σ': '#4a443c', // stone 0 (outline)
+  'Σ': '#4f4538', // stone 0 (outline)
   'Φ': '#5e4319', // thatch 0 (outline)
   '&': '#8f6b2b', // thatch 1
   '*': '#bd9440', // thatch 2
   '+': '#dcb866', // thatch 3
-  'Ξ': '#5a2a1a', // terracotta 0 (outline)
-  '#': '#8a3f25', // terracotta 1
-  '%': '#b8593a', // terracotta 2
-  '^': '#d98055', // terracotta 3
+  'Ξ': '#7a3420', // terracotta 0 (outline)
+  '#': '#a9492b', // terracotta 1
+  '%': '#d0683f', // terracotta 2
+  '^': '#ea9466', // terracotta 3
   'Γ': '#4a1d17', // brick 0 (outline)
   '=': '#7a2f24', // brick 1
   '<': '#a8432f', // brick 2
@@ -205,28 +205,28 @@ export type Material =
   | 'tundra' | 'jungle' | 'forest' | 'taiga' | 'volcanic' | 'savanna' | 'alienMeadow' | 'beach' | 'ocean' | 'lake';
 
 export const RAMPS: Readonly<Record<Material, readonly string[]>> = {
-  grass: ['#23592f', '#3a8238', '#6aac47', '#a6d264', '#d9ec96'],
+  grass: ['#23592f', '#4a9a2c', '#b4f05c', '#d8f594', '#f2fccf'],
   dryGrass: ['#3e5234', '#5c7a46', '#8a9a5a', '#b5b272', '#d6cf8c'],
-  sand: ['#7d6536', '#a88a4b', '#d7bd78', '#efdfa8', '#faf3d6'],
-  stone: ['#4a443c', '#6e655a', '#978c7c', '#c3b8a3', '#dcd3c2'],
+  sand: ['#8a7140', '#c4aa6a', '#ecdfc0', '#f6eedb', '#fcf8ec'],
+  stone: ['#4f4538', '#7d6f5d', '#ab9d88', '#d2c6b0', '#ebe3d4'],
   rock: ['#2b2534', '#4b4455', '#716a7a', '#9d96a3'],
-  snow: ['#9d96a3', '#c8c2c9', '#edeaec', '#ffffff'],
+  snow: ['#8f899a', '#c8c2c9', '#edeaec', '#ffffff'],
   timber: ['#2f1c13', '#51301e', '#794a2b', '#a16a3b', '#c99159'],
   thatch: ['#5e4319', '#8f6b2b', '#bd9440', '#dcb866'],
-  terracotta: ['#5a2a1a', '#8a3f25', '#b8593a', '#d98055', '#eaa77e'],
+  terracotta: ['#7a3420', '#a9492b', '#d0683f', '#ea9466', '#f7c29c'],
   slate: ['#1f2a36', '#34445a', '#4f637a', '#6f8298', '#93a4b6'],
   brick: ['#4a1d17', '#7a2f24', '#a8432f', '#c96a4e'],
   concrete: ['#4c4f52', '#6d7074', '#8f9296', '#b3b6b9', '#d4d6d8'],
   glass: ['#1d4f63', '#2f7890', '#4fa3c0', '#8fd0e6', '#c9f0fa'],
-  waterDeep: ['#081a38', '#0e2449', '#173f78', '#2b6cb0'],
-  waterShallow: ['#2b6cb0', '#4fa3dc', '#7cc3ea', '#9fdcf0'],
-  foam: ['#7cc3ea', '#9fdcf0', '#c9ecf7', '#f2fbfd'],
-  ice: ['#5a9ab8', '#7fbcd6', '#9fdcf0', '#cdeff9', '#eefaff'],
+  waterDeep: ['#040c1c', '#081a38', '#0a2040', '#2b6cb0'],
+  waterShallow: ['#2b6cb0', '#5ab8ea', '#8fd6f2', '#c4ecfa'],
+  foam: ['#3f8fc0', '#9fdcf0', '#c9ecf7', '#f2fbfd'],
+  ice: ['#3f86a8', '#7fbcd6', '#9fdcf0', '#cdeff9', '#eefaff'],
   soil: ['#2e2218', '#4a3626', '#6b4f38', '#8f6f52'],
   ash: ['#4b4455', '#716a7a', '#9d96a3', '#c8c2c9'],
   alien: ['#3a2550', '#6b3f8f', '#a77fcf', '#c9aee6'],
   crystal: ['#2a4a6e', '#4f7fb0', '#9fb8e0', '#d6e6ff'],
-  corrupt: ['#2a0f1e', '#5e1620', '#9b2730', '#6b3f8f'],
+  corrupt: ['#2a0f1e', '#5e1620', '#9b2730', '#b98ad6'],
   // Task 8 look-alike ramps: each mid shade (index floor(len/2)) is the terrain colour it stands for
   tundra: ['#4e5a4a', '#6e7a60', '#99a382', '#b9bfa6', '#d6dac6'],
   jungle: ['#0a2a1e', '#12472c', '#1a5e38', '#22784a', '#3c9a5e'],
@@ -235,9 +235,9 @@ export const RAMPS: Readonly<Record<Material, readonly string[]>> = {
   volcanic: ['#1c1820', '#2e2836', '#3d3542', '#524a5a', '#6b6378'],
   savanna: ['#5e5a2a', '#7f7a3a', '#a9a256', '#c4bf7a', '#dcd7a0'],
   alienMeadow: ['#2c4f55', '#43737a', '#6fa3a8', '#9ccbc9', '#c9e8e2'],
-  beach: ['#b8a070', '#cdb37f', '#e3cf8e', '#efe2b4', '#faf3d6'],
+  beach: ['#8a7347', '#cdb37f', '#e3cf8e', '#efe2b4', '#faf3d6'],
   lake: ['#2c6f9a', '#3d8cc2', '#5aa6d2', '#7fb8dc', '#a9d2ea'],
-  ocean: ['#0e2449', '#173f78', '#1d4f8c', '#2b6cb0', '#3584c4'],
+  ocean: ['#0a1d3e', '#0f2c58', '#143864', '#21568f', '#3584c4'],
 };
 
 /** The close-tier hard shadow key (style bible §2): a 2-px shadow down-right, drawn only by close sprites. */
@@ -282,7 +282,7 @@ export const ERA_ACCENTS: readonly (readonly string[])[] = [
  * night, dawn, dusk, winter and autumn overlays.
  */
 export const TINTS = {
-  night: [20, 30, 70, 0.45],
+  night: [20, 30, 70, 0.4],
   dawn: [255, 160, 90, 0.18],
   dusk: [200, 90, 40, 0.2],
   winter: [190, 210, 230, 0.12],

@@ -1,0 +1,90 @@
+﻿
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/palette.test.ts (20 tests | 5 failed) 68ms
+   ❯ style pass layer 1: a brighter palette (7)
+     × brighter: mean HSL lightness of grass, waterShallow, sand, terracotta and stone rises by at least 0.04 7ms
+     × brighter: grass and waterShallow saturate by at least 0.05 1ms
+     × outline contrast: every ramp has at least 3:1 between its darkest and lightest shade 1ms
+     × nation distance: every CIV_COLORS colour is at least 15 CIEDE2000 from the mid shade of grass, sand, snow and ocean 2ms
+     × night is lighter than the old 0.45 wash and still a visible wash (0.35 to 0.45) 1ms
+node.exe : 
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/palette.test.ts > style pass layer 1: a brighter palette > brighter: mean HSL lightness of 
+grass, waterShallow, sand, terracotta and stone rises by at least 0.04
+AssertionError: grass: expected 0 to be greater than or equal to 0.04
+ ❯ tests/rendering/palette.test.ts:242:23
+    240|     for (const m of ['grass', 'waterShallow', 'sand', 'terracotta', 's…
+    241|       const rise = meanOf(RAMPS[m].map((h) => hslOf(h)[2])) - meanOf((…
+    242|       expect(rise, m).toBeGreaterThanOrEqual(0.04);
+       |                       ^
+    243|     }
+    244|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  tests/rendering/palette.test.ts > style pass layer 1: a brighter palette > brighter: grass and waterShallow 
+saturate by at least 0.05
+AssertionError: grass: expected 0 to be greater than or equal to 0.05
+ ❯ tests/rendering/palette.test.ts:248:23
+    246|     for (const m of ['grass', 'waterShallow'] as const) {
+    247|       const rise = meanOf(RAMPS[m].map((h) => hslOf(h)[1])) - meanOf((…
+    248|       expect(rise, m).toBeGreaterThanOrEqual(0.05);
+       |                       ^
+    249|     }
+    250|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  tests/rendering/palette.test.ts > style pass layer 1: a brighter palette > outline contrast: every ramp has at 
+least 3:1 between its darkest and lightest shade
+AssertionError: snow: expected 2.866883638550169 to be greater than or equal to 3
+ ❯ tests/rendering/palette.test.ts:255:42
+    253|       const r = RAMPS[m];
+    254|       const [x, y] = [lum(r[0]), lum(r[r.length - 1])].sort((p, q) => …
+    255|       expect((x + 0.05) / (y + 0.05), m).toBeGreaterThanOrEqual(3);
+       |                                          ^
+    256|     }
+    257|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  tests/rendering/palette.test.ts > style pass layer 1: a brighter palette > nation distance: every CIV_COLORS 
+colour is at least 15 CIEDE2000 from the mid shade of grass, sand, snow and ocean
+AssertionError: #e0b13a vs sand mid #d7bd78: expected 8.64234336914134 to be greater than or equal to 15
+ ❯ tests/rendering/palette.test.ts:260:85
+    258|   it('nation distance: every CIV_COLORS colour is at least 15 CIEDE200…
+    259|     for (const c of CIV_COLORS) for (const m of ['grass', 'sand', 'sno…
+    260|       expect(deltaE2000(labOf(c), labOf(midOf(m))), `${c} vs ${m} mid …
+       |                                                                                     ^
+    261|     }
+    262|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  tests/rendering/palette.test.ts > style pass layer 1: a brighter palette > night is lighter than the old 0.45 
+wash and still a visible wash (0.35 to 0.45)
+AssertionError: expected 0.45 to be less than 0.45
+ ❯ tests/rendering/palette.test.ts:270:28
+    268|   });
+    269|   it('night is lighter than the old 0.45 wash and still a visible wash…
+    270|     expect(TINTS.night[3]).toBeLessThan(0.45);
+       |                            ^
+    271|     expect(TINTS.night[3]).toBeGreaterThanOrEqual(0.35);
+    272|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 15 passed (20)
+   Start at  02:22:47
+   Duration  1.40s (transform 48%, import 44%, tests 7%, worker 1%)
+

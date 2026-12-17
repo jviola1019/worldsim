@@ -161,7 +161,8 @@ describe('pixel regression', () => {
   // Re-recorded in round 11 Task 8 on purpose: the look-alike terrains (beach, savanna, tundra, forest, taiga, jungle,
   // volcanic, alien meadow, ocean, lake) now paint from their own ramps, and woods take their terrain's ramp for the canopy (swamp keeps grass).
   // Old value (Task 6): bbc6bade5db6c6aa4b13ba1aadb45338d011ae42a7e8ff74ff201822e470a666
-  const GOLDEN = 'd8076085500ca79d8bf5d5ea386ed511d9ba8f625e57b71984db324236bc0862';
+  // re-baseline (style pass layer 1, spec call 2): the brighter palette recoloured every tile; the old value was d8076085500ca79d8bf5d5ea386ed511d9ba8f625e57b71984db324236bc0862
+  const GOLDEN = '74785a2efaaa6db7d238128f05cda3c5732cdcb9265acc55628df2e85c680281';
   it('every tile is byte-identical to the recorded baseline', () => {
     const lines: string[] = [];
     for (let t = 0; t < TERRAIN_COUNT; t++)

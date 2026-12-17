@@ -414,7 +414,10 @@ function farmPlot(): Built {
  * eaves, shallow upper slope). Wider and taller than lot.hut. */
 function farmBarn(): Built {
   const W = 22, RED: Mat = { o: 'Γ', w: 'm', l: 'm', g: '2' };
-  const gambrel = [2, 8, 12, 16, 20].map((w) => ctrRow(run(IRON, `E${w > 2 ? '4'.repeat(w - 2) : ''}E`), W));
+  const steps = [2, 8, 12, 16, 20].map((w) => ctrRow(run(IRON, `E${w > 2 ? '4'.repeat(w - 2) : ''}E`), W));
+  // a light pixel with nothing above it is silhouette edge, so it takes the outline key (style bible §6); the light
+  // key 4 was an outline key by accident before the layer-1 retune
+  const gambrel = steps.map((r, i) => [...r].map((c, x) => (c === '4' && (i === 0 || steps[i - 1][x] === '.') ? '1' : c)).join(''));
   const eave = edge(IRON, W);
   const walls = rep(run(RED, `E${'W'.repeat(20)}E`), 7);
   const o = '6', brace = [`${o}##${o}`, `#${o}${o}#`, `#${o}${o}#`, `${o}##${o}`]; // a white X over the door, '#' = the door key

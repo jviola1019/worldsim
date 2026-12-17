@@ -1,0 +1,38 @@
+﻿
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/painters.test.ts (14 tests | 1 failed) 1240ms
+   ❯ pixel regression (1)
+     × every tile is byte-identical to the recorded baseline 714ms
+node.exe : 
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/painters.test.ts > pixel regression > every tile is byte-identical to the recorded baseline
+AssertionError: expected '74785a2efaaa6db7d238128f05cda3c5732cd…' to be 'd8076085500ca79d8bf5d5ea386ed511d9ba8…' // 
+Object.is equality
+
+Expected: "d8076085500ca79d8bf5d5ea386ed511d9ba8f625e57b71984db324236bc0862"
+Received: "74785a2efaaa6db7d238128f05cda3c5732cdcb9265acc55628df2e85c680281"
+
+ ❯ tests/rendering/painters.test.ts:174:73
+    172|             lines.push(`${t}:${m}:${v}:${r}=${sha}`);
+    173|           }
+    174|     expect(createHash('sha256').update(lines.join('\n')).digest('hex')…
+       |                                                                         ^
+    175|   });
+    176| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 4 passed (5)
+      Tests  1 failed | 287 passed (288)
+   Start at  02:25:24
+   Duration  2.30s (tests 42%, import 33%, transform 23%, worker 2%)
+

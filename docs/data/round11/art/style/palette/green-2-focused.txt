@@ -1,0 +1,90 @@
+﻿
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/painters.test.ts (14 tests | 1 failed) 1335ms
+   ❯ pixel regression (1)
+     × every tile is byte-identical to the recorded baseline 821ms
+ ❯ tests/rendering/closeArt.test.ts (235 tests | 2 failed) 916ms
+   ❯ registry: close art passes the style lint and the facing rules (4)
+     × every close-art sprite passes the lint with its site limits 142ms
+   ❯ industry, energy, military, transport and special: close art has a front and a back for every tier, and each passes the lint (46)
+     × each passes lintCloseSprite directly, at its site limits (every tier, both facings) 74ms
+node.exe : 
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > registry: close art passes the style lint and the facing rules > every 
+close-art sprite passes the lint with its site limits
+AssertionError: expected [ …(2) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "bld32.FARM.1.front: an edge pixel is not an outline or shadow key (use the darkest ramp shade)",
++   "bld32.FARM.1.back: an edge pixel is not an outline or shadow key (use the darkest ramp shade)",
++ ]
+
+ ❯ tests/rendering/closeArt.test.ts:340:22
+    338|     const problems: string[] = [];
+    339|     for (const id of ids) problems.push(...lintCloseSprite(id, sprites…
+    340|     expect(problems).toEqual([]);
+       |                      ^
+    341|   });
+    342|   it('no front and back pair is a mirror of the other', () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > industry, energy, military, transport and special: close art has a front and 
+a back for every tier, and each passes the lint > each passes lintCloseSprite directly, at its site limits (every 
+tier, both facings)
+AssertionError: FARM: expected [ …(2) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "bld32.FARM.1.front: an edge pixel is not an outline or shadow key (use the darkest ramp shade)",
++   "bld32.FARM.1.back: an edge pixel is not an outline or shadow key (use the darkest ramp shade)",
++ ]
+
+ ❯ tests/rendering/closeArt.test.ts:636:29
+    634|         if (sprites[id]) problems.push(...lintCloseSprite(id, sprites[…
+    635|       }
+    636|       expect(problems, key).toEqual([]);
+       |                             ^
+    637|     }
+    638|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/rendering/painters.test.ts > pixel regression > every tile is byte-identical to the recorded baseline
+AssertionError: expected '74785a2efaaa6db7d238128f05cda3c5732cd…' to be 'd8076085500ca79d8bf5d5ea386ed511d9ba8…' // 
+Object.is equality
+
+Expected: "d8076085500ca79d8bf5d5ea386ed511d9ba8f625e57b71984db324236bc0862"
+Received: "74785a2efaaa6db7d238128f05cda3c5732cdcb9265acc55628df2e85c680281"
+
+ ❯ tests/rendering/painters.test.ts:174:73
+    172|             lines.push(`${t}:${m}:${v}:${r}=${sha}`);
+    173|           }
+    174|     expect(createHash('sha256').update(lines.join('\n')).digest('hex')…
+       |                                                                         ^
+    175|   });
+    176| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed | 4 passed (6)
+      Tests  3 failed | 326 passed (329)
+   Start at  02:24:06
+   Duration  25.12s (tests 87%, import 8%, transform 5%)
+
