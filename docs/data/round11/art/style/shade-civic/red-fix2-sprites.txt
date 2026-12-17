@@ -1,0 +1,61 @@
+﻿
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/sprites.test.ts (35 tests | 2 failed) 377ms
+   ❯ civic: one material per key, and window reveals (style pass fix round 1b) (3)
+     × every window opening of 2x2 or more has a recess cell on its top edge (a wall shade, not the glass) 28ms
+     × the slate glass glyph is its own key (not the slate lit step), so slate windows are window openings 1ms
+node.exe : 
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/sprites.test.ts > civic: one material per key, and window reveals (style pass fix round 1b) > 
+every window opening of 2x2 or more has a recess cell on its top edge (a wall shade, not the glass)
+AssertionError: expected [ …(4) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "bld32.LAB.7.back: opening 5x3 at x3 has no recess cell on its top edge",
++   "bld32.LAB.7.front: opening 5x3 at x3 has no recess cell on its top edge",
++   "bld32.OFFICE.7.back: opening 10x10 at x1 has no recess cell on its top edge",
++   "bld32.OFFICE.7.front: opening 10x10 at x1 has no recess cell on its top edge",
++ ]
+
+ ❯ tests/rendering/sprites.test.ts:646:22
+    644|     }
+    645|     expect(openings).toBe(OPENINGS_ALL); // every 2x2+ opening of the …
+    646|     expect(problems).toEqual([]);
+       |                      ^
+    647|   });
+    648|   it('the slate glass glyph is its own key (not the slate lit step), s…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/rendering/sprites.test.ts > civic: one material per key, and window reveals (style pass fix round 1b) > 
+the slate glass glyph is its own key (not the slate lit step), so slate windows are window openings
+AssertionError: expected '@' not to be '@' // Object.is equality
+ ❯ tests/rendering/sprites.test.ts:650:25
+    648|   it('the slate glass glyph is its own key (not the slate lit step), s…
+    649|     const slate = CIVIC_SPECS.mats.SLATE;
+    650|     expect(slate.g).not.toBe(slate.l);
+       |                         ^
+    651|     expect(WINDOW_GLYPHS.has(slate.g)).toBe(true);
+    652|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 33 passed (35)
+   Start at  13:11:37
+   Duration  3.79s (import 76%, tests 13%, transform 11%)
+
+exit 1

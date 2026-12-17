@@ -337,7 +337,7 @@ function specsIn(def: Def, pool: [string, Spec][] = HOUSING_POOL): [string, Spec
 }
 
 /** The pixel problems of one sprite against each spec it is built from: m painted, hi on a top-left edge, deep on a bottom-right edge. */
-function paintProblems(id: string, def: Def, pool: [string, Spec][] = HOUSING_POOL): string[] {
+function paintProblems(id: string, def: Def, pool: [string, Spec][] = HOUSING_POOL, mayLackM = false): string[] {
   const rows = def.frames[0];
   const cell = (y: number, x: number) => (y >= 0 && y < rows.length ? rows[y][x] ?? '.' : '.');
   const out: string[] = [];
@@ -350,8 +350,8 @@ function paintProblems(id: string, def: Def, pool: [string, Spec][] = HOUSING_PO
       // a bottom-right facing edge: the down or right neighbour is a different key
       if (c === s.deep && (cell(y + 1, x) !== c || cell(y, x + 1) !== c)) dark = true;
     }
-    // m may be absent when every run of it is two cells: the run convention turns both into lit and shade (no m cell is left)
-    if (!rows.join('').includes(s.m) && !(lit && dark)) out.push(`${id}: ${name} does not paint its declared m ${s.m}`);
+    // civic only (mayLackM): m may be absent when every run of it is two cells, since the run convention turns both into lit and shade
+    if (!rows.join('').includes(s.m) && !(mayLackM && lit && dark)) out.push(`${id}: ${name} does not paint its declared m ${s.m}`);
     if (!lit) out.push(`${id}: ${name} paints no hi ${s.hi} on a top-left facing edge`);
     if (!dark) out.push(`${id}: ${name} paints no deep ${s.deep} on a bottom-right facing edge`);
   }
@@ -412,6 +412,12 @@ describe('housing: hand shading, the see-through cast and the contact band (styl
     expect(withSpec).toBe(70); // non-vacuous: every sprite matched at least one spec
     expect(problems).toEqual([]);
   });
+  it('housing keeps its strict m check: a housing sprite with no m cell is reported even when its hi and deep edges are present', () => {
+    // a synthetic two-row sprite: hi on a top-left edge, deep on a bottom-right edge, and no m cell (the civic exception must not reach housing)
+    const [name, s] = HOUSING_POOL.find(([, t]) => t.e === undefined && ![t.o, t.hi, t.deep].includes(t.m)) as [string, Spec];
+    const def = { frames: [[s.o! + s.hi + s.hi, s.deep + s.deep + s.o!]] } as unknown as Def;
+    expect(paintProblems('synthetic', def, [[name, s]])).toContain(`synthetic: ${name} does not paint its declared m ${s.m}`);
+  });
   it('every housing sprite has a contact band: at least half its body cells above the plinth are the darkest two shades', () => {
     const problems: string[] = [];
     let measured = 0;
@@ -448,7 +454,7 @@ describe('civic: hand shading, the see-through cast and the contact band (style 
     for (const id of CIVIC) {
       const def = (ALL_SPRITES as Record<string, Def>)[id];
       if (specsIn(def, CIVIC_POOL).length > 0) withSpec++;
-      problems.push(...paintProblems(id, def, CIVIC_POOL));
+      problems.push(...paintProblems(id, def, CIVIC_POOL, true));
     }
     expect(withSpec).toBe(CIVIC.length); // non-vacuous: every sprite matched at least one spec
     expect(problems).toEqual([]);
@@ -480,8 +486,6 @@ const CIVIC_OUTLINE = new Set(CIVIC_POOL.map(([, s]) => s.o!));
 /** The wall keys that are no other material's lit step (see close_civic.ts PLAIN_W). */
 const CIVIC_LIT_KEYS = new Set(Object.values(CIVIC_SPECS.mats).map((mt) => mt.l));
 const CIVIC_PLAIN_W = new Set([...CIVIC_W].filter((k) => !CIVIC_LIT_KEYS.has(k)));
-/** Keys that two civic specs both use (`{`: pale stucco's wall and concrete's lit step); a band of one cannot be attributed to one spec. */
-
 /** The material (w, l, d) of each unambiguous civic key: a segment of one material is checked as a whole. */
 const CIVIC_MAT = new Map<string, string>();
 const WALL_KEYS = new Set(Object.values(CIVIC_SPECS.mats).flatMap((mt) => [mt.w, mt.l, mt.d!]));
@@ -504,7 +508,7 @@ function unshadedRuns(id: string, rows: string[]): string[] {
       while (e + 1 < r.length && CIVIC_MAT.get(r[e + 1]) === t) e++;
       const seg = r.slice(x, e + 1);
       const [, l, d] = t;
-      // a lit or shade key that two materials share (`{`) cannot be attributed to one segment: its check is skipped, and disclosed
+      // a segment is checked as one material's run: its lit and shade keys must both appear in it
       const lacks = (k: string) => !seg.includes(k);
       if (seg.length >= 2 && (lacks(l) || lacks(d))) out.push(`${id}: row ${y} cols ${x}-${e} (${t}) has no ${!seg.includes(l) ? 'lit' : 'shade'} cell`);
       x = e + 1;
@@ -549,7 +553,7 @@ describe('civic: per-band painting, shaded runs and the eave highlight (style pa
           const keys = [s.m, s.hi, s.deep];
           const face = band.some((r) => { let n = 0; for (const c of r) { n = keys.includes(c) ? n + 1 : 0; if (n >= 2) return true; } return false; });
           if (face) for (const k of [s.hi, s.deep]) if (!cells.includes(k)) problems.push(`${id} rows ${y}-${e}: ${name} band lacks ${k}`);
-          problems.push(...paintProblems(`${id}#${y}-${e}`, { ...ALL_SPRITES[id], frames: [band] } as Def, [[name, s]]));
+          problems.push(...paintProblems(`${id}#${y}-${e}`, { ...ALL_SPRITES[id], frames: [band] } as Def, [[name, s]], true));
           y = e;
         }
       }
@@ -591,7 +595,7 @@ describe('civic: one material per key, and window reveals (style pass fix round 
   });
 
   // a window opening: a 4-connected group of window glyphs (glass glyphs that are no wall's w or l key), 2x2 or more by bounding box
-  // window keys: every glass glyph and glass wall key, minus the other materials' keys (`@` is slate's lit step)
+  // window keys: every glass glyph and glass wall key, minus the other materials' keys (slate's glass glyph is `ɑ`, its own key)
   const OTHER = new Set(Object.entries(CIVIC_SPECS.mats).filter(([n]) => n !== 'GLASS').flatMap(([, mt]) => [mt.w, mt.l, mt.d!]));
   const G = CIVIC_SPECS.mats.GLASS;
   const WINDOW_GLYPHS = new Set([...Object.values(CIVIC_SPECS.mats).map((mt) => mt.g), G.w, G.l, G.d!].filter((k) => !OTHER.has(k)));
@@ -622,6 +626,7 @@ describe('civic: one material per key, and window reveals (style pass fix round 
     }
     return out;
   }
+  const OPENINGS_ALL = 28; // every 2x2+ opening on the civic faces at cb020cc: 14 hosted and 14 hostless glass panes (probed in fix round 2)
   it('every window opening of 2x2 or more has a recess cell on its top edge (a wall shade, not the glass)', () => {
     // the openings are found on each face before the reveal (PRE_REVEAL); the reveal is checked on the finished frame
     const problems: string[] = [];
@@ -631,12 +636,18 @@ describe('civic: one material per key, and window reveals (style pass fix round 
       expect(pre, id).toBeDefined();
       const fin = ((ALL_SPRITES as Record<string, Def>)[id]).frames[0];
       for (const o of openingsTop(pre)) {
-        if (!o.host) continue; // a glass wall's own panes: there is no host wall to take a shade from
         openings++;
-        if (!o.top.some(([x, y]) => RECESS.has(fin[y]?.[x] ?? '.'))) problems.push(`${id}: opening ${o.w}x${o.h} at x${o.minX} has no recess cell on its top edge`);
+        // a hosted opening takes its host wall's shade; a hostless glass pane takes the glass spec's own recess key (ruling, fix round 2)
+        const want = o.host ? RECESS : new Set([G.d!]);
+        if (!o.top.some(([x, y]) => want.has(fin[y]?.[x] ?? '.'))) problems.push(`${id}: opening ${o.w}x${o.h} at x${o.minX} has no recess cell on its top edge`);
       }
     }
-    expect(openings).toBe(14); // the hosted openings at this commit (FIRE 5 and 6, GUILD 4, STOCK_EXCHANGE 5); the 9 glass-only ones have no host
+    expect(openings).toBe(OPENINGS_ALL); // every 2x2+ opening of the civic faces, hosted or not
     expect(problems).toEqual([]);
+  });
+  it('the slate glass glyph is its own key (not the slate lit step), so slate windows are window openings', () => {
+    const slate = CIVIC_SPECS.mats.SLATE;
+    expect(slate.g).not.toBe(slate.l);
+    expect(WINDOW_GLYPHS.has(slate.g)).toBe(true);
   });
 });

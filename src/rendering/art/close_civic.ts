@@ -44,7 +44,7 @@ const SH_BRICK: Mat = { o: 'Γ', w: '<', l: '>', d: '=', g: ')' };
 const SH_CONCRETE: Mat = { o: 'Π', w: ']', l: '{', d: '[', g: ')' };
 const SH_STONE: Mat = { o: 'Σ', w: 't', l: 'u', d: 's', g: ')' };
 const SH_GLASS: Mat = { o: 'Ψ', w: ',', l: ';', d: ')', g: '(' };
-const SH_SLATE: Mat = { o: 'Θ', w: '~', l: '@', d: '_', g: '@' };
+const SH_SLATE: Mat = { o: 'Θ', w: '~', l: '@', d: '_', g: 'ɑ' }; // its glass glyph is its own key (fix round 2), not the lit step
 const SH_OCHRE: Mat = { o: 'Ξ', w: '%', l: '^', d: '#', g: ')' }; // terracotta ochre (there is no ochre ramp)
 const SH_LIGHT: Mat = { o: 'Σ', w: 't', l: 'u', d: 's', g: ')' }; // light stone walls
 const SH_PALE: Mat = { o: 'Π', w: 'ƒ', l: '}', d: 'ǀ', g: '(' }; // white stucco (its own keys ƒ and ǀ; concrete keeps { and ])
@@ -83,7 +83,7 @@ for (const mt of Object.values(CIVIC_SPECS.mats)) for (const k of [mt.o, mt.d!, 
 const CIVIC_LD = new Map(Object.values(CIVIC_SPECS.mats).map((mt) => [mt.w, { l: mt.l, d: mt.d! }] as const));
 const CIVIC_LIT = new Set(Object.values(CIVIC_SPECS.mats).map((mt) => mt.l));
 const CIVIC_OUT = new Set(Object.values(CIVIC_SPECS.mats).map((mt) => mt.o));
-/** The wall keys that are no other material's lit step (`{` is both pale stucco and concrete's lit cell, so the eave rules skip it). */
+/** The wall keys that are no other material's lit step. */
 const PLAIN_W = new Map([...CIVIC_LD].filter(([k]) => !CIVIC_LIT.has(k)));
 /** Every civic lit and shade key (the cells that carry a wall's shading). */
 const SHADE_KEYS = new Set([...CIVIC_LIT, ...Object.values(CIVIC_SPECS.mats).map((mt) => mt.d!)]);
@@ -106,7 +106,7 @@ function shadeRuns(body: string[]): string[] {
   const eave = runs.map((row, y) => row.map((c, x) => (eaveAt(y, x) ? PLAIN_W.get(body[y][x])!.l : c)));
   return eave.map((row, y) => closeSegments(row.map((c, x) => (plain(y, x) && eaveAt(y - 1, x) ? PLAIN_W.get(body[y][x])!.d : c)).join('')));
 }
-/** The material of each unambiguous wall key (its wall, lit and shade keys as one string); `{` is two materials' keys, so it has none. */
+/** The material of each wall key (its wall, lit and shade keys as one string). */
 const TRIPLE_OF = new Map<string, string>();
 {
   const seen = new Map<string, string>();
@@ -119,7 +119,7 @@ const TRIPLE_OF = new Map<string, string>();
 function closeFace(row: string, y: number, all: string[]): string {
   return y === all.length - 2 ? row : closeSegments(row);
 }
-/** Window keys: every glass glyph and every glass wall key, minus the keys of the other materials (`@` is slate's lit step). */
+/** Window keys: every glass glyph and every glass wall key, minus the keys of the other materials (slate's glass glyph is `ɑ`, its own key). */
 const NON_GLASS_KEYS = new Set(Object.entries(CIVIC_SPECS.mats).filter(([n]) => n !== 'GLASS').flatMap(([, mt]) => [mt.w, mt.l, mt.d!]));
 const WINDOW_GLYPH = new Set([...Object.values(CIVIC_SPECS.mats).map((mt) => mt.g), CIVIC_SPECS.mats.GLASS.w, CIVIC_SPECS.mats.GLASS.l, CIVIC_SPECS.mats.GLASS.d!].filter((k) => !NON_GLASS_KEYS.has(k)));
 /** A finished face: the segment pass, the window reveal, then the segment pass again (the reveal can leave a segment without its lit cell). */
@@ -161,8 +161,8 @@ function reveal(rows: string[]): string[] {
       if (t && t !== TRIPLE_OF.get(')')) hosts.set(t, (hosts.get(t) ?? 0) + 1);
     }
     const host = [...hosts].sort((a, b) => b[1] - a[1])[0];
-    if (!host) continue;
-    const recess = host[0][2];
+    // a hostless pane (glass beside glass only) takes the glass spec's own recess key (fix round 2)
+    const recess = host ? host[0][2] : CIVIC_SPECS.mats.GLASS.d!;
     for (const [cx, cy] of comp) if (cy === minY || cx === minX) out[cy][cx] = recess;
   }
   return out.map((r) => r.join(''));

@@ -147,6 +147,7 @@ export const PALETTE: Readonly<Record<string, string>> = {
   '_': '#4f637a', // slate 2
   '~': '#6f8298', // slate 3
   '@': '#93a4b6', // slate 4
+  'ɑ': '#93a4b6', // slate glass glyph (the slate 4 colour, its own key so slate windows are not a lit step)
   // team color placeholders (neutral fallbacks)
   T: '#c9463d',
   U: '#7a2620',

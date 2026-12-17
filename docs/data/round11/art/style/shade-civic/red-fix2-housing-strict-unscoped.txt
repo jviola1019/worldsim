@@ -1,0 +1,36 @@
+﻿
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/sprites.test.ts (35 tests | 1 failed | 34 skipped) 16ms
+   ❯ housing: hand shading, the see-through cast and the contact band (style pass layer 1b, slice 1) (5)
+     × housing keeps its strict m check: a housing sprite with no m cell is reported even when its hi and deep edges are present 13ms
+node.exe : 
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/sprites.test.ts > housing: hand shading, the see-through cast and the contact band (style pass 
+layer 1b, slice 1) > housing keeps its strict m check: a housing sprite with no m cell is reported even when its hi 
+and deep edges are present
+AssertionError: expected [] to include 'synthetic: THATCH does not paint its …'
+ ❯ tests/rendering/sprites.test.ts:419:58
+    417|     const [name, s] = HOUSING_POOL.find(([, t]) => t.e === undefined &…
+    418|     const def = { frames: [[s.o! + s.hi + s.hi, s.deep + s.deep + s.o!…
+    419|     expect(paintProblems('synthetic', def, [[name, s]])).toContain(`sy…
+       |                                                          ^
+    420|   });
+    421|   it('every housing sprite has a contact band: at least half its body …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 34 skipped (35)
+   Start at  13:14:22
+   Duration  2.90s (import 87%, transform 12%, tests 1%, worker 1%)
+
+exit 1
