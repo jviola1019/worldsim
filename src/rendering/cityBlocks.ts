@@ -471,31 +471,37 @@ export function composeBlock(c: BlockContext): BlockPlan {
     groundsBlock(c, plan, L, ux0, uy0, ux1, uy1, mx1, my1, grid);
     return plan;
   }
-  const gapX = L.shared ? 0 : 2, gapRow = 2;
+  // Varied city blocks: each column and row is a recursive cut of the usable area, and each gap is a 1 px alley or a 2 px
+  // street gap (none inside a shared terrace), so lots come in different sizes and their gaps differ.
+  const colGap = Array.from({ length: L.cols - 1 }, (_, q) => (L.shared ? 0 : hash3(c.h, q, 995) % 4 === 0 ? 1 : 2));
+  const rowGap = Array.from({ length: L.rows - 1 }, (_, r) => (hash3(c.h, r, 996) % 4 === 0 ? 1 : 2));
+  const minCell = L.kind === 'rowhouse' ? 4 : 6;
   const W = ux1 - ux0, H = uy1 - uy0;
-  const cw = Math.floor((W - gapX * (L.cols - 1)) / L.cols / 2) * 2;
-  const ch = Math.floor((H - gapRow * (L.rows - 1)) / L.rows / 2) * 2;
+  const colW = cutRun(c, W - colGap.reduce((a, g) => a + g, 0), L.cols, 201, minCell);
+  const rowH = cutRun(c, H - rowGap.reduce((a, g) => a + g, 0), L.rows, 211, minCell);
+  const colX: number[] = [], rowY: number[] = [];
+  for (let q = 0, a = ux0; q < L.cols; q++) { colX.push(a); a += colW[q] + (colGap[q] ?? 0); }
+  for (let r = 0, a = uy0; r < L.rows; r++) { rowY.push(a); a += rowH[r] + (rowGap[r] ?? 0); }
   let n = 0;
   const homes = HOME_KINDS.has(L.kind);
   const mix = homes ? dwellingMix(c.b, c.tier, c.wealth, c.ineq) : null;
   const parkP = homes ? pocketParkShare(c.tier, c.band, c.parks) : 0;
   for (let r = 0; r < L.rows; r++)
     for (let q = 0; q < L.cols; q++, n++) {
-      let x = ux0 + q * (cw + gapX), y = uy0 + r * (ch + gapRow), w = cw, h = ch;
+      let x = colX[q], y = rowY[r], w = colW[q], h = rowH[r];
       let form: DwellingForm | undefined;
       let look: (typeof FORM_LOOK)[DwellingForm] | undefined;
       if (mix) {
         form = pickForm(mix, rnd(c, 300 + n));
         look = FORM_LOOK[form];
         // a big plot (villa, manor, mansion) takes this cell and the next one in the row
-        if (look.big && q + 1 < L.cols && !L.shared) { w = cw * 2 + gapX; q++; n++; }
+        if (look.big && q + 1 < L.cols && !L.shared) { w = colW[q] + colGap[q] + colW[q + 1]; q++; n++; }
         else if (look.big) { form = mix.detached ? 'detached' : mix.cottage ? 'cottage' : form; look = FORM_LOOK[form]; if (look.big) look = { ...look, big: false }; }
       }
-      if (!grid) {
-        // organic plots: shrink-only jitter keeps the gaps
-        const jx = (c.h >> (n * 2)) & 1, jy = (c.h >> (n * 2 + 1)) & 1;
-        x += jx; w -= jx + ((c.h >> (n + 9)) & 1 && !L.shared ? 1 : 0);
-        y += jy; h -= jy;
+      // setbacks: outside a terrace each lot steps in 0–1 px from its sides and 0–2 px from its front, so no two set the same
+      if (!L.shared && w - 2 >= minCell && h - 2 >= minCell) {
+        const il = hash3(c.h, n, 402) & 1, ir = hash3(c.h, n, 403) & 1, it = hash3(c.h, n, 404) % 3, ib = hash3(c.h, n, 405) & 1;
+        x += il; w -= il + ir; y += it; h -= it + ib;
       }
       let kind: LotKind = look ? look.kind : L.kind;
       let yard = look?.yard ?? L.yard;
@@ -509,6 +515,11 @@ export function composeBlock(c: BlockContext): BlockPlan {
         // an amenity inside a terrace keeps a 1 px passage either side
         x += 1;
         w -= 2;
+      }
+      // an occasional back court on a large house or flat: the lot stops 4 px short of its back edge, and a paved court fills it
+      if (!L.shared && (kind === 'house' || kind === 'apartment') && w >= 14 && h >= 16 && hash3(c.h, n, 406) % 4 === 0) {
+        plan.features.push({ x: x + 1, y: y + h - 4, w: w - 2, h: 3, kind: 'court' });
+        h -= 4;
       }
       if (w < 4 || h < 4) continue;
       const vh = hash3(c.h, n, 41);
@@ -535,7 +546,27 @@ export function composeBlock(c: BlockContext): BlockPlan {
   return plan;
 }
 
+/**
+ * Varied city blocks: `total` px cut into `n` pieces by a recursive split (each cut takes 35–65 % of what is left). A cut
+ * that leaves a piece under `min` falls back to equal shares, the layout the blocks always had.
+ */
+function cutRun(c: BlockContext, total: number, n: number, salt: number, min: number): number[] {
+  const out: number[] = [];
+  let rem = total;
+  for (let i = 0; i < n - 1; i++) {
+    const s = Math.round(rem * (0.35 + 0.3 * rnd(c, salt + i)));
+    out.push(s);
+    rem -= s;
+  }
+  out.push(rem);
+  if (out.every((v) => v >= min)) return out;
+  const base = Math.floor(total / n);
+  return Array.from({ length: n }, (_, i) => (i === n - 1 ? total - base * (n - 1) : base));
+}
+
 export const HOME_KINDS = new Set<LotKind>(['hut', 'house', 'rowhouse', 'apartment', 'tower']);
+/** Outdoor types whose main lot runs the full usable width (art Task 11 carried into city blocks). */
+const OUTDOOR_FULL = new Set<number>([B.FARM, B.PASTURE, B.PLANTATION, B.FISHERY, B.NAVAL_BASE]);
 const FIELD_CIVIC = new Set<number>([B.SCHOOL, B.UNIVERSITY, B.LIBRARY]);
 const PARK_CIVIC = new Set<number>([B.HOSPITAL, B.LAB, B.DATA_CENTER]);
 
@@ -543,10 +574,13 @@ const PARK_CIVIC = new Set<number>([B.HOSPITAL, B.LAB, B.DATA_CENTER]);
 function groundsBlock(c: BlockContext, plan: BlockPlan, L: Layout, ux0: number, uy0: number, ux1: number, uy1: number, mx1: number, my1: number, grid: boolean): void {
   // the main lot uses the plain bounds (mx1, my1); the yard takes whatever ground the drawn streets leave (ux1, uy1)
   const W = mx1 - ux0, H = my1 - uy0, FH = uy1 - uy0;
-  let mw = Math.max(8, Math.round((W * 0.56) / 2) * 2);
-  if (!grid) mw -= (c.h & 1);
+  // outdoor types (fields, pasture, plantation, fishery, naval base) take the whole usable width: no side yard, no car park
+  const outdoor = OUTDOOR_FULL.has(c.b);
+  let mw = outdoor ? ux1 - ux0 : Math.max(8, Math.round((W * 0.56) / 2) * 2);
+  if (!grid && !outdoor) mw -= (c.h & 1);
   const main: Lot = { x: ux0, y: uy0, w: mw, h: H, kind: L.kind, sprite: lotSprite(L.kind, c.tier, c.h), yard: L.yard, mapSprite: true };
   plan.lots.push(main);
+  if (outdoor) return;
   const fx = ux0 + mw + 2, fw = ux1 - fx;
   if (fw < 4) return;
   const modern = c.tier >= 5;

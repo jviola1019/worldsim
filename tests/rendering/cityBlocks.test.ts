@@ -117,7 +117,7 @@ describe('composeBlock', () => {
     expect(count('egalitarian', ['clinic', 'school'])).toBeGreaterThan(count('mercantile', ['clinic', 'school']));
   });
 
-  it('early towns are organic (plot shapes vary from block to block), industrial and later towns follow a grid', () => {
+  it('early towns are organic (plot shapes vary from block to block); modern plot edges vary too (varied city blocks)', () => {
     const rects = (tier: number, h: number) => composeBlock(ctx({ tier, h, band: 'village' })).lots.map((l) => [l.x, l.y, l.w, l.h].join(',')).join('|');
     const organic = new Set<string>(), gridX = new Set<number>(), gridY = new Set<number>();
     for (let h = 0; h < 40; h++) {
@@ -125,13 +125,10 @@ describe('composeBlock', () => {
       for (const l of composeBlock(ctx({ tier: 6, h: h * 7919, band: 'village' })).lots) { gridX.add(l.x); gridY.add(l.y); }
     }
     expect(organic.size).toBeGreaterThan(5);
-    // round 7: modern plots vary in size (detached houses, duplexes, mansions on double plots), but all start on the grid's columns and rows
-    expect(gridX.size).toBeLessThanOrEqual(3);
-    expect(gridY.size).toBeLessThanOrEqual(2);
-    for (let h = 0; h < 50; h++) for (const l of composeBlock(ctx({ tier: 6, h })).lots) {
-      expect(l.x % 2).toBe(0);
-      expect(l.y % 2).toBe(0);
-    }
+    // round 7 kept modern plots on one grid of columns and rows; varied city blocks (task 2) cut them at hashed positions,
+    // which is what the owner asked for ("should not all be square and exactly the same size/spacing")
+    expect(gridX.size).toBeGreaterThan(3);
+    expect(gridY.size).toBeGreaterThan(2);
   });
 });
 
@@ -526,5 +523,67 @@ describe('varied city blocks: streets', () => {
       });
     }
     expect(checked).toBeGreaterThan(0);
+  });
+});
+
+// ---- varied city blocks, task 2: lots of different sizes, setbacks and alleys; outdoor main lots (render-only)
+const LOT_TYPES: number[] = [...RESIDENTIAL, B.MARKET, B.BANK, B.OFFICE, B.HARBOR];
+const OUTDOOR: number[] = [B.FARM, B.PASTURE, B.PLANTATION, B.FISHERY, B.NAVAL_BASE];
+const NB_CFG: Record<string, NeighbourKind[]> = {
+  built: Array(8).fill('built'), open: Array(8).fill('open'),
+  eOnly: ['built', 'open', 'open', 'open', 'open', 'open', 'open', 'open'],
+  sOnly: ['open', 'open', 'built', 'open', 'open', 'open', 'open', 'open'],
+};
+const BASE_FIXTURE = (): Record<string, { w: number; h: number }> => JSON.parse(readFileSync(new URL('./fixtures/mainLots.base.json', import.meta.url), 'utf8'));
+
+describe('varied city blocks: lots', () => {
+  it('variety: for every residential and commerce type and tier, at least 70 % of multi-lot blocks (200 hashes) have two or more lot sizes', () => {
+    for (const b of LOT_TYPES) for (let tier = 0; tier <= 7; tier++) {
+      let multi = 0, varied = 0;
+      for (let k = 0; k < 200; k++) {
+        const lots = composeBlock(ctx({ b, tier, h: k * 7919 + 3 })).lots;
+        if (lots.length < 2) continue;
+        multi++;
+        if (new Set(lots.map((l) => `${l.w}x${l.h}`)).size >= 2) varied++;
+      }
+      if (multi === 0) continue; // a one-cell layout (tower, arcology) has no multi-lot block at this tier
+      expect(varied / multi, `${b}/${tier}`).toBeGreaterThanOrEqual(0.7);
+    }
+  });
+
+  it('sound lots: every lot is at least 4 x 4, inside the block, clear of the streets, and no two lots overlap (1 px alleys allowed)', () => {
+    let lotsChecked = 0;
+    for (const b of LOT_TYPES) for (let tier = 0; tier <= 7; tier++) for (let k = 0; k < 200; k++) {
+      const p = composeBlock(ctx({ b, tier, h: k * 7919 + 3 }));
+      for (const l of p.lots) {
+        lotsChecked++;
+        expect(l.w >= 4 && l.h >= 4, `${b}/${tier} ${k} size ${l.w}x${l.h}`).toBe(true);
+        expect(l.x >= 0 && l.y >= 0 && l.x + l.w <= 32 && l.y + l.h <= 32, `${b}/${tier} ${k} bounds`).toBe(true);
+        for (const s of p.streets) expect(overlap(l, s), `${b}/${tier} ${k} lot in street`).toBe(false);
+      }
+      for (let i = 0; i < p.lots.length; i++) for (let j = i + 1; j < p.lots.length; j++) {
+        const shared = p.lots[i].kind === 'rowhouse' && p.lots[j].kind === 'rowhouse';
+        expect(overlap(p.lots[i], p.lots[j], shared ? 0 : 1), `${b}/${tier} ${k} lots ${i},${j}`).toBe(false);
+      }
+    }
+    expect(lotsChecked).toBeGreaterThan(1000);
+  });
+
+  it('outdoor main lots (FARM, PASTURE, PLANTATION, FISHERY, NAVAL_BASE) are wider than BASE, with no side yard and no parking', () => {
+    const fixture = BASE_FIXTURE();
+    let checked = 0;
+    for (const [key, base] of Object.entries(fixture)) {
+      const [name, tier, cfg] = key.split('|');
+      if (!OUTDOOR.includes(B[name as keyof typeof B]) || !(cfg in NB_CFG)) continue;
+      for (const x of [0, 1, 2]) for (const y of [0, 1]) for (let h = 0; h < 16; h++) {
+        const plan = composeBlock({ b: B[name as keyof typeof B], tier: Number(tier), band: 'city', nb: NB_CFG[cfg], road: 0, h, x, y });
+        const main = plan.lots.find((l) => l.mapSprite)!;
+        checked++;
+        expect(main.w, `${key} x${x} y${y} h${h}`).toBeGreaterThan(base.w);
+        expect(plan.features, `${key} x${x} y${y} h${h} features`).toEqual([]);
+        for (const s of plan.streets) expect(overlap(main, s), `${key} x${x} y${y} h${h} main in street`).toBe(false);
+      }
+    }
+    expect(checked).toBeGreaterThan(100);
   });
 });
