@@ -565,8 +565,8 @@ function cutRun(c: BlockContext, total: number, n: number, salt: number, min: nu
 }
 
 export const HOME_KINDS = new Set<LotKind>(['hut', 'house', 'rowhouse', 'apartment', 'tower']);
-/** Outdoor types whose main lot runs the full usable width (art Task 11 carried into city blocks). */
-const OUTDOOR_FULL = new Set<number>([B.FARM, B.PASTURE, B.PLANTATION, B.FISHERY, B.NAVAL_BASE]);
+/** Outdoor types whose main lot runs the full usable width; their sprites (close_civic fitLot) use the same set. */
+export const OUTDOOR_FULL = new Set<number>([B.FARM, B.PASTURE, B.PLANTATION, B.FISHERY, B.NAVAL_BASE]);
 const FIELD_CIVIC = new Set<number>([B.SCHOOL, B.UNIVERSITY, B.LIBRARY]);
 const PARK_CIVIC = new Set<number>([B.HOSPITAL, B.LAB, B.DATA_CENTER]);
 
@@ -574,7 +574,7 @@ const PARK_CIVIC = new Set<number>([B.HOSPITAL, B.LAB, B.DATA_CENTER]);
 function groundsBlock(c: BlockContext, plan: BlockPlan, L: Layout, ux0: number, uy0: number, ux1: number, uy1: number, mx1: number, my1: number, grid: boolean): void {
   // the main lot uses the plain bounds (mx1, my1); the yard takes whatever ground the drawn streets leave (ux1, uy1)
   const W = mx1 - ux0, H = my1 - uy0, FH = uy1 - uy0;
-  // outdoor types (fields, pasture, plantation, fishery, naval base) take the whole usable width: no side yard, no car park
+  // outdoor types (fields, pasture, plantation, fishery, naval base) take the whole usable width, ux0 to ux1 (not mx1): no side yard, no car park
   const outdoor = OUTDOOR_FULL.has(c.b);
   let mw = outdoor ? ux1 - ux0 : Math.max(8, Math.round((W * 0.56) / 2) * 2);
   if (!grid && !outdoor) mw -= (c.h & 1);

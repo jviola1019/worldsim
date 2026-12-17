@@ -91,11 +91,11 @@ function farm(t: number): Built {
   if (t === 1) return farmBarn();
   if (t === 3 || t === 5) {
     const m = t === 3 ? BRICK : IRON, [o, f] = t === 3 ? [TILE.o, TILE.f] : ['1', '4'];
-    const hall = [...roofGable(o, f, 9, 4), ...storeys(m, 'WWWWWWW', 9, 7)];
-    return { body: [...beside([hall, silo(CONCRETE, SLATE, 13)], 1), edge(m, 14)], door: door(3, 3, key) };
+    const hall = [...roofGable(o, f, 17, 4), ...storeys(m, 'W'.repeat(15), 17, 7)];
+    return { body: [...beside([hall, silo(CONCRETE, SLATE, 13)], 1), edge(m, 22)], door: door(3, 3, key) };
   }
-  const hall = [edge(CONCRETE, 9), ...storeys(CONCRETE, 'WWWWWWW', 9, 8)];
-  return { body: [...beside([hall, silo(CONCRETE, SLATE, 16)], 1), edge(CONCRETE, 14)], door: door(3, 3, key) };
+  const hall = [edge(CONCRETE, 17), ...storeys(CONCRETE, 'W'.repeat(15), 17, 8)];
+  return { body: [...beside([hall, silo(CONCRETE, SLATE, 16)], 1), edge(CONCRETE, 22)], door: door(3, 3, key) };
 }
 
 
@@ -396,8 +396,6 @@ function megastructure(): Built {
   return { body: [...cw, ...cable, ...tower, ...foot], door: door(17, 6, INDUSTRY_ENTRANCE.MEGASTRUCTURE, 2) };
 }
 
-/** Farm, tier 0: a wheat field that fills the lot (gold rows with dark furrows) inside a timber fence, and a hay stack
- * beside it on the right, standing on the rail. */
 /** Farm, tier 0: a wide fenced field of crop rows, a hay stack on the timber rail at its right end, and a gate in the foot. */
 function farmPlot(): Built {
   const W = 22, field = (wheat: boolean) => pad(`a${(wheat ? 'oFooo' : 'ccccc').repeat(4)}a`, W);
@@ -415,12 +413,12 @@ function farmPlot(): Built {
 /** Farm, tier 1: a classic red barn: barn-red walls, a white X brace across the door, and a large grey gambrel roof (steep
  * eaves, shallow upper slope). Wider and taller than lot.hut. */
 function farmBarn(): Built {
-  const W = 14, RED: Mat = { o: 'Γ', w: 'm', l: 'm', g: '2' };
-  const gambrel = [2, 6, 8, 10, 12].map((w) => ctrRow(run(IRON, `E${w > 2 ? '4'.repeat(w - 2) : ''}E`), W));
+  const W = 22, RED: Mat = { o: 'Γ', w: 'm', l: 'm', g: '2' };
+  const gambrel = [2, 8, 12, 16, 20].map((w) => ctrRow(run(IRON, `E${w > 2 ? '4'.repeat(w - 2) : ''}E`), W));
   const eave = edge(IRON, W);
-  const walls = rep(run(RED, `E${'W'.repeat(12)}E`), 7);
+  const walls = rep(run(RED, `E${'W'.repeat(20)}E`), 7);
   const o = '6', brace = [`${o}##${o}`, `#${o}${o}#`, `#${o}${o}#`, `${o}##${o}`]; // a white X over the door, '#' = the door key
-  return { body: [...gambrel, eave, ...walls, edge(RED, W)], door: { at: 5, w: 4, key: INDUSTRY_ENTRANCE.FARM, transom: RED.o, h: 4, brace } };
+  return { body: [...gambrel, eave, ...walls, edge(RED, W)], door: { at: 9, w: 4, key: INDUSTRY_ENTRANCE.FARM, transom: RED.o, h: 4, brace } };
 }
 
 /** Pasture: a fenced paddock with a cow standing on the grass, and a gate in the foot. Timber at 1, steel at 5. */

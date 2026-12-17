@@ -13,7 +13,7 @@ import { ALL_SPRITES } from '../../src/rendering/art/index';
 import { BUILDING_KEYS, B, type BuildingKey } from '../../src/civilizations/buildingTypes';
 import { BUILDINGS } from '../../src/civilizations/buildings';
 import { outlineKeys, PALETTE, SHADOW_KEY } from '../../src/rendering/art/palette';
-import { BLOCK, HOME_KINDS, composeBlock, type BlockContext, type BlockPlan, type Lot, type StreetSeg } from '../../src/rendering/cityBlocks';
+import { BLOCK, HOME_KINDS, composeBlock, type BlockContext, type BlockPlan, type Lot, type NeighbourKind, type StreetSeg } from '../../src/rendering/cityBlocks';
 import { TileMap } from '../../src/world/tilemap';
 import { CITY_LOT_SPRITES } from '../../src/rendering/art/city_lots';
 import { CIVIC_ENTRANCE } from '../../src/rendering/art/close_civic';
@@ -717,10 +717,29 @@ describe('industry, energy, military, transport and special: close art has a fro
 
 // ---- varied city blocks, task 2: the outdoor types' sprites use the full width of their main lot (render-only)
 describe('outdoor sprites fill their full-width main lot', () => {
-  const OUTDOOR_SPRITES = ['bld32.FARM.0.front', 'bld32.NAVAL_BASE.5.front', 'bld32.NAVAL_BASE.6.front', 'bld32.FISHERY.0.front',
-    'bld32.FISHERY.3.front', 'bld32.FISHERY.6.front', 'bld32.PASTURE.1.front', 'bld32.PASTURE.5.front', 'bld32.PLANTATION.4.front'];
-  it('each draws at least 20 px wide (the main lot is 24 to 30 px wide; the sprite is its body plus the 2 px cast)', () => {
-    for (const id of OUTDOOR_SPRITES) expect(ALL_SPRITES[id as keyof typeof ALL_SPRITES], id).toBeDefined();
-    for (const id of OUTDOOR_SPRITES) expect((ALL_SPRITES as Record<string, SpriteDef>)[id].w, id).toBeGreaterThanOrEqual(20);
+  const OUTDOOR = /^bld32\.(FARM|PASTURE|PLANTATION|FISHERY|NAVAL_BASE)\.\d\.(front|back)$/;
+  // the narrowest outdoor main lot over every tier, road and neighbour set (the widest street is the narrowest lot)
+  const NB: NeighbourKind[][] = [Array(8).fill('built'), Array(8).fill('open'),
+    ['built', 'open', 'open', 'open', 'open', 'open', 'open', 'open'], ['open', 'open', 'built', 'open', 'open', 'open', 'open', 'open'], Array(8).fill('farm')];
+  const narrowest = (name: string): number => {
+    let min = Infinity;
+    for (let tier = 0; tier <= 7; tier++) for (const nb of NB) for (const road of [0, 3, 4]) for (let x = 0; x < 3; x++) for (let y = 0; y < 2; y++) for (let h = 0; h < 16; h++) {
+      const main = composeBlock({ b: B[name as keyof typeof B], tier, band: 'city', nb, road, h, x, y }).lots.find((l) => l.mapSprite);
+      if (main) min = Math.min(min, main.w);
+    }
+    return min;
+  };
+  it('each front and back sprite of the five types has a body no wider than the narrowest lot, and no narrower than that lot less 2 px', () => {
+    const ids = Object.keys(ALL_SPRITES).filter((id) => OUTDOOR.test(id));
+    expect(ids.length, 'outdoor sprite count').toBe(26);
+    for (const id of ids) {
+      const name = /^bld32\.([A-Z_]+)\./.exec(id)![1];
+      const lot = narrowest(name);
+      // the sprite is its body plus a 2 px ground cast on the right (14 -> 16 px, 22 -> 24 px), so the body is the width less 2
+      const body = (ALL_SPRITES as Record<string, SpriteDef>)[id].w - 2;
+      // near-full: 2 px may be lost to the lot's own outline at the narrow tiers, no more
+      expect(body, id).toBeLessThanOrEqual(lot);
+      expect(body, id).toBeGreaterThanOrEqual(lot - 2);
+    }
   });
 });

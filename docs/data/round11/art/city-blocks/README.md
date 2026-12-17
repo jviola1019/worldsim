@@ -71,3 +71,11 @@ after-era6-62 `5676e403…`. The shots differ by build, as expected from the lot
 - `state-hash-and-build.txt`: state-hash probe and `npm run build` output
 
 Images: `docs/images/art/city-blocks/` (listed above). Tool: `tools/city-block-shots.mjs`.
+
+### Fix round 1 (controller review)
+
+- **Where the close-tier cost lands.** The extra time is in `closeTier.draw` (close tier p95, ms, same tier-bench logs): BASE 9.1, 9.0, 11.6 against HEAD 12.3, 10.4, 14.2 for rounds 1 to 3. `closeTier.drawDetails` is 0.2 to 0.3 ms in both. The per-tile plan is cached, so the cost is in drawing the lots and sprites, not in composing the block.
+- **Outdoor sheets.** `outdoor-sheet-3x.png` is the first sheet, from before the tier fix. `outdoor-all-tiers-prefix-3x.png` shows every front tier before the fix. `outdoor-all-tiers-3x.png` (fronts) and `outdoor-all-tiers-back-3x.png` (backs) show every tier after it, next to `lot.hut.a.0`.
+- **gl-diff after the sprite fix:** `gl-diff-fix1.txt`. All four shots PASS; the largest canvas-vs-WebGL share is 0.342 % (mid), against the 0.5 % gate.
+- **State hash after the sprite fix:** unchanged (acd2924caba1e00a / 33112eb57fcb1004 / 46ab418b0085daf6).
+- **Narrowest outdoor main lot:** 22 px (tier 6, road 3), measured with `composeBlock` over every tier, road and neighbour set. Outdoor sprite bodies are 22 px, plus a 2 px cast.
