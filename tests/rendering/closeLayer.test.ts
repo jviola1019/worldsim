@@ -12,7 +12,7 @@ import type { Sim } from '../../src/sim/context';
 import type { Atlas } from '../../src/rendering/atlas';
 import { CloseLayer, planChunk, planSignature } from '../../src/rendering/closeLayer';
 import { detailChunksOf, DCHUNK } from '../../src/rendering/cityLayer';
-import { PainterCache } from '../../src/rendering/painters/index';
+import { NO_EDGE, PainterCache } from '../../src/rendering/painters/index';
 import { markTile, markTileUrgent } from '../../src/sim/context';
 import { CHUNK } from '../../src/sim/context';
 import { triggerDisaster } from '../../src/world/environment';
@@ -57,7 +57,7 @@ describe('the chunk plan', () => {
     // an empty grass tile carries no city and no building, and its mask is 0 on a uniform world
     const plain = es.find((e) => e.i !== i)!;
     expect(plain.city).toBe(false);
-    expect(plain.mask).toBe(0);
+    expect(plain.edge.mask).toBe(0);
     expect(plain.terrain).toBe(T.GRASS);
   });
 
@@ -221,8 +221,8 @@ describe('cache capacity', () => {
 describe('painter keys', () => {
   it('refuse a variant or river level that would alias another tile', () => {
     const p = new PainterCache(8);
-    expect(() => p.get(T.GRASS, 0, 4, 0)).toThrow(RangeError);
-    expect(() => p.get(T.GRASS, 0, 0, 4)).toThrow(RangeError);
-    expect(() => p.get(T.GRASS, 0, 3, 3)).not.toThrow();
+    expect(() => p.get(T.GRASS, NO_EDGE, 4, 0)).toThrow(RangeError);
+    expect(() => p.get(T.GRASS, NO_EDGE, 0, 4)).toThrow(RangeError);
+    expect(() => p.get(T.GRASS, NO_EDGE, 3, 3)).not.toThrow();
   });
 });

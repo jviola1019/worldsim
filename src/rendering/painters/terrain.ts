@@ -10,7 +10,8 @@ import type { RgbaImage } from '../art/raster';
 export const CLOSE_PX = 32;
 export const VARIANTS = 4;
 
-export type Group = 'water' | 'sand' | 'open' | 'wood' | 'rock' | 'ice';
+/** 'deep' is deep sea, an edge group of its own (edges.ts); groupOf still reports it as 'water'. */
+export type Group = 'water' | 'deep' | 'sand' | 'open' | 'wood' | 'rock' | 'ice';
 export type Rgb = [number, number, number];
 
 const GROUP_OF: Record<TerrainKey, Group> = {
@@ -127,6 +128,7 @@ export function paintGround(t: TerrainId, variant: number): RgbaImage {
       paintWood(img, rampRgb('soil'), t === T.SWAMP ? rampRgb('grass') : R, seed, t === T.TAIGA || t === T.SWAMP ? 4 : 6, t === T.SWAMP);
       break;
     case 'water':
+    case 'deep':
       throw new Error('paintGround: water tiles are painted by paintWater');
   }
   return img;

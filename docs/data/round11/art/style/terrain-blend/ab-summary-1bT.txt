@@ -1,0 +1,20 @@
+== close work p95 n=8
+base 7.7 8.3 7.2 12.7 8.4 9.6 7.7 7.9
+head 20.6 8.5 7.3 7.6 9.2 9.2 14.2 12.4
+base mean 8.69 sd 1.77 | head mean 11.13 sd 4.51
+paired diff mean 2.44 ms, 95% t-interval -2.12 to 7.00
+== mid work p95 n=8
+base 23.3 21.5 23.2 23.6 25.3 22.8 20.2 22.5
+head 34.2 29.5 29 32.1 31.9 30 33.3 52.1
+base mean 22.80 sd 1.50 | head mean 34.01 sd 7.53
+paired diff mean 11.21 ms, 95% t-interval 4.69 to 17.74
+== close bake p95 n=8
+base 3.1 2.9 2.8 3.6 2.9 3.3 2.6 2.7
+head 8.6 3.2 3.1 4.2 3.2 3.5 4.3 4.4
+base mean 2.99 sd 0.33 | head mean 4.31 sd 1.81
+paired diff mean 1.33 ms, 95% t-interval -0.18 to 2.83
+== close closeTier.draw p95 n=8
+base 5.7 6.6 5.8 8.3 6.1 7.7 5.8 6.1
+head 17.5 7 5.8 6.2 7.2 7.5 7.8 10
+base mean 6.51 sd 0.97 | head mean 8.63 sd 3.80
+paired diff mean 2.11 ms, 95% t-interval -1.47 to 5.70

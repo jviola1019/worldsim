@@ -14,7 +14,7 @@ import { hash3 } from '../core/rng';
 import { BLDF, HAZARD } from '../world/tilemap';
 import { BUILDING_KEY_BY_ID, B } from '../civilizations/buildingTypes';
 import { overviewRgb } from './painters/terrain';
-import { DX8, DY8 } from '../core/math';
+import { midBorder, neighbourMask } from './painters/index';
 import { sportsVenueSprite, eraVenueSprite, airportSprite, portSprite, housingStyleForEthos, type Sport } from './art/select';
 import type { SportKey } from '../culture/sports';
 import { isDetailTile } from './cityBlocks';
@@ -193,17 +193,6 @@ export class TerrainLayer {
             ctx.fillStyle = s > 0 ? `rgba(255,255,230,${Math.min(0.22, s)})` : `rgba(20,10,30,${Math.min(0.3, -s)})`;
             ctx.fillRect(px, py, 8, 8);
           }
-          // shoreline: light rim where land meets water
-          for (let d = 0; d < 8; d += 2) {
-            const nx = x + DX8[d];
-            const ny = y + DY8[d];
-            if (!m.inBounds(nx, ny) || !m.isWater(ny * m.w + nx)) continue;
-            ctx.fillStyle = 'rgba(240,230,190,0.5)';
-            if (d === 0) ctx.fillRect(px + 7, py, 1, 8);
-            if (d === 2) ctx.fillRect(px, py + 7, 8, 1);
-            if (d === 4) ctx.fillRect(px, py, 1, 8);
-            if (d === 6) ctx.fillRect(px, py, 8, 1);
-          }
           const smog = pollutionLook(m.pollution[i]);
           if (smog) {
             ctx.fillStyle = smogColor(smog);
@@ -213,18 +202,11 @@ export class TerrainLayer {
             ctx.fillStyle = RADIATION_TINT;
             ctx.fillRect(px, py, 8, 8);
           }
-        } else if (def.key === 'SHALLOW' || def.key === 'LAKE') {
-          // foam near shore
-          for (let d = 0; d < 8; d += 2) {
-            const nx = x + DX8[d];
-            const ny = y + DY8[d];
-            if (!m.inBounds(nx, ny) || m.isWater(ny * m.w + nx)) continue;
-            ctx.fillStyle = 'rgba(200,240,250,0.55)';
-            if (d === 0) ctx.fillRect(px + 7, py + 1, 1, 6);
-            if (d === 2) ctx.fillRect(px + 1, py + 7, 6, 1);
-            if (d === 4) ctx.fillRect(px, py + 1, 1, 6);
-            if (d === 6) ctx.fillRect(px + 1, py, 6, 1);
-          }
+        }
+        // coast, sand band and foothill border: ramp-dithered pixels toward the terrain across (style pass 1b-T)
+        for (const p of midBorder(m.terrain[i] as TerrainId, neighbourMask(m.terrain, m.w, m.h, x, y), v)) {
+          ctx.fillStyle = `rgb(${p.c[0]},${p.c[1]},${p.c[2]})`;
+          ctx.fillRect(px + p.x, py + p.y, 1, 1);
         }
       }
     // pass 2: rivers, roads, rails (line networks, networks.ts)

@@ -1,0 +1,2 @@
+shot=mid tile=8.6 sha256=55cee41d84ef6e1ce09c5e5f116a12db25b9d5479f8b02f0cb538e0d8903f88a file=C:\Users\jviol\Downloads\worldsim\docs\images\art\style\terrain-blend\before-era3-mid.png
+shot=close tile=25.2 sha256=7de24457ccfe99ee785438015af67081b265d67984eaa5bda5ab484a4a7dd50b file=C:\Users\jviol\Downloads\worldsim\docs\images\art\style\terrain-blend\before-era3-close.png

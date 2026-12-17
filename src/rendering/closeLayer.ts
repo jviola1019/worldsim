@@ -11,7 +11,7 @@ import type { Atlas } from './atlas';
 import { BLDF, HAZARD, type TileMap } from '../world/tilemap';
 import { TERRAIN, T, isWaterTerrain, type TerrainId } from '../world/terrain';
 import { hash3 } from '../core/rng';
-import { CLOSE_PX, PainterCache, VARIANTS, edgeMask, riverLevel } from './painters/index';
+import { CLOSE_PX, PainterCache, VARIANTS, neighbourMask, riverLevel, type Edge } from './painters/index';
 import { blockContext, blockSignature, isDetailTile } from './cityBlocks';
 import { BlockPainter, DCHUNK, DPAD, DetailCache, detailChunksOf } from './cityLayer';
 import { FrameStats } from './frameStats';
@@ -37,7 +37,8 @@ export interface TileEntry {
   x: number;
   y: number;
   terrain: TerrainId;
-  mask: number;
+  /** The neighbour-aware edge: the sides that differ and the terrain across each (painters/edges.ts). */
+  edge: Edge;
   variant: number;
   river: number;
   /** A vegetation, mountain or hill sprite on a tile with no building. */
@@ -89,7 +90,7 @@ export function planChunk(sim: Sim, k: number): TileEntry[] {
         x,
         y,
         terrain: m.terrain[i] as TerrainId,
-        mask: edgeMask(m.terrain, m.w, m.h, x, y),
+        edge: neighbourMask(m.terrain, m.w, m.h, x, y),
         variant: hash3(x, y, VARIANT_SEED) % VARIANTS,
         river: m.isLand(i) ? riverLevel(m.river[i]) : 0,
         nature: m.bld[i] ? undefined : natureOf(m, sim.vegShown, i, x, y),
@@ -110,7 +111,7 @@ export function planSignature(es: readonly TileEntry[]): number {
   let h = 2166136261;
   const mix = (v: number) => { h = Math.imul(h ^ v, 16777619); };
   for (const e of es) {
-    mix(e.terrain); mix(e.mask); mix(e.variant); mix(e.river); mix(e.bld); mix(e.blockSig); mix(e.city ? 1 : 0);
+    mix(e.terrain); mix(e.edge.mask); for (const u of e.edge.across) mix(u === null ? 0 : u + 1); mix(e.variant); mix(e.river); mix(e.bld); mix(e.blockSig); mix(e.city ? 1 : 0);
     mix(e.road); mix(e.rail); mix(e.smog); mix(e.rad ? 1 : 0);
     if (e.nature) for (let c = 0; c < e.nature.length; c++) mix(e.nature.charCodeAt(c));
     mix(0x100); // separates one tile's fields from the next
@@ -280,7 +281,7 @@ export class CloseLayer {
     const W = DCHUNK * CLOSE_PX;
     const ground = ctx.createImageData(W, W);
     for (const e of es) {
-      const img = this.painters.get(e.terrain, e.mask, e.variant, e.river);
+      const img = this.painters.get(e.terrain, e.edge, e.variant, e.river);
       const bx = (e.x - x0) * CLOSE_PX, by = (e.y - y0) * CLOSE_PX;
       for (let r = 0; r < CLOSE_PX; r++) ground.data.set(img.data.subarray(r * CLOSE_PX * 4, (r + 1) * CLOSE_PX * 4), ((by + r) * W + bx) * 4);
     }

@@ -1,12 +1,14 @@
 /**
- * Edge masks and the land edge blend. A mask bit is set when the neighbour in that direction belongs to a
- * different group. The mask does not say which group is across, so land transitions use a generic target ramp.
+ * Edge masks and the neighbour-aware blend (style pass 1b-T). A mask bit is set when the neighbour in that direction
+ * belongs to a different edge group, and `across` names the terrain on that side, so a border dithers toward the ramp
+ * that is really there: grass beside rock toward stone, grass beside sand toward beach, deep sea toward the shallows.
+ * Corners blend on a radius. Pure and deterministic: the dither is hash3, never a random source or sim.rng.
  */
 import { hash3 } from '../../core/rng';
+import { TERRAIN, isWaterTerrain, type TerrainId } from '../../world/terrain';
 import type { Material } from '../art/palette';
 import type { RgbaImage } from '../art/raster';
-import { CLOSE_PX, groupOf, materialOf, put, rampRgb, seedOf, tone, type Group } from './terrain';
-import type { TerrainId } from '../../world/terrain';
+import { CLOSE_PX, groupOf, materialOf, put, rampRgb, seedOf, tone, type Group, type Rgb } from './terrain';
 
 /** Bits, in the order N, NE, E, SE, S, SW, W, NW. */
 export const N = 1;
@@ -21,68 +23,166 @@ export const NW = 128;
 const DX = [0, 1, 1, 1, 0, -1, -1, -1];
 const DY = [-1, -1, 0, 1, 1, 1, 0, -1];
 
+/** A mask and the terrain across each set side (null where the side is the same group, or off the map). */
+export interface Edge {
+  mask: number;
+  across: readonly (TerrainId | null)[];
+}
+
+export const NO_EDGE: Edge = { mask: 0, across: [null, null, null, null, null, null, null, null] };
+
+/** Every set side faces the same terrain u. Used by tools and tests that have no map. */
+export function edgeTo(mask: number, u: TerrainId): Edge {
+  return { mask, across: DX.map((_, k) => (mask & (1 << k) ? u : null)) };
+}
+
+/** Deep water is its own edge group, so deep sea and the shallows get a border; the other terrains use groupOf. */
+function edgeGroupOf(t: TerrainId): Group {
+  const k = TERRAIN[t].key;
+  return k === 'DEEP' || k === 'OCEAN' ? 'deep' : groupOf(t);
+}
+
 /** Off-map neighbours count as the same group, so the map border never gets an edge. */
-export function edgeMask(terrain: Uint8Array, w: number, h: number, x: number, y: number): number {
-  const g = groupOf(terrain[y * w + x] as TerrainId);
-  let m = 0;
+export function neighbourMask(terrain: Uint8Array, w: number, h: number, x: number, y: number): Edge {
+  const g = edgeGroupOf(terrain[y * w + x] as TerrainId);
+  let mask = 0;
+  const across: (TerrainId | null)[] = [null, null, null, null, null, null, null, null];
   for (let k = 0; k < 8; k++) {
     const nx = x + DX[k];
     const ny = y + DY[k];
     if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
-    if (groupOf(terrain[ny * w + nx] as TerrainId) !== g) m |= 1 << k;
+    const u = terrain[ny * w + nx] as TerrainId;
+    if (edgeGroupOf(u) !== g) {
+      mask |= 1 << k;
+      across[k] = u;
+    }
   }
-  return m;
+  return { mask, across };
 }
 
-/** Pixel distance from (x, y) to the nearest edge or corner that the mask marks; 99 when no bit is set. */
-export function edgeDistance(mask: number, x: number, y: number): number {
-  const last = CLOSE_PX - 1;
-  const dN = y;
-  const dE = last - x;
-  const dS = last - y;
-  const dW = x;
-  let best = 99;
-  if (mask & N) best = Math.min(best, dN);
-  if (mask & NE) best = Math.min(best, Math.max(dN, dE));
-  if (mask & E) best = Math.min(best, dE);
-  if (mask & SE) best = Math.min(best, Math.max(dS, dE));
-  if (mask & S) best = Math.min(best, dS);
-  if (mask & SW) best = Math.min(best, Math.max(dS, dW));
-  if (mask & W) best = Math.min(best, dW);
-  if (mask & NW) best = Math.min(best, Math.max(dN, dW));
+/**
+ * A number that names an edge's mask and the terrain across each set side. Equal codes paint equal tiles, so the
+ * painter cache and the chunk signature key on it. Every value stays below 2^53.
+ */
+export function edgeCode(e: Edge): number {
+  let acc = 0;
+  for (let k = 0; k < 8; k++) acc = acc * 25 + (e.mask & (1 << k) && e.across[k] !== null ? (e.across[k] as number) + 1 : 0);
+  return acc * 256 + e.mask;
+}
+
+/** Corner geometry: a masked corner blends on a radius `reach` inside a `quad` square, so a convex coast reads as a curve. */
+const geometry = (size: number) => (size === CLOSE_PX ? { quad: 3, reach: 2.5 } : { quad: 2, reach: 1.5 });
+
+/**
+ * The nearest masked side of a pixel, for a tile `size` px wide: its distance (a corner uses the Euclidean distance)
+ * and the direction index k (0 N, 1 NE, 2 E, 3 SE, 4 S, 5 SW, 6 W, 7 NW). k is -1 when nothing is in reach.
+ * Inside a masked corner's square, the two straight sides of that corner do not apply, so the corner is rounded.
+ */
+export function nearestEdge(mask: number, x: number, y: number, size = CLOSE_PX): { d: number; k: number } {
+  const last = size - 1;
+  const dN = y, dS = last - y, dE = last - x, dW = x;
+  const { quad, reach } = geometry(size);
+  const inq = (a: number, b: number) => a <= quad && b <= quad;
+  const inNE = !!(mask & NE) && inq(dN, dE);
+  const inSE = !!(mask & SE) && inq(dS, dE);
+  const inSW = !!(mask & SW) && inq(dS, dW);
+  const inNW = !!(mask & NW) && inq(dN, dW);
+  let best = { d: 99, k: -1 };
+  const take = (d: number, k: number) => {
+    if (d < best.d) best = { d, k };
+  };
+  if (inNE && Math.hypot(dN, dE) <= reach) take(Math.hypot(dN, dE), 1);
+  if (inSE && Math.hypot(dS, dE) <= reach) take(Math.hypot(dS, dE), 3);
+  if (inSW && Math.hypot(dS, dW) <= reach) take(Math.hypot(dS, dW), 5);
+  if (inNW && Math.hypot(dN, dW) <= reach) take(Math.hypot(dN, dW), 7);
+  if (mask & N && !inNE && !inNW) take(dN, 0);
+  if (mask & E && !inNE && !inSE) take(dE, 2);
+  if (mask & S && !inSE && !inSW) take(dS, 4);
+  if (mask & W && !inSW && !inNW) take(dW, 6);
   return best;
 }
 
-/** Land groups blend their border toward this ramp. Water is handled by foam, not by a blend. */
-const EDGE_TARGET: Partial<Record<Group, Material>> = { sand: 'soil', open: 'soil', wood: 'soil', rock: 'stone', ice: 'ice' };
-/** Chance in percent that a pixel at distance d (0..4) takes the target shade. */
-const EDGE_PROB = [90, 70, 50, 30, 15];
+/** The blend of one border: the ramp it dithers toward, a fixed shade (wet sand) or none (own shade mapped), and its falling chance. */
+interface Blend {
+  ramp: readonly Rgb[];
+  shade?: number;
+  prob: readonly number[];
+}
+
+/** Chance in percent that a pixel at distance d (0..4) of a close border takes the target shade. */
+const CLOSE_PROB = [90, 70, 50, 30, 15];
+/** The mid border is 2 px deep, so its chance falls faster. */
+const MID_PROB = [90, 50];
+/** Foam on a mid shallow is a single row. */
+const MID_FOAM_PROB = [100];
 
 /**
- * Blend the land border toward the transition ramp by dithering. A pixel takes the target shade of the same
- * relative lightness, so only ramp colours appear. Rock and ice get a dark 1 px seam on the masked edge.
+ * What a tile of terrain t blends toward across the terrain u, or undefined for no blend. Land toward land takes the
+ * ramp of u (rock and mountain edges read as scree, the stone ramp). Land beside water takes a wet-sand band on sand
+ * and open ground. Water beside land takes foam (mid tier only; close foam is painted by paintWater). Deep sea takes
+ * the ramp of the shallows and lakes.
  */
-export function applyEdges(img: RgbaImage, t: TerrainId, mask: number, variant: number): void {
-  const g = groupOf(t);
-  const target = EDGE_TARGET[g];
-  if (!mask || target === undefined) return;
+function blendFor(t: TerrainId, u: TerrainId, size: number): Blend | undefined {
+  const mid = size !== CLOSE_PX;
+  if (isWaterTerrain(t)) {
+    if (!isWaterTerrain(u)) return mid ? { ramp: rampRgb('foam'), shade: 2, prob: MID_FOAM_PROB } : undefined;
+    return edgeGroupOf(t) === 'deep' && edgeGroupOf(u) !== 'deep' ? { ramp: rampRgb(materialOf(u)), prob: mid ? MID_PROB : CLOSE_PROB } : undefined;
+  }
+  if (isWaterTerrain(u)) {
+    const g = groupOf(t);
+    if (g !== 'sand' && g !== 'open') return undefined;
+    const beach = rampRgb('beach');
+    return { ramp: beach, shade: Math.floor(beach.length / 2) - 1, prob: mid ? [90, 50] : [90, 70, 50, 30] };
+  }
+  const target: Material = groupOf(u) === 'rock' ? 'stone' : materialOf(u);
+  return { ramp: rampRgb(target), prob: mid ? MID_PROB : CLOSE_PROB };
+}
+
+/**
+ * Blend the close tile's borders by dithering toward the terrain across each masked side. A pixel takes the shade of
+ * the target ramp with the same relative lightness as its own shade, so only ramp colours appear. Rock and ice keep a
+ * dark 1 px seam on a masked edge.
+ */
+export function applyEdges(img: RgbaImage, t: TerrainId, edge: Edge, variant: number): void {
+  if (!edge.mask) return;
   const own = rampRgb(materialOf(t));
-  const to = rampRgb(target);
-  const seam = g === 'rock' || g === 'ice';
+  const seam = groupOf(t) === 'rock' || groupOf(t) === 'ice';
   const seed = seedOf(t, variant);
   for (let y = 0; y < CLOSE_PX; y++)
     for (let x = 0; x < CLOSE_PX; x++) {
-      const d = edgeDistance(mask, x, y);
-      if (d >= EDGE_PROB.length) continue;
+      const { d, k } = nearestEdge(edge.mask, x, y);
+      if (k < 0) continue;
       if (seam && d === 0) {
         put(img, x, y, own[0]);
         continue;
       }
-      if (hash3(x, y, seed + 11) % 100 >= EDGE_PROB[d]) continue;
+      const u = edge.across[k];
+      const b = u === null ? undefined : blendFor(t, u, CLOSE_PX);
+      if (!b || d >= b.prob.length || hash3(x, y, seed + 11) % 100 >= b.prob[Math.floor(d)]) continue;
       const o = (y * img.width + x) * 4;
       let i = -1;
-      for (let k = 0; k < own.length && i < 0; k++)
-        if (own[k][0] === img.data[o] && own[k][1] === img.data[o + 1] && own[k][2] === img.data[o + 2]) i = k;
-      if (i >= 0) put(img, x, y, tone(to, Math.round((i * (to.length - 1)) / (own.length - 1))));
+      for (let j = 0; j < own.length && i < 0; j++)
+        if (own[j][0] === img.data[o] && own[j][1] === img.data[o + 1] && own[j][2] === img.data[o + 2]) i = j;
+      if (i >= 0) put(img, x, y, b.shade !== undefined ? tone(b.ramp, b.shade) : tone(b.ramp, Math.round((i * (b.ramp.length - 1)) / (own.length - 1))));
     }
+}
+
+/**
+ * The mid tier's 8 px border (style pass 1b-T): a dithered band toward the neighbour ramp, drawn over the flat 8 px
+ * sprite. Each entry is one pixel and its ramp colour. Pure, so it bakes into the cached chunk.
+ */
+export function midBorder(t: TerrainId, edge: Edge, variant: number): { x: number; y: number; c: Rgb }[] {
+  const out: { x: number; y: number; c: Rgb }[] = [];
+  if (!edge.mask) return out;
+  const size = 8;
+  const seed = seedOf(t, variant);
+  for (let y = 0; y < size; y++)
+    for (let x = 0; x < size; x++) {
+      const { d, k } = nearestEdge(edge.mask, x, y, size);
+      const u = k < 0 ? null : edge.across[k];
+      const b = u === null || u === undefined ? undefined : blendFor(t, u, size);
+      if (!b || d >= b.prob.length || hash3(x, y, seed + 13) % 100 >= b.prob[Math.floor(d)]) continue;
+      out.push({ x, y, c: tone(b.ramp, b.shade ?? Math.floor(b.ramp.length / 2)) });
+    }
+  return out;
 }

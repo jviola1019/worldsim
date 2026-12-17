@@ -959,5 +959,31 @@ T['mtn.alien.0'] = S([
   'pp.pppp.',
 ]);
 
+/**
+ * Slope shading (style pass 1b-T, light from the top left): a face cell with no opaque cell above or to its left takes
+ * the lit step, one ramp step above the face; a face cell with no opaque cell below or to its right takes the dark step,
+ * one below. The face is the declared material key of the family: stone for peaks, grass for hills.
+ */
+function slope(rows: string[], face: string, lit: string, dark: string): string[] {
+  const opaque = (x: number, y: number) => y >= 0 && x >= 0 && y < rows.length && x < rows[y].length && rows[y][x] !== '.';
+  return rows.map((r, y) =>
+    [...r]
+      .map((c, x) => {
+        if (c !== face) return c;
+        if (!opaque(x, y - 1) || !opaque(x - 1, y)) return lit;
+        if (!opaque(x, y + 1) || !opaque(x + 1, y)) return dark;
+        return c;
+      })
+      .join(''),
+  );
+}
+for (const [prefix, face, lit, dark] of [
+  ['mtn.peak.', 't', 'u', 's'],
+  ['mtn.snowpeak.', 't', 'u', 's'],
+  ['mtn.hill.', 'j', 'k', 'i'],
+] as const)
+  for (const id of Object.keys(T))
+    if (id.startsWith(prefix)) T[id] = { ...T[id], frames: T[id].frames.map((f) => slope(f, face, lit, dark)) };
+
 
 export const TERRAIN_SPRITES: SpriteSheet = T;

@@ -28,6 +28,11 @@ Round 11, Foundations. This page is the rule set for every pixel-art sprite and 
   `tests/rendering/sprites.test.ts` (housing, and civic: `CIVIC_SPECS`). Civic and commerce sprites (slice 2) use the soft
   cast. Their walls are lit on the left column and shaded on the right; the entrance stops one row above the foot (a
   sill), so the contact band is wall, not door.
+- **Terrain shading** (style pass 1b-T): mountain and hill sprites use the same rule. A face cell with no opaque cell
+  above or to its left takes the lit step (one ramp step above the face); a face cell with no opaque cell below or to
+  its right takes the dark step (one below). The face is the declared key: stone for peaks, grass for hills. The
+  contact row is the sprite's lowest row, which carries a dark step. Code: `slope()` in `art/terrain.ts`; tests:
+  `tests/rendering/terrainSlope.test.ts`.
 - **Air objects** (birds, flags, lamps raised high, kites) get a soft ground shadow. It is a flat, dark ellipse below the object. It is not a hard offset.
 - Do not use blur or gradients. Shade with ramp steps only.
 
@@ -71,6 +76,22 @@ Use the ramps as follows:
 - `timber`, `thatch`, `terracotta`, `slate` and `brick` cover roofs and walls.
 - `concrete` and `glass` cover the modern city.
 - `alien`, `crystal` and `corrupt` cover the speculative eras and magic terrain.
+
+**Blending between terrains** (style pass 1b-T, owner request 2026-12-17). A border dithers toward the ramp of the
+terrain across it, and never toward a generic target:
+
+- Land toward land: the tile's own ramp fades into the target ramp, with the falling chance of `CLOSE_PROB`
+  (close, 5 px band) or `MID_PROB` (mid, 2 px). Rock and mountain edges use the `stone` ramp (scree); every other
+  terrain uses its own material (`beach`, `sand`, `forest`, `snow`, and so on).
+- Land beside water: sand and open ground take a wet-sand band, the `beach` ramp one step below its mid.
+- Water beside land: foam (`foam` ramp). Close foam is painted by `paintWater`; the mid tier draws one row.
+- Deep sea beside the shallows or a lake: dithers toward that water's ramp. Shallows and lakes take no blend.
+- Corners are radial: inside a masked corner's 4 px square the pixel distance is Euclidean, and a pixel beyond 2.5 px
+  (close) or 1.5 px (mid) is not blended. A convex coast reads as a curve, not a stair.
+- Every blended colour comes from a ramp. The dither is `hash3`, so the bake is deterministic. Blending is baked into
+  the cached chunks, so it costs nothing per frame.
+
+Code: `painters/edges.ts` (`neighbourMask`, `nearestEdge`, `applyEdges`, `midBorder`). Tests: `tests/rendering/edges.test.ts`.
 
 ## 4. Era accents
 
