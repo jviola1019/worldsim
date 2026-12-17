@@ -636,6 +636,19 @@ describe('industry, energy, military, transport and special: close art has a fro
       expect(problems, key).toEqual([]);
     }
   });
+  it('for a footprint-1 type drawn as a lone tile (closeLayer.ts:305, the 32 x 48 limit), the district main-lot limit is never looser', () => {
+    // limitsFor uses the main-lot minimum for every draw of the tier; that is conservative for a lone tile only if main <= lone
+    const { mainBy } = measureLimits((id) => id in sprites);
+    const looser: string[] = [];
+    for (const key of SLICE) {
+      if (BUILDINGS[B[key]].footprint !== 1) continue;
+      for (const t of tiersOfI(key)) {
+        const main = mainBy[`${key}.${t}`];
+        if (main && (main.w > 32 || main.h + 16 > 48)) looser.push(`${key}.${t}: ${main.w} x ${main.h}`);
+      }
+    }
+    expect(looser).toEqual([]);
+  });
   it('the front has its entrance in the foot and the back has none; the back is not a copy of the front', () => {
     const foot = (def: SpriteDef) => { const nb = def.h - 2; const rows: string[] = []; for (let y = nb - 6; y <= nb - 2; y++) rows.push(def.frames[0][y] ?? ''); return rows.join(''); };
     const problems: string[] = [];
