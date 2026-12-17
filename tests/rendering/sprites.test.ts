@@ -281,3 +281,121 @@ describe('close-up city lot sprites', () => {
     }
   });
 });
+
+// ---- Style pass layer 1b, slice 1 (housing): hand shading per sprite, and the contact band
+import { RAMPS, SHADOW_KEY as HARD_KEY, SHADOW_SOFT_KEY as SOFT_KEY, outlineKeys as outlineSet } from '../../src/rendering/art/palette';
+import type { SpriteDef as Def } from '../../src/rendering/art/types';
+
+const HOUSING_RE = /^(lot\.(hut|house|rowhouse|apartment|tower)\.[abcd]\.\d+\.(front|back)|bld32\.ARCOLOGY\.7\.(front|back))$/;
+const housing = ids.filter((id) => HOUSING_RE.test(id));
+const isShadowCell = (c: string) => c === HARD_KEY || c === SOFT_KEY;
+const isBodyCell = (c: string) => c !== '.' && !isShadowCell(c);
+
+/** The material and shade of a palette key: the first ramp (RAMPS order) that holds its colour. Null for keys in no ramp. */
+function materialOf(key: string): { name: string; i: number } | null {
+  if (isShadowCell(key)) return null;
+  const hex = PALETTE[key]?.toLowerCase();
+  if (!hex) return null;
+  for (const [name, ramp] of Object.entries(RAMPS)) {
+    const i = ramp.indexOf(hex);
+    if (i >= 0) return { name, i };
+  }
+  return null;
+}
+
+/**
+ * The face of a sprite: the material ramp that holds the most of its non-outline body cells (frame 0). Its mid shade is
+ * ramp[floor(len / 2)]; the lighter step is mid + 1 and the darker step is mid - 1. Returns null when no body cell is in a ramp.
+ */
+function faceOf(def: Def): { name: string; len: number } | null {
+  const counts = new Map<string, number>();
+  const outline = outlineSet();
+  for (const row of def.frames[0]) for (const c of row) {
+    if (!isBodyCell(c) || outline.has(c)) continue;
+    const m = materialOf(c);
+    if (m) counts.set(m.name, (counts.get(m.name) ?? 0) + 1);
+  }
+  let best: { name: string; n: number } | null = null;
+  for (const [name, n] of counts) if (!best || n > best.n) best = { name, n };
+  return best ? { name: best.name, len: RAMPS[best.name as keyof typeof RAMPS].length } : null;
+}
+
+/** The problems with one housing sprite's hand shading (empty when it passes). */
+function shadingProblems(id: string, def: Def): string[] {
+  const face = faceOf(def);
+  if (!face) return [`${id}: no material face (no body cell is in a ramp)`];
+  const mid = Math.floor(face.len / 2);
+  const cell = (rows: string[], x: number, y: number) => (y >= 0 && y < rows.length ? rows[y][x] ?? '.' : '.');
+  let lit = false, dark = false;
+  for (const rows of def.frames) for (let y = 0; y < rows.length; y++) for (let x = 0; x < rows[y].length; x++) {
+    const c = rows[y][x];
+    const m = materialOf(c);
+    if (!m || m.name !== face.name || outlineSet().has(c)) continue;
+    // a top-left facing edge: the cell's up or left neighbour is not the same key (the silhouette or another material is there)
+    if (m.i === mid + 1 && (cell(rows, x, y - 1) !== c || cell(rows, x - 1, y) !== c)) lit = true;
+    // a bottom-right facing edge: the down or right neighbour is not the same key
+    if (m.i === mid - 1 && (cell(rows, x, y + 1) !== c || cell(rows, x + 1, y) !== c)) dark = true;
+  }
+  const out: string[] = [];
+  if (!lit) out.push(`${id}: no lighter step (${face.name} shade ${mid + 1}) on a top-left facing edge`);
+  if (!dark) out.push(`${id}: no darker step (${face.name} shade ${mid - 1}) on a bottom-right facing edge`);
+  return out;
+}
+
+/**
+ * The contact band: the lowest body row is the outline (the plinth) and the body row above it is the contact row. The face of
+ * that row is the material holding most of its non-outline cells (the arcology's concrete plinth is not its glass tower). At
+ * least half of the row's body cells must be the darkest two non-outline shades of that face (shades 1 and 2). Outline cells
+ * count in the denominator only, so the outline alone cannot pass.
+ */
+function contactProblems(id: string, def: Def): { problems: string[]; cells: number } {
+  const rows = def.frames[0];
+  const outline = outlineSet();
+  const bodyRows = rows.map((r, y) => ({ y, n: [...r].filter(isBodyCell).length })).filter((r) => r.n > 0);
+  const bottom = bodyRows[bodyRows.length - 1];
+  const contact = bodyRows[bodyRows.length - 2];
+  const problems: string[] = [];
+  if (!contact) return { problems: [`${id}: no contact row`], cells: 0 };
+  if ([...rows[bottom.y]].some((c) => isBodyCell(c) && !outline.has(c))) problems.push(`${id}: the bottom body row is not outline`);
+  const cells = [...rows[contact.y]].filter(isBodyCell);
+  const counts = new Map<string, number>();
+  for (const c of cells) {
+    const m = materialOf(c);
+    if (m && !outline.has(c)) counts.set(m.name, (counts.get(m.name) ?? 0) + 1);
+  }
+  const top = [...counts].sort((a, b) => b[1] - a[1])[0];
+  if (!top) return { problems: [`${id}: the contact row has no material face`], cells: cells.length };
+  const band = cells.filter((c) => {
+    const m = materialOf(c);
+    return !!m && m.name === top[0] && (m.i === 1 || m.i === 2);
+  }).length;
+  if (band / cells.length < 0.5) problems.push(`${id}: contact band ${band}/${cells.length} cells in the darkest two shades (need 50%)`);
+  return { problems, cells: cells.length };
+}
+
+describe('housing: hand shading, the see-through cast and the contact band (style pass layer 1b, slice 1)', () => {
+  it('finds the 70 housing sprites', () => {
+    expect(housing.length).toBe(70);
+  });
+  it('every housing sprite has a lit step on a top-left edge and a dark step on a bottom-right edge of its face', () => {
+    const problems: string[] = [];
+    let inspected = 0;
+    for (const id of housing) {
+      inspected++;
+      problems.push(...shadingProblems(id, (ALL_SPRITES as Record<string, Def>)[id]));
+    }
+    expect(inspected).toBe(70); // non-vacuous: every sprite was inspected
+    expect(problems).toEqual([]);
+  });
+  it('every housing sprite has a contact band: at least half its body cells above the plinth are the darkest two shades', () => {
+    const problems: string[] = [];
+    let measured = 0;
+    for (const id of housing) {
+      const r = contactProblems(id, (ALL_SPRITES as Record<string, Def>)[id]);
+      if (r.cells > 0) measured++;
+      problems.push(...r.problems);
+    }
+    expect(measured).toBe(70); // non-vacuous: every sprite had a contact row with body cells
+    expect(problems).toEqual([]);
+  });
+});

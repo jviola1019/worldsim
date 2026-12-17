@@ -1,0 +1,5 @@
+shot=mid tile=8.6 sha256=1fdea6b16256bd543b0acd18e1ae35364c342714988cb55ac2aafab065bb3cbf file=C:\Users\jviol\Downloads\worldsim\docs\images\art\style\shade-housing\before-era6-mid.png
+shot=close tile=25.2 sha256=5bf6b5505a169b1c5d012cacddecf70bd44a203b5d0628161535aa238e1f4c1b file=C:\Users\jviol\Downloads\worldsim\docs\images\art\style\shade-housing\before-era6-close.png
+shot=night file=C:\Users\jviol\Downloads\worldsim\docs\images\art\style\shade-housing\before-era6-night.png (TINTS.night composited, not a game feature)
+shot=fire tile=25.2 sha256=424b7f27de9c0ad0efc9e32c1ddb5742bae6d008eb8668c7c750fbe1249d4197 file=C:\Users\jviol\Downloads\worldsim\docs\images\art\style\shade-housing\before-era6-fire.png
+shot=damaged tile=25.2 sha256=17dc7e5ef0c5fa6e240d6ec476caac2c0d6839a3b006a4e88e29b8d358317408 file=C:\Users\jviol\Downloads\worldsim\docs\images\art\style\shade-housing\before-era6-damaged.png

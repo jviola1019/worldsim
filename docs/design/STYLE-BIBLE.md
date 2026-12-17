@@ -11,9 +11,20 @@ Round 11, Foundations. This page is the rule set for every pixel-art sprite and 
 ## 2. Light and shadow
 
 - **Light comes from the top left.** Lit faces face up and left. Shaded faces face down and right.
-- **Hard pixel shadows** fall down and to the right:
-  - 1 px at the mid tier;
-  - 2 px at the close tier.
+- **Cast shadows** fall down and to the right, and they are see-through (style pass layer 1b):
+  - the ground shows through as a darker version of itself: `SHADOW_SOFT_KEY` is drawn at `KEY_ALPHA` (0 < alpha < 1), so
+    it rasterises the same in Canvas2D and WebGL (premultiplied, source-over);
+  - the length grows with the sprite's body height: `castShadowLen(heightPx)` gives 2 px at most 12 px tall, 6 px at least
+    40 px tall, linear and rounded in between (for example 4 px at 26 px). A housing sprite's cast is that length, plus or
+    minus 1 px, down and right;
+  - trees cast round shadows, drawn by hand in the sprite grid. Nothing is blurred.
+- **Hard pixel shadows** (`SHADOW_KEY`, 2 px at the close tier) remain only on civic, commerce and industry sprites until
+  their layer 1b slices convert them; the last slice removes the key.
+- **Hand shading** (style pass layer 1b): every sprite is shaded by hand, not by a lighting pass. A lit face is one ramp
+  step lighter than its face mid shade, a shaded face one step darker. Each sprite has a one-pixel highlight on its lit
+  ridge or eave (an outline row cannot carry a highlight, so the eave highlight is the lit roof-plane cell beside the eave), darker recesses under eaves, in doorways and in window reveals (a sill), and a contact band (the darkest
+  two non-outline shades) on the row above its plinth. Lint and tests: `lintCloseSprite` (closeArt.ts) and
+  `tests/rendering/sprites.test.ts` (housing).
 - **Air objects** (birds, flags, lamps raised high, kites) get a soft ground shadow. It is a flat, dark ellipse below the object. It is not a hard offset.
 - Do not use blur or gradients. Shade with ramp steps only.
 

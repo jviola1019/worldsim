@@ -1,0 +1,7 @@
+base r1 exit=0
+head r1 exit=0
+base r2 exit=0
+head r2 exit=0
+base r3 exit=0
+head r3 exit=0
+done

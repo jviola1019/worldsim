@@ -1,0 +1,56 @@
+# Style pass, layer 1b: hand shading, housing (2026-12-17)
+
+Scope: the 70 housing sprites in `src/rendering/art/close_housing.ts` (34 home lots front/back, plus `bld32.ARCOLOGY.7` front/back). Base is `ed114e7`; head is the working tree on `r11-webgl-art` before the commit.
+
+## What changed in the art
+- Soft cast: `SHADOW_SOFT_KEY` (`¤`, hex `#34445a`, alpha 0.5 in the raster) gives a see-through ground shadow, length `castShadowLen(bodyHeight)` ±1, down-right. Housing uses it; civic, commerce and industry keep the hard 2 px `SHADOW_KEY` until their slices.
+- Hand shading: lit column on the left, deep column on the right, mid between; windows as pairs with a deep sill; a contact band (lowest body row above the outline) that is at least 50 % in the two darkest non-outline steps.
+- Eave highlight: the lit roof-plane cell beside the eave (outline rows cannot carry a highlight). Ruled accepted; noted in `docs/design/STYLE-BIBLE.md` §2.
+- Generated `city_lots` home sprites are NOT shaded. They are unused fallbacks: `closeLotId` in `closeArt.ts` always returns a hand-drawn id for all 34 homes. A test (`tests/rendering/closeArt.test.ts`, "fallback") asserts that every home id the composer can produce has `.front` and `.back` hand-drawn facings. Recorded as a ruled departure from the brief's file list.
+
+## Sizes changed (measured: `sizes-before.txt`, `sizes-after.txt`, `sizes-changed.txt`)
+70 ids measured; 26 changed, the rest (houses, rowhouses, huts) are unchanged.
+
+| Sprite | Before | After | Change |
+|---|---|---|---|
+| `bld32.ARCOLOGY.7.front` / `.back` | 62x65 | 64x69 | +2 px wide, +4 px tall |
+| `lot.apartment.{a,b,c,d}.{0,1}.front` / `.back` (16 ids) | 10x24 | 11x25 | +1 px wide, +1 px tall |
+| `lot.tower.{a,b,c,d}.0.front` / `.back` (8 ids) | 24x44 | 28x44 | +4 px wide, height unchanged |
+
+Arcology 60→58 terrace width and the one-row-per-storey tower change were accepted by the coordinator. Tower storeys are now 9 rows (38 rows of body plus foot), so the 28x44 lot stays under the 28x45 limit.
+
+## RED / GREEN
+- RED (`red-1-tests.txt`): before the code change, 81 of 360 tests failed across `closeArt`, `palette` and `sprites` (3 files failed).
+- GREEN, focused runs: `green-try1.txt` to `green-try5.txt` (iterations), and `green-try6-fallback.txt`: `Test Files 3 passed (3)`, `Tests 361 passed (361)`.
+- Full suite before the fallback test was added: `full-vitest-1b1.txt`: `Test Files 136 passed (136)`, `Tests 1752 passed | 1 expected fail (1753)`, 657 s, no timeouts.
+- Full suite after all edits (rerun, includes the fallback test): `full-vitest-1b1-rerun.txt`: `Test Files 136 passed (136)`, `Tests 1752 passed | 1 expected fail (1753)`, no FAIL or timeout lines.
+
+## Gates
+- `tsc --noEmit`: exit 0, no output (`tsc-1b1.txt`).
+- Build: head `build-after.txt`, `✓ built in 1.21s`; base `build-before.txt`, `✓ built in 1.01s`. No `error` lines in either log.
+- State hash (`state-hash.txt`): probe-a `acd2924caba1e00a`, probe-b `33112eb57fcb1004`, probe-c `46ab418b0085daf6`. All three match.
+- gl-diff (`gl-diff-r11-housing.txt`, Canvas vs WebGL, gate 0.5 %): far 0.291 %, mid 0.342 %, close 0.141 %, aurora 0.141 %. All PASS. Canvas control: far 0.000 %, mid 0.000 %, close 0.018 %, aurora 0.018 %.
+
+## Tier bench A/B (n = 3, interleaved base then head, `benchmarks/tier-bench.mjs desktop --gpu`, BENCH_QUALITY=high)
+Renderer on every run: ANGLE NVIDIA RTX 3070 Laptop, D3D11, `selected=webgl`. Emulated desktop profile on one machine. Logs: `tier-bench-{base,head}-r{1,2,3}.txt`.
+
+| Round | Base work p95 | Head work p95 | Paired diff (head−base) | Base closeTier.draw p95 | Head closeTier.draw p95 | Paired diff |
+|---|---|---|---|---|---|---|
+| 1 | 8.9 ms | 11.5 ms | +2.6 ms | 7.3 ms | 7.7 ms | +0.4 ms |
+| 2 | 9.4 ms | 9.1 ms | −0.3 ms | 7.5 ms | 7.1 ms | −0.4 ms |
+| 3 | 4.5 ms | 10.0 ms | +5.5 ms | 3.4 ms | 7.8 ms | +4.4 ms |
+| mean | | | +2.6 ms | | | +1.5 ms |
+
+Reading: the base alone spans 3.4 to 7.5 ms closeTier.draw p95 across identical runs, so n = 3 on this machine cannot resolve a 3 ms effect. The head's draw p95 (7.1 to 7.8 ms) sits inside the base's own spread, but the paired mean is positive. The frame-time budget (N = 3 ms) is therefore NOT shown to hold; the regression question stays open and needs a longer or quieter run. Emulation is not device testing.
+
+## Visual evidence
+- Sheets (sprites on grass): `docs/images/art/style/shade-housing/{before,after}-housing-{3x,6x}.png`.
+- Grown-town close shots, era 3, 6, 10 (`tools/style-palette-shots.mjs` copy, writing here; `shots-{before,after}-era{3,6,10}.txt` list the sha256 of each canvas): `docs/images/art/style/shade-housing/{before,after}-era{3,6,10}-{mid,close,night,fire,damaged}.png`. The night tint is a composite, not a game feature.
+- At overview scale the before and after close shots look nearly identical. The housing change is only visible on the sheets at 3x and 6x, or zoomed in on the game.
+- Shots written by `tools/_housing-shots-tmp.mjs` (a copy of the palette tool with the output folders changed, deleted after use) so no earlier `docs/images/art/style/palette/` evidence was overwritten.
+
+## Files
+- Source: `src/rendering/art/{palette,raster,closeArt,close_housing}.ts`
+- Tests: `tests/rendering/{palette,closeArt,sprites}.test.ts`
+- Docs: `docs/design/STYLE-BIBLE.md` §2
+- Tool: `tools/housing-sheets.ts` (3x and 6x sheets)

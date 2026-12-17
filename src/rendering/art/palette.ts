@@ -10,6 +10,9 @@
  * roofs, uniforms, flags). Sprites rendered without an owner use the neutral
  * fallback colors defined below.
  */
+/** The see-through cast key (style pass layer 1b, housing): a darker version of the ground, drawn at KEY_ALPHA. */
+export const SHADOW_SOFT_KEY = '¤';
+
 export const PALETTE: Readonly<Record<string, string>> = {
   // neutrals / outline
   '0': '#120d17', // outline, deepest shadow
@@ -111,6 +114,8 @@ export const PALETTE: Readonly<Record<string, string>> = {
   // close-tier hard shadow (art part 1): the slate ramp's second step, a dark cool tone that is not any ramp's darkest
   // shade (so it is not an outline colour). Only close sprites use it.
   'Ω': '#34445a',
+  // see-through soft shadow (style pass layer 1b): the same cool tone, drawn at KEY_ALPHA so the ground shows through.
+  [SHADOW_SOFT_KEY]: '#34445a',
   // art part 1 (housing) materials: one key per ramp shade (RAMPS in this file). The darkest shade of each ramp is its
   // outline key (outlineKeys) and is a Greek capital. Slate's second shade is SHADOW_KEY, so slate uses shades 2 to 4.
   'Σ': '#4f4538', // stone 0 (outline)
@@ -242,6 +247,19 @@ export const RAMPS: Readonly<Record<Material, readonly string[]>> = {
 
 /** The close-tier hard shadow key (style bible §2): a 2-px shadow down-right, drawn only by close sprites. */
 export const SHADOW_KEY = 'Ω';
+
+/** Alpha of a palette key (0-1). Keys not listed are opaque. Only SHADOW_SOFT_KEY is see-through. */
+export const KEY_ALPHA: Readonly<Record<string, number>> = { [SHADOW_SOFT_KEY]: 0.5 };
+
+/**
+ * The cast length in px for a body this tall (style bible §2, layer 1b): 2 px at most 12 px tall, 6 px at least 40 px,
+ * linear and rounded in between. A soft cast is castShadowLen(bodyHeight) px long, down and right.
+ */
+export function castShadowLen(heightPx: number): number {
+  if (heightPx <= 12) return 2;
+  if (heightPx >= 40) return 6;
+  return Math.round(2 + ((heightPx - 12) * 4) / 28);
+}
 
 /**
  * Palette keys whose colour is the darkest shade of a material ramp (style bible §6). They are the only keys a close

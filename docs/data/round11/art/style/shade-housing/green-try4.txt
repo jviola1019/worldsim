@@ -1,0 +1,37 @@
+
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/sprites.test.ts (21 tests | 1 failed) 667ms
+   ❯ housing: hand shading, the see-through cast and the contact band (style pass layer 1b, slice 1) (3)
+     × every housing sprite has a lit step on a top-left edge and a dark step on a bottom-right edge of its face 373ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/sprites.test.ts > housing: hand shading, the see-through cast and the contact band (style pass layer 1b, slice 1) > every housing sprite has a lit step on a top-left edge and a dark step on a bottom-right edge of its face
+AssertionError: expected [ …(2) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "lot.tower.c.0.front: no lighter step (concrete shade 3) on a top-left facing edge",
++   "lot.tower.c.0.back: no lighter step (concrete shade 3) on a top-left facing edge",
++ ]
+
+ ❯ tests/rendering/sprites.test.ts:388:22
+    386|     }
+    387|     expect(inspected).toBe(70); // non-vacuous: every sprite was inspe…
+    388|     expect(problems).toEqual([]);
+       |                      ^
+    389|   });
+    390|   it('every housing sprite has a contact band: at least half its body …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 359 passed (360)
+   Start at  03:59:00
+   Duration  3.52s (import 56%, tests 30%, transform 14%, worker 1%)
+

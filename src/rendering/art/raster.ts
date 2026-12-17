@@ -5,7 +5,7 @@
  * canvas; tools and tests use it directly in node.
  */
 import type { SpriteDef } from './types';
-import { PALETTE, hexToRgb } from './palette';
+import { KEY_ALPHA, PALETTE, hexToRgb } from './palette';
 
 export interface RgbaImage {
   width: number;
@@ -41,7 +41,7 @@ export function rasterizeSprite(def: SpriteDef, team?: Readonly<Record<string, s
         data[o] = r;
         data[o + 1] = g;
         data[o + 2] = b;
-        data[o + 3] = 255;
+        data[o + 3] = Math.round(255 * (KEY_ALPHA[ch] ?? 1));
       }
     }
   }

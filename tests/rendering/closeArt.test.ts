@@ -748,3 +748,83 @@ describe('outdoor sprites fill their full-width main lot', () => {
     }
   });
 });
+
+// ---- Style pass layer 1b, slice 1 (housing): the see-through soft cast replaces the hard 2 px cast on housing
+import { SHADOW_SOFT_KEY as SOFT } from '../../src/rendering/art/palette';
+import { castShadowLen } from '../../src/rendering/art/palette';
+
+/** A body (outline 'h', light 'j' inside) with a soft cast of `len` px down-right, on a canvas of (w, h). */
+function softCastFrom(body: (x: number, y: number) => boolean, w: number, h: number, len: number): string[] {
+  return renderScene(w, h, body, (x, y) => !body(x, y) && body(x - len, y - len)).map((row) => row.replace(/Ω/g, SOFT));
+}
+/** A box of `bh` rows (4 wide) and its soft cast of `len` px. */
+const softBox = (bh: number, len: number) => {
+  const body = (x: number, y: number) => x >= 0 && x <= 3 && y >= 0 && y <= bh - 1;
+  return softCastFrom(body, 4 + len + 1, bh + len + 1, len);
+};
+
+describe('lintCloseSprite: the soft cast (layer 1b): down-right, castShadowLen(bodyHeight) px long, +-1', () => {
+  const lint = (rows: string[]) => lintCloseSprite('lot.house.a.0.front', S(rows), { maxW: 99, maxH: 99 });
+  it('passes a 4-row body with its 2 px soft cast', () => {
+    expect(castShadowLen(4)).toBe(2);
+    expect(lint(softBox(4, 2))).toEqual([]);
+  });
+  it('passes a cast one px shorter or one px longer than castShadowLen (the +-1 tolerance)', () => {
+    expect(lint(softBox(4, 1)), 'one short').toEqual([]);
+    expect(lint(softBox(4, 3)), 'one long').toEqual([]);
+  });
+  it('fails a cast two px short of the 4 px a 26-row body needs', () => {
+    expect(castShadowLen(26)).toBe(4);
+    expect(lint(softBox(26, 2))).toEqual(expect.arrayContaining([expect.stringMatching(/soft|cast/)]));
+  });
+  it('fails a cast two px longer than the 2 px a 4-row body needs', () => {
+    expect(lint(softBox(4, 4))).toEqual(expect.arrayContaining([expect.stringMatching(/soft|cast/)]));
+  });
+  it('fails a sprite that mixes the soft key with the hard key', () => {
+    // only the first soft cell becomes hard: the rest of the sprite stays soft, so the mix is what fails
+    let done = false;
+    const rows = softBox(4, 2).map((r) => (!done && r.includes(SOFT) ? ((done = true), r.replace(SOFT, SHADOW_KEY)) : r));
+    expect(lint(rows)).toEqual(expect.arrayContaining([expect.stringMatching(/hard/)]));
+  });
+  it('a sprite with no soft cast is still held to the old hard 2 px rule (civic and industry are unchanged)', () => {
+    expect(lint(scene(0, 0, 2, 2))).toEqual([]);
+  });
+});
+
+describe('housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key', () => {
+  const sprites = ALL_SPRITES as Record<string, SpriteDef>;
+  const HOUSING = /^(lot\.(hut|house|rowhouse|apartment|tower)\.[abcd]\.\d+\.(front|back)|bld32\.ARCOLOGY\.7\.(front|back))$/;
+  const ids = Object.keys(sprites).filter((id) => HOUSING.test(id));
+  it('finds the 70 housing sprites (34 home lots, both facings, and the arcology)', () => {
+    expect(ids.length).toBe(70);
+  });
+  it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    const cells = sprites[id].frames.flat().join('');
+    expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+    expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe(false);
+  });
+  it('every housing sprite passes the soft-cast lint at its site limits', () => {
+    const { lot, mainBy } = measureLimits((id) => id in sprites);
+    const problems: string[] = [];
+    for (const id of ids) problems.push(...lintCloseSprite(id, sprites[id], limitsFor(id, lot, mainBy)));
+    expect(problems).toEqual([]);
+  });
+});
+
+// Layer 1b ruling (housing): the generated lot.<kind> home sprites are only a fallback. Every home lot id the city layer
+// can produce must have both hand-drawn facings in the registry, so the fallback is never drawn at close zoom.
+describe('housing: the generated home lot sprites are never drawn (every home id the composer makes has both hand-drawn facings)', () => {
+  const sprites = ALL_SPRITES as Record<string, SpriteDef>;
+  it('every home lot sprite the composer can request has a .front and a .back', () => {
+    const ids = new Set<string>();
+    for (const b of Object.values(B) as number[])
+      for (let tier = 0; tier <= 7; tier++)
+        for (const band of ['village', 'town', 'city', 'metropolis'] as const)
+          for (const h of [1, 77, 4242, 99999]) {
+            for (const l of composeBlock(ctx({ b, tier, band, h })).lots) if (HOME_KINDS.has(l.kind)) ids.add(l.sprite);
+          }
+    expect(ids.size).toBeGreaterThan(0);
+    const missing = [...ids].flatMap((id) => [`${id}.front`, `${id}.back`].filter((f) => !sprites[f]));
+    expect(missing).toEqual([]);
+  });
+});

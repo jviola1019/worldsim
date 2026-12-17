@@ -1,0 +1,18 @@
+
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+(node:41860) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:37816) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:40220) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ Test Files  136 passed (136)
+      Tests  1752 passed | 1 expected fail (1753)
+   Start at  04:29:08
+   Duration  900.33s (tests 91%, import 9%)
+
+    Isolate  136 workers spawned · ~2.16s startup each (spawn + environment, per file)
+             at least ~17.44s faster with isolate: false — reuses workers across files instead of one per file
+

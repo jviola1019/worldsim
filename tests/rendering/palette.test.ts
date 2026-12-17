@@ -281,3 +281,42 @@ describe('style pass layer 1: a brighter palette', () => {
     expect(TINTS.night[3]).toBeGreaterThanOrEqual(0.35);
   });
 });
+
+// ---- Style pass layer 1b, slice 1 (housing): the see-through soft cast, its length by height, and its alpha
+import { castShadowLen, SHADOW_SOFT_KEY, SHADOW_KEY, KEY_ALPHA, outlineKeys } from '../../src/rendering/art/palette';
+import { S as spriteOf } from '../../src/rendering/art/types';
+
+describe('castShadowLen: the cast grows with the body height (style bible §2, layer 1b)', () => {
+  it('is 2 px at 8 and 12 px, 4 px at 26 px, 6 px at 40 and 60 px', () => {
+    expect([8, 12, 26, 40, 60].map(castShadowLen)).toEqual([2, 2, 4, 6, 6]);
+  });
+  it('is linear and rounded between 12 and 40 px, and never shorter than 2 or longer than 6', () => {
+    for (let h = 0; h <= 120; h++) {
+      const n = castShadowLen(h);
+      expect(Number.isInteger(n)).toBe(true);
+      expect(n).toBeGreaterThanOrEqual(2);
+      expect(n).toBeLessThanOrEqual(6);
+    }
+    expect(castShadowLen(20)).toBe(Math.round(2 + (8 * 4) / 28));
+  });
+});
+
+describe('SHADOW_SOFT_KEY: a see-through cast (0 < alpha < 1), distinct from the hard key', () => {
+  it('is a palette key that is not the hard key and is not an outline key', () => {
+    expect(SHADOW_SOFT_KEY).not.toBe(SHADOW_KEY);
+    expect(PALETTE[SHADOW_SOFT_KEY]).toBeDefined();
+    expect(outlineKeys().has(SHADOW_SOFT_KEY)).toBe(false);
+  });
+  it('has an alpha strictly between 0 and 1', () => {
+    expect(KEY_ALPHA[SHADOW_SOFT_KEY]).toBeGreaterThan(0);
+    expect(KEY_ALPHA[SHADOW_SOFT_KEY]).toBeLessThan(1);
+  });
+  it('rasterises with 0 < alpha < 255 and the colour of its palette entry, while other keys stay opaque', () => {
+    const img = rasterizeSprite(spriteOf([`${SHADOW_SOFT_KEY}h`]));
+    expect(img.data[3]).toBeGreaterThan(0);
+    expect(img.data[3]).toBeLessThan(255);
+    expect(img.data[7]).toBe(255);
+    const [r, g, b] = hexToRgb(PALETTE[SHADOW_SOFT_KEY]);
+    expect([img.data[0], img.data[1], img.data[2]]).toEqual([r, g, b]);
+  });
+});

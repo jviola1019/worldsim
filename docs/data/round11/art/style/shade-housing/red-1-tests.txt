@@ -1,0 +1,1713 @@
+
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/palette.test.ts (26 tests | 5 failed) 90ms
+   ❯ castShadowLen: the cast grows with the body height (style bible §2, layer 1b) (2)
+     × is 2 px at 8 and 12 px, 4 px at 26 px, 6 px at 40 and 60 px 6ms
+     × is linear and rounded between 12 and 40 px, and never shorter than 2 or longer than 6 1ms
+   ❯ SHADOW_SOFT_KEY: a see-through cast (0 < alpha < 1), distinct from the hard key (3)
+     × is a palette key that is not the hard key and is not an outline key 3ms
+     × has an alpha strictly between 0 and 1 1ms
+     × rasterises with 0 < alpha < 255 and the colour of its palette entry, while other keys stay opaque 1ms
+ ❯ tests/rendering/closeArt.test.ts (313 tests | 74 failed) 913ms
+   ❯ lintCloseSprite: the soft cast (layer 1b): down-right, castShadowLen(bodyHeight) px long, +-1 (6)
+     × passes a 4-row body with its 2 px soft cast 8ms
+     × passes a cast one px shorter or one px longer than castShadowLen (the +-1 tolerance) 9ms
+     × fails a cast two px short of the 4 px a 26-row body needs 1ms
+     × fails a cast two px longer than the 2 px a 4-row body needs 4ms
+   ❯ housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key (72)
+     × lot.hut.a.0.front uses SHADOW_SOFT_KEY and not SHADOW_KEY 1ms
+     × lot.hut.a.0.back uses SHADOW_SOFT_KEY and not SHADOW_KEY 1ms
+     × lot.hut.a.1.front uses SHADOW_SOFT_KEY and not SHADOW_KEY 1ms
+     × lot.hut.a.1.back uses SHADOW_SOFT_KEY and not SHADOW_KEY 1ms
+     × lot.house.a.0.front uses SHADOW_SOFT_KEY and not SHADOW_KEY 1ms
+     × lot.house.a.0.back uses SHADOW_SOFT_KEY and not SHADOW_KEY 1ms
+     × lot.house.a.1.front uses SHADOW_SOFT_KEY and not SHADOW_KEY 1ms
+     × lot.house.a.1.back uses SHADOW_SOFT_KEY and not SHADOW_KEY 1ms
+     × lot.house.a.2.front uses SHADOW_SOFT_KEY and not SHADOW_KEY 1ms
+     × lot.house.a.2.back uses SHADOW_SOFT_KEY and not SHADOW_KEY 0ms
+     × lot.house.b.0.front uses SHADOW_SOFT_KEY and not SHADOW_KEY 0ms
+     × lot.house.b.0.back uses SHADOW_SOFT_KEY and not SHADOW_KEY 0ms
+     × lot.house.b.1.front uses SHADOW_SOFT_KEY and not SHADOW_KEY 0ms
+     × lot.house.b.1.back uses SHADOW_SOFT_KEY and not SHADOW_KEY 1ms
+     × lot.house.b.2.front uses SHADOW_SOFT_KEY and not SHADOW_KEY 1ms
+     × lot.house.b.2.back uses SHADOW_SOFT_KEY and not SHADOW_KEY 1ms
+     × lot.house.c.0.front uses SHADOW_SOFT_KEY and not SHADOW_KEY 1ms
+     × lot.house.c.0.back uses SHADOW_SOFT_KEY and not SHADOW_KEY 1ms
+     × lot.house.c.1.front uses SHADOW_SOFT_KEY and not SHADOW_KEY 1ms
+     × lot.house.c.1.back uses SHADOW_SOFT_KEY and not SHADOW_KEY 0ms
+     × lot.house.c.2.front uses SHADOW_SOFT_KEY and not SHADOW_KEY 0ms
+     × lot.house.c.2.back uses SHADOW_SOFT_KEY and not SHADOW_KEY 1ms
+     × lot.house.d.0.front uses SHADOW_SOFT_KEY and not SHADOW_KEY 0ms
+     × lot.house.d.0.back uses SHADOW_SOFT_KEY and not SHADOW_KEY 0ms
+     × lot.house.d.1.front uses SHADOW_SOFT_KEY and not SHADOW_KEY 0ms
+     × lot.house.d.1.back uses SHADOW_SOFT_KEY and not SHADOW_KEY 0ms
+     × lot.house.d.2.front uses SHADOW_SOFT_KEY and not SHADOW_KEY 0ms
+     × lot.house.d.2.back uses SHADOW_SOFT_KEY and not SHADOW_KEY 0ms
+     × lot.rowhouse.a.0.front uses SHADOW_SOFT_KEY and not SHADOW_KEY 0ms
+     × lot.rowhouse.a.0.back uses SHADOW_SOFT_KEY and not SHADOW_KEY 0ms
+     × lot.rowhouse.a.1.front uses SHADOW_SOFT_KEY and not SHADOW_KEY 0ms
+     × lot.rowhouse.a.1.back uses SHADOW_SOFT_KEY and not SHADOW_KEY 0ms
+     × lot.rowhouse.b.0.front uses SHADOW_SOFT_KEY and not SHADOW_KEY 0ms
+     × lot.rowhouse.b.0.back uses SHADOW_SOFT_KEY and not SHADOW_KEY 0ms
+     × lot.rowhouse.b.1.front uses SHADOW_SOFT_KEY and not SHADOW_KEY 0ms
+     × lot.rowhouse.b.1.back uses SHADOW_SOFT_KEY and not SHADOW_KEY 0ms
+     × lot.rowhouse.c.0.front uses SHADOW_SOFT_KEY and not SHADOW_KEY 0ms
+     × lot.rowhouse.c.0.back uses SHADOW_SOFT_KEY and not SHADOW_KEY 0ms
+     × lot.rowhouse.c.1.front uses SHADOW_SOFT_KEY and not SHADOW_KEY 0ms
+     × lot.rowhouse.c.1.back uses SHADOW_SOFT_KEY and not SHADOW_KEY 0ms
+     × lot.rowhouse.d.0.front uses SHADOW_SOFT_KEY and not SHADOW_KEY 0ms
+     × lot.rowhouse.d.0.back uses SHADOW_SOFT_KEY and not SHADOW_KEY 0ms
+     × lot.rowhouse.d.1.front uses SHADOW_SOFT_KEY and not SHADOW_KEY 0ms
+     × lot.rowhouse.d.1.back uses SHADOW_SOFT_KEY and not SHADOW_KEY 0ms
+     × lot.apartment.a.0.front uses SHADOW_SOFT_KEY and not SHADOW_KEY 1ms
+     × lot.apartment.a.0.back uses SHADOW_SOFT_KEY and not SHADOW_KEY 0ms
+     × lot.apartment.a.1.front uses SHADOW_SOFT_KEY and not SHADOW_KEY 0ms
+     × lot.apartment.a.1.back uses SHADOW_SOFT_KEY and not SHADOW_KEY 0ms
+     × lot.apartment.b.0.front uses SHADOW_SOFT_KEY and not SHADOW_KEY 0ms
+     × lot.apartment.b.0.back uses SHADOW_SOFT_KEY and not SHADOW_KEY 0ms
+     × lot.apartment.b.1.front uses SHADOW_SOFT_KEY and not SHADOW_KEY 0ms
+     × lot.apartment.b.1.back uses SHADOW_SOFT_KEY and not SHADOW_KEY 0ms
+     × lot.apartment.c.0.front uses SHADOW_SOFT_KEY and not SHADOW_KEY 0ms
+     × lot.apartment.c.0.back uses SHADOW_SOFT_KEY and not SHADOW_KEY 0ms
+     × lot.apartment.c.1.front uses SHADOW_SOFT_KEY and not SHADOW_KEY 0ms
+     × lot.apartment.c.1.back uses SHADOW_SOFT_KEY and not SHADOW_KEY 0ms
+     × lot.apartment.d.0.front uses SHADOW_SOFT_KEY and not SHADOW_KEY 0ms
+     × lot.apartment.d.0.back uses SHADOW_SOFT_KEY and not SHADOW_KEY 1ms
+     × lot.apartment.d.1.front uses SHADOW_SOFT_KEY and not SHADOW_KEY 1ms
+     × lot.apartment.d.1.back uses SHADOW_SOFT_KEY and not SHADOW_KEY 0ms
+     × lot.tower.a.0.front uses SHADOW_SOFT_KEY and not SHADOW_KEY 0ms
+     × lot.tower.a.0.back uses SHADOW_SOFT_KEY and not SHADOW_KEY 0ms
+     × lot.tower.b.0.front uses SHADOW_SOFT_KEY and not SHADOW_KEY 0ms
+     × lot.tower.b.0.back uses SHADOW_SOFT_KEY and not SHADOW_KEY 0ms
+     × lot.tower.c.0.front uses SHADOW_SOFT_KEY and not SHADOW_KEY 0ms
+     × lot.tower.c.0.back uses SHADOW_SOFT_KEY and not SHADOW_KEY 0ms
+     × lot.tower.d.0.front uses SHADOW_SOFT_KEY and not SHADOW_KEY 1ms
+     × lot.tower.d.0.back uses SHADOW_SOFT_KEY and not SHADOW_KEY 0ms
+     × bld32.ARCOLOGY.7.front uses SHADOW_SOFT_KEY and not SHADOW_KEY 0ms
+     × bld32.ARCOLOGY.7.back uses SHADOW_SOFT_KEY and not SHADOW_KEY 0ms
+ ❯ tests/rendering/sprites.test.ts (21 tests | 2 failed) 606ms
+   ❯ housing: hand shading, the see-through cast and the contact band (style pass layer 1b, slice 1) (3)
+     × every housing sprite has a lit step on a top-left edge and a dark step on a bottom-right edge of its face 310ms
+     × every housing sprite has a contact band: at least half its body cells above the plinth are the darkest two shades 56ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 81 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > lintCloseSprite: the soft cast (layer 1b): down-right, castShadowLen(bodyHeight) px long, +-1 > passes a 4-row body with its 2 px soft cast
+TypeError: castShadowLen is not a function
+ ❯ tests/rendering/closeArt.test.ts:769:12
+    767|   const lint = (rows: string[]) => lintCloseSprite('lot.house.a.0.fron…
+    768|   it('passes a 4-row body with its 2 px soft cast', () => {
+    769|     expect(castShadowLen(4)).toBe(2);
+       |            ^
+    770|     expect(lint(softBox(4, 2))).toEqual([]);
+    771|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > lintCloseSprite: the soft cast (layer 1b): down-right, castShadowLen(bodyHeight) px long, +-1 > passes a cast one px shorter or one px longer than castShadowLen (the +-1 tolerance)
+AssertionError: one short: expected [ …(2) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "lot.house.a.0.front: an edge pixel is not an outline or shadow key (use the darkest ramp shade)",
++   "lot.house.a.0.front: no 2 px hard shadow (shadow key Ω down-right)",
++ ]
+
+ ❯ tests/rendering/closeArt.test.ts:773:46
+    771|   });
+    772|   it('passes a cast one px shorter or one px longer than castShadowLen…
+    773|     expect(lint(softBox(4, 1)), 'one short').toEqual([]);
+       |                                              ^
+    774|     expect(lint(softBox(4, 3)), 'one long').toEqual([]);
+    775|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > lintCloseSprite: the soft cast (layer 1b): down-right, castShadowLen(bodyHeight) px long, +-1 > fails a cast two px short of the 4 px a 26-row body needs
+TypeError: castShadowLen is not a function
+ ❯ tests/rendering/closeArt.test.ts:777:12
+    775|   });
+    776|   it('fails a cast two px short of the 4 px a 26-row body needs', () =…
+    777|     expect(castShadowLen(26)).toBe(4);
+       |            ^
+    778|     expect(lint(softBox(26, 2))).toEqual(expect.arrayContaining([expec…
+    779|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > lintCloseSprite: the soft cast (layer 1b): down-right, castShadowLen(bodyHeight) px long, +-1 > fails a cast two px longer than the 2 px a 4-row body needs
+AssertionError: expected [ …(2) ] to deeply equal ArrayContaining{…}
+
+- Expected
++ Received
+
+  [
+    "lot.house.a.0.front: an edge pixel is not an outline or shadow key (use the darkest ramp shade)",
+    "lot.house.a.0.front: no 2 px hard shadow (shadow key Ω down-right)",
+-   StringMatching /soft|cast/,
+  ]
+
+ ❯ tests/rendering/closeArt.test.ts:781:33
+    779|   });
+    780|   it('fails a cast two px longer than the 2 px a 4-row body needs', ()…
+    781|     expect(lint(softBox(4, 4))).toEqual(expect.arrayContaining([expect…
+       |                                 ^
+    782|   });
+    783|   it('fails a sprite that mixes the soft key with the hard key', () =>…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.hut.a.0.front uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.hut.a.0.front has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.hut.a.0.back uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.hut.a.0.back has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.hut.a.1.front uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.hut.a.1.front has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.hut.a.1.back uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.hut.a.1.back has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.house.a.0.front uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.house.a.0.front has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.house.a.0.back uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.house.a.0.back has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.house.a.1.front uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.house.a.1.front has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.house.a.1.back uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.house.a.1.back has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.house.a.2.front uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.house.a.2.front has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.house.a.2.back uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.house.a.2.back has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.house.b.0.front uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.house.b.0.front has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.house.b.0.back uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.house.b.0.back has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.house.b.1.front uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.house.b.1.front has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.house.b.1.back uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.house.b.1.back has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.house.b.2.front uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.house.b.2.front has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.house.b.2.back uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.house.b.2.back has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.house.c.0.front uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.house.c.0.front has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.house.c.0.back uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.house.c.0.back has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.house.c.1.front uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.house.c.1.front has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.house.c.1.back uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.house.c.1.back has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.house.c.2.front uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.house.c.2.front has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.house.c.2.back uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.house.c.2.back has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.house.d.0.front uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.house.d.0.front has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.house.d.0.back uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.house.d.0.back has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.house.d.1.front uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.house.d.1.front has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.house.d.1.back uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.house.d.1.back has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[30/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.house.d.2.front uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.house.d.2.front has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[31/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.house.d.2.back uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.house.d.2.back has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[32/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.rowhouse.a.0.front uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.rowhouse.a.0.front has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[33/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.rowhouse.a.0.back uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.rowhouse.a.0.back has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[34/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.rowhouse.a.1.front uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.rowhouse.a.1.front has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[35/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.rowhouse.a.1.back uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.rowhouse.a.1.back has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[36/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.rowhouse.b.0.front uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.rowhouse.b.0.front has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[37/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.rowhouse.b.0.back uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.rowhouse.b.0.back has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[38/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.rowhouse.b.1.front uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.rowhouse.b.1.front has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[39/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.rowhouse.b.1.back uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.rowhouse.b.1.back has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[40/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.rowhouse.c.0.front uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.rowhouse.c.0.front has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[41/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.rowhouse.c.0.back uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.rowhouse.c.0.back has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[42/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.rowhouse.c.1.front uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.rowhouse.c.1.front has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[43/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.rowhouse.c.1.back uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.rowhouse.c.1.back has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[44/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.rowhouse.d.0.front uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.rowhouse.d.0.front has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[45/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.rowhouse.d.0.back uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.rowhouse.d.0.back has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[46/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.rowhouse.d.1.front uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.rowhouse.d.1.front has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[47/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.rowhouse.d.1.back uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.rowhouse.d.1.back has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[48/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.apartment.a.0.front uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.apartment.a.0.front has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[49/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.apartment.a.0.back uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.apartment.a.0.back has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[50/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.apartment.a.1.front uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.apartment.a.1.front has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[51/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.apartment.a.1.back uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.apartment.a.1.back has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[52/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.apartment.b.0.front uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.apartment.b.0.front has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[53/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.apartment.b.0.back uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.apartment.b.0.back has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[54/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.apartment.b.1.front uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.apartment.b.1.front has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[55/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.apartment.b.1.back uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.apartment.b.1.back has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[56/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.apartment.c.0.front uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.apartment.c.0.front has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[57/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.apartment.c.0.back uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.apartment.c.0.back has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[58/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.apartment.c.1.front uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.apartment.c.1.front has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[59/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.apartment.c.1.back uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.apartment.c.1.back has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[60/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.apartment.d.0.front uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.apartment.d.0.front has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[61/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.apartment.d.0.back uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.apartment.d.0.back has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[62/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.apartment.d.1.front uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.apartment.d.1.front has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[63/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.apartment.d.1.back uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.apartment.d.1.back has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[64/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.tower.a.0.front uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.tower.a.0.front has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[65/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.tower.a.0.back uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.tower.a.0.back has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[66/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.tower.b.0.front uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.tower.b.0.front has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[67/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.tower.b.0.back uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.tower.b.0.back has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[68/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.tower.c.0.front uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.tower.c.0.front has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[69/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.tower.c.0.back uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.tower.c.0.back has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[70/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.tower.d.0.front uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.tower.d.0.front has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[71/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.tower.d.0.back uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: lot.tower.d.0.back has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[72/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > bld32.ARCOLOGY.7.front uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: bld32.ARCOLOGY.7.front has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[73/81]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > bld32.ARCOLOGY.7.back uses SHADOW_SOFT_KEY and not SHADOW_KEY
+AssertionError: bld32.ARCOLOGY.7.back has no soft cast: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/closeArt.test.ts:801:60
+    799|   it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+    800|     const cells = sprites[id].frames.flat().join('');
+    801|     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
+       |                                                            ^
+    802|     expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe…
+    803|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[74/81]⎯
+
+ FAIL  tests/rendering/palette.test.ts > castShadowLen: the cast grows with the body height (style bible §2, layer 1b) > is 2 px at 8 and 12 px, 4 px at 26 px, 6 px at 40 and 60 px
+TypeError: undefined is not a function
+ ❯ tests/rendering/palette.test.ts:291:32
+    289| describe('castShadowLen: the cast grows with the body height (style bi…
+    290|   it('is 2 px at 8 and 12 px, 4 px at 26 px, 6 px at 40 and 60 px', ()…
+    291|     expect([8, 12, 26, 40, 60].map(castShadowLen)).toEqual([2, 2, 4, 6…
+       |                                ^
+    292|   });
+    293|   it('is linear and rounded between 12 and 40 px, and never shorter th…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[75/81]⎯
+
+ FAIL  tests/rendering/palette.test.ts > castShadowLen: the cast grows with the body height (style bible §2, layer 1b) > is linear and rounded between 12 and 40 px, and never shorter than 2 or longer than 6
+TypeError: castShadowLen is not a function
+ ❯ tests/rendering/palette.test.ts:295:17
+    293|   it('is linear and rounded between 12 and 40 px, and never shorter th…
+    294|     for (let h = 0; h <= 120; h++) {
+    295|       const n = castShadowLen(h);
+       |                 ^
+    296|       expect(Number.isInteger(n)).toBe(true);
+    297|       expect(n).toBeGreaterThanOrEqual(2);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[76/81]⎯
+
+ FAIL  tests/rendering/palette.test.ts > SHADOW_SOFT_KEY: a see-through cast (0 < alpha < 1), distinct from the hard key > is a palette key that is not the hard key and is not an outline key
+AssertionError: expected undefined to be defined
+ ❯ tests/rendering/palette.test.ts:307:38
+    305|   it('is a palette key that is not the hard key and is not an outline …
+    306|     expect(SHADOW_SOFT_KEY).not.toBe(SHADOW_KEY);
+    307|     expect(PALETTE[SHADOW_SOFT_KEY]).toBeDefined();
+       |                                      ^
+    308|     expect(outlineKeys().has(SHADOW_SOFT_KEY)).toBe(false);
+    309|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[77/81]⎯
+
+ FAIL  tests/rendering/palette.test.ts > SHADOW_SOFT_KEY: a see-through cast (0 < alpha < 1), distinct from the hard key > has an alpha strictly between 0 and 1
+TypeError: Cannot read properties of undefined (reading 'undefined')
+ ❯ tests/rendering/palette.test.ts:311:12
+    309|   });
+    310|   it('has an alpha strictly between 0 and 1', () => {
+    311|     expect(KEY_ALPHA[SHADOW_SOFT_KEY]).toBeGreaterThan(0);
+       |            ^
+    312|     expect(KEY_ALPHA[SHADOW_SOFT_KEY]).toBeLessThan(1);
+    313|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[78/81]⎯
+
+ FAIL  tests/rendering/palette.test.ts > SHADOW_SOFT_KEY: a see-through cast (0 < alpha < 1), distinct from the hard key > rasterises with 0 < alpha < 255 and the colour of its palette entry, while other keys stay opaque
+AssertionError: expected 255 to be less than 255
+ ❯ tests/rendering/palette.test.ts:317:25
+    315|     const img = rasterizeSprite(spriteOf([`${SHADOW_SOFT_KEY}h`]));
+    316|     expect(img.data[3]).toBeGreaterThan(0);
+    317|     expect(img.data[3]).toBeLessThan(255);
+       |                         ^
+    318|     expect(img.data[7]).toBe(255);
+    319|     const [r, g, b] = hexToRgb(PALETTE[SHADOW_SOFT_KEY]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[79/81]⎯
+
+ FAIL  tests/rendering/sprites.test.ts > housing: hand shading, the see-through cast and the contact band (style pass layer 1b, slice 1) > every housing sprite has a lit step on a top-left edge and a dark step on a bottom-right edge of its face
+AssertionError: expected [ …(64) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "lot.hut.a.1.front: no darker step (timber shade 1) on a bottom-right facing edge",
++   "lot.hut.a.1.back: no darker step (timber shade 1) on a bottom-right facing edge",
++   "lot.house.a.0.front: no lighter step (timber shade 3) on a top-left facing edge",
++   "lot.house.a.0.front: no darker step (timber shade 1) on a bottom-right facing edge",
++   "lot.house.a.0.back: no lighter step (timber shade 3) on a top-left facing edge",
++   "lot.house.a.0.back: no darker step (timber shade 1) on a bottom-right facing edge",
++   "lot.house.a.1.front: no darker step (timber shade 1) on a bottom-right facing edge",
++   "lot.house.a.1.back: no darker step (timber shade 1) on a bottom-right facing edge",
++   "lot.house.a.2.front: no lighter step (timber shade 3) on a top-left facing edge",
++   "lot.house.a.2.back: no lighter step (timber shade 3) on a top-left facing edge",
++   "lot.house.b.0.front: no lighter step (stone shade 3) on a top-left facing edge",
++   "lot.house.b.0.front: no darker step (stone shade 1) on a bottom-right facing edge",
++   "lot.house.b.0.back: no lighter step (stone shade 3) on a top-left facing edge",
++   "lot.house.b.0.back: no darker step (stone shade 1) on a bottom-right facing edge",
++   "lot.house.b.1.front: no darker step (brick shade 1) on a bottom-right facing edge",
++   "lot.house.b.1.back: no darker step (brick shade 1) on a bottom-right facing edge",
++   "lot.house.b.2.front: no lighter step (stone shade 3) on a top-left facing edge",
++   "lot.house.b.2.front: no darker step (stone shade 1) on a bottom-right facing edge",
++   "lot.house.b.2.back: no lighter step (stone shade 3) on a top-left facing edge",
++   "lot.house.b.2.back: no darker step (stone shade 1) on a bottom-right facing edge",
++   "lot.house.c.0.front: no darker step (brick shade 1) on a bottom-right facing edge",
++   "lot.house.c.0.back: no darker step (brick shade 1) on a bottom-right facing edge",
++   "lot.house.c.1.front: no lighter step (concrete shade 3) on a top-left facing edge",
++   "lot.house.c.1.front: no darker step (concrete shade 1) on a bottom-right facing edge",
++   "lot.house.c.1.back: no lighter step (concrete shade 3) on a top-left facing edge",
++   "lot.house.c.1.back: no darker step (concrete shade 1) on a bottom-right facing edge",
++   "lot.house.c.2.front: no darker step (brick shade 1) on a bottom-right facing edge",
++   "lot.house.c.2.back: no darker step (brick shade 1) on a bottom-right facing edge",
++   "lot.house.d.0.front: no darker step (glass shade 1) on a bottom-right facing edge",
++   "lot.house.d.0.back: no darker step (glass shade 1) on a bottom-right facing edge",
++   "lot.house.d.1.front: no lighter step (concrete shade 3) on a top-left facing edge",
++   "lot.house.d.1.front: no darker step (concrete shade 1) on a bottom-right facing edge",
++   "lot.house.d.1.back: no lighter step (concrete shade 3) on a top-left facing edge",
++   "lot.house.d.1.back: no darker step (concrete shade 1) on a bottom-right facing edge",
++   "lot.house.d.2.front: no darker step (glass shade 1) on a bottom-right facing edge",
++   "lot.house.d.2.back: no darker step (glass shade 1) on a bottom-right facing edge",
++   "lot.rowhouse.a.0.front: no darker step (timber shade 1) on a bottom-right facing edge",
++   "lot.rowhouse.a.0.back: no darker step (timber shade 1) on a bottom-right facing edge",
++   "lot.rowhouse.a.1.front: no lighter step (timber shade 3) on a top-left facing edge",
++   "lot.rowhouse.a.1.front: no darker step (timber shade 1) on a bottom-right facing edge",
++   "lot.rowhouse.a.1.back: no lighter step (timber shade 3) on a top-left facing edge",
++   "lot.rowhouse.a.1.back: no darker step (timber shade 1) on a bottom-right facing edge",
++   "lot.rowhouse.b.0.front: no lighter step (stone shade 3) on a top-left facing edge",
++   "lot.rowhouse.b.0.front: no darker step (stone shade 1) on a bottom-right facing edge",
++   "lot.rowhouse.b.0.back: no lighter step (stone shade 3) on a top-left facing edge",
++   "lot.rowhouse.b.0.back: no darker step (stone shade 1) on a bottom-right facing edge",
++   "lot.rowhouse.b.1.front: no darker step (brick shade 1) on a bottom-right facing edge",
++   "lot.rowhouse.b.1.back: no darker step (brick shade 1) on a bottom-right facing edge",
++   "lot.rowhouse.c.0.front: no darker step (brick shade 1) on a bottom-right facing edge",
++   "lot.rowhouse.c.0.back: no darker step (brick shade 1) on a bottom-right facing edge",
++   "lot.rowhouse.c.1.front: no lighter step (concrete shade 3) on a top-left facing edge",
++   "lot.rowhouse.c.1.front: no darker step (concrete shade 1) on a bottom-right facing edge",
++   "lot.rowhouse.c.1.back: no lighter step (concrete shade 3) on a top-left facing edge",
++   "lot.rowhouse.c.1.back: no darker step (concrete shade 1) on a bottom-right facing edge",
++   "lot.rowhouse.d.0.front: no darker step (glass shade 1) on a bottom-right facing edge",
++   "lot.rowhouse.d.0.back: no darker step (glass shade 1) on a bottom-right facing edge",
++   "lot.rowhouse.d.1.front: no lighter step (concrete shade 3) on a top-left facing edge",
++   "lot.rowhouse.d.1.front: no darker step (concrete shade 1) on a bottom-right facing edge",
++   "lot.rowhouse.d.1.back: no lighter step (concrete shade 3) on a top-left facing edge",
++   "lot.rowhouse.d.1.back: no darker step (concrete shade 1) on a bottom-right facing edge",
++   "lot.apartment.a.1.front: no darker step (timber shade 1) on a bottom-right facing edge",
++   "lot.apartment.a.1.back: no darker step (timber shade 1) on a bottom-right facing edge",
++   "lot.tower.c.0.front: no lighter step (concrete shade 3) on a top-left facing edge",
++   "lot.tower.c.0.back: no lighter step (concrete shade 3) on a top-left facing edge",
++ ]
+
+ ❯ tests/rendering/sprites.test.ts:381:22
+    379|     }
+    380|     expect(inspected).toBe(70); // non-vacuous: every sprite was inspe…
+    381|     expect(problems).toEqual([]);
+       |                      ^
+    382|   });
+    383|   it('every housing sprite has a contact band: at least half its body …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[80/81]⎯
+
+ FAIL  tests/rendering/sprites.test.ts > housing: hand shading, the see-through cast and the contact band (style pass layer 1b, slice 1) > every housing sprite has a contact band: at least half its body cells above the plinth are the darkest two shades
+AssertionError: expected [ …(50) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "lot.hut.a.0.front: contact band 5/11 cells in the darkest two shades (need 50%)",
++   "lot.hut.a.1.front: contact band 2/11 cells in the darkest two shades (need 50%)",
++   "lot.hut.a.1.back: contact band 1/11 cells in the darkest two shades (need 50%)",
++   "lot.house.a.0.back: contact band 0/10 cells in the darkest two shades (need 50%)",
++   "lot.house.a.1.front: contact band 0/10 cells in the darkest two shades (need 50%)",
++   "lot.house.a.1.back: contact band 0/10 cells in the darkest two shades (need 50%)",
++   "lot.house.a.2.back: contact band 0/10 cells in the darkest two shades (need 50%)",
++   "lot.house.b.0.back: contact band 0/10 cells in the darkest two shades (need 50%)",
++   "lot.house.b.1.front: contact band 0/10 cells in the darkest two shades (need 50%)",
++   "lot.house.b.1.back: contact band 0/10 cells in the darkest two shades (need 50%)",
++   "lot.house.b.2.back: contact band 0/10 cells in the darkest two shades (need 50%)",
++   "lot.house.c.0.front: contact band 0/10 cells in the darkest two shades (need 50%)",
++   "lot.house.c.0.back: contact band 0/10 cells in the darkest two shades (need 50%)",
++   "lot.house.c.1.back: contact band 0/10 cells in the darkest two shades (need 50%)",
++   "lot.house.c.2.front: contact band 0/10 cells in the darkest two shades (need 50%)",
++   "lot.house.c.2.back: contact band 0/10 cells in the darkest two shades (need 50%)",
++   "lot.house.d.0.front: contact band 0/10 cells in the darkest two shades (need 50%)",
++   "lot.house.d.0.back: contact band 0/10 cells in the darkest two shades (need 50%)",
++   "lot.house.d.1.back: contact band 0/10 cells in the darkest two shades (need 50%)",
++   "lot.house.d.2.front: contact band 0/10 cells in the darkest two shades (need 50%)",
++   "lot.house.d.2.back: contact band 0/10 cells in the darkest two shades (need 50%)",
++   "lot.rowhouse.a.0.back: contact band 0/8 cells in the darkest two shades (need 50%)",
++   "lot.rowhouse.a.1.front: contact band 0/8 cells in the darkest two shades (need 50%)",
++   "lot.rowhouse.a.1.back: contact band 0/8 cells in the darkest two shades (need 50%)",
++   "lot.rowhouse.b.0.back: contact band 0/8 cells in the darkest two shades (need 50%)",
++   "lot.rowhouse.b.1.front: contact band 0/8 cells in the darkest two shades (need 50%)",
++   "lot.rowhouse.b.1.back: contact band 0/8 cells in the darkest two shades (need 50%)",
++   "lot.rowhouse.c.0.front: contact band 0/8 cells in the darkest two shades (need 50%)",
++   "lot.rowhouse.c.0.back: contact band 0/8 cells in the darkest two shades (need 50%)",
++   "lot.rowhouse.c.1.back: contact band 0/8 cells in the darkest two shades (need 50%)",
++   "lot.rowhouse.d.0.front: contact band 0/8 cells in the darkest two shades (need 50%)",
++   "lot.rowhouse.d.0.back: contact band 0/8 cells in the darkest two shades (need 50%)",
++   "lot.rowhouse.d.1.back: contact band 0/8 cells in the darkest two shades (need 50%)",
++   "lot.apartment.a.0.front: contact band 2/8 cells in the darkest two shades (need 50%)",
++   "lot.apartment.a.0.back: contact band 3/8 cells in the darkest two shades (need 50%)",
++   "lot.apartment.a.1.front: contact band 2/8 cells in the darkest two shades (need 50%)",
++   "lot.apartment.a.1.back: contact band 1/8 cells in the darkest two shades (need 50%)",
++   "lot.apartment.b.0.front: contact band 2/8 cells in the darkest two shades (need 50%)",
++   "lot.apartment.b.0.back: contact band 3/8 cells in the darkest two shades (need 50%)",
++   "lot.apartment.b.1.front: contact band 2/8 cells in the darkest two shades (need 50%)",
++   "lot.apartment.b.1.back: contact band 3/8 cells in the darkest two shades (need 50%)",
++   "lot.apartment.c.0.front: contact band 3/8 cells in the darkest two shades (need 50%)",
++   "lot.apartment.c.1.front: contact band 2/8 cells in the darkest two shades (need 50%)",
++   "lot.apartment.c.1.back: contact band 3/8 cells in the darkest two shades (need 50%)",
++   "lot.apartment.d.0.front: contact band 2/8 cells in the darkest two shades (need 50%)",
++   "lot.apartment.d.1.front: contact band 3/8 cells in the darkest two shades (need 50%)",
++   "lot.tower.d.0.front: contact band 0/22 cells in the darkest two shades (need 50%)",
++   "lot.tower.d.0.back: contact band 0/22 cells in the darkest two shades (need 50%)",
++   "bld32.ARCOLOGY.7.front: contact band 0/56 cells in the darkest two shades (need 50%)",
++   "bld32.ARCOLOGY.7.back: contact band 0/56 cells in the darkest two shades (need 50%)",
++ ]
+
+ ❯ tests/rendering/sprites.test.ts:392:22
+    390|     }
+    391|     expect(measured).toBe(70); // non-vacuous: every sprite had a cont…
+    392|     expect(problems).toEqual([]);
+       |                      ^
+    393|   });
+    394| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[81/81]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  81 failed | 279 passed (360)
+   Start at  03:52:17
+   Duration  3.55s (import 55%, tests 27%, transform 18%, worker 1%)
+

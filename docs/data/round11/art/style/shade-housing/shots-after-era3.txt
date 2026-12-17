@@ -1,0 +1,5 @@
+shot=mid tile=8.6 sha256=55cee41d84ef6e1ce09c5e5f116a12db25b9d5479f8b02f0cb538e0d8903f88a file=C:\Users\jviol\Downloads\worldsim\docs\images\art\style\shade-housing\after-era3-mid.png
+shot=close tile=25.2 sha256=e9bd04d45febe5838ccc950acd8ee2133304fb66cbd9716002e8131c8c1ef8ed file=C:\Users\jviol\Downloads\worldsim\docs\images\art\style\shade-housing\after-era3-close.png
+shot=night file=C:\Users\jviol\Downloads\worldsim\docs\images\art\style\shade-housing\after-era3-night.png (TINTS.night composited, not a game feature)
+shot=fire tile=25.2 sha256=048cf82b52c73dedc18594534cc0460f5c45188d532cf3699df18be726347a9a file=C:\Users\jviol\Downloads\worldsim\docs\images\art\style\shade-housing\after-era3-fire.png
+shot=damaged tile=25.2 sha256=c882a169db0d9501e255be419fb1e182031acd8e428739495d86e4adfb433c33 file=C:\Users\jviol\Downloads\worldsim\docs\images\art\style\shade-housing\after-era3-damaged.png
