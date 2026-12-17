@@ -551,7 +551,7 @@ describe('varied city blocks: lots', () => {
     }
   });
 
-  it('sound lots: every lot is at least 4 x 4, clear of the streets, and no two lots overlap (a 1 px alley is required between lots, none inside a terrace)', () => {
+  it('sound lots: every lot is at least 4 x 4, clear of the streets, and no two lots overlap (every non-terrace pair keeps a gap of at least 1 px)', () => {
     let lotsChecked = 0;
     for (const b of LOT_TYPES) for (let tier = 0; tier <= 7; tier++) for (let k = 0; k < 200; k++) {
       const p = composeBlock(ctx({ b, tier, h: k * 7919 + 3 }));
@@ -568,35 +568,47 @@ describe('varied city blocks: lots', () => {
     expect(lotsChecked).toBeGreaterThan(1000);
   });
 
-  it('usable area: every lot and feature sits inside the 1 px edge ring (x and y from 1, to 31 at most), and clear of the streets', () => {
+  it("usable area: every lot and feature sits inside the composer's own usable rectangle (plan.usable, ux0..ux1 / uy0..uy1), and clear of the streets", () => {
     let checked = 0;
     for (const b of LOT_TYPES) for (let tier = 0; tier <= 7; tier++) for (let k = 0; k < 200; k++) {
       const p = composeBlock(ctx({ b, tier, h: k * 7919 + 3 }));
+      const u = p.usable;
+      expect(u, `${b}/${tier} ${k} usable rectangle`).toBeDefined();
       for (const r of [...p.lots, ...p.features]) {
         checked++;
-        expect(r.x >= 1 && r.y >= 1 && r.x + r.w <= 31 && r.y + r.h <= 31, `${b}/${tier} ${k} ${JSON.stringify(r)}`).toBe(true);
+        expect(r.x >= u!.x0 && r.y >= u!.y0 && r.x + r.w <= u!.x1 && r.y + r.h <= u!.y1, `${b}/${tier} ${k} ${JSON.stringify(r)} vs ${JSON.stringify(u)}`).toBe(true);
         for (const s of p.streets) expect(overlap(r, s), `${b}/${tier} ${k} in street`).toBe(false);
       }
     }
     expect(checked).toBeGreaterThan(1000);
   });
 
-  it('terraces: adjacent rowhouses touch (0 px gap) and a row shares one top and height (no setback)', () => {
-    let pairs = 0;
+  it('terraces: rowhouses in a row touch (0 px gap) and share one front (same top and height, no setback); a wider gap holds a non-rowhouse lot', () => {
+    let touching = 0, gapped = 0;
     for (const b of [B.TOWNHOUSE, B.TENEMENT]) for (let tier = 2; tier <= 7; tier++) for (let k = 0; k < 200; k++) {
-      const rows = composeBlock(ctx({ b, tier, h: k * 7919 + 3 })).lots.filter((l) => l.kind === 'rowhouse');
+      const lots = composeBlock(ctx({ b, tier, h: k * 7919 + 3 })).lots;
+      const rows = lots.filter((l) => l.kind === 'rowhouse');
       for (const a of rows) for (const c of rows) {
-        if (a === c) continue;
-        if (a.y === c.y) expect(a.h, `${b}/${tier} ${k} row height`).toBe(c.h);
-        if (a.y < c.y + c.h && c.y < a.y + a.h) {
-          pairs++;
-          // a gap of 4 px or more is a whole non-rowhouse cell (an amenity) between the two, not an alley
-          const gap = Math.max(c.x - (a.x + a.w), a.x - (c.x + c.w));
-          if (gap < 4) expect(gap, `${b}/${tier} ${k} terrace gap`).toBe(0);
+        if (a === c || !(a.y < c.y + c.h && c.y < a.y + a.h)) continue; // same row band only
+        const left = a.x < c.x ? a : c, right = left === a ? c : a;
+        // only neighbours: a rowhouse lying between the two in this band makes them non-adjacent
+        if (rows.some((m) => m !== a && m !== c && m.x >= left.x + left.w && m.x + m.w <= right.x && m.y < left.y + left.h && left.y < m.y + m.h)) continue;
+        const gap = right.x - (left.x + left.w);
+        if (gap < 0) { expect(gap, `${b}/${tier} ${k} rowhouses overlap`).toBeGreaterThanOrEqual(0); continue; }
+        if (gap === 0) {
+          touching++;
+          expect(a.y === c.y && a.h === c.h, `${b}/${tier} ${k} touching rowhouses differ in front: ${JSON.stringify([a, c])}`).toBe(true);
+        } else {
+          // a gap is only legal as a whole non-rowhouse lot (an amenity, the 1 px passage on each side) standing in it
+          expect(gap >= 4, `${b}/${tier} ${k} gap of ${gap} px between rowhouses`).toBe(true);
+          const held = lots.some((m) => m.kind !== 'rowhouse' && m.x >= left.x + left.w && m.x + m.w <= right.x && m.y < left.y + left.h && left.y < m.y + m.h);
+          expect(held, `${b}/${tier} ${k} gap of ${gap} px holds no lot`).toBe(true);
+          gapped++;
         }
       }
     }
-    expect(pairs).toBeGreaterThan(0);
+    expect(touching).toBeGreaterThan(0);
+    expect(gapped).toBeGreaterThan(0);
   });
 
   it('amenity passages: inside a terrace an amenity keeps exactly 1 px clear of the rowhouse beside it', () => {
@@ -617,22 +629,34 @@ describe('varied city blocks: lots', () => {
     expect(beside).toBeGreaterThan(0);
   });
 
-  it('big plots (villa, manor, mansion) that fit span two cells: merged width is at least 11 px, and no other lot starts inside any of them', () => {
+  it('big plots (villa, manor, mansion): a merged plot is its two cells (colW[q] + colGap[q] + colW[q+1]) less at most its 2 px setback, and a plot with no free neighbour cell is one cell; both paths occur, and no other lot starts inside a big plot', () => {
     const BIG = new Set(['villa', 'manor', 'mansion']);
-    let spans = 0;
+    let merged = 0, single = 0;
     for (const b of RESIDENTIAL) for (let tier = 0; tier <= 7; tier++) for (let k = 0; k < 200; k++) {
-      const lots = composeBlock(ctx({ b, tier, h: k * 7919 + 3 })).lots;
-      for (const big of lots) {
+      const p = composeBlock(ctx({ b, tier, h: k * 7919 + 3 }));
+      const g = p.grid;
+      for (const big of p.lots) {
         if (!big.form || !BIG.has(big.form)) continue;
-        // a big form with no free cell beside it is drawn as one cell (the composer's fallback): only merged plots count as spans
-        if (big.w >= 11) spans++;
-        for (const o of lots) {
+        expect(g, `${b}/${tier} ${k} grid`).toBeDefined();
+        // the cell the plot starts in: its left edge may be stepped in 0 or 1 px by the setback
+        const q = g!.colX.findIndex((cx, i) => big.x - cx >= 0 && big.x - cx <= 1 && i < g!.colW.length);
+        expect(q >= 0, `${b}/${tier} ${k} big plot starts in no cell column`).toBe(true);
+        const spanW = g!.colW[q] + g!.colGap[q] + (g!.colW[q + 1] ?? -Infinity);
+        const isMerge = q + 1 < g!.colW.length && big.w <= spanW && big.w >= spanW - 2 && big.x + big.w <= g!.colX[q] + spanW;
+        if (isMerge) merged++;
+        else {
+          // the fallback: one cell, with the setback
+          expect(big.x + big.w <= g!.colX[q] + g!.colW[q], `${b}/${tier} ${k} one-cell plot ${JSON.stringify(big)} leaves its cell`).toBe(true);
+          single++;
+        }
+        for (const o of p.lots) {
           if (o === big || o.y >= big.y + big.h || big.y >= o.y + o.h) continue;
           expect(o.x >= big.x + big.w || o.x + o.w <= big.x, `${b}/${tier} ${k} lot inside a big plot`).toBe(true);
         }
       }
     }
-    expect(spans).toBeGreaterThan(0);
+    expect(merged, 'merged big plots on the sweep').toBeGreaterThan(0);
+    expect(single, 'one-cell fallback plots on the sweep').toBeGreaterThan(0);
   });
 
   it('setbacks, alleys and back courts all occur on the sweep, and each court sits behind a lot inside the usable area', () => {

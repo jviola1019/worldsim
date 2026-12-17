@@ -105,6 +105,10 @@ export interface BlockPlan {
   wash?: { x: number; y: number; w: number; h: number }[];
   /** Round 11: crack lines on a worn block's home lots (from the tile hash). */
   cracks?: { x: number; y: number }[];
+  /** The usable rectangle the lots and features are cut from (ux0..ux1, uy0..uy1; x1 and y1 exclusive). */
+  usable?: { x0: number; y0: number; x1: number; y1: number };
+  /** The cell grid of a home or shop block: column and row starts, sizes and gaps (for the tests and inspector). */
+  grid?: { colX: number[]; colW: number[]; colGap: number[]; rowY: number[]; rowH: number[] };
 }
 
 /** Paved, cobbled, dirt, sidewalk and lane-mark colours (also used by the e2e pixel samplers). */
@@ -465,6 +469,7 @@ export function composeBlock(c: BlockContext): BlockPlan {
     ux0 += ux0 & 1; uy0 += uy0 & 1; ux1 -= ux1 & 1; uy1 -= uy1 & 1;
     mx1 -= mx1 & 1; my1 -= my1 & 1;
   }
+  plan.usable = { x0: ux0, y0: uy0, x1: ux1, y1: uy1 };
   const L = layoutFor(c);
   plan.ground = groundFor(c, L.yard);
   if (L.kind === 'civic' || L.kind === 'industry') {
@@ -482,6 +487,7 @@ export function composeBlock(c: BlockContext): BlockPlan {
   const colX: number[] = [], rowY: number[] = [];
   for (let q = 0, a = ux0; q < L.cols; q++) { colX.push(a); a += colW[q] + (colGap[q] ?? 0); }
   for (let r = 0, a = uy0; r < L.rows; r++) { rowY.push(a); a += rowH[r] + (rowGap[r] ?? 0); }
+  plan.grid = { colX, colW, colGap, rowY, rowH };
   let n = 0;
   const homes = HOME_KINDS.has(L.kind);
   const mix = homes ? dwellingMix(c.b, c.tier, c.wealth, c.ineq) : null;
