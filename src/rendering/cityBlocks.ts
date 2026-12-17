@@ -463,6 +463,7 @@ export function composeBlock(c: BlockContext): BlockPlan {
     if (k === 'water') plan.edges.push({ side: s, kind: 'quay' });
     else if (k === 'open' || k === 'farm') plan.edges.push({ side: s, kind: c.tier >= 3 && (c.h >> s) & 1 ? 'fence' : 'hedge' });
   }
+  // a 1 px margin on the west and north edges, which hold no street this block owns (the east and south streets are the block's own)
   ux0 += 1;
   uy0 += 1;
   if (grid) {
@@ -511,7 +512,10 @@ export function composeBlock(c: BlockContext): BlockPlan {
       }
       let kind: LotKind = look ? look.kind : L.kind;
       let yard = look?.yard ?? L.yard;
-      if (kind === 'house' || kind === 'rowhouse' || kind === 'apartment' || kind === 'shop' || kind === 'hut') {
+      // a terrace cell under 6 px stays a rowhouse, whatever form or amenity it drew: a 1 px passage either side would leave under 4 px
+      const narrowTerrace = L.shared && w < 6;
+      if (narrowTerrace) { kind = 'rowhouse'; yard = L.yard; form = undefined; }
+      if (!narrowTerrace && (kind === 'house' || kind === 'rowhouse' || kind === 'apartment' || kind === 'shop' || kind === 'hut')) {
         const a = pickAmenity(c, 100 + n);
         if (a) { kind = a; form = undefined; }
         else if (form && parkP > 0 && L.cols * L.rows > 1 && rnd(c, 700 + n) < parkP) { kind = 'park'; form = undefined; yard = 'grass'; } // a pocket park
