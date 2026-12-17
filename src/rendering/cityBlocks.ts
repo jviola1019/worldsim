@@ -577,7 +577,7 @@ export function streetPoint(plan: BlockPlan, h: number, t: number, lane: boolean
   if (!plan.streets.length) return null;
   const seg = h % plan.streets.length;
   const s = plan.streets[seg];
-  const horiz = s.w > s.h;
+  const horiz = s.axis ? s.axis === 'h' : s.w > s.h;
   const len = horiz ? s.w : s.h, width = horiz ? s.h : s.w;
   const along = Math.min(len - 1, Math.floor((((t % 1) + 1) % 1) * len));
   let across: number;

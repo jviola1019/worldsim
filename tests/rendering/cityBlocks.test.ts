@@ -274,6 +274,7 @@ const horizontalS = (p: BlockPlan) => p.streets.filter((s) => s.axis === 'h' && 
 const avenueXs = (n: number) => Array.from({ length: 200 }, (_, x) => x).filter((x) => isAvenueLine('col', x + 1)).slice(0, n);
 const plainXs = (tier: number, n: number) => Array.from({ length: 200 }, (_, x) => x)
   .filter((x) => !isAvenueLine('col', x + 1) && !skipsStreet('col', x, 0, tier)).slice(0, n);
+const skipXs = (tier: number, n: number) => Array.from({ length: 200 }, (_, x) => x).filter((x) => skipsStreet('col', x, 0, tier)).slice(0, n);
 
 const MAP_N = 30;
 const DXN = [1, 1, 0, -1, -1, -1, 0, 1], DYN = [0, 1, 1, 1, 0, -1, -1, -1]; // DX8 order: E, SE, S, SW, W, NW, N, NE
@@ -345,22 +346,28 @@ function baseCount(map: MapCase, X: number, Y: number): number {
 
 describe('varied city blocks: streets', () => {
   it('continuity: at every corner of four built tiles, the drawn ends are never exactly one, and matched partners agree in offset and width', () => {
+    let corners = 0, pairs = 0;
     for (const map of MAPS) {
       const plan = planner(map);
       for (let X = 1; X < MAP_N; X++) for (let Y = 1; Y < MAP_N; Y++) {
         if (![[X - 1, Y - 1], [X, Y - 1], [X - 1, Y], [X, Y]].every(([i, j]) => map.cell(i, j).built)) continue;
+        corners++;
         const e = cornerEnds(plan, X, Y);
         expect(e.count, `${map.name} corner ${X},${Y}`).not.toBe(1);
         if (e.eA && e.eC) {
+          pairs++;
           expect(e.eA.x, `${map.name} E ${X},${Y}`).toBe(e.eC.x);
           expect(e.eA.w, `${map.name} E ${X},${Y}`).toBe(e.eC.w);
         }
         if (e.sA && e.sB) {
+          pairs++;
           expect(e.sA.y, `${map.name} S ${X},${Y}`).toBe(e.sB.y);
           expect(e.sA.h, `${map.name} S ${X},${Y}`).toBe(e.sB.h);
         }
       }
     }
+    expect(corners).toBeGreaterThan(0);
+    expect(pairs).toBeGreaterThan(0);
   });
 
   it('no new dead ends: every corner with exactly one drawn end (town edges included) also has one at BASE 30bab4e', () => {
@@ -433,11 +440,13 @@ describe('varied city blocks: streets', () => {
   });
 
   it('a skipped edge is never drawn over, and every returned street point still lies on a street', () => {
+    let skips = 0;
     for (let tier = 5; tier <= 7; tier++) {
       const side = streetFor(tier).w;
       for (const x of Array.from({ length: 200 }, (_, k) => k).filter((k) => skipsStreet('col', k, 0, tier)).slice(0, 3))
         for (const y of [0, 3, 7, 20]) {
           const p = composeBlock(at({ tier, x, y, nb: Array(8).fill('built') }));
+          skips++;
           if (!p.streets.length) continue; // both edges skipped: no street, so no point
           for (let h = 0; h < 64; h++) for (const t of [0, 0.3, 0.7]) for (const lane of [true, false]) {
             const pt = streetPoint(p, h, t, lane);
@@ -450,6 +459,7 @@ describe('varied city blocks: streets', () => {
           }
         }
     }
+    expect(skips).toBeGreaterThan(0);
   });
 
   it('fit: every main lot is at least its BASE size (30bab4e fixture), avenue and skipped tiles included', () => {
@@ -459,7 +469,7 @@ describe('varied city blocks: streets', () => {
       eOnly: ['built', 'open', 'open', 'open', 'open', 'open', 'open', 'open'],
       sOnly: ['open', 'open', 'built', 'open', 'open', 'open', 'open', 'open'],
     };
-    const xs = [0, ...avenueXs(2), ...plainXs(6, 2)];
+    const xs = [0, ...avenueXs(2), ...plainXs(6, 2), ...skipXs(6, 2)];
     let checked = 0;
     for (const [key, base] of Object.entries(fixture)) {
       const [name, tier, cfg] = key.split('|');
@@ -473,5 +483,48 @@ describe('varied city blocks: streets', () => {
       }
     }
     expect(checked).toBeGreaterThan(1000);
+  });
+
+  it('avenue tiles: no lot or feature overlaps any drawn street, and the main lot still meets its BASE size', () => {
+    const fixture = JSON.parse(readFileSync(new URL('./fixtures/mainLots.base.json', import.meta.url), 'utf8')) as Record<string, { w: number; h: number }>;
+    const nbFor: Record<string, NeighbourKind[]> = {
+      built: Array(8).fill('built'), open: Array(8).fill('open'),
+      eOnly: ['built', 'open', 'open', 'open', 'open', 'open', 'open', 'open'],
+      sOnly: ['open', 'open', 'built', 'open', 'open', 'open', 'open', 'open'],
+    };
+    const hit = (a: { x: number; y: number; w: number; h: number }, b: { x: number; y: number; w: number; h: number }) =>
+      a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+    let checked = 0;
+    for (const [key, base] of Object.entries(fixture)) {
+      const [name, tier, cfg] = key.split('|');
+      if (Number(tier) < 5 || !(cfg in nbFor)) continue;
+      for (const x of avenueXs(3)) for (const y of [0, 1]) for (const road of [0, 3]) for (let h = 0; h < 16; h++) {
+        const plan = composeBlock({ b: B[name as keyof typeof B], tier: Number(tier), band: 'city', nb: nbFor[cfg], road, h, x, y });
+        for (const s of plan.streets) for (const r of [...plan.lots, ...plan.features]) {
+          checked++;
+          expect(hit(r, s), `${key} avenue x${x} y${y} h${h}`).toBe(false);
+        }
+        const main = plan.lots.find((l) => l.mapSprite);
+        if (main && road === 0) { // the BASE fixture is road-0 geometry; an arterial takes 2 px at BASE too
+          expect(main.w, `${key} avenue x${x} y${y} h${h}`).toBeGreaterThanOrEqual(base.w);
+          expect(main.h, `${key} avenue x${x} y${y} h${h}`).toBeGreaterThanOrEqual(base.h);
+        }
+      }
+    }
+    expect(checked).toBeGreaterThan(0);
+  });
+
+  it('streetPoint agrees with the street axis on every street, including arterial and jog pieces', () => {
+    let checked = 0;
+    for (let tier = 0; tier <= 7; tier++) for (let x = 0; x < 40; x++) for (const road of [0, 3, 4]) {
+      const p = composeBlock(at({ tier, x, y: 0, road, nb: Array(8).fill('built') }));
+      p.streets.forEach((s, i) => {
+        const pt = streetPoint(p, i, 0.5, true);
+        if (!pt) return;
+        checked++;
+        expect(pt.horiz, `tier ${tier} x ${x} road ${road} street ${i}`).toBe(s.axis === 'h');
+      });
+    }
+    expect(checked).toBeGreaterThan(0);
   });
 });
