@@ -50,6 +50,8 @@ export interface BlockContext {
   /** Tile coordinates: they key the lane jogs, avenues and superblock skips (default 0). Render-only. */
   x?: number;
   y?: number;
+  /** Tiers of the tiles to the north, east, south and west (default: this tile's tier). A shared line end takes the wider of two tiles. */
+  tiers?: { n: number; e: number; s: number; w: number };
 }
 
 /** Round 7: the forms homes take past huts and caves (drawn with the lot sprites, sized by plot). */
@@ -190,7 +192,22 @@ export function blockContext(sim: Sim, i: number): BlockContext | null {
     worn: (m.bldFlags[i] & BLDF.DAMAGED) !== 0,
     scaffold: !!s?.construction && (!!s.construction.repair || !!s.construction.rush) && s.construction.tile === i,
     x, y,
+    tiers: ringTiers(m, x, y, tier(m, i)),
   };
+}
+
+/** Tier of a detail tile, or the given own tier for anything else (its street is not drawn, so it has no partner anyway). */
+function ringTiers(m: TileMap, x: number, y: number, own: number): { n: number; e: number; s: number; w: number } {
+  const at = (dx: number, dy: number) => {
+    if (!m.inBounds(x + dx, y + dy)) return own;
+    const j = m.idx(x + dx, y + dy);
+    return isDetailTile(m, j) ? m.bldFlags[j] & BLDF.TIER_MASK : own;
+  };
+  return { n: at(0, -1), e: at(1, 0), s: at(0, 1), w: at(-1, 0) };
+}
+
+function tier(m: TileMap, i: number): number {
+  return m.bldFlags[i] & BLDF.TIER_MASK;
 }
 
 /** A small string hash (FNV-1a). */
@@ -211,6 +228,7 @@ export function blockSignature(c: BlockContext): number {
   s = (s * 7 + c.road) | 0;
   s = (s * 17 + (c.wealth ?? 0) * 5 + (c.ineq ?? 0)) | 0;
   s = (s * 4 + (c.worn ? 1 : 0) + (c.scaffold ? 2 : 0)) | 0;
+  if (c.tiers) for (const t of [c.tiers.n, c.tiers.e, c.tiers.s, c.tiers.w]) s = (s * 11 + t) | 0; // a neighbour's tier shapes the shared line ends
   return (s * 31 + (c.parks ?? 0)) >>> 0;
 }
 
@@ -231,7 +249,7 @@ export function streetFor(tier: number): { w: number; surface: StreetSeg['surfac
   return { w: 4, surface: 'transit', sidewalk: true, oneSide: false };
 }
 
-/** Share of a block's area that is street (for tests and the rate table): the union of the street rectangles. */
+/** Share of a block's area that is street (the union of the street rectangles; used by the street-share test). */
 export function streetShare(plan: BlockPlan): number {
   const cover = new Uint8Array(BLOCK * BLOCK);
   for (const s of plan.streets)
@@ -248,23 +266,39 @@ export function isAvenueLine(axis: 'col' | 'row', k: number): boolean {
 }
 
 /**
- * Superblocks (tiers 5-7): a whole map line of built-built edges has no street, one hash per line, so neighbouring
- * streets along that line stay matched. Avenues are never skipped.
+ * Superblocks (tiers 5-7): the street on an edge is skipped when the tile and the tile across it are both tier 5+
+ * (`nbTier` is the tile across), one hash per line. Avenues are never skipped.
  */
-export function skipsStreet(axis: 'col' | 'row', x: number, y: number, tier: number): boolean {
-  if (tier < 5) return false;
+export function skipsStreet(axis: 'col' | 'row', x: number, y: number, tier: number, nbTier = tier): boolean {
+  if (tier < 5 || nbTier < 5) return false;
   if (axis === 'col') return !isAvenueLine('col', x + 1) && hash3(x + 1, 0, 883) % 10 === 0;
   return hash3(0, y + 1, 884) % 10 === 0;
 }
 
+/** A street's thickness on a column line (side width, plus one on an avenue; avenues are tier 5+ only). */
+function colWidth(tier: number, k: number): number {
+  return streetFor(tier).w + (tier >= 5 && isAvenueLine('col', k) ? 1 : 0);
+}
+
+const END = 7; // the length of each end piece: longer than any street is thick, so an end piece reads as its own axis
+
 /**
- * One lane along an edge, as rectangles: the whole length at its canonical band, or (pre-industrial winding tiles) a
- * middle run jogged 1 px inward. The ends always sit at the canonical band, so the neighbour's lane meets them exactly.
+ * One street along an edge as rectangles (length a..b, thickness w, flush to the tile's outer edge): the end pieces
+ * take the wider of the two tiles meeting there (`endA`, `endB`), and a winding (pre-industrial) middle run jogs 1 px
+ * inward. Equal-width neighbours merge into one piece.
  */
-function lanePieces(h: number, tier: number): { a: number; b: number; inset: number }[] {
-  if (tier > 4 || (h & 3) === 0) return [{ a: 0, b: BLOCK, inset: 0 }];
-  const k1 = 6 + ((h >>> 4) % 8), k2 = k1 + 4 + ((h >>> 8) % 8);
-  return [{ a: 0, b: k1, inset: 0 }, { a: k1, b: k2, inset: 1 }, { a: k2, b: BLOCK, inset: 0 }];
+function lanePieces(own: number, endA: number, endB: number, h: number, winding: boolean): { a: number; b: number; w: number }[] {
+  const jog = winding && (h & 3) !== 0;
+  const k1 = 8 + ((h >>> 4) % 7), k2 = k1 + 4 + ((h >>> 8) % 8);
+  const body = jog ? [{ a: END, b: k1, w: own }, { a: k1, b: k2, w: own - 1 }, { a: k2, b: BLOCK - END, w: own }] : [{ a: END, b: BLOCK - END, w: own }];
+  const segs = [{ a: 0, b: END, w: endA }, ...body, { a: BLOCK - END, b: BLOCK, w: endB }];
+  const out: { a: number; b: number; w: number }[] = [];
+  for (const q of segs) {
+    const last = out[out.length - 1];
+    if (last && last.w === q.w) last.b = q.b;
+    else out.push({ ...q });
+  }
+  return out;
 }
 
 /** The settlement's simulated park districts as a share of its city districts, in 2% steps. */
@@ -382,17 +416,24 @@ export function composeBlock(c: BlockContext): BlockPlan {
   const ewBase = arterial ? st.w + 2 : st.w;
   const avenue = grid && isAvenueLine('col', x + 1);
   const ew = arterial ? st.w + 2 : avenue ? st.w + 1 : st.w;
-  const eDrawn = side[0] === 'built' && !(grid && skipsStreet('col', x, y, c.tier));
-  const sDrawn = side[1] === 'built' && !st.oneSide && !(grid && skipsStreet('row', x, y, c.tier));
-  // Main-lot bounds are the plain geometry (no avenue, no skip), so a main lot never shrinks below its BASE size;
-  // the street ground itself (features, home lots) follows the streets actually drawn.
+  const T = c.tiers ?? { n: c.tier, e: c.tier, s: c.tier, w: c.tier };
+  const eDrawn = side[0] === 'built' && !skipsStreet('col', x, y, c.tier, T.e);
+  const sDrawn = side[1] === 'built' && !st.oneSide && !skipsStreet('row', x, y, c.tier, T.s);
+  // the shared line ends: each takes the wider of this tile and the neighbour across the corner
+  const eTop = Math.max(colWidth(c.tier, x + 1), colWidth(T.n, x + 1)), eBot = Math.max(colWidth(c.tier, x + 1), colWidth(T.s, x + 1));
+  const sLeft = Math.max(st.w, streetFor(T.w).w), sRight = Math.max(st.w, streetFor(T.e).w);
+  // Main-lot bounds are the plain geometry (no avenue, no skip, no wider end), so a main lot never shrinks below its BASE
+  // size; the street ground itself (features, home lots) follows the streets actually drawn.
   let mx1 = side[0] === 'built' ? BLOCK - ewBase : BLOCK - 1;
   let my1 = side[1] === 'built' && !st.oneSide ? BLOCK - st.w : BLOCK - 1;
-  let ux0 = 0, uy0 = 0, ux1 = eDrawn ? BLOCK - ew : BLOCK - 1, uy1 = sDrawn ? BLOCK - st.w : BLOCK - 1;
-  if (eDrawn) for (const p of lanePieces(hash3(x, y, 811), c.tier))
-    plan.streets.push({ x: BLOCK - ew + p.inset, y: p.a, w: ew - p.inset, h: p.b - p.a, ...pick(st), ...(arterial ? { lanes: c.road >= 4 ? 4 : 2 } : {}) });
-  if (sDrawn) for (const p of lanePieces(hash3(x, y, 812), c.tier))
-    plan.streets.push({ x: p.a, y: BLOCK - st.w + p.inset, w: p.b - p.a, h: st.w - p.inset, ...pick(st) });
+  let ux0 = 0, uy0 = 0;
+  let ux1 = eDrawn ? BLOCK - Math.max(ew, eTop, eBot) : BLOCK - 1;
+  let uy1 = sDrawn ? BLOCK - Math.max(st.w, sLeft, sRight) : BLOCK - 1;
+  const winding = c.tier <= 4;
+  if (eDrawn) for (const p of lanePieces(ew, eTop, eBot, hash3(x, y, 811), winding))
+    plan.streets.push({ x: BLOCK - p.w, y: p.a, w: p.w, h: p.b - p.a, ...pick(st), ...(arterial ? { lanes: c.road >= 4 ? 4 : 2 } : {}) });
+  if (sDrawn) for (const p of lanePieces(st.w, sLeft, sRight, hash3(x, y, 812), winding))
+    plan.streets.push({ x: p.a, y: BLOCK - p.w, w: p.b - p.a, h: p.w, ...pick(st) });
   for (let s = 0 as 0 | 1 | 2 | 3; s < 4; s = (s + 1) as 0 | 1 | 2 | 3) {
     const k = side[s];
     if (k === 'water') plan.edges.push({ side: s, kind: 'quay' });

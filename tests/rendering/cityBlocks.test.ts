@@ -266,6 +266,7 @@ describe('fix round 1: rush scaffolding, signature, home-only wear', () => {
 // ---- varied city blocks, task 1: winding lanes, avenues, superblocks (render-only; keyed on tile coords)
 import { readFileSync } from 'node:fs';
 import { isAvenueLine, skipsStreet, streetPoint, streetFor, streetShare, type BlockPlan } from '../../src/rendering/cityBlocks';
+import { hash3 } from '../../src/core/rng';
 
 const at = (o: Partial<BlockContext> = {}): BlockContext => ctx({ x: 0, y: 0, ...o });
 const verticalE = (p: BlockPlan) => p.streets.filter((s) => s.x + s.w === 32 && s.h > s.w);
@@ -275,36 +276,59 @@ const plainXs = (tier: number, n: number) => Array.from({ length: 200 }, (_, x) 
   .filter((x) => !isAvenueLine('col', x + 1) && !skipsStreet('col', x, 0, tier)).slice(0, n);
 
 describe('varied city blocks: streets', () => {
-  it('continuity: a street meets its neighbour at the shared corner, for every tier and the 4/5 mix', () => {
-    const tierOf = (mix: boolean, x: number, y: number, tier: number) => (mix ? ((x + y) % 2 ? 4 : 5) : tier);
-    for (let tier = 0; tier <= 8; tier++)
-      for (const mix of tier === 8 ? [true] : [false]) {
-        const X0 = 10, Y0 = 20;
-        const plan = (x: number, y: number) => composeBlock(at({ tier: tierOf(mix, x, y, tier), x, y, nb: Array(8).fill('built') }));
-        for (let x = X0; x < X0 + 6; x++)
-          for (let y = Y0; y < Y0 + 6; y++) {
-            const a = plan(x, y);
-            if (y + 1 < Y0 + 6) {
-              const b = plan(x, y + 1);
-              const bot = verticalE(a).find((s) => s.y + s.h === 32), top = verticalE(b).find((s) => s.y === 0);
-              // avenues are tiers 5-7 only, so a 4/5 pair on an avenue line differs in width by design (reported, not asserted)
-              if (bot && top && !(mix && (isAvenueLine('col', x + 1) || top.w !== bot.w))) {
-                expect(top.x, `E ${x},${y}`).toBe(bot.x);
-                expect(top.w, `E ${x},${y}`).toBe(bot.w);
-              } else if (!mix) expect(!!bot, `E presence ${x},${y}`).toBe(!!top);
-            }
-            if (x + 1 < X0 + 6) {
-              const b = plan(x + 1, y);
-              const right = horizontalS(a).find((s) => s.x + s.w === 32), left = horizontalS(b).find((s) => s.x === 0);
-              if (right && left) {
-                // tiers 4 and 5 differ in street width by design (3 vs 4 px): only equal-width pairs must agree at the corner
-                if (mix && left.h !== right.h) continue;
-                expect(left.y, `S ${x},${y}`).toBe(right.y);
-                expect(left.h, `S ${x},${y}`).toBe(right.h);
-              }
+  it('continuity: at every shared corner both owners draw the same offset and width (4/5 checkerboard and random 0-7 maps)', () => {
+    const X0 = 10, Y0 = 20, N = 6;
+    const maps: [string, (x: number, y: number) => number][] = [
+      ...[0, 1, 2, 3, 4, 5, 6, 7].map((t): [string, (x: number, y: number) => number] => [`tier ${t}`, () => t]),
+      ['checkerboard 4/5', (x, y) => ((x + y) % 2 ? 4 : 5)],
+      ['random 0-7', (x, y) => hash3(x, y, 909) % 8],
+    ];
+    for (const [name, tierAt] of maps) {
+      const plan = (x: number, y: number) => {
+        const t = tierAt(x, y);
+        const tiers = { n: tierAt(x, y - 1), e: tierAt(x + 1, y), s: tierAt(x, y + 1), w: tierAt(x - 1, y) };
+        return composeBlock(at({ tier: t, x, y, tiers, nb: Array(8).fill('built') }));
+      };
+      for (let x = X0; x < X0 + N; x++)
+        for (let y = Y0; y < Y0 + N; y++) {
+          const a = plan(x, y);
+          if (y + 1 < Y0 + N) {
+            const bot = verticalE(a).find((q) => q.y + q.h === 32), top = verticalE(plan(x, y + 1)).find((q) => q.y === 0);
+            // uniform and checkerboard maps: a line is skipped on both sides or neither, so presence must agree too
+            if (name !== 'random 0-7') expect(!!bot, `${name} E presence ${x},${y}`).toBe(!!top);
+            if (bot && top) {
+              expect(top.x, `${name} E ${x},${y}`).toBe(bot.x);
+              expect(top.w, `${name} E ${x},${y}`).toBe(bot.w);
             }
           }
-      }
+          if (x + 1 < X0 + N) {
+            const right = horizontalS(a).find((q) => q.x + q.w === 32), left = horizontalS(plan(x + 1, y)).find((q) => q.x === 0);
+            if (name !== 'random 0-7') expect(!!right, `${name} S presence ${x},${y}`).toBe(!!left);
+            if (right && left) {
+              expect(left.y, `${name} S ${x},${y}`).toBe(right.y);
+              expect(left.h, `${name} S ${x},${y}`).toBe(right.h);
+            }
+          }
+        }
+    }
+  });
+
+  it('4/5 lines: a street is never drawn by one side only where no superblock skip applies (checkerboard)', () => {
+    const tierAt = (x: number, y: number) => ((x + y) % 2 ? 4 : 5);
+    for (let x = 10; x < 16; x++) for (let y = 20; y < 26; y++) {
+      const tiers = { n: tierAt(x, y - 1), e: tierAt(x + 1, y), s: tierAt(x, y + 1), w: tierAt(x - 1, y) };
+      const p = composeBlock(at({ tier: tierAt(x, y), x, y, tiers, nb: Array(8).fill('built') }));
+      expect(verticalE(p).length, `E ${x},${y}`).toBeGreaterThan(0);
+      if (tierAt(x, y) >= 4) expect(horizontalS(p).length, `S ${x},${y}`).toBeGreaterThan(0);
+    }
+  });
+
+  it('a skip needs both tiles across the edge to be built and tier 5+', () => {
+    for (let x = 0; x < 64; x++) {
+      if (!skipsStreet('col', x, 3, 5, 5)) continue;
+      expect(skipsStreet('col', x, 3, 5, 4), `x ${x}`).toBe(false);
+      expect(skipsStreet('col', x, 3, 4, 5), `x ${x}`).toBe(false);
+    }
   });
 
   it('winding: at tiers 0-4, at least half of the east streets have two or more distinct x-offsets along their length', () => {
@@ -352,17 +376,20 @@ describe('varied city blocks: streets', () => {
   it('a skipped edge is never drawn over, and every returned street point still lies on a street', () => {
     for (let tier = 5; tier <= 7; tier++) {
       const side = streetFor(tier).w;
-      for (const x of Array.from({ length: 200 }, (_, k) => k).filter((k) => skipsStreet('col', k, 0, tier)).slice(0, 4)) {
-        const p = composeBlock(at({ tier, x, y: 0, nb: Array(8).fill('built') }));
-        for (let h = 0; h < 64; h++) for (const t of [0, 0.3, 0.7]) for (const lane of [true, false]) {
-          const pt = streetPoint(p, h, t, lane);
-          expect(pt, `tier ${tier} ${x}`).not.toBeNull();
-          const onStreet = p.streets.some((s) => pt!.x >= s.x && pt!.x < s.x + s.w && pt!.y >= s.y && pt!.y < s.y + s.h);
-          expect(onStreet, `tier ${tier} ${x} point off street`).toBe(true);
-          // the joined area: the east band above the south street
-          expect(pt!.x >= 32 - side && pt!.y < 32 - side, `tier ${tier} ${x} point in joined area`).toBe(false);
+      for (const x of Array.from({ length: 200 }, (_, k) => k).filter((k) => skipsStreet('col', k, 0, tier)).slice(0, 3))
+        for (const y of [0, 3, 7, 20]) {
+          const p = composeBlock(at({ tier, x, y, nb: Array(8).fill('built') }));
+          if (!p.streets.length) continue; // both edges skipped: no street, so no point
+          for (let h = 0; h < 64; h++) for (const t of [0, 0.3, 0.7]) for (const lane of [true, false]) {
+            const pt = streetPoint(p, h, t, lane);
+            expect(pt, `tier ${tier} ${x},${y}`).not.toBeNull();
+            // both checks always run: the joined area is the east band above the south street, tested on its own
+            const onStreet = p.streets.some((s) => pt!.x >= s.x && pt!.x < s.x + s.w && pt!.y >= s.y && pt!.y < s.y + s.h);
+            const inJoined = pt!.x >= 32 - side && pt!.y < 32 - side;
+            expect(onStreet, `tier ${tier} ${x},${y} point off street`).toBe(true);
+            expect(inJoined, `tier ${tier} ${x},${y} point in joined area`).toBe(false);
+          }
         }
-      }
     }
   });
 
@@ -377,7 +404,7 @@ describe('varied city blocks: streets', () => {
     let checked = 0;
     for (const [key, base] of Object.entries(fixture)) {
       const [name, tier, cfg] = key.split('|');
-      for (const x of xs) for (const y of [0, 1]) for (const h of [0, 1]) {
+      for (const x of xs) for (const y of [0, 1]) for (let h = 0; h < 16; h++) {
         const plan = composeBlock({ b: B[name as keyof typeof B], tier: Number(tier), band: 'city', nb: nbFor[cfg], road: 0, h, x, y });
         const main = plan.lots.find((l) => l.mapSprite);
         if (!main) continue;
