@@ -1,0 +1,10 @@
+command: node (summary of ab-run{1..3}-{base,head}.txt; tier-bench desktop --gpu, BENCH_QUALITY=high, interleaved)
+metric: work p95 (ms) per tier, tier-bench desktop --gpu, BENCH_QUALITY=high; paired by run (head minus base)
+run 1: base far 5 mid 24 close 8.4 (draw 6.2) | head far 5.5 mid 22 close 7.4 (draw 5.7) | diff far 0.5 mid -2.0 close -1.0 close-draw -0.5
+renderer(base) ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Laptop GPU (0x000024D quality high | renderer(head) ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Laptop GPU (0x000024D
+run 2: base far 5.8 mid 21.3 close 9.3 (draw 7.3) | head far 5.4 mid 23.3 close 7.6 (draw 5.8) | diff far -0.4 mid 2.0 close -1.7 close-draw -1.5
+run 3: base far 6.2 mid 24.5 close 7.1 (draw 5.3) | head far 6.2 mid 23.2 close 7.8 (draw 5.5) | diff far 0.0 mid -1.3 close 0.7 close-draw 0.2
+far: paired diffs 0.5, -0.4, 0.0 mean 0.03
+mid: paired diffs -2.0, 2.0, -1.3 mean -0.43
+close: paired diffs -1.0, -1.7, 0.7 mean -0.67
+close_draw: paired diffs -0.5, -1.5, 0.2 mean -0.60

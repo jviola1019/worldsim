@@ -1,0 +1,2 @@
+shot=mid tile=8.6 sha256=b5dddcc8f485212c5c285afb432e1a294ea8c0ca06b2f657c5ae0300d9b6a275 file=C:\Users\jviol\Downloads\worldsim\docs\images\art\style\shade-vegetation\after-era3-mid.png
+shot=close tile=25.2 sha256=d283489a813f1c255ed08355098c5460ffd9112d1988d57e20b35a9e6deb3ea6 file=C:\Users\jviol\Downloads\worldsim\docs\images\art\style\shade-vegetation\after-era3-close.png

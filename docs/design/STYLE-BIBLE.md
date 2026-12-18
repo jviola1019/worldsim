@@ -17,9 +17,10 @@ Round 11, Foundations. This page is the rule set for every pixel-art sprite and 
   - the length grows with the sprite's body height: `castShadowLen(heightPx)` gives 2 px at most 12 px tall, 6 px at least
     40 px tall, linear and rounded in between (for example 4 px at 26 px). A housing sprite's cast is that length, plus or
     minus 1 px, down and right;
-  - trees cast round shadows, drawn by hand in the sprite grid. Nothing is blurred.
-- **Hard pixel shadows** (`SHADOW_KEY`, 2 px at the close tier) remain only on terrain until its layer 1b slice (slice 4)
-  converts them; the last slice removes the key. Housing, civic and industry sprites use the soft cast.
+  - trees cast round shadows, dithered ellipses (see Vegetation shading below). Nothing is blurred.
+- **No hard shadow.** The 2 px hard shadow (`SHADOW_KEY`) was removed in style pass slice 4. Every close sprite (housing,
+  civic, commerce, industry, terrain and vegetation) uses the soft cast only. A sprite that still uses the old key fails
+  `lintCloseSprite` as an unknown palette key.
 - **Hand shading** (style pass layer 1b): every sprite is shaded by hand, not by a lighting pass. A lit face is one
   ramp step lighter than its face mid shade, a shaded face one step darker. Each sprite has a one-pixel highlight on
   its lit ridge or eave (an outline row cannot carry a highlight, so the eave highlight is the lit roof-plane cell
@@ -29,9 +30,12 @@ Round 11, Foundations. This page is the rule set for every pixel-art sprite and 
   cast. Their walls are lit on the left column and shaded on the right; the entrance stops one row above the foot (a
   sill), so the contact band is wall, not door.
   Industry sprites (slice 3) use the soft cast too. Their face keys are declared per material (`SHADED_MATS`: iron, steel
-  and olive are their own ramps), and no key stands for two materials. Glazing is the industry glass key `ɠ`, one step
-  darker than the pane, and it appears only inside a reveal (a window opening takes its host's deep key on its top row and
-  left column). Outline cells of the silhouette are outline keys (lint: `outlineKeys()`); a door's transom is the outline
+  and olive are their own ramps), and no key stands for two materials. Glazing is the industry glass key `ɠ`. A window
+  reveal (the top row and left column of an opening) takes its host wall's recess key only if that key is darker than the
+  pane; otherwise, and for hostless openings, it takes the industry glass recess `ă` (one step darker than `ɠ`, its own key).
+  Barn, snow and thatch walls (slice 3, `SHADED_MATS` in `close_civic.ts`) each have their own ramp: barn walls `Ć` (step 2)
+  with lit `ā`, shade `ć` and outline `Ā`; snow walls `Ŵ` with lit `7`, shade `5` and outline `Ă`; thatch walls `Ɵ` with lit `+`,
+  shade `&` and outline `Φ`. Outline cells of the silhouette are outline keys (lint: `outlineKeys()`); a door's transom is the outline
   key of its material, so the silhouette stays closed. Tests: `tests/rendering/sprites.test.ts` (industry block) and
   `tests/rendering/closeArt.test.ts` (industry entrance and edge tests).
 - **Terrain shading** (style pass 1b-T): mountain and hill sprites use the same rule. A face cell with no opaque cell
@@ -44,6 +48,12 @@ Round 11, Foundations. This page is the rule set for every pixel-art sprite and 
   under an opaque base cell. The sprite grows one row and keeps its anchor. Code: `slope()` and `skirt()` in
   `art/terrain.ts`; tests:
   `tests/rendering/terrainSlope.test.ts`.
+- **Vegetation shading** (style pass layer 1b, slice 4): every `veg.*` sprite has a lit step on its top-left edge (one ramp
+  step above its face), a dark step on its bottom-right edge (one step below), a contact row on the ground line, and a round
+  see-through cast: a dithered `SHADOW_SOFT_KEY` ellipse that reaches `castShadowLen(bodyHeight)` px down and right of the body.
+  The sprite grows by that length and keeps its anchor. The faces are declared in `VEG_FACES` (`art/vegetation.ts`), and the
+  tests are in `tests/rendering/vegetation.test.ts`. A face at ramp step 1 (the pines and mangrove) has its outline key as its
+  dark step, the one exception to the rule that the dark step is not the outline.
 - **Air objects** (birds, flags, lamps raised high, kites) get a soft ground shadow. It is a flat, dark ellipse below the object. It is not a hard offset.
 - Do not use blur or gradients. Shade with ramp steps only.
 
