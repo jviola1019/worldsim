@@ -1,0 +1,5 @@
+shot=mid tile=8.6 sha256=c625fe5f7f87f8e8c0d57e79d619bf9dd83f69b74970763bbdd09f7a4a1d1648 file=C:\Users\jviol\Downloads\worldsim\docs\images\art\style\era-swaps\after-era10-mid.png
+shot=close tile=25.2 sha256=67b1cb76e8d3ee8d17b89bb25eced50f5557a45907647b87aa92e064675484c6 file=C:\Users\jviol\Downloads\worldsim\docs\images\art\style\era-swaps\after-era10-close.png
+shot=night file=C:\Users\jviol\Downloads\worldsim\docs\images\art\style\era-swaps\after-era10-night.png (TINTS.night composited, not a game feature)
+shot=fire tile=25.2 sha256=30878a3c77dbcb6df515720122357d46a98c9cd0d4aa207f3abeb3d9f736b7eb file=C:\Users\jviol\Downloads\worldsim\docs\images\art\style\era-swaps\after-era10-fire.png
+shot=damaged tile=25.2 sha256=202d8f959a8c54bf68a2fd8f16c2c4e8afc764057507f33f95eef857a4c12f92 file=C:\Users\jviol\Downloads\worldsim\docs\images\art\style\era-swaps\after-era10-damaged.png

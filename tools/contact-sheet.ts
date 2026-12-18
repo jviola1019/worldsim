@@ -8,6 +8,7 @@
  *   npm run sprites:sheet -- --tint #3a7bd5   (team colour slots tinted with that colour)
  *   npm run sprites:sheet -- --painters       -> docs/images/sprites/painters.png (32-px terrain painters, every terrain x edge masks)
  *   npm run sprites:sheet -- --ground grass   -> a 32-px tile of grass, sand (desert) or snow painted behind each sprite
+ *   npm run sprites:sheet -- --era farmland --match '^(bld\.|bld32\.|lot\.(?!(tree|fence|hedge|car|bench|lamp|fountain|pool|park)\.))' -> building sprites in one era group's swaps (layer 3a)
  *
  * Node only: sprites go through the same DOM-free rasterizer the game atlas
  * uses (src/rendering/art/raster.ts), labels use tools/pixel-font.ts and the
@@ -19,6 +20,7 @@ import { ALL_SPRITES } from '../src/rendering/art/index';
 import { PALETTE, hexToRgb, teamShades } from '../src/rendering/art/palette';
 import { validateSheet } from '../src/rendering/art/types';
 import { rasterizeSprite } from '../src/rendering/art/raster';
+import { ERA_SWAPS, isBuildingSprite, ERA_GROUPS, type EraGroup } from '../src/rendering/art/eraTheme';
 import { drawText, textWidth, FONT_H } from './pixel-font';
 import { encodePng } from './png';
 import { SPORTS_VENUES } from '../src/rendering/art/select';
@@ -36,6 +38,11 @@ const OUT = opt('--out') ?? 'docs/images/sprites/contact-sheet.png';
 const PREFIX = opt('--prefix') ?? '';
 const TINT = opt('--tint');
 const SPLIT = args.includes('--split');
+const ERA = opt('--era') as EraGroup | undefined; // layer 3a: the building sprites in one era group's material swaps
+if (ERA !== undefined && !ERA_GROUPS.includes(ERA)) {
+  console.error(`--era must be one of ${ERA_GROUPS.join(', ')} (got '${ERA}')`);
+  process.exit(1);
+}
 
 const SCALE = Number(opt('--scale') ?? 3); // sprite magnification
 const GROUND = opt('--ground');
@@ -210,7 +217,7 @@ function render(groupIds: string[], out: string): void {
           }
       }
       const top = c.y + PAD + box - spriteH;
-      const img = rasterizeSprite(d, team);
+      const img = rasterizeSprite(d, team, ERA && isBuildingSprite(c.id) ? ERA_SWAPS[ERA] : undefined);
       const frames = Math.min(d.frames.length, 4);
       const fwTotal = frames * d.w * SCALE + (frames - 1) * 6;
       let ox = c.x + Math.floor((c.w - fwTotal) / 2);

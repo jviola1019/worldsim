@@ -1,0 +1,20 @@
+mid run1 base=33 head=26.4 diff=-6.60
+mid run2 base=25.5 head=25.4 diff=-0.10
+mid run3 base=20.5 head=24.5 diff=4.00
+mid run4 base=24.1 head=22.5 diff=-1.60
+mid run5 base=23.8 head=21.2 diff=-2.60
+mid run6 base=21.4 head=23.1 diff=1.70
+mid run7 base=20.7 head=25.6 diff=4.90
+mid run8 base=22 head=22.1 diff=0.10
+mid n=8 work p95 base median=23.8 head median=24.5
+mid head-base mean=-0.02 sd=3.70 95% CI [-3.12, 3.07] (t=2.365)
+close run1 base=15.4 head=8.5 diff=-6.90
+close run2 base=8.3 head=19.6 diff=11.30
+close run3 base=11.7 head=8.7 diff=-3.00
+close run4 base=9.5 head=6.5 diff=-3.00
+close run5 base=9.7 head=6.5 diff=-3.20
+close run6 base=11.6 head=11.2 diff=-0.40
+close run7 base=7.7 head=10 diff=2.30
+close run8 base=9.6 head=8.3 diff=-1.30
+close n=8 work p95 base median=9.7 head median=8.7
+close head-base mean=-0.52 sd=5.46 95% CI [-5.09, 4.04] (t=2.365)

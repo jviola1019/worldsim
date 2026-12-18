@@ -1,0 +1,146 @@
+﻿
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/atlasEra.test.ts (4 tests | 3 failed) 310ms
+   ❯ rasterizeSprite with a group swap (layer 3a) (1)
+     × uses the swapped hex for a swapped key and leaves the other keys alone 28ms
+   ❯ Atlas.get keyed by era group (layer 3a) (3)
+     × gives a building a different raster for wild and future 162ms
+     × keeps the variant cache bounded: 8 groups x 3 colours give 24 entries, and repeats add none 49ms
+ ❯ tests/rendering/eraTheme.test.ts (12 tests | 3 failed) 261ms
+   ❯ era material swaps (layer 3a): tables (6)
+     × has a swap record for every group, and the wild group is the identity (no swaps) 15ms
+     × every non-wild group swaps every key of the materials its theme names 1ms
+   ❯ era material swaps (layer 3a): scope (2)
+     × swaps building sprites only (bld.*, bld32.*, the building lots), never terrain, nature, units or fx 2ms
+node.exe : 
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/atlasEra.test.ts > rasterizeSprite with a group swap (layer 3a) > uses the swapped hex for a 
+swapped key and leaves the other keys alone
+AssertionError: expected Uint8ClampedArray[ 0, 0, 0, 0, …(335) ] to not deeply equal Uint8ClampedArray[ 0, 0, 0, 0, 
+…(335) ]
+
+Compared values have no visual difference.
+
+ ❯ tests/rendering/atlasEra.test.ts:38:29
+     36|     const base = rasterizeSprite(ALL_SPRITES[id]);
+     37|     const future = rasterizeSprite(ALL_SPRITES[id], undefined, SWAPS.f…
+     38|     expect(future.data).not.toEqual(base.data);
+       |                             ^
+     39|     expect(rasterizeSprite(ALL_SPRITES[id], undefined, SWAPS.wild).dat…
+     40|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  tests/rendering/atlasEra.test.ts > Atlas.get keyed by era group (layer 3a) > gives a building a different 
+raster for wild and future
+AssertionError: expected { width: 8, height: 11, …(2) } not to be { width: 8, height: 11, …(2) } // Object.is equality
+
+Compared values have no visual difference.
+
+ ❯ tests/rendering/atlasEra.test.ts:49:31
+     47|     const wild = atlas.get(id, undefined, false, 'wild')!;
+     48|     const future = atlas.get(id, undefined, false, 'future')!;
+     49|     expect(future.canvas).not.toBe(wild.canvas);
+       |                               ^
+     50|     expect((future.canvas as any).px).not.toEqual((wild.canvas as any)…
+     51|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  tests/rendering/atlasEra.test.ts > Atlas.get keyed by era group (layer 3a) > keeps the variant cache bounded: 8 
+groups x 3 colours give 24 entries, and repeats add none
+AssertionError: expected 3 to be 24 // Object.is equality
+
+- Expected
++ Received
+
+- 24
++ 3
+
+ ❯ tests/rendering/atlasEra.test.ts:64:19
+     62|     expect((atlas as any).tinted.size).toBe(first);
+     63|     expect(first).toBeLessThanOrEqual(24);
+     64|     expect(first).toBe(24);
+       |                   ^
+     65|   });
+     66|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  tests/rendering/eraTheme.test.ts > era material swaps (layer 3a): tables > has a swap record for every group, 
+and the wild group is the identity (no swaps)
+AssertionError: expected [] to deeply equal [ 'classical', 'digital', …(6) ]
+
+- Expected
++ Received
+
+- [
+-   "classical",
+-   "digital",
+-   "farmland",
+-   "future",
+-   "industrial",
+-   "medieval",
+-   "modern",
+-   "wild",
+- ]
++ []
+
+ ❯ tests/rendering/eraTheme.test.ts:74:39
+     72| describe('era material swaps (layer 3a): tables', () => {
+     73|   it('has a swap record for every group, and the wild group is the ide…
+     74|     expect(Object.keys(SWAPS).sort()).toEqual([...ET.ERA_GROUPS].sort(…
+       |                                       ^
+     75|     expect(SWAPS.wild).toEqual({});
+     76|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  tests/rendering/eraTheme.test.ts > era material swaps (layer 3a): tables > every non-wild group swaps every key 
+of the materials its theme names
+AssertionError: farmland names stone but it has no step keys: expected 0 to be greater than 0
+ ❯ tests/rendering/eraTheme.test.ts:82:72
+     80|       for (const m of THEME_NAMED[g]) {
+     81|         const keys = Object.values(STEP_KEYS[m] ?? {}).flat();
+     82|         expect(keys.length, `${g} names ${m} but it has no step keys`)…
+       |                                                                        ^
+     83|         for (const k of keys) expect(SWAPS[g]?.[k], `${g} swaps ${m} k…
+     84|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  tests/rendering/eraTheme.test.ts > era material swaps (layer 3a): scope > swaps building sprites only (bld.*, 
+bld32.*, the building lots), never terrain, nature, units or fx
+AssertionError: expected 'missing' to be true // Object.is equality
+
+- Expected:
+true
+
++ Received:
+"missing"
+
+ ❯ tests/rendering/eraTheme.test.ts:139:39
+    137| describe('era material swaps (layer 3a): scope', () => {
+    138|   it('swaps building sprites only (bld.*, bld32.*, the building lots),…
+    139|     expect(isBuilding('bld.HOUSE.1')).toBe(true);
+       |                                       ^
+    140|     expect(isBuilding('bld32.FIRE_STATION.5.front')).toBe(true);
+    141|     expect(isBuilding('lot.house.a.0')).toBe(true);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  6 failed | 10 passed (16)
+   Start at  05:14:26
+   Duration  1.78s (transform 39%, import 35%, tests 24%, worker 1%)
+
+EXIT=1 (RED run: 6 failed, 10 passed of 16 in the two new files; see the failing assertions above)

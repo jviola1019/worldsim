@@ -1,0 +1,112 @@
+{"era":3,"worldMs":22884,"year":60,"civs":8,"buildings":1889,"groupsPresent":["farmland"],"baseVariants":119,"headVariants":156,"headGroupVariants":156,"rasterBase":{"n":119,"medianMs":0.013100000000122236,"meanMs":0.019505882352836842},"rasterHeadGroupOnly":{"n":156,"medianMs":0.014600000002246816,"meanMs":0.022665384615510657},"glBase":{"rects":1363,"pages":1,"mebibytes":16,"packedPx":295370},"glHead":{"rects":1400,"pages":1,"mebibytes":16,"packedPx":302062}}
+{"era":6,"worldMs":28553,"year":60,"civs":8,"buildings":7277,"groupsPresent":["medieval","industrial"],"baseVariants":237,"headVariants":334,"headGroupVariants":334,"rasterBase":{"n":237,"medianMs":0.012600000001839362,"meanMs":0.016593670885973584},"rasterHeadGroupOnly":{"n":334,"medianMs":0.015400000003864989,"meanMs":0.021338023952257083},"glBase":{"rects":1481,"pages":1,"mebibytes":16,"packedPx":310018},"glHead":{"rects":1578,"pages":1,"mebibytes":16,"packedPx":331230}}
+{"era":10,"worldMs":38508,"year":60,"civs":8,"buildings":10758,"groupsPresent":["modern"],"baseVariants":355,"headVariants":436,"headGroupVariants":436,"rasterBase":{"n":355,"medianMs":0.014299999995273538,"meanMs":0.01952788732436807},"rasterHeadGroupOnly":{"n":436,"medianMs":0.014899999994668178,"meanMs":0.02100573394513249},"glBase":{"rects":1599,"pages":1,"mebibytes":16,"packedPx":330808},"glHead":{"rects":1680,"pages":1,"mebibytes":16,"packedPx":349824}}
+{
+  "size": 256,
+  "years": 60,
+  "sprites": 1244,
+  "era3": {
+    "worldMs": 22884,
+    "year": 60,
+    "civs": 8,
+    "buildings": 1889,
+    "groupsPresent": [
+      "farmland"
+    ],
+    "baseVariants": 119,
+    "headVariants": 156,
+    "headGroupVariants": 156,
+    "rasterBase": {
+      "n": 119,
+      "medianMs": 0.013100000000122236,
+      "meanMs": 0.019505882352836842
+    },
+    "rasterHeadGroupOnly": {
+      "n": 156,
+      "medianMs": 0.014600000002246816,
+      "meanMs": 0.022665384615510657
+    },
+    "glBase": {
+      "rects": 1363,
+      "pages": 1,
+      "mebibytes": 16,
+      "packedPx": 295370
+    },
+    "glHead": {
+      "rects": 1400,
+      "pages": 1,
+      "mebibytes": 16,
+      "packedPx": 302062
+    }
+  },
+  "era6": {
+    "worldMs": 28553,
+    "year": 60,
+    "civs": 8,
+    "buildings": 7277,
+    "groupsPresent": [
+      "medieval",
+      "industrial"
+    ],
+    "baseVariants": 237,
+    "headVariants": 334,
+    "headGroupVariants": 334,
+    "rasterBase": {
+      "n": 237,
+      "medianMs": 0.012600000001839362,
+      "meanMs": 0.016593670885973584
+    },
+    "rasterHeadGroupOnly": {
+      "n": 334,
+      "medianMs": 0.015400000003864989,
+      "meanMs": 0.021338023952257083
+    },
+    "glBase": {
+      "rects": 1481,
+      "pages": 1,
+      "mebibytes": 16,
+      "packedPx": 310018
+    },
+    "glHead": {
+      "rects": 1578,
+      "pages": 1,
+      "mebibytes": 16,
+      "packedPx": 331230
+    }
+  },
+  "era10": {
+    "worldMs": 38508,
+    "year": 60,
+    "civs": 8,
+    "buildings": 10758,
+    "groupsPresent": [
+      "modern"
+    ],
+    "baseVariants": 355,
+    "headVariants": 436,
+    "headGroupVariants": 436,
+    "rasterBase": {
+      "n": 355,
+      "medianMs": 0.014299999995273538,
+      "meanMs": 0.01952788732436807
+    },
+    "rasterHeadGroupOnly": {
+      "n": 436,
+      "medianMs": 0.014899999994668178,
+      "meanMs": 0.02100573394513249
+    },
+    "glBase": {
+      "rects": 1599,
+      "pages": 1,
+      "mebibytes": 16,
+      "packedPx": 330808
+    },
+    "glHead": {
+      "rects": 1680,
+      "pages": 1,
+      "mebibytes": 16,
+      "packedPx": 349824
+    }
+  }
+}
+MEASURE_EXIT=0
