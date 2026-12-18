@@ -5,6 +5,7 @@
  */
 import { T, isWaterTerrain } from '../world/terrain';
 import type { EraGroup } from './art/eraTheme';
+import { NAT_DIMS } from './art/nature';
 
 /** Variants per nature kind: sprite id nat.<kind>.<variant>, variant 0 to count-1. */
 export const NATURE_VARIANTS: Readonly<Record<string, number>> = {
@@ -48,8 +49,8 @@ const TREE: Partial<Record<number, string>> = {
   [T.SNOW]: 'tree_snow', [T.VOLCANIC]: 'tree_dead', [T.ASH]: 'tree_dead',
 };
 
-/** Ground slots, one per quadrant of the tile (anchor px); a fertile tile fills all four. */
-const SLOTS: readonly (readonly [number, number])[] = [[8, 9], [23, 11], [10, 24], [24, 26]];
+/** Ground slots, one per quadrant of the tile (anchor px); a fertile tile fills all four. Each is jittered across its quadrant. */
+const SLOTS: readonly (readonly [number, number])[] = [[9, 10], [23, 11], [10, 23], [22, 24]];
 
 /** A 32-bit mix of the tile hash and a slot index: the scatter's only randomness. */
 function mix(h: number, k: number): number {
@@ -76,16 +77,21 @@ export function natureScatter(
 ): Decor[] {
   if (isWaterTerrain(biome) || biome === T.MOUNTAIN || biome === T.GLACIER) return [];
   const out: Decor[] = [];
-  const put = (kind: string, x: number, y: number, r: number) => {
+  // the point is the body's base; clamp so the sprite and its cast stay inside the tile (review focus 4)
+  const put = (kind: string, x0: number, y0: number, r: number) => {
+    const id = `nat.${kind}.${r % NATURE_VARIANTS[kind]}`;
+    const dim = NAT_DIMS[id];
+    const x = Math.min(Math.max(x0, dim.ax), 32 + dim.ax - dim.w);
+    const y = Math.min(Math.max(y0, dim.h - 1 - dim.lift), 31 - dim.lift);
     if (blocked(x, y)) return;
-    out.push({ id: `nat.${kind}.${r % NATURE_VARIANTS[kind]}`, x, y });
+    out.push({ id, x, y });
   };
   const ground = GROUND[biome] ?? [];
   const slots = Math.min(SLOTS.length, 2 + Math.floor(fertility / 96));
   for (let k = 0; k < slots && ground.length; k++) {
     const r = mix(h, k);
     const [sx, sy] = SLOTS[k];
-    put(ground[(r >>> 8) % ground.length], sx + (r % 5) - 2, sy + ((r >>> 4) % 3) - 1, r >>> 12);
+    put(ground[(r >>> 8) % ground.length], sx + (r % 13) - 6, sy + ((r >>> 4) % 9) - 4, r >>> 12);
   }
   if (trees && TREE[biome]) {
     const r = mix(h, 7);
@@ -108,4 +114,9 @@ export function nearTownOf(m: { w: number; h: number; inBounds(x: number, y: num
       if (m.bld[j] && m.settle[j]) return true;
     }
   return false;
+}
+
+/** Where a decor sprite is drawn: its body base is the point, so the sprite's bottom (its cast) sits `lift` px lower. */
+export function decorAnchor(d: Decor): { x: number; y: number } {
+  return { x: d.x, y: d.y + NAT_DIMS[d.id].lift };
 }

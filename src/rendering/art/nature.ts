@@ -94,5 +94,12 @@ export const NAT_RAW: Readonly<Record<string, readonly string[]>> = Object.fromE
 
 // Shaded with the shifted cast, so each sprite passes lintCloseSprite (the cast is castShadowLen down-right of its body).
 const N: SpriteSheet = {};
-for (const [id, { rows, faces }] of Object.entries(RAW)) N[id] = shadeFaces(S(rows), faces, 'shifted');
+/** Each sprite's drawn size, anchor x and lift: the cast grows the sprite down by `lift` rows under its body base. */
+export const NAT_DIMS: Record<string, { w: number; h: number; ax: number; lift: number }> = {};
+for (const [id, { rows, faces }] of Object.entries(RAW)) {
+  const raw = S(rows);
+  const sh = shadeFaces(raw, faces, 'shifted');
+  N[id] = sh;
+  NAT_DIMS[id] = { w: sh.w, h: sh.h, ax: Math.floor(sh.w / 2), lift: sh.h - raw.h };
+}
 export const NATURE_SPRITES: SpriteSheet = N;

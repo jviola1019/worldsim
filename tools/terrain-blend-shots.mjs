@@ -70,7 +70,8 @@ await page.getByRole('slider', { name: 'Start in era' }).fill(era);
 await page.locator('#wseed').fill(SEED);
 await page.getByRole('button', { name: 'Medium', exact: true }).click();
 await page.getByText('Create world').click();
-await page.getByRole('dialog', { name: /^Start in the/ }).getByRole('button', { name: /^Start in / }).click();
+// era 1 (Prehistoric) is the default start: no "Are you sure?" dialog appears, so the wait is skipped
+if (era !== '1') await page.getByRole('dialog', { name: /^Start in the/ }).getByRole('button', { name: /^Start in / }).click();
 await page.waitForSelector('canvas.canvas', { timeout: 60000 });
 const skip = page.getByText('Skip');
 if (await skip.count()) await skip.click();

@@ -1,0 +1,28 @@
+
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/natureScatter.test.ts (10 tests | 1 failed) 110ms
+   ❯ decor footprint stays inside its own 32 px tile (review focus 4) (1)
+     × every decor sprite with its cast lies inside the tile, for every biome, era group and hash 11ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/natureScatter.test.ts > decor footprint stays inside its own 32 px tile (review focus 4) > every decor sprite with its cast lies inside the tile, for every biome, era group and hash
+TypeError: Cannot read properties of undefined (reading 'nat.bush.1')
+ ❯ tests/rendering/natureScatter.test.ts:81:27
+     79|           for (let h = 0; h < 200; h++)
+     80|             for (const d of natureScatter(biome, 255, group, near, h *…
+     81|               const dim = NAT_DIMS[d.id];
+       |                           ^
+     82|               const a = decorAnchor(d);
+     83|               const left = a.x - dim.ax, right = left + dim.w - 1, top…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 passed (10)
+   Start at  01:12:32
+   Duration  1.17s (import 33%, tests 31%, transform 29%, worker 6%)
+
+EXIT=1

@@ -63,3 +63,26 @@ describe('natureScatter', () => {
     }
   });
 });
+
+// Review focus 4: decor stays on its own tile. The sprite's footprint (body plus cast) is inside the 32 px tile, so it can
+// never be drawn onto a neighbouring lot, street or quay.
+import { NAT_DIMS } from '../../src/rendering/art/nature';
+import { decorAnchor } from '../../src/rendering/natureScatter';
+
+describe('decor footprint stays inside its own 32 px tile (review focus 4)', () => {
+  it('every decor sprite with its cast lies inside the tile, for every biome, era group and hash', () => {
+    const bad: string[] = [];
+    const biomes = [T.GRASS, T.FOREST, T.JUNGLE, T.TAIGA, T.SNOW, T.BEACH, T.SWAMP, T.DESERT, T.HILLS, T.SAVANNA];
+    for (const biome of biomes)
+      for (const group of ['wild', 'farmland', 'modern', 'future'] as const)
+        for (const near of [false, true])
+          for (let h = 0; h < 200; h++)
+            for (const d of natureScatter(biome, 255, group, near, h * 7919 + 3, none, true)) {
+              const dim = NAT_DIMS[d.id];
+              const a = decorAnchor(d);
+              const left = a.x - dim.ax, right = left + dim.w - 1, top = a.y - (dim.h - 1), bottom = a.y;
+              if (left < 0 || top < 0 || right > 31 || bottom > 31) bad.push(`${d.id} at ${d.x},${d.y}: ${left},${top}..${right},${bottom}`);
+            }
+    expect(bad.slice(0, 5)).toEqual([]);
+  });
+});

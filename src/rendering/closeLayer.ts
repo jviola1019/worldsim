@@ -1,7 +1,8 @@
 /**
  * The close layer (round 11 Task 7): at close zoom every tile is drawn at 32 px (CLOSE_PX), not only the city districts.
  * Each 8×8-tile chunk is baked once into a canvas, in this order: the painted ground of every tile (painters/), the
- * nature and building sprites at ×4 (placeholder scale until sub-project 2), then the city blocks of the district tiles
+ * river, road and rail lines, the nature kit's decor at 1:1 (natureScatter.ts, layer 2), the nature and building sprites at
+ * ×4 (placeholder scale until sub-project 2), then the city blocks of the district tiles
  * and the 2×2 landmarks. Chunks are invalidated by the simulation's dirty flags (mapped from 16-tile map chunks), baked
  * a few per frame nearest first (`budget`), and evicted least-recently-used. A chunk that is not ready is skipped, so
  * the mid terrain under it shows. The layer only reads the sim: its variants come from hash3 of the tile coordinates.
@@ -19,6 +20,8 @@ import { drawOps, networkOps, radiationOf, RADIATION_TINT, smogColor, smogOf, ty
 import type { Quality } from './quality';
 import { markPainted } from './gl/canvasVersion';
 import { closeBuildingId, tileFacing } from './art/closeArt';
+import { ERA_GROUPS, tileEraGroup, type EraGroup } from './art/eraTheme';
+import { decorAnchor, natureScatter, nearTownOf, type Decor } from './natureScatter';
 import { BUILDING_KEY_BY_ID } from '../civilizations/buildingTypes';
 import { BUILDINGS } from '../civilizations/buildings';
 
@@ -43,6 +46,10 @@ export interface TileEntry {
   river: number;
   /** A vegetation, mountain or hill sprite on a tile with no building. */
   nature: string | undefined;
+  /** The tile's era group (eraTheme.ts): the owner's, or wild. Enters the bake signature. */
+  era: EraGroup;
+  /** The nature kit's decor on this tile (natureScatter.ts), drawn 1:1 in the 32 px tile after the nature sprite. */
+  decor: Decor[];
   bld: number;
   /** A city district: drawn as its close-up block. */
   city: boolean;
@@ -74,6 +81,11 @@ function natureOf(m: TileMap, vegShown: Uint8Array, i: number, x: number, y: num
   return undefined;
 }
 
+/** A tile the nature kit leaves bare: buildings and city lots, streets and rails, water, and volcano vents. */
+export function decorBlocked(m: TileMap, i: number): boolean {
+  return !!m.bld[i] || isDetailTile(m, i) || m.roadTier(i) > 0 || m.railTier(i) > 0 || isWaterTerrain(m.terrain[i]) || !!(m.hazard[i] & HAZARD.VENT);
+}
+
 /** The tile entries of detail chunk k (fewer on a ragged right or bottom edge). Pure: reads the sim, never mutates it. */
 export function planChunk(sim: Sim, k: number): TileEntry[] {
   const m = sim.w.map;
@@ -85,6 +97,10 @@ export function planChunk(sim: Sim, k: number): TileEntry[] {
       const i = y * m.w + x;
       const city = isDetailTile(m, i);
       const c = city ? blockContext(sim, i) : null;
+      const nature = m.bld[i] ? undefined : natureOf(m, sim.vegShown, i, x, y);
+      // the sim shows trees here (the same look the tree sprites use): the nature kit adds crowns only on those tiles
+      const trees = sim.vegShown[i] >= 2 && !m.fire[i];
+      const decor = nature?.startsWith('mtn.') ? [] : natureScatter(m.terrain[i], m.fert[i], tileEraGroup(sim, i), nearTownOf(m, x, y), hash3(x, y, 13), () => decorBlocked(m, i), trees);
       out.push({
         i,
         x,
@@ -93,7 +109,9 @@ export function planChunk(sim: Sim, k: number): TileEntry[] {
         edge: neighbourMask(m.terrain, m.w, m.h, x, y),
         variant: hash3(x, y, VARIANT_SEED) % VARIANTS,
         river: m.isLand(i) ? riverLevel(m.river[i]) : 0,
-        nature: m.bld[i] ? undefined : natureOf(m, sim.vegShown, i, x, y),
+        nature,
+        era: tileEraGroup(sim, i),
+        decor,
         bld: m.bld[i],
         city,
         blockSig: c ? blockSignature(c) : 0,
@@ -114,6 +132,8 @@ export function planSignature(es: readonly TileEntry[]): number {
     mix(e.terrain); mix(e.edge.mask); for (const u of e.edge.across) mix(u === null ? 0 : u + 1); mix(e.variant); mix(e.river); mix(e.bld); mix(e.blockSig); mix(e.city ? 1 : 0);
     mix(e.road); mix(e.rail); mix(e.smog); mix(e.rad ? 1 : 0);
     if (e.nature) for (let c = 0; c < e.nature.length; c++) mix(e.nature.charCodeAt(c));
+    mix(ERA_GROUPS.indexOf(e.era));
+    for (const d of e.decor) { for (let c = 0; c < d.id.length; c++) mix(d.id.charCodeAt(c)); mix(d.x); mix(d.y); }
     mix(0x100); // separates one tile's fields from the next
   }
   return h >>> 0;
@@ -304,6 +324,7 @@ export class CloseLayer {
     // 2. nature, then the buildings that are not city blocks (the 2×2 parts are drawn with their anchor)
     for (const e of es) {
       const ox = (e.x - x0) * CLOSE_PX, oy = (e.y - y0) * CLOSE_PX + DPAD;
+      for (const d of e.decor) { const a = decorAnchor(d); this.atlas.draw(ctx, d.id, ox + a.x, oy + a.y); } // the nature kit's scatter (layer 2)
       if (e.nature) this.stamp(ctx, e.nature, undefined, false, ox, oy);
       else if (e.bld && !e.city && !(m.bldFlags[e.i] & BLDF.PART)) {
         // a hand-drawn 32×32 (+16) grid at 1:1 when the atlas has one; the 2-tile types keep today's sprite

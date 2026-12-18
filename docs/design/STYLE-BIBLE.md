@@ -54,6 +54,13 @@ Round 11, Foundations. This page is the rule set for every pixel-art sprite and 
   The sprite grows by that length and keeps its anchor. The faces are declared in `VEG_FACES` (`art/vegetation.ts`), and the
   tests are in `tests/rendering/vegetation.test.ts`. Every declared face sits at ramp step 2 or 3, so its dark step is step 1 or more;
   the outline is never a dark step (ruling d, fix round 1: no exception).
+- **Nature kit** (style pass layer 2, `art/nature.ts`, `nat.*`): round crowns, bushes, rocks, flowers, reeds, a pond, mushrooms,
+  a cactus, orchards, hedgerows, fields, avenue trees, planters and a crystal. Each is shaded like the vegetation (lit and dark
+  steps, outline never dark, a contact band). Its cast is the body shifted down and right by `castShadowLen`, half-alpha
+  `SHADOW_SOFT_KEY`, not dithered: the close lint needs about 75 % of that shifted cast, so a dithered round shadow would fail it.
+  Shadows stay round because the shifted crown is round. The body base is the decor point; the sprite's cast reaches
+  `lift` px below it and the whole footprint stays inside the 32 px tile (`NAT_DIMS`, `natureScatter`'s clamp).
+  Crystal uses the glass ramp (the palette has no crystal ramp keys). The pond uses one new key, `ŉ`.
 - **Air objects** (birds, flags, lamps raised high, kites) get a soft ground shadow. It is a flat, dark ellipse below the object. It is not a hard offset.
 - Do not use blur or gradients. Shade with ramp steps only.
 

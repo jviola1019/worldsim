@@ -1,0 +1,10 @@
+
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  01:23:00
+   Duration  4.32s (transform 65%, import 24%, tests 11%, worker 1%)
+
+EXIT=0

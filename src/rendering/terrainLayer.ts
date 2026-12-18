@@ -21,7 +21,9 @@ import type { SportKey } from '../culture/sports';
 import { isDetailTile } from './cityBlocks';
 import { ROAD_COLORS, RADIATION_TINT, drawOps, networkOps, smogColor, type NetOp } from './networks';
 import { ChunkSweep, chunkRect, paintOverview, OVERVIEW_GROW } from './pixelCache';
-import { rebakeAllowed } from './closeLayer';
+import { decorBlocked, rebakeAllowed } from './closeLayer';
+import { ERA_GROUPS, tileEraGroup } from './art/eraTheme';
+import { decorAnchor, natureScatter, nearTownOf } from './natureScatter';
 import type { Quality } from './quality';
 import { markPainted } from './gl/canvasVersion';
 
@@ -32,6 +34,8 @@ const SPORT_VENUE: Record<SportKey, Sport> = {
 };
 
 export const PAD = 24; // overhang padding above each chunk (px)
+/** The nature kit's kinds at mid zoom: the larger ones only (style pass layer 2). */
+const MID_DECOR = /^nat\.(tree_\w+|rock|pond|orchard|field|hedgerow)\./;
 
 
 export class TerrainLayer {
@@ -39,6 +43,10 @@ export class TerrainLayer {
   dirty: Uint8Array;
   /** Per chunk: the render time (ms) of its last bake (Low's rebake wait, rebakeAllowed). */
   private bakedAt: Float64Array;
+  /** Per chunk: the era-group signature at its last bake (a nation's era change rebuilds the mid chunk, layer 2). */
+  private eraSig: Uint32Array;
+  /** The civ-era stamp at the last era check: the full chunk walk runs only when some nation changed era (cheap per year). */
+  private eraStamp = 0;
   /** Mid-tier coast borders per terrain, by edge code and variant (pixel lists, no canvas per key). */
   private readonly borders: Map<number, ReturnType<typeof midBorder>>[] = Array.from({ length: TERRAIN_COUNT }, () => new Map());
   /** The chunk's border pixels, stamped once per bake (one putImageData, one drawImage). */
@@ -69,6 +77,7 @@ export class TerrainLayer {
     this.chunks = new Array(this.cx * this.cy).fill(null);
     this.dirty = new Uint8Array(this.cx * this.cy).fill(1);
     this.bakedAt = new Float64Array(this.cx * this.cy);
+    this.eraSig = new Uint32Array(this.cx * this.cy);
     this.overview = document.createElement('canvas');
     this.overview.width = m.w;
     this.overview.height = m.h;
@@ -124,6 +133,11 @@ export class TerrainLayer {
   /** Redraw up to `budget` dirty chunks among `wanted` (visible) ones. */
   /** Bakes up to `budget` wanted chunks that are dirty or missing. At Low a baked dirty chunk waits for rebakeAllowed (2026-12-10). */
   refresh(wanted: number[], budget: number, quality: Quality = 'high', nowMs = 0): void {
+    const stamp = this.civEraStamp();
+    if (stamp !== this.eraStamp) {
+      this.eraStamp = stamp;
+      this.eraCheck();
+    }
     let n = 0;
     for (const k of wanted) {
       if (n >= budget) break;
@@ -139,6 +153,29 @@ export class TerrainLayer {
 
   get(k: number): HTMLCanvasElement | null {
     return this.chunks[k];
+  }
+
+  /** A hash of the era groups of chunk k's tiles: it changes when a nation changes era group (style pass layer 2). */
+  private eraSignature(k: number): number {
+    const m = this.sim.w.map;
+    const x0 = (k % this.cx) * CHUNK, y0 = Math.floor(k / this.cx) * CHUNK;
+    let h = 2166136261;
+    for (let y = y0; y < Math.min(m.h, y0 + CHUNK); y++)
+      for (let x = x0; x < Math.min(m.w, x0 + CHUNK); x++) h = Math.imul(h ^ ERA_GROUPS.indexOf(tileEraGroup(this.sim, y * m.w + x)), 16777619);
+    return h >>> 0;
+  }
+
+  /** A hash of every nation's id and era: it moves only when a nation changes era (or a nation appears). */
+  private civEraStamp(): number {
+    let h = 0;
+    for (const c of this.sim.w.civs.values()) h = (Math.imul(h, 31) + c.id * 16 + c.era) | 0;
+    return h;
+  }
+
+  /** Marks a baked chunk dirty when its era signature moved (only when a nation changed era). */
+  private eraCheck(): void {
+    for (let k = 0; k < this.chunks.length; k++)
+      if (this.chunks[k] && this.eraSignature(k) !== this.eraSig[k]) this.dirty[k] = 1;
   }
 
   private alloc(k: number): HTMLCanvasElement {
@@ -206,6 +243,7 @@ export class TerrainLayer {
     const x1 = Math.min(m.w, x0 + CHUNK);
     const y1 = Math.min(m.h, y0 + CHUNK);
     const seed = 7;
+    this.eraSig[k] = this.eraSignature(k);
     this.borderPx.data.fill(0);
     let stamped = false;
     // pass 1: ground
@@ -321,6 +359,11 @@ export class TerrainLayer {
           }
         } else if (look >= 1 && h % 7 === 0 && (m.terrain[i] === T.GRASS || m.terrain[i] === T.SAVANNA)) {
           this.atlas.draw(ctx, 'veg.flowers.0', bx, by);
+        }
+        // the nature kit's larger kinds (trees, rocks, ponds, orchards, fields, hedgerows), at a quarter of the close offsets
+        for (const d of natureScatter(m.terrain[i], m.fert[i], tileEraGroup(this.sim, i), nearTownOf(m, x, y), hash3(x, y, 13), () => decorBlocked(m, i), this.sim.vegShown[i] >= 2 && !m.fire[i])) {
+          if (!MID_DECOR.test(d.id)) continue;
+          this.atlas.draw(ctx, d.id, (x - x0) * TILE + d.x / 4, (y - y0) * TILE + PAD + d.y / 4 + (decorAnchor(d).y - d.y));
         }
       }
     markPainted(c); // the whole chunk was cleared and drawn

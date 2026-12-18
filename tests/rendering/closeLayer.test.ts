@@ -226,3 +226,21 @@ describe('painter keys', () => {
     expect(() => p.get(T.GRASS, NO_EDGE, 3, 3)).not.toThrow();
   });
 });
+
+describe('nature kit in the chunk plan (layer 2)', () => {
+  it('each entry carries its tile era group, and the bake signature changes when that group changes', () => {
+    const sim = world();
+    const m = sim.w.map;
+    const civ = [...sim.w.civs.values()][0];
+    const i = 9 * m.w + 9;
+    m.owner[i] = civ.id;
+    civ.era = 1;
+    const before = planChunk(sim, 9);
+    expect(before.find((e) => e.i === i)!.era).toBe('wild');
+    const sigBefore = planSignature(before);
+    civ.era = 7;
+    const after = planChunk(sim, 9);
+    expect(after.find((e) => e.i === i)!.era).toBe('industrial');
+    expect(planSignature(after)).not.toBe(sigBefore);
+  });
+});
