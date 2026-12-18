@@ -1,0 +1,27 @@
+
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/population/explorers.test.ts (4 tests | 2 skipped) 1141063ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/population/explorers.test.ts > sea trade
+HookTimeoutError: Hook timed out in 900000ms.
+If this is a long-running hook, pass a timeout value as the last argument or configure it globally with "hookTimeout".
+ ❯ tests/population/explorers.test.ts:47:3
+     45| describe('sea trade', () => {
+     46|   const sims: ReturnType<typeof createSimulation>[] = [];
+     47|   beforeAll(() => {
+       |   ^
+     48|     for (let i = 0; i < 6; i++) {
+     49|       const sim = createSimulation(configFor('islands', `audit-islands…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 passed | 2 skipped (4)
+   Start at  15:22:16
+   Duration  1146.25s (tests 100%)
+
+EXIT 1

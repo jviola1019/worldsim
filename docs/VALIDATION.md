@@ -2520,6 +2520,46 @@ For the three rows marked over 3 ms the 95 % upper bound is over the gate, so th
 - Real phone frame times (pending).
 - The name of the one expected full-vitest fail (the committed evidence records the count, not the name).
 
+### Final-review fix wave (2026-12-18; base `2aa43cf`; review `.superpowers/sdd/2026-12-16-style-pass/final-review.md`)
+
+Commits: `5564e3d` (I1), `8af8584` (I2), `4b6a4e1` (I3 evidence), `cb22063` (ledger guards), `f77025f` (I6), `b3b64a8` (docs: I2 claims, I4, I5, ledger), `b5291e4` (gate evidence). Each code fix was tested red first.
+
+| Finding | Change | Test and evidence |
+|---|---|---|
+| I1: neighbour streets missed when a winding street splits into pieces | `northWestStreets` selects by `axis` (north `h`, west `v`), not by full length | New test "keeps every piece of a jogging neighbour street": red, 0 pieces found where 3 exist; green with `closeArt` and `cityLife` (326 passed) |
+| I2: dressing overhang paints over the block to the north | `dressFits` requires the body's top row at or below row 0 (`BODY_RISE`, over all frames) | New test "no dressing body rises above its own block": red, overhangs such as `dress.lamp.industrial` at 30,1 rising to -8 (the test lists the first 10); green with `cityBlocks`, `dressing` and `closeArt` (374 passed). Sweep (3,200 blocks): 3,614 placements with the rule off, 3,510 on. State hash unchanged. gl-diff rerun, see the gate table |
+| I3: explorers threshold without committed evidence | Raw 36-world output committed in `docs/data/round11/explorers-36/` (28 of 36 real; 29 of 36 neutral; five per-world flips, net one). The threshold stays at 3 of 8. The loosening is recorded here: it was 4 of 8 and is now 3 of 8, the measured value for worlds 0 to 7 | The counting script was a scratch file and was deleted after use, so the output is not reproducible from the repo; the README says so. "(this commit)" removed from the test comment |
+| I4: "no assertion changed" overclaimed | Scoped to Task 12 (VALIDATION §R11 Art, Long-test budgets; STATUS 22). The branch's assertion changes, with reasons: explorers threshold (4 to 3 of 8); cityBlocks organic-town test (grid checks `<= 3`, `<= 2` became `> 3`, `> 2`, the owner's request); cityLife street-share test (64 tiles) and lanes test (widest east piece); painters masked-edge test (ramps stone, soil to stone, grass). Signature-only changes are mechanical | Docs only |
+| I5: evidence that is not committed or is wrong | "with logs" marked git-ignored; `famine.sh` marked not reproducible from the repo; duplicate Diagnosis heading removed; `terrain-blend/README.md` describes the before, fix and after sets (after-* hashes equal fix-* at all eras; the before base commit is not recorded). Task 11: the workshop sprite now uses timber at every tier, an undisclosed visual change; no owner ruling is recorded for it. The only `fix1-full-vitest` citation in the committed docs (dressing fix round 1) resolves to a committed file; no Task 10 round 1 scratch citation was found | Docs only |
+| I6: "~3.3k keys" not measured | Measured with `final-fix/painter-keys.mts`: 3,265 (era 3), 3,276 (era 6), 3,268 (era 10), cap 4,096. The 16 MB figure stays a computed bound | `final-fix/painter-keys.txt` |
+| Ledger: tsc citations | `final-fix/tsc.txt`: EXIT 0, no output. `audits/gate-tsc.txt` and `condition/fix3/fix3-tsc.txt` are 0 bytes and are now marked as not evidence. The dressing and new-buildings tsc files record `EXIT 0` and `TSC_EXIT=0` | Docs |
+| Ledger: fire and police "read weaker" | Labelled an owner-review judgement (STATUS 18); no committed crop or measurement backs it | Docs |
+| Varied city blocks: non-vacuity | "a skip needs both tiles" and "no new dead ends" now count their cases and assert the count is above zero. Continuity and fit already had count guards. The checkerboard test covers every corner unconditionally. The fit test title is accurate (`skipXs` returns skipped columns) | `cb22063`; `cityBlocks.test.ts` 52 passed |
+| Cheap minors | STATUS 20 headline "0 at every checkpoint y25 to y300"; STATUS 21 "painter cache"; `dressFits` JSDoc on the function (M7); STYLE-BIBLE anchor is `floor(extent / 2)` with the soft cast counted; e2e rows note that the exit code is not captured; closeTier draw +0.8 ms is the unrounded mean (the rounded table gives +0.9) | Docs and `closeLayer.ts` comment |
+| Not done (by the brief) | M1 to M6, M8 to M11 and the fix-if-cheap test polish | Recorded in the review |
+
+**New measurement from the I2 fix (not a finding in the review).** Of the 3,510 dressing placements in the sweep, 926 have body cells inside their own block's lot rectangles (7,136 cells; `final-fix/dressing-lot-overlap.txt`). That is inside the block, where dressing draws before the lots, so the lot's opaque pixels (doors included) cover it. No test pins that. The overlap is kept, not changed.
+
+**Dressing shots.** The I2 change moves some dressing, so the committed dressing shots (`art/style/dressing/`) predate it. The gl-diff rerun below checks Canvas against WebGL for the current layout; it does not re-render the committed shots.
+
+Gate (2026-12-18, final fix wave; all evidence in `docs/data/round11/art/gate/final-fix/`):
+
+| Gate | Command | Result |
+|---|---|---|
+| tsc | `npx tsc --noEmit` | EXIT 0, no output (`tsc.txt`) |
+| build | `npm run build` | EXIT 0, built in 1.97 s (`build.txt`) |
+| state hash | `npx tsx scripts/state-hash.ts` | `acd2924caba1e00a / 33112eb57fcb1004 / 46ab418b0085daf6`, unchanged (`state-hash.txt`) |
+| full vitest | `npx vitest run` | **Not green.** 152 of 153 files passed; 1,921 passed, 1 expected fail, 2 skipped. One file failed: `tests/population/explorers.test.ts`, "sea trade" `beforeAll`, HookTimeoutError at 900,000 ms (six 200-year runs). EXIT 1, 1,297.6 s (`vitest.txt`) |
+| explorers file alone | `npx vitest run tests/population/explorers.test.ts` | The same hook timeout. 2 passed, 2 skipped, EXIT 1 (`vitest-explorers-alone.txt`). A CPU load check after the runs read 92 % average with none of this wave's runs active; the cause is not measured. The budget was not changed in this wave |
+| e2e Chromium | `URL=http://localhost:4197/ npm run e2e` (preview on 4197) | 180/180 checks passed, EXIT 0 (`e2e-chromium.txt`) |
+| e2e WebKit | `URL=http://localhost:4197/ BROWSER=webkit npm run e2e` | 180/180 checks passed, EXIT 0 (`e2e-webkit.txt`) |
+| a11y Chromium | `URL=http://localhost:4197/ npm run a11y` | 88/88 passed, EXIT 0 (`a11y-chromium.txt`) |
+| a11y WebKit | `URL=http://localhost:4197/ BROWSER=webkit npm run a11y` | 87/87 passed, EXIT 0 (`a11y-webkit.txt`). An earlier rerun (`art/gate/a11y-webkit-rerun1.txt`) passed 88/88 with a different check list: it has "axe desktop: inspector (settlement)" and "feed (newspaper)", where this run has "feed (broadsheet)" and no inspector check. The check set is not fixed between runs; this is not root-caused |
+| guide facts | `node tools/guide-facts.mjs` | EXIT 0; `public/guide/facts.json` regenerated (test cases 1,271 to 1,273; source lines 52,946 to 52,953) (`guide-facts.txt`) |
+| gl-diff, era 10 | `URL=http://localhost:4197/ node benchmarks/gl-diff.mjs` | Canvas against WebGL: far 0.291 %, mid 0.342 %, close 0.141 %, aurora 0.141 %; all PASS against 0.5 %. The committed pre-fix dressing run read 0.291, 0.342, 0.142, 0.142 (`gl-diff-era10.txt`) |
+
+The vitest gate is not green. The sea-trade `beforeAll` (six 200-year sims) did not finish inside its 900 s budget in the full run, nor when the file ran alone. A CPU load check made after both runs (none of this wave's runs active) read 92 % average, so the other processes on the machine are the likely cause; this is not measured during the runs. The brief's rule (rerun alone) did not clear it, so the budget is for the controller to decide. The rest of the suite passed.
+
 ## §R11 Art: slices, city blocks and the gate (Task 12, 2026-12-18)
 
 Branch `r11-webgl-art`, base `ee6b31d` (WebGL merge). Commits of this section are listed per slice below. Nothing is

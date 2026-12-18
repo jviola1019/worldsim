@@ -1,0 +1,36 @@
+
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+(node:34944) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:37900) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:48676) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ tests/population/explorers.test.ts (4 tests | 2 skipped) 1293250ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/population/explorers.test.ts > sea trade
+HookTimeoutError: Hook timed out in 900000ms.
+If this is a long-running hook, pass a timeout value as the last argument or configure it globally with "hookTimeout".
+ ❯ tests/population/explorers.test.ts:47:3
+     45| describe('sea trade', () => {
+     46|   const sims: ReturnType<typeof createSimulation>[] = [];
+     47|   beforeAll(() => {
+       |   ^
+     48|     for (let i = 0; i < 6; i++) {
+     49|       const sim = createSimulation(configFor('islands', `audit-islands…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 152 passed (153)
+      Tests  1921 passed | 1 expected fail | 2 skipped (1924)
+   Start at  14:59:32
+   Duration  1297.58s (tests 90%, import 9%)
+
+    Isolate  153 workers spawned · ~2.27s startup each (spawn + environment, per file)
+             at least ~20.86s faster with isolate: false — reuses workers across files instead of one per file
+
+EXIT 1
