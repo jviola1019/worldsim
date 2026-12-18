@@ -23,9 +23,16 @@ export function keyRgb(key: string, team?: Readonly<Record<string, string>>): [n
   return c;
 }
 
-/** Rasterize every frame of a sprite into one RGBA strip. */
-export function rasterizeSprite(def: SpriteDef, team?: Readonly<Record<string, string>>): RgbaImage {
+const swapCache = new WeakMap<object, Map<string, [number, number, number]>>();
+
+/** Rasterize every frame of a sprite into one RGBA strip. `swaps` (layer 3a, era material swaps) recolours keys first. */
+export function rasterizeSprite(def: SpriteDef, team?: Readonly<Record<string, string>>, swaps?: Readonly<Partial<Record<string, string>>>): RgbaImage {
   const n = def.frames.length;
+  let over: Map<string, [number, number, number]> | undefined;
+  if (swaps) {
+    over = swapCache.get(swaps);
+    if (!over) swapCache.set(swaps, (over = new Map(Object.entries(swaps).map(([k, hex]) => [k, hexToRgb(hex!)]))));
+  }
   const width = def.w * n;
   const height = def.h;
   const data = new Uint8ClampedArray(width * height * 4);
@@ -36,7 +43,7 @@ export function rasterizeSprite(def: SpriteDef, team?: Readonly<Record<string, s
       for (let x = 0; x < def.w; x++) {
         const ch = row[x];
         if (!ch || ch === '.') continue;
-        const [r, g, b] = def.palette?.[ch] ? hexToRgb(def.palette[ch]) : keyRgb(ch, team);
+        const [r, g, b] = over?.get(ch) ?? (def.palette?.[ch] ? hexToRgb(def.palette[ch]) : keyRgb(ch, team));
         const o = (y * width + f * def.w + x) * 4;
         data[o] = r;
         data[o + 1] = g;

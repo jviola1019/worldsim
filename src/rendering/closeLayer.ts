@@ -351,10 +351,10 @@ export class CloseLayer {
       else if (e.bld && !e.city && !(m.bldFlags[e.i] & BLDF.PART)) {
         // a hand-drawn 32×32 (+16) grid at 1:1 when the atlas has one; the 2-tile types keep today's sprite
         const hand = BUILDINGS[e.bld].footprint === 1 ? closeBuildingId(this.atlas, BUILDING_KEY_BY_ID[e.bld], m.bldFlags[e.i] & BLDF.TIER_MASK, tileFacing(m, e.i)) : null;
-        if (hand) this.atlas.draw(ctx, hand, ox + CLOSE_PX / 2, oy + CLOSE_PX - 1, 0, this.ownerColor(e.i), false, true);
+        if (hand) this.atlas.draw(ctx, hand, ox + CLOSE_PX / 2, oy + CLOSE_PX - 1, 0, this.ownerColor(e.i), false, true, 1, e.era);
         else {
           const id = this.spriteIdFor(e.i);
-          if (id) this.stamp(ctx, id, this.ownerColor(e.i), true, ox, oy);
+          if (id) this.stamp(ctx, id, this.ownerColor(e.i), true, ox, oy, e.era);
         }
       }
     }
@@ -373,8 +373,8 @@ export class CloseLayer {
   }
 
   /** A sprite at ×SPRITE_SCALE, its anchor on the tile's bottom centre (ox, oy is the tile's top left). */
-  private stamp(ctx: CanvasRenderingContext2D, id: string, tint: string | undefined, muted: boolean, ox: number, oy: number): void {
-    const spr = this.atlas.get(id, tint, muted);
+  private stamp(ctx: CanvasRenderingContext2D, id: string, tint: string | undefined, muted: boolean, ox: number, oy: number, group?: EraGroup): void {
+    const spr = this.atlas.get(id, tint, muted, group);
     if (!spr) return;
     ctx.drawImage(spr.canvas, 0, 0, spr.w, spr.h, ox + CLOSE_PX / 2 - spr.ax * SPRITE_SCALE, oy + CLOSE_PX - spr.ay * SPRITE_SCALE, spr.w * SPRITE_SCALE, spr.h * SPRITE_SCALE);
   }

@@ -320,7 +320,7 @@ export class TerrainLayer {
           const tier = m.bldFlags[i] & BLDF.TIER_MASK;
           const id = this.spriteFor(i, x, y, b, key, tier);
           if (id) {
-            const spr = this.atlas.get(id, this.ownerColor(i), true);
+            const spr = this.atlas.get(id, this.ownerColor(i), true, tileEraGroup(this.sim, i));
             if (spr) {
               // multi-tile buildings: anchor at the bottom-center of the footprint
               const ox = spr.fw > 1 ? bx + 4 : bx;

@@ -12,6 +12,7 @@ import { B } from '../../civilizations/buildingTypes';
 import type { Layer, View } from './types';
 import type { DrawSink } from './sink';
 import { frameIdx } from './util';
+import { tileEraGroup } from '../art/eraTheme';
 
 export class AnimatedLayer implements Layer<DrawSink> {
   private vents: number[] = [];
@@ -61,7 +62,7 @@ export class AnimatedLayer implements Layer<DrawSink> {
           const spr = id ? this.atlas.get(id) : undefined;
           if (id && spr && spr.frames > 1) {
             const own = m.owner[i] ? this.sim.w.civs.get(m.owner[i])?.color : undefined;
-            out.sprite(id, x * TILE + 4, y * TILE + 7, frameIdx(view, spr.fps, x + y), own);
+            out.sprite(id, x * TILE + 4, y * TILE + 7, frameIdx(view, spr.fps, x + y), own, false, false, 1, tileEraGroup(this.sim, i));
           }
         }
       }

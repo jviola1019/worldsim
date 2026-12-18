@@ -6,6 +6,7 @@
 import { ALL_SPRITES } from './art/index';
 import type { SpriteDef } from './art/types';
 import { teamShades, mutedTeamShades } from './art/palette';
+import { ERA_SWAPS, isBuildingSprite, type EraGroup } from './art/eraTheme';
 import { rasterizeSprite, type RgbaImage } from './art/raster';
 import { BuildingSpriteIndex, type HousingStyle } from './art/select';
 import { loadOverrides, type OverrideManifest } from './overrides';
@@ -35,8 +36,8 @@ function toCanvas(img: RgbaImage): HTMLCanvasElement {
   return c;
 }
 
-function rasterize(def: SpriteDef, team?: Record<string, string>): HTMLCanvasElement {
-  return toCanvas(rasterizeSprite(def, team));
+function rasterize(def: SpriteDef, team?: Record<string, string>, swaps?: Readonly<Partial<Record<string, string>>>): HTMLCanvasElement {
+  return toCanvas(rasterizeSprite(def, team, swaps));
 }
 
 /** Loads a same-origin override PNG (path already validated by overrides.ts) to RGBA pixels. */
@@ -103,14 +104,21 @@ export class Atlas {
     return this.base.has(id);
   }
 
-  /** A sprite, tinted with a nation's colour; `muted` blends that colour into a neutral material (buildings). */
-  get(id: string, teamColor?: string, muted = false): SpriteImg | undefined {
+  /**
+   * A sprite, tinted with a nation's colour; `muted` blends that colour into a neutral material (buildings). A building
+   * is also keyed by its era group (layer 3a): at most 8 group variants per sprite and colour; wild and non-buildings add none.
+   */
+  get(id: string, teamColor?: string, muted = false, group?: EraGroup): SpriteImg | undefined {
     const b = this.base.get(id);
-    if (!b || !teamColor || !b.team) return b;
-    const key = id + '|' + teamColor + (muted ? '|m' : '');
+    if (!b) return undefined;
+    const team = teamColor && b.team ? teamColor : undefined;
+    const g = group && group !== 'wild' && isBuildingSprite(id) ? group : undefined;
+    if (!team && !g) return b;
+    const key = id + '|' + (team ?? '') + (team && muted ? '|m' : '') + (g ? '|' + g : '');
     let t = this.tinted.get(key);
     if (!t) {
-      t = { ...b, canvas: rasterize(ALL_SPRITES[id], muted ? mutedTeamShades(teamColor) : teamShades(teamColor)) };
+      const shades = team ? (muted ? mutedTeamShades(team) : teamShades(team)) : undefined;
+      t = { ...b, canvas: rasterize(ALL_SPRITES[id], shades, g ? ERA_SWAPS[g] : undefined) };
       this.tinted.set(key, t);
     }
     return t;
@@ -126,17 +134,17 @@ export class Atlas {
   }
 
   /** Draw a sprite frame with its anchor at (x, y) in the current transform. */
-  draw(ctx: CanvasRenderingContext2D, id: string, x: number, y: number, frame = 0, teamColor?: string, flip = false, muted = false, scale = 1): void {
+  draw(ctx: CanvasRenderingContext2D, id: string, x: number, y: number, frame = 0, teamColor?: string, flip = false, muted = false, scale = 1, group?: EraGroup): void {
     if (scale !== 1) {
       // scaled about the anchor point (units at street scale in the close-up)
       ctx.save();
       ctx.translate(x, y);
       ctx.scale(scale, scale);
-      this.draw(ctx, id, 0, 0, frame, teamColor, flip, muted);
+      this.draw(ctx, id, 0, 0, frame, teamColor, flip, muted, 1, group);
       ctx.restore();
       return;
     }
-    const s = this.get(id, teamColor, muted);
+    const s = this.get(id, teamColor, muted, group);
     if (!s) return;
     const f = frame % s.frames;
     if (flip) {
