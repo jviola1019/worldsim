@@ -171,12 +171,12 @@ export function buildNearTownMask(m: NearTownSource): Uint8Array {
   return out;
 }
 
+// shortcut: mask refreshes once per year or on a settlement-count change; upgrade if the lag shows
+const maskCache = new WeakMap<object, { key: string; mask: Uint8Array }>();
 /**
  * The mask for the sim's map, rebuilt once per calendar year or when the settlement count changes. It reads buildings and
  * settlement ids only (no era), so an era change does not rebuild it.
  */
-// shortcut: mask refreshes once per year or on a settlement-count change; upgrade if the lag shows
-const maskCache = new WeakMap<object, { key: string; mask: Uint8Array }>();
 export function nearTownMaskOf(sim: { w: { map: NearTownSource; settlements: { size: number } }; year: number }): Uint8Array {
   const m = sim.w.map;
   const key = `${sim.year}:${sim.w.settlements.size}`;

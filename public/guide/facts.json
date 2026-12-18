@@ -1,21 +1,21 @@
 {
  "generated": "2026-12-18",
  "totals": {
-  "srcFiles": 199,
-  "srcLines": 52611,
-  "testFiles": 148,
-  "testCases": 1234
+  "srcFiles": 200,
+  "srcLines": 52694,
+  "testFiles": 151,
+  "testCases": 1238
  },
  "folders": [
   {
    "name": "rendering",
-   "files": 75,
-   "lines": 25603,
+   "files": 76,
+   "lines": 25686,
    "deps": {
-    "world": 21,
+    "world": 23,
     "civilizations": 19,
-    "sim": 28,
-    "core": 14,
+    "sim": 30,
+    "core": 15,
     "population": 1,
     "ecology": 2,
     "economy": 1,
@@ -834,7 +834,7 @@
   {
    "path": "src/rendering/art/eraTheme.ts",
    "folder": "rendering",
-   "lines": 28,
+   "lines": 38,
    "about": "Era groups (style pass layer 2): the 16 eras fall into 8 groups that theme the look of the land and the art."
   },
   {
@@ -942,7 +942,7 @@
   {
    "path": "src/rendering/closeLayer.ts",
    "folder": "rendering",
-   "lines": 367,
+   "lines": 387,
    "about": "The close layer (round 11 Task 7): at close zoom every tile is drawn at 32 px (CLOSE_PX), not only the city districts."
   },
   {
@@ -1044,7 +1044,7 @@
   {
    "path": "src/rendering/layers/close.ts",
    "folder": "rendering",
-   "lines": 104,
+   "lines": 105,
    "about": "The close layer's draw (round 11 Task 7; was the round 6 city blocks): every visible chunk at 32 px per tile, faded by the timed close tier (tiers.ts), and the city details over the map (chimney smoke, flags)."
   },
   {
@@ -1102,9 +1102,15 @@
    "about": "Helpers shared by the layers (moved from renderer.ts unchanged)."
   },
   {
+   "path": "src/rendering/midDecor.ts",
+   "folder": "rendering",
+   "lines": 67,
+   "about": "The mid tier's decor for one render chunk (style pass layer 2, fix round 2)."
+  },
+  {
    "path": "src/rendering/natureScatter.ts",
    "folder": "rendering",
-   "lines": 190,
+   "lines": 194,
    "about": "The nature kit's scatter (style pass layer 2): which round decor sprites a tile carries, and where, in 32 px close-tile offsets."
   },
   {
@@ -1188,7 +1194,7 @@
   {
    "path": "src/rendering/terrainLayer.ts",
    "folder": "rendering",
-   "lines": 447,
+   "lines": 428,
    "about": "Static world layer, cached per 16x16-tile chunk."
   },
   {
@@ -1956,6 +1962,11 @@
    "about": "Art part 1, Task 1: close-art plumbing."
   },
   {
+   "path": "tests/rendering/closeEraRefresh.test.ts",
+   "cases": 2,
+   "about": "Style pass layer 2, fix round 1 (review focus 3): the close tier refreshes an era-group change every frame, not only at the yearly check."
+  },
+  {
    "path": "tests/rendering/closeLayer.test.ts",
    "cases": 17,
    "about": "Round 11 Foundations, Task 7: the close layer draws every tile at 32 px."
@@ -2031,9 +2042,19 @@
    "about": "Style pass layer 2 (microbench fix, step 3): a mid chunk's decor is stamped once into a cached canvas."
   },
   {
+   "path": "tests/rendering/midFootprint.test.ts",
+   "cases": 1,
+   "about": "Style pass layer 2, fix round 2 (review focus 4, seams): a mid decor sprite never covers a blocked tile (a street, lot, quay, water, building or vent), on its own tile or across a chunk edge."
+  },
+  {
    "path": "tests/rendering/midRamp.test.ts",
    "cases": 9,
    "about": "Round 11 Foundations, Task 8: the mid and far tiers on the style-bible ramps."
+  },
+  {
+   "path": "tests/rendering/midStreetOrder.test.ts",
+   "cases": 1,
+   "about": "Style pass layer 2, fix round 1 (review focus 4): the mid decor stamp is drawn BEFORE the street pass, so a street always paints over a neighbour's crown that reaches into its tile."
   },
   {
    "path": "tests/rendering/nature.test.ts",
@@ -2521,11 +2542,6 @@
    "path": "tools/viewports.mjs",
    "lines": 78,
    "about": "Layout check across device profiles (Chromium emulation, not Safari/physical devices)."
-  },
-  {
-   "path": "benchmarks/_mid-instr.tmp.mjs",
-   "lines": 123,
-   "about": "Frame-time bench per zoom tier (far, mid, close) on a Large (256²) world in era 10, Fast speed then normal."
   },
   {
    "path": "benchmarks/browser-bench.mjs",

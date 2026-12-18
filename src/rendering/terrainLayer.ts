@@ -23,7 +23,7 @@ import { ROAD_COLORS, RADIATION_TINT, drawOps, networkOps, smogColor, type NetOp
 import { ChunkSweep, chunkRect, paintOverview, OVERVIEW_GROW } from './pixelCache';
 import { decorBlocked, rebakeAllowed } from './closeLayer';
 import { ERA_GROUPS, civEraStamp, tileEraGroup } from './art/eraTheme';
-import { decorAnchor, isMidDecor, natureScatter, nearTownMaskOf, noSpotBlocked } from './natureScatter';
+import { midDecorOf } from './midDecor';
 import type { Quality } from './quality';
 import { markPainted } from './gl/canvasVersion';
 
@@ -237,7 +237,6 @@ export class TerrainLayer {
     const x1 = Math.min(m.w, x0 + CHUNK);
     const y1 = Math.min(m.h, y0 + CHUNK);
     const seed = 7;
-    const near = nearTownMaskOf(this.sim);
     this.eraSig[k] = this.eraSignature(k);
     this.borderPx.data.fill(0);
     let stamped = false;
@@ -285,22 +284,10 @@ export class TerrainLayer {
       this.borderCtx.putImageData(this.borderPx, 0, 0);
       ctx.drawImage(this.borderCanvas, 0, PAD);
     }
-    // the mid decor (the nature kit's larger kinds, at a quarter of the close offsets): listed per tile, then stamped once
-    // BEFORE the streets (pass 2), so a street paints over a crown that reaches into its tile (review focus 4).
-    // A tile that pass 3 skips has no decor.
-    const midDecor: { id: string; px: number; py: number }[] = [];
-    for (let y = y0; y < y1; y++)
-      for (let x = x0; x < x1; x++) {
-        const i = y * m.w + x;
-        if (m.bld[i] || TERRAIN[m.terrain[i]].water || m.terrain[i] === T.MOUNTAIN || m.hazard[i] & HAZARD.VENT) continue;
-        if (m.terrain[i] === T.HILLS && hash3(x, y, 11) % 3 === 0) continue;
-        // a blocked tile has no decor (decorBlocked is per tile), so it skips the scatter
-        const blockedTile = decorBlocked(m, i);
-        for (const d of blockedTile ? [] : natureScatter(m.terrain[i], m.fert[i], tileEraGroup(this.sim, i), near[i] === 1, hash3(x, y, 13), noSpotBlocked, this.sim.vegShown[i] >= 2 && !m.fire[i])) {
-          if (!isMidDecor(d.id)) continue;
-          midDecor.push({ id: d.id, px: (x - x0) * TILE + d.x / 4, py: (y - y0) * TILE + PAD + d.y / 4 + (decorAnchor(d).y - d.y) });
-        }
-      }
+    // the mid decor (the nature kit's larger kinds, at a quarter of the close offsets), listed by midDecorOf: a sprite
+    // whose footprint covers a blocked tile is dropped, so no seam or draw order can put a crown over a street (review focus 4).
+    // It is stamped once BEFORE the streets (pass 2), a second layer of protection.
+    const midDecor = midDecorOf(this.sim, k, PAD);
     if (midDecor.length) this.stampMidDecor(c, ctx, k, midDecor);
     // pass 2: rivers, roads, rails (line networks, networks.ts)
     const ops: NetOp[] = [];
