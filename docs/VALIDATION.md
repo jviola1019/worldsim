@@ -2557,21 +2557,30 @@ PowerShell run after the budget commits) and `gate/tsc-fix1.txt` with its exit f
 ### Lint results per slice
 
 The art lint is `lintCloseSprite` (`src/rendering/art/closeArt.ts`) plus the registry lint and the per-slice lint
-tests in `tests/rendering/closeArt.test.ts`. No per-slice lint run output was committed for Tasks 1 to 8, 10 and 11
-or for the city blocks. The committed evidence that these tests pass at the gate commit is the full-suite run
-`gate/vitest-after-run2.txt` (153 files passed, 1,921 passed, 1 expected fail, exit 0). The file list is not in that
-output, so the per-slice mapping below is the test file's own structure:
+tests in `tests/rendering/closeArt.test.ts`. Two committed records exist:
 
-| Slice | Lint test(s) in `tests/rendering/closeArt.test.ts` | Committed per-slice lint output |
+1. **Verbose lint run at the branch head (`gate/lint-verbose.txt`, exit 0, `gate/lint-verbose.exit.txt`).** Command:
+   `npx vitest run tests/rendering/closeArt.test.ts tests/rendering/cityBlocks.test.ts tests/rendering/sprites.test.ts --reporter=verbose`
+   (PowerShell, cwd `C:\Users\jviol\Downloads\worldsim`). Totals: **Test Files 3 passed (3); Tests 416 passed (416)**
+   (`closeArt.test.ts` 315, `cityBlocks.test.ts` 51, `sprites.test.ts` 50). Pass-line ranges below are line numbers in
+   that file. **This is the lint state at the branch head, not at each slice's own commit.** Slices were tested when
+   they were written; the per-slice pass lines here show the tests as they stand now.
+2. **Full-suite run (`gate/vitest-after-run2.txt`, 153 files passed, 1,921 passed, 1 expected fail, exit 0).** This
+   covers every file above and all other tests.
+
+| Slice | Lint tests and pass lines in `gate/lint-verbose.txt` | Note |
 |---|---|---|
-| Task 1 (close-art plumbing; style lint) | `lintCloseSprite` (line 179); `registry: close art passes the style lint and the facing rules` (line 327) | none recorded per slice; covered by the full run |
-| Task 2 (lot homes) | `housing art: every home city_lots generates has a front and a back` (line 356); `rowhouse terrace` (line 392); `housing: every hand-drawn housing sprite uses the soft cast` (line 806) | none recorded per slice; covered by the full run |
-| Task 3 (new building mid sprites) | no close-art lint (mid sprites are in `tests/rendering/sprites.test.ts`) | not applicable |
-| Tasks 4 to 7 (sim effects) | no lint (sim tests only) | not applicable |
-| Task 8 (new buildings, close) | `new buildings: close art has a front and a back for every tier, and the faces differ` (line 496) | none recorded per slice; covered by the full run |
-| Task 10 (civic and commerce) | `civic and commerce: ... each passes the lint` (line 430) | none recorded per slice; covered by the full run |
-| Task 11 (industry, energy, military, transport) | `industry, energy, military, transport and special: ... each passes the lint` (line 602) | none recorded per slice; covered by the full run |
-| City blocks (outdoor full-width lots) | `outdoor sprites fill their full-width main lot` (line 731); `tests/rendering/cityBlocks.test.ts` | none recorded per slice; covered by the full run |
+| Task 1 (close-art plumbing; style lint) | `closeArt` > `lintCloseSprite`: lines 16 to 33 (18 tests, all ✓); `registry: close art passes the style lint and the facing rules`: lines 34 to 41 (4 tests, incl. line 36 "every close-art sprite passes the lint with its site limits", 196 ms) | |
+| Task 2 (lot homes) | `housing art: every home city_lots generates has a front and a back, and the arcology has both facings`: lines 42 to 128 (87 tests); `rowhouse terrace: ...`: lines 129 to 157 (29); `lintCloseSprite: the soft cast`: lines 243 to 248 (6); `housing: every hand-drawn ...` (the soft-cast and front-and-back housing describes, source line 806 and 828): lines 249 to 320 (72 tests); `housing: every composer home id has hand-drawn front and back`: line 321 (1); `sprites.test.ts` > `housing: hand shading ...`: lines 361 to 365 (5, incl. the contact band at line 365) | |
+| Task 3 (new building mid sprites) | `sprites.test.ts` > `sprite atlas registry`: lines 343 to 348 (6: palette validation, no duplicate id, every registered sprite rasterizes every frame non-empty, team colour, families, housing variants). **These tests cover all registered sprites generically (including the mid civic sprites), but no test names the seven new mid sprites or checks their type cues.** The cues were checked by eye (art ledger, Task 3 ruling), not by a test. Only one civic test names a round-11 sprite (`bld32.FIRE_STATION.5`, lines 374 in the civic entrance test). | Partial: generic, not per-type |
+| Tasks 4 to 7 (sim effects) | no close-art lint (sim tests only) | not applicable |
+| Task 8 (new buildings, close) | `closeArt` > `new buildings: close art has a front and a back for every tier, and the faces differ`: lines 180 to 195 (16 tests) | |
+| Task 10 (civic and commerce) | `closeArt` > `civic and commerce: close art has a front and a back for every tier, and each passes the lint`: lines 158 to 179 (22 tests); `sprites.test.ts` > civic hand shading: lines 366 to 377 (12) | |
+| Task 11 (industry, energy, military, transport) | `closeArt` > `industry, energy, military, transport and special: ... each passes the lint`: lines 196 to 241 (46 tests); `sprites.test.ts` > industry hand shading: lines 378 to 398 (15) | |
+| City blocks (outdoor full-width lots, varied lots, street dressing) | `closeArt` > `outdoor sprites fill their full-width main lot`: line 242 (1 test); `cityBlocks.test.ts` > `varied city blocks: streets`: lines 341 to 401 (11); `varied city blocks: lots`: lines 402 to 409 (8); `street dressing`: lines 410 to 419 (10). `cityBlocks.test.ts` is layout and dressing, not a style lint. | |
+
+Per-slice lint results were not recorded as separate runs at each slice's own commit. The table above is the state at
+the branch head.
 
 Where a slice's lint test was red and then green during the work (the fix rounds in the art ledger), the red output is
 in the style-pass folders (for example `docs/data/round11/art/style/shade-civic/green-try7.txt`, which records a red

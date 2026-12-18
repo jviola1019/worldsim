@@ -1,0 +1,425 @@
+﻿
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ✓ tests/rendering/closeArt.test.ts > lotFacing > is front when a street touches the south edge 8ms
+ ✓ tests/rendering/closeArt.test.ts > lotFacing > is back when only the north edge has a street 1ms
+ ✓ tests/rendering/closeArt.test.ts > lotFacing > is front when north and east both have streets (the east street wins) 0ms
+ ✓ tests/rendering/closeArt.test.ts > lotFacing > is front when no street touches the lot 0ms
+ ✓ tests/rendering/closeArt.test.ts > lotFacing > a top-row lot with a city block to the north and no street of its own is back; with no block to the north, front 1ms
+ ✓ tests/rendering/closeArt.test.ts > lotFacing > the west rule changes the outcome: a corner lot touching north and west is front, back without the west block 1ms
+ ✓ tests/rendering/closeArt.test.ts > lotFacing > a footprint-2 anchor is not a composed block, so its plan never shapes a neighbour (the block to its south is not back) 4ms
+ ✓ tests/rendering/closeArt.test.ts > lotFacing > northWestStreets takes only the neighbours' border streets, in this block's coordinates 1ms
+ ✓ tests/rendering/closeArt.test.ts > tileFacing > is back when the only adjacent road is north of the tile, else front 2ms
+ ✓ tests/rendering/closeArt.test.ts > closeLotId and closeBuildingId > closeLotId returns the hand-drawn home for the facing, else the lot sprite id 1ms
+ ✓ tests/rendering/closeArt.test.ts > closeLotId and closeBuildingId > closeBuildingId returns the grid at or below the tier, and null when none exists 1ms
+ ✓ tests/rendering/closeArt.test.ts > closeLotId and closeBuildingId > every building key, tier 0..7 and both facings resolves to a hand-drawn id or to today's sprite 98ms
+ ✓ tests/rendering/closeArt.test.ts > lintCloseSprite > passes a sprite with palette keys, outlines, a 2 px shadow down-right and a bottom-centre anchor 3ms
+ ✓ tests/rendering/closeArt.test.ts > lintCloseSprite > flags a key that is not in the palette 2ms
+ ✓ tests/rendering/closeArt.test.ts > lintCloseSprite > flags an edge pixel that is not an outline or shadow key 1ms
+ ✓ tests/rendering/closeArt.test.ts > lintCloseSprite > accepts a shadow pixel on the edge (the edge rule takes outline or shadow keys) 3ms
+ ✓ tests/rendering/closeArt.test.ts > lintCloseSprite > flags a sprite with no shadow 2ms
+ ✓ tests/rendering/closeArt.test.ts > lintCloseSprite > flags a bare frame: every frame with a body must carry its cast, even when another frame is shadowed 3ms
+ ✓ tests/rendering/closeArt.test.ts > lintCloseSprite > flags a shadow up or left of the body 1ms
+ ✓ tests/rendering/closeArt.test.ts > lintCloseSprite > flags a shadow that is not on the right and bottom silhouette 1ms
+ ✓ tests/rendering/closeArt.test.ts > lintCloseSprite > flags a detached shadow: pieces at the body's corners, not along its right and bottom sides 2ms
+ ✓ tests/rendering/closeArt.test.ts > lintCloseSprite > passes a plinth: a bottom row that protrudes 2 px past the rows above, with its true 2 px cast 2ms
+ ✓ tests/rendering/closeArt.test.ts > lintCloseSprite > passes a notched silhouette (an inset porch) with its true 2 px cast 2ms
+ ✓ tests/rendering/closeArt.test.ts > lintCloseSprite > flags a 1-px-thin shadow along a long edge (coverage under 75 %) 2ms
+ ✓ tests/rendering/closeArt.test.ts > lintCloseSprite > flags a 4 px cast on a 4-row body: the +-1 tolerance allows 1 to 3 px only 1ms
+ ✓ tests/rendering/closeArt.test.ts > lintCloseSprite > flags a sprite over the size limit 2ms
+ ✓ tests/rendering/closeArt.test.ts > lintCloseSprite > flags an anchor that is not bottom centre 2ms
+ ✓ tests/rendering/closeArt.test.ts > lintCloseSprite > flags team keys over 15 % of opaque pixels 1ms
+ ✓ tests/rendering/closeArt.test.ts > lintCloseSprite > flags a back facing that is the front mirrored 1ms
+ ✓ tests/rendering/closeArt.test.ts > lintCloseSprite > the palette is the source of the outline keys, and the shadow key is not an outline key 1ms
+ ✓ tests/rendering/closeArt.test.ts > registry: close art passes the style lint and the facing rules > holds the art ids the slice needs (the hook: Task 2 raises CLOSE_ART_MIN_IDS) 0ms
+ ✓ tests/rendering/closeArt.test.ts > registry: close art passes the style lint and the facing rules > measures the real layout: homes and district main lots have room to draw 0ms
+ ✓ tests/rendering/closeArt.test.ts > registry: close art passes the style lint and the facing rules > every close-art sprite passes the lint with its site limits 196ms
+ ✓ tests/rendering/cityBlocks.test.ts > size bands and amenity shares > bands settlements by population 6ms
+ ✓ tests/rendering/cityBlocks.test.ts > size bands and amenity shares > amenity share rises with size 1ms
+ ✓ tests/rendering/cityBlocks.test.ts > composeBlock > is deterministic, and the hash changes the lots but not the streets 12ms
+ ✓ tests/rendering/cityBlocks.test.ts > composeBlock > leaves open ground between buildings, inside the block, for every residential district and era 255ms
+ ✓ tests/rendering/closeArt.test.ts > registry: close art passes the style lint and the facing rules > no front and back pair is a mirror of the other 3ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > city_lots generates the 34 home lots this slice draws 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.house.a.0 has a front and a back 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.house.a.1 has a front and a back 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.house.a.2 has a front and a back 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.rowhouse.a.0 has a front and a back 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.apartment.a.0 has a front and a back 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.rowhouse.a.1 has a front and a back 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.apartment.a.1 has a front and a back 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.tower.a.0 has a front and a back 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.house.b.0 has a front and a back 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.house.b.1 has a front and a back 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.house.b.2 has a front and a back 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.rowhouse.b.0 has a front and a back 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.apartment.b.0 has a front and a back 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.rowhouse.b.1 has a front and a back 1ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.apartment.b.1 has a front and a back 2ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.tower.b.0 has a front and a back 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.house.c.0 has a front and a back 1ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.house.c.1 has a front and a back 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.house.c.2 has a front and a back 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.rowhouse.c.0 has a front and a back 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.apartment.c.0 has a front and a back 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.rowhouse.c.1 has a front and a back 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.apartment.c.1 has a front and a back 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.tower.c.0 has a front and a back 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.house.d.0 has a front and a back 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.house.d.1 has a front and a back 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.house.d.2 has a front and a back 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.rowhouse.d.0 has a front and a back 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.apartment.d.0 has a front and a back 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.rowhouse.d.1 has a front and a back 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.apartment.d.1 has a front and a back 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.tower.d.0 has a front and a back 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.hut.a.0 has a front and a back 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.hut.a.1 has a front and a back 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.house.a.0: front and back differ in at least 4 cells 1ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.house.a.1: front and back differ in at least 4 cells 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.house.a.2: front and back differ in at least 4 cells 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.rowhouse.a.0: front and back differ in at least 4 cells 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.apartment.a.0: front and back differ in at least 4 cells 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.rowhouse.a.1: front and back differ in at least 4 cells 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.apartment.a.1: front and back differ in at least 4 cells 1ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.tower.a.0: front and back differ in at least 4 cells 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.house.b.0: front and back differ in at least 4 cells 1ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.house.b.1: front and back differ in at least 4 cells 1ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.house.b.2: front and back differ in at least 4 cells 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.rowhouse.b.0: front and back differ in at least 4 cells 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.apartment.b.0: front and back differ in at least 4 cells 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.rowhouse.b.1: front and back differ in at least 4 cells 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.apartment.b.1: front and back differ in at least 4 cells 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.tower.b.0: front and back differ in at least 4 cells 1ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.house.c.0: front and back differ in at least 4 cells 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.house.c.1: front and back differ in at least 4 cells 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.house.c.2: front and back differ in at least 4 cells 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.rowhouse.c.0: front and back differ in at least 4 cells 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.apartment.c.0: front and back differ in at least 4 cells 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.rowhouse.c.1: front and back differ in at least 4 cells 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.apartment.c.1: front and back differ in at least 4 cells 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.tower.c.0: front and back differ in at least 4 cells 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.house.d.0: front and back differ in at least 4 cells 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.house.d.1: front and back differ in at least 4 cells 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.house.d.2: front and back differ in at least 4 cells 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.rowhouse.d.0: front and back differ in at least 4 cells 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.apartment.d.0: front and back differ in at least 4 cells 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.rowhouse.d.1: front and back differ in at least 4 cells 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.apartment.d.1: front and back differ in at least 4 cells 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.tower.d.0: front and back differ in at least 4 cells 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.hut.a.0: front and back differ in at least 4 cells 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.hut.a.1: front and back differ in at least 4 cells 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > bld32.ARCOLOGY.7: front and back differ in at least 4 cells 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.house.a.0 is 8 to 12 px wide, both facings 1ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.house.a.1 is 8 to 12 px wide, both facings 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.house.a.2 is 8 to 12 px wide, both facings 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.house.b.0 is 8 to 12 px wide, both facings 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.house.b.1 is 8 to 12 px wide, both facings 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.house.b.2 is 8 to 12 px wide, both facings 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.house.c.0 is 8 to 12 px wide, both facings 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.house.c.1 is 8 to 12 px wide, both facings 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.house.c.2 is 8 to 12 px wide, both facings 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.house.d.0 is 8 to 12 px wide, both facings 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.house.d.1 is 8 to 12 px wide, both facings 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.house.d.2 is 8 to 12 px wide, both facings 1ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.tower.a.0 is at most 28 px wide, both facings 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.tower.b.0 is at most 28 px wide, both facings 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.tower.c.0 is at most 28 px wide, both facings 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > lot.tower.d.0 is at most 28 px wide, both facings 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing art: every home city_lots generates has a front and a back, and the arcology has both facings > the arcology has a front and a back, within 64 x 64 + 16 0ms
+ ✓ tests/rendering/closeArt.test.ts > rowhouse terrace: full-width eave, one eave line per band, off-centre door, chimney on the party wall > finds the 8 rowhouse front lots (four bands, two variants) 0ms
+ ✓ tests/rendering/closeArt.test.ts > rowhouse terrace: full-width eave, one eave line per band, off-centre door, chimney on the party wall > lot.rowhouse.a.0.front: the eave row spans the whole body width 1ms
+ ✓ tests/rendering/closeArt.test.ts > rowhouse terrace: full-width eave, one eave line per band, off-centre door, chimney on the party wall > lot.rowhouse.a.1.front: the eave row spans the whole body width 0ms
+ ✓ tests/rendering/closeArt.test.ts > rowhouse terrace: full-width eave, one eave line per band, off-centre door, chimney on the party wall > lot.rowhouse.b.0.front: the eave row spans the whole body width 0ms
+ ✓ tests/rendering/closeArt.test.ts > rowhouse terrace: full-width eave, one eave line per band, off-centre door, chimney on the party wall > lot.rowhouse.b.1.front: the eave row spans the whole body width 0ms
+ ✓ tests/rendering/closeArt.test.ts > rowhouse terrace: full-width eave, one eave line per band, off-centre door, chimney on the party wall > lot.rowhouse.c.0.front: the eave row spans the whole body width 0ms
+ ✓ tests/rendering/closeArt.test.ts > rowhouse terrace: full-width eave, one eave line per band, off-centre door, chimney on the party wall > lot.rowhouse.c.1.front: the eave row spans the whole body width 0ms
+ ✓ tests/rendering/closeArt.test.ts > rowhouse terrace: full-width eave, one eave line per band, off-centre door, chimney on the party wall > lot.rowhouse.d.0.front: the eave row spans the whole body width 0ms
+ ✓ tests/rendering/closeArt.test.ts > rowhouse terrace: full-width eave, one eave line per band, off-centre door, chimney on the party wall > lot.rowhouse.d.1.front: the eave row spans the whole body width 0ms
+ ✓ tests/rendering/closeArt.test.ts > rowhouse terrace: full-width eave, one eave line per band, off-centre door, chimney on the party wall > band a: every rowhouse has the same height, so one eave line 0ms
+ ✓ tests/rendering/closeArt.test.ts > rowhouse terrace: full-width eave, one eave line per band, off-centre door, chimney on the party wall > band b: every rowhouse has the same height, so one eave line 0ms
+ ✓ tests/rendering/closeArt.test.ts > rowhouse terrace: full-width eave, one eave line per band, off-centre door, chimney on the party wall > band c: every rowhouse has the same height, so one eave line 0ms
+ ✓ tests/rendering/closeArt.test.ts > rowhouse terrace: full-width eave, one eave line per band, off-centre door, chimney on the party wall > band d: every rowhouse has the same height, so one eave line 0ms
+ ✓ tests/rendering/closeArt.test.ts > rowhouse terrace: full-width eave, one eave line per band, off-centre door, chimney on the party wall > lot.rowhouse.a.0.front: the door is off-centre 1ms
+ ✓ tests/rendering/closeArt.test.ts > rowhouse terrace: full-width eave, one eave line per band, off-centre door, chimney on the party wall > lot.rowhouse.a.1.front: the door is off-centre 2ms
+ ✓ tests/rendering/closeArt.test.ts > rowhouse terrace: full-width eave, one eave line per band, off-centre door, chimney on the party wall > lot.rowhouse.b.0.front: the door is off-centre 0ms
+ ✓ tests/rendering/closeArt.test.ts > rowhouse terrace: full-width eave, one eave line per band, off-centre door, chimney on the party wall > lot.rowhouse.b.1.front: the door is off-centre 0ms
+ ✓ tests/rendering/closeArt.test.ts > rowhouse terrace: full-width eave, one eave line per band, off-centre door, chimney on the party wall > lot.rowhouse.c.0.front: the door is off-centre 0ms
+ ✓ tests/rendering/closeArt.test.ts > rowhouse terrace: full-width eave, one eave line per band, off-centre door, chimney on the party wall > lot.rowhouse.c.1.front: the door is off-centre 0ms
+ ✓ tests/rendering/closeArt.test.ts > rowhouse terrace: full-width eave, one eave line per band, off-centre door, chimney on the party wall > lot.rowhouse.d.0.front: the door is off-centre 0ms
+ ✓ tests/rendering/closeArt.test.ts > rowhouse terrace: full-width eave, one eave line per band, off-centre door, chimney on the party wall > lot.rowhouse.d.1.front: the door is off-centre 0ms
+ ✓ tests/rendering/closeArt.test.ts > rowhouse terrace: full-width eave, one eave line per band, off-centre door, chimney on the party wall > lot.rowhouse.b.0.front (band b or c) has a chimney on the party wall 0ms
+ ✓ tests/rendering/closeArt.test.ts > rowhouse terrace: full-width eave, one eave line per band, off-centre door, chimney on the party wall > lot.rowhouse.b.1.front (band b or c) has a chimney on the party wall 0ms
+ ✓ tests/rendering/closeArt.test.ts > rowhouse terrace: full-width eave, one eave line per band, off-centre door, chimney on the party wall > lot.rowhouse.c.0.front (band b or c) has a chimney on the party wall 0ms
+ ✓ tests/rendering/closeArt.test.ts > rowhouse terrace: full-width eave, one eave line per band, off-centre door, chimney on the party wall > lot.rowhouse.c.1.front (band b or c) has a chimney on the party wall 0ms
+ ✓ tests/rendering/closeArt.test.ts > rowhouse terrace: full-width eave, one eave line per band, off-centre door, chimney on the party wall > lot.rowhouse.a.0.front (band a or d) has no chimney 0ms
+ ✓ tests/rendering/closeArt.test.ts > rowhouse terrace: full-width eave, one eave line per band, off-centre door, chimney on the party wall > lot.rowhouse.a.1.front (band a or d) has no chimney 0ms
+ ✓ tests/rendering/closeArt.test.ts > rowhouse terrace: full-width eave, one eave line per band, off-centre door, chimney on the party wall > lot.rowhouse.d.0.front (band a or d) has no chimney 0ms
+ ✓ tests/rendering/closeArt.test.ts > rowhouse terrace: full-width eave, one eave line per band, off-centre door, chimney on the party wall > lot.rowhouse.d.1.front (band a or d) has no chimney 0ms
+ ✓ tests/rendering/closeArt.test.ts > civic and commerce: close art has a front and a back for every tier, and each passes the lint > the sixteen list 48 tiers between them (96 close sprites: two facings each) 0ms
+ ✓ tests/rendering/closeArt.test.ts > civic and commerce: close art has a front and a back for every tier, and each passes the lint > PALACE has bld32 front and back for every tier in its definition 0ms
+ ✓ tests/rendering/closeArt.test.ts > civic and commerce: close art has a front and a back for every tier, and each passes the lint > TEMPLE has bld32 front and back for every tier in its definition 0ms
+ ✓ tests/rendering/closeArt.test.ts > civic and commerce: close art has a front and a back for every tier, and each passes the lint > SCHOOL has bld32 front and back for every tier in its definition 0ms
+ ✓ tests/rendering/closeArt.test.ts > civic and commerce: close art has a front and a back for every tier, and each passes the lint > LIBRARY has bld32 front and back for every tier in its definition 0ms
+ ✓ tests/rendering/closeArt.test.ts > civic and commerce: close art has a front and a back for every tier, and each passes the lint > UNIVERSITY has bld32 front and back for every tier in its definition 0ms
+ ✓ tests/rendering/closeArt.test.ts > civic and commerce: close art has a front and a back for every tier, and each passes the lint > HOSPITAL has bld32 front and back for every tier in its definition 0ms
+ ✓ tests/rendering/closeArt.test.ts > civic and commerce: close art has a front and a back for every tier, and each passes the lint > MARKET has bld32 front and back for every tier in its definition 0ms
+ ✓ tests/rendering/closeArt.test.ts > civic and commerce: close art has a front and a back for every tier, and each passes the lint > BANK has bld32 front and back for every tier in its definition 0ms
+ ✓ tests/rendering/closeArt.test.ts > civic and commerce: close art has a front and a back for every tier, and each passes the lint > OFFICE has bld32 front and back for every tier in its definition 0ms
+ ✓ tests/rendering/closeArt.test.ts > civic and commerce: close art has a front and a back for every tier, and each passes the lint > HARBOR has bld32 front and back for every tier in its definition 0ms
+ ✓ tests/rendering/closeArt.test.ts > civic and commerce: close art has a front and a back for every tier, and each passes the lint > WAREHOUSE has bld32 front and back for every tier in its definition 0ms
+ ✓ tests/rendering/closeArt.test.ts > civic and commerce: close art has a front and a back for every tier, and each passes the lint > PARK has bld32 front and back for every tier in its definition 0ms
+ ✓ tests/rendering/closeArt.test.ts > civic and commerce: close art has a front and a back for every tier, and each passes the lint > GRANARY has bld32 front and back for every tier in its definition 0ms
+ ✓ tests/rendering/closeArt.test.ts > civic and commerce: close art has a front and a back for every tier, and each passes the lint > ARENA has bld32 front and back for every tier in its definition 0ms
+ ✓ tests/rendering/closeArt.test.ts > civic and commerce: close art has a front and a back for every tier, and each passes the lint > MONUMENT has bld32 front and back for every tier in its definition 0ms
+ ✓ tests/rendering/closeArt.test.ts > civic and commerce: close art has a front and a back for every tier, and each passes the lint > LAB has bld32 front and back for every tier in its definition 0ms
+ ✓ tests/rendering/closeArt.test.ts > civic and commerce: close art has a front and a back for every tier, and each passes the lint > every face has rows of one width (no ragged body) 6ms
+ ✓ tests/rendering/closeArt.test.ts > civic and commerce: close art has a front and a back for every tier, and each passes the lint > each passes lintCloseSprite directly, at its site limits (every tier, both facings) 182ms
+ ✓ tests/rendering/closeArt.test.ts > civic and commerce: close art has a front and a back for every tier, and each passes the lint > the front has its entrance and the back has none, for every civic type 2ms
+ ✓ tests/rendering/closeArt.test.ts > civic and commerce: close art has a front and a back for every tier, and each passes the lint > blue glass only on the office and on the tier-7 lab (no glass key in any other civic face) 5ms
+ ✓ tests/rendering/closeArt.test.ts > civic and commerce: close art has a front and a back for every tier, and each passes the lint > the sixteen have distinct entrance keys (no two civic buildings share a door key) 1ms
+ ✓ tests/rendering/closeArt.test.ts > new buildings: close art has a front and a back for every tier, and the faces differ > the seven lists 25 tiers between them (50 close sprites: two facings each) 0ms
+ ✓ tests/rendering/closeArt.test.ts > new buildings: close art has a front and a back for every tier, and the faces differ > FIRE_STATION has bld32 front and back for every tier in its definition 1ms
+ ✓ tests/rendering/closeArt.test.ts > new buildings: close art has a front and a back for every tier, and the faces differ > POLICE_STATION has bld32 front and back for every tier in its definition 0ms
+ ✓ tests/rendering/closeArt.test.ts > new buildings: close art has a front and a back for every tier, and the faces differ > LIGHTHOUSE has bld32 front and back for every tier in its definition 0ms
+ ✓ tests/rendering/closeArt.test.ts > new buildings: close art has a front and a back for every tier, and the faces differ > GUILD_HALL has bld32 front and back for every tier in its definition 0ms
+ ✓ tests/rendering/closeArt.test.ts > new buildings: close art has a front and a back for every tier, and the faces differ > STOCK_EXCHANGE has bld32 front and back for every tier in its definition 0ms
+ ✓ tests/rendering/closeArt.test.ts > new buildings: close art has a front and a back for every tier, and the faces differ > MINT has bld32 front and back for every tier in its definition 0ms
+ ✓ tests/rendering/closeArt.test.ts > new buildings: close art has a front and a back for every tier, and the faces differ > PLAZA has bld32 front and back for every tier in its definition 0ms
+ ✓ tests/rendering/closeArt.test.ts > new buildings: close art has a front and a back for every tier, and the faces differ > the front has its entrance and the back has none (the foot: the transom and the rows to the plinth) 1ms
+ ✓ tests/rendering/closeArt.test.ts > new buildings: close art has a front and a back for every tier, and the faces differ > police 7 is masonry with a flag and no window columns; exchange 6 and 7 have no blue or cyan 1ms
+ ✓ tests/rendering/closeArt.test.ts > new buildings: close art has a front and a back for every tier, and the faces differ > the fire entrance key is not the red trim key 1ms
+ ✓ tests/rendering/closeArt.test.ts > new buildings: close art has a front and a back for every tier, and the faces differ > the plaza front has a shaded foot and the back has planters (and no entrance) 1ms
+ ✓ tests/rendering/closeArt.test.ts > new buildings: close art has a front and a back for every tier, and the faces differ > a back facing differs from its front by at least one cell per tier (not a copy) 2ms
+ ✓ tests/rendering/closeArt.test.ts > new buildings: close art has a front and a back for every tier, and the faces differ > each building passes lintCloseSprite directly, at its site limits (every tier, both facings) 141ms
+ ✓ tests/rendering/closeArt.test.ts > new buildings: close art has a front and a back for every tier, and the faces differ > the layout kinds: six are civic main lots, and the plaza is a civic paved square 2ms
+ ✓ tests/rendering/closeArt.test.ts > new buildings: close art has a front and a back for every tier, and the faces differ > no lit pixel on the bottom edge: the lowest body row holds only outline keys 3ms
+ ✓ tests/rendering/closeArt.test.ts > industry, energy, military, transport and special: close art has a front and a back for every tier, and each passes the lint > the slice lists 68 tiers between them (136 close sprites: two facings each) 1ms
+ ✓ tests/rendering/closeArt.test.ts > industry, energy, military, transport and special: close art has a front and a back for every tier, and each passes the lint > every building key is drawn by a slice, is residential (drawn as lots), or is one of NONE, RUINS, CONSTRUCTION, CRATER 9ms
+ ✓ tests/rendering/closeArt.test.ts > industry, energy, military, transport and special: close art has a front and a back for every tier, and each passes the lint > FARM has bld32 front and back for every tier in its definition 1ms
+ ✓ tests/rendering/closeArt.test.ts > industry, energy, military, transport and special: close art has a front and a back for every tier, and each passes the lint > PASTURE has bld32 front and back for every tier in its definition 0ms
+ ✓ tests/rendering/closeArt.test.ts > industry, energy, military, transport and special: close art has a front and a back for every tier, and each passes the lint > FISHERY has bld32 front and back for every tier in its definition 0ms
+ ✓ tests/rendering/closeArt.test.ts > industry, energy, military, transport and special: close art has a front and a back for every tier, and each passes the lint > PLANTATION has bld32 front and back for every tier in its definition 0ms
+ ✓ tests/rendering/closeArt.test.ts > industry, energy, military, transport and special: close art has a front and a back for every tier, and each passes the lint > GREENHOUSE has bld32 front and back for every tier in its definition 0ms
+ ✓ tests/rendering/closeArt.test.ts > industry, energy, military, transport and special: close art has a front and a back for every tier, and each passes the lint > LUMBER has bld32 front and back for every tier in its definition 0ms
+ ✓ tests/rendering/closeArt.test.ts > industry, energy, military, transport and special: close art has a front and a back for every tier, and each passes the lint > QUARRY has bld32 front and back for every tier in its definition 0ms
+ ✓ tests/rendering/closeArt.test.ts > industry, energy, military, transport and special: close art has a front and a back for every tier, and each passes the lint > MINE has bld32 front and back for every tier in its definition 0ms
+ ✓ tests/rendering/closeArt.test.ts > industry, energy, military, transport and special: close art has a front and a back for every tier, and each passes the lint > OIL_WELL has bld32 front and back for every tier in its definition 0ms
+ ✓ tests/rendering/closeArt.test.ts > industry, energy, military, transport and special: close art has a front and a back for every tier, and each passes the lint > WORKSHOP has bld32 front and back for every tier in its definition 0ms
+ ✓ tests/rendering/closeArt.test.ts > industry, energy, military, transport and special: close art has a front and a back for every tier, and each passes the lint > SMITHY has bld32 front and back for every tier in its definition 0ms
+ ✓ tests/rendering/closeArt.test.ts > industry, energy, military, transport and special: close art has a front and a back for every tier, and each passes the lint > MILL has bld32 front and back for every tier in its definition 0ms
+ ✓ tests/rendering/closeArt.test.ts > industry, energy, military, transport and special: close art has a front and a back for every tier, and each passes the lint > FACTORY has bld32 front and back for every tier in its definition 0ms
+ ✓ tests/rendering/closeArt.test.ts > industry, energy, military, transport and special: close art has a front and a back for every tier, and each passes the lint > STEEL_MILL has bld32 front and back for every tier in its definition 0ms
+ ✓ tests/rendering/closeArt.test.ts > industry, energy, military, transport and special: close art has a front and a back for every tier, and each passes the lint > REFINERY has bld32 front and back for every tier in its definition 0ms
+ ✓ tests/rendering/closeArt.test.ts > industry, energy, military, transport and special: close art has a front and a back for every tier, and each passes the lint > CHIP_FAB has bld32 front and back for every tier in its definition 0ms
+ ✓ tests/rendering/closeArt.test.ts > industry, energy, military, transport and special: close art has a front and a back for every tier, and each passes the lint > ROBOT_FACTORY has bld32 front and back for every tier in its definition 0ms
+ ✓ tests/rendering/closeArt.test.ts > industry, energy, military, transport and special: close art has a front and a back for every tier, and each passes the lint > POWER_FOSSIL has bld32 front and back for every tier in its definition 0ms
+ ✓ tests/rendering/closeArt.test.ts > industry, energy, military, transport and special: close art has a front and a back for every tier, and each passes the lint > POWER_NUCLEAR has bld32 front and back for every tier in its definition 0ms
+ ✓ tests/rendering/closeArt.test.ts > industry, energy, military, transport and special: close art has a front and a back for every tier, and each passes the lint > SOLAR has bld32 front and back for every tier in its definition 0ms
+ ✓ tests/rendering/closeArt.test.ts > industry, energy, military, transport and special: close art has a front and a back for every tier, and each passes the lint > WIND has bld32 front and back for every tier in its definition 0ms
+ ✓ tests/rendering/closeArt.test.ts > industry, energy, military, transport and special: close art has a front and a back for every tier, and each passes the lint > FUSION has bld32 front and back for every tier in its definition 0ms
+ ✓ tests/rendering/closeArt.test.ts > industry, energy, military, transport and special: close art has a front and a back for every tier, and each passes the lint > HYDRO has bld32 front and back for every tier in its definition 0ms
+ ✓ tests/rendering/closeArt.test.ts > industry, energy, military, transport and special: close art has a front and a back for every tier, and each passes the lint > BARRACKS has bld32 front and back for every tier in its definition 0ms
+ ✓ tests/rendering/closeArt.test.ts > industry, energy, military, transport and special: close art has a front and a back for every tier, and each passes the lint > WALL has bld32 front and back for every tier in its definition 0ms
+ ✓ tests/rendering/closeArt.test.ts > industry, energy, military, transport and special: close art has a front and a back for every tier, and each passes the lint > FORT has bld32 front and back for every tier in its definition 0ms
+ ✓ tests/rendering/closeArt.test.ts > industry, energy, military, transport and special: close art has a front and a back for every tier, and each passes the lint > MILITARY_BASE has bld32 front and back for every tier in its definition 0ms
+ ✓ tests/rendering/closeArt.test.ts > industry, energy, military, transport and special: close art has a front and a back for every tier, and each passes the lint > AIRBASE has bld32 front and back for every tier in its definition 0ms
+ ✓ tests/rendering/closeArt.test.ts > industry, energy, military, transport and special: close art has a front and a back for every tier, and each passes the lint > NAVAL_BASE has bld32 front and back for every tier in its definition 0ms
+ ✓ tests/rendering/closeArt.test.ts > industry, energy, military, transport and special: close art has a front and a back for every tier, and each passes the lint > SILO has bld32 front and back for every tier in its definition 0ms
+ ✓ tests/rendering/closeArt.test.ts > industry, energy, military, transport and special: close art has a front and a back for every tier, and each passes the lint > STATION has bld32 front and back for every tier in its definition 0ms
+ ✓ tests/rendering/closeArt.test.ts > industry, energy, military, transport and special: close art has a front and a back for every tier, and each passes the lint > AIRPORT has bld32 front and back for every tier in its definition 0ms
+ ✓ tests/rendering/closeArt.test.ts > industry, energy, military, transport and special: close art has a front and a back for every tier, and each passes the lint > SPACEPORT has bld32 front and back for every tier in its definition 0ms
+ ✓ tests/rendering/closeArt.test.ts > industry, energy, military, transport and special: close art has a front and a back for every tier, and each passes the lint > MEGASTRUCTURE has bld32 front and back for every tier in its definition 0ms
+ ✓ tests/rendering/closeArt.test.ts > industry, energy, military, transport and special: close art has a front and a back for every tier, and each passes the lint > DATA_CENTER has bld32 front and back for every tier in its definition 0ms
+ ✓ tests/rendering/closeArt.test.ts > industry, energy, military, transport and special: close art has a front and a back for every tier, and each passes the lint > AQUEDUCT has bld32 front and back for every tier in its definition 0ms
+ ✓ tests/rendering/closeArt.test.ts > industry, energy, military, transport and special: close art has a front and a back for every tier, and each passes the lint > every face has rows of one width (no ragged body) 3ms
+ ✓ tests/rendering/closeArt.test.ts > industry, energy, military, transport and special: close art has a front and a back for every tier, and each passes the lint > each passes lintCloseSprite directly, at its site limits (every tier, both facings) 162ms
+ ✓ tests/rendering/closeArt.test.ts > industry, energy, military, transport and special: close art has a front and a back for every tier, and each passes the lint > for a footprint-1 type drawn as a lone tile (closeLayer.ts:305, the 32 x 48 limit), the district main-lot limit is never looser 108ms
+ ✓ tests/rendering/closeArt.test.ts > industry, energy, military, transport and special: close art has a front and a back for every tier, and each passes the lint > the front has its entrance in the foot and the back has none; the back is not a copy of the front 3ms
+ ✓ tests/rendering/closeArt.test.ts > industry, energy, military, transport and special: close art has a front and a back for every tier, and each passes the lint > no glass key anywhere on these faces (blue glass stays with the office and the tier-7 lab); steel is grey, not blue 6ms
+ ✓ tests/rendering/closeArt.test.ts > industry, energy, military, transport and special: close art has a front and a back for every tier, and each passes the lint > the 36 slice types have distinct entrance keys (no two share a door key) 1ms
+ ✓ tests/rendering/closeArt.test.ts > industry, energy, military, transport and special: close art has a front and a back for every tier, and each passes the lint > the 2-tile entrances sit on a building wall row: the cells either side of the door on its bottom row are wall keys 1ms
+ ✓ tests/rendering/closeArt.test.ts > industry, energy, military, transport and special: close art has a front and a back for every tier, and each passes the lint > no lit pixel on the bottom edge: the lowest body row holds only outline keys 4ms
+ ✓ tests/rendering/closeArt.test.ts > outdoor sprites fill their full-width main lot > each front and back sprite of the five types has a body no wider than the narrowest lot, and no narrower than that lot less 2 px 343ms
+ ✓ tests/rendering/closeArt.test.ts > lintCloseSprite: the soft cast (layer 1b): down-right, castShadowLen(bodyHeight) px long, +-1 > passes a 4-row body with its 2 px soft cast 1ms
+ ✓ tests/rendering/closeArt.test.ts > lintCloseSprite: the soft cast (layer 1b): down-right, castShadowLen(bodyHeight) px long, +-1 > passes a cast one px shorter or one px longer than castShadowLen (the +-1 tolerance) 1ms
+ ✓ tests/rendering/closeArt.test.ts > lintCloseSprite: the soft cast (layer 1b): down-right, castShadowLen(bodyHeight) px long, +-1 > fails a cast two px short of the 4 px a 26-row body needs 1ms
+ ✓ tests/rendering/closeArt.test.ts > lintCloseSprite: the soft cast (layer 1b): down-right, castShadowLen(bodyHeight) px long, +-1 > fails a cast two px longer than the 2 px a 4-row body needs 0ms
+ ✓ tests/rendering/closeArt.test.ts > lintCloseSprite: the soft cast (layer 1b): down-right, castShadowLen(bodyHeight) px long, +-1 > fails a sprite that still uses the removed hard key (it is not a palette key) 1ms
+ ✓ tests/rendering/closeArt.test.ts > lintCloseSprite: the soft cast (layer 1b): down-right, castShadowLen(bodyHeight) px long, +-1 > a sprite with no cast fails: the hard 2 px rule is gone, every close sprite carries the soft cast 1ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > finds the 70 housing sprites (34 home lots, both facings, and the arcology) 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.hut.a.0.front uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.hut.a.0.back uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.hut.a.1.front uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.hut.a.1.back uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.house.a.0.front uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.house.a.0.back uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.house.a.1.front uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.house.a.1.back uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.house.a.2.front uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.house.a.2.back uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.house.b.0.front uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.house.b.0.back uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.house.b.1.front uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.house.b.1.back uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.house.b.2.front uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.house.b.2.back uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.house.c.0.front uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.house.c.0.back uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.house.c.1.front uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.house.c.1.back uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.house.c.2.front uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.house.c.2.back uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.house.d.0.front uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.house.d.0.back uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.house.d.1.front uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.house.d.1.back uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.house.d.2.front uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.house.d.2.back uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.rowhouse.a.0.front uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.rowhouse.a.0.back uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.rowhouse.a.1.front uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.rowhouse.a.1.back uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.rowhouse.b.0.front uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.rowhouse.b.0.back uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.rowhouse.b.1.front uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.rowhouse.b.1.back uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.rowhouse.c.0.front uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.rowhouse.c.0.back uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.rowhouse.c.1.front uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.rowhouse.c.1.back uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.rowhouse.d.0.front uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.rowhouse.d.0.back uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.rowhouse.d.1.front uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.rowhouse.d.1.back uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.apartment.a.0.front uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.apartment.a.0.back uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.apartment.a.1.front uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.apartment.a.1.back uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.apartment.b.0.front uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.apartment.b.0.back uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.apartment.b.1.front uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.apartment.b.1.back uses SHADOW_SOFT_KEY and not the removed hard key 1ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.apartment.c.0.front uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.apartment.c.0.back uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.apartment.c.1.front uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.apartment.c.1.back uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.apartment.d.0.front uses SHADOW_SOFT_KEY and not the removed hard key 1ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.apartment.d.0.back uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.apartment.d.1.front uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.apartment.d.1.back uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.tower.a.0.front uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.tower.a.0.back uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.tower.b.0.front uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.tower.b.0.back uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.tower.c.0.front uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.tower.c.0.back uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.tower.d.0.front uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > lot.tower.d.0.back uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > bld32.ARCOLOGY.7.front uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > bld32.ARCOLOGY.7.back uses SHADOW_SOFT_KEY and not the removed hard key 0ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key > every housing sprite passes the soft-cast lint at its site limits 147ms
+ ✓ tests/rendering/closeArt.test.ts > housing: every composer home id has hand-drawn front and back > every home lot sprite the composer can request has a .front and a .back 95ms
+ ✓ tests/rendering/closeArt.test.ts > rounder roofs (style pass layer 3b) > every listed box roof has its corners cut: the roof edge (the first row of outline keys, 7+ cells) has background at both ends (soft cast counts as background) 1ms
+ ✓ tests/rendering/cityBlocks.test.ts > composeBlock > puts a street on edges facing other blocks, a fence or hedge on open land, and a quay on water 2ms
+ ✓ tests/rendering/cityBlocks.test.ts > composeBlock > streets follow the era: dirt lanes, then cobbles, then paved roads with sidewalks 7ms
+ ✓ tests/rendering/cityBlocks.test.ts > composeBlock > keeps cars and garages out of early eras, huts out of later ones, and amenities in their own era 1334ms
+ ✓ tests/rendering/cityBlocks.test.ts > composeBlock > bigger settlements have more shops, gyms and cafés among their homes 42ms
+ ✓ tests/rendering/cityBlocks.test.ts > composeBlock > a nation's values shift the mix: merchants get shops, egalitarians clinics and schools 67ms
+ ✓ tests/rendering/cityBlocks.test.ts > composeBlock > early towns are organic (plot shapes vary from block to block); modern plot edges vary too (varied city blocks) 6ms
+ ✓ tests/rendering/cityBlocks.test.ts > which tiles get close-up detail > city districts do; farms, mines, ruins, building sites, craters and tiles outside settlements do not 2ms
+ ✓ tests/rendering/cityBlocks.test.ts > which tiles get close-up detail > the non-anchor tiles of multi-tile buildings are not composed separately 0ms
+ ✓ tests/rendering/cityBlocks.test.ts > which tiles get close-up detail > blockContext treats the map edge as open land and returns null for non-detail tiles 254ms
+ ✓ tests/rendering/cityBlocks.test.ts > civic and industrial blocks have grounds > a modern school stands on its grounds with a sports field beside it, and keeps its own map look 2ms
+ ✓ tests/rendering/cityBlocks.test.ts > civic and industrial blocks have grounds > a modern factory has a yard and a car park; a hospital has a car park; a temple a courtyard 2ms
+ ✓ tests/rendering/cityBlocks.test.ts > civic and industrial blocks have grounds > no car parks before the industrial era 2ms
+ ✓ tests/rendering/cityBlocks.test.ts > civic and industrial blocks have grounds > features stay inside the block and out of the streets 6ms
+ ✓ tests/rendering/cityBlocks.test.ts > worn and scaffolded blocks > worn blocks have a different signature and no sim RNG is drawn 136ms
+ ✓ tests/rendering/cityBlocks.test.ts > worn and scaffolded blocks > a repair in progress scaffolds the building on its tile, and the signature follows it 87ms
+ ✓ tests/rendering/cityBlocks.test.ts > fix round 1: rush scaffolding, signature, home-only wear > a rush job scaffolds its building on the tile, as a repair does 71ms
+ ✓ tests/rendering/cityBlocks.test.ts > fix round 1: rush scaffolding, signature, home-only wear > a worn, scaffolded block does not share a signature with a neighbouring state 1ms
+ ✓ tests/rendering/cityBlocks.test.ts > fix round 1: rush scaffolding, signature, home-only wear > the roof wash and cracks sit on home lots only: never on shops, parks or yards 2ms
+ ✓ tests/rendering/cityBlocks.test.ts > varied city blocks: streets > continuity: at every corner of four built tiles, the drawn ends are never exactly one, and matched partners agree in offset and width 490ms
+ ✓ tests/rendering/cityBlocks.test.ts > varied city blocks: streets > no new dead ends: every corner with exactly one drawn end (town edges included) also has one at BASE 30bab4e 232ms
+ ✓ tests/rendering/sprites.test.ts > sprite atlas registry > validates against the palette (row lengths, frame heights, keys) 45ms
+ ✓ tests/rendering/sprites.test.ts > sprite atlas registry > has no id defined in two sheets (a later sheet would silently override) 2ms
+ ✓ tests/rendering/sprites.test.ts > sprite atlas registry > every registered sprite rasterizes every frame with non-empty pixels 134ms
+ ✓ tests/rendering/sprites.test.ts > sprite atlas registry > team-colour slots take the civilization colour when tinted 66ms
+ ✓ tests/rendering/sprites.test.ts > sprite atlas registry > includes the new families with the expected sizes and animation frames 6ms
+ ✓ tests/rendering/sprites.test.ts > sprite atlas registry > housing variants and style sets extend existing residential districts at tiers that have a base sprite 2ms
+ ✓ tests/rendering/sprites.test.ts > building sprite index (variants and ethos styles) > falls back to the nearest tier at or below, else the lowest 1ms
+ ✓ tests/rendering/sprites.test.ts > building sprite index (variants and ethos styles) > keeps the original two-look behaviour where only a b variant exists (even hash = base, odd = b) 1ms
+ ✓ tests/rendering/sprites.test.ts > building sprite index (variants and ethos styles) > gives every residential district and tier at least three looks, all reachable by hash 4ms
+ ✓ tests/rendering/sprites.test.ts > building sprite index (variants and ethos styles) > is deterministic per tile hash 2ms
+ ✓ tests/rendering/sprites.test.ts > building sprite index (variants and ethos styles) > applies ethos style sets only from the modern tier and only where the style has sprites 13ms
+ ✓ tests/rendering/sprites.test.ts > building sprite index (variants and ethos styles) > maps ethos names to housing styles 1ms
+ ✓ tests/rendering/sprites.test.ts > selection helpers return registered sprites > venues, athletes, ports and airports 40ms
+ ✓ tests/rendering/sprites.test.ts > selection helpers return registered sprites > vehicles for every mode, tier and capability 72ms
+ ✓ tests/rendering/sprites.test.ts > selection helpers return registered sprites > people for every job and tier, soldiers for every land tier 9ms
+ ✓ tests/rendering/sprites.test.ts > close-up city lot sprites > every lot sprite the composer can request exists, and every street prop exists 0ms
+ ✓ tests/rendering/sprites.test.ts > close-up city lot sprites > lot sprites fit their scale: houses 8–12 px wide, towers at most 28 px, nothing over 30×30 4ms
+ ✓ tests/rendering/sprites.test.ts > close-up city lot sprites > lot sprites use the nation colour only as an accent (at most 15% of opaque pixels) 10ms
+ ✓ tests/rendering/sprites.test.ts > housing: hand shading, the see-through cast and the contact band (style pass layer 1b, slice 1) > finds the 70 housing sprites 0ms
+ ✓ tests/rendering/sprites.test.ts > housing: hand shading, the see-through cast and the contact band (style pass layer 1b, slice 1) > every housing spec has its declared steps: hi one above m, deep and recess one below, the outline the darkest 1ms
+ ✓ tests/rendering/sprites.test.ts > housing: hand shading, the see-through cast and the contact band (style pass layer 1b, slice 1) > every housing sprite paints the declared m of each spec it uses, with hi on a top-left edge and deep on a bottom-right edge 13ms
+ ✓ tests/rendering/sprites.test.ts > housing: hand shading, the see-through cast and the contact band (style pass layer 1b, slice 1) > housing keeps its strict m check: a housing sprite with no m cell is reported even when its hi and deep edges are present 1ms
+ ✓ tests/rendering/sprites.test.ts > housing: hand shading, the see-through cast and the contact band (style pass layer 1b, slice 1) > every housing sprite has a contact band: at least half its body cells above the plinth are the darkest two shades 21ms
+ ✓ tests/rendering/sprites.test.ts > civic: hand shading, the see-through cast and the contact band (style pass layer 1b, slice 2) > finds every civic and commerce sprite (146 ids, both facings) 0ms
+ ✓ tests/rendering/sprites.test.ts > civic: hand shading, the see-through cast and the contact band (style pass layer 1b, slice 2) > every civic material spec has its declared steps: hi one above w, deep one below, the outline the darkest 1ms
+ ✓ tests/rendering/sprites.test.ts > civic: hand shading, the see-through cast and the contact band (style pass layer 1b, slice 2) > every civic sprite paints the declared w of each spec it uses, with hi on a top-left edge and deep on a bottom-right edge 17ms
+ ✓ tests/rendering/sprites.test.ts > civic: hand shading, the see-through cast and the contact band (style pass layer 1b, slice 2) > every civic sprite has a contact band: at least half its body cells above the plinth are the darkest two shades 28ms
+ ✓ tests/rendering/sprites.test.ts > civic: hand shading, the see-through cast and the contact band (style pass layer 1b, slice 2) > every civic sprite uses the soft cast and none uses the hard key (count guard: all 146) 1ms
+ ✓ tests/rendering/sprites.test.ts > civic: per-band painting, shaded runs and the eave highlight (style pass fix round 1) > every civic face paints each spec per band (a roof band and a wall band each carry the declared w, hi and deep) 13ms
+ ✓ tests/rendering/sprites.test.ts > civic: per-band painting, shaded runs and the eave highlight (style pass fix round 1) > every civic wall or roof segment of two or more cells has a lit and a shade cell (no unshaded wall run) 13ms
+ ✓ tests/rendering/sprites.test.ts > civic: per-band painting, shaded runs and the eave highlight (style pass fix round 1) > every civic wall or roof top edge paints the eave highlight (hi) in its row 10ms
+ ✓ tests/rendering/sprites.test.ts > civic: entrance height is kept (fix round 1) > fire bays keep 4 rows, a library door 2, a tier 3 temple door 3 1ms
+ ✓ tests/rendering/sprites.test.ts > civic: one material per key, and window reveals (style pass fix round 1b) > no civic key is two materials (each wall, lit and shade key names one material) 1ms
+ ✓ tests/rendering/sprites.test.ts > civic: one material per key, and window reveals (style pass fix round 1b) > every window opening of 2x2 or more has a recess cell on its top edge (a wall shade, not the glass) 16ms
+ ✓ tests/rendering/sprites.test.ts > civic: one material per key, and window reveals (style pass fix round 1b) > the slate glass glyph is its own key (not the slate lit step), so slate windows are window openings 0ms
+ ✓ tests/rendering/sprites.test.ts > industry: hand shading, the see-through cast and the contact band (style pass layer 1b, slice 3) > finds every industry sprite (136 ids: 68 tiers, two facings) 1ms
+ ✓ tests/rendering/sprites.test.ts > industry: hand shading, the see-through cast and the contact band (style pass layer 1b, slice 3) > every industry material spec has its declared steps: hi one above m, deep one below, the outline the darkest 1ms
+ ✓ tests/rendering/sprites.test.ts > industry: hand shading, the see-through cast and the contact band (style pass layer 1b, slice 3) > every industry sprite paints the declared m of each spec it uses, with hi on a top-left edge and deep on a bottom-right edge 12ms
+ ✓ tests/rendering/sprites.test.ts > industry: hand shading, the see-through cast and the contact band (style pass layer 1b, slice 3) > every industry sprite has a contact band: at least half its body cells above the plinth are the darkest two shades, per part of the contact row (fix round 1, I4: a heap is its own part) 39ms
+ ✓ tests/rendering/sprites.test.ts > industry: hand shading, the see-through cast and the contact band (style pass layer 1b, slice 3) > every industry sprite uses the soft cast and none uses the hard key (count guard: all 136) 1ms
+ ✓ tests/rendering/sprites.test.ts > industry: hand shading, the see-through cast and the contact band (style pass layer 1b, slice 3) > every industry face paints each spec per band (a band of wall or roof carries its declared m, hi and deep) 10ms
+ ✓ tests/rendering/sprites.test.ts > industry: hand shading, the see-through cast and the contact band (style pass layer 1b, slice 3) > every industry wall or roof segment of two or more cells has a lit and a shade cell (no unshaded run) 10ms
+ ✓ tests/rendering/sprites.test.ts > industry: hand shading, the see-through cast and the contact band (style pass layer 1b, slice 3) > every industry wall or roof top edge paints the eave highlight (hi) in its row 8ms
+ ✓ tests/rendering/cityBlocks.test.ts > varied city blocks: streets > a 4/5 checkerboard keeps every street: at each all-built corner both sides of the east and south streets are drawn 56ms
+ ✓ tests/rendering/cityBlocks.test.ts > varied city blocks: streets > a skip needs both tiles across the edge to be tier 5+ 1ms
+ ✓ tests/rendering/cityBlocks.test.ts > varied city blocks: streets > winding: at tiers 0-4, at least half of the east streets have two or more distinct x-offsets along their length 22ms
+ ✓ tests/rendering/cityBlocks.test.ts > varied city blocks: streets > avenues: at tiers 5-7 every tile on an avenue column draws a street one px wider than the side street 9ms
+ ✓ tests/rendering/cityBlocks.test.ts > varied city blocks: streets > superblocks: at tiers 5-7 some built-built edges have no street, and the usable area extends to that edge 4ms
+ ✓ tests/rendering/cityBlocks.test.ts > varied city blocks: streets > a skipped edge is never drawn over, and every returned street point still lies on a street 659ms
+ ✓ tests/rendering/sprites.test.ts > industry: hand shading, the see-through cast and the contact band (style pass layer 1b, slice 3) > no industry key is two materials (each wall, lit and shade key names one material) 1ms
+ ✓ tests/rendering/sprites.test.ts > industry: hand shading, the see-through cast and the contact band (style pass layer 1b, slice 3) > every industry window opening of 2x2 or more has a recess cell on its top edge (the reveal, fix round 1b rule) 19ms
+ ✓ tests/rendering/sprites.test.ts > industry fix round 1: every face has a spec, reveals are darker than the pane, a face is one material, the mine heap > I1: every industry face key has a spec (no flat wall, roof or gable face), with a non-vacuity guard 125ms
+ ✓ tests/rendering/sprites.test.ts > industry fix round 1: every face has a spec, reveals are darker than the pane, a face is one material, the mine heap > I2: every reveal cell of every industry opening is darker than its pane (hosted or hostless) 10ms
+ ✓ tests/rendering/sprites.test.ts > industry fix round 1: every face has a spec, reveals are darker than the pane, a face is one material, the mine heap > I3: no face run mixes two materials (a key of one material never stands in another material's face) 219ms
+ ✓ tests/rendering/sprites.test.ts > industry fix round 1: every face has a spec, reveals are darker than the pane, a face is one material, the mine heap > I4: the mine keeps its spoil heap (stone cells on the right of the shaft house, on the bottom rows) 1ms
+ ✓ tests/rendering/sprites.test.ts > industry fix round 1: every face has a spec, reveals are darker than the pane, a face is one material, the mine heap > I3b: the aqueduct arches are stone: no iron key on a stone arch 0ms
+ ✓ tests/rendering/cityBlocks.test.ts > varied city blocks: streets > fit: every main lot is at least its BASE size (30bab4e fixture), avenue and skipped tiles included 14337ms
+ ✓ tests/rendering/cityBlocks.test.ts > varied city blocks: streets > avenue tiles: no lot or feature overlaps any drawn street, and the main lot still meets its BASE size 6715ms
+ ✓ tests/rendering/cityBlocks.test.ts > varied city blocks: streets > streetPoint agrees with the street axis on every street, including arterial and jog pieces 79ms
+ ✓ tests/rendering/cityBlocks.test.ts > varied city blocks: lots > variety: for every residential and commerce type and tier, at least 70 % of multi-lot blocks (200 hashes) have two or more lot sizes 344ms
+ ✓ tests/rendering/cityBlocks.test.ts > varied city blocks: lots > sound lots: every lot is at least 4 x 4, clear of the streets, and no two lots overlap (every non-terrace pair keeps a gap of at least 1 px) 5355ms
+ ✓ tests/rendering/cityBlocks.test.ts > varied city blocks: lots > usable area: every lot and feature sits inside the composer's own usable rectangle (plan.usable, ux0..ux1 / uy0..uy1), and clear of the streets 4567ms
+ ✓ tests/rendering/cityBlocks.test.ts > varied city blocks: lots > terraces: rowhouses in a row touch (0 px gap) and share one front (same top and height, no setback); a wider gap holds a non-rowhouse lot 302ms
+ ✓ tests/rendering/cityBlocks.test.ts > varied city blocks: lots > amenity passages: inside a terrace an amenity keeps exactly 1 px clear of the rowhouse beside it 172ms
+ ✓ tests/rendering/cityBlocks.test.ts > varied city blocks: lots > big plots (villa, manor, mansion): a merged plot is its two cells (colW[q] + colGap[q] + colW[q+1]) less at most its 2 px setback, and a plot with no free neighbour cell is one cell; both paths occur, and no other lot starts inside a big plot 242ms
+ ✓ tests/rendering/cityBlocks.test.ts > varied city blocks: lots > setbacks, alleys and back courts all occur on the sweep, and each court sits behind a lot inside the usable area 74ms
+ ✓ tests/rendering/cityBlocks.test.ts > varied city blocks: lots > outdoor main lots (FARM, PASTURE, PLANTATION, FISHERY, NAVAL_BASE) are wider than BASE, with no side yard and no parking 795ms
+ ✓ tests/rendering/cityBlocks.test.ts > street dressing (style pass layer 3b) > wild land has no dressing, for any block and hash 55ms
+ ✓ tests/rendering/cityBlocks.test.ts > street dressing (style pass layer 3b) > each group yields its dressing kinds in at least 50 % of blocks (200 hashes, every tier) 685ms
+ ✓ tests/rendering/cityBlocks.test.ts > street dressing (style pass layer 3b) > a group shows only its own kinds, and every dress id names its kind and group 805ms
+ ✓ tests/rendering/cityBlocks.test.ts > street dressing (style pass layer 3b) > dressing sits on a street, never on a lot, never touches one (1 px clear), and never on a quay 3211ms
+ ✓ tests/rendering/cityBlocks.test.ts > street dressing (style pass layer 3b) > dressing covers at most 30 % of each street it is on 826ms
+ ✓ tests/rendering/cityBlocks.test.ts > street dressing (style pass layer 3b) > dressing items do not overlap one another 692ms
+ ✓ tests/rendering/cityBlocks.test.ts > street dressing (style pass layer 3b) > dressing is deterministic, and a group change changes the block signature (so the plan is re-composed) 1ms
+ ✓ tests/rendering/cityBlocks.test.ts > street dressing (style pass layer 3b) > the street and lot plans do not change with the group (dressing is an extra list only) 53ms
+ ✓ tests/rendering/cityBlocks.test.ts > street dressing fits its street (style pass layer 3b, fix round 2) > every dressing body is at most 3 px wide (the 3 px streets of tiers 1 to 4) 1ms
+ ✓ tests/rendering/cityBlocks.test.ts > street dressing fits its street (style pass layer 3b, fix round 2) > each placed body is inside its street across the full width and on the street at its bottom two rows; no body touches a lot 88ms
+
+ Test Files  3 passed (3)
+      Tests  416 passed (416)
+   Start at  13:55:45
+   Duration  44.96s (tests 87%, import 10%, transform 2%)
+
