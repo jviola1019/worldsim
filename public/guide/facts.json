@@ -1,22 +1,23 @@
 {
  "generated": "2026-12-18",
  "totals": {
-  "srcFiles": 201,
-  "srcLines": 52953,
-  "testFiles": 153,
-  "testCases": 1273
+  "srcFiles": 203,
+  "srcLines": 53269,
+  "testFiles": 155,
+  "testCases": 1298
  },
  "folders": [
   {
    "name": "rendering",
-   "files": 77,
-   "lines": 25945,
+   "files": 79,
+   "lines": 26258,
    "deps": {
     "world": 23,
     "civilizations": 19,
     "sim": 30,
     "core": 15,
     "population": 1,
+    "powers": 1,
     "ecology": 2,
     "economy": 1,
     "history": 2,
@@ -27,7 +28,7 @@
   {
    "name": "ui",
    "files": 29,
-   "lines": 3697,
+   "lines": 3700,
    "deps": {
     "sim": 39,
     "persistence": 7,
@@ -35,7 +36,7 @@
     "core": 3,
     "powers": 8,
     "population": 6,
-    "rendering": 20,
+    "rendering": 21,
     "history": 8,
     "scenarios": 3,
     "technology": 6,
@@ -834,7 +835,7 @@
   {
    "path": "src/rendering/art/effects.ts",
    "folder": "rendering",
-   "lines": 717,
+   "lines": 711,
    "about": "Fire, smoke, explosions, weather, divine/disaster effects (fx.*)"
   },
   {
@@ -842,6 +843,12 @@
    "folder": "rendering",
    "lines": 114,
    "about": "Era groups (style pass layer 2): the 16 eras fall into 8 groups that theme the look of the land and the art."
+  },
+  {
+   "path": "src/rendering/art/hand.ts",
+   "folder": "rendering",
+   "lines": 252,
+   "about": "The god hand's pixel sprites (owner request 2026-12-18): one set per pose, drawn in our own style."
   },
   {
    "path": "src/rendering/art/icons.ts",
@@ -864,7 +871,7 @@
   {
    "path": "src/rendering/art/palette.ts",
    "folder": "rendering",
-   "lines": 331,
+   "lines": 336,
    "about": "EPOCH master palette."
   },
   {
@@ -1036,6 +1043,12 @@
    "about": "GL textures for the baked canvases (chunks, overview, overlays), and the shelf packer the sprite atlas uses."
   },
   {
+   "path": "src/rendering/handPose.ts",
+   "folder": "rendering",
+   "lines": 49,
+   "about": "Which god-hand pose a tool shows (owner request 2026-12-18)."
+  },
+  {
    "path": "src/rendering/layers/actors.ts",
    "folder": "rendering",
    "lines": 267,
@@ -1056,7 +1069,7 @@
   {
    "path": "src/rendering/layers/fx.ts",
    "folder": "rendering",
-   "lines": 201,
+   "lines": 202,
    "about": "Round 11 Foundations, the renderer split: the simulation's effects (blasts, fires, weather bodies, the placing hand, rings and the sickness pall)."
   },
   {
@@ -1068,7 +1081,7 @@
   {
    "path": "src/rendering/layers/marks.ts",
    "folder": "rendering",
-   "lines": 188,
+   "lines": 199,
    "about": "Round 11 Foundations, the renderer split: the marks the game and the player put on the map: the highlight ring, the sick-town markers, the selection outline, the tool brush and the hover hand."
   },
   {
@@ -1188,7 +1201,7 @@
   {
    "path": "src/rendering/renderer.ts",
    "folder": "rendering",
-   "lines": 298,
+   "lines": 299,
    "about": "Frame renderer: the frame loop and the public API."
   },
   {
@@ -1368,7 +1381,7 @@
   {
    "path": "src/ui/game/Game.tsx",
    "folder": "ui",
-   "lines": 448,
+   "lines": 450,
    "about": ""
   },
   {
@@ -1386,7 +1399,7 @@
   {
    "path": "src/ui/input.ts",
    "folder": "ui",
-   "lines": 209,
+   "lines": 210,
    "about": "Pointer input for touch and mouse."
   },
   {
@@ -1969,7 +1982,7 @@
   },
   {
    "path": "tests/rendering/closeArt.test.ts",
-   "cases": 77,
+   "cases": 80,
    "about": "Art part 1, Task 1: close-art plumbing."
   },
   {
@@ -2049,8 +2062,18 @@
   },
   {
    "path": "tests/rendering/hand.test.ts",
-   "cases": 4,
-   "about": "Round 10 addendum: a WorldBox-style pixel hand drops placed people and animals onto the map."
+   "cases": 8,
+   "about": "Round 10 addendum: a pixel hand drops placed people and animals onto the map."
+  },
+  {
+   "path": "tests/rendering/handPose.test.ts",
+   "cases": 7,
+   "about": "God hand (owner request 2026-12-18): which pose the hand takes for each tool, and the sprites each pose names."
+  },
+  {
+   "path": "tests/rendering/hoverHand.test.ts",
+   "cases": 11,
+   "about": "God hand, task 2: the hover hand for every tool."
   },
   {
    "path": "tests/rendering/midDecorStamp.test.ts",

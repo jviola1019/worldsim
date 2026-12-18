@@ -11,6 +11,7 @@ import { sickMarkerY } from '../fxLayout';
 import type { DataSink, Layer, View } from './types';
 import { unitScaleOf } from './util';
 import { drawSilhouette, silhouetteBand, SILHOUETTE_OUTLINE } from '../silhouette';
+import { HAND_SPRITE, handAnchorX, handAnchorY, type HandPose } from '../handPose';
 
 export interface Brush {
   x: number;
@@ -24,8 +25,8 @@ export class MarksLayer implements Layer {
   highlight: { x: number; y: number; t: number } | null = null;
   selection: { kind: string; id: number } | null = null;
   brush: Brush = { x: 0, y: 0, r: 1, color: '#5fd0c4', visible: false };
-  /** label: founders, the text beside the hand ("next: woman, young adult"); '' draws none. */
-  hand = { x: 0, y: 0, visible: false, label: '' };
+  /** label: founders, the text beside the hand ("next: woman, young adult"); '' draws none. pose: the tool's hand (handPose.ts). */
+  hand: { x: number; y: number; visible: boolean; label: string; pose: HandPose } = { x: 0, y: 0, visible: false, label: '', pose: 'open' };
 
   constructor(public sim: Sim, public atlas: Atlas, private set: DataSink) {}
 
@@ -33,14 +34,14 @@ export class MarksLayer implements Layer {
     this.sim = sim;
   }
 
-  /** Order as drawn: the far-tier silhouettes, the highlight ring, sick towns, the selection, the tool brush, the hover hand. */
+  /** Order as drawn: the far-tier silhouettes, the highlight ring, sick towns, the selection, the hover hand, the brush ring. */
   draw(ctx: CanvasRenderingContext2D, view: View): void {
     this.drawSilhouettes(ctx, view);
     this.drawHighlight(ctx, view);
     this.drawSickTowns(ctx, view);
     this.drawSelection(ctx, view);
+    this.drawHoverHand(ctx, view); // before the brush ring, which stays on top
     this.drawBrush(ctx, view);
-    this.drawHoverHand(ctx, view);
   }
 
   /**
@@ -153,19 +154,29 @@ export class MarksLayer implements Layer {
     ctx.stroke();
   }
 
-  /** Round 10 addendum: with a placing tool on desktop, an open hand hovers over the tile under the pointer. */
+  /**
+   * Round 10 addendum, god hand task 2: the hover hand under the pointer for every tool (the game clears `visible` for touch).
+   * It bobs about 2 Hz and flexes its fingers for 0.3 s every 4 s, both from the render clock; reduced motion holds frame 0
+   * with no bob. A drop playing near the pointer is drawn instead of a second hand.
+   */
   private drawHoverHand(ctx: CanvasRenderingContext2D, view: View): void {
     const h = this.hand;
     // while a drop plays near the pointer, only the dropping hand is drawn (two hands at once read as clutter)
     const dropping = this.sim.fx.some((f) => f.kind === 'fx.hand' && Math.abs(f.x - h.x) <= 2 && Math.abs(f.y - h.y) <= 2);
     this.set('hand', h.visible ? 'on' : 'off');
+    this.set('handPose', h.pose);
     if (!h.visible || dropping) return;
     const k = unitScaleOf(view);
+    const still = view.reduceMotion;
+    const bob = still ? 0 : Math.round(Math.sin(4 * Math.PI * view.t)) * k; // 1 px at about 2 Hz, scaled with the hand
+    const flex = !still && view.t % 4 < 0.3 ? 1 : 0; // the finger flex: frame 1 for 0.3 s every 4 s
+    const X = handAnchorX(h.x);
+    const Y = handAnchorY(h.pose, h.y, k, this.brush.r) + bob;
     ctx.save();
     ctx.globalAlpha = 0.8;
-    this.atlas.draw(ctx, 'fx.hand', h.x * TILE + 4, h.y * TILE - 4 * k, 1, undefined, false, false, k);
+    this.atlas.draw(ctx, HAND_SPRITE[h.pose], X, Y, flex, undefined, false, false, k);
     ctx.restore();
-    if (h.label) this.drawHandLabel(ctx, k, h.x * TILE + 4, h.y * TILE - 4 * k, h.label);
+    if (h.label) this.drawHandLabel(ctx, k, X, Y, h.label);
   }
 
   /** Founders: a dark tag beside the hand; the text carries the meaning, so colour is not the only cue. */

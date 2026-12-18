@@ -756,12 +756,13 @@ async function dropHand(page, label, reduced = false) {
   await page.waitForTimeout(150);
   const hover = await page.locator('canvas.canvas:not(.gl)').getAttribute('data-hand');
   check(`${label}: an open hand hovers under the pointer while placing`, hover === 'on', String(hover));
-  // switching to Inspect with the keyboard (the pointer has not moved) takes the hand away; picking Humans again brings it back on the next move
+  // god hand task 2: Inspect (no tool) keeps the open hand over the map; the keyboard switch (no pointer move) changes its pose at once
   await page.locator('.tool', { hasText: 'Inspect' }).first().focus();
   await page.keyboard.press('Enter');
   await page.waitForTimeout(150);
   const afterKey = await page.locator('canvas.canvas:not(.gl)').getAttribute('data-hand');
-  check(`${label}: switching to Inspect by keyboard hides the hand`, afterKey === 'off', String(afterKey));
+  const afterPose = await page.locator('canvas.canvas:not(.gl)').getAttribute('data-hand-pose');
+  check(`${label}: switching to Inspect by keyboard keeps the open hand`, afterKey === 'on' && afterPose === 'open', `${afterKey} ${afterPose}`);
   await page.locator('.tool', { hasText: 'Humans' }).first().click();
   await page.mouse.move(vp.width / 2 + 3, vp.height / 2 + 3);
   await page.waitForTimeout(150);

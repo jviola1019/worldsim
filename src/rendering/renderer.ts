@@ -11,6 +11,7 @@
 import type { Sim } from '../sim/context';
 import { Atlas } from './atlas';
 import { Camera, TILE } from './camera';
+import type { HandPose } from './handPose';
 import { TerrainLayer } from './terrainLayer';
 import { CloseLayer } from './closeLayer';
 import { OverlayLayer } from './overlays';
@@ -293,5 +294,5 @@ export class Renderer {
   get brush(): Brush { return this.marks.brush; }
   set brush(v: Brush) { this.marks.brush = v; }
   get hand() { return this.marks.hand; }
-  set hand(v: { x: number; y: number; visible: boolean; label: string }) { this.marks.hand = v; }
+  set hand(v: { x: number; y: number; visible: boolean; label: string; pose: HandPose }) { this.marks.hand = v; }
 }

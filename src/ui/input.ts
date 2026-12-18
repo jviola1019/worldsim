@@ -20,7 +20,8 @@ export interface InputCallbacks {
   onLongPress: (sx: number, sy: number) => void;
   onPaint: (sx: number, sy: number, first: boolean) => void;
   onStrokeEnd: (cancelled: boolean) => void;
-  onHover: (sx: number, sy: number, visible: boolean) => void;
+  /** fine: a mouse pointer (the hover hand shows only for one; touch never shows it). */
+  onHover: (sx: number, sy: number, visible: boolean, fine?: boolean) => void;
   /** The camera moved: `panned` is true for a drag (a pinch or wheel only zooms). */
   onCamera: (panned: boolean) => void;
 }
@@ -138,7 +139,7 @@ export class InputHandler {
     const [x, y] = this.local(e);
     const p = this.ptrs.get(e.pointerId);
     if (!p) {
-      if (e.pointerType === 'mouse') this.cb.onHover(x, y, true);
+      if (e.pointerType === 'mouse') this.cb.onHover(x, y, true, true);
       return;
     }
     const dx = x - p.x;
@@ -165,7 +166,7 @@ export class InputHandler {
       this.cb.onCamera(true);
     } else if (this.gesture === 'paint') {
       this.cb.onPaint(x, y, false);
-      this.cb.onHover(x, y, true);
+      this.cb.onHover(x, y, true, e.pointerType === 'mouse');
     }
   }
 

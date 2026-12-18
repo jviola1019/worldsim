@@ -70,7 +70,7 @@ describe('coverage: every concept has a decision', () => {
     const used = new Set<string>();
     for (const e of [...Object.values(FX_BY_POWER), ...Object.values(FX_BY_EVENT), ...Object.values(DISASTER_FX), ...Object.values(STATE_FX)]) for (const s of allSpecs(e)) used.add(s.kind);
     for (const id of Object.keys(EFFECT_SPRITES)) {
-      if (!id.startsWith('fx.')) continue;
+      if (!id.startsWith('fx.') || id.startsWith('fx.hand.')) continue; // the god-hand poses are drawn by the hand layers, not by a concept
       expect(used.has(id) || !!UNUSED_SPRITES[id], `${id} never plays`).toBe(true);
     }
     expect(used.has('fx.firework')).toBe(true);
