@@ -27,10 +27,22 @@ export function handPoseFor(powerId: string | null): HandPose {
   return 'open';
 }
 
-/** The hand for a tool: its pose and the ring radius (tiles) a palm must stay outside. Brushes use their size; others 0.6. */
+/**
+ * The drawn brush ring for a tool: its radius (tiles) and whether it shows. The one rule for both the hover and a tool
+ * switch, so they cannot drift apart. Brushes use their size, other tools 0.6; placing tools, inspect and no tool hide it.
+ * `hovering` is the pointer over the map.
+ */
+export function brushRingFor(powerId: string | null, brushSize: number, hovering: boolean): { r: number; visible: boolean } {
+  const p = powerId === null ? undefined : POWER_BY_ID[powerId];
+  return {
+    r: p?.kind === 'brush' ? brushSize : 0.6,
+    visible: hovering && !!p && !isPlacingPower(powerId as string),
+  };
+}
+
+/** The hand for a tool: its pose and the ring radius (tiles) a palm must stay outside. */
 export function handFor(powerId: string | null, brushSize: number): { pose: HandPose; ring: number } {
-  const brush = powerId !== null && POWER_BY_ID[powerId]?.kind === 'brush';
-  return { pose: handPoseFor(powerId), ring: brush ? brushSize : 0.6 };
+  return { pose: handPoseFor(powerId), ring: brushRingFor(powerId, brushSize, false).r };
 }
 
 /** The hover hand: shown for a mouse hover only (touch never shows it), with the tool's pose and ring. */

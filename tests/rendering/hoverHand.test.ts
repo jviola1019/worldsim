@@ -5,7 +5,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { TILE } from '../../src/rendering/camera';
-import { handAnchorX, handAnchorY, handFor, hoverHand, HAND_SPRITE, type HandPose } from '../../src/rendering/handPose';
+import { brushRingFor, handAnchorX, handAnchorY, handFor, hoverHand, HAND_SPRITE, type HandPose } from '../../src/rendering/handPose';
 import { HAND_SPRITES } from '../../src/rendering/art/hand';
 import { MarksLayer } from '../../src/rendering/layers/marks';
 import { POWERS, isPlacingPower } from '../../src/powers/powers';
@@ -85,6 +85,18 @@ describe('hover hand rules', () => {
     expect(hoverHand(null, 2, true, false).visible).toBe(false);
     expect(hoverHand('spawn_human', 2, true, true).visible).toBe(true);
     expect(hoverHand(null, 2, true, true).visible).toBe(true);
+  });
+
+  it('the brush ring follows the tool on a switch: brush size for brushes, 0.6 otherwise, hidden for placing tools and inspect', () => {
+    const brush = POWERS.find((p) => !isPlacingPower(p.id) && p.kind === 'brush')!.id;
+    const tap = POWERS.find((p) => !isPlacingPower(p.id) && p.kind === 'tap')!.id;
+    const placing = POWERS.find((p) => isPlacingPower(p.id))!.id;
+    expect(brushRingFor(brush, 5, true)).toEqual({ r: 5, visible: true });
+    expect(brushRingFor(tap, 5, true)).toEqual({ r: 0.6, visible: true });
+    expect(brushRingFor(placing, 5, true)).toEqual({ r: 0.6, visible: false });
+    expect(brushRingFor(null, 5, true)).toEqual({ r: 0.6, visible: false });
+    expect(brushRingFor('inspect', 5, true)).toEqual({ r: 0.6, visible: false });
+    expect(brushRingFor(brush, 5, false).visible).toBe(false); // no pointer over the map, no ring
   });
 
   it('a tool switch with no pointer move gives the new pose and, for brushes, the brush radius', () => {

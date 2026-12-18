@@ -37,7 +37,7 @@ import { savePrefs } from '../screens/SettingsScreen';
 import { BUDGET_MS, QualityGuard, deviceClass, shouldTick } from '../../rendering/quality';
 import { DEFAULT_PERSON, handLabel, nextOneAfterTap, showsPersonPicker } from './founders';
 import type { PersonChoice } from '../../population/bands';
-import { handFor, hoverHand } from '../../rendering/handPose';
+import { brushRingFor, handFor, hoverHand } from '../../rendering/handPose';
 
 export type Sheet = 'none' | 'inspect' | 'history' | 'stats' | 'laws' | 'menu' | 'overlays' | 'civs' | 'feed';
 
@@ -203,8 +203,9 @@ export function Game({ sim, prefs, exit, replaceSim }: { sim: Simulation; prefs:
       onHover: (sx, sy, visible, fine = false) => {
         const p = POWER_BY_ID[stateRef.current.tool];
         const [tx, ty] = r.cam.screenToTile(sx, sy);
-        const placing = !!p && isPlacingPower(p.id); // round 10 addendum: a placing tool shows the hand instead of a ring
-        r.brush = { x: tx, y: ty, r: p?.kind === 'brush' ? stateRef.current.brushSize : 0.6, color: p?.destructive ? '#e2654e' : '#5fd0c4', visible: visible && !!p && !placing };
+        // the ring's radius and visibility: one rule shared with a tool switch (handPose.ts brushRingFor)
+        const ring = brushRingFor(stateRef.current.tool, stateRef.current.brushSize, visible);
+        r.brush = { x: tx, y: ty, r: ring.r, color: p?.destructive ? '#e2654e' : '#5fd0c4', visible: ring.visible };
         // god hand task 2: every tool shows the hand on a mouse (touch never does); the pose and ring are the tool's
         const hh = hoverHand(stateRef.current.tool, stateRef.current.brushSize, visible, fine);
         r.hand = { x: tx, y: ty, visible: hh.visible, label: r.hand.label, pose: hh.pose, ring: hh.ring };
@@ -359,12 +360,15 @@ export function Game({ sim, prefs, exit, replaceSim }: { sim: Simulation; prefs:
   const r = renderer.current;
   const pickTool = (id: string) => {
     setTool(id);
-    if (id === 'inspect') r && (r.brush.visible = false);
-    // a keyboard or dock switch moves no pointer, so the hand keeps its place and takes the new tool's pose and ring at once
+    // a keyboard or dock switch moves no pointer: the hand and the brush ring keep the pointer's hover state and take the new
+    // tool's pose, radius and visibility at once (the same rule onHover uses)
     if (r) {
       const hh = handFor(id, stateRef.current.brushSize);
       r.hand.pose = hh.pose;
       r.hand.ring = hh.ring;
+      const ring = brushRingFor(id, stateRef.current.brushSize, r.hand.visible);
+      r.brush.r = ring.r;
+      r.brush.visible = ring.visible;
     }
   };
 
