@@ -16,6 +16,8 @@ import type { EthosKey } from '../civilizations/ethos';
 import { hash3 } from '../core/rng';
 import { DX8, DY8 } from '../core/math';
 import { ERA_GROUPS, tileEraGroup, type EraGroup } from './art/eraTheme';
+import { DRESSING_SPRITES } from './art/dressing';
+import { SHADOW_SOFT_KEY } from './art/palette';
 
 export const BLOCK = 32;
 
@@ -616,13 +618,28 @@ function dressingOf(c: BlockContext, plan: BlockPlan): Dress[] {
       const d: Dress = vert
         ? { x: s.x + (s.w >> 1), y: s.y + start, w: 1, h: along, kind, id: `dress.${kind}.${c.group ?? 'wild'}`, street: si }
         : { x: s.x + start, y: s.y + (s.h >> 1), w: along, h: 1, kind, id: `dress.${kind}.${c.group ?? 'wild'}`, street: si };
-      if (out.some((o) => hit(o, d))) continue;
+      if (!dressFits(d, s) || out.some((o) => hit(o, d))) continue;
       out.push(d);
       used.set(si, (used.get(si) ?? 0) + along);
       return;
     }
   });
   return out;
+}
+/**
+ * Fix round 2: the body (every opaque cell but the soft cast) as the atlas draws it must lie inside the street across its
+ * full width and on the street at its bottom two rows. The cast may fall past the street edge (see-through; buildings draw
+ * after it). Upward overhang into the block behind (north) is allowed. A kind that does not fit a street is skipped there.
+ */
+/** Body width per dressing id (the sprites are fixed; computed once). */
+const BODY_W = new Map<string, number>();
+function dressFits(d: Dress, s: StreetSeg): boolean {
+  const def = DRESSING_SPRITES[d.id];
+  const ax = d.x + (d.w > 1 ? d.w >> 1 : 0), ay = d.y + (d.h > 1 ? d.h - 1 : 0);
+  const left = ax - (def.ax ?? Math.floor(def.w / 2)), bottom = ay; // the body's bottom row is its anchor row
+  let bw = BODY_W.get(d.id);
+  if (bw === undefined) BODY_W.set(d.id, (bw = Math.max(0, ...def.frames[0].map((r) => [...r].reduce((m, c, x) => (c !== '.' && c !== SHADOW_SOFT_KEY ? x + 1 : m), 0)))));
+  return left >= s.x && left + bw <= s.x + s.w && bottom - 1 >= s.y && bottom < s.y + s.h;
 }
 type Rect = { x: number; y: number; w: number; h: number };
 

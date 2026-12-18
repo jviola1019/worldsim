@@ -1,0 +1,28 @@
+gl-diff against http://localhost:4197/, seed "epoch-gl-diff", viewport 1920x1080, Reduce motion on
+canvas: data-renderer "canvas"
+  canvas far: steps 220, tilePx 2.0, tier far, renderer canvas, overview repaints 394, dial "Year 0Ember"
+  canvas mid: steps 230, tilePx 8.0, tier mid, renderer canvas, overview repaints 394, dial "Year 0Ember"
+  canvas close: steps 240, tilePx 24.0, tier close, renderer canvas, overview repaints 394, dial "Year 0Ember"
+  canvas aurora: data-fx "fx.aurora fx.sparkle"
+webgl: data-renderer "webgl"
+  webgl far: steps 220, tilePx 2.0, tier far, renderer webgl, overview repaints 394, dial "Year 0Ember"
+  webgl mid: steps 230, tilePx 8.0, tier mid, renderer webgl, overview repaints 394, dial "Year 0Ember"
+  webgl close: steps 240, tilePx 24.0, tier close, renderer webgl, overview repaints 394, dial "Year 0Ember"
+  webgl aurora: data-fx "fx.aurora fx.sparkle"
+control: data-renderer "canvas"
+  control far: steps 220, tilePx 2.0, tier far, renderer canvas, overview repaints 394, dial "Year 0Ember"
+  control mid: steps 230, tilePx 8.0, tier mid, renderer canvas, overview repaints 394, dial "Year 0Ember"
+  control close: steps 240, tilePx 24.0, tier close, renderer canvas, overview repaints 394, dial "Year 0Ember"
+  control aurora: data-fx "fx.aurora fx.sparkle"
+canvas vs webgl (the gate)
+  far    0.291 % of pixels differ by more than 8/255 (6041 of 2073600) PASS
+  mid    0.342 % of pixels differ by more than 8/255 (7100 of 2073600) PASS
+  close  0.141 % of pixels differ by more than 8/255 (2922 of 2073600) PASS
+  aurora 0.141 % of pixels differ by more than 8/255 (2923 of 2073600) PASS
+control: canvas vs canvas
+  far    0.000 % of pixels differ by more than 8/255 (0 of 2073600) info
+  mid    0.000 % of pixels differ by more than 8/255 (0 of 2073600) info
+  close  0.018 % of pixels differ by more than 8/255 (369 of 2073600) info
+  aurora 0.018 % of pixels differ by more than 8/255 (369 of 2073600) info
+all 4 shots at or under 0.5 %
+EXIT=0

@@ -1,0 +1,75 @@
+
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/cityBlocks.test.ts (51 tests | 2 failed) 27629ms
+   ❯ street dressing fits its street (style pass layer 3b, fix round 2) (2)
+     × every dressing body is at most 3 px wide (the 3 px streets of tiers 1 to 4) 16ms
+     × each placed body is inside its street across the full width and on the street at its bottom two rows; no body touches a lot 103ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/cityBlocks.test.ts > street dressing fits its street (style pass layer 3b, fix round 2) > every dressing body is at most 3 px wide (the 3 px streets of tiers 1 to 4)
+AssertionError: expected [ 'dress.fence.farmland', …(8) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "dress.fence.farmland",
++   "dress.paving.classical",
++   "dress.paving.medieval",
++   "dress.banner.medieval",
++   "dress.sign.modern",
++   "dress.sign.digital",
++   "dress.planter.modern",
++   "dress.solar.digital",
++   "dress.planter.future",
++ ]
+
+ ❯ tests/rendering/cityBlocks.test.ts:811:18
+    809|   it('every dressing body is at most 3 px wide (the 3 px streets of ti…
+    810|     const wide = Object.entries(DRESSING_SPRITES).filter(([, def]) => …
+    811|     expect(wide).toEqual([]);
+       |                  ^
+    812|   });
+    813|   it('each placed body is inside its street across the full width and …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/rendering/cityBlocks.test.ts > street dressing fits its street (style pass layer 3b, fix round 2) > each placed body is inside its street across the full width and on the street at its bottom two rows; no body touches a lot
+AssertionError: expected [ …(10) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "dress.fence.farmland street 2 at 30,23: body width outside the street",
++   "dress.paving.classical street 2 at 30,25: body width outside the street",
++   "dress.paving.classical street 2 at 30,25: body cell on a lot",
++   "dress.paving.classical street 2 at 30,25: body cell on a lot",
++   "dress.paving.classical street 2 at 30,25: body cell on a lot",
++   "dress.banner.medieval street 0 at 30,3: body width outside the street",
++   "dress.banner.medieval street 0 at 30,3: body cell on a lot",
++   "dress.banner.medieval street 0 at 30,3: body cell on a lot",
++   "dress.banner.medieval street 0 at 30,3: body cell on a lot",
++   "dress.paving.medieval street 2 at 30,21: body width outside the street",
++ ]
+
+ ❯ tests/rendering/cityBlocks.test.ts:840:30
+    838|     }
+    839|     expect(placed).toBeGreaterThan(300);
+    840|     expect(bad.slice(0, 10)).toEqual([]);
+       |                              ^
+    841|     expect(bad.length).toBe(0);
+    842|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  2 failed | 55 passed (57)
+   Start at  11:44:03
+   Duration  29.15s (tests 94%, transform 3%, import 3%)
+

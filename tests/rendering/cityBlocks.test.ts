@@ -9,6 +9,8 @@ import {
 import { B } from '../../src/civilizations/buildingTypes';
 import { BLDF, TileMap } from '../../src/world/tilemap';
 import { makeSim } from '../helpers';
+import { DRESSING_SPRITES } from '../../src/rendering/art/dressing';
+import { SHADOW_SOFT_KEY } from '../../src/rendering/art/palette';
 
 const ALL_BUILT: NeighbourKind[] = ['built', 'built', 'built', 'built', 'built', 'built', 'built', 'built'];
 const ctx = (o: Partial<BlockContext> = {}): BlockContext => ({ b: B.HOUSE, tier: 6, band: 'city', nb: [...ALL_BUILT], road: 0, h: 12345, ...o });
@@ -790,5 +792,53 @@ describe('street dressing (style pass layer 3b)', () => {
       expect(dressed.streets).toEqual(base.streets);
       expect(dressed.lots).toEqual(base.lots);
     }
+  });
+});
+
+describe('street dressing fits its street (style pass layer 3b, fix round 2)', () => {
+  // the same 3,200 block contexts as docs/data/round11/art/style/dressing/compose-microbench.mts
+  const GROUPS = ['wild', 'farmland', 'classical', 'medieval', 'industrial', 'modern', 'digital', 'future'] as const;
+  const plans = () => {
+    const out: ReturnType<typeof composeBlock>[] = [];
+    for (const b of [B.HOUSE, B.MARKET]) for (let tier = 0; tier <= 7; tier++) for (let k = 0; k < 200; k++)
+      out.push(composeBlock(ctx({ b, tier, h: k * 7919 + 3, group: GROUPS[(tier + k) % 8], x: k % 16, y: tier })));
+    return out;
+  };
+  // the body is every opaque cell that is not the soft cast; the cast may fall past the street edge (onto the yard)
+  const bodyWidth = (rows: readonly string[]) => Math.max(0, ...rows.map((r) => [...r].reduce((m, c, x) => (c !== '.' && c !== SHADOW_SOFT_KEY ? x + 1 : m), 0)));
+  it('every dressing body is at most 3 px wide (the 3 px streets of tiers 1 to 4)', () => {
+    const wide = Object.entries(DRESSING_SPRITES).filter(([, def]) => bodyWidth(def.frames[0]) > 3).map(([id]) => id);
+    expect(wide).toEqual([]);
+  });
+  it('each placed body is inside its street across the full width and on the street at its bottom two rows; no body touches a lot', () => {
+    const bad: string[] = [];
+    let placed = 0;
+    for (const plan of plans()) {
+      for (const d of plan.dressing) {
+        placed++;
+        const def = DRESSING_SPRITES[d.id];
+        const rows = def.frames[0];
+        // the atlas draw point and anchor (atlas.ts: x - ax, y - ay); the body's bottom row is its anchor row
+        const ax = d.x + (d.w > 1 ? d.w >> 1 : 0), ay = d.y + (d.h > 1 ? d.h - 1 : 0);
+        const left = ax - (def.ax ?? Math.floor(def.w / 2)), top = ay - (def.ay ?? def.h - 1);
+        const bw = bodyWidth(rows);
+        const s = plan.streets[d.street];
+        const tag = `${d.id} street ${d.street} at ${d.x},${d.y}`;
+        if (left < s.x || left + bw > s.x + s.w) bad.push(`${tag}: body width outside the street`);
+        for (const y of [top + (def.ay ?? def.h - 1) - 1, top + (def.ay ?? def.h - 1)])
+          if (y < s.y || y >= s.y + s.h) bad.push(`${tag}: bottom row ${y} outside the street`);
+        // the bottom two rows never touch a lot (upward overhang into the block behind is allowed)
+        for (const l of plan.lots)
+          for (let r = rows.length - 2; r < rows.length; r++) for (let c = 0; c < bw; c++) {
+            const ch = rows[r]?.[c];
+            if (ch === undefined || ch === '.' || ch === SHADOW_SOFT_KEY) continue;
+            const x = left + c, y = top + r;
+            if (x >= l.x && x < l.x + l.w && y >= l.y && y < l.y + l.h) bad.push(`${tag}: body cell on a lot`);
+          }
+      }
+    }
+    expect(placed).toBeGreaterThan(300);
+    expect(bad.slice(0, 10)).toEqual([]);
+    expect(bad.length).toBe(0);
   });
 });
