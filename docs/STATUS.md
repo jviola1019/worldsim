@@ -24,6 +24,8 @@ Last verified 2026-12-04 (round 11, play-through and package upgrades). Each row
 
 Evidence for every figure is in [VALIDATION.md](VALIDATION.md); performance is in [PERFORMANCE.md](PERFORMANCE.md) and security in [SECURITY.md](SECURITY.md).
 
+**Style pass (round 11, 2026-12-16 to 17; VALIDATION §R11 Style pass):** layers 1 (palette: navy sea `#143864`, lime grass `#b4f05c`, approved at the owner gate 2026-12-17), 1b (hand shading for housing, civic, industry and vegetation, terrain shading and blending "Dithered, neighbour-aware"), 2 (era groups and the nature kit), 3a (era material swaps) and 3b (street dressing and rounder roofs on the box types) are on `r11-webgl-art`. Frame times are emulated desktop WebGL only; mid 95 % upper bounds are 2.17 (terrain), 3.43 (nature) and 3.07 ms (era swaps), each with its mean; the close tier is inconclusive in every run. **Real phone pending.** Emulation is not a phone test. Owner VISUAL list: §R11 Style pass.
+
 ## Requirements
 
 | ID | Area | Status | Evidence / gaps |

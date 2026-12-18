@@ -1,0 +1,2 @@
+{"tree":"C:/Users/jviol/AppData/Local/Temp/claude/1a355c93242dd724/160e87cf-1706-4801-bec2-47571465e7ca/scratchpad/dress-base","contexts":3200,"reps":21,"medianMs":28.23,"minMs":27.223,"maxMs":39.354,"msPerBlockUs":8.822,"dressingItems":0,"dressingPerBlock":0,"streets":9354}
+EXIT 0

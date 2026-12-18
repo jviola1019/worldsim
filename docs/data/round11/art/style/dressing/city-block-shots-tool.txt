@@ -1,0 +1,12 @@
+# tools/city-block-shots.mjs output (zoom 25.2, year 40, seed city-blocks, Medium)
+# before = base 1750399 served on :4198 ; after = head f4bde9f (layer 3b) served on :4197
+# The tool's printed sha256 is its own value; it does not equal the file-byte sha256 in city-block-shots-sha256.txt (basis not verified).
+zoom=25.2 sha256=c66b35dc437daf54463d5dcc4f78b934d2f55a63fd9858159a2ab4c6dec0d8f8 year=40 file=before-era3-zoom25.2.png
+zoom=25.2 sha256=57532a8becd531cb31605b3fb34cc1565ae86ab010109e94cda8d8f916bc90b6 year=40 file=after-era3-zoom25.2.png
+zoom=25.2 sha256=a1b1ae6ab3cadfd72b0a16803d2a17ef17f5eb0dd9707c9225ac446a4f8716e8 year=40 file=before-era6-zoom25.2.png
+zoom=25.2 sha256=a5dbb6c9562e8304035398fef48bf17e61746f491a48adaf8a1c9794b77d2a30 year=40 file=after-era6-zoom25.2.png
+zoom=25.2 sha256=6a84ea308b419a0d755579e7f9ac8692e0dd7b7877c4107725e87aca8b5e4f50 year=40 file=before-era10-zoom25.2.png
+zoom=25.2 sha256=b7e4d0634adc2b1d61c794bceb5851ca362e0295b456007fb3660cbca4e68603 year=40 file=after-era10-zoom25.2.png
+zoom=25.2 sha256=e9c6670f14ae3990f8d5bd20069b274892c8bd8000e064068b03d74758d0d0a4 year=40 file=before-era1-zoom25.2.png
+zoom=25.2 sha256=e9c6670f14ae3990f8d5bd20069b274892c8bd8000e064068b03d74758d0d0a4 year=40 file=after-era1-zoom25.2.png
+# Era 1 needed a script fix: the "Are you sure?" start confirm only exists after Prehistoric (ConfirmEra.tsx); tools/city-block-shots.mjs now clicks it only for ERA > 1. The first era-1 attempt timed out at the locator (see the crash log in the session, not kept).

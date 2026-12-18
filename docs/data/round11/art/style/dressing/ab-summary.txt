@@ -1,0 +1,27 @@
+close run1 base=14.2 head=7.6 diff=-6.60
+close run2 base=8.9 head=8.5 diff=-0.40
+close run3 base=9.5 head=9 diff=-0.50
+close run4 base=9.1 head=9.9 diff=0.80
+close run5 base=8.5 head=9.4 diff=0.90
+close run6 base=9.6 head=10.5 diff=0.90
+close run7 base=10.5 head=11.2 diff=0.70
+close run8 base=5.4 head=8.4 diff=3.00
+close n=8 base mean 9.46 head mean 9.31 | head-base mean -0.15 sd 2.82 95% CI [-2.51, 2.21] (t=2.365, df 7)
+mid run1 base=36.2 head=28.4 diff=-7.80
+mid run2 base=25.6 head=29.6 diff=4.00
+mid run3 base=25.5 head=29.6 diff=4.10
+mid run4 base=22 head=26.1 diff=4.10
+mid run5 base=24.3 head=26.8 diff=2.50
+mid run6 base=23.4 head=27 diff=3.60
+mid run7 base=26.8 head=27.2 diff=0.40
+mid run8 base=22.4 head=28.8 diff=6.40
+mid n=8 base mean 25.78 head mean 27.94 | head-base mean 2.16 sd 4.37 95% CI [-1.49, 5.81] (t=2.365, df 7)
+far run1 base=6.8 head=6.7 diff=-0.10
+far run2 base=5.5 head=5.2 diff=-0.30
+far run3 base=6.5 head=5.8 diff=-0.70
+far run4 base=5.7 head=5.7 diff=0.00
+far run5 base=6.2 head=4.6 diff=-1.60
+far run6 base=5.7 head=5.5 diff=-0.20
+far run7 base=5.8 head=4.4 diff=-1.40
+far run8 base=5.9 head=5.2 diff=-0.70
+far n=8 base mean 6.01 head mean 5.39 | head-base mean -0.63 sd 0.60 95% CI [-1.13, -0.12] (t=2.365, df 7)

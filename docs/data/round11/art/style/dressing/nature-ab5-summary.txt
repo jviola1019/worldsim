@@ -1,0 +1,3 @@
+# Paired summary of the nature final A/B (ab5 raw runs in docs/data/round11/art/style/nature/), computed for the style-pass record by docs/data/round11/art/style/dressing/nature-summary.mjs (copied there). Head minus base, work p95, t(7)=2.365.
+mid n=8 base mean 22.86 head mean 24.82 diff mean 1.96 sd 1.76 95% CI [0.49, 3.43]
+close n=8 base mean 8.31 head mean 9.55 diff mean 1.24 sd 1.57 95% CI [-0.08, 2.55]

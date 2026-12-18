@@ -133,6 +133,24 @@ Code: `painters/edges.ts` (`neighbourMask`, `nearestEdge`, `applyEdges`, `midBor
 
 `ERA_ACCENTS` gives one or two accent colours for each era. It has 16 sets, one per era index from 0 to 15, in the same order as `ERA_NAMES` in `src/technology/techData.ts`. Index 0 is the "no era" value. Accents go on flags, signs and the few era-specific parts of a building. They are never used on the ground.
 
+### Era groups (style pass layer 2 and 3)
+
+The 16 eras fall into 8 groups (`eraGroupOf` in `src/rendering/art/eraTheme.ts`). A tile's group is its owning nation's group; unowned land is wild. The group themes the nature around the settlement, the material swaps on building sprites (`ERA_RAMP_TARGETS`, layer 3a) and the street dressing (`DRESS_BY_GROUP`, layer 3b).
+
+| Group | Eras (index) | Materials swapped (`ERA_RAMP_TARGETS`, steps 1 to 3 or 4) | Nature kinds near towns (`ERA_NEAR`) | Street dressing (`DRESS_BY_GROUP`) |
+|---|---|---|---|---|
+| wild | 0-1 (Prehistoric) | none (earth, hide, thatch as drawn) | none (ground kinds only) | none |
+| farmland | 2-3 (Agricultural, Bronze) | stone, thatch, terracotta (mud brick, straw, tile) | orchard, hedgerow, field | fence (p 0.8) |
+| classical | 4 (Iron & Classical) | stone, terracotta, timber (white stone, red tile, bronze) | orchard, hedgerow, field | paving (p 0.8) |
+| medieval | 5-6 (Medieval, Renaissance) | thatch (slate roofs) | orchard, hedgerow, field | banner (p 0.7), paving (p 0.6) |
+| industrial | 7-8 (Early and Late Industrial) | brick, concrete (brick and soot) | avenue_tree | lamp (p 0.8) |
+| modern | 9-10 (Early Modern, Atomic & Space) | concrete (concrete and steel) | avenue_tree, planter | lamp (p 0.9), sign (p 0.8), planter (p 0.8) |
+| digital | 11-12 (Digital, Near Future) | glass, thatch (glass trim, green roofs) | planter | sign (p 0.8), planter (p 0.8), solar (p 0.8) |
+| future | 13-15 (Advanced Future, Spacefaring, Speculative) | stone, glass, thatch, timber (white and crystal, glow) | crystal | planter (p 0.7) |
+
+Swapped keys are the building keys of each material's steps 1 to n (`MATERIAL_STEP_KEYS`); the outline (step 0), the team keys and the doors (the entrance aliases) never swap. Iron is not swapped (its steps 2 and 3 are neutral keys). Nature and dressing sprites are not building sprites, so they take no material swap: their colours are their own.
+
+
 ## 5. Tints
 
 `TINTS` holds the overlays for the time of day and the season (layer 1: `night` alpha 0.45 to 0.40, still at least a 35 % luminance drop on grass mid): `night`, `dawn`, `dusk`, `winter` and `autumn`. Each entry is `[r, g, b, a]`. Here r, g and b run from 0 to 255 and a runs from 0 to 1, so the value can go straight into an `rgba()` fill.
@@ -168,6 +186,15 @@ Code: `painters/edges.ts` (`neighbourMask`, `nearestEdge`, `applyEdges`, `midBor
 | Far | 1 px per tile | Colour per tile, taken from each terrain's mid-ramp shade. Each settlement gets a city silhouette, sized by population band and tinted by the nation colour. No outlines. |
 | Mid | 8 px per tile | Terrain tiles redrawn in the style bible. Roofs, roads and walls at 8 px. Buildings keep the old sprites until the next sub-project, recoloured where a key changes. No outlines. |
 | Close | 32 px per tile | Everything: terrain, water, nature, cities. Windows, doors, people, carts, signs, animated chimneys and water. Outlines and hard shadows. |
+
+### Street dressing (layer 3b, close zoom only)
+
+- **What:** small sprites `dress.<kind>.<group>` on a city block's own streets, one id per kind and group (table in §4). Wild land has none.
+- **Where:** on the centre line of a street, 1 px across, `along` px long (fence and paving 3, lamp and banner 2, sign and planter 3, solar 2). The footprint lies inside its street, so it never touches a lot (1 px clear), never sits on a quay and never overlaps another dressing piece.
+- **How much:** at most 30 % of a street's length per street. Each kind appears at most once per block; a kind that finds no room on its hashed street tries the next one, and is dropped if none has room.
+- **Draw order:** after the grounds and before the buildings, so every building (its doors too) is drawn over the dressing. A banner takes the nation colour through the team keys.
+- **Source of choice:** the tile hash and the era group only. Nothing draws on `sim.rng`.
+- **Shading:** the same rules as the rest of the close art (§2, §6): a face is lit one step up, shaded one down, the outline is the material's darkest step, and every sprite has a see-through cast.
 
 ## 10. Known gaps and the recolour rule
 

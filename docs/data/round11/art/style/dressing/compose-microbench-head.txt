@@ -1,0 +1,2 @@
+{"tree":"C:/Users/jviol/Downloads/worldsim","contexts":3200,"reps":21,"medianMs":34.021,"minMs":32.534,"maxMs":41.784,"msPerBlockUs":10.632,"dressingItems":3652,"dressingPerBlock":1.141,"streets":9354}
+EXIT 0

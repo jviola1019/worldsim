@@ -1,0 +1,11 @@
+efc2d9b9d1d38ba82d1b6efbaeeca15342cdfae251c7f69f4c7614cc2dd2ed51 *docs/images/art/style/dressing/after-era1-zoom25.2.png
+f19b2ac0847c36ae124e77a22c34102cebc620ef5e0a4b020bda87a8da70f3c0 *docs/images/art/style/dressing/after-era10-zoom25.2.png
+de60579ea64bae88ce5935f59384a1a3b03c10ce4a5d1b844e62db6f2cd392b2 *docs/images/art/style/dressing/after-era3-zoom25.2.png
+11d8b77616cd8ac5d8aa0b2fcbc61af4b8ece7cbe4fae2692d7132d787fc9a75 *docs/images/art/style/dressing/after-era6-zoom25.2.png
+efc2d9b9d1d38ba82d1b6efbaeeca15342cdfae251c7f69f4c7614cc2dd2ed51 *docs/images/art/style/dressing/before-era1-zoom25.2.png
+c3cb2e212b80357e09ec7734eea138fdcaa7c83d4414989fcb4742c175c43983 *docs/images/art/style/dressing/before-era10-zoom25.2.png
+866b1c8f1c40bcc277928824d753b15c676ffba3cf78d2ddbee0aad31b3c137a *docs/images/art/style/dressing/before-era3-zoom25.2.png
+80983a440d3ca9360efb358822906858cae9bcea695f7d9080e53f0ea41f6ed2 *docs/images/art/style/dressing/before-era6-zoom25.2.png
+ea0e0a4df1f008db3458bb45c250bdd434402499f9472b929b4fad1a7cc98e1a *docs/images/art/style/dressing/dress-sprites-6x.png
+e019f8cb50e29b8fbb066505c8c9ba4d2539eb9d51a30f8e911c1accedd0753f *docs/images/art/style/dressing/roofs-after-modern-6x.png
+15153c071c2dd74e54f44afd3fde5b438d04e8067818b7d29d20e1c6206dfe8b *docs/images/art/style/dressing/roofs-before-modern-6x.png

@@ -1,16 +1,16 @@
 {
  "generated": "2026-12-18",
  "totals": {
-  "srcFiles": 200,
-  "srcLines": 52694,
-  "testFiles": 151,
-  "testCases": 1238
+  "srcFiles": 201,
+  "srcLines": 52925,
+  "testFiles": 153,
+  "testCases": 1268
  },
  "folders": [
   {
    "name": "rendering",
-   "files": 76,
-   "lines": 25686,
+   "files": 77,
+   "lines": 25917,
    "deps": {
     "world": 23,
     "civilizations": 19,
@@ -798,7 +798,7 @@
   {
    "path": "src/rendering/art/close_civic.ts",
    "folder": "rendering",
-   "lines": 894,
+   "lines": 906,
    "about": "Close-zoom art for the seven new buildings (art sub-project 2, Task 8): bld32.<TYPE>.<tier>.<front|back> grids."
   },
   {
@@ -820,6 +820,12 @@
    "about": "Close-zoom art (art part 1): keys, facing, the hand-drawn fallback resolver and the style-bible lint."
   },
   {
+   "path": "src/rendering/art/dressing.ts",
+   "folder": "rendering",
+   "lines": 49,
+   "about": "Street dressing sprites (style pass layer 3b): small outlined props that sit down the centre of a city street, one id per kind and era group (dress.<kind>.<group>, see DRESS_BY_GROUP in cityBlocks.ts)."
+  },
+  {
    "path": "src/rendering/art/effects_disaster.ts",
    "folder": "rendering",
    "lines": 340,
@@ -834,7 +840,7 @@
   {
    "path": "src/rendering/art/eraTheme.ts",
    "folder": "rendering",
-   "lines": 38,
+   "lines": 114,
    "about": "Era groups (style pass layer 2): the 16 eras fall into 8 groups that theme the look of the land and the art."
   },
   {
@@ -846,7 +852,7 @@
   {
    "path": "src/rendering/art/index.ts",
    "folder": "rendering",
-   "lines": 55,
+   "lines": 57,
    "about": "Sprite registry: merges every sheet into one id -> SpriteDef map."
   },
   {
@@ -870,7 +876,7 @@
   {
    "path": "src/rendering/art/raster.ts",
    "folder": "rendering",
-   "lines": 58,
+   "lines": 65,
    "about": "DOM-free sprite rasterizer."
   },
   {
@@ -918,7 +924,7 @@
   {
    "path": "src/rendering/atlas.ts",
    "folder": "rendering",
-   "lines": 172,
+   "lines": 180,
    "about": "Sprite atlas: rasterizes every palette-keyed sprite into canvases once at startup, with lazily created team-colored variants (T/U/V keys replaced by a civilization's colors)."
   },
   {
@@ -930,13 +936,13 @@
   {
    "path": "src/rendering/cityBlocks.ts",
    "folder": "rendering",
-   "lines": 658,
+   "lines": 728,
    "about": "Close-up city blocks (round 6)."
   },
   {
    "path": "src/rendering/cityLayer.ts",
    "folder": "rendering",
-   "lines": 376,
+   "lines": 379,
    "about": "Close-up block helpers (round 6, generalized in round 11 Task 7)."
   },
   {
@@ -996,7 +1002,7 @@
   {
    "path": "src/rendering/gl/glSink.ts",
    "folder": "rendering",
-   "lines": 82,
+   "lines": 83,
    "about": "Round 11 WebGL phase 1 (Task 6): the DrawSink the GL layers paint through (the ground, the close chunks, the overlay)."
   },
   {
@@ -1020,7 +1026,7 @@
   {
    "path": "src/rendering/gl/spriteAtlas.ts",
    "folder": "rendering",
-   "lines": 100,
+   "lines": 101,
    "about": "Packed sprite atlas on the GPU: each sprite sheet (the canvas Atlas.get returns, frames side by side) is packed on first use into a page texture; tinted variants are separate canvases and pack on their own first use."
   },
   {
@@ -1038,7 +1044,7 @@
   {
    "path": "src/rendering/layers/animated.ts",
    "folder": "rendering",
-   "lines": 70,
+   "lines": 71,
    "about": "Round 11 Foundations, the renderer split: animated tiles (volcanoes, fires, the smoke and sprites of working buildings)."
   },
   {
@@ -1080,7 +1086,7 @@
   {
    "path": "src/rendering/layers/sink.ts",
    "folder": "rendering",
-   "lines": 52,
+   "lines": 53,
    "about": "Round 11 WebGL step 1: the draw surface the layers paint through."
   },
   {
@@ -1922,6 +1928,11 @@
    "about": "Round 10 addendum: Realistic and Observer worlds contain only what could exist in the real world: no fantasy peoples or monsters, no god-only horrors, no alien land or wildlife, no exotic matter."
   },
   {
+   "path": "tests/rendering/atlasEra.test.ts",
+   "cases": 4,
+   "about": "Style pass layer 3a: the atlas keys a building variant by (sprite, owner colour, era group)."
+  },
+  {
    "path": "tests/rendering/backend.test.ts",
    "cases": 4,
    "about": ""
@@ -1943,7 +1954,7 @@
   },
   {
    "path": "tests/rendering/cityBlocks.test.ts",
-   "cases": 41,
+   "cases": 49,
    "about": "Round 6: close-up city blocks."
   },
   {
@@ -1958,12 +1969,12 @@
   },
   {
    "path": "tests/rendering/closeArt.test.ts",
-   "cases": 75,
+   "cases": 76,
    "about": "Art part 1, Task 1: close-art plumbing."
   },
   {
    "path": "tests/rendering/closeEraRefresh.test.ts",
-   "cases": 2,
+   "cases": 3,
    "about": "Style pass layer 2, fix round 1 (review focus 3): the close tier refreshes an era-group change every frame, not only at the yearly check."
   },
   {
@@ -1982,13 +1993,18 @@
    "about": "Round 10 second addendum (Task 7): realistic disaster and disease visuals."
   },
   {
+   "path": "tests/rendering/dressing.test.ts",
+   "cases": 5,
+   "about": "Style pass layer 3b: the street dressing sprites (dress.<kind>.<group>) are registered, hand-shaded like the nature kit, and use no neutral (0-7) or Greek effect alias as a material face."
+  },
+  {
    "path": "tests/rendering/edges.test.ts",
    "cases": 13,
    "about": "Style pass 1b-T: neighbour-aware terrain blending at close (32 px) and mid (8 px) zoom."
   },
   {
    "path": "tests/rendering/eraTheme.test.ts",
-   "cases": 4,
+   "cases": 15,
    "about": "Style pass layer 2: the era group of a tile (the owning nation's era, eight groups; unowned land is wild)."
   },
   {
@@ -2415,7 +2431,7 @@
   },
   {
    "path": "tools/contact-sheet.ts",
-   "lines": 345,
+   "lines": 352,
    "about": "Labelled contact sheet of EVERY registered sprite (all frames), grouped by family, for visual review of the pixel art."
   },
   {
@@ -2530,7 +2546,7 @@
   },
   {
    "path": "tools/style-palette-shots.mjs",
-   "lines": 156,
+   "lines": 157,
    "about": "Palette before/after shots for the style pass, layer 1 (2026-12-16)."
   },
   {
@@ -2550,7 +2566,7 @@
   },
   {
    "path": "benchmarks/gl-diff.mjs",
-   "lines": 275,
+   "lines": 278,
    "about": "Pixel diff, Canvas against WebGL: the same save, the same camera, the same renderer clock, at far (2 px a tile), mid (8) and close (24), and with the aurora on (a Solar storm: the world aurora)."
   },
   {

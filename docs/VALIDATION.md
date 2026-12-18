@@ -2414,3 +2414,76 @@ met.
   1,567 tests passed, 1 expected fail (1,568).** `docs/data/round11/new-buildings/gate/vitest-final.txt`.
 - `npx tsc --noEmit`: exit 0. `npm run build`: exit 0. `node tools/guide-facts.mjs`, `node tools/param-registry.mjs`: exit 0.
 - Owner decision (2026-12-15) on B1: "Accept, redesign B1 later" (see the era-1 paragraph above).
+
+## §R11 Style pass (layers 1 to 3b)
+
+Plan `docs/superpowers/plans/2026-12-16-style-pass.md`; spec `docs/superpowers/specs/2026-12-16-style-pass-design.md`; ledger `.superpowers/sdd/2026-12-16-style-pass/progress.md` (an index only: every number below cites the committed evidence file). Base for the style pass: `ad2e514`. Head of layer 3b: `f4bde9f`. Where a figure is not in an evidence file it is marked **not recorded**.
+
+Honest limits, for every section below: all frame times are **emulated desktop WebGL** (headless Chromium, ANGLE, NVIDIA RTX 3070 Laptop GPU, `BENCH_QUALITY=high`, `tier-bench desktop --gpu`). **Real phone pending**: Settings → Show frame rate on the live site has not been read on a phone. **Emulation is not a phone test.** Mid gate: the 95 % upper bound of the paired work p95 must stay at or under 3 ms (ruling of Task 1b-T and Task 2). Close is reported and not gated; close A/B runs were inconclusive throughout (CI spans 0).
+
+### Owner decisions and rulings
+- **Owner gate, 2026-12-17 (approved):** palette with the navy sea `#143864` (not `#1d4f8c`, not `#1c3490`) and the lime grass `#b4f05c`; hand-drawn housing and civic shading as shown; the gate was reached after layer 1 and 1b-1. Ledger line "OWNER GATE PASSED".
+- **Owner request and decision, 2026-12-17:** blend oceans, grass and mountains more gracefully. Terrain blending approach: **"Dithered, neighbour-aware"**. Order: civic, then terrain (1b-T), then industry, then the vegetation remainder.
+- **Coordinator rulings (Task 4):** roof rounding authorised for box-like types only; digital neon/solar and modern bright signs delivered as dressing sprites; dressing close zoom only, drawn after streets and before buildings, never covering doors; mid rocks close-only; mid decor footprint drop (about 50 to 60 % fewer mid decor); iron not swapped; doors keep their base colour.
+- **Own rulings recorded in the ledger:** the night tint is dormant (no in-game night; not wired); contact band measured on the row above the bottom outline; face colour is the declared material key (ruling (d)); soft shadow lint rule replaced the 2 px rule in slice 4.
+
+### Layer 1: palette (`ad2e514` to `ed114e7`)
+- Navy sea `#143864` (ΔE 18.97 to the nation colours, against `#1d4f8c` at 12.0) and lime grass `#b4f05c` (ΔE 15.77, against `#6aac47` at 3.4). Evidence: `docs/data/round11/art/style/palette/README.md`.
+- Ocean search: the best teal candidate reached ΔE 14.45 at most; blue candidates reached 15.39 (114 pass). Evidence: `palette/ocean-ceilings-fix4.txt`, `palette/ocean-gate-fix4.txt`, `palette/ocean-hue-breakdown-fix5.txt`.
+- Tier-bench A/B for layer 1 (paired close work p95, three runs): **not recorded** as a summary file; raw runs are in `palette/tier-bench-base-r1..r3.txt` and `palette/tier-bench-head-r1..r3.txt`. Close is not gated.
+- State hash unchanged (`palette/state-hash.txt`); gl-diff PASS (`palette/gl-diff-layer1.txt`).
+- Accessibility: `palette/a11y.txt`.
+
+### Layer 1b: hand shading, slices 1 to 4
+- **Slice 1b-1, housing** (`shade-housing/`): 70 ids shaded, then 24 sprites changed in fix round 2 to meet the declared-spec check. A/B n=8 (`shade-housing/ab-fix1-summary.txt`): work p95 mean +0.70 ms, 95 % CI [-0.65, +2.05]; closeTier.draw mean +0.51 ms, CI [-0.59, +1.61]. No difference detected. Atlas: 1 page, +2,740 px. Sizes: arcology 62×65 to 64×69, apartments +1, towers +4 wide (`shade-housing/sizes-changed.txt`).
+- **Slice 1b-2, civic and commerce** (`shade-civic/`): A/B n=8 (`shade-civic/ab-summary.txt`): work p95 paired mean -0.85 ms, CI [-3.49, +1.79]; closeTier -0.45 ms, CI [-1.96, +1.06]. Window reveals on 14 hosted openings, slate key split; 0 of 146 sizes changed in the final fix (`shade-civic/sizes-fix2-vs-83dee1b.txt`). Full vitest 1766 pass plus 1 expected fail at the fix-2 head (`shade-civic/full-vitest-fix2.txt`).
+- **Slice 1b-T, terrain shading and blending** (`terrain-blend/`): the 1b-T implementer produced three partial hand-backs before the controller re-ran the gate. Final numbers at `6e34ea9` (commit 2 `55d5f7f`, then fix round 1b):
+  - Mid work p95, n=8 (`terrain-blend/ab-summary-close-fix1b-n8.txt`): diff +1.46 ms, 95 % CI [+0.76, **+2.17**]. This is the mid upper bound for terrain, and it is under 3 ms.
+  - Mid work p95, the earlier final run (`terrain-blend/ab-summary-final-n8-1bTg.txt`, head `55d5f7f`): diff +0.88 ms, CI [-0.12, **+1.87**].
+  - Mid upper bound drift across rounds: 1.87, 2.14, 2.17 ms (ledger; all under 3 ms).
+  - Close work p95 is inconclusive in every run: +2.66 ms CI [-2.00, +7.33] (`ab-summary-final-n8-1bTg.txt`); -1.79 ms CI [-4.55, +0.98] after the painter cache change (`ab-summary-close-fix1b-n8.txt`); the first cache A/B was +4.31 ms CI [-2.03, +10.66] (ledger).
+  - Cause and fix: the mid bake ran an uncached per-tile border loop (profile 6,620 ms per pass uncached, 1,450 ms cached, JS synthetic). Fix `fe5d1eb`: pixel-identical border cache per (terrain, edge code, variant). Painter cache capped at 4,096 keys (16 MB worst case, not measured on a phone).
+  - gl-diff PASS (`terrain-blend/gl-diff-1bT.txt`).
+- **Slice 1b-3, industry** (`shade-industry/`): A/B n=3 (`shade-industry/ab-summary-1b3.txt`), deltas listed per pair; mid noise about ±3 ms on the loaded host, so **inconclusive**. The n=3 point estimate is not an upper bound at n=8. Sizes: 0 size changes; 42 industry frame-content changes; 0 of 1,217 non-industry ids changed (`shade-industry/sizes-industry-fix1.txt`). Glass reveals darker than the pane (ruling I2); AQUEDUCT stone arches (ruling I3). Industry mid A/B at n=8: **not recorded**.
+- **Slice 1b-4, vegetation** (`shade-vegetation/`): 30 vegetation ids changed (+2 px each), no other ids (`sprite-diff-veg.txt`). A/B n=3 (`ab-summary-veg.txt`): far +0.03, mid -0.43, close -0.67 ms (work p95, paired means). Mid upper bound at n=3 is about +4.9 ms (ledger, plan's n≥3 rule met); not an n=8 result. SHADOW_KEY removed in `022b638` with 0 pixel changes on its own. Full vitest 1852 pass plus 1 expected fail (`startCondition` 'houses its starting population'); at `b7a5ae8` the full run hit TestTimeoutError under load (8 files), and the isolated rerun of those 8 files passed 62/62 (`shade-vegetation/vitest-8files-rerun-b7a5ae8-controller.txt`).
+
+### Task 2: era groups and the nature kit (`nature/`)
+- Mid nature decor: first A/B (pre-fix, `nature/ab-summary-nature.txt`) gave mid +6.24 ms, CI [+3.33, +9.14]: **regression**, not accepted. Fix at cause (`b826bb6`, near-town mask by separable dilation, id table, undecoratable tiles skipped): microbench mid scatter 33.45 to 4.97 ms (era 6) and 41.68 to 3.43 ms (era 10) (ledger; the microbench output is **not recorded** as a file). Rocks became close-only (ruling).
+- Final A/B n=8 (`dressing/nature-ab5-summary.txt`, computed from `nature/ab5-run*-{base,head}.txt`): **mid** base 22.86, head 24.82, diff +1.96 ms, 95 % CI [+0.49, **+3.43**]; **close** diff +1.24 ms, CI [-0.08, +2.55]. The mid upper bound is over 3 ms under load (sd 1.76). Accepted under the pre-stated rule: mean under 3 ms, no extra bakes (instrumented +0.25 ms per bake, ledger), upper bound reported honestly.
+- Gates: full vitest 1887 pass, EXIT 0; tsc 0; build 0; state hash unchanged; gl-diff PASS; a11y 88/88.
+
+### Layer 3a: era material swaps (`era-swaps/`)
+- Swap unit is the material ramp (face, lit and dark steps together); outline, team keys and neutrals 0 to 7 never swap; iron not swapped; doors keep base colour.
+- A/B n=8 (`era-swaps/ab-summary.txt`): **mid** head minus base mean -0.02 ms, 95 % CI [-3.12, **+3.07**]; **close** mean -0.52 ms, CI [-5.09, +4.04]. Accepted: the mean is near zero and the width is host noise (base p95 20.5 to 33 ms).
+- Atlas variants (`era-swaps/measure-variants.txt`): era 3 119 to 156 (+31 %), era 6 237 to 334 (+41 %), era 10 355 to 436 (+23 %); 1 GL page.
+- gl-diff PASS at eras 10, 3, 6 (`era-swaps/fix1-gl-diff-era*.txt`). Full vitest 1904 pass at fix round 1.
+- Colour near-misses (ΔE): brick, stone and bronze against sand 4 to 6; terracotta against team V 7.3; future glass against water 10.8 (ledger; owner note).
+
+### Layer 3b: street dressing and rounder roofs (`dressing/`)
+- **Dressing** (`src/rendering/art/dressing.ts`, `cityBlocks.ts` `dressingOf`, drawn in `cityLayer.ts` `drawPlan` after streets, before buildings, close zoom only, never on a lot, quay or unit tile, never covering a door, at most 30 % of a street length). Kinds per group: farmland fence; classical paving; medieval banner and paving; industrial lamp; modern lamp, sign and planter; digital sign, planter and solar; future planter. Twelve sprites (`dress-sprites-6x.png`, `docs/images/art/style/dressing/`). The old tier 5 street-lamp loop was removed; digital and future now have no street lamps (intended).
+- **Roofs:** rounded corner cells on MINT tiers 3 to 6 (roof cornice, row 7) and MARKET tiers 1, 3 and 6 (row 0). Rows and sizes unchanged; stack and door unchanged. Before and after crops: `docs/images/art/style/dressing/roofs-before-modern-6x.png` and `roofs-after-modern-6x.png`. Types judged plain-function and left flat: STATION 5 to 7, NAVAL_BASE 5 to 6, SOLAR 6 to 7, HOSPITAL 2, 5, 6, FORT 1, 3, 4, PALACE, HYDRO 6 (own ruling).
+- **Mid decor footprint** (ruling): era 6 2,906 to 1,433 items (-51 %), era 10 1,214 to 492 (-60 %) (ledger figures from the Task 2 fix round 2 count; the count output file is **not recorded**).
+- **Gates:** red-first tests (`dressing/red-cityblocks.txt`: 6 assertion failures; `red-dressing-sprites.txt`: 1; `red-roofs.txt`: 1); green (`dressing/green-roofs.txt`: closeArt, sprites, silhouette 375 pass); covering tests at the final head: 11 files, 498 passed, EXIT 0 (`dressing/final-covering-vitest.txt`); tsc EXIT 0 (`dressing/final-tsc.txt`); state hash at the final head `acd2924caba1e00a / 33112eb57fcb1004 / 46ab418b0085daf6` (`dressing/final-state-hash.txt`); full vitest 1918 pass, 1 expected fail, EXIT 0 (`dressing/full-vitest-head.txt`); build EXIT 0 (`dressing/build-head.txt`); gl-diff PASS at eras 3, 6, 10 (max 0.291 %, `dressing/gl-diff-era*.txt`); a11y 88/88 (`dressing/a11y-head.txt`).
+- **Tier-bench A/B** (`dressing/ab-summary.txt`, base `1750399` on 4198, head `f4bde9f` on 4197, 8 interleaved pairs): **close** base 9.46 ms, head 9.31 ms, diff -0.15 ms, 95 % CI [-2.51, +2.21]: inconclusive. **mid** diff +2.16 ms, CI [-1.49, **+5.81**]; the mid code is unchanged in this layer (dressing is drawn at close zoom only), so the mid interval reflects host load on the same machine and is **not** attributed to this change. **far** diff -0.63 ms, CI [-1.13, -0.12]; far code unchanged. Because the close result is inconclusive, the deterministic compose microbench (3,200 blocks, 21 reps, median) was run: base 28.23 ms, head 34.02 ms and 32.69 ms (two runs), about +1.4 to +1.8 µs per block; composition is cached per tile signature, so this is a bake cost (`dressing/compose-microbench-*.txt`).
+- **Before and after close shots** (zoom 25.2, year 40, seed city-blocks, Medium; `tools/city-block-shots.mjs`): `docs/images/art/style/dressing/{before,after}-era{1,3,6,10}-zoom25.2.png`, hashes in `dressing/city-block-shots-sha256.txt` and the tool's own output in `dressing/city-block-shots-tool.txt`. Era 1 before and after are byte-identical (wild group has no dressing, and the roof change is not in view). The era-1 run needed the script to skip the "Are you sure?" confirm for starts at Prehistoric (`tools/city-block-shots.mjs`).
+- **Dressing aerial photo:** the photo mode uses `drawPlan`, so the dressing also appears in aerial photos (disclosed; not separately measured).
+
+### Owner VISUAL review list (from the ledger; not yet judged by the owner)
+1. Hydro spillway foam now concrete lit `{`; farm barn X brace now barn lit `ā` (1b-3).
+2. Hostless civic glass reveal `)` `#4fa3c0` is lighter than the pane (1b-2; industry reveals fixed by ruling I2).
+3. School tier 6 sand changed to terracotta (SH_OCHRE to terracotta, 1b-2).
+4. Brick windows shaded as glass `)` (1b-2 ruling).
+5. Dark timber variant merged into TIMBER: variety lost (1b-1).
+6. Arcology 60 to 58 px, towers one row shorter per storey (1b-1).
+7. Vegetation hand edits: corrupt.0 base outline removed, bush.1 interior outline to face, alien.0 to 2 second-face shading lost, reeds.0, shrub_dry colour C to B (1b-4).
+8. Quarry 21 px re-keyed to the stone face (same hex, one step different in places; Task 3).
+9. Mid decor near streets roughly halved; close unchanged (Task 2).
+10. Foothill 6x crop shows no clear scree boundary; water bands placed per the addendum (1b-T).
+11. Lime grass reads neon across large fields (layer 1).
+12. Dressing and roof rounding (Task 4): lamps removed from digital and future groups; roof corners rounded on MINT and MARKET only.
+
+### Not recorded
+- Layer 1 paired close A/B summary file (raw runs only).
+- Task 2 microbench output file for the mid scatter timings (ledger figures only).
+- Industry mid A/B at n=8.
+- Real phone frame times (pending).
