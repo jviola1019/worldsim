@@ -13,9 +13,10 @@ describe('explorers', () => {
   // exploration and gains more than 2 contacts in 30 of 36 before the change and 29 of 36 after. The no-exploration
   // count moved from 1 of 36 worlds to 6 of 36, so the 'rate unchanged' claim of the first note was wrong; the contact
   // count held. Task 5 (lighthouse fishery bonus, lighthouseFishery 0.15) lowered the threshold from 4 to 3 of worlds
-  // 0 to 7 (this commit). The test asks at least 3 of worlds 0 to 7, which equals the measured 3 of 8, so there is no
-  // margin. The evidence is the 36-world rate: 28 of 36 with the real coefficients against 29 of 36 neutral (sea 1,
-  // fishery 0, mint 1; one world, within the pre-registered 2-world rule; details in task-5-report.md). The next history
+  // 0 to 7 (from 4 of 8; the loosening is recorded in docs/VALIDATION.md, round 11 style pass). The test asks at least 3 of
+  // worlds 0 to 7, which equals the measured 3 of 8, so there is no margin. The evidence is the 36-world rate: 28 of 36
+  // with the real coefficients against 29 of 36 neutral (sea 1, fishery 0, mint 1; one world, within the pre-registered
+  // 2-world rule). Raw per-world output: docs/data/round11/explorers-36/. The next history
   // change that moves a world will trip this test and calls for a new 36-world re-measure, not a quiet threshold change.
   it('island sailors go exploring and meet other nations (most worlds)', () => {
     let ok = 0;
