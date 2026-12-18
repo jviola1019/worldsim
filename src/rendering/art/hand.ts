@@ -193,49 +193,49 @@ function point(pressed: boolean): Parts {
     grid([3, 'xxcxxxxxxcxx']),
     grid([3, 'xxxxxxxxxcxx']),
     grid([3, 'xxxxxxxxxxxx']),
-    grid([3, 'xxxxcxxcxx']), // row 10: the fist's bottom, with the curled fingers' seams
-    grid([4, 'xxxxxxxxx']), // row 11: the index's top (4 to 5) meets the curled fingers (6 to 12)
-    grid([4, 'xx']),
-    grid([4, 'xx']),
-    grid([4, 'xx']),
-    grid([4, 'tt']), // row 15: the tip; row 16 is clear, so the press has a row to move into
+    grid([3, 'xxxxcxxcxx']), // row 10: the fist's bottom; the index (4 to 6) comes out of it
+    grid([4, 'xxx'], [8, 'xxxxx']), // row 11: the index (3 px: outline, face, outline) and the curled fingers (8 to 12)
+    grid([4, 'xxx'], [8, 'xxxxx']),
+    grid([4, 'xxx']),
+    grid([4, 'xxx']),
+    grid([4, 'ttt']), // row 15: the tip, nail on row 14; row 16 is clear, so the press has a row to move into
     grid(),
   ]);
   if (!pressed) return p;
-  // the index is columns 4 to 5, rows 11 to 15: move it one row down; the row it leaves (11) is refilled from the fist
-  const band = (c: string) => { const [x, y] = c.split(',').map(Number); return x >= 4 && x <= 5 && y >= 11 && y <= 15; };
+  // the index is columns 4 to 6, rows 10 to 15: move it one row down; the row it leaves (10) is refilled from the fist
+  const band = (c: string) => { const [x, y] = c.split(',').map(Number); return x >= 4 && x <= 6 && y >= 10 && y <= 15; };
   for (const set of [p.skin, p.tips!, p.creases!]) {
     const moved = [...set].filter(band).map((c) => { const [x, y] = c.split(',').map(Number); return key(x, y + 1); });
     for (const c of [...set]) if (band(c)) set.delete(c);
     for (const c of moved) set.add(c);
   }
-  for (let x = 4; x <= 5; x++) p.skin.add(key(x, 11));
+  for (let x = 4; x <= 6; x++) p.skin.add(key(x, 10));
   return p;
 }
 
 /**
- * Flat palm (owner amendment): a hand seen from directly above, pressed on the ground. A broad, rounded palm with the
- * wrist and cuff at the top; four 2-px fingers fanned out to the sides and downward, with 1 px gaps and nails on the tips;
- * the thumb splayed out to the left at about 60 degrees, joined to the palm at its base (a crease). `flex` shortens the
- * little finger by one row.
+ * Flat palm (owner amendment, fix round 3): a hand seen from above, pressed flat, short and wide. A palm about 11 px wide
+ * with the wrist and cuff on top; a 3 px thumb splayed out to the left from the palm's side, one outline cell away; four
+ * 3 px fingers side by side, sharing their outlines (the gaps are outline cells, so no see-through gap), fanned so the
+ * outer two tilt outward by a step every two rows, with nails on the tips. `flex` shortens the little finger by one row.
  */
 function flatPalm(flex: boolean): Parts {
   return art([
     ...SLEEVE_ROWS,
     grid([6, 'xxxxx']),
-    grid([4, 'xxxxxxxxx']),
-    grid([1, 'xxxxxxxxxxxxxx']),
-    grid([0, 'xx'], [2, 'c'], [3, 'xxxxxxxxxxxxx']),
-    grid([0, 'xx'], [2, 'c'], [3, 'xxxxxxxxxxxxx']),
-    grid([3, 'xxxxxxxxxxxxx']),
-    grid([1, 'xxx.xxx.xxx.xxx']),
-    grid([1, 'xxx.xxx.xxx.xxx']),
-    grid([0, 'xxx..xxx.xxx..xxx']),
-    grid([0, 'xxx..xxx.xxx..xxx']),
-    grid([0, flex ? 'xxx..xxx.xxx..ttt' : 'xxx..xxx.xxx..xxx']),
-    grid([0, flex ? 'ttt..xxx.xxx.....' : 'ttt..xxx.xxx..ttt']),
-    grid([9, 'ttt']),
-    grid([5, 'ttt']),
+    grid([5, 'xxxxxxxx']), // the palm's top edge
+    grid([2, 'xxx'], [5, 'g'], [6, 'xxxxxxxx']), // the thumb: 3 px, splayed left, one outline cell from the palm
+    grid([1, 'xxx'], [4, 'g'], [5, 'xxxxxxxxx']),
+    grid([0, 'xxx'], [3, 'g'], [4, 'xxxxxxxxxx']),
+    grid([3, 'xxxxxxxxxxx']), // the palm's bottom edge
+    grid([1, 'xxxgxxxgxxxgxxx']), // fingers: 3 px each, outline between them
+    grid([1, 'xxxgxxxgxxxgxxx']),
+    grid([0, 'xxxgxxxgxxxggxxx']), // the outer fingers fan out
+    grid([0, 'xxxgxxxgxxxggxxx']),
+    grid([0, flex ? 'xxxgxxxgxxxgggttt' : 'xxxgxxxgxxxgggxxx']),
+    grid([0, flex ? 'tttgxxxgxxxggg...' : 'tttgxxxgxxxgggttt']),
+    grid([4, 'ttt'], [8, 'ttt']), // the middle fingers are the longest
+    grid(),
   ]);
 }
 
