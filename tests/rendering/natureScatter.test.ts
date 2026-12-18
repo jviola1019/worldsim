@@ -1,0 +1,65 @@
+// Style pass layer 2: the nature scatter is pure, hash-driven and era-aware (round nature kit).
+import { describe, it, expect } from 'vitest';
+import { natureScatter, NATURE_VARIANTS, type Decor } from '../../src/rendering/natureScatter';
+import { T } from '../../src/world/terrain';
+
+const none = () => false;
+const kindOf = (d: Decor) => d.id.split('.')[1];
+const open = (fn: (h: number) => Decor[]) => Array.from({ length: 64 }, (_, h) => fn(h * 7919 + 3));
+
+describe('natureScatter', () => {
+  it('is deterministic for the same inputs', () => {
+    const a = natureScatter(T.GRASS, 200, 'wild', false, 12345, none);
+    const b = natureScatter(T.GRASS, 200, 'wild', false, 12345, none);
+    expect(b).toEqual(a);
+  });
+
+  it('returns no Decor where blocked is true', () => {
+    expect(natureScatter(T.GRASS, 200, 'wild', false, 12345, () => true)).toEqual([]);
+  });
+
+  it('returns no Decor on water or mountains', () => {
+    expect(natureScatter(T.DEEP, 0, 'wild', false, 1, none)).toEqual([]);
+    expect(natureScatter(T.LAKE, 0, 'wild', false, 1, none)).toEqual([]);
+    expect(natureScatter(T.MOUNTAIN, 20, 'wild', false, 1, none)).toEqual([]);
+  });
+
+  it('returns at least 3 Decor on a fertile grassland tile for every hash', () => {
+    for (const d of open((h) => natureScatter(T.GRASS, 205, 'wild', false, h, none))) expect(d.length).toBeGreaterThanOrEqual(3);
+  });
+
+  it('keeps every offset inside the 32 px tile', () => {
+    for (const d of open((h) => natureScatter(T.GRASS, 205, 'modern', true, h, none, true)))
+      for (const p of d) expect(p.x >= 0 && p.x < 32 && p.y >= 0 && p.y < 32).toBe(true);
+  });
+
+  it('near a town, farmland gives orchard, hedgerow or field, modern gives avenue_tree or planter, future gives crystal', () => {
+    const farm = open((h) => natureScatter(T.GRASS, 205, 'farmland', true, h, none)).flat().map(kindOf);
+    expect(farm.some((k) => ['orchard', 'hedgerow', 'field'].includes(k))).toBe(true);
+    const modern = open((h) => natureScatter(T.GRASS, 205, 'modern', true, h, none)).flat().map(kindOf);
+    expect(modern.some((k) => k === 'avenue_tree' || k === 'planter')).toBe(true);
+    const future = open((h) => natureScatter(T.GRASS, 205, 'future', true, h, none)).flat().map(kindOf);
+    expect(future.some((k) => k === 'crystal')).toBe(true);
+  });
+
+  it('wild land near a town gives none of the era kinds', () => {
+    const era = ['orchard', 'hedgerow', 'field', 'avenue_tree', 'planter', 'crystal'];
+    const kinds = open((h) => natureScatter(T.GRASS, 205, 'wild', true, h, none, true)).flat().map(kindOf);
+    for (const k of kinds) expect(era).not.toContain(k);
+  });
+
+  it('only emits tree kinds when trees is true (the sim shows trees there)', () => {
+    const without = open((h) => natureScatter(T.FOREST, 175, 'wild', false, h, none)).flat().map(kindOf);
+    expect(without.some((k) => k.startsWith('tree_'))).toBe(false);
+    const withTrees = open((h) => natureScatter(T.FOREST, 175, 'wild', false, h, none, true)).flat().map(kindOf);
+    expect(withTrees.some((k) => k.startsWith('tree_'))).toBe(true);
+  });
+
+  it('every id it can return is a nat sprite id within the kind variant count', () => {
+    const ids = open((h) => natureScatter(T.FOREST, 200, 'modern', true, h, none, true)).flat().map((d) => d.id);
+    for (const id of ids) {
+      const [, kind, v] = id.split('.');
+      expect(NATURE_VARIANTS[kind], id).toBeGreaterThan(Number(v));
+    }
+  });
+});

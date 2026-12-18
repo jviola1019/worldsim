@@ -1,6 +1,6 @@
 /** Trees, bushes, cacti and crops (veg.*) */
 import { S, type SpriteDef, type SpriteSheet } from './types';
-import { bodyHeight } from './cast';
+import { bodyHeight, castSoft } from './cast';
 import { castShadowLen, outlineKeys, SHADOW_SOFT_KEY } from './palette';
 
 const V: SpriteSheet = {};
@@ -399,6 +399,11 @@ export const VEG_FACES: Readonly<Record<string, readonly VegFace[]>> = {
 function shadeVeg(id: string, def: SpriteDef): SpriteDef {
   const faces = VEG_FACES[id];
   if (!faces) throw new Error(`no shading declaration for ${id}`);
+  return shadeFaces(def, faces);
+}
+
+/** The shading pass for any sprite with declared faces (vegetation and the nature kit share it). */
+export function shadeFaces(def: SpriteDef, faces: readonly VegFace[], castMode: 'round' | 'shifted' = 'round'): SpriteDef {
   const src = def.frames[0].map((r) => [...r]);
   const H = src.length, W = def.w;
   const at = (x: number, y: number) => (y >= 0 && y < H && x >= 0 && x < W ? src[y][x] ?? '.' : '.');
@@ -414,6 +419,8 @@ function shadeVeg(id: string, def: SpriteDef): SpriteDef {
     else if (at(x, y - 1) !== c || at(x - 1, y) !== c) out[y][x] = f.lit;
     else if (at(x, y + 1) !== c || at(x + 1, y) !== c) out[y][x] = f.dark;
   }));
+  // 'shifted' (the nature kit, lint-clean): the body shifted down and right by castShadowLen, soft minus body (castSoft)
+  if (castMode === 'shifted') return S(castSoft(out.map((r) => r.join(''))));
   // the cast: the body's box (top-left of the grown grid), the ellipse inscribed in [x0, x1+L] x [y1+1-L/2, y1+L]
   const L = castShadowLen(bodyHeight(def.frames[0]));
   let x0 = W, x1 = -1, y1 = -1;

@@ -1,0 +1,87 @@
+﻿
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/natureScatter.test.ts (0 test)
+ ❯ tests/rendering/nature.test.ts (0 test)
+ ❯ tests/rendering/eraTheme.test.ts (0 test)
+ ❯ tests/rendering/closeLayer.test.ts (17 tests | 1 failed) 1767ms
+   ❯ nature kit in the chunk plan (layer 2) (1)
+     × each entry carries its tile era group, and the bake signature changes when that group changes 69ms
+node.exe : 
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯ Failed Suites 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/eraTheme.test.ts [ tests/rendering/eraTheme.test.ts ]
+Error: Cannot find module '../../src/rendering/art/eraTheme' imported from 
+C:/Users/jviol/Downloads/worldsim/tests/rendering/eraTheme.test.ts
+ ❯ tests/rendering/eraTheme.test.ts:4:1
+      2| import { describe, it, expect } from 'vitest';
+      3| import { makeSim } from '../helpers';
+      4| import { ERA_GROUPS, eraGroupOf, tileEraGroup } from '../../src/render…
+       | ^
+      5|
+      6| describe('eraGroupOf maps the 16 eras to 8 groups', () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  tests/rendering/nature.test.ts [ tests/rendering/nature.test.ts ]
+Error: Cannot find module '../../src/rendering/natureScatter' imported from 
+C:/Users/jviol/Downloads/worldsim/tests/rendering/nature.test.ts
+ ❯ tests/rendering/nature.test.ts:6:1
+      4| import { PALETTE, RAMPS, SHADOW_SOFT_KEY, outlineKeys } from '../../sr…
+      5| import { lintCloseSprite } from '../../src/rendering/art/closeArt';
+      6| import { NATURE_KINDS, NATURE_VARIANTS } from '../../src/rendering/nat…
+       | ^
+      7| import { NAT_FACES } from '../../src/rendering/art/nature';
+      8| import type { SpriteDef } from '../../src/rendering/art/types';
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  tests/rendering/natureScatter.test.ts [ tests/rendering/natureScatter.test.ts ]
+Error: Cannot find module '../../src/rendering/natureScatter' imported from 
+C:/Users/jviol/Downloads/worldsim/tests/rendering/natureScatter.test.ts
+ ❯ tests/rendering/natureScatter.test.ts:3:1
+      1| // Style pass layer 2: the nature scatter is pure, hash-driven and era…
+      2| import { describe, it, expect } from 'vitest';
+      3| import { natureScatter, NATURE_VARIANTS, type Decor } from '../../src/…
+       | ^
+      4| import { T } from '../../src/world/terrain';
+      5|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/closeLayer.test.ts > nature kit in the chunk plan (layer 2) > each entry carries its tile era 
+group, and the bake signature changes when that group changes
+AssertionError: expected undefined to be 'wild' // Object.is equality
+
+- Expected:
+"wild"
+
++ Received:
+undefined
+
+ ❯ tests/rendering/closeLayer.test.ts:239:48
+    237|     civ.era = 1;
+    238|     const before = planChunk(sim, 9);
+    239|     expect(before.find((e) => e.i === i)!.era).toBe('wild');
+       |                                                ^
+    240|     const sigBefore = planSignature(before);
+    241|     civ.era = 7;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  4 failed (4)
+      Tests  1 failed | 16 passed (17)
+   Start at  00:34:48
+   Duration  4.49s (tests 51%, transform 29%, import 17%, worker 3%)
+
+EXIT=1

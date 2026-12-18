@@ -134,6 +134,7 @@ export const PALETTE: Readonly<Record<string, string>> = {
   ']': '#8f9296', // concrete 2
   '{': '#b3b6b9', // concrete 3
   '}': '#d4d6d8', // concrete 4
+  'ŉ': '#8fd6f2', // nature kit pond face (water step 2 of the shallow-water ramp; its own key, layer 2)
   'ƒ': '#b3b6b9', // pale stucco wall (the concrete 3 colour, its own key so no key is two materials)
   'ǀ': '#8f9296', // pale stucco shade (the concrete 2 colour, its own key)
   'ꝺ': '#3a2215', // the aqueduct's entrance (fix round 1): a dark wood door, its own hex so no face material reads it
