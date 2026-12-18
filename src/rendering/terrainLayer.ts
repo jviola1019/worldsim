@@ -23,7 +23,7 @@ import { ROAD_COLORS, RADIATION_TINT, drawOps, networkOps, smogColor, type NetOp
 import { ChunkSweep, chunkRect, paintOverview, OVERVIEW_GROW } from './pixelCache';
 import { decorBlocked, rebakeAllowed } from './closeLayer';
 import { ERA_GROUPS, tileEraGroup } from './art/eraTheme';
-import { decorAnchor, natureScatter, nearTownOf } from './natureScatter';
+import { decorAnchor, natureScatter, nearTownMaskOf } from './natureScatter';
 import type { Quality } from './quality';
 import { markPainted } from './gl/canvasVersion';
 
@@ -243,6 +243,7 @@ export class TerrainLayer {
     const x1 = Math.min(m.w, x0 + CHUNK);
     const y1 = Math.min(m.h, y0 + CHUNK);
     const seed = 7;
+    const near = nearTownMaskOf(this.sim);
     this.eraSig[k] = this.eraSignature(k);
     this.borderPx.data.fill(0);
     let stamped = false;
@@ -361,7 +362,9 @@ export class TerrainLayer {
           this.atlas.draw(ctx, 'veg.flowers.0', bx, by);
         }
         // the nature kit's larger kinds (trees, rocks, ponds, orchards, fields, hedgerows), at a quarter of the close offsets
-        for (const d of natureScatter(m.terrain[i], m.fert[i], tileEraGroup(this.sim, i), nearTownOf(m, x, y), hash3(x, y, 13), () => decorBlocked(m, i), this.sim.vegShown[i] >= 2 && !m.fire[i])) {
+        // a blocked tile has no decor (decorBlocked is per tile), so it skips the scatter
+        const blockedTile = decorBlocked(m, i);
+        for (const d of blockedTile ? [] : natureScatter(m.terrain[i], m.fert[i], tileEraGroup(this.sim, i), near[i] === 1, hash3(x, y, 13), () => decorBlocked(m, i), this.sim.vegShown[i] >= 2 && !m.fire[i])) {
           if (!MID_DECOR.test(d.id)) continue;
           this.atlas.draw(ctx, d.id, (x - x0) * TILE + d.x / 4, (y - y0) * TILE + PAD + d.y / 4 + (decorAnchor(d).y - d.y));
         }

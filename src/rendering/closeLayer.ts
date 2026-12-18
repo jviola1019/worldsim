@@ -21,7 +21,7 @@ import type { Quality } from './quality';
 import { markPainted } from './gl/canvasVersion';
 import { closeBuildingId, tileFacing } from './art/closeArt';
 import { ERA_GROUPS, tileEraGroup, type EraGroup } from './art/eraTheme';
-import { decorAnchor, natureScatter, nearTownOf, type Decor } from './natureScatter';
+import { decorAnchor, natureScatter, nearTownMaskOf, type Decor } from './natureScatter';
 import { BUILDING_KEY_BY_ID } from '../civilizations/buildingTypes';
 import { BUILDINGS } from '../civilizations/buildings';
 
@@ -92,6 +92,7 @@ export function planChunk(sim: Sim, k: number): TileEntry[] {
   const cx = Math.ceil(m.w / DCHUNK);
   const x0 = (k % cx) * DCHUNK, y0 = Math.floor(k / cx) * DCHUNK;
   const out: TileEntry[] = [];
+  const near = nearTownMaskOf(sim);
   for (let y = y0; y < Math.min(m.h, y0 + DCHUNK); y++)
     for (let x = x0; x < Math.min(m.w, x0 + DCHUNK); x++) {
       const i = y * m.w + x;
@@ -100,7 +101,8 @@ export function planChunk(sim: Sim, k: number): TileEntry[] {
       const nature = m.bld[i] ? undefined : natureOf(m, sim.vegShown, i, x, y);
       // the sim shows trees here (the same look the tree sprites use): the nature kit adds crowns only on those tiles
       const trees = sim.vegShown[i] >= 2 && !m.fire[i];
-      const decor = nature?.startsWith('mtn.') ? [] : natureScatter(m.terrain[i], m.fert[i], tileEraGroup(sim, i), nearTownOf(m, x, y), hash3(x, y, 13), () => decorBlocked(m, i), trees);
+      // decorBlocked is per tile (every spot of a blocked tile is blocked), so a blocked tile skips the scatter
+      const decor = nature?.startsWith('mtn.') || decorBlocked(m, i) ? [] : natureScatter(m.terrain[i], m.fert[i], tileEraGroup(sim, i), near[i] === 1, hash3(x, y, 13), () => decorBlocked(m, i), trees);
       out.push({
         i,
         x,

@@ -1,0 +1,11 @@
+fix: mask + id table + blocked-tile skip (uncommitted at run time), REPS=21 SIZE=128, median ms
+label=fix-neartown-table-skip era=6 size=128 reps=21 closeTiles=16384 midDecorDraws=6876 midSpotsAll=15067
+  close planChunk all chunks   median 19.51 ms
+  mid scatter all tiles (incl nearTownOf) median 4.97 ms
+  nearTownOf alone, all tiles  median 12.82 ms (old per-tile probes, reference)
+  near-town mask build (whole map) median 0.70 ms
+label=fix-neartown-table-skip era=10 size=128 reps=21 closeTiles=16384 midDecorDraws=4414 midSpotsAll=11371
+  close planChunk all chunks   median 15.52 ms
+  mid scatter all tiles (incl nearTownOf) median 3.43 ms
+  nearTownOf alone, all tiles  median 6.92 ms (old per-tile probes, reference)
+  near-town mask build (whole map) median 0.44 ms

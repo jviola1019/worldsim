@@ -1,0 +1,9 @@
+head: aa5c551 (node tsx, REPS=21, SIZE=128, median ms; draw calls counted, not drawn)
+era=6 size=128 reps=21 closeTiles=16384 midDecorDraws=6876 midSpotsAll=15067
+  close planChunk all chunks   median 46.65 ms
+  mid scatter all tiles (incl nearTownOf) median 33.45 ms
+  nearTownOf alone, all tiles  median 10.53 ms
+era=10 size=128 reps=21 closeTiles=16384 midDecorDraws=4414 midSpotsAll=11371
+  close planChunk all chunks   median 58.81 ms
+  mid scatter all tiles (incl nearTownOf) median 41.68 ms
+  nearTownOf alone, all tiles  median 6.87 ms

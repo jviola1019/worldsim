@@ -77,32 +77,38 @@ export function natureScatter(
 ): Decor[] {
   if (isWaterTerrain(biome) || biome === T.MOUNTAIN || biome === T.GLACIER) return [];
   const out: Decor[] = [];
-  // the point is the body's base; clamp so the sprite and its cast stay inside the tile (review focus 4)
-  const put = (kind: string, x0: number, y0: number, r: number) => {
-    const id = `nat.${kind}.${r % NATURE_VARIANTS[kind]}`;
-    const dim = NAT_DIMS[id];
-    const x = Math.min(Math.max(x0, dim.ax), 32 + dim.ax - dim.w);
-    const y = Math.min(Math.max(y0, dim.h - 1 - dim.lift), 31 - dim.lift);
-    if (blocked(x, y)) return;
-    out.push({ id, x, y });
-  };
   const ground = GROUND[biome] ?? [];
   const slots = Math.min(SLOTS.length, 2 + Math.floor(fertility / 96));
   for (let k = 0; k < slots && ground.length; k++) {
     const r = mix(h, k);
     const [sx, sy] = SLOTS[k];
-    put(ground[(r >>> 8) % ground.length], sx + (r % 13) - 6, sy + ((r >>> 4) % 9) - 4, r >>> 12);
+    putDecor(out, blocked, ground[(r >>> 8) % ground.length], sx + (r % 13) - 6, sy + ((r >>> 4) % 9) - 4, r >>> 12);
   }
   if (trees && TREE[biome]) {
     const r = mix(h, 7);
-    put(TREE[biome]!, 16 + (r % 5) - 2, 13 + ((r >>> 4) % 3) - 1, r >>> 12);
+    putDecor(out, blocked, TREE[biome]!, 16 + (r % 5) - 2, 13 + ((r >>> 4) % 3) - 1, r >>> 12);
   }
   const era = nearTown ? ERA_NEAR[group] : undefined;
   if (era) {
     const r = mix(h, 9);
-    put(era[(r >>> 8) % era.length], 16 + (r % 5) - 2, 24 + ((r >>> 4) % 3) - 1, r >>> 12);
+    putDecor(out, blocked, era[(r >>> 8) % era.length], 16 + (r % 5) - 2, 24 + ((r >>> 4) % 3) - 1, r >>> 12);
   }
   return out;
+}
+
+/** Each kind's sprite ids with their dimensions, built once so the scatter's hot loop makes no strings. */
+const KIND_IDS: Readonly<Record<string, readonly { id: string; dim: (typeof NAT_DIMS)[string] }[]>> = Object.fromEntries(
+  NATURE_KINDS.map((k) => [k, Array.from({ length: NATURE_VARIANTS[k] }, (_, v) => { const id = `nat.${k}.${v}`; return { id, dim: NAT_DIMS[id] }; })]),
+);
+
+/** Adds one sprite, clamped so the sprite and its cast stay inside the tile (review focus 4); a blocked spot draws nothing. */
+function putDecor(out: Decor[], blocked: (x: number, y: number) => boolean, kind: string, x0: number, y0: number, r: number): void {
+  const list = KIND_IDS[kind];
+  const e = list[r % list.length];
+  const x = Math.min(Math.max(x0, e.dim.ax), 32 + e.dim.ax - e.dim.w);
+  const y = Math.min(Math.max(y0, e.dim.h - 1 - e.dim.lift), 31 - e.dim.lift);
+  if (blocked(x, y)) return;
+  out.push({ id: e.id, x, y });
 }
 
 /** Whether a settlement with a building lies within 4 tiles of tile (x, y): the era kinds show near towns only. */
@@ -114,6 +120,61 @@ export function nearTownOf(m: { w: number; h: number; inBounds(x: number, y: num
       if (m.bld[j] && m.settle[j]) return true;
     }
   return false;
+}
+
+/** The fields the near-town mask reads: the map's size, buildings and settlement ids. */
+export interface NearTownSource { w: number; h: number; bld: ArrayLike<number>; settle: ArrayLike<number> }
+
+/**
+ * nearTownOf for every tile at once (1 where true): a settled building within 4 tiles, from two sliding-window sums
+ * (a row pass, then a column pass). O(w·h), so the decor passes read a byte per tile instead of 81 probes.
+ */
+export function buildNearTownMask(m: NearTownSource): Uint8Array {
+  const { w, h, bld, settle } = m;
+  const R = 4;
+  const src = new Uint8Array(w * h);
+  for (let j = 0; j < w * h; j++) src[j] = bld[j] && settle[j] ? 1 : 0;
+  const rows = new Uint8Array(w * h); // count of sources in [x-R, x+R] on this row (at most 9)
+  for (let y = 0; y < h; y++) {
+    const row = y * w;
+    let s = 0;
+    for (let x = 0; x <= Math.min(R, w - 1); x++) s += src[row + x];
+    for (let x = 0; x < w; x++) {
+      if (x > 0) {
+        if (x + R < w) s += src[row + x + R];
+        if (x - R - 1 >= 0) s -= src[row + x - R - 1];
+      }
+      rows[row + x] = s;
+    }
+  }
+  const out = new Uint8Array(w * h);
+  for (let x = 0; x < w; x++) {
+    let s = 0;
+    for (let y = 0; y <= Math.min(R, h - 1); y++) s += rows[y * w + x];
+    for (let y = 0; y < h; y++) {
+      if (y > 0) {
+        if (y + R < h) s += rows[(y + R) * w + x];
+        if (y - R - 1 >= 0) s -= rows[(y - R - 1) * w + x];
+      }
+      out[y * w + x] = s > 0 ? 1 : 0;
+    }
+  }
+  return out;
+}
+
+/**
+ * The mask for the sim's map, rebuilt once per calendar year or when the settlement count changes. It reads buildings and
+ * settlement ids only (no era), so an era change does not rebuild it.
+ */
+const maskCache = new WeakMap<object, { key: string; mask: Uint8Array }>();
+export function nearTownMaskOf(sim: { w: { map: NearTownSource; settlements: { size: number } }; year: number }): Uint8Array {
+  const m = sim.w.map;
+  const key = `${sim.year}:${sim.w.settlements.size}`;
+  const hit = maskCache.get(m);
+  if (hit && hit.key === key) return hit.mask;
+  const mask = buildNearTownMask(m);
+  maskCache.set(m, { key, mask });
+  return mask;
 }
 
 /** Where a decor sprite is drawn: its body base is the point, so the sprite's bottom (its cast) sits `lift` px lower. */

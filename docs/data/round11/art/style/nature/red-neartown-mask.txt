@@ -1,0 +1,49 @@
+﻿
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/nearTownMask.test.ts (2 tests | 2 failed) 1035ms
+   ❯ near-town mask (2)
+     × equals nearTownOf on every tile of random maps, edges and tiny maps included 26ms
+     × equals nearTownOf on every tile of a seeded game world, and is not trivially all-false 1004ms
+node.exe : 
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/nearTownMask.test.ts > near-town mask > equals nearTownOf on every tile of random maps, edges 
+and tiny maps included
+TypeError: buildNearTownMask is not a function
+ ❯ tests/rendering/nearTownMask.test.ts:27:20
+     25|     for (const [w, h, seed, density] of [[23, 17, 1, 0.02], [40, 9, 7,…
+     26|       const m = randomMap(w, h, seed, density);
+     27|       const mask = buildNearTownMask(m);
+       |                    ^
+     28|       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) expect(m…
+     29|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/rendering/nearTownMask.test.ts > near-town mask > equals nearTownOf on every tile of a seeded game world, 
+and is not trivially all-false
+TypeError: buildNearTownMask is not a function
+ ❯ tests/rendering/nearTownMask.test.ts:35:18
+     33|     const sim = makeSim('near-town-mask', 96, (c) => { c.settings.star…
+     34|     const m = sim.w.map;
+     35|     const mask = buildNearTownMask(m);
+       |                  ^
+     36|     let yes = 0;
+     37|     for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  02:21:56
+   Duration  5.00s (transform 52%, tests 26%, import 21%, worker 1%)
+
+EXIT=1
