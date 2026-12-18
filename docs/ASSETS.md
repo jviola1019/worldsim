@@ -204,6 +204,28 @@ soldiers, ships, volcano, clash effects, weather and selection rings; in the rou
 and horse gallop, 2-frame wheels, rotors, propellers, paddles, wakes and thrusters, and the games-stadium flame, the
 grav dome, sea-launch, airport and vertiport lights. Frame rates are set per sprite (`fps`, default 4).
 
+## Round 11 art sets (own work, CC0)
+
+Round 11 (art plan, `docs/superpowers/plans/2026-12-14-art-buildings.md`, and the style pass) added sprite sets. All of
+them are **own work**: drawn in code as palette-letter grids in this repository, exported to `public/sprites/` by
+`npm run sprites:export` (git-ignored), with no imported file and no image file committed under `src/` or `public/`.
+They are dedicated to the public domain under **CC0**, the same licence the owner's hand-drawn overrides use. Nothing
+is copied from or traced over another game or franchise (`docs/superpowers/specs/2026-12-14-art-buildings-design.md`).
+
+| set | id prefix | where it is drawn |
+|---|---|---|
+| Close-zoom lot homes (hut, house, rowhouse, apartment, tower, arcology; front and back) | `lot.*` | `src/rendering/art/close_housing.ts` |
+| Close-zoom civic and commerce buildings (16 types) | `bld32.<TYPE>.<tier>.<facing>` | `src/rendering/art/close_civic.ts` |
+| Close-zoom industry, energy, military and transport buildings (36 types) | `bld32.<TYPE>.<tier>.<facing>` | `src/rendering/art/close_industry.ts` |
+| Mid-zoom sprites for the seven round-11 buildings (fire and police stations, lighthouse, guild hall, stock exchange, mint, plaza) | `bld.*` | `src/rendering/art/buildings_civic.ts` |
+| Nature kit (era groups, scatter sprites) | `nat.*` | `src/rendering/art/nature.ts` |
+| Street dressing (12 small props: fences, paving, lamps, signs, planters, solar) | `dress.*` | `src/rendering/art/dressing.ts` |
+| Era material swaps (the material ramp per era group) | existing ids | `src/rendering/art/eraTheme.ts` |
+| Hand shading of the existing housing, civic, industry, terrain and vegetation sets (style pass layer 1b) | existing ids | `src/rendering/art/palette.ts`, `terrain.ts`, `vegetation.ts` and the set files above |
+
+The palette (`src/rendering/art/palette.ts`) is the one shared palette. The close-zoom art is drawn once per chunk and
+cached (`src/rendering/closeLayer.ts`). Evidence for each set: `docs/VALIDATION.md` §R11 Art.
+
 ## Originality
 
 All round-5 sprites were drawn for this project as palette-letter grids. They depict generic building types,

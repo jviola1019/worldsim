@@ -2519,3 +2519,101 @@ For the three rows marked over 3 ms the 95 % upper bound is over the gate, so th
 - The 16 MB painter cache: computed bound only.
 - Real phone frame times (pending).
 - The name of the one expected full-vitest fail (the committed evidence records the count, not the name).
+
+## §R11 Art: slices, city blocks and the gate (Task 12, 2026-12-18)
+
+Branch `r11-webgl-art`, base `ee6b31d` (WebGL merge). Commits of this section are listed per slice below. Nothing is
+pushed or merged yet: the merge waits for the final review. Every number here is quoted from a committed file under
+`docs/data/round11/art/` (path given) or from the test code itself. The frame times are **emulated** desktop WebGL
+(headless Chromium, ANGLE, NVIDIA RTX 3070 Laptop GPU, `BENCH_QUALITY=high`, `tier-bench desktop --gpu`). **Emulation is
+not a phone test; the real phone frame rate is still pending** (Settings → Show frame rate on the live site).
+
+### Gate (Step 1, HEAD `7588b92` for the tests, app code as of `b041ff7` plus test-only commits)
+
+| Gate | Command | Result | Evidence |
+|---|---|---|---|
+| Typecheck | `npx tsc --noEmit` | exit 0, no output | `gate/tsc.txt` |
+| Full suite, before the budget change (HEAD `b041ff7`) | `npx vitest run` | 153 files passed; 1,921 passed, 1 expected fail (1,922); exit 0; 689.9 s | `gate/vitest-before-run1.txt`, `gate/vitest-before-run1.exit.txt` |
+| Full suite, after the first budget change (`586e6cd`) | `npx vitest run` | 153 files passed; 1,921 passed, 1 expected fail; exit 0; 678.6 s | `gate/vitest-after-run1.txt` |
+| Full suite, final (`7588b92`) | `npx vitest run` | 153 files passed; 1,921 passed, 1 expected fail; exit 0; 665.0 s | `gate/vitest-after-run2.txt`, `gate/vitest-after-run2.exit.txt` |
+| Build | `npm run build` (tsc, sprite export, vite build) | exit 0, `built in 1.45s` | `gate/build.txt` |
+| End to end, Chromium | `URL=http://localhost:4197/ npm run e2e` | **180/180 checks passed** | `gate/e2e-chromium.txt` |
+| End to end, WebKit | `BROWSER=webkit npm run e2e` | **180/180 checks passed** | `gate/e2e-webkit.txt` |
+| Accessibility, Chromium | `npm run a11y` | **88/88 passed**, exit 0, 0 moderate or minor axe findings | `gate/a11y-chromium.txt` |
+| Accessibility, WebKit, first run | `BROWSER=webkit npm run a11y` | 84/86, exit 1: the keyboard-focus check failed on phone and desktop (see below) | `gate/a11y-webkit.txt` |
+| Accessibility, WebKit, rerun (same build, no change) | `BROWSER=webkit npm run a11y` | **88/88 passed**, exit 0, 0 moderate or minor axe findings | `gate/a11y-webkit-rerun1.txt` |
+| Guide facts | `node tools/guide-facts.mjs` | exit 0; `public/guide/facts.json` regenerated (201 source files, 1,271 test cases) | `gate/guide-facts.txt` |
+| Parameter registry | `node tools/param-registry.mjs` | exit 0; 175 parameters (E 21, S 141, C 10, T 3) | `gate/param-registry.txt` |
+| State hash | `npx tsx scripts/state-hash.ts` | `acd2924caba1e00a` / `33112eb57fcb1004` / `46ab418b0085daf6`: all three match the required values | `gate/state-hash.txt` |
+| Viewports | no separate script exists; the e2e and a11y runs use a phone context 320 × 640 (touch) and a desktop context 1280 × 800 | covered by the rows above | `tests/e2e/run-e2e.mjs`, `tests/e2e/run-a11y.mjs` |
+
+The e2e and a11y runs used a preview server on port 4197 (`npx vite preview --port 4197 --strictPort`), not the
+default 4173.
+
+**The WebKit a11y failure.** The first run failed the check "keyboard focus is visible on every stop" on phone and on
+desktop. The focus that was off screen was the "Leader's biography" button (`src/ui/panels/Inspector.tsx:553`), which the
+check records as `hidden` (outside the viewport). The same build passed 88/88 on the rerun. This is the same kind of
+flake as before (round 11 WebGL section: 84 of 86 on the first run, and STATUS item 17(b)). It is not root-caused, and
+the check was not weakened. Both runs are committed.
+
+### Long-test budgets (Step 1: the gate fix)
+
+The load-sensitive long sim tests timed out only in heavily loaded full runs, while each passed alone. The committed
+evidence of the timeouts is in `docs/data/round11/art/city-blocks/full-vitest-task2.txt` (six timeouts in one run) and
+`docs/data/round11/art/industry/full-vitest-fix3.txt` and `full-vitest-fix4.txt`. In this session the full suite passed
+on the first two runs with the old budgets (`gate/vitest-before-run1.txt`), so the timeouts did **not** reproduce
+here. The change raises the budgets only; no assertion changed.
+
+| Test | File | Budget before → after | Timed out under load (committed evidence) | Alone (file time, after) |
+|---|---|---|---|---|
+| #9 religions spread across borders | `tests/integration/causal.test.ts` | 240 s → 480 s | `city-blocks/full-vitest-task2.txt`, `industry/full-vitest-fix3.txt` | 83.8 s before (`gate/alone-before-causal9.txt`) |
+| most settlements stand on or beside water | `tests/civilizations/ethos.test.ts` | 240 s → 480 s | 253.6 s in `industry/full-vitest-fix4.txt` | 85.3 s before (`gate/alone-before-ethos-water.txt`) |
+| domesticable animals survive (modern-1) | `tests/ecology/refugia.test.ts` | 240 s → 480 s | the Task 10 full run in the art ledger (240 s; no committed run file, so not quoted from evidence here) | 53.3 s before (`gate/alone-before-refugia-modern1.txt`) |
+| technological overtaking | `tests/integration/endings.test.ts` | 120 s → 360 s | `city-blocks/full-vitest-task2.txt`, `industry/full-vitest-fix3.txt`, `fix4.txt` | 34.8 s before (`gate/alone-before-endings-overtaking.txt`) |
+| #10 advanced technology (first test) | `tests/integration/causal2.test.ts` | 240 s → 480 s | `city-blocks/full-vitest-task2.txt` | 81.5 s after (`gate/alone-after-causal2-10.txt`) |
+| digital-age worlds grow named outlets | `tests/media/media.test.ts` | 400 s → 800 s | `city-blocks/full-vitest-task2.txt` | 93.2 s after (`gate/alone-after-media-digital.txt`) |
+| explainPopulationChange reconciles | `tests/population/ledger.test.ts` | 120 s → 360 s | `city-blocks/full-vitest-task2.txt` | 27.2 s after (`gate/alone-after-ledger-reconcile.txt`) |
+
+Each new budget is at least 5.6 times the alone file time (the smallest ratio is ethos water, 480 s against 85.3 s). Not changed: the `beforeAll` of `tests/population/explorers.test.ts`
+(900 s), which timed out once in `city-blocks/full-vitest-task2.txt` (`HookTimeoutError`); it passed in both full runs
+of this session. The sim speed check below shows no slowdown from the art branch, so the budget raises do not hide a
+sim regression.
+
+**Sim speed, base against HEAD (`gate/simbench-*.txt`, `benchmarks/sim-bench.ts 128 300`, seed `bench`, 2 alternating rounds).**
+Base `ee6b31d`: 99.2, 100.1, 110.8 ms/year (round 1) and 81.8, 94.2, 107.4 (round 2); mean of six windows 98.9.
+HEAD: 80.2, 92.9, 104.7 (round 1) and 81.3, 92.1, 107.5 (round 2); mean 93.1. No slowdown is detected. The spread
+inside one arm (81.8 to 110.8) is wider than the gap between the arms; the machine is shared, so this is not a
+precise speed claim.
+
+### Slices (Tasks 1 to 8, 10, 11) and city blocks
+
+| Slice | Commits (`git log`) | What it added | Evidence (committed) | Measured |
+|---|---|---|---|---|
+| Task 1, close-art plumbing | `d218f50`, `a5128e6`, `5fe6288`, `3983c34`, `c6cc3e5` | close-art keys, facing, fallback resolver, style lint, contact-sheet ground | tests only (`tests/rendering/closeArt.test.ts`) | no performance claim |
+| Task 2, lot homes (housing) | `17a9378`, `a98dbed`, `3bb8741`, `1860f81`, `5abf862` | 70 hand-drawn lot sprites (hut, house, rowhouse, apartment, tower) and arcology, front and back | `art/housing/gl-diff.txt`; `art/housing/tier-bench-{before,after}-r{1,2,3}.txt`; sheets `images/art/housing/` | gl-diff PASS: far 0.313 %, mid 0.345 %, close 0.147 %, aurora 0.147 % (gate 0.5 %). Close work p95 before 9.1, 11.1, 11.2 ms; after 8.8, 14.2, 17.6 ms. **Not conclusive**: the after runs are higher in rounds 2 and 3 and there is no interleaved A/B; not recorded at n=8 |
+| Task 3, seven new building types (effects and mid sprites) | `b716985`, `2f6193e` | types, unlocks, wants and mid-zoom sprites for the seven new buildings | `tests/civilizations/newBuildingRank.test.ts`; `docs/VALIDATION.md` §R11 Art Task 9 (census, audits) | state hash changed by design; covered by the ENGINE_VERSION 0.4.0 entry |
+| Task 4, fire and police stations | `6240d71`, `df9c591` | fire stations slow and shorten fires; police stations calm unrest | `tests/world/fireStation.test.ts`, `tests/civilizations/police.test.ts` | part of the Task 9 audits (above) |
+| Task 5, lighthouse and mint | `1f94306`, `06bad3a` | lighthouses cheapen sea routes and lift fisheries; mints cheapen trade | `tests/economy/lighthouseMint.test.ts` | not measured separately |
+| Task 6, guild hall and stock exchange | `751c995`, `792fce7` | guild halls lift crafts capacity; exchanges lift investment and route capacity | `tests/economy/guildExchange.test.ts`; the research side effect (about +2 % adoption in exchange nations) is accepted as recorded in the Task 6 ledger | not measured separately |
+| Task 7, plaza | `e3846de`, `dbc3e0d` | plazas count as green space, raise loyalty (+0.01 a year) and visitor takings (×1.1) | `tests/civilizations/plaza.test.ts` | not measured separately |
+| Task 8, close-zoom art for the seven new buildings | `4c8417e`, `9daf2ce`, `7614610` | 50 close sprites (fire, police, lighthouse, guild hall, exchange, mint, plaza) | gl-diff `art/new-buildings-gl-diff.txt` (far 0.292 %, mid 0.342 %, close 0.134 %, aurora 0.133 %, all PASS), `art/new-buildings-gl-diff-r2.txt` (close 0.138 %); tier-bench after only, `art/new-buildings/tier-bench-after-r{1,2,3}.txt` (close work p95 8.2, 7.6, 13.8 ms); grown-save crops `images/art/new-buildings/grown-types/` | **no before run**, so no cost claim. Fire and police read weaker than the others at sheet scale (Task 8 concern in the art ledger). Grown-save crops for all seven types are in `images/art/new-buildings/grown-types/` |
+| Task 10, civic and commerce | `9410db1`, `9394998`, `74dd0af`, `77f1a91`, `5582914` | 16 civic types, 48 tiers, 96 faces | gl-diff `art/civic/gl-diff-r5.txt` (far 0.292 %, mid 0.342 %, close 0.141 %, aurora 0.141 %, PASS); A/B on and off `art/civic/README-ab.md` (`ab-off-arm.patch`, `tier-bench-civic-{on,off}-r{1,2,3}.txt`) | close work p95 medians: off 11.0 ms, on 8.6 ms (n = 3 rounds per arm). "No difference detected at about ±2 ms." The earlier +3 ms did not reproduce |
+| Task 11, industry, energy, military, transport | `e13d3ba`, `d661f71`, `ba1e9ee`, `8572dc4`, `06d63ee`, `78d47f0`, `68e98b6`, `a2d2c6c`, `5cb9bee`, `d421374`, `5051166` | 36 types, 68 tiers, 136 close sprites | gl-diff `art/industry/gl-diff-fix4.txt` (far 0.292 %, mid 0.342 %, close 0.139 %, aurora 0.139 %, PASS); A/B `art/industry/README-ab.md` ("Fix round 2"); dev-placed shots, with the source record `images/art/industry/grown-types-fix1/shots-meta-placed.txt` (11 types marked dev-placed) | close work p95 medians: off 12.1 ms, on 12.3 ms (+0.2 ms; arm spreads 1.1 and 2.9 ms; n = 3). **Not rerun after fix round 3**, which changed NAVAL_BASE.5/.6 (height about 19 to 12 cells) and FARM.0 |
+| City blocks (varied lots, setbacks, alleys, full-width outdoor lots) | `3e6f44c`, `318a4b1`, `df115bb`, `4563f6f`, `92abe15`, `4587a4b`, `a1d007b`, `f146fae`, `24377cc`, `d987d3c`, `829fcbb`, `294c0ac`, `ad2e514` | varied lot sizes and setbacks, winding lanes and superblocks; outdoor main lots (FARM, PASTURE, PLANTATION, FISHERY, NAVAL_BASE) at full width | `art/city-blocks/README.md` (gl-diff-fix2 PASS: far 0.292 %, mid 0.342 %, close 0.141 %, aurora 0.141 %); tier-bench `art/city-blocks/tier-bench-{base,head}-r{1,2,3}-fix2.txt`; shots `images/art/city-blocks/` | close-tier A/B, BASE `30bab4e` against HEAD `294c0ac`, n = 3: work p95 means 13.7 ms against 15.2 ms (+1.5 ms; paired differences -1.5, +7.9, -1.9). closeTier.draw +0.8 ms. README verdict: no consistent close-tier cost that these runs can separate from noise. Narrowest outdoor main lot 22 px (tier 6, road 3, `art/city-blocks/README.md`) |
+
+**Task 9 (audits, census, ENGINE_VERSION 0.4.0)** is in §R11 Art: new buildings audits above. **The style pass
+(layers 1 to 3b)** is in §R11 Style pass above, with its mid-budget status. Neither is repeated here.
+
+**Varied city blocks, FARM.0 and NAVAL_BASE at 3x (STATUS item 4).** The ledger for the art plan (Task 11, round 3)
+routed the two open 3x legibility items to the varied city blocks plan, Task 2 Step 3b: outdoor types get full-width
+main lots. What the city-blocks evidence records: every tier of FARM, PASTURE, PLANTATION, FISHERY and NAVAL_BASE has the
+wide lot (min 22 px), and the all-tier sheets are `images/art/city-blocks/outdoor-all-tiers-3x.png` (fronts) and
+`outdoor-all-tiers-back-3x.png` (backs). The city-blocks ledger records FARM 1, 3, 5 and 6 as widened, and FARM.5 and
+FARM.6 as "plain sheds at 3x". **It does not record a legibility verdict for FARM.0 or NAVAL_BASE at 3x.** That verdict
+is an owner review item (STATUS).
+
+### Not recorded (for this section)
+- Real phone frame times and the 16 MB atlas cache on a phone.
+- A paired close A/B for housing at n = 8, and for industry at n = 8 (the mid industry A/B at n = 8 is also not recorded).
+- The Task 3 to 7 effects on frame time: no A/B, since they are sim changes with tests only.
+- A 300-year grown-world run log for the late types: the log is in the scratchpad, not committed (see STATUS).
