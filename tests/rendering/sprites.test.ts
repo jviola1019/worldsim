@@ -651,3 +651,180 @@ describe('civic: one material per key, and window reveals (style pass fix round 
     expect(WINDOW_GLYPHS.has(slate.g)).toBe(true);
   });
 });
+
+// ---- Style pass layer 1b, slice 3 (industry): hand shading per face, the soft cast, the contact band and the window reveal
+import { CLOSE_INDUSTRY_SPRITES } from '../../src/rendering/art/close_industry';
+
+/** The industry specs: the civic materials industry uses (brick, concrete, stone, timber, slate, pale) and iron (the rock ramp). */
+// LIGHT is stone's twin and PALE is civic's stucco (their keys are not industry's); GLASS is never drawn on an industry face
+const IND_POOL = [...CIVIC_POOL.filter(([n]) => !['LIGHT', 'PALE', 'GLASS'].includes(n)), ['IRON', { o: '1', m: '3', hi: '4', deep: 'ɡ' }] as [string, Spec], ['OLIVE', { o: 'ʂ', m: 'Y', hi: 'ʄ', deep: 'X' }] as [string, Spec]];
+const IND = Object.keys(CLOSE_INDUSTRY_SPRITES).sort();
+const IND_FRAME0 = (id: string) => ((ALL_SPRITES as Record<string, Def>)[id].frames[0]).join('');
+const IND_W = new Set(IND_POOL.map(([, s]) => s.m));
+const IND_HI = new Map(IND_POOL.map(([, s]) => [s.m, s.hi] as [string, string]));
+const IND_OUTLINE = new Set(IND_POOL.map(([, s]) => s.o!));
+const IND_LIT_KEYS = new Set(IND_POOL.map(([, s]) => s.hi));
+const IND_PLAIN_W = new Set([...IND_W].filter((k) => !IND_LIT_KEYS.has(k)));
+const IND_MAT = new Map<string, string>();
+const IND_WALL_KEYS = new Set(IND_POOL.flatMap(([, s]) => [s.m, s.hi, s.deep]));
+/** The non-glass industry specs: the walls and roofs that can host a window (glass is never a host). */
+const IND_HOSTS = IND_POOL.filter(([n]) => n !== 'GLASS');
+const IND_GLASS_GLYPHS = new Set(Object.values(CIVIC_SPECS.mats).map((mt) => mt.g).filter((g) => !IND_WALL_KEYS.has(g)));
+for (const [, s] of IND_POOL) for (const k of [s.m, s.hi, s.deep]) if (!IND_GLASS_GLYPHS.has(k)) IND_MAT.set(k, `${s.m}${s.hi}${s.deep}`);
+
+describe('industry: hand shading, the see-through cast and the contact band (style pass layer 1b, slice 3)', () => {
+  it('finds every industry sprite (136 ids: 68 tiers, two facings)', () => {
+    expect(IND.length).toBe(136);
+    expect(IND.every((id) => id in ALL_SPRITES)).toBe(true);
+  });
+  it('every industry material spec has its declared steps: hi one above m, deep one below, the outline the darkest', () => {
+    expect(IND_POOL.length).toBe(8); // non-vacuous: brick, concrete, stone, timber, slate, ochre, iron and olive
+    expect(IND_POOL.flatMap(([name, s]) => specProblems(name, s))).toEqual([]);
+  });
+  it('every industry sprite paints the declared m of each spec it uses, with hi on a top-left edge and deep on a bottom-right edge', () => {
+    const problems: string[] = [];
+    let withSpec = 0;
+    for (const id of IND) {
+      const def = (ALL_SPRITES as Record<string, Def>)[id];
+      if (specsIn(def, IND_POOL).length > 0) withSpec++;
+      // m may be absent when every run of it is two cells (the run convention turns both into lit and shade), as civic
+      problems.push(...paintProblems(id, def, IND_POOL, true));
+    }
+    expect(withSpec).toBe(IND.length); // non-vacuous
+    expect(problems).toEqual([]);
+  });
+  it('every industry sprite has a contact band: at least half its body cells above the plinth are the darkest two shades', () => {
+    const problems: string[] = [];
+    let measured = 0;
+    for (const id of IND) {
+      const r = contactProblems(id, (ALL_SPRITES as Record<string, Def>)[id]);
+      if (r.cells > 0) measured++;
+      problems.push(...r.problems);
+    }
+    expect(measured).toBe(IND.length); // non-vacuous
+    expect(problems).toEqual([]);
+  });
+  it('every industry sprite uses the soft cast and none uses the hard key (count guard: all 136)', () => {
+    const soft = IND.filter((id) => IND_FRAME0(id).includes(SOFT_KEY));
+    const hard = IND.filter((id) => IND_FRAME0(id).includes(HARD_KEY));
+    expect(soft.length).toBe(IND.length);
+    expect(hard).toEqual([]);
+  });
+  it('every industry face paints each spec per band (a band of wall or roof carries its declared m, hi and deep)', () => {
+    const problems: string[] = [];
+    let bands = 0;
+    for (const id of IND) {
+      const rows = ((ALL_SPRITES as Record<string, Def>)[id]).frames[0];
+      for (const [name, s] of IND_POOL) {
+        const has = rows.map((r) => r.includes(s.m));
+        for (let y = 0; y < rows.length; y++) {
+          if (!has[y] || (y > 0 && has[y - 1])) continue;
+          let e = y;
+          while (e + 1 < rows.length && has[e + 1]) e++;
+          bands++;
+          const band = rows.slice(y, e + 1);
+          const keys = [s.m, s.hi, s.deep];
+          const face = band.some((r) => { let n = 0; for (const c of r) { n = keys.includes(c) ? n + 1 : 0; if (n >= 2) return true; } return false; });
+          if (face) for (const k of [s.hi, s.deep]) if (!band.join('').includes(k)) problems.push(`${id} rows ${y}-${e}: ${name} band lacks ${k}`);
+          problems.push(...paintProblems(`${id}#${y}-${e}`, { ...ALL_SPRITES[id], frames: [band] } as Def, [[name, s]]));
+          y = e;
+        }
+      }
+    }
+    expect(bands).toBeGreaterThan(100); // non-vacuous
+    expect(problems).toEqual([]);
+  });
+  it('every industry wall or roof segment of two or more cells has a lit and a shade cell (no unshaded run)', () => {
+    const problems: string[] = [];
+    for (const id of IND) {
+      const rows = ((ALL_SPRITES as Record<string, Def>)[id]).frames[0];
+      const body = rows.map((r, y) => ({ y, n: [...r].filter(isBodyCell).length })).filter((r) => r.n > 0);
+      const contact = body.length >= 2 ? body[body.length - 2].y : -1;
+      rows.forEach((r, y) => {
+        if (y === contact) return;
+        let x = 0;
+        while (x < r.length) {
+          const t = IND_MAT.get(r[x]);
+          if (!t) { x++; continue; }
+          let e = x;
+          while (e + 1 < r.length && IND_MAT.get(r[e + 1]) === t) e++;
+          const seg = r.slice(x, e + 1);
+          const [, l, d] = t;
+          if (seg.length >= 2 && (!seg.includes(l) || !seg.includes(d))) problems.push(`${id}: row ${y} cols ${x}-${e} (${t}) has no ${!seg.includes(l) ? 'lit' : 'shade'} cell`);
+          x = e + 1;
+        }
+      });
+    }
+    expect(problems).toEqual([]);
+  });
+  it('every industry wall or roof top edge paints the eave highlight (hi) in its row', () => {
+    const problems: string[] = [];
+    for (const id of IND) {
+      const rows = ((ALL_SPRITES as Record<string, Def>)[id]).frames[0];
+      const at = (y: number, x: number) => (y >= 0 && y < rows.length ? rows[y][x] ?? '.' : '.');
+      rows.forEach((r, y) => {
+        const tops = [...r].map((c, x) => ({ c, x })).filter(({ c, x }) => IND_PLAIN_W.has(c) && IND_OUTLINE.has(at(y - 1, x)));
+        if (tops.length === 0) return;
+        const hi = new Set(tops.map(({ c }) => IND_HI.get(c)));
+        if (![...hi].some((k) => k !== undefined && r.includes(k!))) problems.push(`${id}: row ${y} has a wall or roof top edge with no eave highlight`);
+      });
+    }
+    expect(problems).toEqual([]);
+  });
+  it('no industry key is two materials (each wall, lit and shade key names one material)', () => {
+    const roles = new Map<string, Set<string>>();
+    for (const [, s] of IND_POOL) for (const k of [s.m, s.hi, s.deep]) {
+      if (!roles.has(k)) roles.set(k, new Set());
+      roles.get(k)!.add(`${s.m}${s.hi}${s.deep}`);
+    }
+    const shared = [...roles].filter(([, r]) => r.size > 1).map(([k, r]) => `${k} in ${[...r].join(' and ')}`);
+    expect(shared).toEqual([]);
+  });
+  it('every industry window opening of 2x2 or more has a recess cell on its top edge (the reveal, fix round 1b rule)', () => {
+    const problems: string[] = [];
+    let openings = 0;
+    for (const id of IND) {
+      const pre = PRE_REVEAL[id];
+      expect(pre, id).toBeDefined();
+      const fin = ((ALL_SPRITES as Record<string, Def>)[id]).frames[0];
+      for (const o of openingTops(pre)) {
+        openings++;
+        // a hosted opening takes a host wall's recess (deep) key; a hostless pane takes the glass spec's own recess key
+        const want = o.host ? new Set(o.hostDeeps) : new Set([CIVIC_SPECS.mats.GLASS.d!]);
+        if (!o.top.some(([x, y]) => want.has(fin[y]?.[x] ?? '.'))) problems.push(`${id}: opening ${o.w}x${o.h} at x${o.minX} has no recess cell on its top edge`);
+      }
+    }
+    expect(openings).toBeGreaterThan(0); // non-vacuous: the industry faces have 2x2 windows
+    expect(problems).toEqual([]);
+  });
+});
+
+/** The 2x2+ window openings of one face's rows, and the deep (recess) key of each host wall beside them. */
+function openingTops(rows: string[]): { minX: number; w: number; h: number; top: [number, number][]; host: boolean; hostDeeps: string[] }[] {
+  const glass = new Set([...Object.values(CIVIC_SPECS.mats).map((mt) => mt.g), CIVIC_SPECS.mats.GLASS.w, CIVIC_SPECS.mats.GLASS.l, CIVIC_SPECS.mats.GLASS.d!, 'ɠ'].filter((k) => !IND_WALL_KEYS.has(k)));
+  // a host is a non-glass wall: each of its keys (wall, lit, shade) maps to the shade key the reveal takes
+  const deepOf = new Map(IND_HOSTS.flatMap(([, s]) => [s.m, s.hi, s.deep].map((k) => [k, s.deep] as [string, string])));
+  const seen = new Set<string>(), out: ReturnType<typeof openingTops> = [];
+  for (let y = 0; y < rows.length; y++) for (let x = 0; x < rows[y].length; x++) {
+    if (!glass.has(rows[y][x]) || seen.has(`${x},${y}`)) continue;
+    const comp: [number, number][] = [], stack: [number, number][] = [[x, y]];
+    seen.add(`${x},${y}`);
+    while (stack.length) {
+      const [cx, cy] = stack.pop()!;
+      comp.push([cx, cy]);
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = cx + dx, ny = cy + dy;
+        if (ny < 0 || ny >= rows.length || nx < 0 || nx >= rows[ny].length || seen.has(`${nx},${ny}`) || !glass.has(rows[ny][nx])) continue;
+        seen.add(`${nx},${ny}`);
+        stack.push([nx, ny]);
+      }
+    }
+    const minX = Math.min(...comp.map((c) => c[0])), minY = Math.min(...comp.map((c) => c[1]));
+    const w = Math.max(...comp.map((c) => c[0])) - minX + 1, h = Math.max(...comp.map((c) => c[1])) - minY + 1;
+    if (w < 2 || h < 2) continue;
+    const beside = comp.flatMap(([cx, cy]) => [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => rows[cy + dy]?.[cx + dx] ?? '.'));
+    const hostDeeps = [...new Set(beside.filter((k) => deepOf.has(k)).map((k) => deepOf.get(k)!))];
+    out.push({ minX, w, h, top: comp.filter((c) => c[1] === minY), host: hostDeeps.length > 0, hostDeeps });
+  }
+  return out;
+}

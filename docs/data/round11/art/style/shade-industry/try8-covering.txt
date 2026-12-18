@@ -1,0 +1,47 @@
+﻿
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/closeArt.test.ts (314 tests | 1 failed) 1781ms
+   ❯ industry, energy, military, transport and special: close art has a front and a back for every tier, and each passes the lint (46)
+     × the 2-tile entrances sit on a building wall row: the cells either side of the door on its bottom row are wall keys 27ms
+node.exe : 
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > industry, energy, military, transport and special: close art has a front and 
+a back for every tier, and each passes the lint > the 2-tile entrances sit on a building wall row: the cells either 
+side of the door on its bottom row are wall keys
+AssertionError: expected [ …(4) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "AIRBASE.6: door bottom row sits beside 'ɡ' and '4', not on a wall row",
++   "AIRPORT.6: door bottom row sits beside '{' and '{', not on a wall row",
++   "SPACEPORT.6: door bottom row sits beside '[' and '{', not on a wall row",
++   "SPACEPORT.7: door bottom row sits beside '[' and '{', not on a wall row",
++ ]
+
+ ❯ tests/rendering/closeArt.test.ts:709:22
+    707|       }
+    708|     }
+    709|     expect(problems).toEqual([]);
+       |                      ^
+    710|   });
+    711|   it('no lit pixel on the bottom edge: the lowest body row holds only …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 358 passed (359)
+   Start at  19:36:30
+   Duration  5.50s (import 59%, tests 31%, transform 10%)
+

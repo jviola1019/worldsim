@@ -139,6 +139,10 @@ export const PALETTE: Readonly<Record<string, string>> = {
   '}': '#d4d6d8', // concrete 4
   'ƒ': '#b3b6b9', // pale stucco wall (the concrete 3 colour, its own key so no key is two materials)
   'ǀ': '#8f9296', // pale stucco shade (the concrete 2 colour, its own key)
+  'ɡ': '#3d3646', // iron shade (the iron ramp's step 1; layer 1b, industry). Not rock's step 1: #4b4455 is the ash outline
+  'ʂ': '#3e5234', // dry grass step 0 (the olive barracks' outline; a ramp colour that had no key)
+  'ʄ': '#b5b272', // dry grass step 3 (the olive barracks' lit step; a ramp colour that had no key)
+  'ɠ': '#4b4455', // industry glazing (dark grey; the rock 1 colour, its own key so no key is two materials)
   'Ψ': '#1d4f63', // glass 0 (outline)
   '(': '#2f7890', // glass 1
   ')': '#4fa3c0', // glass 2
@@ -208,7 +212,7 @@ export function mutedTeamShades(mainHex: string): { T: string; U: string; V: str
  * jump colour. Painters index a ramp directly, e.g. RAMPS.grass[2].
  */
 export type Material =
-  | 'grass' | 'dryGrass' | 'sand' | 'stone' | 'rock' | 'snow' | 'timber' | 'thatch' | 'terracotta' | 'slate'
+  | 'grass' | 'dryGrass' | 'sand' | 'stone' | 'iron' | 'rock' | 'snow' | 'timber' | 'thatch' | 'terracotta' | 'slate'
   | 'brick' | 'concrete' | 'glass' | 'waterDeep' | 'waterShallow' | 'foam' | 'ice' | 'soil' | 'ash' | 'alien'
   | 'crystal' | 'corrupt'
   | 'tundra' | 'jungle' | 'forest' | 'taiga' | 'volcanic' | 'savanna' | 'alienMeadow' | 'beach' | 'ocean' | 'lake';
@@ -218,6 +222,9 @@ export const RAMPS: Readonly<Record<Material, readonly string[]>> = {
   dryGrass: ['#3e5234', '#5c7a46', '#8a9a5a', '#b5b272', '#d6cf8c'],
   sand: ['#8a7140', '#c4aa6a', '#ecdfc0', '#f6eedb', '#fcf8ec'],
   stone: ['#4f4538', '#7d6f5d', '#ab9d88', '#d2c6b0', '#ebe3d4'],
+  // iron (steel, industry; layer 1b): the rock ramp with its own step 1. Rock's step 1 is #4b4455, the ash ramp's outline
+  // colour, so an iron shade there would read as an outline. Listed before rock: a shared colour resolves to the same step.
+  iron: ['#2b2534', '#3d3646', '#716a7a', '#9d96a3'],
   rock: ['#2b2534', '#4b4455', '#716a7a', '#9d96a3'],
   snow: ['#8f899a', '#c8c2c9', '#edeaec', '#ffffff'],
   timber: ['#2f1c13', '#51301e', '#794a2b', '#a16a3b', '#c99159'],

@@ -1,0 +1,135 @@
+﻿
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/closeArt.test.ts (314 tests | 4 failed) 1535ms
+   ❯ registry: close art passes the style lint and the facing rules (4)
+     × every close-art sprite passes the lint with its site limits 262ms
+   ❯ industry, energy, military, transport and special: close art has a front and a back for every tier, and each passes the lint (46)
+     × each passes lintCloseSprite directly, at its site limits (every tier, both facings) 118ms
+     × the front has its entrance in the foot and the back has none; the back is not a copy of the front 4ms
+     × the 2-tile entrances sit on a building wall row: the cells either side of the door on its bottom row are wall keys 2ms
+node.exe : 
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > registry: close art passes the style lint and the facing rules > every 
+close-art sprite passes the lint with its site limits
+AssertionError: expected [ …(12) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "bld32.MINE.1.front: an edge pixel is not an outline or shadow key (use the darkest ramp shade)",
++   "bld32.MINE.1.back: an edge pixel is not an outline or shadow key (use the darkest ramp shade)",
++   "bld32.MINE.5.front: an edge pixel is not an outline or shadow key (use the darkest ramp shade)",
++   "bld32.MINE.5.back: an edge pixel is not an outline or shadow key (use the darkest ramp shade)",
++   "bld32.MINE.6.front: an edge pixel is not an outline or shadow key (use the darkest ramp shade)",
++   "bld32.MINE.6.back: an edge pixel is not an outline or shadow key (use the darkest ramp shade)",
++   "bld32.OIL_WELL.5.front: an edge pixel is not an outline or shadow key (use the darkest ramp shade)",
++   "bld32.OIL_WELL.5.back: an edge pixel is not an outline or shadow key (use the darkest ramp shade)",
++   "bld32.OIL_WELL.6.front: an edge pixel is not an outline or shadow key (use the darkest ramp shade)",
++   "bld32.OIL_WELL.6.back: an edge pixel is not an outline or shadow key (use the darkest ramp shade)",
++   "bld32.WIND.6.front: an edge pixel is not an outline or shadow key (use the darkest ramp shade)",
++   "bld32.SILO.6.front: an edge pixel is not an outline or shadow key (use the darkest ramp shade)",
++ ]
+
+ ❯ tests/rendering/closeArt.test.ts:340:22
+    338|     const problems: string[] = [];
+    339|     for (const id of ids) problems.push(...lintCloseSprite(id, sprites…
+    340|     expect(problems).toEqual([]);
+       |                      ^
+    341|   });
+    342|   it('no front and back pair is a mirror of the other', () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > industry, energy, military, transport and special: close art has a front and 
+a back for every tier, and each passes the lint > each passes lintCloseSprite directly, at its site limits (every 
+tier, both facings)
+AssertionError: MINE: expected [ …(6) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "bld32.MINE.1.front: an edge pixel is not an outline or shadow key (use the darkest ramp shade)",
++   "bld32.MINE.1.back: an edge pixel is not an outline or shadow key (use the darkest ramp shade)",
++   "bld32.MINE.5.front: an edge pixel is not an outline or shadow key (use the darkest ramp shade)",
++   "bld32.MINE.5.back: an edge pixel is not an outline or shadow key (use the darkest ramp shade)",
++   "bld32.MINE.6.front: an edge pixel is not an outline or shadow key (use the darkest ramp shade)",
++   "bld32.MINE.6.back: an edge pixel is not an outline or shadow key (use the darkest ramp shade)",
++ ]
+
+ ❯ tests/rendering/closeArt.test.ts:638:29
+    636|         if (sprites[id]) problems.push(...lintCloseSprite(id, sprites[…
+    637|       }
+    638|       expect(problems, key).toEqual([]);
+       |                             ^
+    639|     }
+    640|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > industry, energy, military, transport and special: close art has a front and 
+a back for every tier, and each passes the lint > the front has its entrance in the foot and the back has none; the 
+back is not a copy of the front
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "MEGASTRUCTURE.7: the front has no 'e' entrance cells",
++ ]
+
+ ❯ tests/rendering/closeArt.test.ts:671:22
+    669|       }
+    670|     }
+    671|     expect(problems).toEqual([]);
+       |                      ^
+    672|   });
+    673|   it('no glass key anywhere on these faces (blue glass stays with the …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > industry, energy, military, transport and special: close art has a front and 
+a back for every tier, and each passes the lint > the 2-tile entrances sit on a building wall row: the cells either 
+side of the door on its bottom row are wall keys
+AssertionError: expected [ …(4) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "AIRBASE.6: no door cells on the door's bottom row",
++   "AIRPORT.6: no door cells on the door's bottom row",
++   "SPACEPORT.6: no door cells on the door's bottom row",
++   "SPACEPORT.7: no door cells on the door's bottom row",
++ ]
+
+ ❯ tests/rendering/closeArt.test.ts:702:22
+    700|       }
+    701|     }
+    702|     expect(problems).toEqual([]);
+       |                      ^
+    703|   });
+    704|   it('no lit pixel on the bottom edge: the lowest body row holds only …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  4 failed | 422 passed (426)
+   Start at  19:29:02
+   Duration  32.69s (tests 82%, import 14%, transform 4%)
+

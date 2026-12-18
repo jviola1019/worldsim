@@ -1,0 +1,178 @@
+﻿
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/sprites.test.ts (45 tests | 3 failed) 617ms
+   ❯ industry: hand shading, the see-through cast and the contact band (style pass layer 1b, slice 3) (10)
+     × every industry sprite paints the declared m of each spec it uses, with hi on a top-left edge and deep on a bottom-right edge 38ms
+     × every industry sprite has a contact band: at least half its body cells above the plinth are the darkest two shades 30ms
+     × every industry wall or roof segment of two or more cells has a lit and a shade cell (no unshaded run) 12ms
+node.exe : 
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/sprites.test.ts > industry: hand shading, the see-through cast and the contact band (style pass 
+layer 1b, slice 3) > every industry sprite paints the declared m of each spec it uses, with hi on a top-left edge and 
+deep on a bottom-right edge
+AssertionError: expected [ …(69) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "bld32.AQUEDUCT.2.back: STONE does not paint its declared m t",
++   "bld32.AQUEDUCT.2.back: LIGHT does not paint its declared m t",
++   "bld32.AQUEDUCT.2.front: STONE does not paint its declared m t",
++   "bld32.AQUEDUCT.2.front: LIGHT does not paint its declared m t",
++   "bld32.BARRACKS.1.back: TIMBER does not paint its declared m c",
++   "bld32.BARRACKS.1.front: TIMBER does not paint its declared m c",
++   "bld32.BARRACKS.3.back: BRICK does not paint its declared m <",
++   "bld32.BARRACKS.3.front: BRICK does not paint its declared m <",
++   "bld32.CHIP_FAB.6.back: PALE does not paint its declared m ƒ",
++   "bld32.CHIP_FAB.6.front: PALE does not paint its declared m ƒ",
++   "bld32.DATA_CENTER.6.back: IRON does not paint its declared m 3",
++   "bld32.DATA_CENTER.6.front: IRON does not paint its declared m 3",
++   "bld32.FARM.1.back: IRON does not paint its declared m 3",
++   "bld32.FARM.1.front: IRON does not paint its declared m 3",
++   "bld32.FARM.3.back: CONCRETE does not paint its declared m ]",
++   "bld32.FARM.3.front: CONCRETE does not paint its declared m ]",
++   "bld32.FARM.5.back: CONCRETE does not paint its declared m ]",
++   "bld32.FARM.5.front: CONCRETE does not paint its declared m ]",
++   "bld32.FORT.6.back: CONCRETE does not paint its declared m ]",
++   "bld32.FORT.6.front: CONCRETE does not paint its declared m ]",
++   "bld32.MINE.1.back: STONE does not paint its declared m t",
++   "bld32.MINE.1.back: LIGHT does not paint its declared m t",
++   "bld32.MINE.1.front: STONE does not paint its declared m t",
++   "bld32.MINE.1.front: LIGHT does not paint its declared m t",
++   "bld32.MINE.1.front: TIMBER does not paint its declared m c",
++   "bld32.MINE.5.back: STONE does not paint its declared m t",
++   "bld32.MINE.5.back: LIGHT does not paint its declared m t",
++   "bld32.MINE.5.front: STONE does not paint its declared m t",
++   "bld32.MINE.5.front: LIGHT does not paint its declared m t",
++   "bld32.MINE.5.front: IRON does not paint its declared m 3",
++   "bld32.MINE.6.back: STONE does not paint its declared m t",
++   "bld32.MINE.6.back: LIGHT does not paint its declared m t",
++   "bld32.MINE.6.front: CONCRETE does not paint its declared m ]",
++   "bld32.MINE.6.front: STONE does not paint its declared m t",
++   "bld32.MINE.6.front: LIGHT does not paint its declared m t",
++   "bld32.NAVAL_BASE.5.back: STONE does not paint its declared m t",
++   "bld32.NAVAL_BASE.5.back: LIGHT does not paint its declared m t",
++   "bld32.NAVAL_BASE.5.front: STONE does not paint its declared m t",
++   "bld32.NAVAL_BASE.5.front: LIGHT does not paint its declared m t",
++   "bld32.NAVAL_BASE.6.back: STONE does not paint its declared m t",
++   "bld32.NAVAL_BASE.6.back: LIGHT does not paint its declared m t",
++   "bld32.NAVAL_BASE.6.front: STONE does not paint its declared m t",
++   "bld32.NAVAL_BASE.6.front: LIGHT does not paint its declared m t",
++   "bld32.PASTURE.1.back: TIMBER does not paint its declared m c",
++   "bld32.PASTURE.1.front: TIMBER does not paint its declared m c",
++   "bld32.PASTURE.5.back: IRON does not paint its declared m 3",
++   "bld32.PASTURE.5.front: IRON does not paint its declared m 3",
++   "bld32.PLANTATION.4.front: TIMBER does not paint its declared m c",
++   "bld32.POWER_NUCLEAR.6.front: PALE does not paint its declared m ƒ",
++   "bld32.QUARRY.1.back: STONE does not paint its declared m t",
++   "bld32.QUARRY.1.back: LIGHT does not paint its declared m t",
++   "bld32.QUARRY.1.front: STONE does not paint its declared m t",
++   "bld32.QUARRY.1.front: LIGHT does not paint its declared m t",
++   "bld32.SMITHY.1.back: IRON does not paint its declared m 3",
++   "bld32.SMITHY.1.front: IRON does not paint its declared m 3",
++   "bld32.SMITHY.3.back: IRON does not paint its declared m 3",
++   "bld32.SMITHY.3.front: IRON does not paint its declared m 3",
++   "bld32.SOLAR.6.back: SLATE does not paint its declared m ~",
++   "bld32.SOLAR.6.front: SLATE does not paint its declared m ~",
++   "bld32.SOLAR.7.back: SLATE does not paint its declared m ~",
++   "bld32.SOLAR.7.front: SLATE does not paint its declared m ~",
++   "bld32.STATION.5.back: IRON does not paint its declared m 3",
++   "bld32.STATION.5.front: IRON does not paint its declared m 3",
++   "bld32.STATION.6.back: IRON does not paint its declared m 3",
++   "bld32.STATION.6.front: IRON does not paint its declared m 3",
++   "bld32.STEEL_MILL.5.front: IRON does not paint its declared m 3",
++   "bld32.WORKSHOP.3.back: SLATE does not paint its declared m ~",
++   "bld32.WORKSHOP.3.front: SLATE does not paint its declared m ~",
++   "bld32.WORKSHOP.3.front: TIMBER does not paint its declared m c",
++ ]
+
+ ❯ tests/rendering/sprites.test.ts:692:22
+    690|     }
+    691|     expect(withSpec).toBe(IND.length); // non-vacuous
+    692|     expect(problems).toEqual([]);
+       |                      ^
+    693|   });
+    694|   it('every industry sprite has a contact band: at least half its body…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/rendering/sprites.test.ts > industry: hand shading, the see-through cast and the contact band (style pass 
+layer 1b, slice 3) > every industry sprite has a contact band: at least half its body cells above the plinth are the 
+darkest two shades
+AssertionError: expected [ …(14) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "bld32.BARRACKS.1.back: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.BARRACKS.1.front: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.BARRACKS.3.back: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.BARRACKS.3.front: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.MINE.1.back: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.MINE.1.front: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.MINE.5.back: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.MINE.5.front: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.MINE.6.back: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.MINE.6.front: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.OIL_WELL.5.back: contact band 2/11 cells in the darkest two shades (need 50%)",
++   "bld32.OIL_WELL.5.front: contact band 2/11 cells in the darkest two shades (need 50%)",
++   "bld32.OIL_WELL.6.back: contact band 2/11 cells in the darkest two shades (need 50%)",
++   "bld32.OIL_WELL.6.front: contact band 2/11 cells in the darkest two shades (need 50%)",
++ ]
+
+ ❯ tests/rendering/sprites.test.ts:703:22
+    701|     }
+    702|     expect(measured).toBe(IND.length); // non-vacuous
+    703|     expect(problems).toEqual([]);
+       |                      ^
+    704|   });
+    705|   it('every industry sprite uses the soft cast and none uses the hard …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/rendering/sprites.test.ts > industry: hand shading, the see-through cast and the contact band (style pass 
+layer 1b, slice 3) > every industry wall or roof segment of two or more cells has a lit and a shade cell (no unshaded 
+run)
+AssertionError: expected [ …(6) ] to deeply equal []
+
+- Expected
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  3 failed | 68 passed (71)
+   Start at  19:26:34
+   Duration  4.60s (import 69%, transform 17%, tests 13%, worker 1%)
+
++ Received
+
+- []
++ [
++   "bld32.BARRACKS.6.back: row 5 cols 2-9 (YʄX) has no lit cell",
++   "bld32.BARRACKS.6.front: row 3 cols 4-10 (YʄX) has no lit cell",
++   "bld32.BARRACKS.6.front: row 5 cols 4-5 (YʄX) has no lit cell",
++   "bld32.HYDRO.6.front: row 6 cols 4-6 (YʄX) has no lit cell",
++   "bld32.HYDRO.6.front: row 7 cols 4-6 (YʄX) has no lit cell",
++   "bld32.HYDRO.6.front: row 8 cols 4-6 (YʄX) has no lit cell",
++ ]
+
+ ❯ tests/rendering/sprites.test.ts:756:22
+    754|       });
+    755|     }
+    756|     expect(problems).toEqual([]);
+       |                      ^
+    757|   });
+    758|   it('every industry wall or roof top edge paints the eave highlight (…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+

@@ -1,0 +1,106 @@
+﻿
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/closeArt.test.ts (314 tests | 2 failed) 1559ms
+   ❯ industry, energy, military, transport and special: close art has a front and a back for every tier, and each passes the lint (46)
+     × the front has its entrance in the foot and the back has none; the back is not a copy of the front 26ms
+     × the 2-tile entrances sit on a building wall row: the cells either side of the door on its bottom row are wall keys 3ms
+ ❯ tests/rendering/sprites.test.ts (45 tests | 1 failed) 630ms
+   ❯ industry: hand shading, the see-through cast and the contact band (style pass layer 1b, slice 3) (10)
+     × every industry sprite has a contact band: at least half its body cells above the plinth are the darkest two shades 62ms
+node.exe : 
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > industry, energy, military, transport and special: close art has a front and 
+a back for every tier, and each passes the lint > the front has its entrance in the foot and the back has none; the 
+back is not a copy of the front
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "MEGASTRUCTURE.7: the front has no 'e' entrance cells",
++ ]
+
+ ❯ tests/rendering/closeArt.test.ts:671:22
+    669|       }
+    670|     }
+    671|     expect(problems).toEqual([]);
+       |                      ^
+    672|   });
+    673|   it('no glass key anywhere on these faces (blue glass stays with the …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > industry, energy, military, transport and special: close art has a front and 
+a back for every tier, and each passes the lint > the 2-tile entrances sit on a building wall row: the cells either 
+side of the door on its bottom row are wall keys
+AssertionError: expected [ …(4) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "AIRBASE.6: no door cells on the door's bottom row",
++   "AIRPORT.6: no door cells on the door's bottom row",
++   "SPACEPORT.6: no door cells on the door's bottom row",
++   "SPACEPORT.7: no door cells on the door's bottom row",
++ ]
+
+ ❯ tests/rendering/closeArt.test.ts:702:22
+    700|       }
+    701|     }
+    702|     expect(problems).toEqual([]);
+       |                      ^
+    703|   });
+    704|   it('no lit pixel on the bottom edge: the lowest body row holds only …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/rendering/sprites.test.ts > industry: hand shading, the see-through cast and the contact band (style pass 
+layer 1b, slice 3) > every industry sprite has a contact band: at least half its body cells above the plinth are the 
+darkest two shades
+AssertionError: expected [ …(10) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "bld32.MINE.1.back: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.MINE.1.front: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.MINE.5.back: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.MINE.5.front: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.MINE.6.back: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.MINE.6.front: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.OIL_WELL.5.back: contact band 2/11 cells in the darkest two shades (need 50%)",
++   "bld32.OIL_WELL.5.front: contact band 2/11 cells in the darkest two shades (need 50%)",
++   "bld32.OIL_WELL.6.back: contact band 2/11 cells in the darkest two shades (need 50%)",
++   "bld32.OIL_WELL.6.front: contact band 2/11 cells in the darkest two shades (need 50%)",
++ ]
+
+ ❯ tests/rendering/sprites.test.ts:705:22
+    703|     }
+    704|     expect(measured).toBe(IND.length); // non-vacuous
+    705|     expect(problems).toEqual([]);
+       |                      ^
+    706|   });
+    707|   it('every industry sprite uses the soft cast and none uses the hard …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed | 2 passed (4)
+      Tests  3 failed | 423 passed (426)
+   Start at  19:32:47
+   Duration  32.58s (tests 83%, import 14%, transform 4%)
+

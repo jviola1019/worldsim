@@ -1,0 +1,191 @@
+﻿
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/sprites.test.ts (45 tests | 4 failed) 597ms
+   ❯ industry: hand shading, the see-through cast and the contact band (style pass layer 1b, slice 3) (10)
+     × every industry sprite paints the declared m of each spec it uses, with hi on a top-left edge and deep on a bottom-right edge 33ms
+     × every industry sprite has a contact band: at least half its body cells above the plinth are the darkest two shades 28ms
+     × every industry wall or roof top edge paints the eave highlight (hi) in its row 12ms
+     × every industry window opening of 2x2 or more has a recess cell on its top edge (the reveal, fix round 1b rule) 15ms
+node.exe : 
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/sprites.test.ts > industry: hand shading, the see-through cast and the contact band (style pass 
+layer 1b, slice 3) > every industry sprite paints the declared m of each spec it uses, with hi on a top-left edge and 
+deep on a bottom-right edge
+AssertionError: expected 132 to be 136 // Object.is equality
+
+- Expected
++ Received
+
+- 136
++ 132
+
+ ❯ tests/rendering/sprites.test.ts:691:22
+    689|       problems.push(...paintProblems(id, def, IND_POOL));
+    690|     }
+    691|     expect(withSpec).toBe(IND.length); // non-vacuous
+       |                      ^
+    692|     expect(problems).toEqual([]);
+    693|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  tests/rendering/sprites.test.ts > industry: hand shading, the see-through cast and the contact band (style pass 
+layer 1b, slice 3) > every industry sprite has a contact band: at least half its body cells above the plinth are the 
+darkest two shades
+AssertionError: expected [ …(67) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "bld32.AIRBASE.6.back: the contact row has no material face",
++   "bld32.AIRBASE.6.front: the contact row has no material face",
++   "bld32.AQUEDUCT.2.back: contact band 3/12 cells in the darkest two shades (need 50%)",
++   "bld32.AQUEDUCT.2.front: contact band 3/12 cells in the darkest two shades (need 50%)",
++   "bld32.BARRACKS.1.back: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.BARRACKS.1.front: contact band 3/12 cells in the darkest two shades (need 50%)",
++   "bld32.BARRACKS.3.back: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.BARRACKS.3.front: contact band 3/12 cells in the darkest two shades (need 50%)",
++   "bld32.BARRACKS.6.front: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.DATA_CENTER.6.back: the contact row has no material face",
++   "bld32.DATA_CENTER.6.front: the contact row has no material face",
++   "bld32.FACTORY.5.back: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.FACTORY.5.front: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.FACTORY.6.back: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.FACTORY.6.front: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.FACTORY.7.back: the contact row has no material face",
++   "bld32.FACTORY.7.front: the contact row has no material face",
++   "bld32.FARM.5.back: contact band 2/21 cells in the darkest two shades (need 50%)",
++   "bld32.FARM.5.front: contact band 2/21 cells in the darkest two shades (need 50%)",
++   "bld32.FUSION.7.back: contact band 5/11 cells in the darkest two shades (need 50%)",
++   "bld32.FUSION.7.front: contact band 5/11 cells in the darkest two shades (need 50%)",
++   "bld32.GREENHOUSE.6.back: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.GREENHOUSE.6.front: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.GREENHOUSE.7.back: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.GREENHOUSE.7.front: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.LUMBER.1.back: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.LUMBER.1.front: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.LUMBER.5.back: the contact row has no material face",
++   "bld32.LUMBER.5.front: the contact row has no material face",
++   "bld32.MILITARY_BASE.6.back: contact band 5/11 cells in the darkest two shades (need 50%)",
++   "bld32.MILITARY_BASE.6.front: contact band 5/11 cells in the darkest two shades (need 50%)",
++   "bld32.MILL.3.back: contact band 4/10 cells in the darkest two shades (need 50%)",
++   "bld32.MILL.3.front: contact band 4/10 cells in the darkest two shades (need 50%)",
++   "bld32.MILL.4.back: contact band 4/10 cells in the darkest two shades (need 50%)",
++   "bld32.MILL.4.front: contact band 4/10 cells in the darkest two shades (need 50%)",
++   "bld32.MINE.1.back: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.MINE.1.front: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.MINE.5.back: contact band 4/12 cells in the darkest two shades (need 50%)",
++   "bld32.MINE.5.front: contact band 4/12 cells in the darkest two shades (need 50%)",
++   "bld32.MINE.6.back: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.MINE.6.front: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.OIL_WELL.5.back: the contact row has no material face",
++   "bld32.OIL_WELL.5.front: the contact row has no material face",
++   "bld32.OIL_WELL.6.back: the contact row has no material face",
++   "bld32.OIL_WELL.6.front: the contact row has no material face",
++   "bld32.PASTURE.1.back: contact band 10/22 cells in the darkest two shades (need 50%)",
++   "bld32.PASTURE.1.front: contact band 10/22 cells in the darkest two shades (need 50%)",
++   "bld32.PASTURE.5.back: contact band 10/22 cells in the darkest two shades (need 50%)",
++   "bld32.PASTURE.5.front: contact band 10/22 cells in the darkest two shades (need 50%)",
++   "bld32.QUARRY.1.back: contact band 3/11 cells in the darkest two shades (need 50%)",
++   "bld32.QUARRY.1.front: contact band 3/11 cells in the darkest two shades (need 50%)",
++   "bld32.REFINERY.6.back: the contact row has no material face",
++   "bld32.REFINERY.6.front: the contact row has no material face",
++   "bld32.ROBOT_FACTORY.7.back: the contact row has no material face",
++   "bld32.ROBOT_FACTORY.7.front: the contact row has no material face",
++   "bld32.SILO.6.back: the contact row has no material face",
++   "bld32.SILO.6.front: the contact row has no material face",
++   "bld32.STATION.5.back: the contact row has no material face",
++   "bld32.STATION.5.front: the contact row has no material face",
++   "bld32.STATION.6.back: the contact row has no material face",
++   "bld32.STATION.6.front: the contact row has no material face",
++   "bld32.STATION.7.back: the contact row has no material face",
++   "bld32.STATION.7.front: the contact row has no material face",
++   "bld32.STEEL_MILL.5.back: the contact row has no material face",
++   "bld32.STEEL_MILL.5.front: the contact row has no material face",
++   "bld32.WIND.6.back: the contact row has no material face",
++   "bld32.WIND.6.front: the contact row has no material face",
++ ]
+
+ ❯ tests/rendering/sprites.test.ts:703:22
+    701|     }
+    702|     expect(measured).toBe(IND.length); // non-vacuous
+    703|     expect(problems).toEqual([]);
+       |                      ^
+    704|   });
+    705|   it('every industry sprite uses the soft cast and none uses the hard …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  tests/rendering/sprites.test.ts > industry: hand shading, the see-through cast and the contact band (style pass 
+layer 1b, slice 3) > every industry wall or roof top edge paints the eave highlight (hi) in its row
+AssertionError: expected [ …(12) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "bld32.DATA_CENTER.6.back: row 1 has a wall or roof top edge with no eave highlight",
++   "bld32.DATA_CENTER.6.front: row 1 has a wall or roof top edge with no eave highlight",
++   "bld32.FACTORY.5.back: row 2 has a wall or roof top edge with no eave highlight",
++   "bld32.FACTORY.5.front: row 2 has a wall or roof top edge with no eave highlight",
++   "bld32.FACTORY.6.back: row 2 has a wall or roof top edge with no eave highlight",
++   "bld32.FACTORY.6.front: row 2 has a wall or roof top edge with no eave highlight",
++   "bld32.FACTORY.7.back: row 2 has a wall or roof top edge with no eave highlight",
++   "bld32.FACTORY.7.front: row 2 has a wall or roof top edge with no eave highlight",
++   "bld32.NAVAL_BASE.5.back: row 3 has a wall or roof top edge with no eave highlight",
++   "bld32.NAVAL_BASE.5.front: row 3 has a wall or roof top edge with no eave highlight",
++   "bld32.NAVAL_BASE.6.back: row 3 has a wall or roof top edge with no eave highlight",
++   "bld32.NAVAL_BASE.6.front: row 3 has a wall or roof top edge with no eave highlight",
++ ]
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 41 passed (45)
+   Start at  19:21:09
+   Duration  4.70s (import 75%, tests 14%, transform 11%)
+
+
+ ❯ tests/rendering/sprites.test.ts:770:22
+    768|       });
+    769|     }
+    770|     expect(problems).toEqual([]);
+       |                      ^
+    771|   });
+    772|   it('no industry key is two materials (each wall, lit and shade key n…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  tests/rendering/sprites.test.ts > industry: hand shading, the see-through cast and the contact band (style pass 
+layer 1b, slice 3) > every industry window opening of 2x2 or more has a recess cell on its top edge (the reveal, fix 
+round 1b rule)
+AssertionError: expected [ …(2) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "bld32.GREENHOUSE.6.front: opening 3x2 at x4 has no recess cell on its top edge",
++   "bld32.GREENHOUSE.7.front: opening 3x2 at x5 has no recess cell on its top edge",
++ ]
+
+ ❯ tests/rendering/sprites.test.ts:796:22
+    794|     }
+    795|     expect(openings).toBeGreaterThan(0); // non-vacuous: the industry …
+    796|     expect(problems).toEqual([]);
+       |                      ^
+    797|   });
+    798| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+

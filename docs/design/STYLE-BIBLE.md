@@ -18,8 +18,8 @@ Round 11, Foundations. This page is the rule set for every pixel-art sprite and 
     40 px tall, linear and rounded in between (for example 4 px at 26 px). A housing sprite's cast is that length, plus or
     minus 1 px, down and right;
   - trees cast round shadows, drawn by hand in the sprite grid. Nothing is blurred.
-- **Hard pixel shadows** (`SHADOW_KEY`, 2 px at the close tier) remain only on industry sprites (and terrain, slice 4) until
-  their layer 1b slices convert them; the last slice removes the key.
+- **Hard pixel shadows** (`SHADOW_KEY`, 2 px at the close tier) remain only on terrain until its layer 1b slice (slice 4)
+  converts them; the last slice removes the key. Housing, civic and industry sprites use the soft cast.
 - **Hand shading** (style pass layer 1b): every sprite is shaded by hand, not by a lighting pass. A lit face is one
   ramp step lighter than its face mid shade, a shaded face one step darker. Each sprite has a one-pixel highlight on
   its lit ridge or eave (an outline row cannot carry a highlight, so the eave highlight is the lit roof-plane cell
@@ -28,6 +28,12 @@ Round 11, Foundations. This page is the rule set for every pixel-art sprite and 
   `tests/rendering/sprites.test.ts` (housing, and civic: `CIVIC_SPECS`). Civic and commerce sprites (slice 2) use the soft
   cast. Their walls are lit on the left column and shaded on the right; the entrance stops one row above the foot (a
   sill), so the contact band is wall, not door.
+  Industry sprites (slice 3) use the soft cast too. Their face keys are declared per material (`SHADED_MATS`: iron, steel
+  and olive are their own ramps), and no key stands for two materials. Glazing is the industry glass key `ɠ`, one step
+  darker than the pane, and it appears only inside a reveal (a window opening takes its host's deep key on its top row and
+  left column). Outline cells of the silhouette are outline keys (lint: `outlineKeys()`); a door's transom is the outline
+  key of its material, so the silhouette stays closed. Tests: `tests/rendering/sprites.test.ts` (industry block) and
+  `tests/rendering/closeArt.test.ts` (industry entrance and edge tests).
 - **Terrain shading** (style pass 1b-T): mountain and hill sprites use the same rule. A face cell with no opaque cell
   above or to its left takes the lit step (one ramp step above the face); a face cell with no opaque cell below or to
   its right takes the dark step (one below). The face is the declared key: stone for peaks, grass for hills. The

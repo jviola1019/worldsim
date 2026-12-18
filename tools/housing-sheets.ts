@@ -3,6 +3,7 @@
  *
  *   LABEL=before npx tsx tools/housing-sheets.ts          -> docs/images/art/style/shade-housing/<LABEL>-housing-3x.png, -6x.png
  *   SET=civic LABEL=after npx tsx tools/housing-sheets.ts -> docs/images/art/style/shade-civic/<LABEL>-civic-3x.png, -6x.png
+ *   SET=industry LABEL=after npx tsx tools/housing-sheets.ts -> docs/images/art/style/shade-industry/<LABEL>-industry-3x.png, -6x.png
  *
  * Every housing sprite (the 34 home lots of close_housing.ts, front and back, plus the arcology) is drawn on a grass
  * ground at 3x and at 6x, labelled with its id. Ground grass shows the see-through cast. Same rasteriser as the game atlas.
@@ -12,6 +13,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ALL_SPRITES } from '../src/rendering/art/index';
 import { CLOSE_CIVIC_SPRITES } from '../src/rendering/art/close_civic';
+import { CLOSE_INDUSTRY_SPRITES } from '../src/rendering/art/close_industry';
 import { hexToRgb } from '../src/rendering/art/palette';
 import { rasterizeSprite } from '../src/rendering/art/raster';
 import type { SpriteDef } from '../src/rendering/art/types';
@@ -21,17 +23,18 @@ import { encodePng } from './png';
 const label = process.env.LABEL;
 if (!label) { console.error('usage: LABEL=<before|after> npx tsx tools/housing-sheets.ts'); process.exit(2); }
 const here = dirname(fileURLToPath(import.meta.url));
-// SET=civic draws the civic and commerce sprites (close_civic.ts) into shade-civic; the default is the housing set.
+// SET=civic draws the civic and commerce sprites (close_civic.ts) into shade-civic; SET=industry the industry sprites
+// (close_industry.ts) into shade-industry; the default is the housing set.
 const SET = process.env.SET ?? 'housing';
-if (SET !== 'housing' && SET !== 'civic') { console.error('SET must be housing or civic'); process.exit(2); }
-const outDir = join(here, '..', 'docs', 'images', 'art', 'style', SET === 'housing' ? 'shade-housing' : 'shade-civic');
+if (SET !== 'housing' && SET !== 'civic' && SET !== 'industry') { console.error('SET must be housing, civic or industry'); process.exit(2); }
+const outDir = join(here, '..', 'docs', 'images', 'art', 'style', SET === 'housing' ? 'shade-housing' : SET === 'civic' ? 'shade-civic' : 'shade-industry');
 mkdirSync(outDir, { recursive: true });
 
 const HOUSING = /^(lot\.(hut|house|rowhouse|apartment|tower)\.[abcd]\.\d+\.(front|back)|bld32\.ARCOLOGY\.7\.(front|back))$/;
 const sprites = ALL_SPRITES as Record<string, SpriteDef>;
 // IDS=a,b,c draws only those ids (a crop); TAG names the file (crop).
 const pick = process.env.IDS ? process.env.IDS.split(',') : null;
-const ids = pick ?? (SET === 'civic' ? Object.keys(CLOSE_CIVIC_SPRITES).sort() : Object.keys(sprites).filter((id) => HOUSING.test(id)).sort());
+const ids = pick ?? (SET === 'civic' ? Object.keys(CLOSE_CIVIC_SPRITES).sort() : SET === 'industry' ? Object.keys(CLOSE_INDUSTRY_SPRITES).sort() : Object.keys(sprites).filter((id) => HOUSING.test(id)).sort());
 if (ids.length === 0) { console.error('no housing sprites found'); process.exit(1); }
 
 const COLS = 7;
@@ -73,7 +76,7 @@ for (const scale of [3, 6]) {
     const text = id.replace(/^lot\./, '').replace(/^bld32\./, '');
     drawText(px, W, H, text, cx + Math.floor((cellW - textWidth(text)) / 2), cy + cellH - labelH, 1, [245, 240, 225]);
   });
-  const file = join(outDir, SET === 'housing' ? `${label}-housing-${scale}x.png` : `${label}-civic${process.env.TAG ?? ''}-${scale}x.png`);
+  const file = join(outDir, SET === 'housing' ? `${label}-housing-${scale}x.png` : SET === 'industry' ? `${label}-industry${process.env.TAG ?? ''}-${scale}x.png` : `${label}-civic${process.env.TAG ?? ''}-${scale}x.png`);
   writeFileSync(file, encodePng(W, H, px));
   console.log(`${file} ${ids.length} sprites ${W}x${H}`);
 }

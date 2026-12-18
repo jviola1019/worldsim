@@ -17,13 +17,12 @@
  * (literal '2'). No glass key is used: blue glass stays with the office and the tier-7 lab.
  */
 import type { SpriteSheet } from './types';
-import { faces } from './close_civic';
 import {
-  BRICK, CONCRETE, STONE, TIMBER, SLATE, type Built, type Door, type Mat, run, gable, plain, centre, fitTo, storeys, doorOf, put,
+  softFaces, SHADED_MATS, type Built, type Door, type Mat, run, gable, plain, centre, fitTo, storeys, wallW, doorOf, put,
 } from './close_civic';
 
-/** Steel and iron: the grey rock ramp (outline '1'). */
-const IRON: Mat = { o: '1', w: '3', l: '4', g: '2' };
+/** The shaded materials (layer 1b): the civic ones industry shares, and iron (the grey rock ramp, outline '1'). */
+const { BRICK, CONCRETE, STONE, TIMBER, SLATE, IRON, OLIVE } = SHADED_MATS as Record<'BRICK' | 'CONCRETE' | 'STONE' | 'TIMBER' | 'SLATE' | 'IRON' | 'OLIVE', Mat>;
 /** Thatch and terracotta tile roofs, for gable(): raw outline and fill keys. */
 const THATCH = { o: 'Φ', f: '&' } as const;
 const TILE = { o: 'Ξ', f: '%' } as const;
@@ -32,7 +31,7 @@ const TILE = { o: 'Ξ', f: '%' } as const;
 export const INDUSTRY_ENTRANCE: Record<string, string> = {
   FARM: 'κ', PASTURE: 'μ', FISHERY: 'τ', PLANTATION: 'ρ', GREENHOUSE: '2', LUMBER: 'υ', QUARRY: 'φ', MINE: 'θ', OIL_WELL: 'ι',
   WORKSHOP: 'ξ', SMITHY: 'ν', MILL: 'π', FACTORY: 'α', STEEL_MILL: 'β', REFINERY: 'γ', CHIP_FAB: 'δ', ROBOT_FACTORY: 'η',
-  POWER_FOSSIL: 'χ', POWER_NUCLEAR: 'D', SOLAR: 'E', WIND: 'I', FUSION: 'J', HYDRO: 'X', BARRACKS: 'M', WALL: 'k', FORT: 'l',
+  POWER_FOSSIL: 'χ', POWER_NUCLEAR: 'D', SOLAR: 'E', WIND: 'I', FUSION: 'J', HYDRO: 'Λ', BARRACKS: 'M', WALL: 'k', FORT: 'l',
   MILITARY_BASE: 'A', AIRBASE: 'B', NAVAL_BASE: 'C', SILO: 'P', STATION: 'K', AIRPORT: 'λ', SPACEPORT: 'm', MEGASTRUCTURE: 'e',
   DATA_CENTER: 'g', AQUEDUCT: 'b',
 };
@@ -45,7 +44,9 @@ const pad = (s: string, W: number): string => fitTo(s, W, '.');
 const rep = (row: string, n: number): string[] => Array.from({ length: n }, () => row);
 /** The row under `top`: `fill` under each solid cell, outline under each gap and at both ends (no open cell). */
 function under(top: string, m: Mat, fill: string): string {
-  return [...top].map((c, x) => (c === '.' || x === 0 || x === top.length - 1 ? m.o : fill)).join('');
+  const cells = [...top].map((c, x) => (c === '.' || x === 0 || x === top.length - 1 ? m.o : fill));
+  // a fill cell between two outline cells is a band of one: its top edge is the eave highlight (lit), not its wall colour
+  return cells.map((c, x) => (c === fill && cells[x - 1] === m.o && cells[x + 1] === m.o ? m.l : c)).join('');
 }
 /** Parts side by side, bottom-aligned, `gap` transparent cells between them. */
 function beside(parts: string[][], gap = 0): string[] {
@@ -108,7 +109,7 @@ function greenhouse(t: number): Built {
     body: [
       ...roofGable('1', '6', W, t === 6 ? 4 : 5),
       ...storeys(g, fitTo('66363666366636', W - 2), W, t === 6 ? 6 : 7),
-      bar('h', 'jhjhjhjhjhjh', W),
+      bar('h', 'ijijijijijij', W),
       edge(g, W),
     ],
     door: doorOf(W, 3, INDUSTRY_ENTRANCE.GREENHOUSE),
@@ -121,11 +122,11 @@ function greenhouse(t: number): Built {
 /** Quarry: stepped stone terraces (each with an outline cap) down to a cut face, with a lattice derrick on the right. */
 function quarry(): Built {
   const steps = [4, 6, 9].flatMap((w) => [plain('Σ', w), `Σ${'υ'.repeat(w - 2)}Σ`].map((r) => ctrRow(r, 9)));
-  const face = [bar('Σ', 'sus', 9), bar('Σ', 'uss', 9), bar('Σ', 'sus', 9)];
+  const face = [bar('Σ', 'sus', 9), bar('Σ', 'uss', 9), bar('Σ', 'sssssss', 9)];
   return { body: [...beside([[...steps, ...face], lattice(STONE, 4, 9)], 1), edge(STONE, 14)], door: door(3, 3, INDUSTRY_ENTRANCE.QUARRY) };
 }
 
-/** Mine: a headframe (sheave wheel and lattice legs) over a shaft house, with a spoil heap on the right. Timber at 1, steel
+/** Mine: a headframe (sheave wheel and lattice legs) over a shaft house, with a low shed on the right. Timber at 1, steel
  * at 5, concrete at 6. Every cross-bar sits on the house, so the house's top row is solid. */
 function mine(t: number): Built {
   const m = t === 1 ? TIMBER : t === 5 ? IRON : CONCRETE;
@@ -133,18 +134,18 @@ function mine(t: number): Built {
     ctrRow(run(m, '.EEE.'), 7), ctrRow(run(m, 'E444E'), 7), ctrRow(run(m, '.EEE.'), 7),
     run(m, 'E.....E'), run(m, 'E.....E'), run(m, 'EEEEEEE'), run(m, 'E.....E'), run(m, 'E.....E'), run(m, 'EEEEEEE'),
   ];
-  const house = storeys(m, 'WWWWW', 7, 4);
-  const heap = [run(STONE, '.EEEEE'), run(STONE, 'EssssE'), run(STONE, 'EuuuuE'), run(STONE, 'EssssE')];
-  return { body: [...beside([[...frame, ...house], heap], 1), edge(m, 14)], door: door(2, 3, INDUSTRY_ENTRANCE.MINE) };
+  const house = [...storeys(m, 'WWWWW', 7, 3), run(m, 'EDDDDDE')]; // the foot is the contact row: outline ends, deep shade inside
+  const shed = [run(m, 'EEEEEE'), run(m, 'EDDDDE')]; // the shed's top is outline (no exposed wall cells above it)
+  return { body: [...beside([[...frame, ...house], shed], 1), edge(m, 14)], door: door(2, 3, INDUSTRY_ENTRANCE.MINE) };
 }
 
 /** Oil well: a pumpjack (samson post, walking beam, horsehead, counterweight) beside a storage tank with a valve door. */
 function oilWell(t: number): Built {
   const m = t === 5 ? IRON : CONCRETE;
   const jack = [
-    'EE.......', 'EEEEEEEEE', '.E...E..E', '..E.E...E', '...E....E', '..E.E...E', '.E.....EE', 'E.......E', 'E.......E', 'EEEEEEEEE',
+    'EE.......', 'EEEEEEEEE', '.E...E..E', '..E.E...E', '...E....E', '..E.E...E', '.E.....EE', 'E.......E', 'EEEEEEEEE', 'EDDDDDDDE',
   ].map((r) => run(m, r));
-  const tank = [run(m, '.EE.'), ...rep(run(m, 'EWWE'), 6), run(m, 'EEEE')];
+  const tank = [run(m, '.EE.'), ...rep(run(m, 'EWWE'), 6), run(m, 'EWWE')];
   return { body: [...beside([jack, tank], 1), edge(m, 14)], door: door(11, 2, INDUSTRY_ENTRANCE.OIL_WELL) };
 }
 
@@ -154,16 +155,16 @@ function oilWell(t: number): Built {
 
 /** Mill: a tall brick block of dark windows with a flat parapet, and a chimney beside it. */
 function mill(): Built {
-  const block = [edge(BRICK, 10), ...storeys(BRICK, '2W2W2W2W', 10, 12)];
+  const block = [edge(BRICK, 10), ...storeys(BRICK, 'ɠWɠWɠWɠW', 10, 11), wallW(BRICK, 'WWWWWWWW', 10)];
   return { body: [...beside([block, stack(BRICK, 16)], 1), edge(BRICK, 14)], door: door(3, 3, INDUSTRY_ENTRANCE.MILL) };
 }
 
 /** Factory: a sawtooth roof of three north-light teeth over a plain wall. Brick at 5, concrete at 6, steel at 7. */
 function factory(t: number): Built {
   const m = t === 5 ? BRICK : t === 6 ? CONCRETE : IRON, W = 14;
-  const tooth = ['...E', '..EE', '.EWE', 'EWWE'];
+  const tooth = ['...E', '..EE', '.EVE', 'EWWE'];
   return {
-    body: [...tooth.map((r) => pad(run(m, r.repeat(3)), W)), edge(m, W), ...storeys(m, '2W2W2W2W2W2W', W, 8), edge(m, W)],
+    body: [...tooth.map((r) => pad(run(m, r.repeat(3)), W)), edge(m, W), ...storeys(m, 'ɠWɠWɠWɠWɠWɠW', W, 7), wallW(m, 'W'.repeat(W - 2), W), edge(m, W)],
     door: door(5, 4, INDUSTRY_ENTRANCE.FACTORY, 3),
   };
 }
@@ -233,7 +234,7 @@ function wind(): Built {
   const side = pad(`${run(IRON, 'EEEEE')}${'.'.repeat(4)}${run(IRON, 'EEEEE')}`, W);
   const tower = [run(IRON, 'EEE'), ...rep(run(IRON, 'EWE'), 7)].map((r) => ctrRow(r, W));
   const base = [run(IRON, 'EEEEE'), run(IRON, 'EWWWE'), run(IRON, 'EWWWE')].map((r) => ctrRow(r, W));
-  return { body: [...up, hub, side, ...tower, ...base, edge(IRON, W)], door: door(5, 3, INDUSTRY_ENTRANCE.WIND) };
+  return { body: [...up, hub, side, ...tower, ...base, edge(IRON, W)], door: door(5, 3, INDUSTRY_ENTRANCE.WIND, 2, '1') };
 }
 
 
@@ -249,7 +250,7 @@ function militaryBase(): Built {
   const dish = [run(IRON, 'EEEEEEE'), run(IRON, 'E66666E'), run(IRON, 'EEEEEEE')].map((r) => ctrRow(r, W));
   const mast = [run(IRON, 'EEE'), ...rep(run(IRON, 'EWE'), 3)].map((r) => ctrRow(r, W));
   return {
-    body: [...dish, ...mast, edge(CONCRETE, W), ...storeys(CONCRETE, 'W2W2W2W2W2W2', W, 7), edge(CONCRETE, W)],
+    body: [...dish, ...mast, edge(CONCRETE, W), ...storeys(CONCRETE, 'WɠWɠWɠWɠWɠWɠ', W, 6), wallW(CONCRETE, 'W'.repeat(W - 2), W), edge(CONCRETE, W)],
     door: door(5, 3, INDUSTRY_ENTRANCE.MILITARY_BASE),
   };
 }
@@ -265,7 +266,7 @@ function station(t: number): Built {
   return {
     body: [
       run(IRON, 'E'.repeat(W)), run(IRON, `E${'4'.repeat(W - 2)}E`), // the canopy
-      ...storeys(m, 'WW2WW2WW2WWW', W, 6),
+      ...storeys(m, 'WWɠWWɠWWɠWWW', W, 6),
       bar(STONE.o, '{'.repeat(W - 2), W), // the platform
       bar(TIMBER.o, 'c'.repeat(W - 2), W), // the sleepers
       bar(IRON.o, '3'.repeat(W - 2), W), // the rails
@@ -296,7 +297,7 @@ function dataCenter(): Built {
   const W = 14;
   const fans = pad(run(IRON, '.E.E.E.E.E.'), W);
   return {
-    body: [fans, under(fans, IRON, IRON.w), edge(IRON, W), ...Array.from({ length: 7 }, () => bar('1', '2O2O2O2O2O2O', W)), edge(IRON, W)],
+    body: [fans, under(fans, IRON, IRON.w), edge(IRON, W), ...Array.from({ length: 6 }, () => bar('1', 'ɠOɠOɠOɠOɠOɠO', W)), bar('1', 'ɡ'.repeat(W - 2), W), edge(IRON, W)],
     door: door(5, 3, INDUSTRY_ENTRANCE.DATA_CENTER),
   };
 }
@@ -305,7 +306,7 @@ function dataCenter(): Built {
 function aqueduct(): Built {
   const W = 14;
   return {
-    body: [edge(STONE, W), bar('Σ', 'z'.repeat(W - 2), W), edge(STONE, W), bar('Σ', 'u'.repeat(W - 2), W), ...rep(bar('Σ', 'u111u111u111', W), 6), edge(STONE, W)],
+    body: [edge(STONE, W), bar('Σ', 'z'.repeat(W - 2), W), edge(STONE, W), bar('Σ', 'u'.repeat(W - 2), W), ...rep(bar('Σ', 'uɡɡɡuɡɡɡuɡɡɡ', W), 6), edge(STONE, W)],
     door: door(5, 4, INDUSTRY_ENTRANCE.AQUEDUCT, 3),
   };
 }
@@ -337,7 +338,7 @@ function fishery(t: number): Built {
 /** Lumber: a log stack of round ends beside a saw shed with a blade on its wall. Tier 5 adds a conveyor belt on the log stack. */
 function lumber(t: number): Built {
   const m = t === 1 ? TIMBER : IRON;
-  const logs = [edge(m, 6), run(m, 'EWVWVE'), run(m, 'EVWVWE'), run(m, 'EWVWVE'), edge(m, 6)];
+  const logs = [edge(m, 6), run(m, 'EWVWVE'), run(m, 'EVWVWE'), run(m, 'EWVWVE'), run(m, 'EWWWWE')];
   const belt = t === 5 ? [run(IRON, 'EEEEEE'), run(IRON, 'E4444E')] : [];
   const shed = [...roofGable(m.o, t === 1 ? 'd' : '4', 7, 3), ...storeys(m, 'WWWWW', 7, 5)];
   for (let y = 0; y < 3; y++) shed[4 + y] = put(shed[4 + y], 2, ['111', '141', '111'][y]);
@@ -350,14 +351,14 @@ function lumber(t: number): Built {
 function silo6(): Built {
   const W = 14;
   const hatch = ['..EEEE..', '.EWWWWE.', 'EWWWWWWE', 'EWWWWWWE', '.EWWWWE.', '..EEEE..'].map((r) => ctrRow(run(IRON, r), W));
-  const hazard = run(CONCRETE, `E${'YY2YY2YY2YY2'}E`);
+  const hazard = run(CONCRETE, `E${'YYɠYYɠYYɠYYɠ'}E`);
   return {
     body: [
       pad(run(IRON, 'E.E.E.E.E.E.E.'), W), edge(IRON, W),
       ...hatch,
-      edge(CONCRETE, W), pad(hazard, W), pad(hazard, W), edge(CONCRETE, W),
+      edge(CONCRETE, W), pad(hazard, W), pad(run(CONCRETE, `E${']'.repeat(12)}E`), W), edge(CONCRETE, W),
     ],
-    door: door(5, 4, INDUSTRY_ENTRANCE.SILO, 2),
+    door: door(5, 4, INDUSTRY_ENTRANCE.SILO, 2, '1'),
   };
 }
 
@@ -370,7 +371,7 @@ function airbase(): Built {
   const arch = [24, 22, 20, 18, 16].map((w, i) => ctrRow(run(IRON, i === 0 ? 'E'.repeat(w) : `E${'W'.repeat(w - 2)}E`), 24));
   const hangarWalls = storeys(IRON, 'W'.repeat(22), 24, 4);
   const hangar = [...arch, edge(IRON, 24), ...hangarWalls];
-  const tower = [run(CONCRETE, '.EEEEE.'), run(CONCRETE, 'E22222E'), run(CONCRETE, 'EWWWWWE'), run(CONCRETE, '.EWWWE.'), ...rep(run(CONCRETE, '.EWE.'), 6), run(CONCRETE, '.EEE.')];
+  const tower = [run(CONCRETE, '.EEEEE.'), run(CONCRETE, 'EɠɠɠɠɠE'), run(CONCRETE, 'EWWWWWE'), run(CONCRETE, '.EWWWE.'), ...rep(run(CONCRETE, '.EWE.'), 6), run(CONCRETE, '.EEE.')];
   const scene = beside([hangar, tower], 6);
   return { body: [...scene.map((r) => pad(r, W)), edge(CONCRETE, W)], door: door(9, 6, INDUSTRY_ENTRANCE.AIRBASE, 2) };
 }
@@ -378,8 +379,8 @@ function airbase(): Built {
 /** Airport (two tiles): a long terminal with a glazed canopy row and a tall control tower, on a ground strip. The door is in the terminal wall. */
 function airport(): Built {
   const W = 48;
-  const tower = [run(CONCRETE, '.EEEEE.'), run(CONCRETE, 'E22222E'), run(CONCRETE, 'EWWWWWE'), run(CONCRETE, '.EWWWE.'), ...rep(run(CONCRETE, '..EWE..'), 6), run(CONCRETE, '..EEE..')];
-  const wallRow = Array.from({ length: 32 }, (_, x) => (x >= 15 && x <= 20 ? 'W' : x % 2 === 0 ? 'W' : '2')).join('');
+  const tower = [run(CONCRETE, '.EEEEE.'), run(CONCRETE, 'EɠɠɠɠɠE'), run(CONCRETE, 'EWWWWWE'), run(CONCRETE, '.EWWWE.'), ...rep(run(CONCRETE, '..EWE..'), 6), run(CONCRETE, '..EEE..')];
+  const wallRow = Array.from({ length: 32 }, (_, x) => (x >= 15 && x <= 20 ? 'W' : x % 2 === 0 ? 'W' : 'ɠ')).join('');
   const terminal = [edge(CONCRETE, 34), bar(CONCRETE.o, 'WWWWWWWWWWWWWWWWWWWWWWWWWWWWWW', 34), ...storeys(CONCRETE, wallRow, 34, 4)];
   const scene = beside([terminal, tower], 6).map((r) => pad(r, W));
   return { body: [...scene, edge(CONCRETE, W)], door: door(16, 4, INDUSTRY_ENTRANCE.AIRPORT, 2) };
@@ -390,7 +391,7 @@ function megastructure(): Built {
   const W = 40;
   const cable = Array.from({ length: 30 }, () => ctrRow(run(IRON, 'E'), W));
   const cw = [ctrRow(run(IRON, 'EEEEEEE'), W), ctrRow(run(IRON, 'EWWWWWE'), W), ctrRow(run(IRON, 'EEEEEEE'), W)];
-  const tower = [ctrRow(run(IRON, 'EEEEEEEEEEEEEEEEEEEEEEEEEE'), W), ...rep(ctrRow(run(IRON, `E${'2W'.repeat(12)}E`), W), 4), ctrRow(run(IRON, 'E'.repeat(26)), W)];
+  const tower = [ctrRow(run(IRON, 'EEEEEEEEEEEEEEEEEEEEEEEEEE'), W), ...rep(ctrRow(run(IRON, `E${'ɠW'.repeat(12)}E`), W), 4), ctrRow(run(IRON, 'E'.repeat(26)), W)];
   const step = (n: number) => ctrRow(run(CONCRETE, `E${'W'.repeat(n - 2)}E`), W);
   const foot = [ctrRow(run(CONCRETE, 'E'.repeat(38)), W), step(36), step(36), ...rep(ctrRow(run(CONCRETE, `E${']'.repeat(34)}E`), W), 2), ctrRow(run(CONCRETE, 'E'.repeat(38)), W)];
   return { body: [...cw, ...cable, ...tower, ...foot], door: door(17, 6, INDUSTRY_ENTRANCE.MEGASTRUCTURE, 2) };
@@ -413,7 +414,7 @@ function farmPlot(): Built {
 /** Farm, tier 1: a classic red barn: barn-red walls, a white X brace across the door, and a large grey gambrel roof (steep
  * eaves, shallow upper slope). Wider and taller than lot.hut. */
 function farmBarn(): Built {
-  const W = 22, RED: Mat = { o: 'Γ', w: 'm', l: 'm', g: '2' };
+  const W = 22, RED: Mat = { o: 'Γ', w: 'm', l: 'm', g: 'ɠ' };
   const steps = [2, 8, 12, 16, 20].map((w) => ctrRow(run(IRON, `E${w > 2 ? '4'.repeat(w - 2) : ''}E`), W));
   // a light pixel with nothing above it is silhouette edge, so it takes the outline key (style bible §6); the light
   // key 4 was an outline key by accident before the layer-1 retune
@@ -435,8 +436,8 @@ function pasture(t: number): Built {
       edge(m, W),
       ...cowRows,
       edge(m, W),
-      bar(m.o, 'jk'.repeat(10), W),
-      bar(m.o, 'kj'.repeat(10), W),
+      bar(m.o, 'ij'.repeat(10), W),
+      bar(m.o, 'ji'.repeat(10), W),
       edge(m, W),
     ],
     door: door(10, 2, INDUSTRY_ENTRANCE.PASTURE, 2, m.o),
@@ -475,16 +476,16 @@ function smithy(t: number): Built {
 /** Barracks, tier 6: a long, low, flat-roofed olive hall with three doors in a row, a flagpole on the roof, and a painted
  * tan drill yard at its foot. Olive, not the fort's grey concrete. */
 function barracksOlive(): Built {
-  const W = 12, m: Mat = { o: 'g', w: 'X', l: '9', g: '2' }, k = INDUSTRY_ENTRANCE.BARRACKS;
+  const W = 12, m = OLIVE, k = INDUSTRY_ENTRANCE.BARRACKS;
   const body = [
     pad(run(m, '..........E.'), W), pad(run(m, '..........E.'), W), // the flagpole
     edge(m, W), // the flat roof
-    run(m, `E${'W'.repeat(10)}E`), run(m, `E${'2W'.repeat(5)}E`), run(m, `E${'W'.repeat(10)}E`),
+    run(m, `E${'W'.repeat(10)}E`), run(m, `E${'ɠW'.repeat(5)}E`), run(m, `E${'W'.repeat(10)}E`),
     `${STONE.o}BB7BB7BB7B${STONE.o}`, // the painted drill yard
     edge(STONE, W),
   ];
   // two more doors in the foot rows (the front's last two rows), one wall cell between each pair
-  const extra = (b: string[]) => b.map((r, y) => (y >= b.length - 3 && y <= b.length - 2 ? r.slice(0, 6) + k.repeat(2) + r.slice(8, 9) + k.repeat(2) + r.slice(11) : r));
+  const extra = (b: string[]) => b.map((r, y) => (y >= b.length - 4 && y <= b.length - 3 ? r.slice(0, 6) + k.repeat(2) + r.slice(8, 9) + k.repeat(2) + r.slice(11) : r));
   return { body, door: door(2, 2, k, 2), extra: { front: extra } };
 }
 
@@ -492,10 +493,10 @@ function barracksOlive(): Built {
 function barracks(t: number): Built {
   if (t === 6) return barracksOlive();
   const m = t === 1 ? TIMBER : t === 3 ? BRICK : CONCRETE;
-  const hall = [edge(m, 9), ...storeys(m, 'W2WW2WW', 9, 4), edge(m, 9)];
+  const hall = [edge(m, 9), ...storeys(m, 'WɠWWɠWW', 9, 3), wallW(m, 'W'.repeat(7), 9), edge(m, 9)]; // a plain foot storey (contact row)
   const yard = [pad(run(STONE, '.E.'), 3), pad(run(STONE, '.E.'), 3), pad(run(STONE, '.E.'), 3), edge(STONE, 3), edge(STONE, 3)];
   // two more doors, one column wide each, in the hall's two wall rows above its ground edge (front only)
-  const extra = (b: string[]) => b.map((r, y) => (y >= b.length - 3 && y <= b.length - 2 ? r.slice(0, 1) + INDUSTRY_ENTRANCE.BARRACKS + r.slice(2, 3) + INDUSTRY_ENTRANCE.BARRACKS + r.slice(4) : r));
+  const extra = (b: string[]) => b.map((r, y) => (y >= b.length - 4 && y <= b.length - 3 ? r.slice(0, 1) + INDUSTRY_ENTRANCE.BARRACKS + r.slice(2, 3) + INDUSTRY_ENTRANCE.BARRACKS + r.slice(4) : r));
   return { body: beside([hall, yard], 0), door: door(5, 2, INDUSTRY_ENTRANCE.BARRACKS, 2), extra: { front: extra } };
 }
 
@@ -506,7 +507,7 @@ function fortBunker(): Built {
   const span = (n: number, fill: string) => ctrRow(`${m.o}${fill.repeat(n - 2)}${m.o}`, W);
   const body = [
     ctrRow(m.o.repeat(6), W), span(8, '['), span(10, '['), // the top course is outline: its cells show above
-    `${m.o}${'[[2[[2[[2['}${m.o}`, // the gun slits
+    `${m.o}${'[[ɠ[[ɠ[[ɠ['}${m.o}`, // the gun slits
     `${m.o}${'['.repeat(10)}${m.o}`, `${m.o}${']'.repeat(10)}${m.o}`,
     edge(m, W),
   ];
@@ -548,7 +549,7 @@ function navalBase(): Built {
     place([1, '11111'], [8, '1111111111111']), // the crane's jib across the quay, and the long mast top
     place([1, '1'], [3, '1'], [18, '1']), // the crane's tower and its hook
     place([1, '1'], [3, '1'], [6, '11111'], [14, '11111'], [18, '1']), // the bridge's and the cab's roofs, over their windows
-    place([1, '1'], [3, '1'], [6, '13231'], [14, '13231']), // the crane's cab; the bridge, on the mast
+    place([1, '1'], [3, '1'], [6, '14ɠ41'], [14, '14ɠ41']), // the crane's cab; the bridge, on the mast
     place([0, 'ΣΣΣΣΣΣ'], [6, '1'.repeat(15)]), // the quay top and the deck edge, the hull's length
     place([0, 'Σuuuuu'], [6, `1${'6'.repeat(13)}1`], [16, '1']), // the white superstructure and two guns
     place([0, 'Σuuuuu'], [6, '1'.repeat(15)]), // the hull's top edge
@@ -570,7 +571,7 @@ function fusion(): Built {
     const side = run(IRON, 'E');
     return y === 0 ? run(IRON, 'E'.repeat(W)) : y < 8 ? `${side}${r.slice(1, W - 1)}${side}` : r;
   });
-  const drum = [edge(CONCRETE, W), storeys(CONCRETE, 'WEWEWEWEWE', W, 6), edge(CONCRETE, W)].flat();
+  const drum = [edge(CONCRETE, W), storeys(CONCRETE, 'WEWEWEWEWE', W, 5), wallW(CONCRETE, 'W'.repeat(W - 2), W), edge(CONCRETE, W)].flat();
   return { body: [...pylons, ...drum], door: door(4, 4, INDUSTRY_ENTRANCE.FUSION, 3) };
 }
 
@@ -597,7 +598,7 @@ function typeFaces(key: string, tiers: number[], make: (t: number) => Built): Sp
     const { body, door: d, extra } = make(t);
     const widths = [...new Set(body.map((r) => r.length))];
     if (widths.length > 1) { RAGGED_FACES.push(`${key}.${t}: ${widths.join('/')}`); return {}; }
-    return faces(`bld32.${key}.${t}`, body, d, false, extra);
+    return softFaces(`bld32.${key}.${t}`, body, d, false, extra);
   }));
 }
 /** Faces whose rows differ in width (a painter bug): none may exist. Named here so every one is visible at once. */

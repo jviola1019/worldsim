@@ -1,0 +1,33 @@
+command: sizes of CLOSE_INDUSTRY_SPRITES, base 6e34ea9 (worktree) vs working tree (tsx sizes script)
+base 136 sprites, head 136 sprites, changed 30, added 0, removed 0
+note: each sprite grows by castShadowLen(bodyHeight) rows and cols (palette.ts; 1 to 6 px); the base used the hard 2 px cast; MEGASTRUCTURE.7 and SPACEPORT grow the most
+bld32.FARM.6.front 24x19 -> 24x20
+bld32.FARM.6.back 24x19 -> 24x20
+bld32.MILL.3.front 14x19 -> 14x20
+bld32.MILL.3.back 14x19 -> 14x20
+bld32.MILL.4.front 14x19 -> 14x20
+bld32.MILL.4.back 14x19 -> 14x20
+bld32.STEEL_MILL.5.front 14x20 -> 14x21
+bld32.STEEL_MILL.5.back 14x20 -> 14x21
+bld32.REFINERY.6.front 14x23 -> 14x24
+bld32.REFINERY.6.back 14x23 -> 14x24
+bld32.CHIP_FAB.6.front 14x21 -> 14x22
+bld32.CHIP_FAB.6.back 14x21 -> 14x22
+bld32.ROBOT_FACTORY.7.front 14x20 -> 14x21
+bld32.ROBOT_FACTORY.7.back 14x20 -> 14x21
+bld32.POWER_FOSSIL.5.front 14x21 -> 14x22
+bld32.POWER_FOSSIL.5.back 14x21 -> 14x22
+bld32.POWER_FOSSIL.6.front 14x21 -> 14x22
+bld32.POWER_FOSSIL.6.back 14x21 -> 14x22
+bld32.WIND.6.front 14x21 -> 14x22
+bld32.WIND.6.back 14x21 -> 14x22
+bld32.FUSION.7.front 14x18 -> 14x19
+bld32.FUSION.7.back 14x18 -> 14x19
+bld32.MILITARY_BASE.6.front 14x18 -> 14x19
+bld32.MILITARY_BASE.6.back 14x18 -> 14x19
+bld32.SPACEPORT.6.front 26x25 -> 28x27
+bld32.SPACEPORT.6.back 26x25 -> 28x27
+bld32.SPACEPORT.7.front 26x25 -> 28x27
+bld32.SPACEPORT.7.back 26x25 -> 28x27
+bld32.MEGASTRUCTURE.7.front 42x47 -> 46x51
+bld32.MEGASTRUCTURE.7.back 42x47 -> 46x51

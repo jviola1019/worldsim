@@ -1,0 +1,79 @@
+﻿
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/sprites.test.ts (45 tests | 2 failed) 586ms
+   ❯ industry: hand shading, the see-through cast and the contact band (style pass layer 1b, slice 3) (10)
+     × every industry material spec has its declared steps: hi one above m, deep one below, the outline the darkest 19ms
+     × every industry sprite has a contact band: at least half its body cells above the plinth are the darkest two shades 42ms
+node.exe : 
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/sprites.test.ts > industry: hand shading, the see-through cast and the contact band (style pass 
+layer 1b, slice 3) > every industry material spec has its declared steps: hi one above m, deep one below, the outline 
+the darkest
+AssertionError: expected 8 to be 9 // Object.is equality
+
+- Expected
++ Received
+
+- 9
++ 8
+
+ ❯ tests/rendering/sprites.test.ts:681:29
+    679|   });
+    680|   it('every industry material spec has its declared steps: hi one abov…
+    681|     expect(IND_POOL.length).toBe(9); // non-vacuous: brick, concrete, …
+       |                             ^
+    682|     expect(IND_POOL.flatMap(([name, s]) => specProblems(name, s))).toE…
+    683|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/rendering/sprites.test.ts > industry: hand shading, the see-through cast and the contact band (style pass 
+layer 1b, slice 3) > every industry sprite has a contact band: at least half its body cells above the plinth are the 
+darkest two shades
+AssertionError: expected [ …(14) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "bld32.BARRACKS.1.back: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.BARRACKS.1.front: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.BARRACKS.3.back: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.BARRACKS.3.front: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.MINE.1.back: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.MINE.1.front: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.MINE.5.back: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.MINE.5.front: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.MINE.6.back: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.MINE.6.front: contact band 5/12 cells in the darkest two shades (need 50%)",
++   "bld32.OIL_WELL.5.back: contact band 2/11 cells in the darkest two shades (need 50%)",
++   "bld32.OIL_WELL.5.front: contact band 2/11 cells in the darkest two shades (need 50%)",
++   "bld32.OIL_WELL.6.back: contact band 2/11 cells in the darkest two shades (need 50%)",
++   "bld32.OIL_WELL.6.front: contact band 2/11 cells in the darkest two shades (need 50%)",
++ ]
+
+ ❯ tests/rendering/sprites.test.ts:705:22
+    703|     }
+    704|     expect(measured).toBe(IND.length); // non-vacuous
+    705|     expect(problems).toEqual([]);
+       |                      ^
+    706|   });
+    707|   it('every industry sprite uses the soft cast and none uses the hard …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  2 failed | 69 passed (71)
+   Start at  19:27:58
+   Duration  4.68s (import 68%, transform 19%, tests 12%, worker 1%)
+

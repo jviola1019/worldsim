@@ -18,23 +18,13 @@
  */
 import { S, type SpriteDef, type SpriteSheet } from './types';
 import { bodyHeight, castSoft } from './cast';
-import { cast } from './close_housing';
 import { castShadowLen, outlineKeys, PALETTE, RAMPS, SHADOW_KEY, SHADOW_SOFT_KEY } from './palette';
 import { BUILDINGS } from '../../civilizations/buildings';
 import { B, type BuildingKey } from '../../civilizations/buildingTypes';
 import { OUTDOOR_FULL } from '../cityBlocks';
 
-/** A material: outline `o`, wall `w`, lit `l`, glass `g`. Industry (close_industry.ts) still uses these, unshaded, until slice 3. */
+/** A material: outline `o`, wall `w`, lit `l`, glass `g`, and an optional shade `d`. */
 export interface Mat { o: string; w: string; l: string; d?: string; g: string }
-export const BRICK: Mat = { o: 'Γ', w: '=', l: '>', g: ')' };
-export const CONCRETE: Mat = { o: 'Π', w: '[', l: ']', g: ')' };
-export const STONE: Mat = { o: 'Σ', w: 's', l: 'u', g: ')' };
-export const GLASS: Mat = { o: 'Ψ', w: ',', l: ';', g: '(' };
-export const SLATE: Mat = { o: 'Θ', w: '_', l: '~', g: '@' };
-export const OCHRE: Mat = { o: 'a', w: 'B', l: 'A', g: ')' };
-export const LIGHT: Mat = { o: 'Σ', w: 'u', l: 'u', g: ')' }; // light stone walls
-export const PALE: Mat = { o: 'Π', w: '}', l: '{', g: '(' }; // white stucco
-export const TIMBER: Mat = { o: 'a', w: 'c', l: 'd', g: ')' };
 
 /**
  * The shaded civic materials (layer 1b): w is the wall, l one step above it (lit), d one step below it (shade), o the darkest.
@@ -51,6 +41,12 @@ const SH_PALE: Mat = { o: 'Π', w: 'ƒ', l: '}', d: 'ǀ', g: '(' }; // white stu
 const SH_TIMBER: Mat = { o: 'a', w: 'c', l: 'd', d: 'b', g: ')' };
 /** The shade specs of every civic material, read by the sprite tests (ruling d: the face colour is the declared w). */
 export const CIVIC_SPECS = { mats: { BRICK: SH_BRICK, CONCRETE: SH_CONCRETE, STONE: SH_STONE, GLASS: SH_GLASS, SLATE: SH_SLATE, OCHRE: SH_OCHRE, LIGHT: SH_LIGHT, PALE: SH_PALE, TIMBER: SH_TIMBER } };
+/** Iron (industry, layer 1b): the grey rock ramp. Its glazing is 'ɠ' (dark grey, not civic's '2'), its shade 'ɡ' (not its glazing). */
+const SH_IRON: Mat = { o: '1', w: '3', l: '4', d: 'ɡ', g: 'ɠ' }; // the iron ramp (palette RAMPS.iron): outline 1, wall 3, lit 4, shade ɡ
+/** Olive (industry's barracks, layer 1b): the dry-grass ramp, outline 'ʂ' (step 0), wall 'Y' (2), lit 'ʄ' (3), shade 'X' (1). */
+const SH_OLIVE: Mat = { o: 'ʂ', w: 'Y', l: 'ʄ', d: 'X', g: 'ɠ' };
+/** Every shaded material the shared pass knows: civic's, industry's iron and olive. The civic pool (CIVIC_SPECS) stays civic's alone. */
+export const SHADED_MATS: Record<string, Mat> = { ...CIVIC_SPECS.mats, IRON: SH_IRON, OLIVE: SH_OLIVE };
 
 /** Each building's entrance key (its door or bays), stamped on the front foot. Fire bays use 'n' (bright red), not the trim's 'm'. */
 export const CIVIC_ENTRANCE: Record<string, string> = {
@@ -75,18 +71,18 @@ export function run(m: Mat, pattern: string, indent = 0): string {
 /** The contact step of each material key: a wall to its shade, a lit cell to its wall (the darkest two non-outline steps). */
 /** The civic keys of each ramp by step, read from the shaded materials (outline 0, shade 1, wall 2, lit 3). */
 const CIVIC_STEP = new Map<string, Map<number, string>>();
-for (const mt of Object.values(CIVIC_SPECS.mats)) for (const k of [mt.o, mt.d!, mt.w, mt.l]) {
+for (const mt of Object.values(SHADED_MATS)) for (const k of [mt.o, mt.d!, mt.w, mt.l]) {
   const hit = rampStep(k);
   if (hit && !CIVIC_STEP.get(hit.ramp)?.has(hit.i)) CIVIC_STEP.set(hit.ramp, (CIVIC_STEP.get(hit.ramp) ?? new Map()).set(hit.i, k)); // the first material keeps each step (pale stucco shares concrete's hexes)
 }
 /** Civic wall key to its lit and shade keys, and the civic outline keys (fix round 1: the shared shading pass). */
-const CIVIC_LD = new Map(Object.values(CIVIC_SPECS.mats).map((mt) => [mt.w, { l: mt.l, d: mt.d! }] as const));
-const CIVIC_LIT = new Set(Object.values(CIVIC_SPECS.mats).map((mt) => mt.l));
-const CIVIC_OUT = new Set(Object.values(CIVIC_SPECS.mats).map((mt) => mt.o));
+const CIVIC_LD = new Map(Object.values(SHADED_MATS).map((mt) => [mt.w, { l: mt.l, d: mt.d! }] as const));
+const CIVIC_LIT = new Set(Object.values(SHADED_MATS).map((mt) => mt.l));
+const CIVIC_OUT = new Set(Object.values(SHADED_MATS).map((mt) => mt.o));
 /** The wall keys that are no other material's lit step. */
 const PLAIN_W = new Map([...CIVIC_LD].filter(([k]) => !CIVIC_LIT.has(k)));
 /** Every civic lit and shade key (the cells that carry a wall's shading). */
-const SHADE_KEYS = new Set([...CIVIC_LIT, ...Object.values(CIVIC_SPECS.mats).map((mt) => mt.d!)]);
+const SHADE_KEYS = new Set([...CIVIC_LIT, ...Object.values(SHADED_MATS).map((mt) => mt.d!)]);
 /**
  * Fix round 1: shades what the pattern did not. Every unshaded wall or roof run of two or more cells gets a lit first cell and a
  * shade last cell (the run convention of `run`); the top row of a band two or more rows thick (under an outline) is the eave
@@ -110,9 +106,9 @@ function shadeRuns(body: string[]): string[] {
 const TRIPLE_OF = new Map<string, string>();
 {
   const seen = new Map<string, string>();
-  const wallKeys = new Set(Object.values(CIVIC_SPECS.mats).flatMap((mt) => [mt.w, mt.l, mt.d!]));
-  for (const mt of Object.values(CIVIC_SPECS.mats)) if (!wallKeys.has(mt.g)) seen.set(mt.g, ''); // a window glyph that is no wall key is not a wall
-  for (const mt of Object.values(CIVIC_SPECS.mats)) for (const k of [mt.w, mt.l, mt.d!]) seen.set(k, seen.has(k) && seen.get(k) !== `${mt.w}${mt.l}${mt.d}` ? '' : `${mt.w}${mt.l}${mt.d}`);
+  const wallKeys = new Set(Object.values(SHADED_MATS).flatMap((mt) => [mt.w, mt.l, mt.d!]));
+  for (const mt of Object.values(SHADED_MATS)) if (!wallKeys.has(mt.g)) seen.set(mt.g, ''); // a window glyph that is no wall key is not a wall
+  for (const mt of Object.values(SHADED_MATS)) for (const k of [mt.w, mt.l, mt.d!]) seen.set(k, seen.has(k) && seen.get(k) !== `${mt.w}${mt.l}${mt.d}` ? '' : `${mt.w}${mt.l}${mt.d}`);
   for (const [k, t] of seen) if (t) TRIPLE_OF.set(k, t);
 }
 /** closeSegments on a finished face, except its contact row (the plinth's band is dark by design). */
@@ -120,8 +116,8 @@ function closeFace(row: string, y: number, all: string[]): string {
   return y === all.length - 2 ? row : closeSegments(row);
 }
 /** Window keys: every glass glyph and every glass wall key, minus the keys of the other materials (slate's glass glyph is `ɑ`, its own key). */
-const NON_GLASS_KEYS = new Set(Object.entries(CIVIC_SPECS.mats).filter(([n]) => n !== 'GLASS').flatMap(([, mt]) => [mt.w, mt.l, mt.d!]));
-const WINDOW_GLYPH = new Set([...Object.values(CIVIC_SPECS.mats).map((mt) => mt.g), CIVIC_SPECS.mats.GLASS.w, CIVIC_SPECS.mats.GLASS.l, CIVIC_SPECS.mats.GLASS.d!].filter((k) => !NON_GLASS_KEYS.has(k)));
+const NON_GLASS_KEYS = new Set(Object.entries(SHADED_MATS).filter(([n]) => n !== 'GLASS').flatMap(([, mt]) => [mt.w, mt.l, mt.d!]));
+const WINDOW_GLYPH = new Set([...Object.values(SHADED_MATS).map((mt) => mt.g), CIVIC_SPECS.mats.GLASS.w, CIVIC_SPECS.mats.GLASS.l, CIVIC_SPECS.mats.GLASS.d!].filter((k) => !NON_GLASS_KEYS.has(k)));
 /** A finished face: the segment pass, the window reveal, then the segment pass again (the reveal can leave a segment without its lit cell). */
 export const PRE_REVEAL: Record<string, string[]> = {}; // each face's rows before the window reveal (the reveal test finds its openings here)
 function finish(id: string, rows: string[]): string[] {
@@ -308,14 +304,6 @@ function fitLot(id: string, body: string[], door: Door | null, soft: boolean): {
   return narrow(body, door, 12 - extra); // 12 + the 2 px cast fits the tier 5 to 7 lot (14); a sprite can serve those tiers
 }
 
-/** Industry's faces: the hard 2 px cast and the unshaded body (slices 3 and 4 move them). */
-export function faces(id: string, body0: string[], door0: Door | null, gate = false, extra: Extra = {}): SpriteSheet {
-  const { body, door } = fitLot(id, body0, door0, false);
-  return {
-    [`${id}.front`]: S(cast(face(extra.front ? extra.front(body) : body, door, true, gate))),
-    [`${id}.back`]: S(cast(face(extra.back ? extra.back(body) : body, door, false, gate))),
-  };
-}
 
 /** A civic or commerce building's faces: shaded walls, a contact band on the foot, and the see-through cast (layer 1b). */
 export function softFaces(id: string, body0: string[], door0: Door | null, gate = false, extra: Extra = {}): SpriteSheet {

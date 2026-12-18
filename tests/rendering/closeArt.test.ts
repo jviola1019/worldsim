@@ -592,6 +592,11 @@ describe('new buildings: close art has a front and a back for every tier, and th
 });
 
 /** Art sub-project 2, slice 4 (Task 11): every food, extraction, industry, energy, military, transport and special type not yet drawn. */
+/** The body's bottom row: the last row with a body cell (the soft cast's shadow rows are not body). */
+function bodyBottom(def: SpriteDef): number {
+  for (let y = def.h - 1; y >= 0; y--) if ([...(def.frames[0][y] ?? '')].some((c) => c !== '.' && c !== SHADOW_KEY && c !== SHADOW_SOFT_KEY)) return y;
+  return -1;
+}
 describe('industry, energy, military, transport and special: close art has a front and a back for every tier, and each passes the lint', () => {
   const sprites = ALL_SPRITES as Record<string, SpriteDef>;
   const SLICE = [
@@ -656,7 +661,8 @@ describe('industry, energy, military, transport and special: close art has a fro
     expect(looser).toEqual([]);
   });
   it('the front has its entrance in the foot and the back has none; the back is not a copy of the front', () => {
-    const foot = (def: SpriteDef) => { const nb = def.h - 2; const rows: string[] = []; for (let y = nb - 6; y <= nb - 2; y++) rows.push(def.frames[0][y] ?? ''); return rows.join(''); };
+    // The soft cast (layer 1b) adds shadow rows below the body, so the foot is measured from the body's own bottom row.
+    const foot = (def: SpriteDef) => { const nb = bodyBottom(def); const rows: string[] = []; for (let y = nb - 5; y <= nb - 1; y++) rows.push(def.frames[0][y] ?? ''); return rows.join(''); };
     const problems: string[] = [];
     for (const key of SLICE) {
       const entrance = INDUSTRY_ENTRANCE[key];
@@ -685,14 +691,16 @@ describe('industry, energy, military, transport and special: close art has a fro
     expect(new Set(keys).size).toBe(keys.length);
   });
   it('the 2-tile entrances sit on a building wall row: the cells either side of the door on its bottom row are wall keys', () => {
-    // Body rows are n = h - 2; the ground row is n-1 and the door's bottom row is n-2 = h-4. Wall keys: IRON.w '3', CONCRETE.w '['.
-    const WALL_KEYS = new Set(['3', '[']);
+    // The door's bottom row, measured from the sprite (the soft cast moves the foot). The flanks are a building material's face
+    // keys (wall, lit or deep: layer 1b shades the wall cells beside an opening): IRON 3/4/ɡ and CONCRETE ]/{/[ (SHADED_MATS).
+    const WALL_KEYS = new Set(['3', '4', 'ɡ', ']', '{', '[']);
     const problems: string[] = [];
     for (const key of ['AIRBASE', 'AIRPORT', 'SPACEPORT'] as const) {
       for (const t of tiersOfI(key)) {
         const f = sprites[`bld32.${key}.${t}.front`];
         if (!f) continue;
-        const row = f.frames[0][f.h - 4] ?? '';
+        const doorRows = f.frames[0].map((r, y) => (r.includes(INDUSTRY_ENTRANCE[key]) ? y : -1)).filter((y) => y >= 0);
+        const row = f.frames[0][doorRows[doorRows.length - 1]] ?? '';
         const xs = [...row].map((c, x) => (c === INDUSTRY_ENTRANCE[key] ? x : -1)).filter((x) => x >= 0);
         if (xs.length === 0) { problems.push(`${key}.${t}: no door cells on the door's bottom row`); continue; }
         const left = row[xs[0] - 1] ?? '.', right = row[xs[xs.length - 1] + 1] ?? '.';

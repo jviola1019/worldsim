@@ -1,0 +1,42 @@
+﻿
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/sprites.test.ts (45 tests | 1 failed) 575ms
+   ❯ industry: hand shading, the see-through cast and the contact band (style pass layer 1b, slice 3) (10)
+     × every industry material spec has its declared steps: hi one above m, deep one below, the outline the darkest 19ms
+node.exe : 
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/sprites.test.ts > industry: hand shading, the see-through cast and the contact band (style pass 
+layer 1b, slice 3) > every industry material spec has its declared steps: hi one above m, deep one below, the outline 
+the darkest
+AssertionError: expected 8 to be 9 // Object.is equality
+
+- Expected
++ Received
+
+- 9
++ 8
+
+ ❯ tests/rendering/sprites.test.ts:681:29
+    679|   });
+    680|   it('every industry material spec has its declared steps: hi one abov…
+    681|     expect(IND_POOL.length).toBe(9); // non-vacuous: brick, concrete, …
+       |                             ^
+    682|     expect(IND_POOL.flatMap(([name, s]) => specProblems(name, s))).toE…
+    683|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 70 passed (71)
+   Start at  19:28:41
+   Duration  4.61s (import 72%, transform 15%, tests 12%, worker 1%)
+
