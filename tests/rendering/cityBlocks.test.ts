@@ -370,13 +370,15 @@ describe('varied city blocks: streets', () => {
   });
 
   it('no new dead ends: every corner with exactly one drawn end (town edges included) also has one at BASE 30bab4e', () => {
+    let ends = 0;
     for (const map of MAPS) {
       const plan = planner(map);
       for (let X = 0; X <= MAP_N; X++) for (let Y = 0; Y <= MAP_N; Y++) {
         const e = cornerEnds(plan, X, Y);
-        if (e.count === 1) expect(baseCount(map, X, Y), `${map.name} corner ${X},${Y}`).toBe(1);
+        if (e.count === 1) { ends++; expect(baseCount(map, X, Y), `${map.name} corner ${X},${Y}`).toBe(1); }
       }
     }
+    expect(ends).toBeGreaterThan(0); // non-vacuity: some corner has exactly one drawn end to check
   });
 
   it('a 4/5 checkerboard keeps every street: at each all-built corner both sides of the east and south streets are drawn', () => {
@@ -389,11 +391,14 @@ describe('varied city blocks: streets', () => {
   });
 
   it('a skip needs both tiles across the edge to be tier 5+', () => {
+    let skips = 0;
     for (let x = 0; x < 64; x++) {
       if (!skipsStreet('col', x, 3, 5, 5)) continue;
+      skips++;
       expect(skipsStreet('col', x, 3, 5, 4), `x ${x}`).toBe(false);
       expect(skipsStreet('col', x, 3, 4, 5), `x ${x}`).toBe(false);
     }
+    expect(skips).toBeGreaterThan(0); // non-vacuity: some tier-5 edge is skipped, so both checks ran
   });
 
   it('winding: at tiers 0-4, at least half of the east streets have two or more distinct x-offsets along their length', () => {
