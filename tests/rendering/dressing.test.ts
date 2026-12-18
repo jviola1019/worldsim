@@ -38,6 +38,22 @@ describe('street dressing sprites: the registry', () => {
   });
 });
 
+describe('street dressing sprites: the contact band (fix round 1)', () => {
+  it('the lowest row of a face has at least half its face cells on the dark step (the foot sits in shade)', () => {
+    const bad: string[] = [];
+    for (const id of ids) {
+      const [m, , dark] = DRESS_FACES[id][0];
+      const rows = sprites[id].frames[0];
+      const faceRows = rows.map((r) => [...r].filter((c) => c === m || c === dark || c === DRESS_FACES[id][0][1])).map((cs) => cs);
+      let lowest = -1;
+      rows.forEach((_, y) => { if (faceRows[y].length) lowest = y; });
+      const cells = faceRows[lowest];
+      const darkN = cells.filter((c) => c === dark).length;
+      if (lowest < 0 || darkN * 2 < cells.length) bad.push(`${id}: contact row ${lowest} has ${darkN} of ${cells.length} face cells on the dark step`);
+    }
+    expect(bad).toEqual([]);
+  });
+});
 describe('street dressing sprites: hand shading (ruling d) and the see-through cast', () => {
   it('every declared face is drawn in its sprite; its lit step is one above and its dark step one below; the dark is never the outline', () => {
     const outline = outlineKeys();

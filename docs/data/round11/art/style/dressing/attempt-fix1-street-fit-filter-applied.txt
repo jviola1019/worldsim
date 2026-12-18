@@ -1,0 +1,82 @@
+
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/cityBlocks.test.ts (50 tests | 3 failed) 23892ms
+   ❯ street dressing (style pass layer 3b) (8)
+     × each group yields its dressing kinds in at least 50 % of blocks (200 hashes, every tier) 53ms
+     × a group shows only its own kinds, and every dress id names its kind and group 52ms
+   ❯ street dressing stays on its street (style pass layer 3b, fix round 1) (1)
+     × each sprite is inside its street across the full width and bottom two rows; its soft cast stays on the street; no lot is touched 62ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/cityBlocks.test.ts > street dressing (style pass layer 3b) > each group yields its dressing kinds in at least 50 % of blocks (200 hashes, every tier)
+AssertionError: farmland fence: expected 0 to be greater than or equal to 0.5
+ ❯ tests/rendering/cityBlocks.test.ts:730:48
+    728|       let blocks = 0, hit = 0;
+    729|       sweep(group as (typeof GROUPS)[number], (p) => { blocks++; if ((…
+    730|       expect(hit / blocks, `${group} ${kind}`).toBeGreaterThanOrEqual(…
+       |                                                ^
+    731|     }
+    732|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/rendering/cityBlocks.test.ts > street dressing (style pass layer 3b) > a group shows only its own kinds, and every dress id names its kind and group
+AssertionError: farmland: expected [] to deeply equal [ 'fence' ]
+
+- Expected
++ Received
+
+- [
+-   "fence",
+- ]
++ []
+
+ ❯ tests/rendering/cityBlocks.test.ts:738:39
+    736|       const seen = new Set<string>();
+    737|       sweep(group as (typeof GROUPS)[number], (p) => { for (const d of…
+    738|       expect([...seen].sort(), group).toEqual([...kinds].sort());
+       |                                       ^
+    739|     }
+    740|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/rendering/cityBlocks.test.ts > street dressing stays on its street (style pass layer 3b, fix round 1) > each sprite is inside its street across the full width and bottom two rows; its soft cast stays on the street; no lot is touched
+AssertionError: expected [ …(10) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "dress.paving.classical street 0 at 22,30: body on lot",
++   "dress.paving.classical street 0 at 22,30: body on lot",
++   "dress.paving.classical street 0 at 22,30: body on lot",
++   "dress.paving.classical street 0 at 22,30: body on lot",
++   "dress.paving.classical street 0 at 22,30: body on lot",
++   "dress.paving.classical street 0 at 22,30: body on lot",
++   "dress.paving.classical street 0 at 22,30: body on lot",
++   "dress.paving.classical street 0 at 22,30: body on lot",
++   "dress.paving.classical street 0 at 22,30: body on lot",
++   "dress.paving.classical street 0 at 22,30: body on lot",
++ ]
+
+ ❯ tests/rendering/cityBlocks.test.ts:836:30
+    834|     expect(placed).toBeGreaterThan(300);
+    835|     expect(casts).toBeGreaterThan(0);
+    836|     expect(bad.slice(0, 10)).toEqual([]);
+       |                              ^
+    837|     expect(bad.length).toBe(0);
+    838|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  3 failed | 52 passed (55)
+   Start at  08:08:18
+   Duration  25.08s (tests 95%, import 3%, transform 2%)
+
+EXIT 1

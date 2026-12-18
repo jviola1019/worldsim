@@ -190,9 +190,13 @@ Swapped keys are the building keys of each material's steps 1 to n (`MATERIAL_ST
 ### Street dressing (layer 3b, close zoom only)
 
 - **What:** small sprites `dress.<kind>.<group>` on a city block's own streets, one id per kind and group (table in §4). Wild land has none.
-- **Where:** on the centre line of a street, 1 px across, `along` px long (fence and paving 3, lamp and banner 2, sign and planter 3, solar 2). The footprint lies inside its street, so it never touches a lot (1 px clear), never sits on a quay and never overlaps another dressing piece.
+- **Where:** the draw point of each piece is on the centre line of a street (1 px across, `along` px long: fence and paving 3, lamp and banner 2, sign and planter 3, solar 2). The sprite is then drawn as the atlas draws it (bottom-centre anchor), so its pixels can reach beyond the footprint. **Open (fix round 1 finding, review focus 4):** on 3 px and 4 px streets the wider sprites spill 1 to 2 px sideways onto lots, and the rule below is not yet enforced. The required rule, not yet in code: the sprite's full width (including its soft cast) and its bottom two rows lie inside the street, and the soft cast stays on the street. Upward overhang into the block behind (north) is allowed, as in 3/4 view. A kind that does not fit a street's width is skipped there. The blocked change and its RED test are in `docs/data/round11/art/style/dressing/fix1-street-fit-blocked.patch`.
+- **Never on a lot, quay or unit tile:** the footprint never touches a lot (1 px clear) and never sits on a quay; units are drawn after the decor, so a unit is never covered.
 - **How much:** at most 30 % of a street's length per street. Each kind appears at most once per block; a kind that finds no room on its hashed street tries the next one, and is dropped if none has room.
-- **Draw order:** after the grounds and before the buildings, so every building (its doors too) is drawn over the dressing. A banner takes the nation colour through the team keys.
+- **Doors:** buildings are drawn after the dressing, so every building door is drawn over it (draw order in `cityLayer.ts` `drawPlan`; no separate test).
+- **Aerial photo (ruling, accepted):** the aerial photo renders the same block at close scale through `drawTileBlock`, so dressing appears there too. "Close only" means not on the mid and far map tiers.
+- **Posts (ruling, accepted):** the concrete posts of the signs and lamps are not declared as faces, so they take no lit or shade step. A 1 px post has no room for one.
+- **Contact band (tested):** the lowest row of each sprite's first face has at least half its face cells on the dark step, so the foot sits in shade (`dressing.test.ts`).
 - **Source of choice:** the tile hash and the era group only. Nothing draws on `sim.rng`.
 - **Shading:** the same rules as the rest of the close art (§2, §6): a face is lit one step up, shaded one down, the outline is the material's darkest step, and every sprite has a see-through cast.
 

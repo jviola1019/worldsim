@@ -1,0 +1,46 @@
+
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/cityBlocks.test.ts (50 tests | 1 failed | 49 skipped) 226ms
+   ❯ street dressing stays on its street (style pass layer 3b, fix round 1) (1)
+     × each sprite is inside its street across the full width and bottom two rows; its soft cast stays on the street; no lot is touched 222ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/cityBlocks.test.ts > street dressing stays on its street (style pass layer 3b, fix round 1) > each sprite is inside its street across the full width and bottom two rows; its soft cast stays on the street; no lot is touched
+AssertionError: expected [ …(10) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "dress.fence.farmland street 2 at 30,23: width outside the street",
++   "dress.fence.farmland street 2 at 30,23: bottom row 24 outside the street at x 27",
++   "dress.fence.farmland street 2 at 30,23: bottom row 24 outside the street at x 28",
++   "dress.fence.farmland street 2 at 30,23: bottom row 24 outside the street at x 32",
++   "dress.fence.farmland street 2 at 30,23: bottom row 24 outside the street at x 33",
++   "dress.fence.farmland street 2 at 30,23: bottom row 25 outside the street at x 27",
++   "dress.fence.farmland street 2 at 30,23: bottom row 25 outside the street at x 28",
++   "dress.fence.farmland street 2 at 30,23: bottom row 25 outside the street at x 32",
++   "dress.fence.farmland street 2 at 30,23: bottom row 25 outside the street at x 33",
++   "dress.fence.farmland street 2 at 30,23: cast cell off the street at 32,21",
++ ]
+
+ ❯ tests/rendering/cityBlocks.test.ts:836:30
+    834|     expect(placed).toBeGreaterThan(300);
+    835|     expect(casts).toBeGreaterThan(0);
+    836|     expect(bad.slice(0, 10)).toEqual([]);
+       |                              ^
+    837|     expect(bad.length).toBe(0);
+    838|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 49 skipped (50)
+   Start at  08:07:31
+   Duration  1.54s (transform 48%, import 30%, tests 20%, worker 1%)
+
+EXIT 1

@@ -28,9 +28,9 @@ const RAW: Record<string, { rows: string[]; faces: VegFace[] }> = {
   // a glass board with a neon tube (accent G, glow H) on a concrete post, 7 x 7
   'dress.sign.digital': { rows: ['ΨΨΨΨΨΨΨ', 'Ψ)GGG)Ψ', 'Ψ)GHG)Ψ', 'Ψ)GGG)Ψ', 'ΨΨΨΨΨΨΨ', '...Π...', '...Π...'], faces: [[')', ',', '(']] },
   // a planter box of concrete under a green crown, 5 x 5
-  'dress.planter.modern': { rows: ['.hhh.', 'hjjjh', 'ΠΠΠΠΠ', 'Π]]]Π', 'ΠΠΠΠΠ'], faces: [['j', 'k', 'i'], [']', '{', '[']] },
+  'dress.planter.modern': { rows: ['.hhh.', 'hjiih', 'ΠΠΠΠΠ', 'Π]]]Π', 'ΠΠΠΠΠ'], faces: [['j', 'k', 'i'], [']', '{', '[']] },
   // a vertical garden on a glass base, 3 x 8
-  'dress.planter.digital': { rows: ['.h.', 'hjh', 'hjh', 'hjh', 'ΨΨΨ', 'Ψ)Ψ', 'Ψ(Ψ', 'ΨΨΨ'], faces: [['j', 'k', 'i'], [')', ',', '(']] },
+  'dress.planter.digital': { rows: ['.h.', 'hjh', 'hjh', 'hih', 'ΨΨΨ', 'Ψ)Ψ', 'Ψ(Ψ', 'ΨΨΨ'], faces: [['j', 'k', 'i'], [')', ',', '(']] },
   // a solar panel (slate) on a concrete post, 5 x 7
   'dress.solar.digital': { rows: ['ΘΘΘΘΘ', 'Θ~~~Θ', 'Θ~~~Θ', 'ΘΘΘΘΘ', '..Π..', '..Π..', '.ΠΠΠ.'], faces: [['~', '@', '_']] },
   // a white crystal planter with glow tufts (accent H), 5 x 4
