@@ -1,0 +1,1 @@
+﻿docs/PARAMETERS.md: 175 parameters (E 21, S 141, C 10, T 3)

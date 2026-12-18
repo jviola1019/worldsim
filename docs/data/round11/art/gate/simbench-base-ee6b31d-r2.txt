@@ -1,0 +1,4 @@
+﻿map 128x128: worldgen+bootstrap 318 ms
+years    0-100: 81.8 ms/year (0.68 ms/tick) · pop 748 · era 1 · settlements 11 · heap 34 MB
+years  100-200: 94.2 ms/year (0.78 ms/tick) · pop 6399 · era 2 · settlements 30 · heap 51 MB
+years  200-300: 107.4 ms/year (0.90 ms/tick) · pop 63960 · era 3 · settlements 44 · heap 77 MB

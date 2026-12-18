@@ -1,0 +1,26 @@
+﻿src: 201 files, 52946 lines; tests: 153 files, 1271 cases
+| Folder | Files | Lines | Uses |
+|---|---|---|---|
+| `rendering` | 77 | 25,938 | civilizations, core, culture, ecology, economy, history, politics, population, sim, world |
+| `ui` | 29 | 3,697 | civilizations, config, core, culture, ecology, economy, history, persistence, politics, population, powers, rendering, scenarios, sim, technology, world |
+| `civilizations` | 11 | 3,221 | config, core, culture, economy, future, history, politics, population, powers, sim, technology, world |
+| `sim` | 11 | 2,870 | civilizations, config, core, culture, ecology, economy, future, history, media, military, politics, population, powers, technology, world |
+| `world` | 8 | 2,544 | civilizations, config, core, history, population, sim |
+| `population` | 10 | 2,062 | civilizations, config, core, culture, ecology, economy, history, media, politics, sim, world |
+| `economy` | 6 | 1,672 | civilizations, config, core, ecology, history, media, politics, population, sim, world |
+| `politics` | 4 | 1,424 | civilizations, config, core, culture, history, media, military, population, sim, world |
+| `powers` | 4 | 1,290 | civilizations, config, core, culture, ecology, future, history, military, politics, population, sim, technology, world |
+| `military` | 3 | 1,182 | civilizations, config, core, culture, history, media, politics, population, sim, world |
+| `technology` | 4 | 1,056 | civilizations, config, core, history, media, population, sim, world |
+| `culture` | 5 | 997 | civilizations, core, history, population, sim, world |
+| `history` | 7 | 928 | civilizations, core, culture, economy, media, population, sim, world |
+| `ecology` | 2 | 908 | civilizations, config, core, history, population, powers, sim, world |
+| `persistence` | 4 | 772 | civilizations, config, powers, sim, world |
+| `config` | 2 | 726 | sim, world |
+| `core` | 5 | 570 |  |
+| `future` | 2 | 440 | civilizations, config, core, culture, history, military, politics, population, sim, world |
+| `media` | 2 | 406 | civilizations, core, culture, history, population, sim |
+| `scenarios` | 1 | 117 | config, sim |
+| `security` | 2 | 71 |  |
+| `(root)` | 1 | 38 | security, ui |
+| `workers` | 1 | 17 | world |

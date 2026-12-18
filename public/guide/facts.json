@@ -2,15 +2,15 @@
  "generated": "2026-12-18",
  "totals": {
   "srcFiles": 201,
-  "srcLines": 52925,
+  "srcLines": 52946,
   "testFiles": 153,
-  "testCases": 1268
+  "testCases": 1271
  },
  "folders": [
   {
    "name": "rendering",
    "files": 77,
-   "lines": 25917,
+   "lines": 25938,
    "deps": {
     "world": 23,
     "civilizations": 19,
@@ -822,7 +822,7 @@
   {
    "path": "src/rendering/art/dressing.ts",
    "folder": "rendering",
-   "lines": 49,
+   "lines": 53,
    "about": "Street dressing sprites (style pass layer 3b): small outlined props that sit down the centre of a city street, one id per kind and era group (dress.<kind>.<group>, see DRESS_BY_GROUP in cityBlocks.ts)."
   },
   {
@@ -936,7 +936,7 @@
   {
    "path": "src/rendering/cityBlocks.ts",
    "folder": "rendering",
-   "lines": 728,
+   "lines": 745,
    "about": "Close-up city blocks (round 6)."
   },
   {
@@ -1954,7 +1954,7 @@
   },
   {
    "path": "tests/rendering/cityBlocks.test.ts",
-   "cases": 49,
+   "cases": 51,
    "about": "Round 6: close-up city blocks."
   },
   {
@@ -1994,7 +1994,7 @@
   },
   {
    "path": "tests/rendering/dressing.test.ts",
-   "cases": 5,
+   "cases": 6,
    "about": "Style pass layer 3b: the street dressing sprites (dress.<kind>.<group>) are registered, hand-shaded like the nature kit, and use no neutral (0-7) or Greek effect alias as a material face."
   },
   {
@@ -2426,7 +2426,7 @@
   },
   {
    "path": "tools/city-block-shots.mjs",
-   "lines": 102,
+   "lines": 103,
    "about": "Close-zoom city shots for the varied city blocks evidence (round 11 art, city-blocks task)."
   },
   {
