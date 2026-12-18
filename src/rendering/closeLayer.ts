@@ -188,7 +188,7 @@ export class CloseLayer {
   eraReplans = 0;
   /** Per detail chunk: the render time (ms) of its last bake (Low's rebake wait, rebakeAllowed). */
   private bakedAt: Float64Array;
-// shortcut: cap 4096 x 4 KB tiles = 16 MB worst case; grown maps use ~3.3k keys. If phones run short of memory, key the blend on the edge group instead of the terrain.
+// shortcut: cap 4096 x 4 KB tiles = 16 MB worst case (a computed bound; the bytes are not measured on a device); grown maps use 3,265 to 3,276 keys (eras 3, 6, 10: docs/data/round11/art/gate/final-fix/painter-keys.txt). If phones run short of memory, key the blend on the edge group instead of the terrain.
   private painters = new PainterCache(CLOSE_PAINTER_CAP);
   private blocks: BlockPainter;
 

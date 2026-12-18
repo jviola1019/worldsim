@@ -1,0 +1,4 @@
+era 3: distinct close painter keys 3265 (cap 4096, 14 s)
+era 6: distinct close painter keys 3276 (cap 4096, 15 s)
+era 10: distinct close painter keys 3268 (cap 4096, 17 s)
+exit 0
