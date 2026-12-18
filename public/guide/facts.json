@@ -2,15 +2,15 @@
  "generated": "2026-12-18",
  "totals": {
   "srcFiles": 201,
-  "srcLines": 52946,
+  "srcLines": 52953,
   "testFiles": 153,
-  "testCases": 1271
+  "testCases": 1273
  },
  "folders": [
   {
    "name": "rendering",
    "files": 77,
-   "lines": 25938,
+   "lines": 25945,
    "deps": {
     "world": 23,
     "civilizations": 19,
@@ -816,7 +816,7 @@
   {
    "path": "src/rendering/art/closeArt.ts",
    "folder": "rendering",
-   "lines": 171,
+   "lines": 172,
    "about": "Close-zoom art (art part 1): keys, facing, the hand-drawn fallback resolver and the style-bible lint."
   },
   {
@@ -936,7 +936,7 @@
   {
    "path": "src/rendering/cityBlocks.ts",
    "folder": "rendering",
-   "lines": 745,
+   "lines": 751,
    "about": "Close-up city blocks (round 6)."
   },
   {
@@ -1954,7 +1954,7 @@
   },
   {
    "path": "tests/rendering/cityBlocks.test.ts",
-   "cases": 51,
+   "cases": 52,
    "about": "Round 6: close-up city blocks."
   },
   {
@@ -1969,7 +1969,7 @@
   },
   {
    "path": "tests/rendering/closeArt.test.ts",
-   "cases": 76,
+   "cases": 77,
    "about": "Art part 1, Task 1: close-art plumbing."
   },
   {
