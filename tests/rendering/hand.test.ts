@@ -1,5 +1,5 @@
 /**
- * Round 10 addendum: a WorldBox-style pixel hand drops placed people and animals onto the map. Visual only: it lives
+ * Round 10 addendum: a pixel hand drops placed people and animals onto the map. Visual only: it lives
  * in sim.fx (never saved or digested) and draws no random numbers; the placement itself happens on the tap.
  */
 import { describe, it, expect } from 'vitest';
@@ -33,8 +33,9 @@ describe('placing hand', () => {
     expect((FX_BY_POWER.animal_deer as { sprite: string }).sprite).toBe('ani.deer');
   });
 
-  it('the hand sprite has three frames: closed, open, open and tilted', () => {
-    expect(ALL_SPRITES['fx.hand'].frames.length).toBe(3);
+  it('fx.hand is an alias of the open pose: two frames, rest and fingers flexed', () => {
+    expect(ALL_SPRITES['fx.hand'].frames.length).toBe(2);
+    expect(ALL_SPRITES['fx.hand']).toBe(ALL_SPRITES['fx.hand.open']);
   });
 
   it('a placement plays the hand with the placed sprite; a refused one plays none', () => {

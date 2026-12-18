@@ -66,6 +66,8 @@ export const PALETTE: Readonly<Record<string, string>> = {
   S: '#f2c7a0',
   D: '#c78f63',
   E: '#7d5236',
+  Ŝ: '#fbdcbf', // lit skin (the god hand's knuckles and fingertips, one step above S; its own key)
+  ŝ: '#fdf0e6', // fingernail (the god hand's pale nail cells; its own key)
   // sand
   A: '#f6eedb',
   B: '#ecdfc0',
