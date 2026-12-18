@@ -1,0 +1,37 @@
+﻿
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/midDecorStamp.test.ts (1 test | 1 failed) 442ms
+   ❯ mid decor stamp (layer 2, step 3) (1)
+     × renders a chunk stamp once, and a re-bake with an unchanged decor list reuses it 438ms
+node.exe : 
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/midDecorStamp.test.ts > mid decor stamp (layer 2, step 3) > renders a chunk stamp once, and a 
+re-bake with an unchanged decor list reuses it
+TypeError: this.atlas.buildingId is not a function
+ ❯ TerrainLayer.spriteFor src/rendering/terrainLayer.ts:401:23
+    399|       return water(x + 1, y) && water(x, y + 1) && water(x + 1, y + 1)…
+    400|     }
+    401|     return this.atlas.buildingId(key, tier, h, housingStyleForEthos(ci…
+       |                       ^
+    402|   }
+    403|
+ ❯ TerrainLayer.drawChunk src/rendering/terrainLayer.ts:322:27
+ ❯ TerrainLayer.refresh src/rendering/terrainLayer.ts:146:12
+ ❯ tests/rendering/midDecorStamp.test.ts:36:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  03:18:04
+   Duration  1.84s (transform 45%, tests 30%, import 24%, worker 1%)
+

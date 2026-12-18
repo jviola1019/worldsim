@@ -1,0 +1,37 @@
+command: BENCH_RENDERER=webgl BENCH_QUALITY=high URL=http://localhost:4197/ node benchmarks/_mid-instr.tmp.mjs desktop --gpu (bake-instr run 1, base)
+renderer requested=webgl selected=webgl
+quality pref=high data-quality=high
+tier=far data-tile-px=2
+tier=far p50=16.7 p95=16.7 max=100.0 fps=59.1 frames=591
+tier=far work p95=5.9 bake p95=n/a quality=high rendererTier=far
+tier=far pass=overlay p95=4.5
+tier=far pass=animated p95=2.1
+tier=far pass=ground p95=0.9
+tier=far pass=agents p95=0.3
+tier=far pass=marks p95=0.3
+tier=far pass=screen p95=0.3
+tier=far pass=fx p95=0.2
+tier=far pass=traffic p95=0.1
+tier=far pass=armies p95=0.1
+tier=far pass=closeTier.draw p95=0.0
+tier=far pass=walkers p95=0.0
+tier=far pass=monsters p95=0.0
+tier=far pass=weather p95=0.0
+tier=mid data-tile-px=8.4
+tier=mid p50=16.7 p95=33.4 max=116.6 fps=48.0 frames=480
+tier=mid work p95=25.0 bake p95=n/a quality=high rendererTier=mid
+tier=mid pass=ground p95=17.3
+tier=mid pass=overlay p95=4.7
+tier=mid pass=walkers p95=2.0
+tier=mid pass=animated p95=1.2
+tier=mid pass=traffic p95=0.5
+tier=mid pass=screen p95=0.5
+tier=mid pass=armies p95=0.4
+tier=mid pass=fx p95=0.2
+tier=mid pass=agents p95=0.1
+tier=mid pass=weather p95=0.1
+tier=mid pass=marks p95=0.1
+tier=mid pass=closeTier.draw p95=0.0
+tier=mid pass=monsters p95=0.0
+BAKE {"n":1970,"ms":4697.900000452995}
+EXIT=0

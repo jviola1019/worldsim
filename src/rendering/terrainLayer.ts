@@ -34,9 +34,6 @@ const SPORT_VENUE: Record<SportKey, Sport> = {
 };
 
 export const PAD = 24; // overhang padding above each chunk (px)
-/** The nature kit's kinds at mid zoom: the larger ones only (style pass layer 2). */
-
-
 export class TerrainLayer {
   chunks: (HTMLCanvasElement | null)[];
   dirty: Uint8Array;
@@ -46,6 +43,10 @@ export class TerrainLayer {
   private eraSig: Uint32Array;
   /** The civ-era stamp at the last era check: the full chunk walk runs only when some nation changed era (cheap per year). */
   private eraStamp = 0;
+  /** Per chunk: its mid decor stamp (a canvas of the decor drawn once) and the hash of the decor list it holds. */
+  private readonly decorStamps = new Map<number, { sig: number; canvas: HTMLCanvasElement }>();
+  /** Mid decor stamps rendered so far (test and perf hook): a re-bake with an unchanged list renders none. */
+  midStampRenders = 0;
   /** Mid-tier coast borders per terrain, by edge code and variant (pixel lists, no canvas per key). */
   private readonly borders: Map<number, ReturnType<typeof midBorder>>[] = Array.from({ length: TERRAIN_COUNT }, () => new Map());
   /** The chunk's border pixels, stamped once per bake (one putImageData, one drawImage). */
@@ -184,6 +185,7 @@ export class TerrainLayer {
       const old = this.lru.shift()!;
       c = this.chunks[old];
       this.chunks[old] = null;
+      this.decorStamps.delete(old);
       this.dirty[old] = 1;
     }
     if (!c) {
@@ -307,6 +309,22 @@ export class TerrainLayer {
           if (y + 1 < m.h && tier > 2 && isDetailTile(m, i + m.w)) ctx.fillRect(px, py + 7, 8, 1); // early towns have one lane per block (cityBlocks streetFor)
         }
       }
+    // the mid decor (the nature kit's larger kinds, at a quarter of the close offsets): listed per tile, then stamped
+    // once under the standing things, as the close tier draws its decor. A tile that pass 3 skips has no decor.
+    const midDecor: { id: string; px: number; py: number }[] = [];
+    for (let y = y0; y < y1; y++)
+      for (let x = x0; x < x1; x++) {
+        const i = y * m.w + x;
+        if (m.bld[i] || TERRAIN[m.terrain[i]].water || m.terrain[i] === T.MOUNTAIN || m.hazard[i] & HAZARD.VENT) continue;
+        if (m.terrain[i] === T.HILLS && hash3(x, y, 11) % 3 === 0) continue;
+        // a blocked tile has no decor (decorBlocked is per tile), so it skips the scatter
+        const blockedTile = decorBlocked(m, i);
+        for (const d of blockedTile ? [] : natureScatter(m.terrain[i], m.fert[i], tileEraGroup(this.sim, i), near[i] === 1, hash3(x, y, 13), () => decorBlocked(m, i), this.sim.vegShown[i] >= 2 && !m.fire[i])) {
+          if (!isMidDecor(d.id)) continue;
+          midDecor.push({ id: d.id, px: (x - x0) * TILE + d.x / 4, py: (y - y0) * TILE + PAD + d.y / 4 + (decorAnchor(d).y - d.y) });
+        }
+      }
+    if (midDecor.length) this.stampMidDecor(c, ctx, k, midDecor);
     // pass 3: standing things (trees, peaks, buildings) in row order for overlap
     for (let y = y0; y < y1; y++)
       for (let x = x0; x < x1; x++) {
@@ -360,15 +378,35 @@ export class TerrainLayer {
         } else if (look >= 1 && h % 7 === 0 && (m.terrain[i] === T.GRASS || m.terrain[i] === T.SAVANNA)) {
           this.atlas.draw(ctx, 'veg.flowers.0', bx, by);
         }
-        // the nature kit's larger kinds (trees, rocks, ponds, orchards, fields, hedgerows), at a quarter of the close offsets
-        // a blocked tile has no decor (decorBlocked is per tile), so it skips the scatter
-        const blockedTile = decorBlocked(m, i);
-        for (const d of blockedTile ? [] : natureScatter(m.terrain[i], m.fert[i], tileEraGroup(this.sim, i), near[i] === 1, hash3(x, y, 13), () => decorBlocked(m, i), this.sim.vegShown[i] >= 2 && !m.fire[i])) {
-          if (!isMidDecor(d.id)) continue;
-          this.atlas.draw(ctx, d.id, (x - x0) * TILE + d.x / 4, (y - y0) * TILE + PAD + d.y / 4 + (decorAnchor(d).y - d.y));
-        }
       }
     markPainted(c); // the whole chunk was cleared and drawn
+  }
+
+  /**
+   * Draws a chunk's mid decor. The decor is rendered into the chunk's stamp canvas only when its list changed (the
+   * hash of ids and offsets); otherwise the cached stamp is drawn with one drawImage.
+   */
+  private stampMidDecor(c: HTMLCanvasElement, ctx: CanvasRenderingContext2D, k: number, list: readonly { id: string; px: number; py: number }[]): void {
+    let sig = 2166136261;
+    for (const d of list) {
+      for (let j = 0; j < d.id.length; j++) sig = Math.imul(sig ^ d.id.charCodeAt(j), 16777619);
+      sig = Math.imul(sig ^ (d.px + 65536), 16777619);
+      sig = Math.imul(sig ^ (d.py + 65536), 16777619);
+    }
+    sig >>>= 0;
+    let hit = this.decorStamps.get(k);
+    if (!hit || hit.sig !== sig) {
+      const canvas = hit?.canvas ?? document.createElement('canvas');
+      canvas.width = c.width;
+      canvas.height = c.height;
+      const sctx = canvas.getContext('2d')!;
+      sctx.imageSmoothingEnabled = false;
+      for (const d of list) this.atlas.draw(sctx, d.id, d.px, d.py);
+      hit = { sig, canvas };
+      this.decorStamps.set(k, hit);
+      this.midStampRenders++;
+    }
+    ctx.drawImage(hit.canvas, 0, 0);
   }
 
   /**
