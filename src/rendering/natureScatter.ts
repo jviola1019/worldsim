@@ -15,6 +15,12 @@ export const NATURE_VARIANTS: Readonly<Record<string, number>> = {
 };
 export const NATURE_KINDS: readonly string[] = Object.keys(NATURE_VARIANTS);
 
+/** The kinds the mid tier draws: trees, ponds and the orchard, field and hedgerow rows. Rocks and the speckle kinds are close-only. */
+const MID_DECOR = /^nat\.(tree_\w+|pond|orchard|field|hedgerow)\./;
+export function isMidDecor(id: string): boolean {
+  return MID_DECOR.test(id);
+}
+
 /** One decor sprite: its anchor (bottom centre) at px offset (x, y) inside a 32 × 32 close tile. */
 export interface Decor { id: string; x: number; y: number }
 

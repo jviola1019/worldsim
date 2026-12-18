@@ -23,7 +23,7 @@ import { ROAD_COLORS, RADIATION_TINT, drawOps, networkOps, smogColor, type NetOp
 import { ChunkSweep, chunkRect, paintOverview, OVERVIEW_GROW } from './pixelCache';
 import { decorBlocked, rebakeAllowed } from './closeLayer';
 import { ERA_GROUPS, tileEraGroup } from './art/eraTheme';
-import { decorAnchor, natureScatter, nearTownMaskOf } from './natureScatter';
+import { decorAnchor, isMidDecor, natureScatter, nearTownMaskOf } from './natureScatter';
 import type { Quality } from './quality';
 import { markPainted } from './gl/canvasVersion';
 
@@ -35,7 +35,6 @@ const SPORT_VENUE: Record<SportKey, Sport> = {
 
 export const PAD = 24; // overhang padding above each chunk (px)
 /** The nature kit's kinds at mid zoom: the larger ones only (style pass layer 2). */
-const MID_DECOR = /^nat\.(tree_\w+|rock|pond|orchard|field|hedgerow)\./;
 
 
 export class TerrainLayer {
@@ -365,7 +364,7 @@ export class TerrainLayer {
         // a blocked tile has no decor (decorBlocked is per tile), so it skips the scatter
         const blockedTile = decorBlocked(m, i);
         for (const d of blockedTile ? [] : natureScatter(m.terrain[i], m.fert[i], tileEraGroup(this.sim, i), near[i] === 1, hash3(x, y, 13), () => decorBlocked(m, i), this.sim.vegShown[i] >= 2 && !m.fire[i])) {
-          if (!MID_DECOR.test(d.id)) continue;
+          if (!isMidDecor(d.id)) continue;
           this.atlas.draw(ctx, d.id, (x - x0) * TILE + d.x / 4, (y - y0) * TILE + PAD + d.y / 4 + (decorAnchor(d).y - d.y));
         }
       }

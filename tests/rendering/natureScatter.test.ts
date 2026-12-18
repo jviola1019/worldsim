@@ -1,6 +1,6 @@
 // Style pass layer 2: the nature scatter is pure, hash-driven and era-aware (round nature kit).
 import { describe, it, expect } from 'vitest';
-import { natureScatter, NATURE_VARIANTS, type Decor } from '../../src/rendering/natureScatter';
+import { natureScatter, isMidDecor, NATURE_VARIANTS, type Decor } from '../../src/rendering/natureScatter';
 import { T } from '../../src/world/terrain';
 
 const none = () => false;
@@ -84,5 +84,15 @@ describe('decor footprint stays inside its own 32 px tile (review focus 4)', () 
               if (left < 0 || top < 0 || right > 31 || bottom > 31) bad.push(`${d.id} at ${d.x},${d.y}: ${left},${top}..${right},${bottom}`);
             }
     expect(bad.slice(0, 5)).toEqual([]);
+  });
+});
+
+describe('mid zoom keeps only the larger kinds (layer 2, ruling 4 as amended: rocks are close-only)', () => {
+  it('keeps trees, ponds and the orchard, field and hedgerow rows at mid zoom', () => {
+    for (const id of ['nat.tree_broad.0', 'nat.tree_jungle.0', 'nat.tree_conifer.1', 'nat.pond.0', 'nat.orchard.0', 'nat.field.0', 'nat.hedgerow.0']) expect(isMidDecor(id)).toBe(true);
+  });
+
+  it('drops rocks and the speckle kinds at mid zoom', () => {
+    for (const id of ['nat.rock.0', 'nat.rock.1', 'nat.bush.0', 'nat.flowers.0', 'nat.tallgrass.1', 'nat.avenue_tree.0', 'nat.crystal.0']) expect(isMidDecor(id)).toBe(false);
   });
 });

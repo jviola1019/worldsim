@@ -1,0 +1,50 @@
+﻿
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/natureScatter.test.ts (12 tests | 2 failed) 83ms
+   ❯ mid zoom keeps only the larger kinds (layer 2, ruling 4 as amended: rocks are close-only) (2)
+     × keeps trees, ponds and the orchard, field and hedgerow rows at mid zoom 6ms
+     × drops rocks and the speckle kinds at mid zoom 1ms
+node.exe : 
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/natureScatter.test.ts > mid zoom keeps only the larger kinds (layer 2, ruling 4 as amended: 
+rocks are close-only) > keeps trees, ponds and the orchard, field and hedgerow rows at mid zoom
+TypeError: isMidDecor is not a function
+ ❯ tests/rendering/natureScatter.test.ts:92:158
+     90| describe('mid zoom keeps only the larger kinds (layer 2, ruling 4 as a…
+     91|   it('keeps trees, ponds and the orchard, field and hedgerow rows at m…
+     92|     for (const id of ['nat.tree_broad.0', 'nat.tree_jungle.0', 'nat.tr…
+       |                                                                                                               
+                                               ^
+     93|   });
+     94|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/rendering/natureScatter.test.ts > mid zoom keeps only the larger kinds (layer 2, ruling 4 as amended: 
+rocks are close-only) > drops rocks and the speckle kinds at mid zoom
+TypeError: isMidDecor is not a function
+ ❯ tests/rendering/natureScatter.test.ts:96:147
+     94|
+     95|   it('drops rocks and the speckle kinds at mid zoom', () => {
+     96|     for (const id of ['nat.rock.0', 'nat.rock.1', 'nat.bush.0', 'nat.f…
+       |                                                                                                               
+                                    ^
+     97|   });
+     98| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 10 passed (12)
+   Start at  03:11:15
+   Duration  1.07s (transform 44%, tests 26%, import 26%, worker 4%)
+

@@ -60,7 +60,7 @@ Round 11, Foundations. This page is the rule set for every pixel-art sprite and 
   `SHADOW_SOFT_KEY`, not dithered: the close lint needs about 75 % of that shifted cast, so a dithered round shadow would fail it.
   Shadows stay round because the shifted crown is round. The body base is the decor point; the sprite's cast reaches
   `lift` px below it and the whole footprint stays inside the 32 px tile (`NAT_DIMS`, `natureScatter`'s clamp).
-  Crystal uses the glass ramp (the palette has no crystal ramp keys). The pond uses one new key, `ŉ`.
+  Crystal uses the glass ramp (the palette has no crystal ramp keys). The pond uses one new key, `ŉ`. At mid zoom only trees, ponds and the orchard, field and hedgerow rows show (`isMidDecor`); rocks and the speckle kinds are close-only, because at mid zoom a rock reads as speckle.
 - **Air objects** (birds, flags, lamps raised high, kites) get a soft ground shadow. It is a flat, dark ellipse below the object. It is not a hard offset.
 - Do not use blur or gradients. Shade with ramp steps only.
 
