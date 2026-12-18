@@ -1,0 +1,14 @@
+﻿
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ✓ tests/population/explorers.test.ts > explorers > island sailors go exploring and meet other nations (most worlds) 119062ms
+ ✓ tests/population/explorers.test.ts > explorers > a people without sailing sends no sea voyages 1690ms
+ ✓ tests/population/explorers.test.ts > sea trade > coastal partners ship by sea when the voyage is cheaper than the land detour (Island Realms) 1ms
+ ✓ tests/population/explorers.test.ts > sea trade > every sea route runs mostly over water (review fix) 2ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  15:45:34
+   Duration  706.00s (tests 100%)
+
+EXIT 0 ELAPSED 00:12:00.7766334
