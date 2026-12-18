@@ -7,6 +7,7 @@ import { terrainSpritePalette } from '../painters/terrain';
 import { TERRAIN_SPRITES } from './terrain';
 import { VEGETATION_SPRITES } from './vegetation';
 import { NATURE_SPRITES } from './nature';
+import { DRESSING_SPRITES } from './dressing';
 import { UNIT_SPRITES } from './units';
 import { ANIMAL_SPRITES } from './animals';
 import { VEHICLE_SPRITES } from './vehicles';
@@ -28,6 +29,7 @@ export const SPRITE_SHEETS: Readonly<Record<string, SpriteSheet>> = {
   terrain: TERRAIN_SPRITES,
   vegetation: VEGETATION_SPRITES,
   nature: NATURE_SPRITES,
+  dressing: DRESSING_SPRITES,
   units: UNIT_SPRITES,
   characters: CHARACTER_SPRITES,
   animals: ANIMAL_SPRITES,

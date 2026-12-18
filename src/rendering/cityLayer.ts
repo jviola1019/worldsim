@@ -305,6 +305,12 @@ export class BlockPainter {
       ctx.fillRect(ox + l.x, oy + l.y, l.w, l.h);
     }
     for (const f of plan.features) this.drawFeature(ctx, f, ox, oy, x, y);
+    // layer 3b: street dressing down the streets, after the grounds and before the buildings, so every building (its doors
+    // too) is drawn over it. The sprite's foot sits on its footprint; a team-coloured banner takes the nation colour.
+    for (const d of plan.dressing) {
+      const ax = ox + d.x + (d.w > 1 ? d.w >> 1 : 0), ay = oy + d.y + (d.h > 1 ? d.h - 1 : 0);
+      this.atlas.draw(ctx, d.id, ax, ay, 0, color);
+    }
     // the north and west neighbours' streets border this block's top and left edges (a lot touching only those is back)
     const nb = this.neighbourStreets(x, y);
     const era = tileEraGroup(this.sim, y * this.sim.w.map.w + x);
@@ -349,11 +355,6 @@ export class BlockPainter {
       ctx.fillRect(ox + l.x, oy + l.y + (l.h >> 1), l.w, 1);
     }
     for (const t of plan.trees) this.atlas.draw(ctx, `lot.tree.${t.size}`, ox + t.x, oy + t.y + 3 + t.size * 2);
-    // street furniture on paved streets
-    if (tier >= 5) for (const s of plan.streets) if (s.sidewalk) {
-      const horiz = s.axis ? s.axis === 'h' : s.w > s.h;
-      this.atlas.draw(ctx, 'lot.lamp.0', ox + s.x + (horiz ? 12 : 0), oy + s.y + (horiz ? 0 : 14) + 3);
-    }
   }
 }
 

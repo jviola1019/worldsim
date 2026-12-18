@@ -1,0 +1,132 @@
+
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/dressing.test.ts (4 tests | 2 failed) 26ms
+   ❯ street dressing sprites: the registry (1)
+     × holds the 12 dressing sprites of the group table (non-vacuous) 19ms
+   ❯ street dressing sprites: hand shading (ruling d) and the see-through cast (3)
+     × the every-sprite check can fail: a synthetic sprite with no outline is reported (non-vacuity guard) 2ms
+ ❯ tests/rendering/cityBlocks.test.ts (49 tests | 4 failed) 22608ms
+   ❯ street dressing (style pass layer 3b) (8)
+     × each group yields its dressing kinds in at least 50 % of blocks (200 hashes, every tier) 46ms
+     × a group shows only its own kinds, and every dress id names its kind and group 41ms
+     × dressing sits on a street, never on a lot, never touches one (1 px clear), and never on a quay 285ms
+     × dressing is deterministic, and a group change changes the block signature (so the plan is re-composed) 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/cityBlocks.test.ts > street dressing (style pass layer 3b) > each group yields its dressing kinds in at least 50 % of blocks (200 hashes, every tier)
+AssertionError: farmland fence: expected 0 to be greater than or equal to 0.5
+ ❯ tests/rendering/cityBlocks.test.ts:728:48
+    726|       let blocks = 0, hit = 0;
+    727|       sweep(group as (typeof GROUPS)[number], (p) => { blocks++; if ((…
+    728|       expect(hit / blocks, `${group} ${kind}`).toBeGreaterThanOrEqual(…
+       |                                                ^
+    729|     }
+    730|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  tests/rendering/cityBlocks.test.ts > street dressing (style pass layer 3b) > a group shows only its own kinds, and every dress id names its kind and group
+AssertionError: farmland: expected [] to deeply equal [ 'fence' ]
+
+- Expected
++ Received
+
+- [
+-   "fence",
+- ]
++ []
+
+ ❯ tests/rendering/cityBlocks.test.ts:736:39
+    734|       const seen = new Set<string>();
+    735|       sweep(group as (typeof GROUPS)[number], (p) => { for (const d of…
+    736|       expect([...seen].sort(), group).toEqual([...kinds].sort());
+       |                                       ^
+    737|     }
+    738|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  tests/rendering/cityBlocks.test.ts > street dressing (style pass layer 3b) > dressing sits on a street, never on a lot, never touches one (1 px clear), and never on a quay
+AssertionError: expected 0 to be greater than 500
+ ❯ tests/rendering/cityBlocks.test.ts:755:21
+    753|       }
+    754|     });
+    755|     expect(checked).toBeGreaterThan(500);
+       |                     ^
+    756|   });
+    757|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  tests/rendering/cityBlocks.test.ts > street dressing (style pass layer 3b) > dressing is deterministic, and a group change changes the block signature (so the plan is re-composed)
+AssertionError: expected 1826223500 not to be 1826223500 // Object.is equality
+ ❯ tests/rendering/cityBlocks.test.ts:783:58
+    781|   it('dressing is deterministic, and a group change changes the block …
+    782|     expect(composeBlock(ctx({ group: 'modern', h: 77 }))).toEqual(comp…
+    783|     expect(blockSignature(ctx({ group: 'modern' }))).not.toBe(blockSig…
+       |                                                          ^
+    784|   });
+    785|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  tests/rendering/dressing.test.ts > street dressing sprites: the registry > holds the 12 dressing sprites of the group table (non-vacuous)
+AssertionError: expected [] to deeply equal [ 'dress.banner.medieval', …(11) ]
+
+- Expected
++ Received
+
+- [
+-   "dress.banner.medieval",
+-   "dress.fence.farmland",
+-   "dress.lamp.industrial",
+-   "dress.lamp.modern",
+-   "dress.paving.classical",
+-   "dress.paving.medieval",
+-   "dress.planter.digital",
+-   "dress.planter.future",
+-   "dress.planter.modern",
+-   "dress.sign.digital",
+-   "dress.sign.modern",
+-   "dress.solar.digital",
+- ]
++ []
+
+ ❯ tests/rendering/dressing.test.ts:24:17
+     22| describe('street dressing sprites: the registry', () => {
+     23|   it('holds the 12 dressing sprites of the group table (non-vacuous)',…
+     24|     expect(ids).toEqual(EXPECTED);
+       |                 ^
+     25|   });
+     26| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  tests/rendering/dressing.test.ts > street dressing sprites: hand shading (ruling d) and the see-through cast > the every-sprite check can fail: a synthetic sprite with no outline is reported (non-vacuity guard)
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/dressing.test.ts:52:65
+     50|     const outline = outlineKeys();
+     51|     const synthetic = ['cc', 'cc'];
+     52|     expect([...synthetic.join('')].some((c) => outline.has(c))).toBe(t…
+       |                                                                 ^
+     53|   });
+     54| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  6 failed | 47 passed (53)
+   Start at  06:56:00
+   Duration  23.91s (tests 93%, transform 3%, import 3%)
+
+EXIT 1

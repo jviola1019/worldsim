@@ -26,6 +26,7 @@ const plan = (streets: Partial<StreetSeg>[], lots: Lot[] = []): BlockPlan => ({
   edges: [],
   lots,
   features: [],
+  dressing: [],
   trees: [],
 });
 const LOT: Lot = { x: 4, y: 4, w: 10, h: 10, kind: 'house', sprite: 'lot.house.a.0', yard: 'grass' };

@@ -15,6 +15,7 @@ import { BUILDINGS } from '../civilizations/buildings';
 import type { EthosKey } from '../civilizations/ethos';
 import { hash3 } from '../core/rng';
 import { DX8, DY8 } from '../core/math';
+import { ERA_GROUPS, tileEraGroup, type EraGroup } from './art/eraTheme';
 
 export const BLOCK = 32;
 
@@ -55,6 +56,8 @@ export interface BlockContext {
    * flag (default: this tile's tier, no road). Shared street ends and skips read it, so both owners of a corner agree.
    */
   ring?: { tier: number[]; road: number[] };
+  /** Style pass layer 3b: the owner's era group (its street dressing and sprite ids). Absent means wild: no dressing. */
+  group?: EraGroup;
 }
 
 /** Round 7: the forms homes take past huts and caves (drawn with the lot sprites, sized by plot). */
@@ -109,7 +112,34 @@ export interface BlockPlan {
   usable?: { x0: number; y0: number; x1: number; y1: number };
   /** The cell grid of a home or shop block: column and row starts, sizes and gaps (for the tests and inspector). */
   grid?: { colX: number[]; colW: number[]; colGap: number[]; rowY: number[]; rowH: number[] };
+  /** Style pass layer 3b: small street-dressing sprites on this block's own streets (drawn after the streets, before the buildings). */
+  dressing: Dress[];
 }
+
+/** Style pass layer 3b: the dressing kinds (`dress.<kind>.<group>` sprites). */
+export type DressKind = 'fence' | 'paving' | 'banner' | 'lamp' | 'sign' | 'planter' | 'solar';
+/**
+ * One dressing sprite: its ground footprint (x, y, w, h), a 1 px line down the middle of its street, `along` px long, and the
+ * street it stands on (an index into the plan's streets). The sprite is drawn centred on the footprint, with its foot there.
+ */
+export interface Dress { x: number; y: number; w: number; h: number; kind: DressKind; id: string; street: number }
+
+/**
+ * Style pass layer 3b: the dressing each era group shows, with the chance per block (a hash gate). Wild land has none.
+ * Each entry names its sprite by kind and group (dress.<kind>.<group>), so a group change re-composes the block.
+ */
+export const DRESS_BY_GROUP: Readonly<Record<EraGroup, readonly { kind: DressKind; p: number }[]>> = {
+  wild: [],
+  farmland: [{ kind: 'fence', p: 0.8 }],
+  classical: [{ kind: 'paving', p: 0.8 }],
+  medieval: [{ kind: 'banner', p: 0.7 }, { kind: 'paving', p: 0.6 }],
+  industrial: [{ kind: 'lamp', p: 0.8 }],
+  modern: [{ kind: 'lamp', p: 0.9 }, { kind: 'sign', p: 0.8 }, { kind: 'planter', p: 0.8 }],
+  digital: [{ kind: 'sign', p: 0.8 }, { kind: 'planter', p: 0.8 }, { kind: 'solar', p: 0.8 }],
+  future: [{ kind: 'planter', p: 0.7 }],
+};
+/** Ground length (px along the street) of each dressing sprite's footprint. */
+const DRESS_ALONG: Readonly<Record<DressKind, number>> = { fence: 3, paving: 3, banner: 2, lamp: 2, sign: 3, planter: 3, solar: 2 };
 
 /** Paved, cobbled, dirt, sidewalk and lane-mark colours (also used by the e2e pixel samplers). */
 export const STREET_COLORS = ['#55535a', '#8a8580', '#c9b184', '#b9b4ab', '#e8d27a', '#c9d3d8', '#3fd6e0', '#6b8f5a'] as const; // dirt lanes are packed light earth, distinct from dirt yards; then transit deck, guide rail, median
@@ -202,6 +232,7 @@ export function blockContext(sim: Sim, i: number): BlockContext | null {
     scaffold: !!s?.construction && (!!s.construction.repair || !!s.construction.rush) && s.construction.tile === i,
     x, y,
     ring: ringOf(m, x, y, tier(m, i)),
+    group: tileEraGroup(sim, i),
   };
 }
 
@@ -241,6 +272,7 @@ export function blockSignature(c: BlockContext): number {
   s = (s * 17 + (c.wealth ?? 0) * 5 + (c.ineq ?? 0)) | 0;
   s = (s * 4 + (c.worn ? 1 : 0) + (c.scaffold ? 2 : 0)) | 0;
   if (c.ring) for (let d = 0; d < 8; d++) s = (((s * 11 + c.ring.tier[d]) | 0) * 5 + c.ring.road[d]) | 0; // the 3x3 ring shapes the shared corners
+  s = (s * 9 + ERA_GROUPS.indexOf(c.group ?? 'wild')) | 0; // layer 3b: a group change re-composes the dressing
   return (s * 31 + (c.parks ?? 0)) >>> 0;
 }
 
@@ -418,7 +450,7 @@ function groundFor(c: BlockContext, yard: Lot['yard']): string {
 }
 
 export function composeBlock(c: BlockContext): BlockPlan {
-  const plan: BlockPlan = { ground: '', streets: [], edges: [], lots: [], features: [], trees: [], worn: !!c.worn, scaffold: !!c.scaffold };
+  const plan: BlockPlan = { ground: '', streets: [], edges: [], lots: [], features: [], trees: [], dressing: [], worn: !!c.worn, scaffold: !!c.scaffold };
   const st = streetFor(c.tier);
   const grid = c.tier >= 5;
   const x = c.x ?? 0, y = c.y ?? 0;
@@ -475,6 +507,7 @@ export function composeBlock(c: BlockContext): BlockPlan {
   plan.ground = groundFor(c, L.yard);
   if (L.kind === 'civic' || L.kind === 'industry') {
     groundsBlock(c, plan, L, ux0, uy0, ux1, uy1, mx1, my1, grid);
+    plan.dressing = dressingOf(c, plan);
     return plan;
   }
   // Varied city blocks: each column and row is a recursive cut of the usable area, and each gap is a 1 px alley or a 2 px
@@ -537,6 +570,7 @@ export function composeBlock(c: BlockContext): BlockPlan {
       if (form && look?.big && c.tier >= 2) plan.trees.push({ x: x + w - 3, y: y + 1, size: 2 }); // big gardens have a big tree
       if ((kind === 'house' || kind === 'apartment' || kind === 'park') && c.tier >= 2 && (vh & 3) !== 0) plan.trees.push({ x: x + 1 + (vh % Math.max(1, w - 2)), y: y + 2, size: ((vh >> 3) % 3) as 0 | 1 | 2 });
     }
+  plan.dressing = dressingOf(c, plan);
   if (L.kind === 'park') for (let t = 0; t < 5; t++) {
     const th = hash3(c.h, t, 43);
     plan.trees.push({ x: ux0 + (th % Math.max(1, W)), y: uy0 + ((th >> 8) % Math.max(1, H)), size: ((th >> 16) % 3) as 0 | 1 | 2 });
@@ -555,6 +589,42 @@ export function composeBlock(c: BlockContext): BlockPlan {
   }
   return plan;
 }
+
+/**
+ * Style pass layer 3b: the block's street dressing. Each kind of its era group is placed with its hash gate on one of the
+ * block's own streets, down the street's centre line (clear of the lots on both sides), at most one per kind, never touching another dressing piece,
+ * and never more than 30 % of a street's length. Hash only: no sim.rng.
+ */
+function dressingOf(c: BlockContext, plan: BlockPlan): Dress[] {
+  const out: Dress[] = [];
+  if (!plan.streets.length) return out;
+  const kinds = DRESS_BY_GROUP[c.group ?? 'wild'];
+  const used = new Map<number, number>();
+  const hit = (a: Rect, b: Rect) => a.x < b.x + b.w + 1 && b.x < a.x + a.w + 1 && a.y < b.y + b.h + 1 && b.y < a.y + a.h + 1;
+  kinds.forEach(({ kind, p }, k) => {
+    if (rnd(c, 900 + k) >= p) return;
+    const first = Math.floor(rnd(c, 910 + k) * plan.streets.length);
+    const along = DRESS_ALONG[kind];
+    // the hashed street, or the next one that has room for it (the 30 % cap and the gap to other dressing)
+    for (let off = 0; off < plan.streets.length; off++) {
+      const si = (first + off) % plan.streets.length;
+      const s = plan.streets[si];
+      const vert = s.axis ? s.axis === 'v' : s.h > s.w;
+      const len = vert ? s.h : s.w;
+      if (len < along + 2 || ((used.get(si) ?? 0) + along) / len > 0.3) continue;
+      const start = Math.floor(rnd(c, 920 + k) * (len - along));
+      const d: Dress = vert
+        ? { x: s.x + (s.w >> 1), y: s.y + start, w: 1, h: along, kind, id: `dress.${kind}.${c.group ?? 'wild'}`, street: si }
+        : { x: s.x + start, y: s.y + (s.h >> 1), w: along, h: 1, kind, id: `dress.${kind}.${c.group ?? 'wild'}`, street: si };
+      if (out.some((o) => hit(o, d))) continue;
+      out.push(d);
+      used.set(si, (used.get(si) ?? 0) + along);
+      return;
+    }
+  });
+  return out;
+}
+type Rect = { x: number; y: number; w: number; h: number };
 
 /**
  * Varied city blocks: `total` px cut into `n` pieces by a recursive split (each cut takes 35–65 % of what is left). A cut

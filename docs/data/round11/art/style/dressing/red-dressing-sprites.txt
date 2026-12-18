@@ -1,0 +1,48 @@
+
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/dressing.test.ts (4 tests | 1 failed) 36ms
+   ❯ street dressing sprites: the registry (1)
+     × holds the 12 dressing sprites of the group table (non-vacuous) 27ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/dressing.test.ts > street dressing sprites: the registry > holds the 12 dressing sprites of the group table (non-vacuous)
+AssertionError: expected [] to deeply equal [ 'dress.banner.medieval', …(11) ]
+
+- Expected
++ Received
+
+- [
+-   "dress.banner.medieval",
+-   "dress.fence.farmland",
+-   "dress.lamp.industrial",
+-   "dress.lamp.modern",
+-   "dress.paving.classical",
+-   "dress.paving.medieval",
+-   "dress.planter.digital",
+-   "dress.planter.future",
+-   "dress.planter.modern",
+-   "dress.sign.digital",
+-   "dress.sign.modern",
+-   "dress.solar.digital",
+- ]
++ []
+
+ ❯ tests/rendering/dressing.test.ts:36:17
+     34| describe('street dressing sprites: the registry', () => {
+     35|   it('holds the 12 dressing sprites of the group table (non-vacuous)',…
+     36|     expect(ids).toEqual(EXPECTED);
+       |                 ^
+     37|   });
+     38| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  06:56:39
+   Duration  1.11s (import 60%, transform 32%, tests 5%, worker 2%)
+
+EXIT 1

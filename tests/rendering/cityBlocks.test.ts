@@ -698,3 +698,97 @@ describe('varied city blocks: lots', () => {
     expect(checked).toBeGreaterThan(100);
   });
 });
+
+// Style pass layer 3b: era street dressing. Dressing is a plan of small sprites on the block's own streets, chosen by the
+// tile hash and the era group only (never sim.rng).
+describe('street dressing (style pass layer 3b)', () => {
+  const GROUPS = ['wild', 'farmland', 'classical', 'medieval', 'industrial', 'modern', 'digital', 'future'] as const;
+  const DRESS_TYPES = [B.HOUSE, B.MARKET];
+  /** Every (type, tier, hash) block the group rate is measured over: 2 types x 8 tiers x 200 hashes. */
+  const sweep = (group: (typeof GROUPS)[number], fn: (p: ReturnType<typeof composeBlock>, key: string) => void) => {
+    for (const b of DRESS_TYPES) for (let tier = 0; tier <= 7; tier++) for (let k = 0; k < 200; k++) {
+      fn(composeBlock(ctx({ b, tier, group, h: k * 7919 + 3 })), `${b}/${tier}/${k}`);
+    }
+  };
+  const KINDS_BY_GROUP: Record<string, string[]> = {
+    farmland: ['fence'], classical: ['paving'], medieval: ['banner', 'paving'], industrial: ['lamp'],
+    modern: ['lamp', 'sign', 'planter'], digital: ['sign', 'planter', 'solar'], future: ['planter'],
+  };
+
+  it('wild land has no dressing, for any block and hash', () => {
+    let n = 0;
+    sweep('wild', (p) => { n += (p.dressing ?? []).length; });
+    expect(n).toBe(0);
+  });
+
+  it('each group yields its dressing kinds in at least 50 % of blocks (200 hashes, every tier)', () => {
+    for (const [group, kinds] of Object.entries(KINDS_BY_GROUP)) for (const kind of kinds) {
+      let blocks = 0, hit = 0;
+      sweep(group as (typeof GROUPS)[number], (p) => { blocks++; if ((p.dressing ?? []).some((d) => d.kind === kind)) hit++; });
+      expect(hit / blocks, `${group} ${kind}`).toBeGreaterThanOrEqual(0.5);
+    }
+  });
+
+  it('a group shows only its own kinds, and every dress id names its kind and group', () => {
+    for (const [group, kinds] of Object.entries(KINDS_BY_GROUP)) {
+      const seen = new Set<string>();
+      sweep(group as (typeof GROUPS)[number], (p) => { for (const d of p.dressing ?? []) { seen.add(d.kind); expect(d.id).toBe(`dress.${d.kind}.${group}`); } });
+      expect([...seen].sort(), group).toEqual([...kinds].sort());
+    }
+  });
+
+  it('dressing sits on a street, never on a lot, never touches one (1 px clear), and never on a quay', () => {
+    let checked = 0;
+    for (const group of GROUPS) sweep(group, (p, key) => {
+      for (const d of p.dressing ?? []) {
+        checked++;
+        const s = p.streets[d.street];
+        expect(s, `${key} street index`).toBeDefined();
+        expect(d.x >= s.x && d.y >= s.y && d.x + d.w <= s.x + s.w && d.y + d.h <= s.y + s.h, `${key} ${JSON.stringify(d)} outside its street`).toBe(true);
+        for (const l of p.lots) expect(overlap(d, l, 1), `${key} ${JSON.stringify(d)} touches lot ${JSON.stringify(l)}`).toBe(false);
+        for (const e of p.edges) if (e.kind === 'quay') {
+          const quay = e.side === 0 ? { x: 30, y: 0, w: 2, h: 32 } : e.side === 1 ? { x: 0, y: 30, w: 32, h: 2 } : e.side === 2 ? { x: 0, y: 0, w: 2, h: 32 } : { x: 0, y: 0, w: 32, h: 2 };
+          expect(overlap(d, quay), `${key} on a quay`).toBe(false);
+        }
+      }
+    });
+    expect(checked).toBeGreaterThan(500);
+  });
+
+  it('dressing covers at most 30 % of each street it is on', () => {
+    for (const group of GROUPS) sweep(group, (p, key) => {
+      const used = new Map<number, number>();
+      for (const d of p.dressing ?? []) {
+        const s = p.streets[d.street];
+        const along = s.axis === 'h' ? d.w : d.h;
+        used.set(d.street, (used.get(d.street) ?? 0) + along);
+      }
+      for (const [si, px] of used) {
+        const s = p.streets[si];
+        const len = s.axis === 'h' ? s.w : s.h;
+        expect(px / len, `${key} street ${si}`).toBeLessThanOrEqual(0.3);
+      }
+    });
+  });
+
+  it('dressing items do not overlap one another', () => {
+    for (const group of GROUPS) sweep(group, (p, key) => {
+      const d = p.dressing ?? [];
+      for (let a = 0; a < d.length; a++) for (let b = a + 1; b < d.length; b++) expect(overlap(d[a], d[b]), `${key} ${a}/${b}`).toBe(false);
+    });
+  });
+
+  it('dressing is deterministic, and a group change changes the block signature (so the plan is re-composed)', () => {
+    expect(composeBlock(ctx({ group: 'modern', h: 77 }))).toEqual(composeBlock(ctx({ group: 'modern', h: 77 })));
+    expect(blockSignature(ctx({ group: 'modern' }))).not.toBe(blockSignature(ctx({ group: 'industrial' })));
+  });
+
+  it('the street and lot plans do not change with the group (dressing is an extra list only)', () => {
+    for (const b of DRESS_TYPES) for (let tier = 0; tier <= 7; tier++) for (let k = 0; k < 20; k++) {
+      const base = composeBlock(ctx({ b, tier, h: k * 7919 + 3 }));
+      const dressed = composeBlock(ctx({ b, tier, h: k * 7919 + 3, group: 'modern' }));
+      expect(dressed.streets).toEqual(base.streets);
+      expect(dressed.lots).toEqual(base.lots);
+    }
+  });
+});
