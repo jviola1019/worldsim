@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { ALL_SPRITES } from '../../src/rendering/art/index';
 import { PALETTE, RAMPS, SHADOW_SOFT_KEY, castShadowLen, outlineKeys } from '../../src/rendering/art/palette';
-import { VEG_FACES } from '../../src/rendering/art/vegetation';
+import { VEG_FACES, type VegFace } from '../../src/rendering/art/vegetation';
 import type { SpriteDef } from '../../src/rendering/art/types';
 
 const ids = Object.keys(ALL_SPRITES).filter((id) => id.startsWith('veg.')).sort();
@@ -31,15 +31,20 @@ function bodyBox(rows: string[]): { x0: number; x1: number; y0: number; y1: numb
   return { x0, x1, y0, y1, height: y1 - y0 + 1 };
 }
 
-/** The face declarations name real ramp steps: lit one step up, dark one step down, and the face at step 1 or more. */
+/**
+ * The face declarations name real ramp steps: lit one step up, dark one step down, the face at step 2 or 3 (so the dark step
+ * is step 1 or more, never the outline ramp[0], ruling d). Fix round 1 (I1).
+ */
 function declarationProblems(id: string): string[] {
   const out: string[] = [];
+  const outline = outlineKeys();
   for (const [face, lit, dark] of VEG_FACES[id] ?? []) {
     const r = rampOf(face);
     if (!r) { out.push(`${id}: face ${face} is in no ramp`); continue; }
-    if (r.i < 1 || r.i > 3) out.push(`${id}: face ${face} is step ${r.i}, not 1 to 3`);
+    if (r.i < 2 || r.i > 3) out.push(`${id}: face ${face} is step ${r.i}, not 2 or 3`);
     if (hexOf(lit) !== r.ramp[r.i + 1]) out.push(`${id}: lit ${lit} is not one step above face ${face}`);
     if (hexOf(dark) !== r.ramp[r.i - 1]) out.push(`${id}: dark ${dark} is not one step below face ${face}`);
+    if (outline.has(dark)) out.push(`${id}: dark ${dark} of face ${face} is the outline shade`);
   }
   return out;
 }
@@ -52,7 +57,9 @@ function declarationProblems(id: string): string[] {
 function paintProblems(id: string, def: SpriteDef, faces: readonly (readonly string[])[]): string[] {
   const rows = def.frames[0];
   const cell = (y: number, x: number) => (y >= 0 && y < rows.length ? rows[y][x] ?? '.' : '.');
-  const lits = new Set(faces.map((f) => f[1])), darks = new Set(faces.map((f) => f[2]));
+  // Fix round 1 (I2): the dark edge must be a non-outline dark step; the outline is not a shading step.
+  const outline = outlineKeys();
+  const lits = new Set(faces.map((f) => f[1])), darks = new Set(faces.map((f) => f[2]).filter((k) => !outline.has(k)));
   let lightEdge = false, darkEdge = false;
   rows.forEach((r, y) => [...r].forEach((c, x) => {
     if (lits.has(c) && (cell(y - 1, x) !== c || cell(y, x - 1) !== c)) lightEdge = true;
@@ -130,6 +137,18 @@ describe('vegetation: the checks themselves can fail (non-vacuity guard)', () =>
   it('a canopy with no lit or dark step fails the paint check', () => {
     const def = { w: 3, h: 3, frames: [['iii', 'iii', 'iii']] } as SpriteDef;
     expect(paintProblems('synthetic', def, [['i', 'j', 'h']]).length).toBe(2);
+  });
+  it('a sprite whose only bottom-right edge is the outline shade fails the paint check (fix round 1, I2)', () => {
+    const def = { w: 2, h: 2, frames: [['jj', 'jh']] } as SpriteDef;
+    expect(paintProblems('synthetic', def, [['i', 'j', 'h']]).join(' ')).toMatch(/no dark step/);
+  });
+  it('a face at ramp step 1 with the outline as its dark step fails the declaration check (fix round 1, I1)', () => {
+    expect(declarationProblems('veg.pine.0').length).toBe(0);
+    const bad = { 'synthetic': [['i', 'j', 'h']] } as Record<string, readonly VegFace[]>;
+    const saved = VEG_FACES['veg.pine.0'];
+    (VEG_FACES as Record<string, readonly VegFace[]>)['veg.pine.0'] = bad.synthetic;
+    try { expect(declarationProblems('veg.pine.0').join(' ')).toMatch(/not 2 or 3.*outline shade|outline shade/); }
+    finally { (VEG_FACES as Record<string, readonly VegFace[]>)['veg.pine.0'] = saved; }
   });
   it('a cast four px too long for a 4-row body fails the cast check', () => {
     const body = (x: number, y: number) => x >= 0 && x <= 3 && y >= 0 && y <= 3;

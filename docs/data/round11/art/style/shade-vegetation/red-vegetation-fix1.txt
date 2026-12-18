@@ -1,0 +1,112 @@
+﻿
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/vegetation.test.ts (10 tests | 3 failed) 39ms
+   ❯ vegetation: every vegetation sprite is in the declared set (style pass layer 1b, slice 4) (2)
+     × every face declaration names the real ramp step: lit one above, dark one below, the face at step 1 to 3 14ms
+   ❯ vegetation: hand shading, light from the top left (1)
+     × every vegetation sprite paints each declared face with a lit top-left edge and a dark bottom-right edge 4ms
+   ❯ vegetation: the checks themselves can fail (non-vacuity guard) (5)
+     × a face at ramp step 1 with the outline as its dark step fails the declaration check (fix round 1, I1) 2ms
+node.exe : 
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/vegetation.test.ts > vegetation: every vegetation sprite is in the declared set (style pass 
+layer 1b, slice 4) > every face declaration names the real ramp step: lit one above, dark one below, the face at step 
+1 to 3
+AssertionError: expected [ …(22) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "veg.alien.0: face P is step 1, not 2 or 3",
++   "veg.alien.0: dark p of face P is the outline shade",
++   "veg.alien.1: face P is step 1, not 2 or 3",
++   "veg.alien.1: dark p of face P is the outline shade",
++   "veg.alien.2: face P is step 1, not 2 or 3",
++   "veg.alien.2: dark p of face P is the outline shade",
++   "veg.corrupt.0: face P is step 1, not 2 or 3",
++   "veg.corrupt.0: dark p of face P is the outline shade",
++   "veg.mangrove.0: face i is step 1, not 2 or 3",
++   "veg.mangrove.0: dark h of face i is the outline shade",
++   "veg.pine.0: face i is step 1, not 2 or 3",
++   "veg.pine.0: dark h of face i is the outline shade",
++   "veg.pine.1: face i is step 1, not 2 or 3",
++   "veg.pine.1: dark h of face i is the outline shade",
++   "veg.pine.2: face i is step 1, not 2 or 3",
++   "veg.pine.2: dark h of face i is the outline shade",
++   "veg.reeds.0: face X is step 1, not 2 or 3",
++   "veg.reeds.0: dark ʂ of face X is the outline shade",
++   "veg.snowpine.0: face i is step 1, not 2 or 3",
++   "veg.snowpine.0: dark h of face i is the outline shade",
++   "veg.snowpine.1: face i is step 1, not 2 or 3",
++   "veg.snowpine.1: dark h of face i is the outline shade",
++ ]
+
+ ❯ tests/rendering/vegetation.test.ts:113:46
+    111|   });
+    112|   it('every face declaration names the real ramp step: lit one above, …
+    113|     expect(ids.flatMap(declarationProblems)).toEqual([]);
+       |                                              ^
+    114|   });
+    115| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/rendering/vegetation.test.ts > vegetation: hand shading, light from the top left > every vegetation 
+sprite paints each declared face with a lit top-left edge and a dark bottom-right edge
+AssertionError: expected [ …(2) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "veg.corrupt.0: no dark step on a bottom-right facing edge",
++   "veg.reeds.0: no dark step on a bottom-right facing edge",
++ ]
+
+ ❯ tests/rendering/vegetation.test.ts:120:22
+    118|   it('every vegetation sprite paints each declared face with a lit top…
+    119|     const problems = ids.flatMap((id) => paintProblems(id, defOf(id), …
+    120|     expect(problems).toEqual([]);
+       |                      ^
+    121|   });
+    122| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/rendering/vegetation.test.ts > vegetation: the checks themselves can fail (non-vacuity guard) > a face at 
+ramp step 1 with the outline as its dark step fails the declaration check (fix round 1, I1)
+AssertionError: expected 2 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 2
+
+ ❯ tests/rendering/vegetation.test.ts:146:54
+    144|   });
+    145|   it('a face at ramp step 1 with the outline as its dark step fails th…
+    146|     expect(declarationProblems('veg.pine.0').length).toBe(0);
+       |                                                      ^
+    147|     const bad = { 'synthetic': [['i', 'j', 'h']] } as Record<string, r…
+    148|     const saved = VEG_FACES['veg.pine.0'];
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 7 passed (10)
+   Start at  22:09:20
+   Duration  1.05s (import 58%, transform 34%, tests 6%, worker 2%)
+

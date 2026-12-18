@@ -52,8 +52,8 @@ Round 11, Foundations. This page is the rule set for every pixel-art sprite and 
   step above its face), a dark step on its bottom-right edge (one step below), a contact row on the ground line, and a round
   see-through cast: a dithered `SHADOW_SOFT_KEY` ellipse that reaches `castShadowLen(bodyHeight)` px down and right of the body.
   The sprite grows by that length and keeps its anchor. The faces are declared in `VEG_FACES` (`art/vegetation.ts`), and the
-  tests are in `tests/rendering/vegetation.test.ts`. A face at ramp step 1 (the pines and mangrove) has its outline key as its
-  dark step, the one exception to the rule that the dark step is not the outline.
+  tests are in `tests/rendering/vegetation.test.ts`. Every declared face sits at ramp step 2 or 3, so its dark step is step 1 or more;
+  the outline is never a dark step (ruling d, fix round 1: no exception).
 - **Air objects** (birds, flags, lamps raised high, kites) get a soft ground shadow. It is a flat, dark ellipse below the object. It is not a hard offset.
 - Do not use blur or gradients. Shade with ramp steps only.
 
