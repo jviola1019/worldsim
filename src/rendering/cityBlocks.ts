@@ -626,20 +626,26 @@ function dressingOf(c: BlockContext, plan: BlockPlan): Dress[] {
   });
   return out;
 }
+/** Body width per dressing id (the sprites are fixed; computed once). */
+const BODY_W = new Map<string, number>();
+/** Rows the body rises above its anchor row, per dressing id (the tallest frame; computed once). */
+const BODY_RISE = new Map<string, number>();
 /**
  * Fix round 2: the body (every opaque cell but the soft cast) as the atlas draws it must lie inside the street across its
  * full width and on the street at its bottom two rows. The cast may fall past the street edge (see-through; buildings draw
- * after it). Upward overhang into the block behind (north) is allowed. A kind that does not fit a street is skipped there.
+ * after it). Fix round 3 (final review I2): the body must also stay inside this block's top edge (no pixel above row 0),
+ * because the block to the north draws first and an upward overhang would paint over its lots. A kind that does not fit
+ * a street is skipped there.
  */
-/** Body width per dressing id (the sprites are fixed; computed once). */
-const BODY_W = new Map<string, number>();
 function dressFits(d: Dress, s: StreetSeg): boolean {
   const def = DRESSING_SPRITES[d.id];
   const ax = d.x + (d.w > 1 ? d.w >> 1 : 0), ay = d.y + (d.h > 1 ? d.h - 1 : 0);
   const left = ax - (def.ax ?? Math.floor(def.w / 2)), bottom = ay; // the body's bottom row is its anchor row
   let bw = BODY_W.get(d.id);
   if (bw === undefined) BODY_W.set(d.id, (bw = Math.max(0, ...def.frames[0].map((r) => [...r].reduce((m, c, x) => (c !== '.' && c !== SHADOW_SOFT_KEY ? x + 1 : m), 0)))));
-  return left >= s.x && left + bw <= s.x + s.w && bottom - 1 >= s.y && bottom < s.y + s.h;
+  let rise = BODY_RISE.get(d.id);
+  if (rise === undefined) BODY_RISE.set(d.id, (rise = Math.max(...def.frames.map((f) => (def.ay ?? def.h - 1) - f.findIndex((r) => [...r].some((c) => c !== '.' && c !== SHADOW_SOFT_KEY))))));
+  return left >= s.x && left + bw <= s.x + s.w && bottom - 1 >= s.y && bottom < s.y + s.h && bottom - rise >= 0;
 }
 type Rect = { x: number; y: number; w: number; h: number };
 

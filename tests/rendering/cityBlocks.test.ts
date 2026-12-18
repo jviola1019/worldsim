@@ -827,7 +827,7 @@ describe('street dressing fits its street (style pass layer 3b, fix round 2)', (
         if (left < s.x || left + bw > s.x + s.w) bad.push(`${tag}: body width outside the street`);
         for (const y of [top + (def.ay ?? def.h - 1) - 1, top + (def.ay ?? def.h - 1)])
           if (y < s.y || y >= s.y + s.h) bad.push(`${tag}: bottom row ${y} outside the street`);
-        // the bottom two rows never touch a lot (upward overhang into the block behind is allowed)
+        // the bottom two rows never touch a lot (the body never rises above this block: the next test)
         for (const l of plan.lots)
           for (let r = rows.length - 2; r < rows.length; r++) for (let c = 0; c < bw; c++) {
             const ch = rows[r]?.[c];
@@ -840,5 +840,35 @@ describe('street dressing fits its street (style pass layer 3b, fix round 2)', (
     expect(placed).toBeGreaterThan(300);
     expect(bad.slice(0, 10)).toEqual([]);
     expect(bad.length).toBe(0);
+  });
+
+  it('no dressing body rises above its own block, so it never paints a north block whose east street is skipped', () => {
+    // the north block N skips its east street (superblock, tiers 5+). This block B keeps its own east street because its
+    // east neighbour is low, so B's east-street dressing sits at the block top and could rise into N's east-most lot column.
+    const ring = (tier: number[]) => ({ tier, road: Array<number>(8).fill(0) });
+    const rise = (id: string) => {
+      const def = DRESSING_SPRITES[id];
+      return Math.max(...def.frames.map((f) => (def.ay ?? def.h - 1) - f.findIndex((r) => [...r].some((c) => c !== '.' && c !== SHADOW_SOFT_KEY))));
+    };
+    let skipCases = 0, east = 0;
+    const bad: string[] = [];
+    for (const tier of [5, 6, 7]) for (let x = 0; x < 48; x++) {
+      const n = composeBlock(ctx({ tier, x, y: 0, ring: ring(Array<number>(8).fill(tier)) }));
+      if (n.streets.some((s) => s.axis === 'v')) continue; // N keeps its east street: nothing to paint over
+      skipCases++;
+      for (let k = 0; k < 200; k++) {
+        const b = composeBlock(ctx({ tier, x, y: 1, h: k * 7919 + 3, group: GROUPS[(k + tier) % 8], ring: ring([3, ...Array<number>(7).fill(tier)]) }));
+        for (const d of b.dressing) {
+          if (b.streets[d.street].axis !== 'v') continue;
+          east++;
+          const ay = d.y + (d.h > 1 ? d.h - 1 : 0); // the anchor row (dressFits and the atlas use the same anchor)
+          const top = ay - rise(d.id);
+          if (top < 0) bad.push(`${d.id} at ${d.x},${d.y} (tier ${tier}, x ${x}, h ${k}) rises to ${top}`);
+        }
+      }
+    }
+    expect(skipCases).toBeGreaterThan(0);
+    expect(east).toBeGreaterThan(0);
+    expect(bad.slice(0, 10)).toEqual([]);
   });
 });
