@@ -283,7 +283,9 @@ describe('close-up city lot sprites', () => {
 });
 
 // ---- Style pass layer 1b, slice 1 (housing): hand shading per sprite, and the contact band
-import { RAMPS, SHADOW_KEY as HARD_KEY, SHADOW_SOFT_KEY as SOFT_KEY, outlineKeys as outlineSet } from '../../src/rendering/art/palette';
+import { RAMPS, SHADOW_SOFT_KEY as SOFT_KEY, outlineKeys as outlineSet } from '../../src/rendering/art/palette';
+/** The hard 2 px key of layers 1b-1 to 1b-3, removed in slice 4: no sprite may use it (it is not a palette key). */
+const HARD_KEY = 'Ω';
 import { HOUSING_SPECS } from '../../src/rendering/art/close_housing';
 import type { SpriteDef as Def } from '../../src/rendering/art/types';
 

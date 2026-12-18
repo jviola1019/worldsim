@@ -112,13 +112,10 @@ export const PALETTE: Readonly<Record<string, string>> = {
   'ω': '#0a2040', // was x
   'Δ': '#2b6cb0', // was y
   'Λ': '#5ab8ea', // was z
-  // close-tier hard shadow (art part 1): the slate ramp's second step, a dark cool tone that is not any ramp's darkest
-  // shade (so it is not an outline colour). Only close sprites use it.
-  'Ω': '#34445a',
   // see-through soft shadow (style pass layer 1b): the same cool tone, drawn at KEY_ALPHA so the ground shows through.
   [SHADOW_SOFT_KEY]: '#34445a',
   // art part 1 (housing) materials: one key per ramp shade (RAMPS in this file). The darkest shade of each ramp is its
-  // outline key (outlineKeys) and is a Greek capital. Slate's second shade is SHADOW_KEY, so slate uses shades 2 to 4.
+  // outline key (outlineKeys) and is a Greek capital. Slate uses shades 2 to 4 (its keys are Θ, _, ~, @, ɑ).
   'Σ': '#4f4538', // stone 0 (outline)
   'Φ': '#5e4319', // thatch 0 (outline)
   '&': '#8f6b2b', // thatch 1
@@ -266,9 +263,6 @@ export const RAMPS: Readonly<Record<Material, readonly string[]>> = {
   ocean: ['#0a1d3e', '#0f2c58', '#143864', '#21568f', '#3584c4'],
 };
 
-/** The close-tier hard shadow key (style bible §2): a 2-px shadow down-right, drawn only by close sprites. */
-export const SHADOW_KEY = 'Ω';
-
 /** Alpha of a palette key (0-1). Keys not listed are opaque. Only SHADOW_SOFT_KEY is see-through. */
 export const KEY_ALPHA: Readonly<Record<string, number>> = { [SHADOW_SOFT_KEY]: 0.5 };
 
@@ -284,7 +278,7 @@ export function castShadowLen(heightPx: number): number {
 
 /**
  * Palette keys whose colour is the darkest shade of a material ramp (style bible §6). They are the only keys a close
- * sprite may use on its silhouette edge, and the shadow keys of its 2-px hard shadow. Keys with no palette letter are absent.
+ * sprite may use on its silhouette edge. Keys with no palette letter are absent.
  */
 export function outlineKeys(): ReadonlySet<string> {
   const darkest = new Set(Object.values(RAMPS).map((r) => r[0].toLowerCase()));

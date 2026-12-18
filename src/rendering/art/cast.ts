@@ -1,6 +1,6 @@
 /**
- * The see-through cast of a close sprite (style pass layer 1b), shared by every family. The hard 2 px cast stays in
- * close_housing.ts (`cast`) until the industry and terrain slices drop it.
+ * The see-through cast of a close sprite (style pass layer 1b), shared by every family. The hard 2 px cast was removed in
+ * slice 4 (SHADOW_KEY is gone from the palette).
  */
 import { castShadowLen, SHADOW_SOFT_KEY } from './palette';
 

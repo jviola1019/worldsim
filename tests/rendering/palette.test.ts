@@ -284,7 +284,7 @@ describe('style pass layer 1: a brighter palette', () => {
 });
 
 // ---- Style pass layer 1b, slice 1 (housing): the see-through soft cast, its length by height, and its alpha
-import { castShadowLen, SHADOW_SOFT_KEY, SHADOW_KEY, KEY_ALPHA, outlineKeys } from '../../src/rendering/art/palette';
+import { castShadowLen, SHADOW_SOFT_KEY, KEY_ALPHA, outlineKeys } from '../../src/rendering/art/palette';
 import { S as spriteOf } from '../../src/rendering/art/types';
 
 describe('castShadowLen: the cast grows with the body height (style bible §2, layer 1b)', () => {
@@ -302,9 +302,9 @@ describe('castShadowLen: the cast grows with the body height (style bible §2, l
   });
 });
 
-describe('SHADOW_SOFT_KEY: a see-through cast (0 < alpha < 1), distinct from the hard key', () => {
-  it('is a palette key that is not the hard key and is not an outline key', () => {
-    expect(SHADOW_SOFT_KEY).not.toBe(SHADOW_KEY);
+describe('SHADOW_SOFT_KEY: a see-through cast (0 < alpha < 1); the hard 2 px key is removed', () => {
+  it('is a palette key that is not an outline key, and the removed hard key is not a palette key', () => {
+    expect(PALETTE['Ω']).toBeUndefined();
     expect(PALETTE[SHADOW_SOFT_KEY]).toBeDefined();
     expect(outlineKeys().has(SHADOW_SOFT_KEY)).toBe(false);
   });

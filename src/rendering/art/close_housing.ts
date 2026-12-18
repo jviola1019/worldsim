@@ -23,30 +23,9 @@
  * (`j`) between them, above the contact row. Nothing is mirrored.
  */
 import { S, type SpriteSheet, type SpriteDef } from './types';
-import { SHADOW_KEY } from './palette';
 import { castSoft } from './cast';
 
 export { bodyHeight, castSoft } from './cast';
-
-/**
- * The hard 2 px cast (civic and industry until their slices, style bible §2 before layer 1b): each body cell casts to the body
- * shifted (2, 2), drawn in SHADOW_KEY where the body is not. A body's rows must share one width (`cast` throws otherwise).
- */
-export function cast(body: string[]): string[] {
-  const W = body[0].length, H = body.length;
-  if (body.some((r) => r.length !== W)) throw new Error(`ragged housing body: widths ${body.map((r) => r.length).join(',')}`);
-  const solid = (x: number, y: number) => x >= 0 && y >= 0 && x < W && y < H && body[y][x] !== '.';
-  const rows: string[] = [];
-  for (let y = 0; y < H + 2; y++) {
-    let r = '';
-    for (let x = 0; x < W + 2; x++) {
-      if (solid(x, y)) r += body[y][x];
-      else r += solid(x - 2, y - 2) ? SHADOW_KEY : '.';
-    }
-    rows.push(r);
-  }
-  return rows;
-}
 
 /** One housing sprite: the hand-drawn body plus its see-through cast. */
 function housing(body: string[]): SpriteDef {

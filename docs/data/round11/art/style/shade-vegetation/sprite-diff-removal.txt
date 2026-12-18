@@ -1,0 +1,69 @@
+command: node diff-sprites.mjs base-sprites.json rm-sprites.json (base = e22f6d2; head = after the SHADOW_KEY removal)
+base ids 1217, head ids 1217
+added: none
+removed: none
+pixel-changed ids: 30
+by family: {"veg.acacia":1,"veg.alien":3,"veg.birch":1,"veg.bush":2,"veg.cactus":2,"veg.corrupt":1,"veg.crystal":1,"veg.deadtree":1,"veg.flowers":1,"veg.jungle":3,"veg.mangrove":1,"veg.oak":3,"veg.palm":2,"veg.pine":3,"veg.reeds":1,"veg.shrub_dry":1,"veg.snowpine":2,"veg.stump":1}
+size-changed ids: 30
+--- pixel-changed ids ---
+veg.acacia.0
+veg.alien.0
+veg.alien.1
+veg.alien.2
+veg.birch.0
+veg.bush.0
+veg.bush.1
+veg.cactus.0
+veg.cactus.1
+veg.corrupt.0
+veg.crystal.0
+veg.deadtree.0
+veg.flowers.0
+veg.jungle.0
+veg.jungle.1
+veg.jungle.2
+veg.mangrove.0
+veg.oak.0
+veg.oak.1
+veg.oak.2
+veg.palm.0
+veg.palm.1
+veg.pine.0
+veg.pine.1
+veg.pine.2
+veg.reeds.0
+veg.shrub_dry.0
+veg.snowpine.0
+veg.snowpine.1
+veg.stump.0
+--- size-changed ids ---
+veg.acacia.0 8x9->10x11
+veg.alien.0 6x9->8x11
+veg.alien.1 5x10->7x12
+veg.alien.2 7x8->9x10
+veg.birch.0 6x11->8x13
+veg.bush.0 6x5->8x7
+veg.bush.1 6x5->8x7
+veg.cactus.0 6x9->8x11
+veg.cactus.1 5x6->7x8
+veg.corrupt.0 7x11->9x13
+veg.crystal.0 7x9->9x11
+veg.deadtree.0 7x10->9x12
+veg.flowers.0 5x3->7x5
+veg.jungle.0 8x12->10x14
+veg.jungle.1 8x11->10x13
+veg.jungle.2 8x11->10x13
+veg.mangrove.0 8x10->10x12
+veg.oak.0 8x10->10x12
+veg.oak.1 7x9->9x11
+veg.oak.2 8x11->10x13
+veg.palm.0 7x11->9x13
+veg.palm.1 7x9->9x11
+veg.pine.0 7x12->9x14
+veg.pine.1 7x11->9x13
+veg.pine.2 5x10->7x12
+veg.reeds.0 5x7->7x9
+veg.shrub_dry.0 6x5->8x7
+veg.snowpine.0 7x12->9x14
+veg.snowpine.1 5x10->7x12
+veg.stump.0 5x4->7x6

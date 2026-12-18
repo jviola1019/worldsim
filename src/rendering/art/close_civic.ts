@@ -18,7 +18,7 @@
  */
 import { S, type SpriteDef, type SpriteSheet } from './types';
 import { bodyHeight, castSoft } from './cast';
-import { castShadowLen, luminanceOf, outlineKeys, PALETTE, RAMPS, SHADOW_KEY, SHADOW_SOFT_KEY } from './palette';
+import { castShadowLen, luminanceOf, outlineKeys, PALETTE, RAMPS, SHADOW_SOFT_KEY } from './palette';
 import { BUILDINGS } from '../../civilizations/buildings';
 import { B, type BuildingKey } from '../../civilizations/buildingTypes';
 import { OUTDOOR_FULL } from '../cityBlocks';
@@ -28,7 +28,7 @@ export interface Mat { o: string; w: string; l: string; d?: string; g: string }
 
 /**
  * The shaded civic materials (layer 1b): w is the wall, l one step above it (lit), d one step below it (shade), o the darkest.
- * Slate's step 1 is SHADOW_KEY (Ω), so the slate wall is step 3 and its shade step 2.
+ * Slate's step 1 is its own shade (not a key any sprite draws), so the slate wall is step 3 and its shade step 2.
  */
 const SH_BRICK: Mat = { o: 'Γ', w: '<', l: '>', d: '=', g: ')' };
 const SH_CONCRETE: Mat = { o: 'Π', w: ']', l: '{', d: '[', g: ')' };
@@ -209,7 +209,7 @@ function contactBand(body0: string[]): string[] {
 /** The ramp and step of a palette key (the first ramp that holds its colour), or null. */
 function rampStep(key: string): { ramp: string; i: number } | null {
   const hex = PALETTE[key]?.toLowerCase();
-  if (!hex || key === SHADOW_KEY || key === SHADOW_SOFT_KEY) return null;
+  if (!hex || key === SHADOW_SOFT_KEY) return null;
   for (const [ramp, colours] of Object.entries(RAMPS)) {
     const i = colours.indexOf(hex);
     if (i >= 0) return { ramp, i };

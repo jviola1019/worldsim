@@ -594,7 +594,7 @@ function hydro(): Built {
 }
 
 
-/** One type's faces across its tiers. Every row must be the same width: a ragged body is named here, not left to cast(). */
+/** One type's faces across its tiers. Every row must be the same width: a ragged body is named here, not left to castSoft(). */
 function typeFaces(key: string, tiers: number[], make: (t: number) => Built): SpriteSheet {
   return Object.assign({}, ...tiers.map((t) => {
     const { body, door: d, extra } = make(t);

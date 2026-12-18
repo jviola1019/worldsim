@@ -12,7 +12,7 @@ import { BuildingSpriteIndex } from '../../src/rendering/art/select';
 import { ALL_SPRITES } from '../../src/rendering/art/index';
 import { BUILDING_KEYS, B, type BuildingKey } from '../../src/civilizations/buildingTypes';
 import { BUILDINGS } from '../../src/civilizations/buildings';
-import { outlineKeys, PALETTE, SHADOW_KEY, SHADOW_SOFT_KEY } from '../../src/rendering/art/palette';
+import { outlineKeys, PALETTE, SHADOW_SOFT_KEY } from '../../src/rendering/art/palette';
 import { BLOCK, HOME_KINDS, composeBlock, type BlockContext, type BlockPlan, type Lot, type NeighbourKind, type StreetSeg } from '../../src/rendering/cityBlocks';
 import { TileMap } from '../../src/world/tilemap';
 import { CITY_LOT_SPRITES } from '../../src/rendering/art/city_lots';
@@ -133,7 +133,7 @@ describe('closeLotId and closeBuildingId', () => {
 });
 
 /**
- * A 4×4 box (outline 'h', light 'j' inside) with a 2-px hard shadow ('Ω') offset by (dx, dy), on a 7×7 canvas.
+ * A 4×4 box (outline 'h', light 'j' inside) with a 2-px soft shadow (SHADOW_SOFT_KEY) offset by (dx, dy), on a 7×7 canvas.
  * The shadow is drawn only where the box is not.
  */
 function scene(bx: number, by: number, dx: number, dy: number): string[] {
@@ -144,28 +144,28 @@ function scene(bx: number, by: number, dx: number, dy: number): string[] {
       const inBox = x >= bx && x <= bx + 3 && y >= by && y <= by + 3;
       const inShadow = x >= bx + dx && x <= bx + dx + 3 && y >= by + dy && y <= by + dy + 3;
       if (inBox) r += x === bx || x === bx + 3 || y === by || y === by + 3 ? 'h' : 'j';
-      else r += inShadow ? SHADOW_KEY : '.';
+      else r += inShadow ? SHADOW_SOFT_KEY : '.';
     }
     rows.push(r);
   }
   return rows;
 }
 
-/** Renders a canvas: body cells outlined ('h') on their edge and light ('j') inside, shadow cells as SHADOW_KEY. */
+/** Renders a canvas: body cells outlined ('h') on their edge and light ('j') inside, shadow cells as SHADOW_SOFT_KEY. */
 function renderScene(w: number, h: number, body: (x: number, y: number) => boolean, shadow: (x: number, y: number) => boolean): string[] {
   const rows: string[] = [];
   for (let y = 0; y < h; y++) {
     let r = '';
     for (let x = 0; x < w; x++) {
       if (body(x, y)) r += body(x - 1, y) && body(x + 1, y) && body(x, y - 1) && body(x, y + 1) ? 'j' : 'h';
-      else r += shadow(x, y) ? SHADOW_KEY : '.';
+      else r += shadow(x, y) ? SHADOW_SOFT_KEY : '.';
     }
     rows.push(r);
   }
   return rows;
 }
 
-/** The true 2 px hard cast down-right of a body: shadow where the body shifted by (2, 2) is not body. */
+/** The true 2 px cast down-right of a body: shadow where the body shifted by (2, 2) is not body. */
 function castFrom(body: (x: number, y: number) => boolean, w: number, h: number): string[] {
   return renderScene(w, h, body, (x, y) => !body(x, y) && body(x - 2, y - 2));
 }
@@ -196,19 +196,19 @@ describe('lintCloseSprite', () => {
     expect(lint(shadowed).filter((p) => /edge/.test(p))).toEqual([]);
   });
   it('flags a sprite with no shadow', () => {
-    expect(lint(noShadow)).toEqual(expect.arrayContaining([expect.stringMatching(/no 2 px hard shadow/)]));
+    expect(lint(noShadow)).toEqual(expect.arrayContaining([expect.stringMatching(/no soft cast/)]));
   });
   it('flags a bare frame: every frame with a body must carry its cast, even when another frame is shadowed', () => {
     // frame 0 has the 2 px cast; frame 1 is the same body with no shadow (scene with zero offset draws no cast)
-    expect(lint(S([scene(0, 0, 2, 2), scene(0, 0, 0, 0)]))).toEqual(expect.arrayContaining([expect.stringMatching(/2 px cast/)]));
+    expect(lint(S([scene(0, 0, 2, 2), scene(0, 0, 0, 0)]))).toEqual(expect.arrayContaining([expect.stringMatching(/cast/)]));
     expect(lint(S([scene(0, 0, 2, 2), scene(0, 0, 2, 2)]))).toEqual([]);
   });
   it('flags a shadow up or left of the body', () => {
     // the same box with its shadow offset up and left
-    expect(lint(S(scene(2, 2, -2, -2)))).toEqual(expect.arrayContaining([expect.stringMatching(/2 px cast/)]));
+    expect(lint(S(scene(2, 2, -2, -2)))).toEqual(expect.arrayContaining([expect.stringMatching(/cast/)]));
   });
   it('flags a shadow that is not on the right and bottom silhouette', () => {
-    expect(lint(S(scene(0, 0, 2, 0)))).toEqual(expect.arrayContaining([expect.stringMatching(/2 px cast/)]));
+    expect(lint(S(scene(0, 0, 2, 0)))).toEqual(expect.arrayContaining([expect.stringMatching(/cast/)]));
   });
   it('flags a detached shadow: pieces at the body\'s corners, not along its right and bottom sides', () => {
     // a 4×4 body at (0..3, 0..3) with a 2×2 shadow beside its top-right and another beside its bottom-left
@@ -220,8 +220,8 @@ describe('lintCloseSprite', () => {
       'SS.....',
       'SS.....',
       '.......',
-    ].map((r) => r.replace(/S/g, SHADOW_KEY));
-    expect(lint(S(rows))).toEqual(expect.arrayContaining([expect.stringMatching(/2 px cast/)]));
+    ].map((r) => r.replace(/S/g, SHADOW_SOFT_KEY));
+    expect(lint(S(rows))).toEqual(expect.arrayContaining([expect.stringMatching(/cast/)]));
   });
   it('passes a plinth: a bottom row that protrudes 2 px past the rows above, with its true 2 px cast', () => {
     expect(lint(S(castFrom(plinthBody, 8, 8)))).toEqual([]);
@@ -232,10 +232,10 @@ describe('lintCloseSprite', () => {
   it('flags a 1-px-thin shadow along a long edge (coverage under 75 %)', () => {
     const body = (x: number, y: number) => x >= 0 && y >= 0 && x <= 7 && y <= 7;
     const rows = renderScene(10, 10, body, (x, y) => x === 8 && y >= 2 && y <= 7);
-    expect(lint(S(rows))).toEqual(expect.arrayContaining([expect.stringMatching(/2 px cast/)]));
+    expect(lint(S(rows))).toEqual(expect.arrayContaining([expect.stringMatching(/cast/)]));
   });
-  it('flags a shadow 1 px wide', () => {
-    expect(lint(S(scene(0, 0, 1, 1)))).toEqual(expect.arrayContaining([expect.stringMatching(/2 px/)]));
+  it('flags a 4 px cast on a 4-row body: the +-1 tolerance allows 1 to 3 px only', () => {
+    expect(lint(S(scene(0, 0, 4, 4)))).toEqual(expect.arrayContaining([expect.stringMatching(/cast/)]));
   });
   it('flags a sprite over the size limit', () => {
     expect(lint(S(['h'.repeat(17), 'h'.repeat(17)]))).toEqual(expect.arrayContaining([expect.stringMatching(/size/i)]));
@@ -262,8 +262,9 @@ describe('lintCloseSprite', () => {
   });
   it('the palette is the source of the outline keys, and the shadow key is not an outline key', () => {
     for (const k of shade) expect(PALETTE[k]).toBeDefined();
-    expect(PALETTE[SHADOW_KEY]).toBeDefined();
-    expect(shade.has(SHADOW_KEY)).toBe(false);
+    expect(PALETTE[SHADOW_SOFT_KEY]).toBeDefined();
+    expect(shade.has(SHADOW_SOFT_KEY)).toBe(false);
+    expect(PALETTE['Ω']).toBeUndefined(); // the removed hard key is no palette key
   });
 });
 
@@ -583,8 +584,8 @@ describe('new buildings: close art has a front and a back for every tier, and th
       for (const frame of def.frames) {
         // the lowest row with body (not cast) cells; cast cells (hard or soft) are shadow keys and are not body
         let bottom = -1;
-        frame.forEach((row, y) => { if ([...row].some((c) => c !== '.' && c !== SHADOW_KEY && c !== SHADOW_SOFT_KEY)) bottom = y; });
-        [...frame[bottom]].forEach((c) => { if (c !== '.' && c !== SHADOW_KEY && c !== SHADOW_SOFT_KEY && !outline.has(c)) problems.push(`${key}.${t}.${f}: '${c}' on the bottom edge`); });
+        frame.forEach((row, y) => { if ([...row].some((c) => c !== '.' && c !== SHADOW_SOFT_KEY)) bottom = y; });
+        [...frame[bottom]].forEach((c) => { if (c !== '.' && c !== SHADOW_SOFT_KEY && !outline.has(c)) problems.push(`${key}.${t}.${f}: '${c}' on the bottom edge`); });
       }
     }
     expect(problems).toEqual([]);
@@ -594,7 +595,7 @@ describe('new buildings: close art has a front and a back for every tier, and th
 /** Art sub-project 2, slice 4 (Task 11): every food, extraction, industry, energy, military, transport and special type not yet drawn. */
 /** The body's bottom row: the last row with a body cell (the soft cast's shadow rows are not body). */
 function bodyBottom(def: SpriteDef): number {
-  for (let y = def.h - 1; y >= 0; y--) if ([...(def.frames[0][y] ?? '')].some((c) => c !== '.' && c !== SHADOW_KEY && c !== SHADOW_SOFT_KEY)) return y;
+  for (let y = def.h - 1; y >= 0; y--) if ([...(def.frames[0][y] ?? '')].some((c) => c !== '.' && c !== SHADOW_SOFT_KEY)) return y;
   return -1;
 }
 describe('industry, energy, military, transport and special: close art has a front and a back for every tier, and each passes the lint', () => {
@@ -717,8 +718,8 @@ describe('industry, energy, military, transport and special: close art has a fro
       if (!def) continue;
       for (const frame of def.frames) {
         let bottom = -1;
-        frame.forEach((row, y) => { if ([...row].some((c) => c !== '.' && c !== SHADOW_KEY && c !== SHADOW_SOFT_KEY)) bottom = y; });
-        [...frame[bottom]].forEach((c) => { if (c !== '.' && c !== SHADOW_KEY && c !== SHADOW_SOFT_KEY && !outline.has(c)) problems.push(`${key}.${t}.${f}: '${c}' on the bottom edge`); });
+        frame.forEach((row, y) => { if ([...row].some((c) => c !== '.' && c !== SHADOW_SOFT_KEY)) bottom = y; });
+        [...frame[bottom]].forEach((c) => { if (c !== '.' && c !== SHADOW_SOFT_KEY && !outline.has(c)) problems.push(`${key}.${t}.${f}: '${c}' on the bottom edge`); });
       }
     }
     expect(problems).toEqual([]);
@@ -759,13 +760,13 @@ describe('outdoor sprites fill their full-width main lot', () => {
   });
 });
 
-// ---- Style pass layer 1b, slice 1 (housing): the see-through soft cast replaces the hard 2 px cast on housing
+// ---- Style pass layer 1b, slices 1 to 4: the see-through soft cast replaces the hard 2 px cast
 import { SHADOW_SOFT_KEY as SOFT } from '../../src/rendering/art/palette';
 import { castShadowLen } from '../../src/rendering/art/palette';
 
 /** A body (outline 'h', light 'j' inside) with a soft cast of `len` px down-right, on a canvas of (w, h). */
 function softCastFrom(body: (x: number, y: number) => boolean, w: number, h: number, len: number): string[] {
-  return renderScene(w, h, body, (x, y) => !body(x, y) && body(x - len, y - len)).map((row) => row.replace(/Ω/g, SOFT));
+  return renderScene(w, h, body, (x, y) => !body(x, y) && body(x - len, y - len));
 }
 /** A box of `bh` rows (4 wide) and its soft cast of `len` px. */
 const softBox = (bh: number, len: number) => {
@@ -790,14 +791,14 @@ describe('lintCloseSprite: the soft cast (layer 1b): down-right, castShadowLen(b
   it('fails a cast two px longer than the 2 px a 4-row body needs', () => {
     expect(lint(softBox(4, 4))).toEqual(expect.arrayContaining([expect.stringMatching(/soft|cast/)]));
   });
-  it('fails a sprite that mixes the soft key with the hard key', () => {
-    // only the first soft cell becomes hard: the rest of the sprite stays soft, so the mix is what fails
+  it('fails a sprite that still uses the removed hard key (it is not a palette key)', () => {
+    // one soft cell becomes the old hard key 'Ω': the sprite no longer validates
     let done = false;
-    const rows = softBox(4, 2).map((r) => (!done && r.includes(SOFT) ? ((done = true), r.replace(SOFT, SHADOW_KEY)) : r));
-    expect(lint(rows)).toEqual(expect.arrayContaining([expect.stringMatching(/hard/)]));
+    const rows = softBox(4, 2).map((r) => (!done && r.includes(SOFT) ? ((done = true), r.replace(SOFT, 'Ω')) : r));
+    expect(lint(rows)).toEqual(expect.arrayContaining([expect.stringMatching(/unknown palette key 'Ω'/)]));
   });
-  it('a sprite with no soft cast is still held to the old hard 2 px rule (civic and industry are unchanged)', () => {
-    expect(lint(scene(0, 0, 2, 2))).toEqual([]);
+  it('a sprite with no cast fails: the hard 2 px rule is gone, every close sprite carries the soft cast', () => {
+    expect(lint(scene(0, 0, 0, 0))).toEqual(expect.arrayContaining([expect.stringMatching(/no soft cast/)]));
   });
 });
 
@@ -808,10 +809,10 @@ describe('housing: every hand-drawn housing sprite uses the soft cast and none u
   it('finds the 70 housing sprites (34 home lots, both facings, and the arcology)', () => {
     expect(ids.length).toBe(70);
   });
-  it.each(ids)('%s uses SHADOW_SOFT_KEY and not SHADOW_KEY', (id) => {
+  it.each(ids)('%s uses SHADOW_SOFT_KEY and not the removed hard key', (id) => {
     const cells = sprites[id].frames.flat().join('');
     expect(cells.includes(SOFT), `${id} has no soft cast`).toBe(true);
-    expect(cells.includes(SHADOW_KEY), `${id} uses the hard key`).toBe(false);
+    expect(cells.includes('Ω'), `${id} uses the hard key`).toBe(false);
   });
   it('every housing sprite passes the soft-cast lint at its site limits', () => {
     const { lot, mainBy } = measureLimits((id) => id in sprites);

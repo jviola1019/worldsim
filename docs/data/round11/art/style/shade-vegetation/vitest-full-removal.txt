@@ -1,0 +1,27 @@
+﻿command: npx vitest run (full suite, PowerShell, cwd C:\Users\jviol\Downloads\worldsim, after the SHADOW_KEY removal)
+
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+node.exe : (node:11820) Warning: `--localstorage-file` was provided without a valid path
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ((node:11820) Wa...ut a valid path:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:43332) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:46684) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ Test Files  142 passed (142)
+      Tests  1852 passed | 1 expected fail (1853)
+   Start at  21:26:35
+   Duration  793.40s (tests 92%, import 8%)
+
+    Isolate  142 workers spawned · ~1.27s startup each (spawn + environment, per file)
+             at least ~10.76s faster with isolate: false — reuses workers across files instead of one per file
+
+
+exit 0
