@@ -24,6 +24,11 @@ export function paintTile(t: TerrainId, edge: Edge, variant: number, river: numb
 }
 
 /** LRU cache of painted tiles. A hit refreshes its place; the least recently used tile is dropped past `cap`. */
+/** The cache key of one close painter: the terrain, the edge code, the variant and the river level. */
+export function painterKey(t: TerrainId, edge: Edge, variant: number, river: number): string {
+  return `${t}|${edgeCode(edge)}|${variant}|${river}`;
+}
+
 export class PainterCache {
   private readonly cap: number;
   private readonly map = new Map<string, RgbaImage>();
@@ -36,7 +41,7 @@ export class PainterCache {
     // the key packs variant and river in 2 bits each: out-of-range values would alias another tile
     if (!(variant >= 0 && variant < VARIANTS) || !(river >= 0 && river <= 3)) throw new RangeError(`painter key: variant ${variant}, river ${river}`);
     // the edge code names the mask and the terrain across each side, so two tiles that differ only there never alias
-    const key = `${t}|${edgeCode(edge)}|${variant}|${river}`;
+    const key = painterKey(t, edge, variant, river);
     const hit = this.map.get(key);
     if (hit) {
       this.map.delete(key);

@@ -1,0 +1,55 @@
+﻿command: npx vitest run tests/rendering/painterCap.test.ts (cap still 1024: RED)
+
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/painterCap.test.ts (3 tests | 3 failed) 71279ms
+   ❯ close painter cache capacity on a grown map (3)
+     × era 3: every distinct close painter key fits under CLOSE_PAINTER_CAP 21520ms
+     × era 6: every distinct close painter key fits under CLOSE_PAINTER_CAP 23321ms
+     × era 10: every distinct close painter key fits under CLOSE_PAINTER_CAP 26433ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/painterCap.test.ts > close painter cache capacity on a grown map > era 3: every distinct close painter key fits under CLOSE_PAINTER_CAP
+AssertionError: distinct keys at era 3 vs cap 1024: expected 3265 to be less than or equal to 1024
+ ❯ tests/rendering/painterCap.test.ts:36:76
+     34|       // non-vacuity: the grown map really has many keys
+     35|       expect(n).toBeGreaterThan(1000);
+     36|       expect(n, `distinct keys at era ${era} vs cap ${CLOSE_PAINTER_CA…
+       |                                                                            ^
+     37|     }, 600000);
+     38|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/rendering/painterCap.test.ts > close painter cache capacity on a grown map > era 6: every distinct close painter key fits under CLOSE_PAINTER_CAP
+AssertionError: distinct keys at era 6 vs cap 1024: expected 3276 to be less than or equal to 1024
+ ❯ tests/rendering/painterCap.test.ts:36:76
+     34|       // non-vacuity: the grown map really has many keys
+     35|       expect(n).toBeGreaterThan(1000);
+     36|       expect(n, `distinct keys at era ${era} vs cap ${CLOSE_PAINTER_CA…
+       |                                                                            ^
+     37|     }, 600000);
+     38|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/rendering/painterCap.test.ts > close painter cache capacity on a grown map > era 10: every distinct close painter key fits under CLOSE_PAINTER_CAP
+AssertionError: distinct keys at era 10 vs cap 1024: expected 3268 to be less than or equal to 1024
+ ❯ tests/rendering/painterCap.test.ts:36:76
+     34|       // non-vacuity: the grown map really has many keys
+     35|       expect(n).toBeGreaterThan(1000);
+     36|       expect(n, `distinct keys at era ${era} vs cap ${CLOSE_PAINTER_CA…
+       |                                                                            ^
+     37|     }, 600000);
+     38|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed (3)
+   Start at  18:36:06
+   Duration  72.86s (tests 98%, transform 1%, import 1%)
+
+exit 1

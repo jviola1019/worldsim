@@ -131,6 +131,9 @@ export function rebakeAllowed(quality: Quality, nowMs: number, lastBakeMs: numbe
   return nowMs - lastBakeMs >= LOW_REBAKE_MS;
 }
 
+/** The close layer's painter cache capacity (keys are terrain, edge code, variant, river). */
+export const CLOSE_PAINTER_CAP = 4096;
+
 export class CloseLayer {
   /** The cache never holds fewer chunks than this; it grows to 1.5 × the visible chunks (capacityFor). */
   static readonly CAP = 48;
@@ -159,7 +162,8 @@ export class CloseLayer {
   private sig: Uint32Array;
   /** Per detail chunk: the render time (ms) of its last bake (Low's rebake wait, rebakeAllowed). */
   private bakedAt: Float64Array;
-  private painters = new PainterCache(1024);
+// shortcut: cap 4096 x 4 KB tiles = 16 MB worst case; grown maps use ~3.3k keys. If phones run short of memory, key the blend on the edge group instead of the terrain.
+  private painters = new PainterCache(CLOSE_PAINTER_CAP);
   private blocks: BlockPainter;
 
   constructor(

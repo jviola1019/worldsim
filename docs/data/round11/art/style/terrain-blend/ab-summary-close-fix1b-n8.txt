@@ -1,0 +1,14 @@
+command: node ab-final-summary-1bTg.mjs on ab-close-fix1b (paired t, df 7, T975 2.365; base 39ffbc6 on 4197, head = working tree with CLOSE_PAINTER_CAP 4096 on 4198; BENCH_QUALITY=high node benchmarks/tier-bench.mjs desktop --gpu; WebGL; emulated desktop, not phone)
+mid work p95 (n=8, df 7, T975 2.365): base 30.09 head 31.55 diff 1.46 95% t-int 0.76 to 2.17
+  base p95 per pair: 30.8 29.6 30 30.6 29.6 29.8 29 31.3
+  head p95 per pair: 30.7 30.4 31.4 32 32.3 31.9 30.8 32.9
+mid ground pass p95 (n=8, df 7, T975 2.365): base 21.24 head 22.47 diff 1.24 95% t-int 0.52 to 1.96
+  base p95 per pair: 21.5 21.3 20.8 21.6 21.2 21.2 20.6 21.7
+  head p95 per pair: 21.5 22.8 22.3 22 24.1 22.2 21.8 23.1
+close work p95 (n=8, df 7, T975 2.365): base 12.31 head 10.52 diff -1.79 95% t-int -4.55 to 0.98
+  base p95 per pair: 16.6 11.5 10.4 10.7 13.7 12.6 9.1 13.9
+  head p95 per pair: 9.2 10.2 13.9 11.5 11.4 9.6 8.8 9.6
+close bake p95 (n=8, df 7, T975 2.365): base 3.88 head 3.73 diff -0.15 95% t-int -0.89 to 0.59
+  base p95 per pair: 3.6 4.5 3.5 3.6 4.5 4.7 3 3.6
+  head p95 per pair: 3.2 3.7 4.5 4.8 3.5 3.5 3 3.6
+close: reported only (not gated); mid gate: upper bound <= 3 ms
