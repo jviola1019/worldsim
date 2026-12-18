@@ -22,8 +22,8 @@ import { isDetailTile } from './cityBlocks';
 import { ROAD_COLORS, RADIATION_TINT, drawOps, networkOps, smogColor, type NetOp } from './networks';
 import { ChunkSweep, chunkRect, paintOverview, OVERVIEW_GROW } from './pixelCache';
 import { decorBlocked, rebakeAllowed } from './closeLayer';
-import { ERA_GROUPS, tileEraGroup } from './art/eraTheme';
-import { decorAnchor, isMidDecor, natureScatter, nearTownMaskOf } from './natureScatter';
+import { ERA_GROUPS, civEraStamp, tileEraGroup } from './art/eraTheme';
+import { decorAnchor, isMidDecor, natureScatter, nearTownMaskOf, noSpotBlocked } from './natureScatter';
 import type { Quality } from './quality';
 import { markPainted } from './gl/canvasVersion';
 
@@ -133,7 +133,7 @@ export class TerrainLayer {
   /** Redraw up to `budget` dirty chunks among `wanted` (visible) ones. */
   /** Bakes up to `budget` wanted chunks that are dirty or missing. At Low a baked dirty chunk waits for rebakeAllowed (2026-12-10). */
   refresh(wanted: number[], budget: number, quality: Quality = 'high', nowMs = 0): void {
-    const stamp = this.civEraStamp();
+    const stamp = civEraStamp(this.sim);
     if (stamp !== this.eraStamp) {
       this.eraStamp = stamp;
       this.eraCheck();
@@ -163,13 +163,6 @@ export class TerrainLayer {
     for (let y = y0; y < Math.min(m.h, y0 + CHUNK); y++)
       for (let x = x0; x < Math.min(m.w, x0 + CHUNK); x++) h = Math.imul(h ^ ERA_GROUPS.indexOf(tileEraGroup(this.sim, y * m.w + x)), 16777619);
     return h >>> 0;
-  }
-
-  /** A hash of every nation's id and era: it moves only when a nation changes era (or a nation appears). */
-  private civEraStamp(): number {
-    let h = 0;
-    for (const c of this.sim.w.civs.values()) h = (Math.imul(h, 31) + c.id * 16 + c.era) | 0;
-    return h;
   }
 
   /** Marks a baked chunk dirty when its era signature moved (only when a nation changed era). */
@@ -309,8 +302,9 @@ export class TerrainLayer {
           if (y + 1 < m.h && tier > 2 && isDetailTile(m, i + m.w)) ctx.fillRect(px, py + 7, 8, 1); // early towns have one lane per block (cityBlocks streetFor)
         }
       }
-    // the mid decor (the nature kit's larger kinds, at a quarter of the close offsets): listed per tile, then stamped
-    // once under the standing things, as the close tier draws its decor. A tile that pass 3 skips has no decor.
+    // the mid decor (the nature kit's larger kinds, at a quarter of the close offsets): listed per tile, then stamped once
+    // under the standing things, as the close tier draws its decor.
+    // A tile that pass 3 skips has no decor.
     const midDecor: { id: string; px: number; py: number }[] = [];
     for (let y = y0; y < y1; y++)
       for (let x = x0; x < x1; x++) {
@@ -319,7 +313,7 @@ export class TerrainLayer {
         if (m.terrain[i] === T.HILLS && hash3(x, y, 11) % 3 === 0) continue;
         // a blocked tile has no decor (decorBlocked is per tile), so it skips the scatter
         const blockedTile = decorBlocked(m, i);
-        for (const d of blockedTile ? [] : natureScatter(m.terrain[i], m.fert[i], tileEraGroup(this.sim, i), near[i] === 1, hash3(x, y, 13), () => decorBlocked(m, i), this.sim.vegShown[i] >= 2 && !m.fire[i])) {
+        for (const d of blockedTile ? [] : natureScatter(m.terrain[i], m.fert[i], tileEraGroup(this.sim, i), near[i] === 1, hash3(x, y, 13), noSpotBlocked, this.sim.vegShown[i] >= 2 && !m.fire[i])) {
           if (!isMidDecor(d.id)) continue;
           midDecor.push({ id: d.id, px: (x - x0) * TILE + d.x / 4, py: (y - y0) * TILE + PAD + d.y / 4 + (decorAnchor(d).y - d.y) });
         }

@@ -102,6 +102,9 @@ export function natureScatter(
   return out;
 }
 
+/** The blocked test for a tile that is not blocked (decorBlocked is per tile, so the caller checks it once and passes this). */
+export const noSpotBlocked = (): boolean => false;
+
 /** Each kind's sprite ids with their dimensions, built once so the scatter's hot loop makes no strings. */
 const KIND_IDS: Readonly<Record<string, readonly { id: string; dim: (typeof NAT_DIMS)[string] }[]>> = Object.fromEntries(
   NATURE_KINDS.map((k) => [k, Array.from({ length: NATURE_VARIANTS[k] }, (_, v) => { const id = `nat.${k}.${v}`; return { id, dim: NAT_DIMS[id] }; })]),
@@ -172,6 +175,7 @@ export function buildNearTownMask(m: NearTownSource): Uint8Array {
  * The mask for the sim's map, rebuilt once per calendar year or when the settlement count changes. It reads buildings and
  * settlement ids only (no era), so an era change does not rebuild it.
  */
+// shortcut: mask refreshes once per year or on a settlement-count change; upgrade if the lag shows
 const maskCache = new WeakMap<object, { key: string; mask: Uint8Array }>();
 export function nearTownMaskOf(sim: { w: { map: NearTownSource; settlements: { size: number } }; year: number }): Uint8Array {
   const m = sim.w.map;

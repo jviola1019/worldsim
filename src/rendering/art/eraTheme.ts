@@ -19,6 +19,16 @@ export function eraGroupOf(era: number): EraGroup {
   return 'future';
 }
 
+/**
+ * A hash of every nation's id and era GROUP: it moves only when a nation changes era group (or a nation appears). Shared by
+ * the close and mid layers (fix round 1: one stamp, one definition), so a change inside one group re-plans nothing.
+ */
+export function civEraStamp(sim: Sim): number {
+  let h = 0;
+  for (const c of sim.w.civs.values()) h = (Math.imul(h, 31) + c.id * 16 + ERA_GROUPS.indexOf(eraGroupOf(c.era))) | 0;
+  return h;
+}
+
 /** The era group of tile i: its owner's group, or wild when the tile is unowned. */
 export function tileEraGroup(sim: Sim, i: number): EraGroup {
   const owner = sim.w.map.owner[i];

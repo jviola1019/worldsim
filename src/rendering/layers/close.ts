@@ -45,6 +45,7 @@ export class CloseTierLayer implements Layer<DrawSink> {
     const ccx = cam.x / (DCHUNK * TILE), ccy = cam.y / (DCHUNK * TILE);
     const d2 = (k: number) => ((k % this.close.cx) - ccx) ** 2 + (Math.floor(k / this.close.cx) - ccy) ** 2;
     const nearest = wanted.sort((a, b) => d2(a) - d2(b));
+    this.close.eraCheck(); // every frame: an era-group change re-plans now (fix round 1)
     this.close.refresh(nearest, this.close.budget, view.quality, view.t * 1000);
     const prevAlpha = out.alpha; // restored after: the caller's alpha is not reset to 1
     out.alpha = alpha;

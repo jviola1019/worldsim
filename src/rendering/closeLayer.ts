@@ -20,8 +20,8 @@ import { drawOps, networkOps, radiationOf, RADIATION_TINT, smogColor, smogOf, ty
 import type { Quality } from './quality';
 import { markPainted } from './gl/canvasVersion';
 import { closeBuildingId, tileFacing } from './art/closeArt';
-import { ERA_GROUPS, tileEraGroup, type EraGroup } from './art/eraTheme';
-import { decorAnchor, natureScatter, nearTownMaskOf, type Decor } from './natureScatter';
+import { ERA_GROUPS, civEraStamp, tileEraGroup, type EraGroup } from './art/eraTheme';
+import { decorAnchor, natureScatter, nearTownMaskOf, noSpotBlocked, type Decor } from './natureScatter';
 import { BUILDING_KEY_BY_ID } from '../civilizations/buildingTypes';
 import { BUILDINGS } from '../civilizations/buildings';
 
@@ -102,7 +102,7 @@ export function planChunk(sim: Sim, k: number): TileEntry[] {
       // the sim shows trees here (the same look the tree sprites use): the nature kit adds crowns only on those tiles
       const trees = sim.vegShown[i] >= 2 && !m.fire[i];
       // decorBlocked is per tile (every spot of a blocked tile is blocked), so a blocked tile skips the scatter
-      const decor = nature?.startsWith('mtn.') || decorBlocked(m, i) ? [] : natureScatter(m.terrain[i], m.fert[i], tileEraGroup(sim, i), near[i] === 1, hash3(x, y, 13), () => decorBlocked(m, i), trees);
+      const decor = nature?.startsWith('mtn.') || decorBlocked(m, i) ? [] : natureScatter(m.terrain[i], m.fert[i], tileEraGroup(sim, i), near[i] === 1, hash3(x, y, 13), noSpotBlocked, trees);
       out.push({
         i,
         x,
@@ -182,6 +182,10 @@ export class CloseLayer {
   private urgent: Uint8Array;
   /** Per detail chunk: the plan signature at its last bake. */
   private sig: Uint32Array;
+  /** The era stamp at the last era check (shared with the mid layer, eraTheme.civEraStamp). */
+  private eraStamp = 0;
+  /** Chunks re-planned by era checks so far (test hook: a change inside one era group re-plans none). */
+  eraReplans = 0;
   /** Per detail chunk: the render time (ms) of its last bake (Low's rebake wait, rebakeAllowed). */
   private bakedAt: Float64Array;
 // shortcut: cap 4096 x 4 KB tiles = 16 MB worst case; grown maps use ~3.3k keys. If phones run short of memory, key the blend on the edge group instead of the terrain.
@@ -234,6 +238,22 @@ export class CloseLayer {
   invalidateAll(): void {
     this.dirty.fill(1);
     this.release(this.cache.clear());
+  }
+
+  /**
+   * Every frame (fix round 1, review focus 3): when a nation changes era group, re-plan the cached chunks and mark dirty those
+   * whose signature moved, so the close tier never shows an old era look while the mid tier shows the new one. Cheap when
+   * nothing changed: one stamp compare.
+   */
+  eraCheck(): void {
+    const stamp = civEraStamp(this.sim);
+    if (stamp === this.eraStamp) return;
+    this.eraStamp = stamp;
+    for (let k = 0; k < this.dirty.length; k++) {
+      if (!this.cache.has(k) || this.dirty[k]) continue;
+      this.eraReplans++;
+      if (planSignature(planChunk(this.sim, k)) !== this.sig[k]) this.dirty[k] = 1;
+    }
   }
 
   /** Once a simulated year: bake again the cached chunks whose plan signature changed (terrain, city size band, ethos). */
