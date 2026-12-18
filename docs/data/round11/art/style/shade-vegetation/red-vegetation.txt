@@ -1,0 +1,166 @@
+﻿command: npx vitest run tests/rendering/vegetation.test.ts (RED, before the shading pass)
+
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/vegetation.test.ts (8 tests | 3 failed) 43ms
+   ❯ vegetation: hand shading, light from the top left (1)
+     × every vegetation sprite paints each declared face with a lit top-left edge and a dark bottom-right edge 18ms
+   ❯ vegetation: the contact band where the trunk or plant meets the ground (1)
+     × every vegetation sprite has at least half its contact row in the darkest two non-outline steps 5ms
+   ❯ vegetation: the round see-through cast, length castShadowLen(bodyHeight) +-1, dithered, no blur (1)
+     × every vegetation sprite carries a soft cast of the right length, and none is a hard or blurred shadow 5ms
+node.exe : 
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/vegetation.test.ts > vegetation: hand shading, light from the top left > every vegetation 
+sprite paints each declared face with a lit top-left edge and a dark bottom-right edge
+AssertionError: expected [ …(41) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "veg.acacia.0: face j paints no lit k on a top-left edge",
++   "veg.acacia.0: face c paints no lit d on a top-left edge",
++   "veg.alien.0: face Q paints no lit Ж on a top-left edge",
++   "veg.alien.1: face Q paints no lit Ж on a top-left edge",
++   "veg.alien.2: face Q paints no lit Ж on a top-left edge",
++   "veg.birch.0: face 6 paints no lit 7 on a top-left edge",
++   "veg.bush.1: face j paints no lit k on a top-left edge",
++   "veg.corrupt.0: face P paints no lit Q on a top-left edge",
++   "veg.crystal.0: face Q paints no lit Ж on a top-left edge",
++   "veg.crystal.0: face 6 paints no lit 7 on a top-left edge",
++   "veg.crystal.0: face 6 paints no dark 5 on a bottom-right edge",
++   "veg.deadtree.0: face c paints no lit d on a top-left edge",
++   "veg.flowers.0: face j paints no lit k on a top-left edge",
++   "veg.jungle.0: face c paints no lit d on a top-left edge",
++   "veg.jungle.1: face c paints no lit d on a top-left edge",
++   "veg.jungle.2: face c paints no lit d on a top-left edge",
++   "veg.mangrove.0: face c paints no lit d on a top-left edge",
++   "veg.oak.0: face c paints no lit d on a top-left edge",
++   "veg.oak.1: face c paints no lit d on a top-left edge",
++   "veg.oak.1: face c paints no dark b on a bottom-right edge",
++   "veg.oak.2: face c paints no lit d on a top-left edge",
++   "veg.palm.0: face d paints no lit e on a top-left edge",
++   "veg.pine.0: face i paints no lit j on a top-left edge",
++   "veg.pine.0: face c paints no lit d on a top-left edge",
++   "veg.pine.1: face i paints no lit j on a top-left edge",
++   "veg.pine.1: face c paints no lit d on a top-left edge",
++   "veg.pine.2: face i paints no lit j on a top-left edge",
++   "veg.pine.2: face c paints no lit d on a top-left edge",
++   "veg.reeds.0: face X paints no dark ʂ on a bottom-right edge",
++   "veg.reeds.0: face c paints no lit d on a top-left edge",
++   "veg.reeds.0: face c paints no dark b on a bottom-right edge",
++   "veg.shrub_dry.0: face Y paints no lit ʄ on a top-left edge",
++   "veg.shrub_dry.0: face Y paints no dark X on a bottom-right edge",
++   "veg.shrub_dry.0: face c paints no dark b on a bottom-right edge",
++   "veg.shrub_dry.0: face d paints no lit e on a top-left edge",
++   "veg.snowpine.0: face i paints no lit j on a top-left edge",
++   "veg.snowpine.0: face 6 paints no dark 5 on a bottom-right edge",
++   "veg.snowpine.0: face c paints no lit d on a top-left edge",
++   "veg.snowpine.1: face i paints no lit j on a top-left edge",
++   "veg.snowpine.1: face 6 paints no dark 5 on a bottom-right edge",
++   "veg.snowpine.1: face c paints no lit d on a top-left edge",
++ ]
+
+ ❯ tests/rendering/vegetation.test.ts:110:22
+    108|   it('every vegetation sprite paints each declared face with a lit top…
+    109|     const problems = ids.flatMap((id) => paintProblems(id, defOf(id), …
+    110|     expect(problems).toEqual([]);
+       |                      ^
+    111|   });
+    112| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/rendering/vegetation.test.ts > vegetation: the contact band where the trunk or plant meets the ground > 
+every vegetation sprite has at least half its contact row in the darkest two non-outline steps
+AssertionError: expected [ …(3) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "veg.alien.2: contact band 1/3 cells in the darkest two non-outline steps (need 50%)",
++   "veg.bush.1: contact band 1/6 cells in the darkest two non-outline steps (need 50%)",
++   "veg.corrupt.0: contact band 1/5 cells in the darkest two non-outline steps (need 50%)",
++ ]
+
+ ❯ tests/rendering/vegetation.test.ts:116:65
+    114| describe('vegetation: the contact band where the trunk or plant meets …
+    115|   it('every vegetation sprite has at least half its contact row in the…
+    116|     expect(ids.flatMap((id) => contactProblems(id, defOf(id)))).toEqua…
+       |                                                                 ^
+    117|   });
+    118| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/rendering/vegetation.test.ts > vegetation: the round see-through cast, length castShadowLen(bodyHeight) 
++-1, dithered, no blur > every vegetation sprite carries a soft cast of the right length, and none is a hard or 
+blurred shadow
+AssertionError: expected [ 'veg.acacia.0: no soft cast', …(29) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "veg.acacia.0: no soft cast",
++   "veg.alien.0: no soft cast",
++   "veg.alien.1: no soft cast",
++   "veg.alien.2: no soft cast",
++   "veg.birch.0: no soft cast",
++   "veg.bush.0: no soft cast",
++   "veg.bush.1: no soft cast",
++   "veg.cactus.0: no soft cast",
++   "veg.cactus.1: no soft cast",
++   "veg.corrupt.0: no soft cast",
++   "veg.crystal.0: no soft cast",
++   "veg.deadtree.0: no soft cast",
++   "veg.flowers.0: no soft cast",
++   "veg.jungle.0: no soft cast",
++   "veg.jungle.1: no soft cast",
++   "veg.jungle.2: no soft cast",
++   "veg.mangrove.0: no soft cast",
++   "veg.oak.0: no soft cast",
++   "veg.oak.1: no soft cast",
++   "veg.oak.2: no soft cast",
++   "veg.palm.0: no soft cast",
++   "veg.palm.1: no soft cast",
++   "veg.pine.0: no soft cast",
++   "veg.pine.1: no soft cast",
++   "veg.pine.2: no soft cast",
++   "veg.reeds.0: no soft cast",
++   "veg.shrub_dry.0: no soft cast",
++   "veg.snowpine.0: no soft cast",
++   "veg.snowpine.1: no soft cast",
++   "veg.stump.0: no soft cast",
++ ]
+
+ ❯ tests/rendering/vegetation.test.ts:122:62
+    120| describe('vegetation: the round see-through cast, length castShadowLen…
+    121|   it('every vegetation sprite carries a soft cast of the right length,…
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 5 passed (8)
+   Start at  21:05:49
+   Duration  1.31s (import 58%, transform 35%, tests 5%, worker 2%)
+
+    122|     expect(ids.flatMap((id) => castProblems(id, defOf(id)))).toEqual([…
+       |                                                              ^
+    123|   });
+    124| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+exit 1

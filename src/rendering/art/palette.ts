@@ -174,7 +174,7 @@ export const PALETTE: Readonly<Record<string, string>> = {
  * recolour may change ONLY these keys (the neutral keys are shared by design and stay as they are).
  * A test checks this list against the sprites.
  */
-export const TERRAIN_MATERIAL_KEYS: readonly string[] = ['A', 'B', 'C', 'F', 'G', 'H', 'K', 'O', 'P', 'Q', 'X', 'Y', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'w', 'x', 'y', 'z', 'Ж'];
+export const TERRAIN_MATERIAL_KEYS: readonly string[] = ['A', 'B', 'C', 'F', 'G', 'H', 'K', 'O', 'P', 'Q', 'X', 'Y', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'w', 'x', 'y', 'z', 'Ж', 'ʂ', 'ʄ'];
 
 export const TEAM_KEYS = ['T', 'U', 'V'] as const;
 

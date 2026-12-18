@@ -1,0 +1,5 @@
+﻿command: npx tsx scripts/state-hash.ts
+probe-a y120 herds=136 settlements=33 events=856 hash=acd2924caba1e00a
+probe-b y120 herds=136 settlements=43 events=1154 hash=33112eb57fcb1004
+probe-c y120 herds=136 settlements=33 events=888 hash=46ab418b0085daf6
+

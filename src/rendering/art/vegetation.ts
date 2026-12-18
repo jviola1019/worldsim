@@ -1,5 +1,7 @@
 /** Trees, bushes, cacti and crops (veg.*) */
-import { S, type SpriteSheet } from './types';
+import { S, type SpriteDef, type SpriteSheet } from './types';
+import { bodyHeight } from './cast';
+import { castShadowLen, outlineKeys, SHADOW_SOFT_KEY } from './palette';
 
 const V: SpriteSheet = {};
 
@@ -264,7 +266,7 @@ V['veg.bush.1'] = S([
   '.hjjh.',
   'hjnjig',
   'hjjinh',
-  'gnihhg',
+  'gniiig',
   '.gggg.',
 ]);
 V['veg.reeds.0'] = S([
@@ -272,8 +274,8 @@ V['veg.reeds.0'] = S([
   '.c.c.',
   '.Y.cY',
   'YX.YX',
-  'XYXYX',
-  'XiXiX',
+  'XXXYX',
+  'XXXiX',
   'iXiXi',
 ]);
 V['veg.flowers.0'] = S([
@@ -320,7 +322,7 @@ V['veg.alien.2'] = S([
   '.PpPQp.',
   '.PpPPp.',
   '..ppPp.',
-  '..pPp..',
+  '..pPP..',
 ]);
 V['veg.corrupt.0'] = S([
   'r.p..p.',
@@ -333,7 +335,7 @@ V['veg.corrupt.0'] = S([
   '..pP1..',
   '..P1...',
   '..P1p..',
-  '.pP11p.',
+  '.pPPPp.',
 ]);
 V['veg.crystal.0'] = S([
   '...H...',
@@ -346,5 +348,92 @@ V['veg.crystal.0'] = S([
   'QPPppPp',
   '.pp.pp.',
 ]);
+
+
+/**
+ * Each vegetation sprite's shaded faces (style pass layer 1b, slice 4): [face key, lit key, dark key]. The face is a
+ * canopy or trunk material; lit is one ramp step up (light from the top left) and dark one step down (the bottom right).
+ * Keys are read from RAMPS, so a declaration that names the wrong step fails the test.
+ */
+export type VegFace = readonly [face: string, lit: string, dark: string];
+export const VEG_FACES: Readonly<Record<string, readonly VegFace[]>> = {
+  'veg.oak.0': [['j', 'k', 'i'], ['c', 'd', 'b']],
+  'veg.oak.1': [['j', 'k', 'i'], ['c', 'd', 'b']],
+  'veg.oak.2': [['j', 'k', 'i'], ['c', 'd', 'b']],
+  'veg.birch.0': [['j', 'k', 'i'], ['6', '7', '5']],
+  'veg.pine.0': [['i', 'j', 'h'], ['c', 'd', 'b']],
+  'veg.pine.1': [['i', 'j', 'h'], ['c', 'd', 'b']],
+  'veg.pine.2': [['i', 'j', 'h'], ['c', 'd', 'b']],
+  'veg.snowpine.0': [['i', 'j', 'h'], ['6', '7', '5'], ['c', 'd', 'b']],
+  'veg.snowpine.1': [['i', 'j', 'h'], ['6', '7', '5'], ['c', 'd', 'b']],
+  'veg.palm.0': [['j', 'k', 'i'], ['c', 'd', 'b'], ['d', 'e', 'c']],
+  'veg.palm.1': [['j', 'k', 'i'], ['d', 'e', 'c'], ['c', 'd', 'b']],
+  'veg.jungle.0': [['j', 'k', 'i'], ['c', 'd', 'b']],
+  'veg.jungle.1': [['j', 'k', 'i'], ['c', 'd', 'b']],
+  'veg.jungle.2': [['j', 'k', 'i'], ['c', 'd', 'b']],
+  'veg.mangrove.0': [['i', 'j', 'h'], ['c', 'd', 'b']],
+  'veg.acacia.0': [['j', 'k', 'i'], ['c', 'd', 'b']],
+  'veg.shrub_dry.0': [['Y', 'ʄ', 'X'], ['c', 'd', 'b'], ['d', 'e', 'c']],
+  'veg.cactus.0': [['j', 'k', 'i']],
+  'veg.cactus.1': [['j', 'k', 'i']],
+  'veg.deadtree.0': [['c', 'd', 'b']],
+  'veg.bush.0': [['j', 'k', 'i']],
+  'veg.bush.1': [['j', 'k', 'i']],
+  'veg.reeds.0': [['X', 'Y', 'ʂ'], ['c', 'd', 'b']],
+  'veg.flowers.0': [['j', 'k', 'i']],
+  'veg.stump.0': [['d', 'e', 'c'], ['c', 'd', 'b']],
+  'veg.alien.0': [['Q', 'Ж', 'P'], ['P', 'Q', 'p']],
+  'veg.alien.1': [['Q', 'Ж', 'P'], ['P', 'Q', 'p']],
+  'veg.alien.2': [['Q', 'Ж', 'P'], ['P', 'Q', 'p']],
+  'veg.corrupt.0': [['P', 'Q', 'p']],
+  'veg.crystal.0': [['Q', 'Ж', 'P'], ['6', '7', '5']],
+};
+
+/**
+ * The shared shading pass (style pass layer 1b, slice 4), applied to each sprite's hand-drawn rows. Light is from the top left:
+ * a face cell with no face above or left is lit; one with no face below or right is dark. The contact row (the lowest row
+ * with a non-outline body cell) is dark on its face cells, so the ground line reads. Then the round see-through cast: a
+ * dithered ellipse, soft key on the empty cells only, that reaches castShadowLen(bodyHeight) px down and right of the body.
+ * The sprite grows by that length; its anchor stays on the body's bottom centre, so the body does not move on its tile.
+ */
+function shadeVeg(id: string, def: SpriteDef): SpriteDef {
+  const faces = VEG_FACES[id];
+  if (!faces) throw new Error(`no shading declaration for ${id}`);
+  const src = def.frames[0].map((r) => [...r]);
+  const H = src.length, W = def.w;
+  const at = (x: number, y: number) => (y >= 0 && y < H && x >= 0 && x < W ? src[y][x] ?? '.' : '.');
+  const outline = outlineKeys();
+  const byFace = new Map(faces.map(([f, lit, dark]) => [f, { lit, dark }]));
+  let contact = -1;
+  src.forEach((r, y) => { if (r.some((c) => c !== '.' && !outline.has(c))) contact = y; });
+  const out = src.map((r) => [...r]);
+  src.forEach((row, y) => row.forEach((c, x) => {
+    const f = byFace.get(c);
+    if (!f) return;
+    if (y === contact) out[y][x] = outline.has(f.dark) ? c : f.dark;
+    else if (at(x, y - 1) !== c || at(x - 1, y) !== c) out[y][x] = f.lit;
+    else if (at(x, y + 1) !== c || at(x + 1, y) !== c) out[y][x] = f.dark;
+  }));
+  // the cast: the body's box (top-left of the grown grid), the ellipse inscribed in [x0, x1+L] x [y1+1-L/2, y1+L]
+  const L = castShadowLen(bodyHeight(def.frames[0]));
+  let x0 = W, x1 = -1, y1 = -1;
+  src.forEach((row, y) => row.forEach((c, x) => { if (c !== '.') { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y1 = Math.max(y1, y); } }));
+  const bx0 = x0, bx1 = x1 + L, by0 = y1 + 1 - Math.floor(L / 2), by1 = y1 + L;
+  const cx = (bx0 + bx1 + 1) / 2, rx = (bx1 - bx0 + 1) / 2, cy = (by0 + by1 + 1) / 2, ry = (by1 - by0 + 1) / 2;
+  const rows: string[] = [];
+  for (let y = 0; y < H + L; y++) {
+    let r = '';
+    for (let x = 0; x < W + L; x++) {
+      const c = x < W && y < H ? out[y][x] : '.';
+      if (c !== '.') { r += c; continue; }
+      const inside = ((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - cy) / ry) ** 2 <= 1;
+      r += inside && (x + y) % 2 === 0 ? SHADOW_SOFT_KEY : '.';
+    }
+    rows.push(r);
+  }
+  return S(rows, { ax: def.ax ?? Math.floor(W / 2), ay: def.ay ?? H - 1 });
+}
+
+for (const id of Object.keys(V)) V[id] = shadeVeg(id, V[id]);
 
 export const VEGETATION_SPRITES: SpriteSheet = V;
