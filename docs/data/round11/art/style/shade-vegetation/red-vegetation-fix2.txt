@@ -1,0 +1,84 @@
+﻿
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/vegetation.test.ts (13 tests | 2 failed) 73ms
+   ❯ vegetation: every declared face is drawn in its body and covers the canopy (fix round 2) (3)
+     × every declared face key appears in the hand-drawn body 23ms
+     × the most numerous ramp key of each sprite is lit and dark, not flat (canopy check) 10ms
+node.exe : 
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/vegetation.test.ts > vegetation: every declared face is drawn in its body and covers the canopy 
+(fix round 2) > every declared face key appears in the hand-drawn body
+AssertionError: expected [ Array(5) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "veg.pine.0: face j not drawn",
++   "veg.pine.1: face j not drawn",
++   "veg.pine.2: face j not drawn",
++   "veg.snowpine.0: face j not drawn",
++   "veg.snowpine.1: face j not drawn",
++ ]
+
+ ❯ tests/rendering/vegetation.test.ts:148:21
+    146|   it('every declared face key appears in the hand-drawn body', () => {
+    147|     const missing = ids.flatMap((id) => (VEG_FACES[id] ?? []).filter((…
+    148|     expect(missing).toEqual([]);
+       |                     ^
+    149|   });
+    150|   it('the most numerous ramp key of each sprite is lit and dark, not f…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/rendering/vegetation.test.ts > vegetation: every declared face is drawn in its body and covers the canopy 
+(fix round 2) > the most numerous ramp key of each sprite is lit and dark, not flat (canopy check)
+AssertionError: expected [ …(14) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "veg.alien.1: canopy P (8 cells) is flat: not a declared face, nor the dark step of one drawn as much",
++   "veg.alien.2: canopy P (14 cells) is flat: not a declared face, nor the dark step of one drawn as much",
++   "veg.deadtree.0: canopy b (17 cells) is flat: not a declared face, nor the dark step of one drawn as much",
++   "veg.jungle.0: canopy i (17 cells) is flat: not a declared face, nor the dark step of one drawn as much",
++   "veg.jungle.1: canopy i (17 cells) is flat: not a declared face, nor the dark step of one drawn as much",
++   "veg.jungle.2: canopy i (15 cells) is flat: not a declared face, nor the dark step of one drawn as much",
++   "veg.mangrove.0: canopy i (9 cells) is flat: not a declared face, nor the dark step of one drawn as much",
++   "veg.pine.0: canopy i (13 cells) is flat: not a declared face, nor the dark step of one drawn as much",
++   "veg.pine.1: canopy i (11 cells) is flat: not a declared face, nor the dark step of one drawn as much",
++   "veg.pine.2: canopy i (8 cells) is flat: not a declared face, nor the dark step of one drawn as much",
++   "veg.reeds.0: canopy X (12 cells) is flat: not a declared face, nor the dark step of one drawn as much",
++   "veg.shrub_dry.0: canopy C (5 cells) is flat: not a declared face, nor the dark step of one drawn as much",
++   "veg.snowpine.0: canopy i (7 cells) is flat: not a declared face, nor the dark step of one drawn as much",
++   "veg.snowpine.1: canopy i (4 cells) is flat: not a declared face, nor the dark step of one drawn as much",
++ ]
+
+ ❯ tests/rendering/vegetation.test.ts:151:87
+    149|   });
+    150|   it('the most numerous ramp key of each sprite is lit and dark, not f…
+    151|     expect(ids.flatMap((id) => canopyProblems(id, VEG_RAW[id], VEG_FAC…
+       |                                                                                       ^
+    152|   });
+    153|   it('a canopy drawn in step 1 with no face fails the canopy check (no…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 11 passed (13)
+   Start at  23:42:43
+   Duration  3.21s (import 56%, transform 36%, tests 7%, worker 2%)
+
+RED_EXIT=1

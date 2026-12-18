@@ -1,0 +1,3 @@
+C:\Users\jviol\Downloads\worldsim\docs\images\art\style\shade-vegetation\after-fix2-vegetation-3x.png 30 sprites 469x290
+C:\Users\jviol\Downloads\worldsim\docs\images\art\style\shade-vegetation\after-fix2-vegetation-6x.png 30 sprites 504x500
+SHEETS_EXIT=0

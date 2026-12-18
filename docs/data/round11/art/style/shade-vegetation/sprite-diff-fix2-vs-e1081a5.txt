@@ -1,0 +1,22 @@
+base ids 1217, head ids 1217
+added: none
+removed: none
+pixel-changed ids: 14
+by family: {"veg.alien":2,"veg.deadtree":1,"veg.jungle":3,"veg.mangrove":1,"veg.pine":3,"veg.reeds":1,"veg.shrub_dry":1,"veg.snowpine":2}
+size-changed ids: 0
+--- pixel-changed ids ---
+veg.alien.1
+veg.alien.2
+veg.deadtree.0
+veg.jungle.0
+veg.jungle.1
+veg.jungle.2
+veg.mangrove.0
+veg.pine.0
+veg.pine.1
+veg.pine.2
+veg.reeds.0
+veg.shrub_dry.0
+veg.snowpine.0
+veg.snowpine.1
+--- size-changed ids ---

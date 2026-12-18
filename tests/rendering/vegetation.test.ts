@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { ALL_SPRITES } from '../../src/rendering/art/index';
 import { PALETTE, RAMPS, SHADOW_SOFT_KEY, castShadowLen, outlineKeys } from '../../src/rendering/art/palette';
-import { VEG_FACES, type VegFace } from '../../src/rendering/art/vegetation';
+import { VEG_FACES, VEG_RAW, type VegFace } from '../../src/rendering/art/vegetation';
 import type { SpriteDef } from '../../src/rendering/art/types';
 
 const ids = Object.keys(ALL_SPRITES).filter((id) => id.startsWith('veg.')).sort();
@@ -118,6 +118,41 @@ describe('vegetation: hand shading, light from the top left', () => {
   it('every vegetation sprite paints each declared face with a lit top-left edge and a dark bottom-right edge', () => {
     const problems = ids.flatMap((id) => paintProblems(id, defOf(id), VEG_FACES[id]));
     expect(problems).toEqual([]);
+  });
+});
+
+/**
+ * Canopy check (fix round 2): the most numerous ramp key of the hand-drawn body is a declared face, or the dark step of a
+ * declared face drawn with at least as many cells. Otherwise the canopy is flat: no lit step, or no step to shade it by.
+ */
+function canopyProblems(id: string, raw: readonly string[], faces: readonly VegFace[]): string[] {
+  const outline = outlineKeys();
+  const cnt = new Map<string, number>();
+  for (const r of raw) for (const c of r) {
+    if (c === '.' || isSoft(c) || outline.has(c) || !rampOf(c)) continue;
+    cnt.set(c, (cnt.get(c) ?? 0) + 1);
+  }
+  const max = Math.max(0, ...cnt.values());
+  const count = (k: string) => cnt.get(k) ?? 0;
+  const flat = [...cnt].filter(([, n]) => n === max).map(([k]) => k).filter((k) => {
+    if (faces.some(([f]) => f === k)) return false;
+    const owner = faces.find(([, , d]) => d === k);
+    return !(owner && count(owner[0]) >= max);
+  });
+  return flat.length ? [`${id}: canopy ${flat.join(',')} (${max} cells) is flat: not a declared face, nor the dark step of one drawn as much`] : [];
+}
+
+describe('vegetation: every declared face is drawn in its body and covers the canopy (fix round 2)', () => {
+  it('every declared face key appears in the hand-drawn body', () => {
+    const missing = ids.flatMap((id) => (VEG_FACES[id] ?? []).filter(([f]) => !VEG_RAW[id].some((r) => r.includes(f))).map(([f]) => `${id}: face ${f} not drawn`));
+    expect(missing).toEqual([]);
+  });
+  it('the most numerous ramp key of each sprite is lit and dark, not flat (canopy check)', () => {
+    expect(ids.flatMap((id) => canopyProblems(id, VEG_RAW[id], VEG_FACES[id] ?? []))).toEqual([]);
+  });
+  it('a canopy drawn in step 1 with no face fails the canopy check (non-vacuity guard)', () => {
+    const raw = ['iiii', 'iiii', 'iiii'];
+    expect(canopyProblems('synthetic', raw, [['j', 'k', 'i']]).join(' ')).toMatch(/canopy i .*flat/);
   });
 });
 
