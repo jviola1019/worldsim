@@ -160,5 +160,5 @@ describe('divergence and settlement', () => {
     }
     expect(total).toBeGreaterThan(60);
     expect(near / total).toBeGreaterThan(0.72);
-  }, 240000);
+  }, 480000); // budget raised from 240 s (art T12): timed out at 253.6 s under full-suite load; alone file 85.3 s (docs/data/round11/art/gate/alone-before-ethos-water.txt)
 });

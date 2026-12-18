@@ -138,7 +138,7 @@ describe('integration: causal chains', () => {
     }
     const crossing = [...civsByRel.values()].filter((set) => set.size >= 2).length;
     expect(crossing).toBeGreaterThan(0);
-  }, 240000);
+  }, 480000); // budget raised from 240 s (art T12): a 500-year run timed out under full-suite load; alone file 83.8 s (docs/data/round11/art/gate/alone-before-causal9.txt)
 });
 
 describe('integration: industrialization raises pollution (#7)', () => {

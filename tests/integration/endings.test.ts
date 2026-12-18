@@ -138,5 +138,5 @@ describe('technological overtaking', () => {
     const lead = sim.w.endings!.techLead;
     expect(sim.w.civs.get(lead.civ)).toBeTruthy();
     expect(lead.history.length).toBeGreaterThanOrEqual(2);
-  }, 120000);
+  }, 360000); // budget raised from 120 s (art T12): timed out under full-suite load; alone file 34.8 s (docs/data/round11/art/gate/alone-before-endings-overtaking.txt)
 });
