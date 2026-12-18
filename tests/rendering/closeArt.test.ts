@@ -903,7 +903,7 @@ describe('god hand sprites (owner request 2026-12-18): the close-art lint and sh
     for (const [id, def] of Object.entries(HAND_SPRITES)) {
       def.frames.forEach((f, i) => {
         const cells = f.join('');
-        for (const k of ['Ŝ', 'D', '6']) if (!cells.includes(k)) bad.push(`${id}[${i}] has no '${k}'`);
+        for (const k of ['Ŝ', 'D', 'ɯ']) if (!cells.includes(k)) bad.push(`${id}[${i}] has no '${k}'`);
         if (!cells.includes(SHADOW_SOFT_KEY)) bad.push(`${id}[${i}] has no cast`);
       });
     }

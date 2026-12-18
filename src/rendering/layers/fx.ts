@@ -157,7 +157,8 @@ export class FxLayer implements Layer {
       return 'hand-still';
     }
     const handY = p < 0.35 ? lerp(-28, -10, 1 - (1 - p / 0.35) ** 2) : p < 0.65 ? -10 : lerp(-10, -30, ((p - 0.65) / 0.35) ** 2);
-    const frame = p < 0.35 ? 0 : p < 0.65 ? 1 : 2;
+    // closed while it descends, the three opening frames as it opens, then the open hand as it lifts
+    const [pose, frame]: [string, number] = p < 0.35 ? ['fx.hand.carry', 0] : p < 0.65 ? ['fx.hand.opening', Math.min(2, Math.floor(((p - 0.35) / 0.3) * 3))] : ['fx.hand.open', 0];
     if (p >= 0.35) copies(lerp(-9, 0, ((p - 0.35) / 0.25) ** 2), p > 0.85 ? 1 - (p - 0.85) / 0.15 : 1);
     if (p >= 0.6 && p < 0.85) {
       const dust = atlas.get('fx.dust');
@@ -166,7 +167,7 @@ export class FxLayer implements Layer {
     }
     ctx.save();
     ctx.globalAlpha = p > 0.65 ? Math.max(0, 1 - (p - 0.65) / 0.35) : 1;
-    atlas.draw(ctx, 'fx.hand', gx, gy + handY * k, frame, undefined, false, false, k);
+    atlas.draw(ctx, pose, gx, gy + handY * k, frame, undefined, false, false, k);
     ctx.restore();
     return `hand${frame}y${Math.round(handY)}`;
   }

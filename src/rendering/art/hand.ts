@@ -1,9 +1,11 @@
 /**
  * The god hand's pixel sprites (owner request 2026-12-18): one set per pose, drawn in our own style.
  *
- * Each pose is a 17 x 17 cell body painted by `paint`: a pale sleeve at the top, outline on every silhouette edge,
- * a lit step on the top-left of each face, a dark step on the bottom-right, pale nails on the tips. The soft cast comes
- * from `castSoft` (style bible §2), so every frame is 20 x 20 px with the same cast length. Rendering only.
+ * Each pose is a 17 x 17 cell body painted by `paint`: a pale linen sleeve at the top, outline on every silhouette edge
+ * (and between the fingers: a gap is an outline cell), a lit step on the top-left of each face, a dark step on the
+ * bottom-right, pale nails on the tips. Ruling (d): a face is one material's mid step, the lit and dark steps are the
+ * next keys up and down that material's ramp, and no neutral key (0 to 7) is a face. The soft cast comes from `castSoft`
+ * (style bible §2), so every frame is 20 x 20 px with the same cast length. Rendering only.
  */
 import { S, type SpriteDef } from './types';
 import { castSoft } from './cast';
@@ -14,13 +16,19 @@ type Cells = Set<string>;
 interface Parts {
   cloth: Cells;
   skin: Cells;
-  /** outline cells placed inside the silhouette (the gaps between fingers) */
+  /** outline cells placed inside the silhouette (the gaps between fingers: outline, not the crease step) */
   gaps?: Cells;
-  /** skin cells drawn in the crease shade (the seams between curled fingers) */
+  /** skin cells drawn in the crease step (the seams between curled fingers) */
   creases?: Cells;
   /** fingertip rows: the skin cell above each one is a pale nail */
   tips?: Cells;
 }
+
+/** The materials of the hand, darkest step first. `mid` is ramp[1], lit ramp[2], dark ramp[0]; `extra` keys are the crease and nail. */
+export const HAND_MATERIALS = {
+  skin: { ramp: ['D', 'S', 'Ŝ'], extra: ['E', 'ŝ'] },
+  linen: { ramp: ['ɭ', 'ɮ', 'ɯ'], extra: [] as string[] },
+} as const;
 
 const OUT = 'a'; // timber 0, the darkest ramp step: lint treats it as an outline key (a warm dark brown suits skin)
 const SKIN = 'S';
@@ -28,9 +36,9 @@ const LIT = 'Ŝ';
 const DARK = 'D';
 const CREASE = 'E';
 const NAIL = 'ŝ';
-const CLOTH_LIT = '6';
-const CLOTH = '5';
-const CLOTH_DARK = '4';
+const CLOTH_LIT = 'ɯ';
+const CLOTH = 'ɮ';
+const CLOTH_DARK = 'ɭ';
 
 const key = (x: number, y: number): string => `${x},${y}`;
 
@@ -49,8 +57,8 @@ const NEIGHBOURS: [number, number][] = [[-1, 0], [1, 0], [0, -1], [0, 1]];
 
 /**
  * Paint one body. A cell is opaque when it is cloth, skin or a gap. An opaque cell with a transparent neighbour is outline
- * (the silhouette edge). Other skin is lit where its left or top neighbour is not skin, dark where its right or bottom
- * neighbour is not skin, so the light comes from the top left.
+ * (the silhouette edge). Other skin is lit where its left or top neighbour is not inner body, dark where its right or
+ * bottom neighbour is not, so the light comes from the top left. Every inner face cell has four face neighbours.
  */
 export function paint(p: Parts): string[] {
   const gaps = p.gaps ?? new Set<string>();
@@ -95,21 +103,20 @@ const WRIST = box([6, 3, 10, 3]);
 
 /** Open palm, fingers down and apart. `flex` shortens the index and ring fingers by one row (fingers flexed). */
 function openHand(flex: boolean): Parts {
-  const yi = flex ? 13 : 14;
-  const yr = flex ? 13 : 14;
+  const yf = flex ? 13 : 14; // the index and ring fingers' tip row
   return {
     cloth: SLEEVE,
     skin: join(
       WRIST,
       box([4, 4, 16, 8]), // palm
       box([2, 6, 3, 6], [1, 7, 3, 7], [0, 8, 3, 10], [1, 11, 3, 11]), // thumb, out to the left
-      box([5, 9, 6, yi]), // index
+      box([5, 9, 6, yf]), // index
       box([8, 9, 9, 16]), // middle, the longest
-      box([11, 9, 12, yr]), // ring
+      box([11, 9, 12, yf]), // ring
       box([14, 9, 15, 12]), // little finger
     ),
     gaps: join(box([4, 9, 4, 14]), box([7, 9, 7, 15]), box([10, 9, 10, 15]), box([13, 9, 13, 14])),
-    tips: join(box([5, yi, 6, yi]), box([8, 16, 9, 16]), box([11, yr, 12, yr]), box([14, 12, 15, 12])),
+    tips: join(box([5, yf, 6, yf]), box([8, 16, 9, 16]), box([11, yf, 12, yf]), box([14, 12, 15, 12])),
   };
 }
 
@@ -171,55 +178,67 @@ function halfOpen(): Parts {
 }
 
 /**
- * Pointing: a compact fist with the curled fingers as knuckle bumps, the thumb on the right, and the index down and a
- * little to the left, as long as the fist is tall, with a nail at the tip. `pressed` creases the index's top (the press).
+ * Pointing: a compact fist with the curled fingers as knuckle bumps, the thumb on the right, and the index down from the
+ * fist's lower left, with a nail at the tip. The index stands on rows 10 to 15 of the rest frame. `pressed` moves the
+ * index 1 px down (the press): its cells shift one row, and the row it leaves is refilled from the fist.
  */
 function point(pressed: boolean): Parts {
-  return art([
+  const p = art([
     ...SLEEVE_ROWS,
     grid([6, 'xxxxx']),
     grid([4, 'xxxxxxxxxx']),
-    grid([3, 'xxcxxxxcxxx']),
-    grid([3, 'xxxxxxxxxxx']),
-    grid([3, 'xcxxxxxxxxxxxx']),
-    grid([3, 'xxcxxxxxxxxxxx']),
     grid([3, 'xxxxxxxxxxxx']),
+    grid([3, 'xxxxcxxxxxxx']),
+    grid([3, 'xxxxxxxxxxxx']),
+    grid([3, 'xxxxxxxxxxxx']),
+    grid([3, 'xxxcxxxxxxxx']),
+    grid([3, 'xxxxxxxxxxxx']), // row 10: the fist's bottom
+    grid([4, 'xxxxcxxxxx']), // row 11: the index (4 to 7) and the curled fingers (8 to 13)
     grid([4, 'xxxxxxxxxx']),
-    grid([5, pressed ? 'cccc' : 'xxxx']),
-    grid([5, 'xxxx']),
-    grid([5, 'xxxx']),
     grid([4, 'xxxx']),
-    grid([4, 'xxxx']),
-    grid([4, 'tttt']),
+    grid([4, 'xxxx']), // row 14: the nail row
+    grid([4, 'tttt']), // row 15: the tip; row 16 is clear, so the press has a row to move into
+    grid(),
   ]);
+  if (!pressed) return p;
+  // the index is columns 4 to 7, rows 11 to 15: move it one row down; the row it leaves (11) is refilled from the fist
+  const band = (c: string) => { const [x, y] = c.split(',').map(Number); return x >= 4 && x <= 7 && y >= 11 && y <= 15; };
+  for (const set of [p.skin, p.tips!, p.creases!]) {
+    const moved = [...set].filter(band).map((c) => { const [x, y] = c.split(',').map(Number); return key(x, y + 1); });
+    for (const c of [...set]) if (band(c)) set.delete(c);
+    for (const c of moved) set.add(c);
+  }
+  for (let x = 4; x <= 7; x++) p.skin.add(key(x, 11));
+  return p;
 }
 
 /**
- * Flat palm, palm down: four separate fingers with 1 px gaps and nails, the thumb angled out to the left at about 45
- * degrees, about two thirds of a finger long. `flex` shortens the little finger by one row.
+ * Flat palm, palm down, fingers spread: a wide palm seen from above, four fingers with 1 px gaps that fan out from the
+ * palm (the index and little finger angle away from the middle), and the thumb splayed out to the left at about 45
+ * degrees. `flex` shortens the little finger by one row.
  */
 function flatPalm(flex: boolean): Parts {
   return art([
     ...SLEEVE_ROWS,
     grid([6, 'xxxxx']),
-    grid([3, 'xxxxxxxxxxx']),
-    grid([3, 'xxxxxxxxxxx']),
-    grid([2, 'xxxxxxxxxxxx']),
-    grid([1, 'xxxxxxxxxxxxx']),
-    grid([1, 'xxxxgxxgxxgxx']),
-    grid([0, 'xxxxxgxxgxxgxx']),
-    grid([3, 'xxgxxgxxgxx']),
-    grid([3, 'xxgxxgxxgxx']),
-    grid([3, 'xxgxxgxxgxx']),
-    grid([3, 'xxgxxgxxgxx']),
-    grid([3, flex ? 'xxgxxgxxgxx' : 'xxgxxgxxgtt']),
-    grid([3, flex ? 'ttgxxgttg' : 'ttgxxgttg']),
-    grid([6, 'tt']),
+    grid([3, 'xxxxxxxxxxx']), // the palm: wider than the open hand
+    grid([2, 'xxxxxxxxxxxxxx']),
+    grid([0, 'xx'], [2, 'g'], [3, 'xxxxxxxxxxxxx']), // the thumb, splayed out to the left, one outline cell from the palm
+    grid([0, 'xx'], [2, 'g'], [3, 'xxxxxxxxxxxxx']),
+    grid([0, 'xx'], [2, 'g'], [3, 'xxxxxxxxxxxxx']),
+    grid([2, 'xxx.xxx.xxx.xx']), // fingers: index, middle, ring, little, one outline cell apart
+    grid([2, 'xxx.xxx.xxx.xx']),
+    grid([1, 'xxx..xxx.xxx.xx']), // the index and little finger fan out, so their gaps widen
+    grid([1, 'xxx..xxx.xxx.xx']),
+    grid([0, flex ? 'xxx...xxx.xxx..tt' : 'xxx...xxx.xxx..xx']), // the little finger is one row shorter when flexed
+    grid([0, flex ? 'ttt...xxx.ttt....' : 'ttt...xxx.ttt..tt']),
+    grid([6, 'ttt']), // the middle finger is the longest
+    grid(),
   ]);
 }
 
-/** A limb: a 4-cell-wide stroke from (x0, y0) down to (x1, y1), one row at a time (the lit and dark steps need 4 cells). */
-function limb(x0: number, y0: number, x1: number, y1: number, w = 4): Cells {
+/** A limb: a `w`-cell-wide stroke from (x0, y0) down to (x1, y1), one row at a time. */
+function limb(x0: number, y0: number, x1: number, y1: number, w = 2): Cells {
   const out = new Set<string>();
   const n = Math.max(1, Math.abs(y1 - y0));
   for (let i = 0; i <= n; i++) {
@@ -231,25 +250,26 @@ function limb(x0: number, y0: number, x1: number, y1: number, w = 4): Cells {
 }
 
 /**
- * Pinch, seen from above and the side: a cuff and wrist, a knuckle block with the curled fingers as bumps, the thumb and
- * index reaching down to meet. `xt` and `xi` are the tip columns; a seam (outline) between the tips keeps them apart
- * on screen once they touch.
+ * Pinch, side view: a wrist and a rounded knuckle block, with the index (from the block's left underside) and the thumb
+ * (from its right underside) as two 3-cell arms that start inside the silhouette. `xi` and `xt` are the arms' left
+ * columns in the tip row: open (apart) at the first frame, closing in three steps, and closed when they touch, so the
+ * block and the two arms form an O ring with a hole between them.
  */
-function pinch(xt: number, xi: number): Parts {
-  const seam = xi - 1 < xt + 3 ? xi - 1 : -1;
-  const tip = join(limb(3, 8, xt, 16, 3), limb(10, 10, xi, 16, 3));
-  if (seam >= 0) for (let y = 12; y <= 16; y++) tip.delete(key(seam, y));
+function pinch(xi: number, xt: number): Parts {
+  const ROW_TIP = 15;
+  const index = limb(4, 9, xi, ROW_TIP, 3);
+  const thumb = limb(12, 9, xt, ROW_TIP, 3);
+  const tipCells = new Set([...index, ...thumb].filter((c) => c.endsWith(`,${ROW_TIP}`)));
   return {
     cloth: SLEEVE,
-    skin: join(WRIST, box([4, 4, 13, 4], [3, 5, 13, 9], [4, 10, 13, 10]), tip),
-    creases: box([6, 5, 6, 5], [9, 5, 9, 5]),
-    gaps: seam >= 0 ? box([seam, 12, seam, 16]) : undefined,
-    tips: join(box([xt, 16, xt + 2, 16]), box([xi, 16, xi + 2, 16])),
+    skin: join(WRIST, box([5, 4, 13, 4], [4, 5, 14, 8]), index, thumb),
+    creases: box([7, 5, 7, 5], [11, 5, 11, 5]),
+    tips: tipCells,
   };
 }
 
 /** The drop's opening: closed to open, three frames. */
-export const HAND_OPENING: Parts[] = [carry(), halfOpen(), openHand(false)];
+const HAND_OPENING: Parts[] = [carry(), halfOpen(), openHand(false)];
 
 export const HAND_SPRITES: Record<string, SpriteDef> = {
   'fx.hand.open': handSprite([openHand(false), openHand(true)], { fps: 4 }),
@@ -257,5 +277,5 @@ export const HAND_SPRITES: Record<string, SpriteDef> = {
   'fx.hand.opening': handSprite(HAND_OPENING),
   'fx.hand.point': handSprite([point(false), point(true)]),
   'fx.hand.palm': handSprite([flatPalm(false), flatPalm(true)]),
-  'fx.hand.pinch': handSprite([pinch(0, 13), pinch(2, 11), pinch(4, 9), pinch(5, 8)]),
+  'fx.hand.pinch': handSprite([pinch(0, 13), pinch(2, 11), pinch(4, 10), pinch(6, 9)]),
 };

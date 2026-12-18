@@ -2,7 +2,7 @@
  * God hand (owner request 2026-12-18): which pose the hand takes for each tool, and the sprites each pose names.
  */
 import { describe, it, expect } from 'vitest';
-import { POWERS, POWER_BY_ID, isPlacingPower } from '../../src/powers/powers';
+import { POWERS, isPlacingPower } from '../../src/powers/powers';
 import { handPoseFor, HAND_SPRITE, type HandPose } from '../../src/rendering/handPose';
 import { ALL_SPRITES } from '../../src/rendering/art/index';
 
@@ -34,7 +34,8 @@ describe('handPoseFor', () => {
   it('every power maps to a pose, and the guard holds', () => {
     expect(POWERS.length).toBeGreaterThan(50);
     for (const p of POWERS) expect(['open', 'point', 'palm']).toContain(handPoseFor(p.id));
-    expect(POWER_BY_ID['spawn_human'] ? handPoseFor('spawn_human') : 'open').toBe('open');
+    expect(isPlacingPower('spawn_human')).toBe(true);
+    expect(handPoseFor('spawn_human')).toBe('open');
     expect(handPoseFor('no_such_power')).toBe('pinch'); // an unknown id is no tool
   });
 });
