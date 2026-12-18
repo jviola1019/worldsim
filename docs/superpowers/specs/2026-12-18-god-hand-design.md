@@ -3,6 +3,13 @@
 Owner request 2026-12-18: "fix the hand to make it look more realistic/WorldBox like along with animations prior to
 finishing full editing." The merge of `r11-webgl-art` waits for this work.
 
+## Owner amendment (2026-12-18, after three art passes)
+
+"Simplify the poses (Recommended)": the pinch pose is dropped. **Grab on select** = the open hand closing into a fist (the
+`fx.hand.opening` frames played backward, ending on `fx.hand.carry`). **Inspect hover** (no tool) uses the open hand. The brush
+**palm** is redrawn as a flat hand seen from above with the fingers fanned sideways, and the **point** as a fist with one long,
+straight index finger. Where this document says pinch below, read: open for the hover, the closing fist for the grab.
+
 ## Intent
 
 The hand is how the player touches the world. Today it is small and flat, and it appears only for the placing tools.
