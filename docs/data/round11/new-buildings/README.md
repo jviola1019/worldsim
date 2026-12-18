@@ -18,7 +18,7 @@ The condition audit writes into that tree's `docs/data/round11/condition/`; the 
 - Pre-reserve (floor repair only) era-7 24-world log: `condition/prereserve-era7-24w.log`; base logs:
   `condition/base-era1-6w.log`, `condition/base-era7-24w.log`
 - Famine, 12 worlds x 50 years, 128 map: `docs/data/round11/t8d-famine/v5/measure.mts` run with `ROOT=<tree>`
-  (batch script `scratchpad/nb/famine.sh`, not committed). Outputs: `famine/no-reserve/` (floor repair only),
+  (batch script `scratchpad/nb/famine.sh`, not committed; this run is not reproducible from the repo). Outputs: `famine/no-reserve/` (floor repair only),
   `famine/reserve/` (with the builder reserve). Each batch file holds three worlds' `RUN` and `WORST20` lines.
 - Mode audit, 12 seeds: `npx tsx scripts/mode-audit.ts industrial,islands,islands4,space_race 12`
   (`mode/branch-mode12.log`, base `mode/base-mode12.txt`)

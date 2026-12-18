@@ -159,7 +159,7 @@ Round 10 speed (95 ms/sim-year, multi-seed `msPerYear`) was measured at 96² wit
 
 | Check | Result |
 |---|---|
-| `npx tsc --noEmit` | exit 0 (`docs/data/round11/audits/gate-tsc.txt`) |
+| `npx tsc --noEmit` | exit 0 as reported when the audits merged. The cited `docs/data/round11/audits/gate-tsc.txt` is 0 bytes, so it records neither output nor exit code. Re-run in the final fix wave: exit 0 (`docs/data/round11/art/gate/final-fix/tsc.txt`) |
 | `tests/modes/realEvents.test.ts` | 4/4 passed; the new `empty` test was red before the builder existed and green after (`docs/data/round11/audits/gate-realevents.txt`) |
 | Full suite, `npx vitest run --maxWorkers=4` | Test Files 96 passed (96); Tests 1053 passed, 1 expected fail (1054); duration 771.86 s (`docs/data/round11/audits/gate-vitest-full.txt`) |
 
@@ -1314,7 +1314,7 @@ Measured numbers only. Data: `docs/data/round11/condition/fix3/` (audits, sweeps
 - Era 1 B2 stays FAIL because the band cannot be evaluated in that set. It is not a pass.
 
 **Gate at `c8e7fe1` (code; no code changed after the commit).**
-- `npx tsc --noEmit`: exit 0 (`fix3/fix3-tsc.txt`).
+- `npx tsc --noEmit`: exit 0 as reported. The cited `docs/data/round11/condition/fix3/fix3-tsc.txt` is 0 bytes (no output recorded).
 - `npx vitest run --maxWorkers=8`: `Test Files 86 passed (86)`, `Tests 946 passed (946)`, exit 0 (`fix3/fix3-vitest.txt`). No timeouts in this run.
 - `npm run build`: exit 0 (`fix3/fix3-build.txt`).
 - `npm run e2e` on `http://localhost:4173/`: `135/135 checks passed`, exit 0 (`fix3/fix3-e2e.txt`).
@@ -2255,7 +2255,7 @@ project's material gate is not checked before the reserve is taken). Its only tr
 the first year the type stands on the map, the owning nation's era (`eraOf`) at that moment, whether the owner has
 the type unlocked (`civ.unlocked`) and knows the tech that unlocks it (`TechDef.unlocks.buildings`), and the horizon
 count. Data: `docs/data/round11/new-buildings/census/era1-6w.json` (6 x 300 years) and `era7-6w.json` (6 x 150 years),
-with logs. Run on the code at `fb675f7` (no sim change since).
+with logs (the `.log` files are git-ignored and not committed; the `.json` files are the committed data). Run on the code at `fb675f7` (no sim change since).
 
 | Type (gate tech) | Era 1: worlds present (of 6) | Era 1: earliest owner era | Era 1: all unlocked and known | Era 7: worlds present (of 6) | Era 7: earliest owner era | Era 7: all unlocked and known |
 |---|---|---|---|---|---|---|
@@ -2279,7 +2279,6 @@ The v2 census predates the floor repair and the builder reserve; the table above
 
 ### Diagnosis (B5, era 7, branch worlds 6 and 14)
 
-### Diagnosis (B5, era 7, branch worlds 6 and 14)
 The two failing branch worlds had small food-starved cities. In a starved nation, `production.ts` (`nationalShort`)
 lets farms take the whole free labour pool, so builders get 0. A zero-labour job never progresses and is never
 cancelled (`urban.ts` returns before the cancel path), and it holds the city's only slot (`urban.ts:324`), so no
@@ -2440,7 +2439,7 @@ For the three rows marked over 3 ms the 95 % upper bound is over the gate, so th
 ### Coordinator rulings (recorded, not owner decisions)
 - Roof rounding authorised for box-like types only; corners only; footprint, doors and anchors unchanged.
 - Digital neon, solar and modern bright signs are delivered as dressing sprites.
-- Dressing at close zoom only: after streets, before buildings; never covering a door (draw order).
+- Dressing at close zoom only: after yards and streets, before buildings. A building's opaque pixels, doors included, draw over it (draw order in `cityLayer.ts` `drawPlan`). No dressing body may rise above its own block's top edge (fix round 3, final review I2): the block to the north draws first, so an overhang would paint over its lots. Measured: 926 of 3,510 placements (3,200-block sweep) have body cells inside this block's own lot rectangles, which draw over them (`docs/data/round11/art/gate/final-fix/dressing-lot-overlap.txt`). No test pins that.
 - Mid rocks close-only. Mid decor footprint drop of about 50 to 60 % (measured: era 6 2,906 to 1,433, -51 %; era 10 1,214 to 492, -60 %; `nature/microbench-fix2-counts.txt`).
 - Iron not swapped. Doors keep their base colour.
 - Dressing appears in the aerial photo (`photos.ts`, `drawTileBlock`): accepted as a ruling change. "Close only" means not on the mid and far map tiers; the aerial photo is a close-scale render of the same block.
@@ -2456,13 +2455,13 @@ For the three rows marked over 3 ms the 95 % upper bound is over the gate, so th
 ### Layer 1b: hand shading, slices 1 to 4
 - **Slice 1b-1, housing** (`shade-housing/`): A/B n=8 (`shade-housing/ab-fix1-summary.txt`): work p95 paired mean +0.70 ms, 95 % CI [-0.65, +2.05]; closeTier.draw +0.51 ms, CI [-0.59, +1.61]. No difference detected. Size changes: `shade-housing/sizes-changed.txt`.
 - **Slice 1b-2, civic and commerce** (`shade-civic/`): A/B n=8 (`shade-civic/ab-summary.txt`): work p95 paired mean -0.85 ms, CI [-3.49, +1.79]; closeTier -0.45 ms, CI [-1.96, +1.06]. Size comparison `shade-civic/sizes-fix2-vs-83dee1b.txt`. Full vitest at the fix-2 head: `shade-civic/full-vitest-fix2.txt`.
-- **Slice 1b-T, terrain shading and blending** (`terrain-blend/`): the 1b-T work went through several partial hand-backs before the gate passed at `6e34ea9` (commit 2 `55d5f7f`, then fix round 1b).
+- **Slice 1b-T, terrain shading and blending** (`terrain-blend/`): the 1b-T work went through several partial hand-backs before the gate passed at `6e34ea9` (commit 2 `55d5f7f`, then fix round 1b). The base commit of the `before-*` images is not recorded in their shot files (see `docs/images/art/style/terrain-blend/README.md`).
   - Mid work p95, n=8, the fix-1b run (`terrain-blend/ab-summary-close-fix1b-n8.txt`): +1.46 ms, 95 % CI [+0.76, +2.17]. The mid upper bound for terrain at this run is 2.17 ms.
   - Mid work p95, n=8, the final run (`terrain-blend/ab-summary-final-n8-1bTg.txt`, head `55d5f7f`): +0.88 ms, CI [-0.12, +1.87].
   - Mid upper bound across the close-fix runs: 2.14 ms (`terrain-blend/ab-summary-close-fix1-n8.txt`: +1.10 ms, CI [+0.06, +2.14]), then 2.17 and 1.87 as above.
   - Close work p95 (inconclusive in every run): +2.66 ms, CI [-2.00, +7.33] (`ab-summary-final-n8-1bTg.txt`); +4.31 ms, CI [-2.03, +10.66] (`ab-summary-close-fix1-n8.txt`); -1.79 ms, CI [-4.55, +0.98] after the cap change (`ab-summary-close-fix1b-n8.txt`).
   - Cause and fix: the mid bake ran an uncached per-tile border loop (profile, JS synthetic, 256 x 256: 6,620 ms per pass uncached; `terrain-blend/perf/profile-mid-border.txt`). The cached per-pass figure is **not recorded** in a committed profile. Fix: pixel-identical border cache per (terrain, edge code, variant).
-  - Painter cache: `CLOSE_PAINTER_CAP` 4,096 keys. The memory worst case of about 16 MB is a **computed bound, not measured** on any device.
+  - Painter cache: `CLOSE_PAINTER_CAP` 4,096 keys. The memory worst case of about 16 MB is a **computed bound, not measured** on any device. Grown-map key count measured (final fix I6): 3,265, 3,276 and 3,268 keys at eras 3, 6 and 10 (`docs/data/round11/art/gate/final-fix/painter-keys.txt`).
   - gl-diff PASS (`terrain-blend/gl-diff-1bT.txt`).
 - **Slice 1b-3, industry** (`shade-industry/`): A/B n=3 (`shade-industry/ab-summary-1b3.txt`), deltas per pair in the file; mid noise is wide on the loaded host, so the result is **inconclusive**. Industry A/B at n=8: **not recorded**. Size comparison: `shade-industry/sizes-industry-fix1.txt`.
 - **Slice 1b-4, vegetation** (`shade-vegetation/`): A/B n=3 (`shade-vegetation/ab-summary-veg.txt`): work p95 paired means far +0.03, mid -0.43, close -0.67 ms. These are n=3 point estimates; the 95 % upper bound at n=3 is **not recorded** as a file. SHADOW_KEY removal changed 0 pixels on its own (`shade-vegetation/sprite-diff-removal.txt`). Full vitest: `shade-vegetation/vitest-full-veg.txt`; the timeouts under load and the isolated rerun are in `shade-vegetation/vitest-8files-rerun-b7a5ae8-controller.txt`.
@@ -2484,6 +2483,7 @@ For the three rows marked over 3 ms the 95 % upper bound is over the gate, so th
 ### Layer 3b: street dressing and rounder roofs (`dressing/`)
 - **Dressing** (`src/rendering/art/dressing.ts`; `cityBlocks.ts` `dressingOf`; drawn in `cityLayer.ts` `drawPlan` after streets, before buildings, close zoom only). Kinds per group: farmland fence; classical paving; medieval banner and paving; industrial lamp; modern lamp, sign and planter; digital sign, planter and solar; future planter. Wild has none. Twelve sprites: `docs/images/art/style/dressing/dress-sprites-6x.png`.
 - **Sprite spill (fix round 1 finding, review focus 4): resolved in fix round 2.** Owner ruling 2026-12-18 (coordinator): redraw the dressing narrower, do not accept lower coverage. Every dressing body is now at most 3 px wide (`dressing/red-fix2-street-fit.txt`: the body-width and street-fit tests were RED at `d585ae7`, 2 failures; `dressing/attempt-fix2-redrawn-run1.txt`: 57 passed after the redraw). The soft cast is exempt and may fall past the street edge; the body's full width and bottom two rows lie on the street; the bottom two rows never touch a lot; upward overhang is allowed. The earlier blocked filter is kept as history in `dressing/fix1-street-fit-blocked.patch`. Per-group coverage (the ≥50 % test) passes unchanged. The sprites are small (3 px bodies) and need owner visual review.
+- **Overhang rule (fix round 3, final review I2).** `dressFits` now requires the body's top row to stay at or below the block's row 0, which reverses the earlier "upward overhang allowed" ruling. The failing test came first (`cityBlocks.test.ts`, "no dressing body rises above its own block"): it lists the first 10 overhangs before the fix and none after. In the 3,200-block sweep the placements went from 3,614 (rule off) to 3,510 (rule on); 332 bodies would have risen above row 0. The state hash and the gl-diff rerun are recorded in the final-fix section below.
 - **Contact band (test added in fix round 1):** the lowest row of each sprite's first face has at least half its face cells on the dark step. Two planters failed it and were redrawn (`dress.planter.modern`, `dress.planter.digital`). `dressing/fix1-dressing-tests.txt` (all six dressing tests pass with the planter redraw).
 - **Roofs:** rounded corner cells on MINT tiers 3 to 6 (cornice row 7) and MARKET tiers 1, 3 and 6 (row 0). Rows, sizes, stack and door unchanged. Before and after: `docs/images/art/style/dressing/roofs-before-modern-6x.png` and `roofs-after-modern-6x.png`. Types left flat, judged by reasoning only (no crops): STATION 5 to 7, NAVAL_BASE 5 to 6, SOLAR 6 to 7, HOSPITAL 2, 5, 6, FORT 1, 3, 4, PALACE, HYDRO 6.
 - **Composed sheet (fix round 2; composed, not in-game):** `docs/images/art/style/dressing/composed-city-blocks-4x-not-in-game.png`, one composed block per group at 4x, built by `dressing/compose-sheet.mts` from `composeBlock` plans with the game's rasterizer. `drawPlan` itself needs a DOM canvas and is not run here. Digital and future cannot be started (`MAX_START_ERA` 10), so these panels are plans, not renders of those eras in play. In-game close crops per group: not produced (the `ZOOM=96` wide view in fix round 1). The 6x sheet of the redrawn sprites: `docs/images/art/style/dressing/dress-sprites-fix2-6x.png`.
@@ -2537,8 +2537,8 @@ not a phone test; the real phone frame rate is still pending** (Settings → Sho
 | Full suite, after the first budget change (`586e6cd`) | `npx vitest run` | 153 files passed; 1,921 passed, 1 expected fail; exit 0; 678.6 s | `gate/vitest-after-run1.txt` |
 | Full suite, final (`7588b92`) | `npx vitest run` | 153 files passed; 1,921 passed, 1 expected fail; exit 0; 665.0 s | `gate/vitest-after-run2.txt`, `gate/vitest-after-run2.exit.txt` |
 | Build | `npm run build` (tsc, sprite export, vite build) | exit 0, `built in 1.45s` | `gate/build.txt` |
-| End to end, Chromium | `URL=http://localhost:4197/ npm run e2e` | **180/180 checks passed** | `gate/e2e-chromium.txt` |
-| End to end, WebKit | `BROWSER=webkit npm run e2e` | **180/180 checks passed** | `gate/e2e-webkit.txt` |
+| End to end, Chromium | `URL=http://localhost:4197/ npm run e2e` | **180/180 checks passed** | `gate/e2e-chromium.txt` (exit code not captured in the file; it prints the 180/180 line only) |
+| End to end, WebKit | `BROWSER=webkit npm run e2e` | **180/180 checks passed** | `gate/e2e-webkit.txt` (exit code not captured in the file; it prints the 180/180 line only) |
 | Accessibility, Chromium | `npm run a11y` | **88/88 passed**, exit 0, 0 moderate or minor axe findings | `gate/a11y-chromium.txt` |
 | Accessibility, WebKit, first run | `BROWSER=webkit npm run a11y` | 84/86, exit 1: the keyboard-focus check failed on phone and desktop (see below) | `gate/a11y-webkit.txt` |
 | Accessibility, WebKit, rerun (same build, no change) | `BROWSER=webkit npm run a11y` | **88/88 passed**, exit 0, 0 moderate or minor axe findings | `gate/a11y-webkit-rerun1.txt` |
@@ -2598,7 +2598,7 @@ The load-sensitive long sim tests timed out only in heavily loaded full runs, wh
 evidence of the timeouts is in `docs/data/round11/art/city-blocks/full-vitest-task2.txt` (six timeouts in one run) and
 `docs/data/round11/art/industry/full-vitest-fix3.txt` and `full-vitest-fix4.txt`. In this session the full suite passed
 on the first two runs with the old budgets (`gate/vitest-before-run1.txt`), so the timeouts did **not** reproduce
-here. The change raises the budgets only; no assertion changed.
+here. Task 12's change raises the budgets only; no assertion changed in Task 12. Across the branch these assertions changed, each with its reason (final review I4): the explorers threshold (4 to 3 of 8; the 36-world evidence is in `docs/data/round11/explorers-36/`); the cityBlocks organic-town test (its `<= 3` and `<= 2` grid checks became `> 3` and `> 2`, as the owner asked for a grid-free layout); the cityLife street-share test (now averaged over 64 tiles) and lanes test (widest east piece, not `streets[0]`); the painters masked-edge test (allowed ramps widened from stone, soil to stone, grass). Signature-only changes (`mask` to `edge.mask`, `NO_EDGE`) are mechanical.
 
 | Test | File | Budget before → after | Timed out under load (committed evidence) | Alone (file time, after) |
 |---|---|---|---|---|
@@ -2635,7 +2635,7 @@ precise speed claim.
 | Task 8, close-zoom art for the seven new buildings | `4c8417e`, `9daf2ce`, `7614610` | 50 close sprites (fire, police, lighthouse, guild hall, exchange, mint, plaza) | gl-diff `art/new-buildings-gl-diff.txt` (far 0.292 %, mid 0.342 %, close 0.134 %, aurora 0.133 %, all PASS), `art/new-buildings-gl-diff-r2.txt` (close 0.138 %); tier-bench after only, `art/new-buildings/tier-bench-after-r{1,2,3}.txt` (close work p95 8.2, 7.6, 13.8 ms); grown-save crops `images/art/new-buildings/grown-types/` | **no before run**, so no cost claim. Fire and police read weaker than the others at sheet scale (Task 8 concern in the art ledger). Grown-save crops for all seven types are in `images/art/new-buildings/grown-types/` |
 | Task 10, civic and commerce | `9410db1`, `9394998`, `74dd0af`, `77f1a91`, `5582914` | 16 civic types, 48 tiers, 96 faces | gl-diff `art/civic/gl-diff-r5.txt` (far 0.292 %, mid 0.342 %, close 0.141 %, aurora 0.141 %, PASS); A/B on and off `art/civic/README-ab.md` (`ab-off-arm.patch`, `tier-bench-civic-{on,off}-r{1,2,3}.txt`) | close work p95 medians: off 11.0 ms, on 8.6 ms (n = 3 rounds per arm). "No difference detected at about ±2 ms." The earlier +3 ms did not reproduce |
 | Task 11, industry, energy, military, transport | `e13d3ba`, `d661f71`, `ba1e9ee`, `8572dc4`, `06d63ee`, `78d47f0`, `68e98b6`, `a2d2c6c`, `5cb9bee`, `d421374`, `5051166` | 36 types, 68 tiers, 136 close sprites | gl-diff `art/industry/gl-diff-fix4.txt` (far 0.292 %, mid 0.342 %, close 0.139 %, aurora 0.139 %, PASS); A/B `art/industry/README-ab.md` ("Fix round 2"); dev-placed shots, with the source record `images/art/industry/grown-types-fix1/shots-meta-placed.txt` (11 types marked dev-placed) | close work p95 medians: off 12.1 ms, on 12.3 ms (+0.2 ms; arm spreads 1.1 and 2.9 ms; n = 3). **Not rerun after fix round 3**, which changed NAVAL_BASE.5/.6 (height about 19 to 12 cells) and FARM.0 |
-| City blocks (varied lots, setbacks, alleys, full-width outdoor lots) | `3e6f44c`, `318a4b1`, `df115bb`, `4563f6f`, `92abe15`, `4587a4b`, `a1d007b`, `f146fae`, `24377cc`, `d987d3c`, `829fcbb`, `294c0ac`, `ad2e514` | varied lot sizes and setbacks, winding lanes and superblocks; outdoor main lots (FARM, PASTURE, PLANTATION, FISHERY, NAVAL_BASE) at full width | `art/city-blocks/README.md` (gl-diff-fix2 PASS: far 0.292 %, mid 0.342 %, close 0.141 %, aurora 0.141 %); tier-bench `art/city-blocks/tier-bench-{base,head}-r{1,2,3}-fix2.txt`; shots `images/art/city-blocks/` | close-tier A/B, BASE `30bab4e` against HEAD `294c0ac`, n = 3: work p95 means 13.7 ms against 15.2 ms (+1.5 ms; paired differences -1.5, +7.9, -1.9). closeTier.draw +0.8 ms. README verdict: no consistent close-tier cost that these runs can separate from noise. Narrowest outdoor main lot 22 px (tier 6, road 3, `art/city-blocks/README.md`) |
+| City blocks (varied lots, setbacks, alleys, full-width outdoor lots) | `3e6f44c`, `318a4b1`, `df115bb`, `4563f6f`, `92abe15`, `4587a4b`, `a1d007b`, `f146fae`, `24377cc`, `d987d3c`, `829fcbb`, `294c0ac`, `ad2e514` | varied lot sizes and setbacks, winding lanes and superblocks; outdoor main lots (FARM, PASTURE, PLANTATION, FISHERY, NAVAL_BASE) at full width | `art/city-blocks/README.md` (gl-diff-fix2 PASS: far 0.292 %, mid 0.342 %, close 0.141 %, aurora 0.141 %); tier-bench `art/city-blocks/tier-bench-{base,head}-r{1,2,3}-fix2.txt`; shots `images/art/city-blocks/` | close-tier A/B, BASE `30bab4e` against HEAD `294c0ac`, n = 3: work p95 means 13.7 ms against 15.2 ms (+1.5 ms; paired differences -1.5, +7.9, -1.9). closeTier.draw +0.8 ms (the mean of the three rounds' unrounded values; the table's rounded means, 10.3 and 11.2, give +0.9). README verdict: no consistent close-tier cost that these runs can separate from noise. Narrowest outdoor main lot 22 px (tier 6, road 3, `art/city-blocks/README.md`) |
 
 **Task 9 (audits, census, ENGINE_VERSION 0.4.0)** is in §R11 Art: new buildings audits above. **The style pass
 (layers 1 to 3b)** is in §R11 Style pass above, with its mid-budget status. Neither is repeated here.
