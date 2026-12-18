@@ -1,0 +1,2 @@
+{"root":"C:/Users/jviol/Downloads/worldsim","blocks":3200,"placed":3510,"risingAboveRow0":0,"sumRiseRows":0}
+EXIT 0

@@ -44,7 +44,7 @@ export const DRESS_RAW: Readonly<Record<string, readonly string[]>> = Object.fro
 
 /** The dressing sprites: shaded with the see-through cast, like the nature kit. */
 const D: SpriteSheet = {};
-// The anchor is the body's bottom centre (the cast falls past it): the body's centre column lands on the street's centre line.
+// The anchor is the bottom row at column floor(body width / 2) (the cast falls past it): that column lands on the street's centre line.
 for (const [id, { rows, faces }] of Object.entries(RAW)) {
   const bw = Math.max(...rows.map((r) => [...r].reduce((m, c, x) => (c !== '.' ? x + 1 : m), 0)));
   D[id] = { ...shadeFaces(S(rows), faces, 'shifted'), ax: Math.floor(bw / 2), ay: rows.length - 1 };

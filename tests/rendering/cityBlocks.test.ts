@@ -847,7 +847,7 @@ describe('street dressing fits its street (style pass layer 3b, fix round 2)', (
     expect(bad.length).toBe(0);
   });
 
-  it('no dressing body rises above its own block, so it never paints a north block whose east street is skipped', () => {
+  it('no dressing body rises above its own block, on any street, so it never paints a north block whose street is skipped', () => {
     // the north block N skips its east street (superblock, tiers 5+). This block B keeps its own east street because its
     // east neighbour is low, so B's east-street dressing sits at the block top and could rise into N's east-most lot column.
     const ring = (tier: number[]) => ({ tier, road: Array<number>(8).fill(0) });
@@ -855,7 +855,7 @@ describe('street dressing fits its street (style pass layer 3b, fix round 2)', (
       const def = DRESSING_SPRITES[id];
       return Math.max(...def.frames.map((f) => (def.ay ?? def.h - 1) - f.findIndex((r) => [...r].some((c) => c !== '.' && c !== SHADOW_SOFT_KEY))));
     };
-    let skipCases = 0, east = 0;
+    let skipCases = 0, checked = 0;
     const bad: string[] = [];
     for (const tier of [5, 6, 7]) for (let x = 0; x < 48; x++) {
       const n = composeBlock(ctx({ tier, x, y: 0, ring: ring(Array<number>(8).fill(tier)) }));
@@ -864,8 +864,7 @@ describe('street dressing fits its street (style pass layer 3b, fix round 2)', (
       for (let k = 0; k < 200; k++) {
         const b = composeBlock(ctx({ tier, x, y: 1, h: k * 7919 + 3, group: GROUPS[(k + tier) % 8], ring: ring([3, ...Array<number>(7).fill(tier)]) }));
         for (const d of b.dressing) {
-          if (b.streets[d.street].axis !== 'v') continue;
-          east++;
+          checked++;
           const ay = d.y + (d.h > 1 ? d.h - 1 : 0); // the anchor row (dressFits and the atlas use the same anchor)
           const top = ay - rise(d.id);
           if (top < 0) bad.push(`${d.id} at ${d.x},${d.y} (tier ${tier}, x ${x}, h ${k}) rises to ${top}`);
@@ -873,7 +872,7 @@ describe('street dressing fits its street (style pass layer 3b, fix round 2)', (
       }
     }
     expect(skipCases).toBeGreaterThan(0);
-    expect(east).toBeGreaterThan(0);
+    expect(checked).toBeGreaterThan(0);
     expect(bad.slice(0, 10)).toEqual([]);
   });
 });

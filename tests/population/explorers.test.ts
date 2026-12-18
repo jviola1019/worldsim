@@ -40,8 +40,10 @@ describe('explorers', () => {
 // round 10 addendum: the scenario's own 200-year horizon (was 120). Round 10 task 3 (disease) changed histories:
 // audit world 1 no longer builds a sea route within 200 years. Re-measured over six worlds (0 to 5) the first sea
 // route came at years 67, none, 42, none, 147 and 30, so sea trade appears in 4 of 6 within the horizon.
-// Margin: the threshold of 3 is two worlds below the measured 5 of 6 (mode audit, fc59c08); the 900 s beforeAll is the
-// six 200-year runs. Kept as is: a single world moves the count by one.
+// Margin: the threshold of 3 is two worlds below the measured 5 of 6 (mode audit, fc59c08); the 1800 s beforeAll is the
+// six 200-year runs. Kept as is: a single world moves the count by one. The budget is 1800 s because the 900 s one timed out
+// under load (docs/data/round11/art/gate/final-fix/vitest-explorers-alone.txt: HookTimeoutError at 900,000 ms, file 1146 s);
+// it passed in 706 s on a quiet controller rerun (vitest-explorers-alone-controller.txt).
 describe('sea trade', () => {
   const sims: ReturnType<typeof createSimulation>[] = [];
   beforeAll(() => {
@@ -50,7 +52,7 @@ describe('sea trade', () => {
       sim.runYears(200);
       sims.push(sim);
     }
-  }, 900000);
+  }, 1800000);
 
   it('coastal partners ship by sea when the voyage is cheaper than the land detour (Island Realms)', () => {
     const withSea = sims.filter((s) => [...s.w.routes.values()].some((r) => r.mode === 'sea')).length;

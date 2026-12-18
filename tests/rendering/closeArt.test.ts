@@ -102,6 +102,17 @@ describe('lotFacing', () => {
     const top: Lot = { x: 4, y: 1, w: 10, h: 10, kind: 'house', sprite: 'lot.house.a.0', yard: 'grass' };
     expect(lotFacing(plan([], [top]), top, nb)).toBe('back');
   });
+  it('keeps every piece of a jogging west neighbour street (its east street), shifted to this block\'s west edge', () => {
+    let west: BlockPlan | null = null;
+    for (let x = 0; x < 64 && !west; x++) {
+      const p = composeBlock(ctx({ tier: 3, x, y: 0 }));
+      if (p.streets.filter((s) => s.axis === 'v').length > 1) west = p;
+    }
+    expect(west, 'a jogging tier 3 west neighbour exists').not.toBeNull();
+    const nb = northWestStreets(null, west);
+    expect(nb.length).toBe(west!.streets.filter((s) => s.axis === 'v').length);
+    expect(nb.every((s) => s.x + s.w === 0)).toBe(true);
+  });
 });
 
 describe('tileFacing', () => {
