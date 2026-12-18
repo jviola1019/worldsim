@@ -2532,7 +2532,7 @@ not a phone test; the real phone frame rate is still pending** (Settings → Sho
 
 | Gate | Command | Result | Evidence |
 |---|---|---|---|
-| Typecheck | `npx tsc --noEmit` | exit 0, no output | `gate/tsc.txt` |
+| Typecheck (final) | `npx tsc --noEmit` | exit 0, no output (the output file is empty) | `gate/tsc-final.txt` (0 bytes); `gate/tsc-fix1.txt` (0 bytes) with `gate/tsc-fix1.exit.txt` (`EXIT=0`) |
 | Full suite, before the budget change (HEAD `b041ff7`) | `npx vitest run` | 153 files passed; 1,921 passed, 1 expected fail (1,922); exit 0; 689.9 s | `gate/vitest-before-run1.txt`, `gate/vitest-before-run1.exit.txt` |
 | Full suite, after the first budget change (`586e6cd`) | `npx vitest run` | 153 files passed; 1,921 passed, 1 expected fail; exit 0; 678.6 s | `gate/vitest-after-run1.txt` |
 | Full suite, final (`7588b92`) | `npx vitest run` | 153 files passed; 1,921 passed, 1 expected fail; exit 0; 665.0 s | `gate/vitest-after-run2.txt`, `gate/vitest-after-run2.exit.txt` |
@@ -2549,6 +2549,33 @@ not a phone test; the real phone frame rate is still pending** (Settings → Sho
 
 The e2e and a11y runs used a preview server on port 4197 (`npx vite preview --port 4197 --strictPort`), not the
 default 4173.
+
+The first typecheck run (before the test-only budget commits) wrote no committed output file; its output was empty and
+it was run with exit 0. The committed typecheck evidence is the two runs in the table: `gate/tsc-final.txt` (the
+PowerShell run after the budget commits) and `gate/tsc-fix1.txt` with its exit file.
+
+### Lint results per slice
+
+The art lint is `lintCloseSprite` (`src/rendering/art/closeArt.ts`) plus the registry lint and the per-slice lint
+tests in `tests/rendering/closeArt.test.ts`. No per-slice lint run output was committed for Tasks 1 to 8, 10 and 11
+or for the city blocks. The committed evidence that these tests pass at the gate commit is the full-suite run
+`gate/vitest-after-run2.txt` (153 files passed, 1,921 passed, 1 expected fail, exit 0). The file list is not in that
+output, so the per-slice mapping below is the test file's own structure:
+
+| Slice | Lint test(s) in `tests/rendering/closeArt.test.ts` | Committed per-slice lint output |
+|---|---|---|
+| Task 1 (close-art plumbing; style lint) | `lintCloseSprite` (line 179); `registry: close art passes the style lint and the facing rules` (line 327) | none recorded per slice; covered by the full run |
+| Task 2 (lot homes) | `housing art: every home city_lots generates has a front and a back` (line 356); `rowhouse terrace` (line 392); `housing: every hand-drawn housing sprite uses the soft cast` (line 806) | none recorded per slice; covered by the full run |
+| Task 3 (new building mid sprites) | no close-art lint (mid sprites are in `tests/rendering/sprites.test.ts`) | not applicable |
+| Tasks 4 to 7 (sim effects) | no lint (sim tests only) | not applicable |
+| Task 8 (new buildings, close) | `new buildings: close art has a front and a back for every tier, and the faces differ` (line 496) | none recorded per slice; covered by the full run |
+| Task 10 (civic and commerce) | `civic and commerce: ... each passes the lint` (line 430) | none recorded per slice; covered by the full run |
+| Task 11 (industry, energy, military, transport) | `industry, energy, military, transport and special: ... each passes the lint` (line 602) | none recorded per slice; covered by the full run |
+| City blocks (outdoor full-width lots) | `outdoor sprites fill their full-width main lot` (line 731); `tests/rendering/cityBlocks.test.ts` | none recorded per slice; covered by the full run |
+
+Where a slice's lint test was red and then green during the work (the fix rounds in the art ledger), the red output is
+in the style-pass folders (for example `docs/data/round11/art/style/shade-civic/green-try7.txt`, which records a red
+state). Those files are history, not a pass record, and are not cited as a pass.
 
 **The WebKit a11y failure.** The first run failed the check "keyboard focus is visible on every stop" on phone and on
 desktop. The focus that was off screen was the "Leader's biography" button (`src/ui/panels/Inspector.tsx:553`), which the
@@ -2616,4 +2643,4 @@ is an owner review item (STATUS).
 - Real phone frame times and the 16 MB atlas cache on a phone.
 - A paired close A/B for housing at n = 8, and for industry at n = 8 (the mid industry A/B at n = 8 is also not recorded).
 - The Task 3 to 7 effects on frame time: no A/B, since they are sim changes with tests only.
-- A 300-year grown-world run log for the late types: the log is in the scratchpad, not committed (see STATUS).
+- Whether the 11 late building types are built in a grown world: the committed 300-year log (`gate/grow-late-ind11.log`) tracks only the seven round-11 types (STOCK_EXCHANGE and MINT at 0 at every checkpoint); it does not count the 11 (see STATUS 20).
