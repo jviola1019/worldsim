@@ -894,7 +894,7 @@ describe('god hand sprites (owner request 2026-12-18): the close-art lint and sh
       if (sizes.size !== 1) problems.push(`${id}: frames differ in size ${[...sizes].join(' ')}`);
       if (def.w !== 20 || def.h !== 20) problems.push(`${id}: size ${def.w}x${def.h}, want 20x20`);
     }
-    expect(Object.keys(HAND_SPRITES).length).toBe(6);
+    expect(Object.keys(HAND_SPRITES).length).toBe(5);
     expect(problems).toEqual([]);
   });
 

@@ -76,14 +76,14 @@ describe('god hand fix round 1 (task 1 review)', () => {
     const [rest, press] = HAND_SPRITES['fx.hand.point'].frames.map(classesOf);
     const bad: string[] = [];
     for (let y = 0; y < rest.length; y++) for (let x = 0; x < rest[y].length; x++) {
-      if (x >= 4 && x <= 7) continue;
+      if (x >= 4 && x <= 5) continue; // the index: columns 4 and 5
       if (press[y][x] !== rest[y][x]) bad.push(`(${x},${y}) ${rest[y][x]} -> ${press[y][x]}`);
     }
-    for (let y = 11; y <= 15; y++) for (let x = 4; x <= 7; x++) {
+    for (let y = 11; y <= 15; y++) for (let x = 4; x <= 5; x++) {
       // body, not class: the lit and edge steps can change where the index meets the curled fingers
       if ((press[y + 1][x] === '.') !== (rest[y][x] === '.')) bad.push(`index (${x},${y}) not at ${y + 1}`);
     }
-    for (let x = 4; x <= 7; x++) if (press[11][x] === '.') bad.push(`index top (${x},11) not refilled from the fist`);
+    for (let x = 4; x <= 5; x++) if (press[11][x] === '.') bad.push(`index top (${x},11) not refilled from the fist`);
     expect(bad).toEqual([]);
   });
 

@@ -6,11 +6,11 @@ import { POWERS, isPlacingPower } from '../../src/powers/powers';
 import { handPoseFor, HAND_SPRITE, type HandPose } from '../../src/rendering/handPose';
 import { ALL_SPRITES } from '../../src/rendering/art/index';
 
-const FRAMES: Record<HandPose, number> = { open: 2, carry: 1, point: 2, palm: 2, pinch: 4 };
+const FRAMES: Record<HandPose, number> = { open: 2, carry: 1, point: 2, palm: 2 };
 
 describe('handPoseFor', () => {
-  it('no tool gives the pinch (select and inspect)', () => {
-    expect(handPoseFor(null)).toBe('pinch');
+  it('no tool gives the open hand (select and inspect; the owner amendment dropped the pinch pose)', () => {
+    expect(handPoseFor(null)).toBe('open');
   });
 
   it('every placing power gives the open hand', () => {
@@ -36,7 +36,7 @@ describe('handPoseFor', () => {
     for (const p of POWERS) expect(['open', 'point', 'palm']).toContain(handPoseFor(p.id));
     expect(isPlacingPower('spawn_human')).toBe(true);
     expect(handPoseFor('spawn_human')).toBe('open');
-    expect(handPoseFor('no_such_power')).toBe('pinch'); // an unknown id is no tool
+    expect(handPoseFor('no_such_power')).toBe('open'); // an unknown id is no tool
   });
 });
 

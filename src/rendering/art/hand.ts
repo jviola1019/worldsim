@@ -178,94 +178,65 @@ function halfOpen(): Parts {
 }
 
 /**
- * Pointing: a compact fist with the curled fingers as knuckle bumps, the thumb on the right, and the index down from the
- * fist's lower left, with a nail at the tip. The index stands on rows 10 to 15 of the rest frame. `pressed` moves the
- * index 1 px down (the press): its cells shift one row, and the row it leaves is refilled from the fist.
+ * Pointing (owner amendment): a compact fist, the curled fingers as knuckle bumps on its front, the thumb tucked along its
+ * right side (it does not stick out below), and one long straight index finger, 2 px wide, from the fist's lower left
+ * to a nail at the tip. `pressed` is the press: the index is one row lower (its cells move down, and the row it leaves
+ * is refilled from the fist).
  */
 function point(pressed: boolean): Parts {
   const p = art([
     ...SLEEVE_ROWS,
     grid([6, 'xxxxx']),
-    grid([4, 'xxxxxxxxxx']),
+    grid([4, 'xxxxxxxxx']),
     grid([3, 'xxxxxxxxxxxx']),
-    grid([3, 'xxxxcxxxxxxx']),
+    grid([3, 'xxxxxxxxxcxx']), // the thumb: columns 13 and 14, its base crease at 12
+    grid([3, 'xxcxxxxxxcxx']),
+    grid([3, 'xxxxxxxxxcxx']),
     grid([3, 'xxxxxxxxxxxx']),
-    grid([3, 'xxxxxxxxxxxx']),
-    grid([3, 'xxxcxxxxxxxx']),
-    grid([3, 'xxxxxxxxxxxx']), // row 10: the fist's bottom
-    grid([4, 'xxxxcxxxxx']), // row 11: the index (4 to 7) and the curled fingers (8 to 13)
-    grid([4, 'xxxxxxxxxx']),
-    grid([4, 'xxxx']),
-    grid([4, 'xxxx']), // row 14: the nail row
-    grid([4, 'tttt']), // row 15: the tip; row 16 is clear, so the press has a row to move into
+    grid([3, 'xxxxcxxcxx']), // row 10: the fist's bottom, with the curled fingers' seams
+    grid([4, 'xxxxxxxxx']), // row 11: the index's top (4 to 5) meets the curled fingers (6 to 12)
+    grid([4, 'xx']),
+    grid([4, 'xx']),
+    grid([4, 'xx']),
+    grid([4, 'tt']), // row 15: the tip; row 16 is clear, so the press has a row to move into
     grid(),
   ]);
   if (!pressed) return p;
-  // the index is columns 4 to 7, rows 11 to 15: move it one row down; the row it leaves (11) is refilled from the fist
-  const band = (c: string) => { const [x, y] = c.split(',').map(Number); return x >= 4 && x <= 7 && y >= 11 && y <= 15; };
+  // the index is columns 4 to 5, rows 11 to 15: move it one row down; the row it leaves (11) is refilled from the fist
+  const band = (c: string) => { const [x, y] = c.split(',').map(Number); return x >= 4 && x <= 5 && y >= 11 && y <= 15; };
   for (const set of [p.skin, p.tips!, p.creases!]) {
     const moved = [...set].filter(band).map((c) => { const [x, y] = c.split(',').map(Number); return key(x, y + 1); });
     for (const c of [...set]) if (band(c)) set.delete(c);
     for (const c of moved) set.add(c);
   }
-  for (let x = 4; x <= 7; x++) p.skin.add(key(x, 11));
+  for (let x = 4; x <= 5; x++) p.skin.add(key(x, 11));
   return p;
 }
 
 /**
- * Flat palm, palm down, fingers spread: a wide palm seen from above, four fingers with 1 px gaps that fan out from the
- * palm (the index and little finger angle away from the middle), and the thumb splayed out to the left at about 45
- * degrees. `flex` shortens the little finger by one row.
+ * Flat palm (owner amendment): a hand seen from directly above, pressed on the ground. A broad, rounded palm with the
+ * wrist and cuff at the top; four 2-px fingers fanned out to the sides and downward, with 1 px gaps and nails on the tips;
+ * the thumb splayed out to the left at about 60 degrees, joined to the palm at its base (a crease). `flex` shortens the
+ * little finger by one row.
  */
 function flatPalm(flex: boolean): Parts {
   return art([
     ...SLEEVE_ROWS,
     grid([6, 'xxxxx']),
-    grid([3, 'xxxxxxxxxxx']), // the palm: wider than the open hand
-    grid([2, 'xxxxxxxxxxxxxx']),
-    grid([0, 'xx'], [2, 'g'], [3, 'xxxxxxxxxxxxx']), // the thumb, splayed out to the left, one outline cell from the palm
-    grid([0, 'xx'], [2, 'g'], [3, 'xxxxxxxxxxxxx']),
-    grid([0, 'xx'], [2, 'g'], [3, 'xxxxxxxxxxxxx']),
-    grid([2, 'xxx.xxx.xxx.xx']), // fingers: index, middle, ring, little, one outline cell apart
-    grid([2, 'xxx.xxx.xxx.xx']),
-    grid([1, 'xxx..xxx.xxx.xx']), // the index and little finger fan out, so their gaps widen
-    grid([1, 'xxx..xxx.xxx.xx']),
-    grid([0, flex ? 'xxx...xxx.xxx..tt' : 'xxx...xxx.xxx..xx']), // the little finger is one row shorter when flexed
-    grid([0, flex ? 'ttt...xxx.ttt....' : 'ttt...xxx.ttt..tt']),
-    grid([6, 'ttt']), // the middle finger is the longest
-    grid(),
+    grid([4, 'xxxxxxxxx']),
+    grid([1, 'xxxxxxxxxxxxxx']),
+    grid([0, 'xx'], [2, 'c'], [3, 'xxxxxxxxxxxxx']),
+    grid([0, 'xx'], [2, 'c'], [3, 'xxxxxxxxxxxxx']),
+    grid([3, 'xxxxxxxxxxxxx']),
+    grid([1, 'xxx.xxx.xxx.xxx']),
+    grid([1, 'xxx.xxx.xxx.xxx']),
+    grid([0, 'xxx..xxx.xxx..xxx']),
+    grid([0, 'xxx..xxx.xxx..xxx']),
+    grid([0, flex ? 'xxx..xxx.xxx..ttt' : 'xxx..xxx.xxx..xxx']),
+    grid([0, flex ? 'ttt..xxx.xxx.....' : 'ttt..xxx.xxx..ttt']),
+    grid([9, 'ttt']),
+    grid([5, 'ttt']),
   ]);
-}
-
-/** A limb: a `w`-cell-wide stroke from (x0, y0) down to (x1, y1), one row at a time. */
-function limb(x0: number, y0: number, x1: number, y1: number, w = 2): Cells {
-  const out = new Set<string>();
-  const n = Math.max(1, Math.abs(y1 - y0));
-  for (let i = 0; i <= n; i++) {
-    const y = y0 + Math.sign(y1 - y0) * i;
-    const x = Math.round(x0 + ((x1 - x0) * i) / n);
-    for (let c = x; c < x + w; c++) out.add(key(c, y));
-  }
-  return out;
-}
-
-/**
- * Pinch, side view: a wrist and a rounded knuckle block, with the index (from the block's left underside) and the thumb
- * (from its right underside) as two 3-cell arms that start inside the silhouette. `xi` and `xt` are the arms' left
- * columns in the tip row: open (apart) at the first frame, closing in three steps, and closed when they touch, so the
- * block and the two arms form an O ring with a hole between them.
- */
-function pinch(xi: number, xt: number): Parts {
-  const ROW_TIP = 15;
-  const index = limb(4, 9, xi, ROW_TIP, 3);
-  const thumb = limb(12, 9, xt, ROW_TIP, 3);
-  const tipCells = new Set([...index, ...thumb].filter((c) => c.endsWith(`,${ROW_TIP}`)));
-  return {
-    cloth: SLEEVE,
-    skin: join(WRIST, box([5, 4, 13, 4], [4, 5, 14, 8]), index, thumb),
-    creases: box([7, 5, 7, 5], [11, 5, 11, 5]),
-    tips: tipCells,
-  };
 }
 
 /** The drop's opening: closed to open, three frames. */
@@ -277,5 +248,4 @@ export const HAND_SPRITES: Record<string, SpriteDef> = {
   'fx.hand.opening': handSprite(HAND_OPENING),
   'fx.hand.point': handSprite([point(false), point(true)]),
   'fx.hand.palm': handSprite([flatPalm(false), flatPalm(true)]),
-  'fx.hand.pinch': handSprite([pinch(0, 13), pinch(2, 11), pinch(4, 10), pinch(6, 9)]),
 };
