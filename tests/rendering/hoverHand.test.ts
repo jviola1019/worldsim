@@ -1,53 +1,100 @@
 /**
- * God hand, task 2: the hover hand for every tool. Geometry (the hand never covers the target tile's centre, a palm stays
- * outside the brush ring, the far-tier size, the edge tiles), the render clock (bob, flex, reduced motion) and the draw
- * order (the brush ring stays on top). Rendering only: it never touches the sim.
+ * God hand, task 2: the hover hand for every tool. Geometry is checked on the drawn cells (the sprite rasterised, the cast
+ * included), at every bob (-k, 0, +k) and every scale. Also: the touch and tool-switch rules, the render clock (bob, flex,
+ * reduced motion) and the draw order (the brush ring stays on top). Rendering only: it never touches the sim.
  */
 import { describe, it, expect } from 'vitest';
 import { TILE } from '../../src/rendering/camera';
-import { handAnchorY, handBox, type HandPose } from '../../src/rendering/handPose';
+import { handAnchorX, handAnchorY, handFor, hoverHand, HAND_SPRITE, type HandPose } from '../../src/rendering/handPose';
+import { HAND_SPRITES } from '../../src/rendering/art/hand';
 import { MarksLayer } from '../../src/rendering/layers/marks';
+import { POWERS, isPlacingPower } from '../../src/powers/powers';
 
 const POSES: HandPose[] = ['open', 'carry', 'point', 'palm'];
 const TILES: [number, number][] = [[0, 0], [5, 7], [40, 20]];
 const SCALES = [1, 0.5, 0.2];
-const BRUSHES = [0.6, 1, 3];
+const RINGS = [0.6, 1, 3];
+const TRANSPARENT = new Set(['.']); // '¤' is the see-through cast (drawn at KEY_ALPHA): it counts
 
-describe('hover hand geometry', () => {
-  it('the hand never covers the target tile centre (every pose, tile, scale and brush size)', () => {
-    for (const pose of POSES) for (const [tx, ty] of TILES) for (const k of SCALES) for (const r of BRUSHES) {
-      const b = handBox(pose, tx, ty, k, r);
+/** Every opaque cell of a pose, over all its frames (the soft cast counts), as sprite pixels [x, y]. */
+function opaqueCells(pose: HandPose): [number, number][] {
+  const seen = new Set<string>();
+  const out: [number, number][] = [];
+  for (const frame of HAND_SPRITES[HAND_SPRITE[pose]].frames) {
+    frame.forEach((row, y) => [...row].forEach((c, x) => {
+      const k = `${x},${y}`;
+      if (!TRANSPARENT.has(c) && !seen.has(k)) { seen.add(k); out.push([x, y]); }
+    }));
+  }
+  return out;
+}
+
+/** The world rectangle of one sprite pixel: the sprite is anchored at its bottom centre (x 10, y 19 of 20). */
+function cellRect(X: number, Y: number, k: number, [x, y]: [number, number]) {
+  const x0 = X + (x - 10) * k;
+  const y0 = Y + (y - 19) * k;
+  return { x0, y0, x1: x0 + k, y1: y0 + k };
+}
+
+describe('hover hand geometry (rasterised cells, bob -k, 0, +k)', () => {
+  it('no drawn cell of any pose covers the target tile centre', () => {
+    for (const pose of POSES) for (const [tx, ty] of TILES) for (const k of SCALES) for (const r of RINGS) for (const b of [-k, 0, k]) {
+      const X = handAnchorX(tx);
+      const Y = handAnchorY(pose, ty, k, r) + b;
       const cx = tx * TILE + TILE / 2;
       const cy = ty * TILE + TILE / 2;
-      const covers = cx > b.x0 && cx < b.x1 && cy > b.y0 && cy < b.y1;
-      expect(covers, `${pose} at ${tx},${ty} k${k} r${r}`).toBe(false);
+      for (const cell of opaqueCells(pose)) {
+        const c = cellRect(X, Y, k, cell);
+        const covers = cx > c.x0 && cx < c.x1 && cy > c.y0 && cy < c.y1;
+        expect(covers, `${pose} cell ${cell} at ${tx},${ty} k${k} r${r} bob${b}`).toBe(false);
+      }
     }
   });
 
-  it('a palm rests outside the brush ring: no point of its box is inside the ring', () => {
-    for (const [tx, ty] of TILES) for (const k of SCALES) for (const r of BRUSHES) {
-      const b = handBox('palm', tx, ty, k, r);
+  it('no drawn cell of a palm enters the brush ring (its inner circle) at any bob or scale', () => {
+    for (const [tx, ty] of TILES) for (const k of SCALES) for (const r of RINGS) for (const b of [-k, 0, k]) {
+      const X = handAnchorX(tx);
+      const Y = handAnchorY('palm', ty, k, r) + b;
       const cx = tx * TILE + TILE / 2;
       const cy = ty * TILE + TILE / 2;
       const R = Math.max(0.5, r) * TILE;
-      // the box point nearest the ring centre; it must lie on or outside the ring's edge
-      const nx = Math.min(Math.max(cx, b.x0), b.x1);
-      const ny = Math.min(Math.max(cy, b.y0), b.y1);
-      expect(Math.hypot(nx - cx, ny - cy), `palm at ${tx},${ty} k${k} r${r}`).toBeGreaterThanOrEqual(R - 1e-9);
+      for (const cell of opaqueCells('palm')) {
+        const c = cellRect(X, Y, k, cell);
+        // the rectangle point nearest the ring centre must lie on or outside the ring's edge
+        const nx = Math.min(Math.max(cx, c.x0), c.x1);
+        const ny = Math.min(Math.max(cy, c.y0), c.y1);
+        expect(Math.hypot(nx - cx, ny - cy), `palm cell ${cell} at ${tx},${ty} k${k} r${r} bob${b}`).toBeGreaterThanOrEqual(R - 1e-9);
+      }
     }
   });
 
-  it('at the far tier the drawn hand is at least 11 x 10 px (today size)', () => {
+  it('at the far tier the drawn hand spans at least 11 x 10 px (today size)', () => {
     for (const pose of POSES) {
-      const b = handBox(pose, 3, 3, 1, 1);
-      expect(b.x1 - b.x0, pose).toBeGreaterThanOrEqual(11);
-      expect(b.y1 - b.y0, pose).toBeGreaterThanOrEqual(10);
+      const cells = opaqueCells(pose);
+      const xs = cells.map(([x]) => x);
+      const ys = cells.map(([, y]) => y);
+      expect(Math.max(...xs) - Math.min(...xs) + 1, pose).toBeGreaterThanOrEqual(11);
+      expect(Math.max(...ys) - Math.min(...ys) + 1, pose).toBeGreaterThanOrEqual(10);
     }
   });
+});
 
-  it('the anchor is a pure function of the tile, pose, scale and brush (no per-frame state)', () => {
-    expect(handAnchorY('point', 2, 1, 4)).toBe(handAnchorY('point', 2, 1, 4));
-    expect(handAnchorY('palm', 2, 1, 1)).not.toBe(handAnchorY('open', 2, 1, 1));
+describe('hover hand rules', () => {
+  it('a touch hover never shows the hand; a mouse hover does, for every tool', () => {
+    expect(hoverHand('spawn_human', 2, true, false).visible).toBe(false);
+    expect(hoverHand(null, 2, true, false).visible).toBe(false);
+    expect(hoverHand('spawn_human', 2, true, true).visible).toBe(true);
+    expect(hoverHand(null, 2, true, true).visible).toBe(true);
+  });
+
+  it('a tool switch with no pointer move gives the new pose and, for brushes, the brush radius', () => {
+    const brush = POWERS.find((p) => !isPlacingPower(p.id) && p.kind === 'brush');
+    expect(brush).toBeTruthy();
+    expect(handFor(brush!.id, 5)).toEqual({ pose: 'palm', ring: 5 });
+    const tap = POWERS.find((p) => !isPlacingPower(p.id) && p.kind === 'tap');
+    expect(handFor(tap!.id, 5)).toEqual({ pose: 'point', ring: 0.6 });
+    expect(handFor('spawn_human', 5)).toEqual({ pose: 'open', ring: 0.6 });
+    expect(handFor(null, 5)).toEqual({ pose: 'open', ring: 0.6 });
   });
 });
 
@@ -68,14 +115,14 @@ function harness() {
 describe('hover hand drawing', () => {
   it('an edge tile is still drawn', () => {
     const h = harness();
-    h.layer.hand = { x: 0, y: 0, visible: true, label: '', pose: 'open' };
+    h.layer.hand = { x: 0, y: 0, visible: true, label: '', pose: 'open', ring: 0.6 };
     h.drawHand(h.view(0.1));
     expect(h.draws.map((d) => d[0])).toEqual(['fx.hand.open']);
   });
 
   it('a hidden hand draws nothing and reports off', () => {
     const h = harness();
-    h.layer.hand = { x: 3, y: 3, visible: false, label: '', pose: 'palm' };
+    h.layer.hand = { x: 3, y: 3, visible: false, label: '', pose: 'palm', ring: 1 };
     h.drawHand(h.view(0.1));
     expect(h.draws).toEqual([]);
     expect(h.sets).toContainEqual(['hand', 'off']);
@@ -84,7 +131,7 @@ describe('hover hand drawing', () => {
   it('the set hook reports the pose of the hand it draws (every pose)', () => {
     const h = harness();
     for (const pose of POSES) {
-      h.layer.hand = { x: 4, y: 4, visible: true, label: '', pose };
+      h.layer.hand = { x: 4, y: 4, visible: true, label: '', pose, ring: 1 };
       h.drawHand(h.view(0.1));
       expect(h.draws.at(-1)?.[0], pose).toBe(`fx.hand.${pose}`);
       expect(h.sets).toContainEqual(['handPose', pose]);
@@ -93,7 +140,7 @@ describe('hover hand drawing', () => {
 
   it('the finger flex plays frame 1 for 0.3 s in every 4 s', () => {
     const h = harness();
-    h.layer.hand = { x: 4, y: 4, visible: true, label: '', pose: 'open' };
+    h.layer.hand = { x: 4, y: 4, visible: true, label: '', pose: 'open', ring: 0.6 };
     const frameAt = (t: number) => { h.draws.length = 0; h.drawHand(h.view(t)); return h.draws[0][3]; };
     expect(frameAt(0.1)).toBe(1);
     expect(frameAt(1)).toBe(0);
@@ -102,7 +149,7 @@ describe('hover hand drawing', () => {
 
   it('reduced motion holds frame 0 and no bob', () => {
     const h = harness();
-    h.layer.hand = { x: 4, y: 4, visible: true, label: '', pose: 'open' };
+    h.layer.hand = { x: 4, y: 4, visible: true, label: '', pose: 'open', ring: 0.6 };
     h.drawHand(h.view(0.125, true));
     h.drawHand(h.view(0.375, true));
     const [a, b] = [h.draws[0], h.draws[1]];
@@ -113,7 +160,7 @@ describe('hover hand drawing', () => {
 
   it('the bob moves the hand about 2 Hz when motion is allowed', () => {
     const h = harness();
-    h.layer.hand = { x: 4, y: 4, visible: true, label: '', pose: 'open' };
+    h.layer.hand = { x: 4, y: 4, visible: true, label: '', pose: 'open', ring: 0.6 };
     h.drawHand(h.view(0.125));
     h.drawHand(h.view(0.375));
     expect(h.draws[0][2]).not.toBe(h.draws[1][2]);

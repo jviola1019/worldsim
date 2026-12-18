@@ -4,6 +4,7 @@
  * Rendering only: it reads the power table, never the sim.
  */
 import { POWER_BY_ID, isPlacingPower } from '../powers/powers';
+import { HAND_SPRITES } from './art/hand';
 import { TILE } from './camera';
 
 export type HandPose = 'open' | 'carry' | 'point' | 'palm';
@@ -26,23 +27,44 @@ export function handPoseFor(powerId: string | null): HandPose {
   return 'open';
 }
 
+/** The hand for a tool: its pose and the ring radius (tiles) a palm must stay outside. Brushes use their size; others 0.6. */
+export function handFor(powerId: string | null, brushSize: number): { pose: HandPose; ring: number } {
+  const brush = powerId !== null && POWER_BY_ID[powerId]?.kind === 'brush';
+  return { pose: handPoseFor(powerId), ring: brush ? brushSize : 0.6 };
+}
+
+/** The hover hand: shown for a mouse hover only (touch never shows it), with the tool's pose and ring. */
+export function hoverHand(powerId: string | null, brushSize: number, hovering: boolean, fine: boolean): { visible: boolean; pose: HandPose; ring: number } {
+  return { visible: hovering && fine, ...handFor(powerId, brushSize) };
+}
+
 /**
- * Where the hover hand sits (world px). The sprite is anchored at its bottom centre (atlas default: x = 10, y = 19 of 20),
- * so the 17 px body spans from `anchor - 10 * k` to `anchor + 7 * k` across and from `anchor - 19 * k` to `anchor - 2 * k`
- * down. The soft cast below is not part of the hand. Brushes rest the palm's heel on the ring's top edge (outside the ring);
- * every other pose sits with its fingertips at the tile's top edge, so the tile centre (TILE / 2) stays visible.
+ * The lowest drawn row of each pose's sprite over all its frames (the soft cast counts). Sprites are 20 px tall and
+ * anchored at y 19, so row r's bottom edge sits at anchor + (r - 18) * k.
  */
+const LOWEST_ROW: Record<HandPose, number> = (() => {
+  const low = {} as Record<HandPose, number>;
+  for (const pose of Object.keys(HAND_SPRITE) as HandPose[]) {
+    let row = -1;
+    for (const frame of HAND_SPRITES[HAND_SPRITE[pose]].frames) {
+      frame.forEach((r, y) => { if (/[^.]/.test(r)) row = Math.max(row, y); });
+    }
+    low[pose] = row;
+  }
+  return low;
+})();
+
 export function handAnchorX(tx: number): number {
   return tx * TILE + TILE / 2;
 }
-export function handAnchorY(pose: HandPose, ty: number, k: number, brushR: number): number {
-  const cy = ty * TILE + TILE / 2;
-  if (pose === 'palm') return cy - Math.max(0.5, brushR) * TILE + 2 * k;
-  return ty * TILE + 4 * k;
-}
-/** The body box of the hand (the drawn hand without its cast), in world px. */
-export function handBox(pose: HandPose, tx: number, ty: number, k: number, brushR: number): { x0: number; y0: number; x1: number; y1: number } {
-  const X = handAnchorX(tx);
-  const Y = handAnchorY(pose, ty, k, brushR);
-  return { x0: X - 10 * k, y0: Y - 19 * k, x1: X + 7 * k, y1: Y - 2 * k };
+
+/**
+ * Where the hover hand's sprite anchor sits (world px). The lowest drawn cell, with the worst bob (+k), must stay clear:
+ * a palm's lowest cell rests on the ring's top edge (outside the ring); every other pose's lowest cell stays on the tile's
+ * top quarter, so the tile centre (TILE / 2) is never covered.
+ */
+export function handAnchorY(pose: HandPose, ty: number, k: number, ring: number): number {
+  const bottomOffset = (LOWEST_ROW[pose] - 17) * k; // anchor -> the lowest drawn edge at bob +k
+  if (pose === 'palm') return ty * TILE + TILE / 2 - Math.max(0.5, ring) * TILE - bottomOffset;
+  return ty * TILE + 2 - bottomOffset;
 }

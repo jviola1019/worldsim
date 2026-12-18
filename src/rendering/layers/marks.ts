@@ -26,7 +26,7 @@ export class MarksLayer implements Layer {
   selection: { kind: string; id: number } | null = null;
   brush: Brush = { x: 0, y: 0, r: 1, color: '#5fd0c4', visible: false };
   /** label: founders, the text beside the hand ("next: woman, young adult"); '' draws none. pose: the tool's hand (handPose.ts). */
-  hand: { x: number; y: number; visible: boolean; label: string; pose: HandPose } = { x: 0, y: 0, visible: false, label: '', pose: 'open' };
+  hand: { x: number; y: number; visible: boolean; label: string; pose: HandPose; ring: number } = { x: 0, y: 0, visible: false, label: '', pose: 'open', ring: 0.6 };
 
   constructor(public sim: Sim, public atlas: Atlas, private set: DataSink) {}
 
@@ -171,7 +171,7 @@ export class MarksLayer implements Layer {
     const bob = still ? 0 : Math.round(Math.sin(4 * Math.PI * view.t)) * k; // 1 px at about 2 Hz, scaled with the hand
     const flex = !still && view.t % 4 < 0.3 ? 1 : 0; // the finger flex: frame 1 for 0.3 s every 4 s
     const X = handAnchorX(h.x);
-    const Y = handAnchorY(h.pose, h.y, k, this.brush.r) + bob;
+    const Y = handAnchorY(h.pose, h.y, k, h.ring) + bob;
     ctx.save();
     ctx.globalAlpha = 0.8;
     this.atlas.draw(ctx, HAND_SPRITE[h.pose], X, Y, flex, undefined, false, false, k);

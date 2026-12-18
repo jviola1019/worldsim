@@ -1,0 +1,19 @@
+Red run for fix round 1, tests/rendering/hoverHand.test.ts, captured from the vitest run made after the rewrite of the
+geometry tests and before the implementation change (handPose.ts still had the old handBox anchor and no hoverHand/handFor).
+Output, verbatim (the stderr wrapper line of the PowerShell tool is omitted):
+
+ ❯ tests/rendering/hoverHand.test.ts (12 tests | 3 failed)
+   × no drawn cell of a palm enters the brush ring (its inner circle) at any bob or scale
+   × a touch hover never shows the hand; a mouse hover does, for every tool
+   × a tool switch with no pointer move gives the new pose and, for brushes, the brush radius
+
+AssertionError: palm cell 7,18 at 0,0 k1 r0.6 bob-1: expected 4.294182110716777 to be greater than or equal to 4.799999999
+TypeError: hoverHand is not a function
+TypeError: handFor is not a function
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 9 passed (12)
+
+Finding 1 is the palm-ring failure: the lowest palm cell (row 19, the soft cast) is 4.29 px from the ring centre, inside the
+4.8 px ring at bob -1. The cast row was not counted by the old anchor. The two rule tests fail because the functions did not exist.
+The centre test passed on the old code, so it is not part of the red.

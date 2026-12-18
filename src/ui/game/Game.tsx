@@ -37,7 +37,7 @@ import { savePrefs } from '../screens/SettingsScreen';
 import { BUDGET_MS, QualityGuard, deviceClass, shouldTick } from '../../rendering/quality';
 import { DEFAULT_PERSON, handLabel, nextOneAfterTap, showsPersonPicker } from './founders';
 import type { PersonChoice } from '../../population/bands';
-import { handPoseFor } from '../../rendering/handPose';
+import { handFor, hoverHand } from '../../rendering/handPose';
 
 export type Sheet = 'none' | 'inspect' | 'history' | 'stats' | 'laws' | 'menu' | 'overlays' | 'civs' | 'feed';
 
@@ -205,8 +205,9 @@ export function Game({ sim, prefs, exit, replaceSim }: { sim: Simulation; prefs:
         const [tx, ty] = r.cam.screenToTile(sx, sy);
         const placing = !!p && isPlacingPower(p.id); // round 10 addendum: a placing tool shows the hand instead of a ring
         r.brush = { x: tx, y: ty, r: p?.kind === 'brush' ? stateRef.current.brushSize : 0.6, color: p?.destructive ? '#e2654e' : '#5fd0c4', visible: visible && !!p && !placing };
-        // god hand task 2: every tool shows the hand on a mouse (touch never does); the pose is the tool's
-        r.hand = { x: tx, y: ty, visible: visible && fine, label: r.hand.label, pose: handPoseFor(stateRef.current.tool) };
+        // god hand task 2: every tool shows the hand on a mouse (touch never does); the pose and ring are the tool's
+        const hh = hoverHand(stateRef.current.tool, stateRef.current.brushSize, visible, fine);
+        r.hand = { x: tx, y: ty, visible: hh.visible, label: r.hand.label, pose: hh.pose, ring: hh.ring };
       },
       onCamera: (panned) => { if (panned) setFollowing(null); }, // dragging the map stops following; zooming does not
     });
@@ -359,8 +360,12 @@ export function Game({ sim, prefs, exit, replaceSim }: { sim: Simulation; prefs:
   const pickTool = (id: string) => {
     setTool(id);
     if (id === 'inspect') r && (r.brush.visible = false);
-    // a keyboard or dock switch moves no pointer, so the hand keeps its place and takes the new tool's pose at once
-    if (r) r.hand.pose = handPoseFor(id);
+    // a keyboard or dock switch moves no pointer, so the hand keeps its place and takes the new tool's pose and ring at once
+    if (r) {
+      const hh = handFor(id, stateRef.current.brushSize);
+      r.hand.pose = hh.pose;
+      r.hand.ring = hh.ring;
+    }
   };
 
   return (
