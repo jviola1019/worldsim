@@ -41,16 +41,15 @@ export function tileEraGroup(sim: Sim, i: number): EraGroup {
  * a group swaps a material's steps 1 to n-1 together (face, lit and dark), never its outline step 0. These are the building
  * keys of each material, by ramp step. Slate is not swapped: its step 1 is the cast-shadow key (¤).
  */
-export type SwapMaterial = 'stone' | 'timber' | 'thatch' | 'terracotta' | 'brick' | 'concrete' | 'iron' | 'glass';
+export type SwapMaterial = 'stone' | 'timber' | 'thatch' | 'terracotta' | 'brick' | 'concrete' | 'glass';
 
 export const MATERIAL_STEP_KEYS: Readonly<Record<SwapMaterial, Readonly<Record<number, readonly string[]>>>> = {
-  stone: { 1: ['s', 'υ'], 2: ['t', 'φ'], 3: ['u', 'χ'] },
-  timber: { 1: ['b', 'κ'], 2: ['c', 'λ'], 3: ['d', 'μ'], 4: ['e'] },
-  thatch: { 1: ['&'], 2: ['*', 'Ɵ'], 3: ['+'] },
+  stone: { 1: ['s'], 2: ['t'], 3: ['u'] },
+  timber: { 1: ['b'], 2: ['c'], 3: ['d'], 4: ['e'] },
+  thatch: { 1: ['&'], 2: ['*'], 3: ['+'] },
   terracotta: { 1: ['#'], 2: ['%'], 3: ['^'] },
   brick: { 1: ['='], 2: ['<'], 3: ['>'] },
   concrete: { 1: ['['], 2: [']', 'ǀ'], 3: ['{', 'ƒ'], 4: ['}'] },
-  iron: { 1: ['ɡ'], 2: ['3'], 3: ['4'] },
   glass: { 1: ['('], 2: [')'], 3: [','], 4: [';'] },
 };
 
@@ -81,7 +80,6 @@ export const ERA_RAMP_TARGETS: Readonly<Record<EraGroup, Readonly<Partial<Record
   // concrete, steel
   modern: {
     concrete: { 1: '#7d8184', 2: '#a7abae', 3: '#c9ccce', 4: '#e6e8ea' },
-    iron: { 1: '#5d7184', 2: '#8198ad', 3: '#a8bccd' },
   },
   // glass trim, green roofs
   digital: {

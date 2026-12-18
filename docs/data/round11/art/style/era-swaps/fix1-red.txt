@@ -1,0 +1,81 @@
+﻿
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/eraTheme.test.ts (15 tests | 2 failed) 283ms
+   ❯ era material swaps (fix round 1): one material per swapped key (3)
+     × no swapped key is a palette neutral (0 to 7) or an effect alias 13ms
+     × no building sprite draws a swappable material step with an effect alias of the same colour (no mixed ramp) 20ms
+node.exe : 
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/eraTheme.test.ts > era material swaps (fix round 1): one material per swapped key > no swapped 
+key is a palette neutral (0 to 7) or an effect alias
+AssertionError: farmland swaps effect alias υ: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ tests/rendering/eraTheme.test.ts:175:74
+    173|       for (const k of Object.keys(SWAPS[g] ?? {})) {
+    174|         expect(NEUTRAL_KEYS.includes(k), `${g} swaps neutral ${k}`).to…
+    175|         expect(EFFECT_ALIAS_KEYS.has(k), `${g} swaps effect alias ${k}…
+       |                                                                          ^
+    176|       }
+    177|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/rendering/eraTheme.test.ts > era material swaps (fix round 1): one material per swapped key > no building 
+sprite draws a swappable material step with an effect alias of the same colour (no mixed ramp)
+AssertionError: expected [ 'bld32.ARENA.2.front:λ', …(16) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "bld32.ARENA.2.front:λ",
++   "bld32.ARENA.6.front:λ",
++   "bld32.FARM.0.front:κ",
++   "bld32.FARM.1.front:κ",
++   "bld32.FARM.3.front:κ",
++   "bld32.FARM.5.front:κ",
++   "bld32.FARM.6.front:κ",
++   "bld32.PASTURE.1.front:μ",
++   "bld32.PASTURE.5.front:μ",
++   "bld32.LUMBER.1.front:υ",
++   "bld32.LUMBER.5.front:υ",
++   "bld32.QUARRY.1.front:υ",
++   "bld32.QUARRY.1.front:φ",
++   "bld32.QUARRY.1.back:υ",
++   "bld32.POWER_FOSSIL.5.front:χ",
++   "bld32.POWER_FOSSIL.6.front:χ",
++   "bld32.AIRPORT.6.front:λ",
++ ]
+
+ ❯ tests/rendering/eraTheme.test.ts:199:30
+    197|       for (const ch of used) if (EFFECT_ALIAS_KEYS.has(ch) && swappabl…
+    198|     }
+    199|     expect(bad.slice(0, 20)).toEqual([]);
+       |                              ^
+    200|   });
+    201| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  2 failed | 16 passed (18)
+   Start at  06:25:30
+   Duration  2.17s (transform 41%, import 37%, tests 22%, worker 1%)
+
+EXIT=1

@@ -22,6 +22,9 @@ const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 
 const SEED = 'epoch-gl-diff';
+/** The start era (ERA=3 or ERA=6 for other worlds; default 10, the modern world). Output names carry `era<N>-` when set. */
+const ERA = process.env.ERA ?? '10';
+const TAG = process.env.ERA ? `era${ERA}-` : '';
 const TIERS = [['far', 2], ['mid', 8], ['close', 24]];
 const CHANNEL_DIFF = 8;   // a pixel differs when its largest channel difference is above this (8/255)
 const GATE = 0.5;         // % of pixels: a shot fails above this
@@ -123,7 +126,7 @@ async function shoot(page, label) {
     await zoomTo(page, goal);
     await settle(page);
     shots[tier] = await mapShot(page);
-    writeFileSync(path.join(OUT, `gl-shot-${label}-${tier}.png`), shots[tier]);
+    writeFileSync(path.join(OUT, `${TAG}gl-shot-${label}-${tier}.png`), shots[tier]);
     log(`  ${label} ${tier}: steps ${steps}, tilePx ${await attr(page, 'data-tile-px')}, tier ${await attr(page, 'data-tier')}, renderer ${await attr(page, 'data-renderer')}, overview repaints ${await attr(page, 'data-overview-repaints')}, dial "${(await page.locator('.hud-top .dial').first().textContent().catch(() => '')).trim()}"`);
   }
   // the aurora: the Solar storm (the emp, whose world aurora follows it), tapped at the view centre at close zoom
@@ -138,7 +141,7 @@ async function shoot(page, label) {
   if (!aurora) throw new Error(`${label}: no aurora (data-fx "${await attr(page, 'data-fx')}")`);
   await settle(page);
   shots.aurora = await mapShot(page);
-  writeFileSync(path.join(OUT, `gl-shot-${label}-aurora.png`), shots.aurora);
+  writeFileSync(path.join(OUT, `${TAG}gl-shot-${label}-aurora.png`), shots.aurora);
   log(`  ${label} aurora: data-fx "${await attr(page, 'data-fx')}"`);
   await page.getByLabel('Stop using this power').click().catch(() => {});
   await page.keyboard.press('Escape').catch(() => {});
@@ -197,7 +200,7 @@ async function makeSave(page) {
   await setRenderer(page, 'canvas');
   await page.getByText('New world').first().click();
   await page.locator('#wseed').fill(SEED);
-  await page.getByRole('slider', { name: 'Start in era' }).fill('10');
+  await page.getByRole('slider', { name: 'Start in era' }).fill(ERA);
   await page.getByText('Create world').click();
   const start = page.getByRole('dialog', { name: /^Start in the/ }).getByRole('button', { name: /^Start in / });
   await start.waitFor({ timeout: 30000 });
@@ -259,7 +262,7 @@ async function main() {
       const r = await diff(page, a[k], b[k]);
       const pct = (100 * r.count) / r.total;
       const gate = name.startsWith('canvas vs');
-      writeFileSync(path.join(OUT, `${gate ? 'gl-diff' : 'control-diff'}-${k}.png`), Buffer.from(r.png, 'base64'));
+      writeFileSync(path.join(OUT, `${TAG}${gate ? 'gl-diff' : 'control-diff'}-${k}.png`), Buffer.from(r.png, 'base64'));
       if (gate && pct > GATE) fails++;
       log(`  ${k.padEnd(6)} ${pct.toFixed(3)} % of pixels differ by more than ${CHANNEL_DIFF}/255 (${r.count} of ${r.total}) ${gate ? (pct <= GATE ? 'PASS' : 'FAIL') : 'info'}`);
     }

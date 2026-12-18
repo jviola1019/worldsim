@@ -39,7 +39,7 @@ describe('tileEraGroup', () => {
 // Style pass layer 3a: per-era material swaps for building sprites. The swap unit is a material ramp (steps 1 to n-1; the
 // outline step 0 is never swapped). The tables are read through `import *` so a missing export is an assertion failure.
 import * as ET from '../../src/rendering/art/eraTheme';
-import { RAMPS, TEAM_KEYS, outlineKeys } from '../../src/rendering/art/palette';
+import { PALETTE, RAMPS, TEAM_KEYS, outlineKeys } from '../../src/rendering/art/palette';
 import { ALL_SPRITES } from '../../src/rendering/art/index';
 
 const SWAPS = ((ET as any).ERA_SWAPS ?? {}) as Record<string, Record<string, string>>;
@@ -63,7 +63,7 @@ const THEME_NAMED: Record<string, string[]> = {
   classical: ['stone', 'terracotta', 'timber'], // white stone, red tile, bronze trim
   medieval: ['thatch'], // slate roofs; the timber frame is the base timber (ruling 3, not swapped)
   industrial: ['brick', 'concrete'], // brick, soot (the concrete step)
-  modern: ['concrete', 'iron'], // concrete, steel
+  modern: ['concrete'], // concrete (iron stays base: a swap is one material, fix round 1)
   digital: ['glass', 'thatch'], // glass trim, green roofs
   future: ['stone', 'glass', 'thatch', 'timber'], // white, crystal, glow
 };
@@ -159,5 +159,52 @@ describe('era material swaps (layer 3a): scope', () => {
     expect(medieval).not.toBe(farmland);
     sim.w.civs.get(1).era = 6; // still medieval: no re-plan
     expect(ET.civEraStamp(sim)).toBe(medieval);
+  });
+});
+
+// Fix round 1 (I1): a swapped key serves one material only. Palette neutrals (0-7) and the effect aliases (palette.ts
+// "effect keys") are shared by design, so a swap of one of them would recolour pixels that are not that material.
+const NEUTRAL_KEYS = ['0', '1', '2', '3', '4', '5', '6', '7'];
+const EFFECT_ALIAS_KEYS = new Set(['α', 'β', 'γ', 'δ', 'ε', 'ζ', 'η', 'θ', 'ι', 'κ', 'λ', 'μ', 'ν', 'ξ', 'π', 'ρ', 'σ', 'τ', 'υ', 'φ', 'χ', 'ψ', 'ω', 'Δ', 'Λ', 'I', 'J', 'R', 'W', 'Z', 'v', '9']);
+
+describe('era material swaps (fix round 1): one material per swapped key', () => {
+  it('no swapped key is a palette neutral (0 to 7) or an effect alias', () => {
+    for (const g of ET.ERA_GROUPS)
+      for (const k of Object.keys(SWAPS[g] ?? {})) {
+        expect(NEUTRAL_KEYS.includes(k), `${g} swaps neutral ${k}`).toBe(false);
+        expect(EFFECT_ALIAS_KEYS.has(k), `${g} swaps effect alias ${k}`).toBe(false);
+      }
+  });
+
+  it('every key in MATERIAL_STEP_KEYS belongs to one material and carries that material ramp colour at its step', () => {
+    const seen = new Map<string, string>();
+    for (const [m, steps] of Object.entries(STEP_KEYS))
+      for (const [s, keys] of Object.entries(steps))
+        for (const k of keys as string[]) {
+          expect(seen.has(k), `key ${k} in ${seen.get(k)} and ${m}`).toBe(false);
+          seen.set(k, m);
+          expect(PALETTE[k]?.toLowerCase(), `${m} key ${k} colour`).toBe(RAMPS[m as keyof typeof RAMPS][Number(s)].toLowerCase());
+        }
+  });
+
+  it('no building sprite draws a swappable material step with an effect alias of the same colour (no mixed ramp)', () => {
+    const swappable = new Set<string>();
+    for (const [m, steps] of Object.entries(STEP_KEYS)) for (const s of Object.keys(steps as object)) swappable.add(RAMPS[m as keyof typeof RAMPS][Number(s)].toLowerCase());
+    const bad: string[] = [];
+    for (const [id, def] of Object.entries(ALL_SPRITES)) {
+      if (!isBuilding(id)) continue;
+      const used = new Set(def.frames.flat().join(''));
+      for (const ch of used) if (EFFECT_ALIAS_KEYS.has(ch) && swappable.has(PALETTE[ch]?.toLowerCase() ?? '')) bad.push(`${id}:${ch}`);
+    }
+    // Known exception (open, fix round 1): the entrance doors are alias keys (κ μ υ φ χ λ) with the material colour. A re-key to a
+    // material letter collides with the shading pass and the back of the same sprite (closeArt entrance checks), so the doors stay
+    // base colour in every group until the owner picks a door-key scheme. Any other sprite that mixes an alias is a failure.
+    const KNOWN_DOOR_ALIASES = new Set([
+      "bld32.ARENA.2.front:λ", "bld32.ARENA.6.front:λ", "bld32.AIRPORT.6.front:λ", "bld32.FARM.0.front:κ", "bld32.FARM.1.front:κ",
+      "bld32.FARM.3.front:κ", "bld32.FARM.5.front:κ", "bld32.FARM.6.front:κ", "bld32.PASTURE.1.front:μ", "bld32.PASTURE.5.front:μ",
+      "bld32.LUMBER.1.front:υ", "bld32.LUMBER.5.front:υ", "bld32.QUARRY.1.front:φ", "bld32.POWER_FOSSIL.5.front:χ", "bld32.POWER_FOSSIL.6.front:χ",
+    ]);
+    expect(bad.filter((x) => !KNOWN_DOOR_ALIASES.has(x)).slice(0, 20)).toEqual([]);
+    expect(bad.length).toBe(KNOWN_DOOR_ALIASES.size); // the exception list is exact: a fixed door must leave it
   });
 });

@@ -122,7 +122,7 @@ function greenhouse(t: number): Built {
 
 /** Quarry: stepped stone terraces (each with an outline cap) down to a cut face, with a lattice derrick on the right. */
 function quarry(): Built {
-  const steps = [4, 6, 9].flatMap((w) => [plain('Σ', w), `Σ${'υ'.repeat(w - 2)}Σ`].map((r) => ctrRow(r, 9)));
+  const steps = [4, 6, 9].flatMap((w) => [plain('Σ', w), `Σ${'s'.repeat(w - 2)}Σ`].map((r) => ctrRow(r, 9)));
   const face = [bar('Σ', 'susssss', 9), bar('Σ', 'ussssss', 9), bar('Σ', 'sssssss', 9)];
   return { body: [...beside([[...steps, ...face], lattice(STONE, 4, 9)], 1), edge(STONE, 14)], door: door(3, 3, INDUSTRY_ENTRANCE.QUARRY) };
 }

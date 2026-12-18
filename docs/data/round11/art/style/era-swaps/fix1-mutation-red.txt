@@ -1,0 +1,45 @@
+MUTATION: closeLayer hand draw and stamp drop the era group (fix round 1, I2 proof). Test: closeEraRefresh rebake test.
+
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ? tests/rendering/closeEraRefresh.test.ts (3 tests | 1 failed) 345ms
+   ? close era refresh draws the new group (fix round 1, I2) (1)
+     × a chunk re-baked after its nation changes era group draws its buildings with the new group, not the old one 78ms
+node.exe : 
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+??????? Failed Tests 1 ???????
+
+ FAIL  tests/rendering/closeEraRefresh.test.ts > close era refresh draws the new group (fix round 1, I2) > a chunk 
+re-baked after its nation changes era group draws its buildings with the new group, not the old one
+AssertionError: expected [ undefined ] to deeply equal [ 'industrial' ]
+
+- Expected
++ Received
+
+  [
+-   "industrial",
++   undefined,
+  ]
+
+ ? tests/rendering/closeEraRefresh.test.ts:91:39
+     89|     const after = calls.filter((c) => c.id.startsWith('bld'));
+     90|     expect(after.length).toBeGreaterThan(0);
+     91|     expect(after.map((c) => c.group)).toEqual(after.map(() => 'industr…
+       |                                       ^
+     92|   });
+     93| });
+
+????????????????????????[1/1]?
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  06:26:00
+   Duration  1.79s (transform 45%, import 28%, tests 25%, worker 2%)
+
+EXIT=1
