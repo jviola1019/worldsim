@@ -21,7 +21,7 @@ import type { SportKey } from '../culture/sports';
 import { isDetailTile } from './cityBlocks';
 import { ROAD_COLORS, RADIATION_TINT, drawOps, networkOps, smogColor, type NetOp } from './networks';
 import { ChunkSweep, chunkRect, paintOverview, OVERVIEW_GROW } from './pixelCache';
-import { decorBlocked, rebakeAllowed } from './closeLayer';
+import { rebakeAllowed } from './closeLayer';
 import { ERA_GROUPS, civEraStamp, tileEraGroup } from './art/eraTheme';
 import { midDecorOf } from './midDecor';
 import type { Quality } from './quality';
