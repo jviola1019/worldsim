@@ -35,12 +35,13 @@ export function closeArtIds(sprites: Readonly<Record<string, unknown>>): string[
 
 /**
  * Streets of the north and west neighbour blocks that border this block's north and west edges, in this block's
- * coordinates (y or x negative). Only a neighbour that is a city block has one: its S street (north) and E street (west).
+ * coordinates (y or x negative). Only a neighbour that is a city block has one: its S street (north, axis 'h') and E
+ * street (west, axis 'v'). Selected by axis, not by full length: a winding street is several pieces (lanePieces).
  */
 export function northWestStreets(north: BlockPlan | null, west: BlockPlan | null): StreetSeg[] {
   const out: StreetSeg[] = [];
-  for (const s of north?.streets ?? []) if (s.w === BLOCK && s.y > 0) out.push({ ...s, y: s.y - BLOCK });
-  for (const s of west?.streets ?? []) if (s.h === BLOCK && s.x > 0) out.push({ ...s, x: s.x - BLOCK });
+  for (const s of north?.streets ?? []) if (s.axis === 'h') out.push({ ...s, y: s.y - BLOCK });
+  for (const s of west?.streets ?? []) if (s.axis === 'v') out.push({ ...s, x: s.x - BLOCK });
   return out;
 }
 

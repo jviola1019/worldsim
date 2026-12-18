@@ -89,6 +89,19 @@ describe('lotFacing', () => {
     expect(nb[0].y + nb[0].h).toBe(0);
     expect(nb[0].w).toBe(BLOCK);
   });
+  it('keeps every piece of a jogging neighbour street (tier 3 winds), so a lot under it is back', () => {
+    // lanePieces cuts a winding south street into several pieces; each one must still count as the neighbour's street
+    let north: BlockPlan | null = null;
+    for (let x = 0; x < 64 && !north; x++) {
+      const p = composeBlock(ctx({ tier: 3, x, y: 0 }));
+      if (p.streets.filter((s) => s.axis === 'h').length > 1) north = p;
+    }
+    expect(north, 'a jogging tier 3 neighbour exists').not.toBeNull();
+    const nb = northWestStreets(north, null);
+    expect(nb.length).toBe(north!.streets.filter((s) => s.axis === 'h').length);
+    const top: Lot = { x: 4, y: 1, w: 10, h: 10, kind: 'house', sprite: 'lot.house.a.0', yard: 'grass' };
+    expect(lotFacing(plan([], [top]), top, nb)).toBe('back');
+  });
 });
 
 describe('tileFacing', () => {
