@@ -1,0 +1,57 @@
+command: BENCH_RENDERER=webgl BENCH_QUALITY=high URL=http://localhost:4197/ node benchmarks/tier-bench.mjs desktop --gpu (split2 run 1, off)
+renderer requested=webgl selected=webgl
+quality pref=high data-quality=high
+tier=far data-tile-px=2
+tier=far p50=16.7 p95=16.8 max=116.7 fps=59.1 frames=591
+tier=far work p95=9.2 bake p95=7.30 quality=high rendererTier=far
+tier=far pass=overlay p95=7.2
+tier=far pass=animated p95=2.7
+tier=far pass=ground p95=1.2
+tier=far pass=screen p95=0.6
+tier=far pass=marks p95=0.4
+tier=far pass=fx p95=0.3
+tier=far pass=agents p95=0.2
+tier=far pass=walkers p95=0.1
+tier=far pass=traffic p95=0.1
+tier=far pass=armies p95=0.1
+tier=far pass=monsters p95=0.1
+tier=far pass=closeTier.draw p95=0.0
+tier=far pass=weather p95=0.0
+tier=mid data-tile-px=8.4
+tier=mid p50=33.4 p95=50.1 max=166.6 fps=25.5 frames=255
+tier=mid work p95=37.5 bake p95=7.30 quality=high rendererTier=mid
+tier=mid pass=ground p95=26.1
+tier=mid pass=overlay p95=7.5
+tier=mid pass=animated p95=2.4
+tier=mid pass=walkers p95=2.4
+tier=mid pass=screen p95=0.9
+tier=mid pass=traffic p95=0.7
+tier=mid pass=armies p95=0.5
+tier=mid pass=fx p95=0.3
+tier=mid pass=marks p95=0.3
+tier=mid pass=agents p95=0.2
+tier=mid pass=monsters p95=0.1
+tier=mid pass=weather p95=0.1
+tier=mid pass=closeTier.draw p95=0.0
+tier=close data-tile-px=43.3
+tier=close p50=16.7 p95=16.8 max=166.7 fps=57.4 frames=574
+tier=close work p95=13.0 bake p95=5.00 quality=high rendererTier=close
+tier=close pass=closeTier.draw p95=10.0
+tier=close pass=overlay p95=1.6
+tier=close pass=walkers p95=1.2
+tier=close pass=fx p95=0.6
+tier=close pass=traffic p95=0.4
+tier=close pass=screen p95=0.4
+tier=close pass=animated p95=0.2
+tier=close pass=armies p95=0.2
+tier=close pass=closeTier.drawDetails p95=0.2
+tier=close pass=ground p95=0.1
+tier=close pass=agents p95=0.1
+tier=close pass=weather p95=0.1
+tier=close pass=marks p95=0.1
+tier=close pass=monsters p95=0.0
+machine=AMD Ryzen 9 5900HX with Radeon Graphics         cores=16
+renderer=ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Laptop GPU (0x000024DD) Direct3D11 vs_5_0 ps_5_0, D3D11) launch=gpu (d3d11 flags) requested=webgl selected=webgl
+bake p95=5.00 ms
+profile=desktop emulated desktop 1920×1080
+EXIT=0

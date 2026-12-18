@@ -1,0 +1,2 @@
+shot=mid tile=8.6 sha256=02190ec74a47f2e3b0a3acd282ac977605758b3c4ee055580cc6d779552b7bbb file=C:\Users\jviol\Downloads\worldsim\docs\images\art\style\nature\final-era6-mid.png
+shot=close tile=25.2 sha256=22176755b0d99bc874811039b44794f1e4159f4dd9dfe7d16d81e65b258e8df9 file=C:\Users\jviol\Downloads\worldsim\docs\images\art\style\nature\final-era6-close.png

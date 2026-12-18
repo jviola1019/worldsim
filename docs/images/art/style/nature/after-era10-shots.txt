@@ -1,0 +1,2 @@
+shot=mid tile=8.6 sha256=cf3f9b87f4070049985a0df28ec401fb350c80babbbe24d0155c1b08be033b78 file=C:\Users\jviol\Downloads\worldsim\docs\images\art\style\nature\after-era10-mid.png
+shot=close tile=25.2 sha256=90ffdde96c9bf31710fb3f103b105403dbebab6225bbcd93c03b681b7b0322d1 file=C:\Users\jviol\Downloads\worldsim\docs\images\art\style\nature\after-era10-close.png

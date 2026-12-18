@@ -1,0 +1,20 @@
+mid run1: base 43.2 head 43.2 diff +0.0
+mid run2: base 39.2 head 46.2 diff +7.0
+mid run3: base 40.8 head 46.6 diff +5.8
+mid run4: base 38.8 head 44.1 diff +5.3
+mid run5: base 41.3 head 45.6 diff +4.3
+mid run6: base 42.2 head 48.5 diff +6.3
+mid run7: base 38.7 head 50.3 diff +11.6
+mid run8: base 39.0 head 48.6 diff +9.6
+mid n=8 mean diff +6.24 ms, sd 3.47, 95% CI [+3.33, +9.14] ms; upper bound vs N=3 ms: ABOVE
+mid absolute base mean 40.4 head mean 46.6
+close run1: base 12.5 head 41.8 diff +29.3
+close run2: base 14.6 head 11.2 diff -3.4
+close run3: base 15.9 head 16.6 diff +0.7
+close run4: base 12.7 head 17.2 diff +4.5
+close run5: base 11.7 head 13.6 diff +1.9
+close run6: base 22.9 head 16.1 diff -6.8
+close run7: base 14.7 head 15.5 diff +0.8
+close run8: base 34.4 head 15.5 diff -18.9
+close n=8 mean diff +1.01 ms, sd 13.58, 95% CI [-10.34, +12.36] ms; upper bound vs N=3 ms: ABOVE
+close absolute base mean 17.4 head mean 18.4

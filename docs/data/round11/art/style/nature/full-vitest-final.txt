@@ -1,0 +1,101 @@
+﻿
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+node.exe : (node:34944) Warning: `--localstorage-file` was provided without a valid path
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ((node:34944) Wa...ut a valid path:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:36232) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ tests/rendering/passCuts.test.ts (15 tests | 3 failed) 1473ms
+   ❯ ground pass: Low rebakes an already-baked dirty terrain chunk at most once per 2 s (2026-12-10) (3)
+     × Low: a baked dirty chunk waits 2 s, a never-baked chunk bakes at once 77ms
+     × a waiting chunk does not use up the budget 2ms
+     × High never waits 2ms
+(node:812) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ tests/ui/guide.test.ts (3 tests | 1 failed) 174ms
+   ❯ the code guide page (3)
+     × its facts match the code (file count and every source file described) 130ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/passCuts.test.ts > ground pass: Low rebakes an already-baked dirty terrain chunk at most once 
+per 2 s (2026-12-10) > Low: a baked dirty chunk waits 2 s, a never-baked chunk bakes at once
+TypeError: Cannot read properties of undefined (reading 'w')
+ ❯ TerrainLayer.civEraStamp src/rendering/terrainLayer.ts:171:30
+    169|   private civEraStamp(): number {
+    170|     let h = 0;
+    171|     for (const c of this.sim.w.civs.values()) h = (Math.imul(h, 31) + …
+       |                              ^
+    172|     return h;
+    173|   }
+ ❯ TerrainLayer.refresh src/rendering/terrainLayer.ts:136:24
+ ❯ tests/rendering/passCuts.test.ts:120:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  tests/rendering/passCuts.test.ts > ground pass: Low rebakes an already-baked dirty terrain chunk at most once 
+per 2 s (2026-12-10) > a waiting chunk does not use up the budget
+TypeError: Cannot read properties of undefined (reading 'w')
+ ❯ TerrainLayer.civEraStamp src/rendering/terrainLayer.ts:171:30
+    169|   private civEraStamp(): number {
+    170|     let h = 0;
+    171|     for (const c of this.sim.w.civs.values()) h = (Math.imul(h, 31) + …
+       |                              ^
+    172|     return h;
+    173|   }
+ ❯ TerrainLayer.refresh src/rendering/terrainLayer.ts:136:24
+ ❯ tests/rendering/passCuts.test.ts:130:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  tests/rendering/passCuts.test.ts > ground pass: Low rebakes an already-baked dirty terrain chunk at most once 
+per 2 s (2026-12-10) > High never waits
+TypeError: Cannot read properties of undefined (reading 'w')
+ ❯ TerrainLayer.civEraStamp src/rendering/terrainLayer.ts:171:30
+    169|   private civEraStamp(): number {
+    170|     let h = 0;
+    171|     for (const c of this.sim.w.civs.values()) h = (Math.imul(h, 31) + …
+       |                              ^
+    172|     return h;
+    173|   }
+ ❯ TerrainLayer.refresh src/rendering/terrainLayer.ts:136:24
+ ❯ tests/rendering/passCuts.test.ts:137:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  tests/ui/guide.test.ts > the code guide page > its facts match the code (file count and every source file 
+described)
+AssertionError: run node tools/guide-facts.mjs: expected 196 to be 199 // Object.is equality
+
+- Expected
++ Received
+
+- 199
++ 196
+
+ ❯ tests/ui/guide.test.ts:26:69
+     24|     const facts = JSON.parse(readFileSync('public/guide/facts.json', '…
+     25|     const src = walk('src').filter((f) => /\.(ts|tsx)$/.test(f));
+     26|     expect(facts.totals.srcFiles, 'run node tools/guide-facts.mjs').to…
+       |                                                                     ^
+     27|     const listed = new Set(facts.files.map((f: { path: string }) => f.…
+     28|     for (const f of src) expect(listed.has(f), f).toBe(true);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  2 failed | 146 passed (148)
+      Tests  4 failed | 1880 passed | 1 expected fail (1885)
+   Start at  03:42:19
+   Duration  672.91s (tests 91%, import 9%)
+
+    Isolate  148 workers spawned · ~1.53s startup each (spawn + environment, per file)
+             at least ~13.57s faster with isolate: false — reuses workers across files instead of one per file
+
+EXIT=1
