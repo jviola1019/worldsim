@@ -1,0 +1,28 @@
+﻿
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/midFootprint.test.ts (1 test | 1 failed) 564ms
+   ❯ mid decor footprint never covers a blocked tile (layer 2, fix round 2, review focus 4 seams) (1)
+     × a decor sprite on a chunk-top row does not cover the street row above it 562ms
+node.exe : 
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/midFootprint.test.ts > mid decor footprint never covers a blocked tile (layer 2, fix round 2, 
+review focus 4 seams) > a decor sprite on a chunk-top row does not cover the street row above it
+AssertionError: expected [ …(73) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "nat.tree_conifer.0 at chunk px (20.25,53) covers blocked tile (33,18)",
++   "nat.tree_conifer.0 at chunk px (20.25,53) covers blocked tile (34,18)",
++   "nat.tree_conifer.0 at chunk px (20.25,53) covers blocked tile (35,18)",
++   "nat.tree_conifer.0 at chunk px (20.25,53) covers blocked tile (33,19)",

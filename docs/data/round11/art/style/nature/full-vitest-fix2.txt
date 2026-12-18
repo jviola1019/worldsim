@@ -1,0 +1,51 @@
+﻿
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+node.exe : (node:46036) Warning: `--localstorage-file` was provided without a valid path
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ((node:46036) Wa...ut a valid path:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:41764) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:24356) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ tests/ui/guide.test.ts (3 tests | 1 failed) 135ms
+   ❯ the code guide page (3)
+     × its facts match the code (file count and every source file described) 111ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/ui/guide.test.ts > the code guide page > its facts match the code (file count and every source file 
+described)
+AssertionError: run node tools/guide-facts.mjs: expected 199 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 199
+
+ ❯ tests/ui/guide.test.ts:26:69
+     24|     const facts = JSON.parse(readFileSync('public/guide/facts.json', '…
+     25|     const src = walk('src').filter((f) => /\.(ts|tsx)$/.test(f));
+     26|     expect(facts.totals.srcFiles, 'run node tools/guide-facts.mjs').to…
+       |                                                                     ^
+     27|     const listed = new Set(facts.files.map((f: { path: string }) => f.…
+     28|     for (const f of src) expect(listed.has(f), f).toBe(true);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 150 passed (151)
+      Tests  1 failed | 1887 passed | 1 expected fail (1889)
+   Start at  04:43:29
+   Duration  683.13s (tests 91%, import 9%)
+
+    Isolate  151 workers spawned · ~1.68s startup each (spawn + environment, per file)
+             at least ~15.19s faster with isolate: false — reuses workers across files instead of one per file
+
+

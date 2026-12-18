@@ -1,0 +1,2 @@
+label=fix2-seeded era=6 size=128 midDecorBefore=2906 midDecorAfter=1433 removed=1473 (50.69 %)
+label=fix2-seeded era=10 size=128 midDecorBefore=1214 midDecorAfter=492 removed=722 (59.47 %)
