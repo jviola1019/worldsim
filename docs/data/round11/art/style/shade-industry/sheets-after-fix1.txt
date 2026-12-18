@@ -1,0 +1,3 @@
+C:\Users\jviol\Downloads\worldsim\docs\images\art\style\shade-industry\after-fix1-industry-3x.png 136 sprites 1134x3380
+C:\Users\jviol\Downloads\worldsim\docs\images\art\style\shade-industry\after-fix1-industry-6x.png 136 sprites 2184x6440
+EXIT=0

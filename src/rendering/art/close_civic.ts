@@ -18,7 +18,7 @@
  */
 import { S, type SpriteDef, type SpriteSheet } from './types';
 import { bodyHeight, castSoft } from './cast';
-import { castShadowLen, outlineKeys, PALETTE, RAMPS, SHADOW_KEY, SHADOW_SOFT_KEY } from './palette';
+import { castShadowLen, luminanceOf, outlineKeys, PALETTE, RAMPS, SHADOW_KEY, SHADOW_SOFT_KEY } from './palette';
 import { BUILDINGS } from '../../civilizations/buildings';
 import { B, type BuildingKey } from '../../civilizations/buildingTypes';
 import { OUTDOOR_FULL } from '../cityBlocks';
@@ -45,8 +45,15 @@ export const CIVIC_SPECS = { mats: { BRICK: SH_BRICK, CONCRETE: SH_CONCRETE, STO
 const SH_IRON: Mat = { o: '1', w: '3', l: '4', d: 'ɡ', g: 'ɠ' }; // the iron ramp (palette RAMPS.iron): outline 1, wall 3, lit 4, shade ɡ
 /** Olive (industry's barracks, layer 1b): the dry-grass ramp, outline 'ʂ' (step 0), wall 'Y' (2), lit 'ʄ' (3), shade 'X' (1). */
 const SH_OLIVE: Mat = { o: 'ʂ', w: 'Y', l: 'ʄ', d: 'X', g: 'ɠ' };
-/** Every shaded material the shared pass knows: civic's, industry's iron and olive. The civic pool (CIVIC_SPECS) stays civic's alone. */
-export const SHADED_MATS: Record<string, Mat> = { ...CIVIC_SPECS.mats, IRON: SH_IRON, OLIVE: SH_OLIVE };
+/** Industry's flat faces, shaded in fix round 1: the farm barn (its own keys, the corrupt ramp's red), the greenhouse and naval
+ * snow (the snow ramp) and the plantation thatch (the thatch ramp). Each spec's steps are read by the sprite tests. */
+const SH_BARN: Mat = { o: 'Ā', w: 'Ć', l: 'ā', d: 'ć', g: 'ɠ' };
+const SH_SNOW: Mat = { o: 'Ă', w: 'Ŵ', l: '7', d: '5', g: 'ɠ' };
+const SH_THATCH: Mat = { o: 'Φ', w: 'Ɵ', l: '+', d: '&', g: 'ɠ' };
+/** Every shaded material the shared pass knows: civic's, industry's iron and olive, and fix round 1's barn, snow and thatch. */
+export const SHADED_MATS: Record<string, Mat> = { ...CIVIC_SPECS.mats, IRON: SH_IRON, OLIVE: SH_OLIVE, BARN: SH_BARN, SNOW: SH_SNOW, THATCH: SH_THATCH };
+/** The industry glass recess (fix round 1, reveal rule): one ramp step darker than the pane glazing 'ɠ'. */
+const GLASS_RECESS = 'ă';
 
 /** Each building's entrance key (its door or bays), stamped on the front foot. Fire bays use 'n' (bright red), not the trim's 'm'. */
 export const CIVIC_ENTRANCE: Record<string, string> = {
@@ -120,17 +127,17 @@ const NON_GLASS_KEYS = new Set(Object.entries(SHADED_MATS).filter(([n]) => n !==
 const WINDOW_GLYPH = new Set([...Object.values(SHADED_MATS).map((mt) => mt.g), CIVIC_SPECS.mats.GLASS.w, CIVIC_SPECS.mats.GLASS.l, CIVIC_SPECS.mats.GLASS.d!].filter((k) => !NON_GLASS_KEYS.has(k)));
 /** A finished face: the segment pass, the window reveal, then the segment pass again (the reveal can leave a segment without its lit cell). */
 export const PRE_REVEAL: Record<string, string[]> = {}; // each face's rows before the window reveal (the reveal test finds its openings here)
-function finish(id: string, rows: string[]): string[] {
+function finish(id: string, rows: string[], industry = false): string[] {
   const closed = rows.map(closeFace);
   PRE_REVEAL[id] = closed;
-  return reveal(closed).map(closeFace);
+  return reveal(closed, industry).map(closeFace);
 }
 /**
  * Fix round 1b (window reveals): in every window opening of 2x2 or more (a 4-connected group of window glyphs, by bounding box),
  * the top row and the left column take the host wall's shade key, since light from the top left leaves the inner top and left
  * edges in shadow. The host is the wall material the opening touches (never the glass); a window of one cell is left alone.
  */
-function reveal(rows: string[]): string[] {
+function reveal(rows: string[], industry = false): string[] {
   const out = rows.map((r) => [...r]);
   const seen = new Set<string>();
   for (let y = 0; y < rows.length; y++) for (let x = 0; x < rows[y].length; x++) {
@@ -158,7 +165,12 @@ function reveal(rows: string[]): string[] {
     }
     const host = [...hosts].sort((a, b) => b[1] - a[1])[0];
     // a hostless pane (glass beside glass only) takes the glass spec's own recess key (fix round 2)
-    const recess = host ? host[0][2] : CIVIC_SPECS.mats.GLASS.d!;
+    let recess = host ? host[0][2] : CIVIC_SPECS.mats.GLASS.d!;
+    if (industry) {
+      // fix round 1 (industry): a recess is darker than its pane, or it is the industry glass recess (a host's shade that is not darker is not used)
+      const panes = comp.map(([cx, cy]) => rows[cy][cx]), pane = panes.sort((a, b) => panes.filter((k) => k === b).length - panes.filter((k) => k === a).length)[0];
+      if (!host || luminanceOf(recess) >= luminanceOf(pane)) recess = GLASS_RECESS;
+    }
     for (const [cx, cy] of comp) if (cy === minY || cx === minX) out[cy][cx] = recess;
   }
   return out.map((r) => r.join(''));
@@ -226,7 +238,7 @@ export const put = (row: string, at: number, s: string): string => row.slice(0, 
 /** The entrance, stamped on the body's foot: its rows, its transom, and an optional one-cell pillar at its centre. */
 export interface Door { at: number; w: number; key: string; transom: string; h?: number; pillar?: string; brace?: string[] }
 export type Painter = (rows: string[]) => string[];
-export interface Extra { front?: Painter; back?: Painter }
+export interface Extra { front?: Painter; back?: Painter; industry?: boolean }
 
 function face(body: string[], door: Door | null, front: boolean, gate: boolean, sill = false): string[] {
   const n = body.length;
@@ -311,8 +323,8 @@ export function softFaces(id: string, body0: string[], door0: Door | null, gate 
   const body = contactBand(fit.body), door = fit.door;
   return {
     // the posts and the door cut into walls, so each finished face gets its missing lit or shade cells last (fix round 1)
-    [`${id}.front`]: S(castSoft(finish(`${id}.front`, face(extra.front ? extra.front(body) : body, door, true, gate, true)))),
-    [`${id}.back`]: S(castSoft(finish(`${id}.back`, face(extra.back ? extra.back(body) : body, door, false, gate, true)))),
+    [`${id}.front`]: S(castSoft(finish(`${id}.front`, face(extra.front ? extra.front(body) : body, door, true, gate, true), !!extra.industry))),
+    [`${id}.back`]: S(castSoft(finish(`${id}.back`, face(extra.back ? extra.back(body) : body, door, false, gate, true), !!extra.industry))),
   };
 }
 

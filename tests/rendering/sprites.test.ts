@@ -653,11 +653,44 @@ describe('civic: one material per key, and window reveals (style pass fix round 
 });
 
 // ---- Style pass layer 1b, slice 3 (industry): hand shading per face, the soft cast, the contact band and the window reveal
-import { CLOSE_INDUSTRY_SPRITES } from '../../src/rendering/art/close_industry';
+import { CLOSE_INDUSTRY_SPRITES, INDUSTRY_ENTRANCE } from '../../src/rendering/art/close_industry';
+
+/**
+ * Fix round 1 (I4): the contact band per part of the contact row. A part is a run of cells between transparent cells, so a
+ * building's foot and a spoil heap beside it are measured on their own bottom edges. Each part's band is the same as
+ * contactProblems: at least half its body cells are the darkest two non-outline shades of its top material.
+ */
+function contactPartProblems(id: string, def: Def): { problems: string[]; parts: number } {
+  const rows = def.frames[0];
+  const outline = outlineSet();
+  const bodyRows = rows.map((r, y) => ({ y, n: [...r].filter(isBodyCell).length })).filter((r) => r.n > 0);
+  const bottom = bodyRows[bodyRows.length - 1];
+  const contact = bodyRows[bodyRows.length - 2];
+  const problems: string[] = [];
+  if (!contact) return { problems: [`${id}: no contact row`], parts: 0 };
+  if ([...rows[bottom.y]].some((c) => isBodyCell(c) && !outline.has(c))) problems.push(`${id}: the bottom body row is not outline`);
+  // parts are split at a gap ('.') and at the cast shadow (the soft shadow key is a gap between two bodies: a heap beside a house)
+  const parts = rows[contact.y].split('.').flatMap((p) => p.split(SOFT_KEY)).filter((p) => p.length > 0);
+  parts.forEach((part, n) => {
+    const cells = [...part].filter(isBodyCell);
+    const counts = new Map<string, number>();
+    for (const c of cells) {
+      const m = materialOf(c);
+      if (m && !outline.has(c)) counts.set(m.name, (counts.get(m.name) ?? 0) + 1);
+    }
+    const top = [...counts].sort((a, b) => b[1] - a[1])[0];
+    // a part with no face cell (ground, glazing, a door or outline only) has no wall to band: it is not a face part
+    if (cells.every((c) => faceMaterial(c) === null)) return;
+    if (!top) { problems.push(`${id}: contact part ${n} has no material face`); return; }
+    const band = cells.filter((c) => { const m = materialOf(c); return !!m && m.name === top[0] && (m.i === 1 || m.i === 2); }).length;
+    if (band / cells.length < 0.5) problems.push(`${id}: contact part ${n} band ${band}/${cells.length} in the darkest two shades (need 50%)`);
+  });
+  return { problems, parts: parts.length };
+}
 
 /** The industry specs: the civic materials industry uses (brick, concrete, stone, timber, slate, pale) and iron (the rock ramp). */
 // LIGHT is stone's twin and PALE is civic's stucco (their keys are not industry's); GLASS is never drawn on an industry face
-const IND_POOL = [...CIVIC_POOL.filter(([n]) => !['LIGHT', 'PALE', 'GLASS'].includes(n)), ['IRON', { o: '1', m: '3', hi: '4', deep: 'ɡ' }] as [string, Spec], ['OLIVE', { o: 'ʂ', m: 'Y', hi: 'ʄ', deep: 'X' }] as [string, Spec]];
+const IND_POOL = [...CIVIC_POOL.filter(([n]) => !['LIGHT', 'PALE', 'GLASS'].includes(n)), ['IRON', { o: '1', m: '3', hi: '4', deep: 'ɡ' }] as [string, Spec], ['OLIVE', { o: 'ʂ', m: 'Y', hi: 'ʄ', deep: 'X' }] as [string, Spec], ['BARN', { o: 'Ā', m: 'Ć', hi: 'ā', deep: 'ć' }] as [string, Spec], ['SNOW', { o: 'Ă', m: 'Ŵ', hi: '7', deep: '5' }] as [string, Spec], ['THATCH', { o: 'Φ', m: 'Ɵ', hi: '+', deep: '&' }] as [string, Spec]];
 const IND = Object.keys(CLOSE_INDUSTRY_SPRITES).sort();
 const IND_FRAME0 = (id: string) => ((ALL_SPRITES as Record<string, Def>)[id].frames[0]).join('');
 const IND_W = new Set(IND_POOL.map(([, s]) => s.m));
@@ -678,7 +711,7 @@ describe('industry: hand shading, the see-through cast and the contact band (sty
     expect(IND.every((id) => id in ALL_SPRITES)).toBe(true);
   });
   it('every industry material spec has its declared steps: hi one above m, deep one below, the outline the darkest', () => {
-    expect(IND_POOL.length).toBe(8); // non-vacuous: brick, concrete, stone, timber, slate, ochre, iron and olive
+    expect(IND_POOL.length).toBe(11); // non-vacuous: brick, concrete, stone, timber, slate, ochre, iron, olive, barn, snow and thatch (fix round 1)
     expect(IND_POOL.flatMap(([name, s]) => specProblems(name, s))).toEqual([]);
   });
   it('every industry sprite paints the declared m of each spec it uses, with hi on a top-left edge and deep on a bottom-right edge', () => {
@@ -693,12 +726,12 @@ describe('industry: hand shading, the see-through cast and the contact band (sty
     expect(withSpec).toBe(IND.length); // non-vacuous
     expect(problems).toEqual([]);
   });
-  it('every industry sprite has a contact band: at least half its body cells above the plinth are the darkest two shades', () => {
+  it('every industry sprite has a contact band: at least half its body cells above the plinth are the darkest two shades, per part of the contact row (fix round 1, I4: a heap is its own part)', () => {
     const problems: string[] = [];
     let measured = 0;
     for (const id of IND) {
-      const r = contactProblems(id, (ALL_SPRITES as Record<string, Def>)[id]);
-      if (r.cells > 0) measured++;
+      const r = contactPartProblems(id, (ALL_SPRITES as Record<string, Def>)[id]);
+      if (r.parts > 0) measured++;
       problems.push(...r.problems);
     }
     expect(measured).toBe(IND.length); // non-vacuous
@@ -790,7 +823,8 @@ describe('industry: hand shading, the see-through cast and the contact band (sty
       for (const o of openingTops(pre)) {
         openings++;
         // a hosted opening takes a host wall's recess (deep) key; a hostless pane takes the glass spec's own recess key
-        const want = o.host ? new Set(o.hostDeeps) : new Set([CIVIC_SPECS.mats.GLASS.d!]);
+        // (fix round 1 rule) the recess is the host's deep only when darker than the pane (I2), else the industry glass recess 'ă'
+        const want = new Set([...(o.host ? o.hostDeeps : []), 'ă']);
         if (!o.top.some(([x, y]) => want.has(fin[y]?.[x] ?? '.'))) problems.push(`${id}: opening ${o.w}x${o.h} at x${o.minX} has no recess cell on its top edge`);
       }
     }
@@ -828,3 +862,91 @@ function openingTops(rows: string[]): { minX: number; w: number; h: number; top:
   }
   return out;
 }
+
+// ---- Fix round 1 (industry, reviewer I1-I4): every face is shaded and has a spec; a reveal is darker than its pane; a face is
+// one material; the mine keeps its spoil heap. RED is recorded before the fix (docs/data/round11/art/style/shade-industry/red-fix1-sprites.txt).
+const IND_FRAME_ROWS = (id: string): string[] => ((ALL_SPRITES as Record<string, Def>)[id].frames[0]);
+const GROUND_RAMPS = new Set(['grass', 'forest', 'waterShallow', 'waterDeep', 'alien']); // ground and water, not walls or roofs
+const GLAZE_KEYS = new Set(['ɠ', '2']);
+const DOOR_KEYS = new Set<string>(Object.values(INDUSTRY_ENTRANCE));
+/** Relative luminance (WCAG) of a palette key's colour. */
+function luminance(key: string): number {
+  const h = PALETTE[key] as string;
+  const lin = [1, 3, 5].map((i) => { const c = parseInt(h.slice(i, i + 2), 16) / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
+  return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+}
+/** A face cell: a non-outline cell of a wall, roof or gable material (not ground, water, a door or glazing). */
+function faceMaterial(c: string): string | null {
+  const mat = materialOf(c);
+  if (!mat || mat.i < 1 || GROUND_RAMPS.has(mat.name) || DOOR_KEYS.has(c) || GLAZE_KEYS.has(c)) return null;
+  return mat.name;
+}
+
+describe('industry fix round 1: every face has a spec, reveals are darker than the pane, a face is one material, the mine heap', () => {
+  it('I1: every industry face key has a spec (no flat wall, roof or gable face), with a non-vacuity guard', () => {
+    const specKeys = new Set(IND_POOL.flatMap(([, s]) => [s.o ?? s.e!, s.m, s.hi, s.deep]));
+    const flat: string[] = [];
+    let faces = 0;
+    for (const id of IND) {
+      const rows = IND_FRAME_ROWS(id);
+      rows.forEach((r, y) => [...r].forEach((c, x) => {
+        if (faceMaterial(c) === null) return;
+        faces++;
+        if (!specKeys.has(c)) flat.push(`${id} (${x},${y}) '${c}' ${faceMaterial(c)}`);
+      }));
+    }
+    expect(faces).toBeGreaterThan(1000); // non-vacuous
+    expect(flat.slice(0, 40)).toEqual([]);
+  });
+  it('I2: every reveal cell of every industry opening is darker than its pane (hosted or hostless)', () => {
+    const problems: string[] = [];
+    let openings = 0;
+    for (const id of IND) {
+      const pre = PRE_REVEAL[id];
+      const fin = IND_FRAME_ROWS(id);
+      for (const o of openingTops(pre)) {
+        openings++;
+        const cells: [number, number][] = [];
+        for (let y = o.top[0][1]; y < o.top[0][1] + o.h; y++) for (let x = o.minX; x < o.minX + o.w; x++) cells.push([x, y]);
+        const panes = cells.map(([x, y]) => pre[y]?.[x] ?? '.').filter((k) => IND_GLASS_GLYPHS.has(k) || GLAZE_KEYS.has(k));
+        const pane = panes.sort((a, b) => panes.filter((k) => k === b).length - panes.filter((k) => k === a).length)[0];
+        if (!pane) { problems.push(`${id}: opening at x${o.minX} has no pane key`); continue; }
+        for (const [x, y] of cells) {
+          if (!(y === o.top[0][1] || x === o.minX)) continue; // the reveal: the top row and the left column
+          const k = fin[y]?.[x] ?? '.';
+          if (!(luminance(k) < luminance(pane))) problems.push(`${id}: reveal '${k}' (lum ${luminance(k).toFixed(4)}) is not darker than pane '${pane}' (lum ${luminance(pane).toFixed(4)}) at ${x},${y}`);
+        }
+      }
+    }
+    expect(openings).toBeGreaterThan(0); // non-vacuous
+    expect(problems.slice(0, 40)).toEqual([]);
+  });
+  it('I3: no face run mixes two materials (a key of one material never stands in another material\'s face)', () => {
+    const problems: string[] = [];
+    for (const id of IND) {
+      IND_FRAME_ROWS(id).forEach((r, y) => {
+        let x = 0;
+        while (x < r.length) {
+          if (faceMaterial(r[x]) === null) { x++; continue; }
+          const start = x;
+          const mats = new Set<string>();
+          while (x < r.length && faceMaterial(r[x]) !== null) { mats.add(faceMaterial(r[x])!); x++; }
+          if (mats.size > 1) problems.push(`${id} row ${y} cols ${start}-${x - 1}: ${[...mats].join(' and ')} in one face`);
+        }
+      });
+    }
+    expect(problems.slice(0, 40)).toEqual([]);
+  });
+  it('I4: the mine keeps its spoil heap (stone cells on the right of the shaft house, on the bottom rows)', () => {
+    for (const t of [1, 5, 6]) for (const f of ['front', 'back']) {
+      const rows = IND_FRAME_ROWS(`bld32.MINE.${t}.${f}`);
+      const heap = rows.slice(-6).some((r) => r.slice(9).split('').some((c) => faceMaterial(c) === 'stone' || c === 'Σ'));
+      expect(heap, `MINE.${t}.${f} has a stone heap`).toBe(true);
+    }
+  });
+  it('I3b: the aqueduct arches are stone: no iron key on a stone arch', () => {
+    const aq = ['bld32.AQUEDUCT.2.front', 'bld32.AQUEDUCT.2.back'];
+    expect(aq.every((i) => i in ALL_SPRITES)).toBe(true); // non-vacuous
+    for (const id of aq) expect(IND_FRAME_ROWS(id).join('').includes('ɡ'), id).toBe(false);
+  });
+});

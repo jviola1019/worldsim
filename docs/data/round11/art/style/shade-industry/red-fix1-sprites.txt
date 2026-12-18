@@ -1,0 +1,230 @@
+﻿command: npx vitest run tests/rendering/sprites.test.ts -t "fix round 1"  (RED for fix round 1)
+
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/sprites.test.ts (50 tests | 5 failed | 37 skipped) 430ms
+   ❯ industry fix round 1: every face has a spec, reveals are darker than the pane, a face is one material, the mine heap (5)
+     × I1: every industry face key has a spec (no flat wall, roof or gable face), with a non-vacuity guard 141ms
+     × I2: every reveal cell of every industry opening is darker than its pane (hosted or hostless) 16ms
+     × I3: no face run mixes two materials (a key of one material never stands in another material's face) 188ms
+     × I4: the mine keeps its spoil heap (stone cells on the right of the shaft house, on the bottom rows) 2ms
+     × I3b: the aqueduct arches are stone: no iron key on a stone arch 1ms
+System.Management.Automation.RemoteException
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+System.Management.Automation.RemoteException
+ FAIL  tests/rendering/sprites.test.ts > industry fix round 1: every face has a spec, reveals are darker than the pane, a face is one material, the mine heap > I1: every industry face key has a spec (no flat wall, roof or gable face), with a non-vacuity guard
+AssertionError: expected [ …(40) ] to deeply equal []
+System.Management.Automation.RemoteException
+- Expected
++ Received
+System.Management.Automation.RemoteException
+- []
++ [
++   "bld32.AIRPORT.6.back (1,6) 'W' snow",
++   "bld32.AIRPORT.6.back (2,6) 'W' snow",
++   "bld32.AIRPORT.6.back (3,6) 'W' snow",
++   "bld32.AIRPORT.6.back (4,6) 'W' snow",
++   "bld32.AIRPORT.6.back (5,6) 'W' snow",
++   "bld32.AIRPORT.6.back (6,6) 'W' snow",
++   "bld32.AIRPORT.6.back (7,6) 'W' snow",
++   "bld32.AIRPORT.6.back (8,6) 'W' snow",
++   "bld32.AIRPORT.6.back (9,6) 'W' snow",
++   "bld32.AIRPORT.6.back (10,6) 'W' snow",
++   "bld32.AIRPORT.6.back (11,6) 'W' snow",
++   "bld32.AIRPORT.6.back (12,6) 'W' snow",
++   "bld32.AIRPORT.6.back (13,6) 'W' snow",
++   "bld32.AIRPORT.6.back (14,6) 'W' snow",
++   "bld32.AIRPORT.6.back (15,6) 'W' snow",
++   "bld32.AIRPORT.6.back (16,6) 'W' snow",
++   "bld32.AIRPORT.6.back (17,6) 'W' snow",
++   "bld32.AIRPORT.6.back (18,6) 'W' snow",
++   "bld32.AIRPORT.6.back (19,6) 'W' snow",
++   "bld32.AIRPORT.6.back (20,6) 'W' snow",
++   "bld32.AIRPORT.6.back (21,6) 'W' snow",
++   "bld32.AIRPORT.6.back (22,6) 'W' snow",
++   "bld32.AIRPORT.6.back (23,6) 'W' snow",
++   "bld32.AIRPORT.6.back (24,6) 'W' snow",
++   "bld32.AIRPORT.6.back (25,6) 'W' snow",
++   "bld32.AIRPORT.6.back (26,6) 'W' snow",
++   "bld32.AIRPORT.6.back (27,6) 'W' snow",
++   "bld32.AIRPORT.6.back (28,6) 'W' snow",
++   "bld32.AIRPORT.6.back (29,6) 'W' snow",
++   "bld32.AIRPORT.6.back (30,6) 'W' snow",
++   "bld32.AIRPORT.6.back (31,6) 'W' snow",
++   "bld32.AIRPORT.6.back (32,6) 'W' snow",
++   "bld32.AIRPORT.6.front (1,6) 'W' snow",
++   "bld32.AIRPORT.6.front (2,6) 'W' snow",
++   "bld32.AIRPORT.6.front (3,6) 'W' snow",
++   "bld32.AIRPORT.6.front (4,6) 'W' snow",
++   "bld32.AIRPORT.6.front (5,6) 'W' snow",
++   "bld32.AIRPORT.6.front (6,6) 'W' snow",
++   "bld32.AIRPORT.6.front (7,6) 'W' snow",
++   "bld32.AIRPORT.6.front (8,6) 'W' snow",
++ ]
+System.Management.Automation.RemoteException
+ ❯ tests/rendering/sprites.test.ts:865:31
+    863|     }
+    864|     expect(faces).toBeGreaterThan(1000); // non-vacuous
+    865|     expect(flat.slice(0, 40)).toEqual([]);
+       |                               ^
+    866|   });
+    867|   it('I2: every reveal cell of every industry opening is darker than i…
+System.Management.Automation.RemoteException
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+System.Management.Automation.RemoteException
+ FAIL  tests/rendering/sprites.test.ts > industry fix round 1: every face has a spec, reveals are darker than the pane, a face is one material, the mine heap > I2: every reveal cell of every industry opening is darker than its pane (hosted or hostless)
+AssertionError: expected [ …(32) ] to deeply equal []
+System.Management.Automation.RemoteException
+- Expected
++ Received
+System.Management.Automation.RemoteException
+- []
++ [
++   "bld32.FACTORY.5.back: reveal '=' (lum 0.0630) is not darker than pane 'ɠ' (lum 0.0629) at 9,5",
++   "bld32.FACTORY.5.back: reveal '=' (lum 0.0630) is not darker than pane 'ɠ' (lum 0.0629) at 10,5",
++   "bld32.FACTORY.5.back: reveal '=' (lum 0.0630) is not darker than pane 'ɠ' (lum 0.0629) at 9,6",
++   "bld32.FACTORY.5.back: reveal '=' (lum 0.0630) is not darker than pane 'ɠ' (lum 0.0629) at 9,7",
++   "bld32.FACTORY.5.back: reveal '=' (lum 0.0630) is not darker than pane 'ɠ' (lum 0.0629) at 9,8",
++   "bld32.FACTORY.5.back: reveal '=' (lum 0.0630) is not darker than pane 'ɠ' (lum 0.0629) at 9,9",
++   "bld32.FACTORY.5.back: reveal '=' (lum 0.0630) is not darker than pane 'ɠ' (lum 0.0629) at 9,10",
++   "bld32.FACTORY.5.back: reveal '=' (lum 0.0630) is not darker than pane 'ɠ' (lum 0.0629) at 9,11",
++   "bld32.FACTORY.5.front: reveal '=' (lum 0.0630) is not darker than pane 'ɠ' (lum 0.0629) at 9,5",
++   "bld32.FACTORY.5.front: reveal '=' (lum 0.0630) is not darker than pane 'ɠ' (lum 0.0629) at 10,5",
++   "bld32.FACTORY.5.front: reveal '=' (lum 0.0630) is not darker than pane 'ɠ' (lum 0.0629) at 9,6",
++   "bld32.FACTORY.5.front: reveal '=' (lum 0.0630) is not darker than pane 'ɠ' (lum 0.0629) at 9,7",
++   "bld32.FACTORY.5.front: reveal '=' (lum 0.0630) is not darker than pane 'ɠ' (lum 0.0629) at 9,8",
++   "bld32.FACTORY.5.front: reveal '=' (lum 0.0630) is not darker than pane 'ɠ' (lum 0.0629) at 9,9",
++   "bld32.FACTORY.5.front: reveal '=' (lum 0.0630) is not darker than pane 'ɠ' (lum 0.0629) at 9,10",
++   "bld32.FACTORY.5.front: reveal '=' (lum 0.0630) is not darker than pane 'ɠ' (lum 0.0629) at 9,11",
++   "bld32.FACTORY.6.back: reveal '[' (lum 0.1610) is not darker than pane 'ɠ' (lum 0.0629) at 9,5",
++   "bld32.FACTORY.6.back: reveal '[' (lum 0.1610) is not darker than pane 'ɠ' (lum 0.0629) at 10,5",
++   "bld32.FACTORY.6.back: reveal '[' (lum 0.1610) is not darker than pane 'ɠ' (lum 0.0629) at 9,6",
++   "bld32.FACTORY.6.back: reveal '[' (lum 0.1610) is not darker than pane 'ɠ' (lum 0.0629) at 9,7",
++   "bld32.FACTORY.6.back: reveal '[' (lum 0.1610) is not darker than pane 'ɠ' (lum 0.0629) at 9,8",
++   "bld32.FACTORY.6.back: reveal '[' (lum 0.1610) is not darker than pane 'ɠ' (lum 0.0629) at 9,9",
++   "bld32.FACTORY.6.back: reveal '[' (lum 0.1610) is not darker than pane 'ɠ' (lum 0.0629) at 9,10",
++   "bld32.FACTORY.6.back: reveal '[' (lum 0.1610) is not darker than pane 'ɠ' (lum 0.0629) at 9,11",
++   "bld32.FACTORY.6.front: reveal '[' (lum 0.1610) is not darker than pane 'ɠ' (lum 0.0629) at 9,5",
++   "bld32.FACTORY.6.front: reveal '[' (lum 0.1610) is not darker than pane 'ɠ' (lum 0.0629) at 10,5",
++   "bld32.FACTORY.6.front: reveal '[' (lum 0.1610) is not darker than pane 'ɠ' (lum 0.0629) at 9,6",
++   "bld32.FACTORY.6.front: reveal '[' (lum 0.1610) is not darker than pane 'ɠ' (lum 0.0629) at 9,7",
++   "bld32.FACTORY.6.front: reveal '[' (lum 0.1610) is not darker than pane 'ɠ' (lum 0.0629) at 9,8",
++   "bld32.FACTORY.6.front: reveal '[' (lum 0.1610) is not darker than pane 'ɠ' (lum 0.0629) at 9,9",
++   "bld32.FACTORY.6.front: reveal '[' (lum 0.1610) is not darker than pane 'ɠ' (lum 0.0629) at 9,10",
++   "bld32.FACTORY.6.front: reveal '[' (lum 0.1610) is not darker than pane 'ɠ' (lum 0.0629) at 9,11",
++ ]
+System.Management.Automation.RemoteException
+ ❯ tests/rendering/sprites.test.ts:888:35
+    886|     }
+    887|     expect(openings).toBeGreaterThan(0); // non-vacuous
+    888|     expect(problems.slice(0, 40)).toEqual([]);
+       |                                   ^
+    889|   });
+    890|   it('I3: no face run mixes two materials (a key of one material never…
+System.Management.Automation.RemoteException
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+System.Management.Automation.RemoteException
+ FAIL  tests/rendering/sprites.test.ts > industry fix round 1: every face has a spec, reveals are darker than the pane, a face is one material, the mine heap > I3: no face run mixes two materials (a key of one material never stands in another material's face)
+AssertionError: expected [ …(40) ] to deeply equal []
+System.Management.Automation.RemoteException
+- Expected
++ Received
+System.Management.Automation.RemoteException
+- []
++ [
++   "bld32.AQUEDUCT.2.back row 4 cols 1-10: stone and iron in one face",
++   "bld32.AQUEDUCT.2.back row 5 cols 1-10: stone and iron in one face",
++   "bld32.AQUEDUCT.2.back row 6 cols 2-9: iron and stone in one face",
++   "bld32.AQUEDUCT.2.back row 7 cols 2-9: iron and stone in one face",
++   "bld32.AQUEDUCT.2.back row 8 cols 2-9: iron and stone in one face",
++   "bld32.AQUEDUCT.2.back row 9 cols 1-10: stone and iron in one face",
++   "bld32.AQUEDUCT.2.front row 4 cols 1-10: stone and iron in one face",
++   "bld32.AQUEDUCT.2.front row 5 cols 1-3: stone and iron in one face",
++   "bld32.AQUEDUCT.2.front row 5 cols 8-10: stone and iron in one face",
++   "bld32.AQUEDUCT.2.front row 6 cols 1-4: stone and iron and timber in one face",
++   "bld32.AQUEDUCT.2.front row 6 cols 8-10: stone and iron in one face",
++   "bld32.AQUEDUCT.2.front row 7 cols 1-4: stone and iron and timber in one face",
++   "bld32.AQUEDUCT.2.front row 7 cols 8-10: stone and iron in one face",
++   "bld32.AQUEDUCT.2.front row 8 cols 1-4: stone and iron and timber in one face",
++   "bld32.AQUEDUCT.2.front row 8 cols 8-10: stone and iron in one face",
++   "bld32.AQUEDUCT.2.front row 9 cols 1-10: stone and iron in one face",
++   "bld32.GREENHOUSE.6.back row 5 cols 1-10: snow and iron in one face",
++   "bld32.GREENHOUSE.6.back row 6 cols 1-10: snow and iron in one face",
++   "bld32.GREENHOUSE.6.back row 7 cols 1-10: snow and iron in one face",
++   "bld32.GREENHOUSE.6.back row 8 cols 1-10: snow and iron in one face",
++   "bld32.GREENHOUSE.6.back row 9 cols 2-9: iron and snow in one face",
++   "bld32.GREENHOUSE.6.back row 10 cols 2-9: iron and snow in one face",
++   "bld32.GREENHOUSE.6.front row 5 cols 1-10: snow and iron in one face",
++   "bld32.GREENHOUSE.6.front row 6 cols 1-10: snow and iron in one face",
++   "bld32.GREENHOUSE.6.front row 7 cols 1-10: snow and iron in one face",
++   "bld32.GREENHOUSE.6.front row 8 cols 1-3: snow and iron in one face",
++   "bld32.GREENHOUSE.6.front row 8 cols 7-10: snow and iron in one face",
++   "bld32.GREENHOUSE.6.front row 9 cols 1-3: snow and iron in one face",
++   "bld32.GREENHOUSE.6.front row 9 cols 7-10: snow and iron in one face",
++   "bld32.GREENHOUSE.6.front row 10 cols 1-3: snow and iron in one face",
++   "bld32.GREENHOUSE.6.front row 10 cols 7-10: snow and iron in one face",
++   "bld32.GREENHOUSE.7.back row 6 cols 1-10: snow and iron in one face",
++   "bld32.GREENHOUSE.7.back row 7 cols 1-10: snow and iron in one face",
++   "bld32.GREENHOUSE.7.back row 8 cols 1-10: snow and iron in one face",
++   "bld32.GREENHOUSE.7.back row 9 cols 1-10: snow and iron in one face",
++   "bld32.GREENHOUSE.7.back row 10 cols 1-10: snow and iron in one face",
++   "bld32.GREENHOUSE.7.back row 11 cols 2-9: snow and iron in one face",
++   "bld32.GREENHOUSE.7.back row 12 cols 2-9: snow and iron in one face",
++   "bld32.GREENHOUSE.7.front row 6 cols 1-10: snow and iron in one face",
++   "bld32.GREENHOUSE.7.front row 7 cols 1-10: snow and iron in one face",
++ ]
+System.Management.Automation.RemoteException
+ ❯ tests/rendering/sprites.test.ts:904:35
+    902|       });
+    903|     }
+    904|     expect(problems.slice(0, 40)).toEqual([]);
+       |                                   ^
+    905|   });
+    906|   it('I4: the mine keeps its spoil heap (stone cells on the right of t…
+System.Management.Automation.RemoteException
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+System.Management.Automation.RemoteException
+ FAIL  tests/rendering/sprites.test.ts > industry fix round 1: every face has a spec, reveals are darker than the pane, a face is one material, the mine heap > I4: the mine keeps its spoil heap (stone cells on the right of the shaft house, on the bottom rows)
+AssertionError: MINE.1.front has a stone heap: expected false to be true // Object.is equality
+System.Management.Automation.RemoteException
+- Expected
++ Received
+System.Management.Automation.RemoteException
+- true
++ false
+System.Management.Automation.RemoteException
+ ❯ tests/rendering/sprites.test.ts:910:55
+    908|       const rows = IND_FRAME_ROWS(`bld32.MINE.${t}.${f}`);
+    909|       const heap = rows.slice(-6).some((r) => r.slice(9).split('').som…
+    910|       expect(heap, `MINE.${t}.${f} has a stone heap`).toBe(true);
+       |                                                       ^
+    911|     }
+    912|   });
+System.Management.Automation.RemoteException
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+System.Management.Automation.RemoteException
+ FAIL  tests/rendering/sprites.test.ts > industry fix round 1: every face has a spec, reveals are darker than the pane, a face is one material, the mine heap > I3b: the aqueduct arches are stone: no iron key on a stone arch
+AssertionError: bld32.AQUEDUCT.2.front: expected true to be false // Object.is equality
+System.Management.Automation.RemoteException
+- Expected
++ Received
+System.Management.Automation.RemoteException
+- false
++ true
+System.Management.Automation.RemoteException
+ ❯ tests/rendering/sprites.test.ts:916:80
+    914|     const aq = ['bld32.AQUEDUCT.2.front', 'bld32.AQUEDUCT.2.back'];
+    915|     expect(aq.every((i) => i in ALL_SPRITES)).toBe(true); // non-vacuo…
+    916|     for (const id of aq) expect(IND_FRAME_ROWS(id).join('').includes('…
+       |                                                                                ^
+    917|   });
+    918| });
+System.Management.Automation.RemoteException
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+System.Management.Automation.RemoteException
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 8 passed | 37 skipped (50)
+   Start at  20:14:30
+   Duration  4.63s (import 81%, tests 10%, transform 9%)
+

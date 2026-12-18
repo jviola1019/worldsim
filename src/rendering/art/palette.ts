@@ -139,10 +139,19 @@ export const PALETTE: Readonly<Record<string, string>> = {
   '}': '#d4d6d8', // concrete 4
   'ƒ': '#b3b6b9', // pale stucco wall (the concrete 3 colour, its own key so no key is two materials)
   'ǀ': '#8f9296', // pale stucco shade (the concrete 2 colour, its own key)
+  'ꝺ': '#3a2215', // the aqueduct's entrance (fix round 1): a dark wood door, its own hex so no face material reads it
+  'Ŵ': '#edeaec', // the industry snow wall (snow step 2, its own key so civic's raw 6 runs stay unshaded)
+  'Ɵ': '#bd9440', // the industry thatch wall (thatch step 2, its own key so civic's raw * granary stays unshaded)
   'ɡ': '#3d3646', // iron shade (the iron ramp's step 1; layer 1b, industry). Not rock's step 1: #4b4455 is the ash outline
   'ʂ': '#3e5234', // dry grass step 0 (the olive barracks' outline; a ramp colour that had no key)
   'ʄ': '#b5b272', // dry grass step 3 (the olive barracks' lit step; a ramp colour that had no key)
   'ɠ': '#4b4455', // industry glazing (dark grey; the rock 1 colour, its own key so no key is two materials)
+  'Ā': '#2c1018', // barn outline (barn ramp step 0; fix round 1, industry barn)
+  'Ć': '#9e2d37', // barn wall (barn ramp step 2, the barn's colour; its own key so the civic R code 'm' stays civic's)
+  'ć': '#611a24', // barn shade (barn ramp step 1)
+  'ā': '#c6535f', // barn lit (barn ramp step 3)
+  'Ă': '#8f899a', // snow outline (snow ramp step 0; fix round 1, industry snow faces)
+  'ă': '#2b2534', // industry glass recess: one ramp step darker than the pane glazing ɠ (fix round 1, reveal rule)
   'Ψ': '#1d4f63', // glass 0 (outline)
   '(': '#2f7890', // glass 1
   ')': '#4fa3c0', // glass 2
@@ -214,7 +223,7 @@ export function mutedTeamShades(mainHex: string): { T: string; U: string; V: str
 export type Material =
   | 'grass' | 'dryGrass' | 'sand' | 'stone' | 'iron' | 'rock' | 'snow' | 'timber' | 'thatch' | 'terracotta' | 'slate'
   | 'brick' | 'concrete' | 'glass' | 'waterDeep' | 'waterShallow' | 'foam' | 'ice' | 'soil' | 'ash' | 'alien'
-  | 'crystal' | 'corrupt'
+  | 'crystal' | 'corrupt' | 'barn'
   | 'tundra' | 'jungle' | 'forest' | 'taiga' | 'volcanic' | 'savanna' | 'alienMeadow' | 'beach' | 'ocean' | 'lake';
 
 export const RAMPS: Readonly<Record<Material, readonly string[]>> = {
@@ -243,6 +252,7 @@ export const RAMPS: Readonly<Record<Material, readonly string[]>> = {
   alien: ['#3a2550', '#6b3f8f', '#a77fcf', '#c9aee6'],
   crystal: ['#2a4a6e', '#4f7fb0', '#9fb8e0', '#d6e6ff'],
   corrupt: ['#2a0f1e', '#5e1620', '#9b2730', '#b98ad6'],
+  barn: ['#2c1018', '#611a24', '#9e2d37', '#c6535f'],
   // Task 8 look-alike ramps: each mid shade (index floor(len/2)) is the terrain colour it stands for
   tundra: ['#4e5a4a', '#6e7a60', '#99a382', '#b9bfa6', '#d6dac6'],
   jungle: ['#0a2a1e', '#12472c', '#1a5e38', '#22784a', '#3c9a5e'],
@@ -317,3 +327,9 @@ export const TINTS = {
   winter: [190, 210, 230, 0.12],
   autumn: [200, 120, 40, 0.1],
 } as const satisfies Record<string, readonly [number, number, number, number]>;
+/** Relative luminance (WCAG 2.x) of a palette key's colour: the reveal rule compares panes and recesses with it. */
+export function luminanceOf(key: string): number {
+  const h = PALETTE[key] as string;
+  const lin = [1, 3, 5].map((i) => { const c = parseInt(h.slice(i, i + 2), 16) / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
+  return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+}

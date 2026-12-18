@@ -1,0 +1,193 @@
+
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/palette.test.ts (26 tests | 1 failed) 142ms
+   ❯ material ramps (style bible) (7)
+     × every ramp has 4–6 shades, darkest first 21ms
+ ❯ tests/rendering/sprites.test.ts (50 tests | 5 failed) 927ms
+   ❯ industry: hand shading, the see-through cast and the contact band (style pass layer 1b, slice 3) (10)
+     × every industry sprite paints the declared m of each spec it uses, with hi on a top-left edge and deep on a bottom-right edge 31ms
+     × every industry sprite has a contact band: at least half its body cells above the plinth are the darkest two shades, per part of the contact row (fix round 1, I4: a heap is its own part) 49ms
+     × every industry wall or roof top edge paints the eave highlight (hi) in its row 11ms
+   ❯ industry fix round 1: every face has a spec, reveals are darker than the pane, a face is one material, the mine heap (5)
+     × I1: every industry face key has a spec (no flat wall, roof or gable face), with a non-vacuity guard 106ms
+     × I3: no face run mixes two materials (a key of one material never stands in another material's face) 161ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/palette.test.ts > material ramps (style bible) > every ramp has 4–6 shades, darkest first
+AssertionError: expected [ Array(34) ] to deeply equal [ Array(33) ]
+
+- Expected
++ Received
+
+@@ -1,9 +1,10 @@
+  [
+    "alien",
+    "alienMeadow",
+    "ash",
++   "barn",
+    "beach",
+    "brick",
+    "concrete",
+    "corrupt",
+    "crystal",
+
+ ❯ tests/rendering/palette.test.ts:63:39
+     61| describe('material ramps (style bible)', () => {
+     62|   it('every ramp has 4–6 shades, darkest first', () => {
+     63|     expect(Object.keys(RAMPS).sort()).toEqual([...MATERIALS].sort());
+       |                                       ^
+     64|     for (const m of MATERIALS) {
+     65|       const r = RAMPS[m];
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  tests/rendering/sprites.test.ts > industry: hand shading, the see-through cast and the contact band (style pass layer 1b, slice 3) > every industry sprite paints the declared m of each spec it uses, with hi on a top-left edge and deep on a bottom-right edge
+AssertionError: expected 132 to be 136 // Object.is equality
+
+- Expected
++ Received
+
+- 136
++ 132
+
+ ❯ tests/rendering/sprites.test.ts:725:22
+    723|       problems.push(...paintProblems(id, def, IND_POOL, true));
+    724|     }
+    725|     expect(withSpec).toBe(IND.length); // non-vacuous
+       |                      ^
+    726|     expect(problems).toEqual([]);
+    727|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  tests/rendering/sprites.test.ts > industry: hand shading, the see-through cast and the contact band (style pass layer 1b, slice 3) > every industry sprite has a contact band: at least half its body cells above the plinth are the darkest two shades, per part of the contact row (fix round 1, I4: a heap is its own part)
+AssertionError: expected [ …(6) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "bld32.MINE.1.back: contact part 0 band 5/11 in the darkest two shades (need 50%)",
++   "bld32.MINE.1.front: contact part 0 band 5/11 in the darkest two shades (need 50%)",
++   "bld32.MINE.5.back: contact part 0 band 5/11 in the darkest two shades (need 50%)",
++   "bld32.MINE.5.front: contact part 0 band 5/11 in the darkest two shades (need 50%)",
++   "bld32.MINE.6.back: contact part 0 band 5/11 in the darkest two shades (need 50%)",
++   "bld32.MINE.6.front: contact part 0 band 5/11 in the darkest two shades (need 50%)",
++ ]
+
+ ❯ tests/rendering/sprites.test.ts:737:22
+    735|     }
+    736|     expect(measured).toBe(IND.length); // non-vacuous
+    737|     expect(problems).toEqual([]);
+       |                      ^
+    738|   });
+    739|   it('every industry sprite uses the soft cast and none uses the hard …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  tests/rendering/sprites.test.ts > industry: hand shading, the see-through cast and the contact band (style pass layer 1b, slice 3) > every industry wall or roof top edge paints the eave highlight (hi) in its row
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "bld32.FARM.1.front: row 8 has a wall or roof top edge with no eave highlight",
++ ]
+
+ ❯ tests/rendering/sprites.test.ts:804:22
+    802|       });
+    803|     }
+    804|     expect(problems).toEqual([]);
+       |                      ^
+    805|   });
+    806|   it('no industry key is two materials (each wall, lit and shade key n…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  tests/rendering/sprites.test.ts > industry fix round 1: every face has a spec, reveals are darker than the pane, a face is one material, the mine heap > I1: every industry face key has a spec (no flat wall, roof or gable face), with a non-vacuity guard
+AssertionError: expected [ …(15) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "bld32.POWER_NUCLEAR.6.back (9,11) '}' concrete",
++   "bld32.POWER_NUCLEAR.6.front (9,11) '}' concrete",
++   "bld32.POWER_NUCLEAR.6.front (10,11) 'ǀ' concrete",
++   "bld32.QUARRY.1.back (4,6) 'W' snow",
++   "bld32.QUARRY.1.back (5,6) 'W' snow",
++   "bld32.QUARRY.1.back (6,6) 'W' snow",
++   "bld32.QUARRY.1.back (7,6) 'W' snow",
++   "bld32.QUARRY.1.back (4,7) 'W' snow",
++   "bld32.QUARRY.1.back (5,7) 'W' snow",
++   "bld32.QUARRY.1.back (6,7) 'W' snow",
++   "bld32.QUARRY.1.back (7,7) 'W' snow",
++   "bld32.QUARRY.1.front (6,6) 'W' snow",
++   "bld32.QUARRY.1.front (7,6) 'W' snow",
++   "bld32.QUARRY.1.front (6,7) 'W' snow",
++   "bld32.QUARRY.1.front (7,7) 'W' snow",
++ ]
+
+ ❯ tests/rendering/sprites.test.ts:898:31
+    896|     }
+    897|     expect(faces).toBeGreaterThan(1000); // non-vacuous
+    898|     expect(flat.slice(0, 40)).toEqual([]);
+       |                               ^
+    899|   });
+    900|   it('I2: every reveal cell of every industry opening is darker than i…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  tests/rendering/sprites.test.ts > industry fix round 1: every face has a spec, reveals are darker than the pane, a face is one material, the mine heap > I3: no face run mixes two materials (a key of one material never stands in another material's face)
+AssertionError: expected [ …(21) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "bld32.AQUEDUCT.2.front row 6 cols 1-4: stone and timber in one face",
++   "bld32.AQUEDUCT.2.front row 7 cols 1-4: stone and timber in one face",
++   "bld32.AQUEDUCT.2.front row 8 cols 1-4: stone and timber in one face",
++   "bld32.FARM.1.front row 8 cols 1-9: barn and snow in one face",
++   "bld32.FARM.1.front row 8 cols 12-20: snow and barn in one face",
++   "bld32.FARM.1.front row 11 cols 1-9: barn and snow in one face",
++   "bld32.FARM.1.front row 11 cols 12-20: snow and barn in one face",
++   "bld32.HYDRO.6.back row 3 cols 2-9: concrete and snow in one face",
++   "bld32.HYDRO.6.back row 4 cols 1-9: concrete and snow in one face",
++   "bld32.HYDRO.6.back row 5 cols 1-9: concrete and snow in one face",
++   "bld32.HYDRO.6.back row 6 cols 2-9: concrete and snow in one face",
++   "bld32.HYDRO.6.back row 7 cols 2-9: concrete and snow in one face",
++   "bld32.HYDRO.6.back row 8 cols 2-9: concrete and snow in one face",
++   "bld32.HYDRO.6.front row 3 cols 2-9: concrete and snow in one face",
++   "bld32.HYDRO.6.front row 4 cols 1-9: concrete and snow in one face",
++   "bld32.HYDRO.6.front row 5 cols 1-3: concrete and snow in one face",
++   "bld32.HYDRO.6.front row 6 cols 7-10: snow and concrete in one face",
++   "bld32.HYDRO.6.front row 7 cols 7-10: snow and concrete in one face",
++   "bld32.HYDRO.6.front row 8 cols 7-10: snow and concrete in one face",
++   "bld32.QUARRY.1.back row 6 cols 2-7: stone and snow in one face",
++   "bld32.QUARRY.1.back row 7 cols 2-7: stone and snow in one face",
++ ]
+
+ ❯ tests/rendering/sprites.test.ts:937:35
+    935|       });
+    936|     }
+    937|     expect(problems.slice(0, 40)).toEqual([]);
+       |                                   ^
+    938|   });
+    939|   it('I4: the mine keeps its spoil heap (stone cells on the right of t…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  2 failed | 2 passed (4)
+      Tests  6 failed | 394 passed (400)
+   Start at  20:22:28
+   Duration  5.01s (import 57%, tests 30%, transform 12%, worker 1%)
+

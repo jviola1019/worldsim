@@ -1,0 +1,79 @@
+
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/silhouette.test.ts (10 tests | 1 failed) 33ms
+   ❯ silhouette edge contrast (2)
+     × on every terrain the outline or the halo reaches 3:1 against the overview ground 12ms
+ ❯ tests/rendering/palette.test.ts (0 test)
+ ❯ tests/rendering/sprites.test.ts (0 test)
+ ❯ tests/rendering/closeArt.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/closeArt.test.ts [ tests/rendering/closeArt.test.ts ]
+TypeError: Cannot read properties of undefined (reading 'length')
+ ❯ midLetterColours src/rendering/painters/terrain.ts:71:31
+     69| export function midLetterColours(t: TerrainId, letters: readonly strin…
+     70|   const ramp = RAMPS[materialOf(t)];
+     71|   const mid = Math.floor(ramp.length / 2);
+       |                               ^
+     72|   const sorted = [...letters].sort((a, b) => lumOf(a) - lumOf(b) || (a…
+     73|   const out: Record<string, string> = {};
+ ❯ terrainSpritePalette src/rendering/painters/terrain.ts:87:10
+ ❯ src/rendering/art/index.ts:51:79
+ ❯ tests/rendering/closeArt.test.ts:12:1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  tests/rendering/palette.test.ts [ tests/rendering/palette.test.ts ]
+TypeError: Cannot read properties of undefined (reading 'length')
+ ❯ midLetterColours src/rendering/painters/terrain.ts:71:31
+     69| export function midLetterColours(t: TerrainId, letters: readonly strin…
+     70|   const ramp = RAMPS[materialOf(t)];
+     71|   const mid = Math.floor(ramp.length / 2);
+       |                               ^
+     72|   const sorted = [...letters].sort((a, b) => lumOf(a) - lumOf(b) || (a…
+     73|   const out: Record<string, string> = {};
+ ❯ terrainSpritePalette src/rendering/painters/terrain.ts:87:10
+ ❯ src/rendering/art/index.ts:51:79
+ ❯ tests/rendering/palette.test.ts:53:1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  tests/rendering/sprites.test.ts [ tests/rendering/sprites.test.ts ]
+TypeError: Cannot read properties of undefined (reading 'length')
+ ❯ midLetterColours src/rendering/painters/terrain.ts:71:31
+     69| export function midLetterColours(t: TerrainId, letters: readonly strin…
+     70|   const ramp = RAMPS[materialOf(t)];
+     71|   const mid = Math.floor(ramp.length / 2);
+       |                               ^
+     72|   const sorted = [...letters].sort((a, b) => lumOf(a) - lumOf(b) || (a…
+     73|   const out: Record<string, string> = {};
+ ❯ terrainSpritePalette src/rendering/painters/terrain.ts:87:10
+ ❯ src/rendering/art/index.ts:51:79
+ ❯ tests/rendering/sprites.test.ts:2:1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/silhouette.test.ts > silhouette edge contrast > on every terrain the outline or the halo reaches 3:1 against the overview ground
+TypeError: Cannot read properties of undefined (reading 'length')
+ ❯ overviewRgb src/rendering/painters/terrain.ts:57:25
+     55| export const overviewRgb = (t: TerrainId): Rgb => {
+     56|   const r = RGB_TABLE[materialOf(t)];
+     57|   return r[Math.floor(r.length / 2)];
+       |                         ^
+     58| };
+     59|
+ ❯ tests/rendering/silhouette.test.ts:93:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  4 failed (4)
+      Tests  1 failed | 9 passed (10)
+   Start at  20:21:38
+   Duration  1.48s (transform 44%, import 27%, worker 19%, tests 10%, environment 1%)
+

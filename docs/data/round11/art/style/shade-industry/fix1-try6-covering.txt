@@ -1,0 +1,139 @@
+
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/sprites.test.ts (50 tests | 1 failed) 949ms
+   ❯ industry: hand shading, the see-through cast and the contact band (style pass layer 1b, slice 3) (10)
+     × every industry wall or roof segment of two or more cells has a lit and a shade cell (no unshaded run) 38ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/sprites.test.ts > industry: hand shading, the see-through cast and the contact band (style pass layer 1b, slice 3) > every industry wall or roof segment of two or more cells has a lit and a shade cell (no unshaded run)
+AssertionError: expected [ …(104) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "bld32.FARM.0.back: row 7 cols 1-19 (cdb) has no shade cell",
++   "bld32.FARM.0.back: row 9 cols 2-18 (cdb) has no shade cell",
++   "bld32.FARM.0.front: row 7 cols 1-19 (cdb) has no shade cell",
++   "bld32.FARM.0.front: row 9 cols 1-8 (cdb) has no shade cell",
++   "bld32.FARM.0.front: row 9 cols 12-19 (cdb) has no shade cell",
++   "bld32.FISHERY.0.back: row 4 cols 1-6 (cdb) has no shade cell",
++   "bld32.FISHERY.0.back: row 7 cols 1-19 (cdb) has no shade cell",
++   "bld32.FISHERY.0.back: row 9 cols 2-18 (cdb) has no shade cell",
++   "bld32.FISHERY.0.front: row 4 cols 1-6 (cdb) has no shade cell",
++   "bld32.FISHERY.0.front: row 7 cols 1-7 (cdb) has no shade cell",
++   "bld32.FISHERY.0.front: row 7 cols 12-19 (cdb) has no shade cell",
++   "bld32.FISHERY.0.front: row 8 cols 1-2 (cdb) has no shade cell",
++   "bld32.FISHERY.0.front: row 9 cols 1-7 (cdb) has no shade cell",
++   "bld32.FISHERY.0.front: row 9 cols 12-19 (cdb) has no shade cell",
++   "bld32.FISHERY.3.back: row 4 cols 1-6 (cdb) has no shade cell",
++   "bld32.FISHERY.3.back: row 7 cols 1-19 (cdb) has no shade cell",
++   "bld32.FISHERY.3.back: row 9 cols 2-18 (cdb) has no shade cell",
++   "bld32.FISHERY.3.front: row 4 cols 1-6 (cdb) has no shade cell",
++   "bld32.FISHERY.3.front: row 7 cols 1-7 (cdb) has no shade cell",
++   "bld32.FISHERY.3.front: row 7 cols 12-19 (cdb) has no shade cell",
++   "bld32.FISHERY.3.front: row 8 cols 1-2 (cdb) has no shade cell",
++   "bld32.FISHERY.3.front: row 9 cols 1-7 (cdb) has no shade cell",
++   "bld32.FISHERY.3.front: row 9 cols 12-19 (cdb) has no shade cell",
++   "bld32.FISHERY.6.back: row 4 cols 1-6 (cdb) has no shade cell",
++   "bld32.FISHERY.6.front: row 4 cols 1-6 (cdb) has no shade cell",
++   "bld32.FORT.1.back: row 6 cols 4-5 (cdb) has no shade cell",
++   "bld32.FORT.1.back: row 7 cols 4-5 (cdb) has no shade cell",
++   "bld32.FORT.1.back: row 8 cols 4-5 (cdb) has no shade cell",
++   "bld32.FORT.1.back: row 9 cols 4-5 (cdb) has no shade cell",
++   "bld32.FORT.1.back: row 10 cols 4-5 (cdb) has no shade cell",
++   "bld32.FORT.1.back: row 11 cols 4-5 (cdb) has no shade cell",
++   "bld32.FORT.1.front: row 6 cols 4-5 (cdb) has no shade cell",
++   "bld32.FORT.1.front: row 7 cols 4-5 (cdb) has no shade cell",
++   "bld32.LUMBER.1.back: row 2 cols 6-7 (cdb) has no shade cell",
++   "bld32.LUMBER.1.back: row 5 cols 1-3 (cdb) has no shade cell",
++   "bld32.LUMBER.1.back: row 6 cols 2-3 (cdb) has no shade cell",
++   "bld32.LUMBER.1.back: row 7 cols 2-3 (cdb) has no shade cell",
++   "bld32.LUMBER.1.back: row 7 cols 6-8 (cdb) has no shade cell",
++   "bld32.LUMBER.1.front: row 2 cols 6-7 (cdb) has no shade cell",
++   "bld32.LUMBER.1.front: row 5 cols 1-3 (cdb) has no shade cell",
++   "bld32.LUMBER.1.front: row 6 cols 1-3 (cdb) has no shade cell",
++   "bld32.LUMBER.1.front: row 7 cols 1-3 (cdb) has no shade cell",
++   "bld32.MINE.1.back: row 9 cols 1-3 (cdb) has no shade cell",
++   "bld32.MINE.1.back: row 11 cols 2-3 (cdb) has no shade cell",
++   "bld32.PASTURE.1.back: row 3 cols 4-6 (cdb) has no shade cell",
++   "bld32.PASTURE.1.back: row 3 cols 14-16 (cdb) has no shade cell",
++   "bld32.PASTURE.1.back: row 4 cols 4-6 (cdb) has no shade cell",
++   "bld32.PASTURE.1.back: row 4 cols 14-16 (cdb) has no shade cell",
++   "bld32.PASTURE.1.front: row 3 cols 4-6 (cdb) has no shade cell",
++   "bld32.PASTURE.1.front: row 3 cols 14-16 (cdb) has no shade cell",
++   "bld32.PASTURE.1.front: row 4 cols 4-6 (cdb) has no shade cell",
++   "bld32.PASTURE.1.front: row 4 cols 14-16 (cdb) has no shade cell",
++   "bld32.PLANTATION.4.back: row 8 cols 8-11 (cdb) has no shade cell",
++   "bld32.PLANTATION.4.back: row 9 cols 8-9 (cdb) has no shade cell",
++   "bld32.STATION.5.back: row 9 cols 2-8 (cdb) has no shade cell",
++   "bld32.STATION.5.front: row 9 cols 1-2 (cdb) has no shade cell",
++   "bld32.STATION.5.front: row 9 cols 7-9 (cdb) has no shade cell",
++   "bld32.STATION.6.back: row 9 cols 2-8 (cdb) has no shade cell",
++   "bld32.STATION.6.front: row 9 cols 1-2 (cdb) has no shade cell",
++   "bld32.STATION.6.front: row 9 cols 7-9 (cdb) has no shade cell",
++   "bld32.STATION.7.back: row 9 cols 2-8 (cdb) has no shade cell",
++   "bld32.STATION.7.front: row 9 cols 1-2 (cdb) has no shade cell",
++   "bld32.STATION.7.front: row 9 cols 7-9 (cdb) has no shade cell",
++   "bld32.WALL.0.back: row 4 cols 2-8 (cdb) has no shade cell",
++   "bld32.WALL.0.back: row 5 cols 2-8 (cdb) has no shade cell",
++   "bld32.WALL.0.front: row 3 cols 1-2 (cdb) has no shade cell",
++   "bld32.WALL.0.front: row 4 cols 1-2 (cdb) has no shade cell",
++   "bld32.WALL.0.front: row 4 cols 8-9 (cdb) has no shade cell",
++   "bld32.WALL.0.front: row 5 cols 1-2 (cdb) has no shade cell",
++   "bld32.WALL.0.front: row 5 cols 8-9 (cdb) has no shade cell",
++   "bld32.WALL.1.back: row 3 cols 1-2 (cdb) has no shade cell",
++   "bld32.WALL.1.back: row 4 cols 1-9 (cdb) has no shade cell",
++   "bld32.WALL.1.back: row 5 cols 2-8 (cdb) has no shade cell",
++   "bld32.WALL.1.back: row 6 cols 2-8 (cdb) has no shade cell",
++   "bld32.WALL.1.back: row 7 cols 2-8 (cdb) has no shade cell",
++   "bld32.WALL.1.front: row 3 cols 1-2 (cdb) has no shade cell",
++   "bld32.WALL.1.front: row 4 cols 1-2 (cdb) has no shade cell",
++   "bld32.WALL.1.front: row 4 cols 8-9 (cdb) has no shade cell",
++   "bld32.WALL.1.front: row 5 cols 1-2 (cdb) has no shade cell",
++   "bld32.WALL.1.front: row 5 cols 8-9 (cdb) has no shade cell",
++   "bld32.WALL.1.front: row 6 cols 1-2 (cdb) has no shade cell",
++   "bld32.WALL.1.front: row 6 cols 8-9 (cdb) has no shade cell",
++   "bld32.WALL.1.front: row 7 cols 1-2 (cdb) has no shade cell",
++   "bld32.WALL.1.front: row 7 cols 8-9 (cdb) has no shade cell",
++   "bld32.WORKSHOP.1.back: row 4 cols 1-8 (cdb) has no shade cell",
++   "bld32.WORKSHOP.1.back: row 5 cols 1-2 (cdb) has no shade cell",
++   "bld32.WORKSHOP.1.back: row 6 cols 2-8 (cdb) has no shade cell",
++   "bld32.WORKSHOP.1.back: row 7 cols 2-8 (cdb) has no shade cell",
++   "bld32.WORKSHOP.1.back: row 8 cols 2-8 (cdb) has no shade cell",
++   "bld32.WORKSHOP.1.front: row 4 cols 1-8 (cdb) has no shade cell",
++   "bld32.WORKSHOP.1.front: row 5 cols 1-2 (cdb) has no shade cell",
++   "bld32.WORKSHOP.1.front: row 6 cols 1-2 (cdb) has no shade cell",
++   "bld32.WORKSHOP.1.front: row 7 cols 1-2 (cdb) has no shade cell",
++   "bld32.WORKSHOP.1.front: row 8 cols 1-2 (cdb) has no shade cell",
++   "bld32.WORKSHOP.3.back: row 4 cols 1-8 (cdb) has no shade cell",
++   "bld32.WORKSHOP.3.back: row 5 cols 1-2 (cdb) has no shade cell",
++   "bld32.WORKSHOP.3.back: row 6 cols 2-8 (cdb) has no shade cell",
++   "bld32.WORKSHOP.3.back: row 7 cols 2-8 (cdb) has no shade cell",
++   "bld32.WORKSHOP.3.back: row 8 cols 2-8 (cdb) has no shade cell",
++   "bld32.WORKSHOP.3.front: row 4 cols 1-8 (cdb) has no shade cell",
++   "bld32.WORKSHOP.3.front: row 5 cols 1-2 (cdb) has no shade cell",
++   "bld32.WORKSHOP.3.front: row 6 cols 1-2 (cdb) has no shade cell",
++   "bld32.WORKSHOP.3.front: row 7 cols 1-2 (cdb) has no shade cell",
++   "bld32.WORKSHOP.3.front: row 8 cols 1-2 (cdb) has no shade cell",
++ ]
+
+ ❯ tests/rendering/sprites.test.ts:792:22
+    790|       });
+    791|     }
+    792|     expect(problems).toEqual([]);
+       |                      ^
+    793|   });
+    794|   it('every industry wall or roof top edge paints the eave highlight (…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  1 failed | 399 passed (400)
+   Start at  20:30:22
+   Duration  5.03s (import 55%, tests 28%, transform 16%, worker 1%)
+

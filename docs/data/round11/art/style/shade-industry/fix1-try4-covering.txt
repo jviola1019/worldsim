@@ -1,0 +1,71 @@
+
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/sprites.test.ts (50 tests | 2 failed) 937ms
+   ❯ industry: hand shading, the see-through cast and the contact band (style pass layer 1b, slice 3) (10)
+     × every industry sprite paints the declared m of each spec it uses, with hi on a top-left edge and deep on a bottom-right edge 31ms
+   ❯ industry fix round 1: every face has a spec, reveals are darker than the pane, a face is one material, the mine heap (5)
+     × I3: no face run mixes two materials (a key of one material never stands in another material's face) 163ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/sprites.test.ts > industry: hand shading, the see-through cast and the contact band (style pass layer 1b, slice 3) > every industry sprite paints the declared m of each spec it uses, with hi on a top-left edge and deep on a bottom-right edge
+AssertionError: expected 132 to be 136 // Object.is equality
+
+- Expected
++ Received
+
+- 136
++ 132
+
+ ❯ tests/rendering/sprites.test.ts:726:22
+    724|       problems.push(...paintProblems(id, def, IND_POOL, true));
+    725|     }
+    726|     expect(withSpec).toBe(IND.length); // non-vacuous
+       |                      ^
+    727|     expect(problems).toEqual([]);
+    728|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/rendering/sprites.test.ts > industry fix round 1: every face has a spec, reveals are darker than the pane, a face is one material, the mine heap > I3: no face run mixes two materials (a key of one material never stands in another material's face)
+AssertionError: expected [ …(15) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "bld32.AQUEDUCT.2.front row 6 cols 1-4: stone and timber in one face",
++   "bld32.AQUEDUCT.2.front row 7 cols 1-4: stone and timber in one face",
++   "bld32.AQUEDUCT.2.front row 8 cols 1-4: stone and timber in one face",
++   "bld32.HYDRO.6.back row 3 cols 2-9: concrete and snow in one face",
++   "bld32.HYDRO.6.back row 4 cols 1-9: concrete and snow in one face",
++   "bld32.HYDRO.6.back row 5 cols 1-9: concrete and snow in one face",
++   "bld32.HYDRO.6.back row 6 cols 2-9: concrete and snow in one face",
++   "bld32.HYDRO.6.back row 7 cols 2-9: concrete and snow in one face",
++   "bld32.HYDRO.6.back row 8 cols 2-9: concrete and snow in one face",
++   "bld32.HYDRO.6.front row 3 cols 2-9: concrete and snow in one face",
++   "bld32.HYDRO.6.front row 4 cols 1-9: concrete and snow in one face",
++   "bld32.HYDRO.6.front row 5 cols 1-3: concrete and snow in one face",
++   "bld32.HYDRO.6.front row 6 cols 7-10: snow and concrete in one face",
++   "bld32.HYDRO.6.front row 7 cols 7-10: snow and concrete in one face",
++   "bld32.HYDRO.6.front row 8 cols 7-10: snow and concrete in one face",
++ ]
+
+ ❯ tests/rendering/sprites.test.ts:938:35
+    936|       });
+    937|     }
+    938|     expect(problems.slice(0, 40)).toEqual([]);
+       |                                   ^
+    939|   });
+    940|   it('I4: the mine keeps its spoil heap (stone cells on the right of t…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  2 failed | 398 passed (400)
+   Start at  20:27:05
+   Duration  5.26s (import 54%, tests 27%, transform 18%, worker 1%)
+

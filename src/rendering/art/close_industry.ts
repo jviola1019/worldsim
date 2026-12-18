@@ -22,9 +22,9 @@ import {
 } from './close_civic';
 
 /** The shaded materials (layer 1b): the civic ones industry shares, and iron (the grey rock ramp, outline '1'). */
-const { BRICK, CONCRETE, STONE, TIMBER, SLATE, IRON, OLIVE } = SHADED_MATS as Record<'BRICK' | 'CONCRETE' | 'STONE' | 'TIMBER' | 'SLATE' | 'IRON' | 'OLIVE', Mat>;
+const { BRICK, CONCRETE, STONE, TIMBER, SLATE, IRON, OLIVE, BARN, SNOW } = SHADED_MATS as Record<'BRICK' | 'CONCRETE' | 'STONE' | 'TIMBER' | 'SLATE' | 'IRON' | 'OLIVE' | 'BARN' | 'SNOW', Mat>;
 /** Thatch and terracotta tile roofs, for gable(): raw outline and fill keys. */
-const THATCH = { o: 'Φ', f: '&' } as const;
+const THATCH = { o: 'Φ', f: 'Ɵ' } as const; // the thatch's lit-wall step (2), shaded by the shared pass (fix round 1)
 const TILE = { o: 'Ξ', f: '%' } as const;
 
 /** Each type's entrance key (its door or gate), stamped on the front foot. Distinct across the 36 types. */
@@ -33,7 +33,7 @@ export const INDUSTRY_ENTRANCE: Record<string, string> = {
   WORKSHOP: 'ξ', SMITHY: 'ν', MILL: 'π', FACTORY: 'α', STEEL_MILL: 'β', REFINERY: 'γ', CHIP_FAB: 'δ', ROBOT_FACTORY: 'η',
   POWER_FOSSIL: 'χ', POWER_NUCLEAR: 'D', SOLAR: 'E', WIND: 'I', FUSION: 'J', HYDRO: 'Λ', BARRACKS: 'M', WALL: 'k', FORT: 'l',
   MILITARY_BASE: 'A', AIRBASE: 'B', NAVAL_BASE: 'C', SILO: 'P', STATION: 'K', AIRPORT: 'λ', SPACEPORT: 'm', MEGASTRUCTURE: 'e',
-  DATA_CENTER: 'g', AQUEDUCT: 'b',
+  DATA_CENTER: 'g', AQUEDUCT: 'ꝺ',
 };
 
 // ───────────────────────────── helpers (every row is exactly W cells) ─────────────────────────────
@@ -104,11 +104,12 @@ function farm(t: number): Built {
 
 /** Greenhouse: a pale glazed ridge over grey mullions, a bed of plants at the foot. Pale panes, no glass key. */
 function greenhouse(t: number): Built {
-  const W = 14, g: Mat = { o: '1', w: '6', l: '6', g: '3' };
+  const W = 14, g: Mat = { o: 'Ă', w: 'Ŵ', l: '7', d: '5', g: '3' };
+  const roof = roofGable('Ă', 'Ŵ', W, t === 6 ? 4 : 5);
   return {
     body: [
-      ...roofGable('1', '6', W, t === 6 ? 4 : 5),
-      ...storeys(g, fitTo('66363666366636', W - 2), W, t === 6 ? 6 : 7),
+      ...roof,
+      ...storeys(g, fitTo('WW5WW5WWWW5W5W', W - 2), W, t === 6 ? 6 : 7),
       bar('h', 'ijijijijijij', W),
       edge(g, W),
     ],
@@ -122,11 +123,11 @@ function greenhouse(t: number): Built {
 /** Quarry: stepped stone terraces (each with an outline cap) down to a cut face, with a lattice derrick on the right. */
 function quarry(): Built {
   const steps = [4, 6, 9].flatMap((w) => [plain('Σ', w), `Σ${'υ'.repeat(w - 2)}Σ`].map((r) => ctrRow(r, 9)));
-  const face = [bar('Σ', 'sus', 9), bar('Σ', 'uss', 9), bar('Σ', 'sssssss', 9)];
+  const face = [bar('Σ', 'susssss', 9), bar('Σ', 'ussssss', 9), bar('Σ', 'sssssss', 9)];
   return { body: [...beside([[...steps, ...face], lattice(STONE, 4, 9)], 1), edge(STONE, 14)], door: door(3, 3, INDUSTRY_ENTRANCE.QUARRY) };
 }
 
-/** Mine: a headframe (sheave wheel and lattice legs) over a shaft house, with a low shed on the right. Timber at 1, steel
+/** Mine: a headframe (sheave wheel and lattice legs) over a shaft house, with a spoil heap on the right. Timber at 1, steel
  * at 5, concrete at 6. Every cross-bar sits on the house, so the house's top row is solid. */
 function mine(t: number): Built {
   const m = t === 1 ? TIMBER : t === 5 ? IRON : CONCRETE;
@@ -135,8 +136,9 @@ function mine(t: number): Built {
     run(m, 'E.....E'), run(m, 'E.....E'), run(m, 'EEEEEEE'), run(m, 'E.....E'), run(m, 'E.....E'), run(m, 'EEEEEEE'),
   ];
   const house = [...storeys(m, 'WWWWW', 7, 3), run(m, 'EDDDDDE')]; // the foot is the contact row: outline ends, deep shade inside
-  const shed = [run(m, 'EEEEEE'), run(m, 'EDDDDE')]; // the shed's top is outline (no exposed wall cells above it)
-  return { body: [...beside([[...frame, ...house], shed], 1), edge(m, 14)], door: door(2, 3, INDUSTRY_ENTRANCE.MINE) };
+  // the spoil heap: the gate silhouette (a stone pile on the right), shaded as stone by the run convention (fix round 1 I4)
+  const heap = [run(STONE, '.EEEEE'), run(STONE, 'EWWWWE'), run(STONE, 'EWWWWE'), run(STONE, 'EWWWWE')];
+  return { body: [...beside([[...frame, ...house], heap], 1), edge(m, 14)], door: door(2, 3, INDUSTRY_ENTRANCE.MINE) };
 }
 
 /** Oil well: a pumpjack (samson post, walking beam, horsehead, counterweight) beside a storage tank with a valve door. */
@@ -187,7 +189,7 @@ function refinery(): Built {
 /** Chip fab: a grey concrete clean hall with roof units (boxes with fans) and an exhaust stack. */
 function chipFab(): Built {
   const top = pad(run(IRON, '.EEE.EEE.'), 10);
-  const hall = [top, under(top, IRON, IRON.w), edge(CONCRETE, 10), ...storeys(CONCRETE, '}W}}W}}}W', 10, 8)];
+  const hall = [top, under(top, IRON, IRON.w), edge(CONCRETE, 10), ...storeys(CONCRETE, '{W{{W{{{W', 10, 8)];
   return { body: [...beside([hall, stack(CONCRETE, 18)], 1), edge(CONCRETE, 14)], door: door(3, 3, INDUSTRY_ENTRANCE.CHIP_FAB) };
 }
 
@@ -214,7 +216,7 @@ function powerNuclear(): Built {
   const widths = [7, 7, 6, 5, 5, 5, 6, 7, 7, 8, 8, 9, 9, 9];
   const tower = widths.map((w, i) => ctrRow(run(CONCRETE, `E${(i === 0 ? '[' : ']').repeat(w - 2)}E`), 9));
   tower[0] = ctrRow(run(CONCRETE, 'E'.repeat(7)), 9);
-  const dome = [run(CONCRETE, 'EEEE'), run(CONCRETE, 'E}}E'), run(CONCRETE, 'E{{E'), run(CONCRETE, 'E][E')];
+  const dome = [run(CONCRETE, 'EEEE'), run(CONCRETE, 'E{{E'), run(CONCRETE, 'E{{E'), run(CONCRETE, 'E][E')];
   return { body: [...beside([tower, dome], 1), edge(CONCRETE, 14)], door: door(4, 3, INDUSTRY_ENTRANCE.POWER_NUCLEAR) };
 }
 
@@ -229,7 +231,7 @@ function solar(t: number): Built {
 /** Wind turbine: a steel tower with a hub, one blade up and two side blades, on a three-row base. */
 function wind(): Built {
   const W = 14;
-  const up = [run(IRON, 'EEE'), ...rep(run(IRON, 'E6E'), 4)].map((r) => ctrRow(r, W));
+  const up = [run(IRON, 'EEE'), ...rep(run(IRON, 'EŴE'), 4)].map((r) => ctrRow(r, W));
   const hub = ctrRow(run(IRON, 'EEEEE'), W);
   const side = pad(`${run(IRON, 'EEEEE')}${'.'.repeat(4)}${run(IRON, 'EEEEE')}`, W);
   const tower = [run(IRON, 'EEE'), ...rep(run(IRON, 'EWE'), 7)].map((r) => ctrRow(r, W));
@@ -247,7 +249,7 @@ function wind(): Built {
 /** Military base: a concrete block with a radar dish on a mast. */
 function militaryBase(): Built {
   const W = 14;
-  const dish = [run(IRON, 'EEEEEEE'), run(IRON, 'E66666E'), run(IRON, 'EEEEEEE')].map((r) => ctrRow(r, W));
+  const dish = [run(IRON, 'EEEEEEE'), run(IRON, 'EŴŴŴŴŴE'), run(IRON, 'EEEEEEE')].map((r) => ctrRow(r, W));
   const mast = [run(IRON, 'EEE'), ...rep(run(IRON, 'EWE'), 3)].map((r) => ctrRow(r, W));
   return {
     body: [...dish, ...mast, edge(CONCRETE, W), ...storeys(CONCRETE, 'WɠWɠWɠWɠWɠWɠ', W, 6), wallW(CONCRETE, 'W'.repeat(W - 2), W), edge(CONCRETE, W)],
@@ -306,7 +308,7 @@ function dataCenter(): Built {
 function aqueduct(): Built {
   const W = 14;
   return {
-    body: [edge(STONE, W), bar('Σ', 'z'.repeat(W - 2), W), edge(STONE, W), bar('Σ', 'u'.repeat(W - 2), W), ...rep(bar('Σ', 'uɡɡɡuɡɡɡuɡɡɡ', W), 6), edge(STONE, W)],
+    body: [edge(STONE, W), bar('Σ', 'z'.repeat(W - 2), W), edge(STONE, W), bar('Σ', 'u'.repeat(W - 2), W), ...rep(bar('Σ', 'usssusssusss', W), 6), edge(STONE, W)],
     door: door(5, 4, INDUSTRY_ENTRANCE.AQUEDUCT, 3),
   };
 }
@@ -381,7 +383,7 @@ function airport(): Built {
   const W = 48;
   const tower = [run(CONCRETE, '.EEEEE.'), run(CONCRETE, 'EɠɠɠɠɠE'), run(CONCRETE, 'EWWWWWE'), run(CONCRETE, '.EWWWE.'), ...rep(run(CONCRETE, '..EWE..'), 6), run(CONCRETE, '..EEE..')];
   const wallRow = Array.from({ length: 32 }, (_, x) => (x >= 15 && x <= 20 ? 'W' : x % 2 === 0 ? 'W' : 'ɠ')).join('');
-  const terminal = [edge(CONCRETE, 34), bar(CONCRETE.o, 'WWWWWWWWWWWWWWWWWWWWWWWWWWWWWW', 34), ...storeys(CONCRETE, wallRow, 34, 4)];
+  const terminal = [edge(CONCRETE, 34), CONCRETE.o + run(CONCRETE, 'W'.repeat(32)) + CONCRETE.o, ...storeys(CONCRETE, wallRow, 34, 4)];
   const scene = beside([terminal, tower], 6).map((r) => pad(r, W));
   return { body: [...scene, edge(CONCRETE, W)], door: door(16, 4, INDUSTRY_ENTRANCE.AIRPORT, 2) };
 }
@@ -414,14 +416,14 @@ function farmPlot(): Built {
 /** Farm, tier 1: a classic red barn: barn-red walls, a white X brace across the door, and a large grey gambrel roof (steep
  * eaves, shallow upper slope). Wider and taller than lot.hut. */
 function farmBarn(): Built {
-  const W = 22, RED: Mat = { o: 'Γ', w: 'm', l: 'm', g: 'ɠ' };
+  const W = 22, RED = BARN; // the barn's own spec (fix round 1): the shared pass shades its walls
   const steps = [2, 8, 12, 16, 20].map((w) => ctrRow(run(IRON, `E${w > 2 ? '4'.repeat(w - 2) : ''}E`), W));
   // a light pixel with nothing above it is silhouette edge, so it takes the outline key (style bible §6); the light
   // key 4 was an outline key by accident before the layer-1 retune
   const gambrel = steps.map((r, i) => [...r].map((c, x) => (c === '4' && (i === 0 || steps[i - 1][x] === '.') ? '1' : c)).join(''));
   const eave = edge(IRON, W);
   const walls = rep(run(RED, `E${'W'.repeat(20)}E`), 7);
-  const o = '6', brace = [`${o}##${o}`, `#${o}${o}#`, `#${o}${o}#`, `${o}##${o}`]; // a white X over the door, '#' = the door key
+  const o = RED.l, brace = [`${o}##${o}`, `#${o}${o}#`, `#${o}${o}#`, `${o}##${o}`]; // a light X over the door (the barn's own lit key), '#' = the door key
   return { body: [...gambrel, eave, ...walls, edge(RED, W)], door: { at: 9, w: 4, key: INDUSTRY_ENTRANCE.FARM, transom: RED.o, h: 4, brace } };
 }
 
@@ -551,10 +553,10 @@ function navalBase(): Built {
     place([1, '1'], [3, '1'], [6, '11111'], [14, '11111'], [18, '1']), // the bridge's and the cab's roofs, over their windows
     place([1, '1'], [3, '1'], [6, '14ɠ41'], [14, '14ɠ41']), // the crane's cab; the bridge, on the mast
     place([0, 'ΣΣΣΣΣΣ'], [6, '1'.repeat(15)]), // the quay top and the deck edge, the hull's length
-    place([0, 'Σuuuuu'], [6, `1${'6'.repeat(13)}1`], [16, '1']), // the white superstructure and two guns
+    place([0, 'Σuuuuu'], [6, `1${'Ŵ'.repeat(13)}1`], [16, '1']), // the white superstructure and two guns
     place([0, 'Σuuuuu'], [6, '1'.repeat(15)]), // the hull's top edge
-    place([0, 'Σuuuuu'], [6, `1${'5'.repeat(13)}1`]), // the pale grey hull
-    place([0, 'Σuuuuu'], [6, `1${'5'.repeat(12)}1`]),
+    place([0, 'Σuuuuu'], [6, `1${'Ŵ'.repeat(13)}1`]), // the pale grey hull (the snow wall key, shaded by the shared pass)
+    place([0, 'Σuuuuu'], [6, `1${'Ŵ'.repeat(12)}1`]),
     place([0, 'Σuuuuu'], [7, '1'.repeat(11)]), // the keel
     place([0, quay('uuuuu')], [6, `y${'z'.repeat(13)}y`]), // the water strip
     place([0, 'ΣΣΣΣΣΣ'], [6, 'y'.repeat(15)]), // the foot: outline only
@@ -583,8 +585,8 @@ function hydro(): Built {
     body: [
       plain('y', W), bar('y', 'z'.repeat(10), W), // the thin water band above the dam
       row(10, ']'.repeat(8)), // the crest, narrow
-      row(10, '[[6666[['), row(11, '[[6666[[['), row(11, '[[7766[[['), // a gravity dam: each course wider than the one above,
-      row(12, '[[[6666[[['), row(12, '[[[7766[[['), row(12, '[[[6666[[['), row(12, '[[[[[[[[[['), // with the spillway down its face
+      row(10, '[[{{{{[['), row(11, '[[{{{{[[['), row(11, '[[{{{{[[['), // a gravity dam: each course wider than the one above,
+      row(12, '[[[{{{{[[['), row(12, '[[[{{{{[[['), row(12, '[[[{{{{[[['), row(12, '[[[[[[[[[['), // with the spillway down its face
       edge(CONCRETE, W),
     ],
     door: door(4, 3, INDUSTRY_ENTRANCE.HYDRO, 3),
@@ -598,7 +600,7 @@ function typeFaces(key: string, tiers: number[], make: (t: number) => Built): Sp
     const { body, door: d, extra } = make(t);
     const widths = [...new Set(body.map((r) => r.length))];
     if (widths.length > 1) { RAGGED_FACES.push(`${key}.${t}: ${widths.join('/')}`); return {}; }
-    return softFaces(`bld32.${key}.${t}`, body, d, false, extra);
+    return softFaces(`bld32.${key}.${t}`, body, d, false, { ...extra, industry: true });
   }));
 }
 /** Faces whose rows differ in width (a painter bug): none may exist. Named here so every one is visible at once. */

@@ -1,0 +1,238 @@
+﻿
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/sprites.test.ts (50 tests | 5 failed) 927ms
+   ❯ industry: hand shading, the see-through cast and the contact band (style pass layer 1b, slice 3) (10)
+     × every industry sprite has a contact band: at least half its body cells above the plinth are the darkest two shades, per part of the contact row (fix round 1, I4: a heap is its own part) 60ms
+     × every industry wall or roof top edge paints the eave highlight (hi) in its row 9ms
+     × every industry window opening of 2x2 or more has a recess cell on its top edge (the reveal, fix round 1b rule) 17ms
+   ❯ industry fix round 1: every face has a spec, reveals are darker than the pane, a face is one material, the mine heap (5)
+     × I1: every industry face key has a spec (no flat wall, roof or gable face), with a non-vacuity guard 110ms
+     × I3: no face run mixes two materials (a key of one material never stands in another material's face) 179ms
+node.exe : 
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/sprites.test.ts > industry: hand shading, the see-through cast and the contact band (style pass 
+layer 1b, slice 3) > every industry sprite has a contact band: at least half its body cells above the plinth are the 
+darkest two shades, per part of the contact row (fix round 1, I4: a heap is its own part)
+AssertionError: expected [ …(18) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "bld32.AIRBASE.6.back: contact part 1 has no material face",
++   "bld32.AIRBASE.6.back: contact part 2 has no material face",
++   "bld32.AIRBASE.6.front: contact part 1 has no material face",
++   "bld32.AIRPORT.6.back: contact part 1 has no material face",
++   "bld32.AIRPORT.6.back: contact part 2 has no material face",
++   "bld32.AIRPORT.6.front: contact part 1 has no material face",
++   "bld32.MINE.1.back: contact part 0 band 5/11 in the darkest two shades (need 50%)",
++   "bld32.MINE.1.front: contact part 0 band 5/11 in the darkest two shades (need 50%)",
++   "bld32.MINE.5.back: contact part 0 band 5/11 in the darkest two shades (need 50%)",
++   "bld32.MINE.5.front: contact part 0 band 5/11 in the darkest two shades (need 50%)",
++   "bld32.MINE.6.back: contact part 0 band 5/11 in the darkest two shades (need 50%)",
++   "bld32.MINE.6.front: contact part 0 band 5/11 in the darkest two shades (need 50%)",
++   "bld32.PLANTATION.4.back: contact part 0 has no material face",
++   "bld32.PLANTATION.4.back: contact part 2 has no material face",
++   "bld32.POWER_FOSSIL.5.back: contact part 1 has no material face",
++   "bld32.POWER_FOSSIL.5.front: contact part 1 has no material face",
++   "bld32.POWER_FOSSIL.6.back: contact part 1 has no material face",
++   "bld32.POWER_FOSSIL.6.front: contact part 1 has no material face",
++ ]
+
+ ❯ tests/rendering/sprites.test.ts:735:22
+    733|     }
+    734|     expect(measured).toBe(IND.length); // non-vacuous
+    735|     expect(problems).toEqual([]);
+       |                      ^
+    736|   });
+    737|   it('every industry sprite uses the soft cast and none uses the hard …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  tests/rendering/sprites.test.ts > industry: hand shading, the see-through cast and the contact band (style pass 
+layer 1b, slice 3) > every industry wall or roof top edge paints the eave highlight (hi) in its row
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "bld32.FARM.1.front: row 8 has a wall or roof top edge with no eave highlight",
++ ]
+
+ ❯ tests/rendering/sprites.test.ts:802:22
+    800|       });
+    801|     }
+    802|     expect(problems).toEqual([]);
+       |                      ^
+    803|   });
+    804|   it('no industry key is two materials (each wall, lit and shade key n…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  tests/rendering/sprites.test.ts > industry: hand shading, the see-through cast and the contact band (style pass 
+layer 1b, slice 3) > every industry window opening of 2x2 or more has a recess cell on its top edge (the reveal, fix 
+round 1b rule)
+AssertionError: expected [ …(4) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "bld32.FACTORY.5.back: opening 2x7 at x9 has no recess cell on its top edge",
++   "bld32.FACTORY.5.front: opening 2x7 at x9 has no recess cell on its top edge",
++   "bld32.FACTORY.6.back: opening 2x7 at x9 has no recess cell on its top edge",
++   "bld32.FACTORY.6.front: opening 2x7 at x9 has no recess cell on its top edge",
++ ]
+
+ ❯ tests/rendering/sprites.test.ts:828:22
+    826|     }
+    827|     expect(openings).toBeGreaterThan(0); // non-vacuous: the industry …
+    828|     expect(problems).toEqual([]);
+       |                      ^
+    829|   });
+    830| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  tests/rendering/sprites.test.ts > industry fix round 1: every face has a spec, reveals are darker than the 
+pane, a face is one material, the mine heap > I1: every industry face key has a spec (no flat wall, roof or gable 
+face), with a non-vacuity guard
+AssertionError: expected [ …(40) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "bld32.CHIP_FAB.6.back (1,10) '}' concrete",
++   "bld32.CHIP_FAB.6.back (3,10) '}' concrete",
++   "bld32.CHIP_FAB.6.back (4,10) 'ǀ' concrete",
++   "bld32.CHIP_FAB.6.back (6,10) '}' concrete",
++   "bld32.CHIP_FAB.6.back (7,10) '}' concrete",
++   "bld32.CHIP_FAB.6.back (8,10) 'ǀ' concrete",
++   "bld32.CHIP_FAB.6.back (1,11) '}' concrete",
++   "bld32.CHIP_FAB.6.back (3,11) '}' concrete",
++   "bld32.CHIP_FAB.6.back (4,11) 'ǀ' concrete",
++   "bld32.CHIP_FAB.6.back (6,11) '}' concrete",
++   "bld32.CHIP_FAB.6.back (7,11) '}' concrete",
++   "bld32.CHIP_FAB.6.back (8,11) 'ǀ' concrete",
++   "bld32.CHIP_FAB.6.back (1,12) '}' concrete",
++   "bld32.CHIP_FAB.6.back (3,12) '}' concrete",
++   "bld32.CHIP_FAB.6.back (4,12) 'ǀ' concrete",
++   "bld32.CHIP_FAB.6.back (6,12) '}' concrete",
++   "bld32.CHIP_FAB.6.back (7,12) '}' concrete",
++   "bld32.CHIP_FAB.6.back (8,12) 'ǀ' concrete",
++   "bld32.CHIP_FAB.6.back (1,13) '}' concrete",
++   "bld32.CHIP_FAB.6.back (3,13) '}' concrete",
++   "bld32.CHIP_FAB.6.back (4,13) 'ǀ' concrete",
++   "bld32.CHIP_FAB.6.back (6,13) '}' concrete",
++   "bld32.CHIP_FAB.6.back (7,13) '}' concrete",
++   "bld32.CHIP_FAB.6.back (8,13) 'ǀ' concrete",
++   "bld32.CHIP_FAB.6.back (1,14) '}' concrete",
++   "bld32.CHIP_FAB.6.back (3,14) '}' concrete",
++   "bld32.CHIP_FAB.6.back (4,14) 'ǀ' concrete",
++   "bld32.CHIP_FAB.6.back (6,14) '}' concrete",
++   "bld32.CHIP_FAB.6.back (7,14) '}' concrete",
++   "bld32.CHIP_FAB.6.back (8,14) 'ǀ' concrete",
++   "bld32.CHIP_FAB.6.back (3,15) '}' concrete",
++   "bld32.CHIP_FAB.6.back (4,15) 'ǀ' concrete",
++   "bld32.CHIP_FAB.6.back (6,15) '}' concrete",
++   "bld32.CHIP_FAB.6.back (7,15) '}' concrete",
++   "bld32.CHIP_FAB.6.back (8,15) 'ǀ' concrete",
++   "bld32.CHIP_FAB.6.back (3,16) '}' concrete",
++   "bld32.CHIP_FAB.6.back (4,16) 'ǀ' concrete",
++   "bld32.CHIP_FAB.6.back (6,16) '}' concrete",
++   "bld32.CHIP_FAB.6.back (7,16) '}' concrete",
++   "bld32.CHIP_FAB.6.back (8,16) 'ǀ' concrete",
++ ]
+
+ ❯ tests/rendering/sprites.test.ts:895:31
+    893|     }
+    894|     expect(faces).toBeGreaterThan(1000); // non-vacuous
+    895|     expect(flat.slice(0, 40)).toEqual([]);
+       |                               ^
+    896|   });
+    897|   it('I2: every reveal cell of every industry opening is darker than i…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  tests/rendering/sprites.test.ts > industry fix round 1: every face has a spec, reveals are darker than the 
+pane, a face is one material, the mine heap > I3: no face run mixes two materials (a key of one material never stands 
+in another material's face)
+AssertionError: expected [ …(40) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "bld32.AQUEDUCT.2.front row 6 cols 1-4: stone and timber in one face",
++   "bld32.AQUEDUCT.2.front row 7 cols 1-4: stone and timber in one face",
++   "bld32.AQUEDUCT.2.front row 8 cols 1-4: stone and timber in one face",
++   "bld32.FARM.1.front row 8 cols 1-9: corrupt and snow in one face",
++   "bld32.FARM.1.front row 8 cols 12-20: snow and corrupt in one face",
++   "bld32.FARM.1.front row 11 cols 1-9: corrupt and snow in one face",
++   "bld32.FARM.1.front row 11 cols 12-20: snow and corrupt in one face",
++   "bld32.GREENHOUSE.6.back row 5 cols 1-10: snow and iron in one face",
++   "bld32.GREENHOUSE.6.back row 6 cols 1-10: snow and iron in one face",
++   "bld32.GREENHOUSE.6.back row 7 cols 1-10: snow and iron in one face",
++   "bld32.GREENHOUSE.6.back row 8 cols 1-10: snow and iron in one face",
++   "bld32.GREENHOUSE.6.back row 9 cols 2-9: iron and snow in one face",
++   "bld32.GREENHOUSE.6.back row 10 cols 2-9: iron and snow in one face",
++   "bld32.GREENHOUSE.6.front row 5 cols 1-10: snow and iron in one face",
++   "bld32.GREENHOUSE.6.front row 6 cols 1-10: snow and iron in one face",
++   "bld32.GREENHOUSE.6.front row 7 cols 1-10: snow and iron in one face",
++   "bld32.GREENHOUSE.6.front row 8 cols 1-3: snow and iron in one face",
++   "bld32.GREENHOUSE.6.front row 8 cols 7-10: snow and iron in one face",
++   "bld32.GREENHOUSE.6.front row 9 cols 1-3: snow and iron in one face",
++   "bld32.GREENHOUSE.6.front row 9 cols 7-10: snow and iron in one face",
++   "bld32.GREENHOUSE.6.front row 10 cols 1-3: snow and iron in one face",
++   "bld32.GREENHOUSE.6.front row 10 cols 7-10: snow and iron in one face",
++   "bld32.GREENHOUSE.7.back row 6 cols 1-10: snow and iron in one face",
++   "bld32.GREENHOUSE.7.back row 7 cols 1-10: snow and iron in one face",
++   "bld32.GREENHOUSE.7.back row 8 cols 1-10: snow and iron in one face",
++   "bld32.GREENHOUSE.7.back row 9 cols 1-10: snow and iron in one face",
++   "bld32.GREENHOUSE.7.back row 10 cols 1-10: snow and iron in one face",
++   "bld32.GREENHOUSE.7.back row 11 cols 2-9: snow and iron in one face",
++   "bld32.GREENHOUSE.7.back row 12 cols 2-9: snow and iron in one face",
++   "bld32.GREENHOUSE.7.front row 6 cols 1-10: snow and iron in one face",
++   "bld32.GREENHOUSE.7.front row 7 cols 1-10: snow and iron in one face",
++   "bld32.GREENHOUSE.7.front row 8 cols 1-10: snow and iron in one face",
++   "bld32.GREENHOUSE.7.front row 9 cols 1-10: snow and iron in one face",
++   "bld32.GREENHOUSE.7.front row 10 cols 1-4: snow and iron in one face",
++   "bld32.GREENHOUSE.7.front row 10 cols 8-10: snow and iron in one face",
++   "bld32.GREENHOUSE.7.front row 11 cols 1-4: snow and iron in one face",
++   "bld32.GREENHOUSE.7.front row 11 cols 8-10: snow and iron in one face",
++   "bld32.GREENHOUSE.7.front row 12 cols 1-4: snow and iron in one face",
++   "bld32.GREENHOUSE.7.front row 12 cols 8-10: snow and iron in one face",
++   "bld32.HYDRO.6.back row 3 cols 2-9: concrete and snow in one face",
++ ]
+
+ ❯ tests/rendering/sprites.test.ts:934:35
+    932|       });
+    933|     }
+    934|     expect(problems.slice(0, 40)).toEqual([]);
+       |                                   ^
+    935|   });
+    936|   it('I4: the mine keeps its spoil heap (stone cells on the right of t…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  5 failed | 395 passed (400)
+   Start at  20:17:43
+   Duration  5.28s (import 54%, tests 27%, transform 18%, worker 1%)
+
