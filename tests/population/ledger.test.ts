@@ -147,5 +147,5 @@ describe('decomposition over long histories', () => {
       const e = explainPopulationChange(st, st.years[0], st.years[st.years.length - 1])!;
       expect(e.contributors.find((k) => k.label.startsWith('Unreconciled'))).toBeUndefined();
     }
-  }, 120000);
+  }, 360000); // budget raised from 120 s (art T12): timed out under full-suite load (docs/data/round11/art/city-blocks/full-vitest-task2.txt)
 });

@@ -193,7 +193,7 @@ describe('#10 advanced technology stays unavailable without prerequisites or cre
         }
       }
     }
-  }, 240000);
+  }, 480000); // budget raised from 240 s (art T12): timed out under full-suite load (docs/data/round11/art/city-blocks/full-vitest-task2.txt)
 
   it('speculative technologies are never acquired unless the world allows them', () => {
     const sim = makeSim('int-tech-4', 96, (c) => { c.settings.startEra = 12; c.settings.realism = 'plausible'; c.laws.speculativeTech = false; });

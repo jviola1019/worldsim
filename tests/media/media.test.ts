@@ -97,7 +97,7 @@ describe('media follow technology', () => {
       expect(new Set(names).size, seed).toBe(names.length);
     }
     expect(ok).toBeGreaterThanOrEqual(2);
-  }, 400000);
+  }, 800000); // budget raised from 400 s (art T12): timed out under full-suite load (docs/data/round11/art/city-blocks/full-vitest-task2.txt)
 
   it('outlets and AI systems survive a save exactly (identical futures)', () => {
     const sim = makeSim('media-save', 64, (c) => { c.settings.startEra = 11; });
