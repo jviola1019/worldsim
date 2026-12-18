@@ -200,15 +200,15 @@ describe('lintCloseSprite', () => {
   });
   it('flags a bare frame: every frame with a body must carry its cast, even when another frame is shadowed', () => {
     // frame 0 has the 2 px cast; frame 1 is the same body with no shadow (scene with zero offset draws no cast)
-    expect(lint(S([scene(0, 0, 2, 2), scene(0, 0, 0, 0)]))).toEqual(expect.arrayContaining([expect.stringMatching(/cast/)]));
+    expect(lint(S([scene(0, 0, 2, 2), scene(0, 0, 0, 0)]))).toEqual(expect.arrayContaining([expect.stringMatching(/soft cast|castShadowLen/)]));
     expect(lint(S([scene(0, 0, 2, 2), scene(0, 0, 2, 2)]))).toEqual([]);
   });
   it('flags a shadow up or left of the body', () => {
     // the same box with its shadow offset up and left
-    expect(lint(S(scene(2, 2, -2, -2)))).toEqual(expect.arrayContaining([expect.stringMatching(/cast/)]));
+    expect(lint(S(scene(2, 2, -2, -2)))).toEqual(expect.arrayContaining([expect.stringMatching(/soft cast|castShadowLen/)]));
   });
   it('flags a shadow that is not on the right and bottom silhouette', () => {
-    expect(lint(S(scene(0, 0, 2, 0)))).toEqual(expect.arrayContaining([expect.stringMatching(/cast/)]));
+    expect(lint(S(scene(0, 0, 2, 0)))).toEqual(expect.arrayContaining([expect.stringMatching(/soft cast|castShadowLen/)]));
   });
   it('flags a detached shadow: pieces at the body\'s corners, not along its right and bottom sides', () => {
     // a 4×4 body at (0..3, 0..3) with a 2×2 shadow beside its top-right and another beside its bottom-left
@@ -221,7 +221,7 @@ describe('lintCloseSprite', () => {
       'SS.....',
       '.......',
     ].map((r) => r.replace(/S/g, SHADOW_SOFT_KEY));
-    expect(lint(S(rows))).toEqual(expect.arrayContaining([expect.stringMatching(/cast/)]));
+    expect(lint(S(rows))).toEqual(expect.arrayContaining([expect.stringMatching(/soft cast|castShadowLen/)]));
   });
   it('passes a plinth: a bottom row that protrudes 2 px past the rows above, with its true 2 px cast', () => {
     expect(lint(S(castFrom(plinthBody, 8, 8)))).toEqual([]);
@@ -232,10 +232,10 @@ describe('lintCloseSprite', () => {
   it('flags a 1-px-thin shadow along a long edge (coverage under 75 %)', () => {
     const body = (x: number, y: number) => x >= 0 && y >= 0 && x <= 7 && y <= 7;
     const rows = renderScene(10, 10, body, (x, y) => x === 8 && y >= 2 && y <= 7);
-    expect(lint(S(rows))).toEqual(expect.arrayContaining([expect.stringMatching(/cast/)]));
+    expect(lint(S(rows))).toEqual(expect.arrayContaining([expect.stringMatching(/soft cast|castShadowLen/)]));
   });
   it('flags a 4 px cast on a 4-row body: the +-1 tolerance allows 1 to 3 px only', () => {
-    expect(lint(S(scene(0, 0, 4, 4)))).toEqual(expect.arrayContaining([expect.stringMatching(/cast/)]));
+    expect(lint(S(scene(0, 0, 4, 4)))).toEqual(expect.arrayContaining([expect.stringMatching(/soft cast|castShadowLen/)]));
   });
   it('flags a sprite over the size limit', () => {
     expect(lint(S(['h'.repeat(17), 'h'.repeat(17)]))).toEqual(expect.arrayContaining([expect.stringMatching(/size/i)]));
