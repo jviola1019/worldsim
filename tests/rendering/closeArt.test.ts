@@ -840,3 +840,22 @@ describe('housing: every composer home id has hand-drawn front and back', () => 
     expect(missing).toEqual([]);
   });
 });
+
+// Style pass layer 3b: the box types that still read as plain boxes under their group swap get a rounder roof (corners cut).
+describe('rounder roofs (style pass layer 3b)', () => {
+  const ROOF_IDS = ['bld32.MINT.3.front', 'bld32.MINT.4.front', 'bld32.MINT.5.front', 'bld32.MINT.6.front',
+    'bld32.MARKET.1.front', 'bld32.MARKET.3.front', 'bld32.MARKET.6.front'];
+  it('every listed box roof has its corners cut: the roof edge (the first row of outline keys, 7+ cells) has background at both ends (soft cast counts as background)', () => {
+    const bad: string[] = [];
+    const outline = outlineKeys();
+    for (const id of ROOF_IDS) {
+      const rows = (ALL_SPRITES as Record<string, { frames: string[][] }>)[id]?.frames[0];
+      if (!rows) { bad.push(`${id}: missing`); continue; }
+      const roof = rows.map((r) => r.replace(/¤/g, '.')).find((r) => { const c = r.replace(/\./g, ''); return c.length >= 7 && [...c].every((k) => outline.has(k)); });
+      if (!roof) { bad.push(`${id}: no roof edge row`); continue; }
+      const lead = roof.search(/[^.]/), trail = roof.length - 1 - [...roof].reverse().join('').search(/[^.]/);
+      if (lead < 2 || trail > roof.length - 3) bad.push(`${id}: roof ${roof}`);
+    }
+    expect(bad).toEqual([]);
+  });
+});

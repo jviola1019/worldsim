@@ -1,0 +1,43 @@
+
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/closeArt.test.ts (315 tests | 1 failed) 887ms
+   ❯ rounder roofs (style pass layer 3b) (1)
+     × every listed box roof has its corners cut: the roof row (the first row 11+ cells wide) starts and ends with background 16ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/closeArt.test.ts > rounder roofs (style pass layer 3b) > every listed box roof has its corners cut: the roof row (the first row 11+ cells wide) starts and ends with background
+AssertionError: expected [ …(7) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "bld32.MINT.3.front: roof ΣΣΣΣΣΣΣΣΣΣΣ¤¤¤",
++   "bld32.MINT.4.front: roof ΣΣΣΣΣΣΣΣΣΣΣ¤¤¤",
++   "bld32.MINT.5.front: roof ΠΠΠΠΠΠΠΠΠΠΠ¤¤¤",
++   "bld32.MINT.6.front: roof ΠΠΠΠΠΠΠΠΠΠΠ¤¤¤",
++   "bld32.MARKET.1.front: roof aaaaaaaaaaaa..",
++   "bld32.MARKET.3.front: roof ΓΓΓΓΓΓΓΓΓΓΓΓ..",
++   "bld32.MARKET.6.front: roof ΠΠΠΠΠΠΠΠΠΠΠΠ..",
++ ]
+
+ ❯ tests/rendering/closeArt.test.ts:856:17
+    854|       if (!(roof[0] === '.' && roof[1] === '.' && roof[roof.length - 1…
+    855|     }
+    856|     expect(bad).toEqual([]);
+       |                 ^
+    857|   });
+    858| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 314 passed (315)
+   Start at  07:07:04
+   Duration  2.11s (tests 51%, import 31%, transform 17%, worker 1%)
+
+EXIT 1

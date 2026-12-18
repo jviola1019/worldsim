@@ -492,6 +492,18 @@ const EXCHANGE_DOOR: Door = { at: 5, w: 3, key: 'Γ', transom: 'o' };
 
 // ───────────────────────────── MINT (70): a strongroom, a stack, gold ─────────────────────────────
 
+/**
+ * Layer 3b rounder roofs: cut a flat roof row's two end cells and the row under it by one, so the roof reads as a cap, not a
+ * box. The width, the door and the anchor do not change; the new edge cells are the outline key.
+ */
+function roundCap(rows: string[], top: number, outline: string): string[] {
+  const out = [...rows];
+  const w = out[top].length;
+  out[top] = `..${out[top].slice(2, w - 2)}..`;
+  out[top + 1] = `.${outline}${out[top + 1].slice(2, w - 2)}${outline}.`;
+  return out;
+}
+
 /** A strongroom: a block with slit windows above the foot and a vault door. Tier 2: a gold cornice and a vault wheel on the front. */
 function mint(tier: number): string[] {
   const m = tier >= 5 ? SH_CONCRETE : SH_STONE;
@@ -508,7 +520,7 @@ function mint(tier: number): string[] {
     else rows.push(wall(m, 'WWWWWWWWWWW'));
   }
   rows.push(plain(m.o, 13));
-  return rows;
+  return tier >= 3 ? roundCap(rows, 7, m.o) : rows; // the cornice under the stack (row 7) is the roof
 }
 /** Mint 2's front: a 3 by 3 vault wheel (slate, with a gold hub) in the wall above the door. */
 const WHEEL_TOP = (n: number): number => n - 9; // rows 5 to 7 of mint 2 (the body has 14 rows): above the transom
@@ -710,7 +722,7 @@ function market(t: number): Built {
   const m = t === 1 ? SH_TIMBER : t === 3 ? SH_BRICK : SH_CONCRETE;
   const rows = [plain(m.o, W), wallW(m, windows(W), W), awning(m, W), wallW(m, windows(W), W), wallW(m, windows(W), W),
     awning(m, W), wallW(m, windows(W), W), wallW(m, windows(W), W), wallW(m, 'WWWWWWWWWWW', W), plain(m.o, W)];
-  return { body: rows, door: doorOf(W, 3, 'F') };
+  return { body: t === 1 || t === 3 || t === 6 ? roundCap(rows, 0, m.o) : rows, door: doorOf(W, 3, 'F') }; // layer 3b: the flat roof row
 }
 
 /** Bank: dark stone with barred windows, a balustrade on a flat roof, and a gold coin medallion above the door. */
