@@ -2793,6 +2793,20 @@ ran on this behaviour, so the code was left as it is, the comment corrected and 
 The reviews recorded earlier in this branch, the 2026-12-18 "final review" included, were run by Claude Haiku 5.5. The
 working notes had labelled them with larger models by mistake. The review above was run by Claude Opus 5.6.
 
+### Merge record (2026-12-23)
+
+- The owner approved the merge with the evidence screenshots included. They add about 540 PNGs and take the repository from
+  24 MB to roughly 230 MB. That stays in the history, so later rounds should commit only a few chosen contact sheets.
+- CI on `r11-webgl-art` at `c37c784` (run 51445985473): 155 files, 1,971 passed and 1 expected fail; Chromium 184/184, WebKit
+  182/182, accessibility 88/88 on both; about 12 minutes. The two extra Chromium checks ("older posts load on scroll") run
+  only when the feed holds enough posts.
+- `main`, `round11` and `claude/epoch-civilizations-unbound-dap8pc` were fast-forwarded from `2ffa218` to `c37c784`. CI passed
+  on all three (51451650516, 51451650540, 51451649957).
+- Pages: run 51453904653 deployed; the run started 31 s earlier (51453809818) was cancelled, not failed. The live
+  `index-OeM5sR1z.js` and `index-CEs5c4RY.css` have the same SHA-256 as the local build.
+- Live site, Chromium: 73 of 73 checks in two parts (`live-e2e-chromium-{a,c}.txt`). The 109-check phone and desktop part was not run live.
+- The mid budget was not re-measured: the host was at 26 to 46 % load with 1.7 GB free (STATUS 19).
+
 ### Not done
 - No real phone or tablet; touch behaviour is tested by script only.
 - The owner has not judged the final sheets. The closed fist reads a little like a jar.
