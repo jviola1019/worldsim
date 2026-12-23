@@ -1,0 +1,13 @@
+found 0 vulnerabilities
+exit 0
+
+Package  Current  Wanted  Latest  Location             Depended by
+vitest     5.1.2   5.1.2  4.1.12  node_modules/vitest  worldsim
+exit 1
+v25.8.2
+epoch-civilizations-unbound@0.1.0
++-- playwright@1.66.1 extraneous (local junction)
++-- typescript@7.1.2
++-- vite@8.4.5
+`-- vitest@5.1.2
+

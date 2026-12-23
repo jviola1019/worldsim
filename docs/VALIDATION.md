@@ -1987,7 +1987,8 @@ under test changed between the two runs). Recorded as a flake risk under load, l
   (`fxMotion.ts sickMarker`), not only the divine plague, and the e2e plays at Max speed, so how far the world has run
   when the plague lands depends on wall-clock timing. A natural outbreak in the same town keeps it marked past the
   2-year wait. The re-run of the failed job passed. Proposed deterministic fix (not made): compare the marker with the
-  town's own sickness state each sample instead of expecting recovery within 2 years.
+  town's own sickness state each sample instead of expecting recovery within 2 years. **Correction (2026-12-23):** the
+  cause given here was a guess. The check looked too rarely; see §R11 God hand, GitHub Actions audit.
 - `main` and `claude/epoch-civilizations-unbound-dap8pc` were fast-forwarded to `dc7c587` after the green re-run.
 
 ### Package upgrades (standing to-do 2, branch `r11-deps`)
@@ -2693,3 +2694,106 @@ is an owner review item (STATUS).
 - A paired close A/B for housing at n = 8, and for industry at n = 8 (the mid industry A/B at n = 8 is also not recorded).
 - The Task 3 to 7 effects on frame time: no A/B, since they are sim changes with tests only.
 - Whether the 11 late building types are built in a grown world: the committed 300-year log (`gate/grow-late-ind11.log`) tracks only the seven round-11 types (STOCK_EXCHANGE and MINT at 0 at every checkpoint); it does not count the 11 (see STATUS 20).
+
+## §R11 God hand (2026-12-18 to 12-23)
+
+Spec `docs/superpowers/specs/2026-12-18-god-hand-design.md`, plan `docs/superpowers/plans/2026-12-18-god-hand.md`, branch
+`r11-webgl-art`, commits `4bfcf7a` to `c2116f0` plus this docs commit. The owner asked for a more realistic, animated hand
+before the merge, and chose: every god tool, a bigger hand-shaded hand, idle hover, place and grab animations, a grab pose
+on select, and (after three art passes) simpler poses with no pinch. The hand is drawing only: it is never saved, uses no
+random numbers from the simulation, and the state hash is unchanged (acd2924caba1e00a / 33112eb57fcb1004 /
+46ab418b0085daf6, `docs/data/round11/art/hand/task3-fix2-state-hash.txt`).
+
+**What it does.** With a mouse, every tool shows a hand: closed for placing, a pointing finger for tap tools, a flat palm for
+brushes, open for Inspect. It bobs and flexes when idle, and the finger presses on a tap. Placing something plays a carry,
+an opening and a lift; tapping a person, herd, band, army or settlement with no tool in use plays a grab (open hand closing
+to a fist, then lifting). The grab moves nothing. Touch shows no hover hand. Under Reduce motion the hover hand is still,
+the press is off, and a drop or grab is one still image for 0.5 s.
+
+**Found in review and fixed, each with a failing test first.** The grab was half a tile off for moving groups, repeated taps
+stacked several grabs, and an open hand could "press" (4 failing tests, `docs/data/round11/art/hand/task3-fix1-red.txt`).
+In-game frames then showed a town's grab hidden under its name label, so it now lands where the tap was (2 failing tests,
+`task3-fix2-red.txt` in the same folder). The first full unit run then caught a rule break the focused tests had missed: the
+grab started its effect directly and not through the effects registry (1 failed, `gate/vitest-run1-1of4.txt` in the same
+folder). It is now a registry entry (`HAND_GRAB`, `c2116f0`).
+
+**In-game sheets** (`tools/hand-capture.mjs`, emulated desktop, log `docs/data/round11/art/hand/gate/hand-capture.txt`):
+`docs/images/art/hand/ingame-hover-mid.png` and `ingame-hover-close.png` (each pose on grass, sand, water and snow),
+`ingame-drop.png` and `ingame-grab.png` (frame strips), `ingame-drop-reduced.png` and `ingame-grab-reduced.png` (stills).
+There is no hover sheet over a city. The older `hover-open-humans.png` and `hover-open-inspect.png` show an earlier version
+of the art.
+
+### Cost, hand on against hand off
+
+`node benchmarks/tier-bench.mjs --hand` (new mode; it alternates on and off in one page), emulated desktop on an RTX 3070
+Laptop GPU, WebGL, quality Low (set by the Auto guard), n = 3 per arm, `docs/data/round11/art/hand/gate/tier-hand-ab.txt`:
+
+| Tier | Marks pass p95, median: off / on | Work p95, median (range): off | on |
+|---|---|---|---|
+| mid | 0.1 / 0.2 ms | 19.7 (19.7 to 19.9) ms | 19.9 (16.4 to 24.5) ms |
+| close | 0.1 / 0.2 ms | 10.7 (9.5 to 11.4) ms | 11.2 (10.7 to 18.6) ms |
+
+The pass that draws the hand costs about 0.1 ms more. No difference is detected in the whole frame, but the on-arm varies by
+about 8 ms, so these runs cannot rule out a difference of a few ms. The work figure covers the last 600 frames, so each
+sample overlaps a little with the one before. Not a phone measurement.
+
+### Gate (2026-12-23)
+
+Files are in `docs/data/round11/art/hand/gate/` unless a path is given.
+
+| Check | Result |
+|---|---|
+| Unit tests | 155 files, **1,971 passed, 1 expected fail**, in four shards of 39 + 39 + 39 + 38 files (`vitest-final-{1,2,3,4}of4.txt`) |
+| Typecheck and build | exit 0 with TypeScript 7.1.2 and vite 8.4.5 (`build.txt`) |
+| State hash | unchanged after the last source edit and the upgrades: acd2924caba1e00a / 33112eb57fcb1004 / 46ab418b0085daf6 (`final-state-hash.txt`) |
+| E2E, Chromium | 182/182 in three parts, 41 + 109 + 32 (`final-e2e-chromium-{a,b,c}.txt`); the 109-check part again after the sick-town test change, 109/109 (`final2-e2e-chromium-b.txt`) |
+| E2E, WebKit | 182/182, 41 + 109 + 32 (`final-e2e-webkit-{a,b,c}.txt`); the 109-check part again after the same change, 109/109 (`final2-e2e-webkit-b.txt`) |
+| Accessibility | 88/88 in Chromium and in WebKit, 0 moderate or minor findings (`final-a11y-{chromium,webkit}.txt`) |
+| WebGL against Canvas | PASS: far 0.291 %, mid 0.342 %, close 0.141 %, aurora 0.141 % (limit 0.5 %, `final-gl-diff.txt`) |
+| Device layouts | 6/6 emulated profiles, 0 off-screen, small-target, contrast or script errors (`final-viewports.txt`) |
+| Packages | `npm audit`: 0 vulnerabilities (`npm-audit-outdated.txt`) |
+
+**Earlier runs, before the registry fix and the upgrades.** Chromium passed 182/182 (`../task3-fix2-e2e-{a,b,c}.txt`). WebKit
+was 41/41, 32/32 and **108/109** (`e2e-webkit-{a,b,c}.txt`): the phone earthquake check failed. That section alone passed
+36/36, before and after the change below (`e2e-webkit-phone-alone.txt`, `e2e-webkit-phone-fixed.txt`). WebKit accessibility
+was 87/87, one check fewer than Chromium; the reason was not looked into (`a11y-webkit.txt`).
+
+**The earthquake check.** It waited a fixed 3 s for the shake to end. A frame advances effects by at most 0.1 s, so on a slow,
+loaded machine the effect can outlast a fixed wait. The check now polls for up to 10 s. What it asserts did not change.
+
+### GitHub Actions audit and package upgrades (2026-12-23)
+
+Runs since 2026-12-04, counted from the last 60 runs, after any rerun: CI 39 (30 passed, 1 failed, 8 cancelled), Pages 18 (8 passed, 4
+cancelled, 6 skipped), long run 2 of 2 passed (latest 2026-12-21, run 50807930616). One "perf compare" run failed on
+`release/v1.0-readiness`, a branch outside this work; it was not looked into.
+
+- **WebKit job cancelled at 30 minutes** (run 49565598122, `main` at `2ffa218`). Installing Playwright WebKit took 1,271 s
+  because the Ubuntu package mirror stalled; it normally takes about 60 s. The tests themselves need about 11 minutes. The
+  same commit passed on the other three branches. The same stall had cancelled run 49383679015 before. The browser jobs now
+  have 45 minutes (`9ba5515`). That gives a stalled install more room; it does not stop the stall.
+- **"The sick-town marker goes when the town recovers"** failed in run 49392285362 (Chromium, year 55 → 58) and earlier in
+  49236393475 (WebKit, year 30 → 32). The first log shows the whole check took 0.63 s while three game years passed. The loop
+  waited 500 ms between looks, so it looked at the town once, and it read the marker before the year. The earlier
+  explanation, a second natural outbreak in the same town, is not supported: in 84 plagues over 14 generated worlds (years 30
+  to 58, a scratch probe that was not committed) the marker went after 9 or 10 months every time. The check now looks every
+  50 ms, reads the year first, and fails only if a plagued town is never seen unmarked in at least two full years. The
+  failure was not reproduced locally, so the exact frame that failed is not known.
+- **Upgrades:** TypeScript 7.1.2, vite 8.4.5, CI's Playwright 1.66.1 and `upload-pages-artifact` v5.0.1 (SECURITY §4). The
+  other actions were already on their latest releases. `npm audit`: 0 vulnerabilities. The gate below ran on this tree.
+
+### Branch review before the merge (2026-12-23)
+
+The simulation, save, rendering and input changes of the whole branch against `origin/main` were read again; the pixel art
+itself was not re-read line by line. No blocking problem was found. One comment was wrong: it said the floor repair (owner,
+2026-12-15) puts a collapsing building above the farms. In the code the cap is lifted and the repair competes on score. A
+farm scores 2 + 8 × the food deficit and a repair 2.5, so above a deficit of about 6 % the farm still wins. The Task 9 audits
+ran on this behaviour, so the code was left as it is, the comment corrected and a test added that pins it
+(`tests/civilizations/floorRepair.test.ts`). Whether it should be stronger is an owner question (STATUS 25).
+
+The reviews recorded earlier in this branch, the 2026-12-18 "final review" included, were run by Claude Haiku 5.5. The
+working notes had labelled them with larger models by mistake. The review above was run by Claude Opus 5.6.
+
+### Not done
+- No real phone or tablet; touch behaviour is tested by script only.
+- The owner has not judged the final sheets. The closed fist reads a little like a jar.
+- The pointing finger's idle flex (every 4 s) can look like a press.

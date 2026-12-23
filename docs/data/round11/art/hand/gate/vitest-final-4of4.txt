@@ -1,0 +1,12 @@
+
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+(node:48060) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ Test Files  38 passed (38)
+      Tests  594 passed (594)
+   Start at  16:29:15
+   Duration  608.48s (tests 98%, import 2%)
+
+exit 0  

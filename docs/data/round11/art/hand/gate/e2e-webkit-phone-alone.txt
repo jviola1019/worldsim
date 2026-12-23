@@ -1,0 +1,40 @@
+engine: webkit
+PASS  phone: production CSP is in force — meta CSP present
+PASS  phone: HUD counts tribes at year 0 — New World | Year 0 | Thaw | Prehistoric · 119 people · 5 tribes
+PASS  phone: time advances at max speed — year 0 → 7
+PASS  phone: tool selectable
+PASS  phone: past-borders layer opens
+PASS  phone: nations list renders flags — 5 flags
+PASS  phone: nation overview shows key figures and city pictures — 6 figures, 2 pictures
+PASS  phone: aerial photo shows the close-up city blocks — 1 blocks
+PASS  phone: album tab opens
+PASS  phone: nation tabs on one row, arrow keys, header actions — {"tabs":{"rows":1,"swipes":true},"nextSel":"true","nextFocus":"History","homeSel":"true","head":[true,true]}
+PASS  phone: the Feed tab shows its first post — {"visible":116,"height":116,"offset":74}
+PASS  phone: news feed shows posts — 3 posts (post medium-carving)
+PASS  phone: feed sheet wears its medium — {"sheet":"carving","frame":"carving","bg":"rgb(63, 52, 42)"}
+PASS  phone: feed scrolls as one list — inner scrollers: []; scrollTop 0 → 277; height 763/346
+PASS  phone: switching whose news resets the scroll and the medium — {"top":0,"sheet":"carving","frame":"carving"}
+PASS  phone: close-up chunks drawn when zoomed in — 8 close-up chunks on screen
+PASS  phone: zoomed in, people are drawn up close — 38 people
+PASS  phone: tapping a person up close opens that person — opened person
+PASS  phone: settlement shows its jobs and its streets and traffic — 7 job rows, traffic panel 1
+PASS  phone: follow and favourite from the panel — follow true, favourite true
+PASS  phone: sheets open with the 200 ms entrance — sheet-up 0.2s
+PASS  phone: an earthquake shows its effect and ring, then it ends — now "fx.quake", later ""
+PASS  phone: the effect animates — 3 of 3 samples changed (last: r98f1;)
+PASS  phone: a plague shows the sickness pall and the sick-town marker (no skull) — fx "fx.pall", sick towns 1
+PASS  phone: the pall drifts and the marker pulses — r42f161;|0.74 / r47f162;|0.88 / r53f163;|0.95 / r59f164;|0.88 / r64f165;|0.72
+PASS  phone: the pall ends — later ""
+PASS  phone: the sick-town marker goes when the town recovers — plagued towns [1] still marked [] (year 8 → 8)
+PASS  phone: an eruption plays the ash column (not the generic explosion) — fx "fx.eruption"
+PASS  phone: the eruption animates (5 samples) — r48f0; / r55f0; / r61f1; / r67f1; / r73f2;
+PASS  phone: IndexedDB save store exists
+PASS  phone: saves are grouped by the device they started on — Started on this device (iPhone · Safari)
+PASS  phone: no CSP violations
+PASS  phone: self-hosted Pixelify Sans loaded
+PASS  phone: no console errors
+PASS  phone: CSP blocks an injected inline script
+PASS  phone: refuses to run inside a cross-origin frame
+
+36/36 checks passed
+exit 0

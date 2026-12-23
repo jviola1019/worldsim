@@ -220,6 +220,7 @@ is copied from or traced over another game or franchise (`docs/superpowers/specs
 | Mid-zoom sprites for the seven round-11 buildings (fire and police stations, lighthouse, guild hall, stock exchange, mint, plaza) | `bld.*` | `src/rendering/art/buildings_civic.ts` |
 | Nature kit (era groups, scatter sprites) | `nat.*` | `src/rendering/art/nature.ts` |
 | Street dressing (12 small props: fences, paving, lamps, signs, planters, solar) | `dress.*` | `src/rendering/art/dressing.ts` |
+| God hand (open, closed, pointing and flat poses, with the opening frames) | `fx.hand`, `fx.hand.*` | `src/rendering/art/hand.ts` |
 | Era material swaps (the material ramp per era group) | existing ids | `src/rendering/art/eraTheme.ts` |
 | Hand shading of the existing housing, civic, industry, terrain and vegetation sets (style pass layer 1b) | existing ids | `src/rendering/art/palette.ts`, `terrain.ts`, `vegetation.ts` and the set files above |
 

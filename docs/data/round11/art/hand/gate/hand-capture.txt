@@ -1,0 +1,13 @@
+docs\images\art\hand\ingame-hover-mid.png
+docs\images\art\hand\ingame-hover-close.png
+docs\images\art\hand\ingame-drop-reduced.png
+docs\images\art\hand\ingame-grab-reduced.png
+-reduced: drop 100 ms hand-still | 200 ms hand-still | 300 ms hand-still | 400 ms hand-still | 500 ms hand-still | 600 ms hand-still | 700 ms hand-still | 800 ms hand-still | 900 ms hand-still
+-reduced: grab person person: 100 ms grab-still | 200 ms grab-still | 300 ms grab-still | 400 ms grab-still | 500 ms grab-still
+-reduced: grab settlement settlement: 100 ms grab-still | 200 ms grab-still | 300 ms grab-still | 400 ms grab-still | 500 ms grab-still
+docs\images\art\hand\ingame-drop.png
+docs\images\art\hand\ingame-grab.png
+motion: drop 100 ms hand0y-18 | 200 ms hand0y-12 | 300 ms hand0y-10 | 400 ms hand1y-10 | 500 ms hand3y-10 | 600 ms hand4y-10 | 700 ms hand4y-13 | 800 ms hand4y-19 | 900 ms hand4y-30
+motion: grab person person: 100 ms grab0y-7 | 200 ms grab1y-3 | 300 ms grab2y0 | 400 ms grab3y0 | 500 ms grab3y-1 | 600 ms grab3y-2 | 700 ms grab3y-5 | 800 ms grab3y-8 | 900 ms grab3y-12
+motion: grab settlement settlement: 100 ms grab0y-7 | 200 ms grab1y-3 | 300 ms grab2y0 | 400 ms grab3y0 | 500 ms grab3y-1 | 600 ms grab3y-2 | 700 ms grab3y-5 | 800 ms grab3y-8 | 900 ms grab3y-12
+exit 0

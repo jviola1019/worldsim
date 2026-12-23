@@ -1,0 +1,28 @@
+gl-diff against http://localhost:4197/, seed "epoch-gl-diff", viewport 1920x1080, Reduce motion on
+canvas: data-renderer "canvas"
+  canvas far: steps 220, tilePx 2.0, tier far, renderer canvas, overview repaints 365, dial "Year 0Frost"
+  canvas mid: steps 230, tilePx 8.0, tier mid, renderer canvas, overview repaints 365, dial "Year 0Frost"
+  canvas close: steps 240, tilePx 24.0, tier close, renderer canvas, overview repaints 365, dial "Year 0Frost"
+  canvas aurora: data-fx "fx.aurora"
+webgl: data-renderer "webgl"
+  webgl far: steps 220, tilePx 2.0, tier far, renderer webgl, overview repaints 365, dial "Year 0Frost"
+  webgl mid: steps 230, tilePx 8.0, tier mid, renderer webgl, overview repaints 365, dial "Year 0Frost"
+  webgl close: steps 240, tilePx 24.0, tier close, renderer webgl, overview repaints 365, dial "Year 0Frost"
+  webgl aurora: data-fx "fx.aurora"
+control: data-renderer "canvas"
+  control far: steps 220, tilePx 2.0, tier far, renderer canvas, overview repaints 365, dial "Year 0Frost"
+  control mid: steps 230, tilePx 8.0, tier mid, renderer canvas, overview repaints 365, dial "Year 0Frost"
+  control close: steps 240, tilePx 24.0, tier close, renderer canvas, overview repaints 365, dial "Year 0Frost"
+  control aurora: data-fx "fx.aurora"
+canvas vs webgl (the gate)
+  far    0.291 % of pixels differ by more than 8/255 (6041 of 2073600) PASS
+  mid    0.342 % of pixels differ by more than 8/255 (7101 of 2073600) PASS
+  close  0.140 % of pixels differ by more than 8/255 (2905 of 2073600) PASS
+  aurora 0.140 % of pixels differ by more than 8/255 (2905 of 2073600) PASS
+control: canvas vs canvas
+  far    0.000 % of pixels differ by more than 8/255 (0 of 2073600) info
+  mid    0.000 % of pixels differ by more than 8/255 (0 of 2073600) info
+  close  0.017 % of pixels differ by more than 8/255 (351 of 2073600) info
+  aurora 0.017 % of pixels differ by more than 8/255 (351 of 2073600) info
+all 4 shots at or under 0.5 %
+exit 0
