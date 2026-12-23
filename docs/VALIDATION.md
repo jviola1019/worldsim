@@ -2806,6 +2806,18 @@ working notes had labelled them with larger models by mistake. The review above 
   `index-OeM5sR1z.js` and `index-CEs5c4RY.css` have the same SHA-256 as the local build.
 - Live site, Chromium: 73 of 73 checks in two parts (`live-e2e-chromium-{a,c}.txt`). The 109-check phone and desktop part was not run live.
 - The mid budget was not re-measured: the host was at 26 to 46 % load with 1.7 GB free (STATUS 19).
+- CI on the docs commit `f587f32`: passed on `main`, the epoch branch and `r11-webgl-art`. On `round11` WebKit failed once,
+  181/182 (run 51456349440), and passed on the rerun of the same commit. Pages run 51458540465 deployed.
+
+**Two more checks that depended on the random world, fixed after the merge (tests only, on `r11-webgl-art`):**
+
+- "Feed scrolls as one list" (the `round11` failure). The world had 3 posts, which fit the panel (718/718), so nothing could
+  scroll. The check now shortens the panel when the posts fit. On a 2,600 px tall window the old check failed (1546/1546)
+  and the new one passed (866/200); that probe was not committed.
+- "Under Reduce motion the eruption is one still" failed once locally on WebKit, 108/109 (`final3-e2e-webkit-b.txt`). The
+  eruption was still; a nation's banner from the same moment ended during the samples. The check, and the plague check
+  beside it, now allow an effect to end but not to change or appear.
+- After both fixes the 109-check part passed on Chromium and WebKit (`final4-e2e-{chromium,webkit}-b.txt`).
 
 ### Not done
 - No real phone or tablet; touch behaviour is tested by script only.
