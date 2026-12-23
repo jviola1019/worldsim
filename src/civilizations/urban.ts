@@ -769,7 +769,8 @@ const FOOD_FIRST_CAP = new Set<number>([B.FIRE_STATION, B.POLICE_STATION, B.LIGH
  */
 export function rankCandidates<T extends { type: number; score: number; repair?: boolean; cond?: number }>(cands: T[], hungry: boolean, farmMet = false): T[] {
   const farmFloor = hungry ? Math.min(Infinity, ...cands.filter((c) => c.type === B.FARM && !c.repair).map((c) => c.score)) : Infinity;
-  // owner decision 2026-12-15 (floor repair): with the farm need met, a building about to collapse is repaired above the farms
+  // owner decision 2026-12-15 (floor repair): with the farm need met, the cap is lifted for a building about to collapse, so it
+  // competes on score. A farm scores 2 + 8 x deficit, so above a food deficit of about 6 % a farm still outranks the 2.5 repair.
   const floorRepair = (c: T) => farmMet && !!c.repair && (c.cond ?? 1) < BALANCE.condCollapse;
   const rank = (c: T) => farmFloor < Infinity && ((c.repair && !floorRepair(c)) || FOOD_FIRST_CAP.has(c.type)) ? Math.min(c.score, farmFloor - 1e-6) : c.score;
   return [...cands].sort((a, b) => rank(b) - rank(a) || a.type - b.type);

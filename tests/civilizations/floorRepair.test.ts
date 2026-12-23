@@ -1,8 +1,9 @@
 /**
  * Owner decision (B5, 2026-12-15, "Floor repair"): while a town is hungry, farms still come first, except that a repair
- * of a building about to collapse (condition below condCollapse) goes ahead once the town's farm need is met for the
- * year (a farm started this year by the planner). Otherwise the food cap holds exactly as before, and the new civic
- * types stay capped.
+ * of a building about to collapse (condition below condCollapse) may go ahead once the town's farm need is met for the
+ * year (a farm started this year by the planner). The cap is lifted and the repair competes on score, so it does not
+ * outrank the farms of a very hungry town. Otherwise the food cap holds exactly as before, and the new civic types stay
+ * capped.
  */
 import { describe, it, expect } from 'vitest';
 import { rankCandidates } from '../../src/civilizations/urban';
@@ -39,10 +40,16 @@ describe('floor repair: farmYear survives a save', () => {
 });
 
 describe('rankCandidates: floor repair (owner decision 2026-12-15)', () => {
-  it('a hungry town whose farm need is met repairs a building about to collapse above the farms', () => {
+  it('a hungry town whose farm need is met repairs a building about to collapse above lower-scored farms', () => {
     const cands: C[] = [...farms(), { type: REPAIR_TYPE, score: 2.5, repair: true, cond: BALANCE.condCollapse / 2 }];
     const ranked = rankCandidates(cands, true, true);
     expect(ranked[0].repair).toBe(true);
+  });
+
+  it('the lifted cap is not a promotion: a farm for a 20 % food deficit still outranks the repair', () => {
+    const farm = { type: B.FARM, score: 2 + 0.2 * 8 }; // the planner's farm score, 2 + 8 x deficit
+    const repair = { type: REPAIR_TYPE, score: BALANCE.repairScore, repair: true, cond: BALANCE.condCollapse / 2 };
+    expect(rankCandidates<C>([farm, repair], true, true)[0].type).toBe(B.FARM);
   });
 
   it('a hungry town with no farm started this year keeps the cap: farms first', () => {
