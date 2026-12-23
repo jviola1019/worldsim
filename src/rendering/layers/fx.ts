@@ -8,6 +8,7 @@ import type { Atlas } from '../atlas';
 import { TILE } from '../camera';
 import { fxFrame, stillKind, pallShowsSymbol, LOOP_FPS } from '../fxMotion';
 import { fxLayout, fxShadow, fillsRing, spreadOffset, TALL_FX, type Rect } from '../fxLayout';
+import { grabPhase, GRAB_STILL, handAnchorX, handAnchorY } from '../handPose';
 import type { DataSink, Layer, View } from './types';
 import { unitScaleOf } from './util';
 
@@ -39,6 +40,7 @@ export class FxLayer implements Layer {
     for (let k = fx.length - 1; k >= 0; k--) {
       const f = fx[k];
       if (reduce && f.then) collapseSequence(f); // Reduce motion: the sequence shows one still (its characteristic step)
+      if (reduce && f.kind === 'fx.grab' && f.t > GRAB_STILL) f.t = f.dur = GRAB_STILL; // a grab under Reduce motion is held still for 0.5 s
       const fresh = f.t >= f.dur;
       f.t -= view.dt;
       if (f.t <= 0) {
@@ -63,6 +65,11 @@ export class FxLayer implements Layer {
       const spr = atlas.get(f.kind);
       if (f.kind === 'fx.hand') {
         motion += this.drawHand(ctx, view, f.x, f.y, progress, f.sprite) + ';';
+        kinds.add(f.kind);
+        continue;
+      }
+      if (f.kind === 'fx.grab') {
+        motion += this.drawGrab(ctx, view, f.x, f.y, progress) + ';';
         kinds.add(f.kind);
         continue;
       }
@@ -169,7 +176,24 @@ export class FxLayer implements Layer {
     ctx.globalAlpha = p > 0.65 ? Math.max(0, 1 - (p - 0.65) / 0.35) : 1;
     atlas.draw(ctx, pose, gx, gy + handY * k, frame, undefined, false, false, k);
     ctx.restore();
-    return `hand${frame}y${Math.round(handY)}`;
+    const stage = p < 0.35 ? 0 : p < 0.65 ? 1 + frame : 4; // carry, the three opening frames, then open
+    return `hand${stage}y${Math.round(handY)}`;
+  }
+
+  /**
+   * God hand task 3: the grab on select. The fist closes onto the selected entity's top edge (grabPhase), then lifts and
+   * fades. Anchored with the hover's own rule (handAnchorX/Y, open pose), so no drawn cell covers the tile centre.
+   * Returns a motion signature for tests.
+   */
+  private drawGrab(ctx: CanvasRenderingContext2D, view: View, tx: number, ty: number, p: number): string {
+    const { atlas } = this;
+    const k = unitScaleOf(view);
+    const g = grabPhase(p, view.reduceMotion);
+    ctx.save();
+    ctx.globalAlpha = g.alpha;
+    atlas.draw(ctx, g.sprite, handAnchorX(tx), handAnchorY('open', ty, k, 0.6) + g.dy * k, g.frame, undefined, false, false, k);
+    ctx.restore();
+    return view.reduceMotion ? 'grab-still' : `grab${g.stage}y${Math.round(g.dy)}`;
   }
 }
 

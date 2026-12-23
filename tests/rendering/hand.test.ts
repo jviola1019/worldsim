@@ -9,6 +9,8 @@ import { ALL_SPRITES } from '../../src/rendering/art/index';
 import { HAND_SPRITES, HAND_MATERIALS } from '../../src/rendering/art/hand';
 import { PALETTE, outlineKeys, hexToRgb } from '../../src/rendering/art/palette';
 import { FxLayer } from '../../src/rendering/layers/fx';
+import { grabPhase, grabSpot, GRAB_SECONDS } from '../../src/rendering/handPose';
+import { addFx, type Sim } from '../../src/sim/context';
 import { encodeWorld, decodeWorld } from '../../src/persistence/serialize';
 import { Simulation } from '../../src/sim/simulation';
 import { makeSim } from '../helpers';
@@ -159,5 +161,132 @@ describe('god hand fix round 1 (task 1 review)', () => {
     expect(hand(0.5)).toEqual(['fx.hand.opening']);
     expect(hand(0.8)).toEqual(['fx.hand.open']);
     expect(hand(0.1).includes('fx.hand')).toBe(false);
+  });
+});
+
+// God hand task 3: the drop timeline, the grab on select, and the reduced-motion grab.
+describe('god hand task 3: drop, grab on select', () => {
+  const drop = (p: number) => {
+    const atlas = { has: () => true, get: () => undefined, draw: () => {} };
+    const layer = new FxLayer({} as never, atlas as never, () => {});
+    return (layer as unknown as { drawHand: (c: unknown, v: unknown, x: number, y: number, p: number, s: string) => string })
+      .drawHand({ save() {}, restore() {} }, { reduceMotion: false, cam: { zoom: 1 }, tier: 'far' }, 3, 3, p, 'ani.deer');
+  };
+
+  it('the drop signature runs carry (0), the three opening frames (1 to 3), then the open hand (4)', () => {
+    expect(drop(0.1)).toMatch(/^hand0y/);
+    expect(drop(0.4)).toMatch(/^hand1y/);
+    expect(drop(0.5)).toMatch(/^hand2y/);
+    expect(drop(0.55)).toMatch(/^hand3y/);
+    expect(drop(0.8)).toMatch(/^hand4y/);
+  });
+
+  it('the grab on select: a person, herd, settlement, army or band grabs; a tile, a nation or a religion does not', () => {
+    const sim = {
+      w: {
+        settlements: new Map([[7, { x: 4, y: 5 }]]),
+        herds: new Map([[2, { x: 6.5, y: 1.5 }]]),
+        bands: new Map([[3, { x: 2, y: 2 }]]),
+        armies: new Map(),
+      },
+    } as unknown as Simulation;
+    const at = (kind: string, id: number, tool = 'inspect') => grabSpot(sim, tool, { kind, id }, 9, 9);
+    expect(at('person', 1)).toEqual({ x: 9, y: 9 }); // no simple position: the tapped tile
+    expect(at('herd', 2)).toEqual({ x: 6.5, y: 1.5 });
+    expect(at('settlement', 7)).toEqual({ x: 4, y: 5 });
+    expect(at('band', 3)).toEqual({ x: 2, y: 2 });
+    expect(at('army', 99)).toEqual({ x: 9, y: 9 }); // gone: the tapped tile
+    expect(at('tile', 0)).toBeNull();
+    expect(at('civ', 1)).toBeNull();
+    expect(at('religion', 1)).toBeNull();
+    expect(grabSpot(sim, 'inspect', null, 9, 9)).toBeNull();
+  });
+
+  it('a tool in use never grabs: a tap uses the tool, a brush or a placing tool shows no grab', () => {
+    const sim = { w: { settlements: new Map(), herds: new Map(), bands: new Map(), armies: new Map() } } as unknown as Simulation;
+    expect(grabSpot(sim, 'spawn_human', { kind: 'person', id: 1 }, 9, 9)).toBeNull();
+    expect(grabSpot(sim, 'ocean', { kind: 'person', id: 1 }, 9, 9)).toBeNull();
+    expect(grabSpot(sim, 'inspect', { kind: 'person', id: 1 }, 9, 9)).toEqual({ x: 9, y: 9 });
+  });
+
+  it('the grab plays the opening sprite backward (fist last) and ends on the carry fist', () => {
+    const at = (p: number) => grabPhase(p, false);
+    expect([0.05, 0.2, 0.35].map((p) => [at(p).sprite, at(p).frame, at(p).stage])).toEqual([
+      ['fx.hand.opening', 2, 0],
+      ['fx.hand.opening', 1, 1],
+      ['fx.hand.opening', 0, 2],
+    ]);
+    expect(at(0.6)).toMatchObject({ sprite: 'fx.hand.carry', frame: 0, stage: 3 });
+  });
+
+  it('the grab dips onto the target while closing (lowest at the end of the closing frames) and then lifts and fades', () => {
+    expect(grabPhase(0, false).dy).toBe(-14); // above the target
+    expect(grabPhase(0.4, false).dy).toBeCloseTo(0, 9); // on the top edge
+    for (let p = 0.4; p < 1; p += 0.05) expect(grabPhase(p, false).dy).toBeLessThanOrEqual(0);
+    expect(grabPhase(0.9, false).dy).toBeLessThan(grabPhase(0.5, false).dy); // lifting moves up (more negative)
+    expect(grabPhase(0.95, false).alpha).toBeLessThan(grabPhase(0.5, false).alpha);
+  });
+
+  it('the selection pop scales 1 to 1.15 to 1 over the closing frames, and not under reduced motion', () => {
+    expect(grabPhase(0, false).pop).toBeCloseTo(1, 9);
+    expect(grabPhase(0.2, false).pop).toBeCloseTo(1.15, 9);
+    expect(grabPhase(0.4, false).pop).toBeCloseTo(1, 9);
+    expect(grabPhase(0.2, true).pop).toBe(1);
+  });
+
+  it('under reduced motion the grab is one still: the carry fist on the top edge', () => {
+    expect(grabPhase(0.2, true)).toMatchObject({ sprite: 'fx.hand.carry', frame: 0, stage: 3, dy: 0, alpha: 1, pop: 1 });
+  });
+
+  /** Runs the fx layer over a grab, one frame per step; returns each frame's motion signature. */
+  function runGrab(steps: number, dt: number, reduce: boolean, toggleAt = -1) {
+    const sets: Record<string, string> = {};
+    const atlas = { has: () => true, get: () => undefined, draw: () => {} };
+    const sim = { fx: [] as Sim['fx'], w: { settlements: new Map() } };
+    addFx(sim as unknown as Sim, 'fx.grab', 3, 3, GRAB_SECONDS);
+    const layer = new FxLayer(sim as unknown as Sim, atlas as never, (k: string, v: string) => { sets[k] = v; });
+    const motions: string[] = [];
+    let rm = reduce;
+    for (let i = 0; i < steps; i++) {
+      if (i === toggleAt) rm = !rm;
+      layer.draw({ save() {}, restore() {} } as unknown as CanvasRenderingContext2D, { dt, t: i * dt, reduceMotion: rm, cam: { zoom: 1 }, tier: 'far' } as never);
+      motions.push((sets.fxMotion ?? '').replace(/;$/, '')); // one effect per signature; strip the joiner
+    }
+    return { motions, left: sim.fx.length };
+  }
+
+  it('the grab draws the three closing frames, then the carry fist, and then ends', () => {
+    const { motions, left } = runGrab(14, 0.1, false);
+    const stages = motions.map((m) => (m.match(/grab(\d)y/) ?? [])[1]).filter(Boolean).map(Number);
+    const seen = stages.filter((s, i) => i === 0 || s !== stages[i - 1]);
+    expect(seen).toEqual([0, 1, 2, 3]);
+    expect(left).toBe(0);
+  });
+
+  it('reduced motion holds grab-still for 0.5 s, then the grab ends', () => {
+    const { motions, left } = runGrab(8, 0.1, true);
+    const shown = motions.filter((m) => m !== '');
+    expect(shown.length).toBeGreaterThanOrEqual(4);
+    expect(shown.length).toBeLessThanOrEqual(5);
+    expect(shown.every((m) => m === 'grab-still')).toBe(true);
+    expect(left).toBe(0);
+  });
+
+  it('toggling reduced motion mid-grab makes the next frame a still', () => {
+    const { motions } = runGrab(6, 0.05, false, 3);
+    expect(motions.slice(0, 3).every((m) => /grab\dy/.test(m))).toBe(true);
+    expect(motions[3]).toBe('grab-still');
+    expect(motions[4]).toBe('grab-still');
+  });
+
+  it('the grab changes no history: the same world with and without its fx.grab digests the same', () => {
+    const a = makeSim('hand-grab', 48, (c) => { c.settings.startCivs = 0; });
+    a.syncRng();
+    const b = new Simulation(decodeWorld(encodeWorld(a.w)));
+    const [x, y] = land(a);
+    addFx(a, 'fx.grab', x, y, GRAB_SECONDS);
+    a.runYears(5);
+    b.runYears(5);
+    expect(a.digest()).toBe(b.digest());
   });
 });

@@ -1,0 +1,115 @@
+
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/hand.test.ts (19 tests | 4 failed) 1060ms
+   ❯ god hand task 3: drop, grab on select (11)
+     × the grab dips onto the target while closing (lowest at the end of the closing frames) and then lifts and fades 20ms
+     × the grab draws the three closing frames, then the carry fist, and then ends 5ms
+     × reduced motion holds grab-still for 0.5 s, then the grab ends 1ms
+     × toggling reduced motion mid-grab makes the next frame a still 1ms
+ ❯ tests/rendering/hoverHand.test.ts (19 tests | 1 failed) 2525ms
+   ❯ god hand task 3: the brush colour, the grab, the press (6)
+     × a tap with a tap tool presses the finger for 150 ms (point frame 1, one row lower), then rests 16ms
+node.exe : 
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/hand.test.ts > god hand task 3: drop, grab on select > the grab dips onto the target while 
+closing (lowest at the end of the closing frames) and then lifts and fades
+AssertionError: expected -0 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ -0
+
+ ❯ tests/rendering/hand.test.ts:224:38
+    222|   it('the grab dips onto the target while closing (lowest at the end o…
+    223|     expect(grabPhase(0, false).dy).toBe(-14); // above the target
+    224|     expect(grabPhase(0.4, false).dy).toBe(0); // on the top edge
+       |                                      ^
+    225|     for (let p = 0.4; p < 1; p += 0.05) expect(grabPhase(p, false).dy)…
+    226|     expect(grabPhase(0.5, false).dy).toBeLessThan(grabPhase(0.9, false…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  tests/rendering/hand.test.ts > god hand task 3: drop, grab on select > the grab draws the three closing frames, 
+then the carry fist, and then ends
+TypeError: ctx.save is not a function
+ ❯ FxLayer.drawGrab src/rendering/layers/fx.ts:192:9
+    190|     const k = unitScaleOf(view);
+    191|     const g = grabPhase(p, view.reduceMotion);
+    192|     ctx.save();
+       |         ^
+    193|     ctx.globalAlpha = g.alpha;
+    194|     atlas.draw(ctx, g.sprite, handAnchorX(tx), handAnchorY('open', ty,…
+ ❯ FxLayer.draw src/rendering/layers/fx.ts:72:24
+ ❯ runGrab tests/rendering/hand.test.ts:252:13
+ ❯ tests/rendering/hand.test.ts:259:31
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  tests/rendering/hand.test.ts > god hand task 3: drop, grab on select > reduced motion holds grab-still for 0.5 
+s, then the grab ends
+TypeError: ctx.save is not a function
+ ❯ FxLayer.drawGrab src/rendering/layers/fx.ts:192:9
+    190|     const k = unitScaleOf(view);
+    191|     const g = grabPhase(p, view.reduceMotion);
+    192|     ctx.save();
+       |         ^
+    193|     ctx.globalAlpha = g.alpha;
+    194|     atlas.draw(ctx, g.sprite, handAnchorX(tx), handAnchorY('open', ty,…
+ ❯ FxLayer.draw src/rendering/layers/fx.ts:72:24
+ ❯ runGrab tests/rendering/hand.test.ts:252:13
+ ❯ tests/rendering/hand.test.ts:267:31
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  tests/rendering/hand.test.ts > god hand task 3: drop, grab on select > toggling reduced motion mid-grab makes 
+the next frame a still
+TypeError: ctx.save is not a function
+ ❯ FxLayer.drawGrab src/rendering/layers/fx.ts:192:9
+    190|     const k = unitScaleOf(view);
+    191|     const g = grabPhase(p, view.reduceMotion);
+    192|     ctx.save();
+       |         ^
+    193|     ctx.globalAlpha = g.alpha;
+    194|     atlas.draw(ctx, g.sprite, handAnchorX(tx), handAnchorY('open', ty,…
+ ❯ FxLayer.draw src/rendering/layers/fx.ts:72:24
+ ❯ runGrab tests/rendering/hand.test.ts:252:13
+ ❯ tests/rendering/hand.test.ts:276:25
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  tests/rendering/hoverHand.test.ts > god hand task 3: the brush colour, the grab, the press > a tap with a tap 
+tool presses the finger for 150 ms (point frame 1, one row lower), then rests
+AssertionError: expected 33 to be 32 // Object.is equality
+
+- Expected
++ Received
+
+- 32
++ 33
+
+ ❯ tests/rendering/hoverHand.test.ts:262:19
+    260|     expect(frames).toEqual([1, 1, 1, 0, 0]); // 3 frames of 50 ms: 150…
+    261|     expect(ys[0] - rest[2]).toBe(1); // one row lower at 1 scale
+    262|     expect(ys[3]).toBe(rest[2]);
+       |                   ^
+    263|   });
+    264|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  2 failed | 2 passed (4)
+      Tests  5 failed | 54 passed (59)
+   Start at  14:47:28
+   Duration  4.94s (tests 35%, import 32%, transform 30%, worker 3%)
+

@@ -1,0 +1,80 @@
+
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/hand.test.ts (19 tests | 3 failed) 1009ms
+   ❯ god hand task 3: drop, grab on select (11)
+     × the grab dips onto the target while closing (lowest at the end of the closing frames) and then lifts and fades 16ms
+     × reduced motion holds grab-still for 0.5 s, then the grab ends 2ms
+     × toggling reduced motion mid-grab makes the next frame a still 3ms
+node.exe : 
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/hand.test.ts > god hand task 3: drop, grab on select > the grab dips onto the target while 
+closing (lowest at the end of the closing frames) and then lifts and fades
+AssertionError: expected -0 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ -0
+
+ ❯ tests/rendering/hand.test.ts:224:38
+    222|   it('the grab dips onto the target while closing (lowest at the end o…
+    223|     expect(grabPhase(0, false).dy).toBe(-14); // above the target
+    224|     expect(grabPhase(0.4, false).dy).toBe(0); // on the top edge
+       |                                      ^
+    225|     for (let p = 0.4; p < 1; p += 0.05) expect(grabPhase(p, false).dy)…
+    226|     expect(grabPhase(0.5, false).dy).toBeLessThan(grabPhase(0.9, false…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/rendering/hand.test.ts > god hand task 3: drop, grab on select > reduced motion holds grab-still for 0.5 
+s, then the grab ends
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/rendering/hand.test.ts:271:52
+    269|     expect(shown.length).toBeGreaterThanOrEqual(4);
+    270|     expect(shown.length).toBeLessThanOrEqual(5);
+    271|     expect(shown.every((m) => m === 'grab-still')).toBe(true);
+       |                                                    ^
+    272|     expect(left).toBe(0);
+    273|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/rendering/hand.test.ts > god hand task 3: drop, grab on select > toggling reduced motion mid-grab makes 
+the next frame a still
+AssertionError: expected 'grab-still;' to be 'grab-still' // Object.is equality
+
+Expected: "grab-still"
+Received: "grab-still;"
+
+ ❯ tests/rendering/hand.test.ts:278:24
+    276|     const { motions } = runGrab(6, 0.05, false, 3);
+    277|     expect(motions.slice(0, 3).every((m) => /grab\dy/.test(m))).toBe(t…
+    278|     expect(motions[3]).toBe('grab-still');
+       |                        ^
+    279|     expect(motions[4]).toBe('grab-still');
+    280|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  3 failed | 56 passed (59)
+   Start at  14:47:46
+   Duration  4.14s (tests 36%, import 35%, transform 28%, worker 1%)
+

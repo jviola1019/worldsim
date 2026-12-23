@@ -1,0 +1,300 @@
+
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/hand.test.ts (19 tests | 10 failed) 1115ms
+   ❯ god hand task 3: drop, grab on select (11)
+     × the drop signature runs carry (0), the three opening frames (1 to 3), then the open hand (4) 17ms
+     × the grab on select: a person, herd, settlement, army or band grabs; a tile, a nation or a religion does not 3ms
+     × a tool in use never grabs: a tap uses the tool, a brush or a placing tool shows no grab 1ms
+     × the grab plays the opening sprite backward (fist last) and ends on the carry fist 1ms
+     × the grab dips onto the target while closing (lowest at the end of the closing frames) and then lifts and fades 1ms
+     × the selection pop scales 1 to 1.15 to 1 over the closing frames, and not under reduced motion 1ms
+     × under reduced motion the grab is one still: the carry fist on the top edge 1ms
+     × the grab draws the three closing frames, then the carry fist, and then ends 12ms
+     × reduced motion holds grab-still for 0.5 s, then the grab ends 2ms
+     × toggling reduced motion mid-grab makes the next frame a still 3ms
+ ❯ tests/rendering/hoverHand.test.ts (19 tests | 5 failed) 2455ms
+   ❯ hover hand rules (3)
+     × the brush ring follows the tool on a switch: brush size for brushes, 0.6 otherwise, hidden for placing tools and inspect 24ms
+   ❯ god hand task 3: the brush colour, the grab, the press (6)
+     × a destructive tool shows the red ring from the same rule on a tool switch and on hover 2ms
+     × while a grab plays within 2 tiles of the pointer, the hover hand is not drawn; farther away it is 5ms
+     × a tap with a tap tool presses the finger for 150 ms (point frame 1, one row lower), then rests 1ms
+     × the selection outline pops 1 to 1.15 to 1 while the grab that selected it closes, and not under reduced motion 2ms
+node.exe : 
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯ Failed Tests 15 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/hand.test.ts > god hand task 3: drop, grab on select > the drop signature runs carry (0), the 
+three opening frames (1 to 3), then the open hand (4)
+AssertionError: expected 'hand0y-10' to match /^hand1y/
+
+- Expected:
+/^hand1y/
+
++ Received:
+"hand0y-10"
+
+ ❯ tests/rendering/hand.test.ts:178:23
+    176|   it('the drop signature runs carry (0), the three opening frames (1 t…
+    177|     expect(drop(0.1)).toMatch(/^hand0y/);
+    178|     expect(drop(0.4)).toMatch(/^hand1y/);
+       |                       ^
+    179|     expect(drop(0.5)).toMatch(/^hand2y/);
+    180|     expect(drop(0.55)).toMatch(/^hand3y/);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/15]⎯
+
+ FAIL  tests/rendering/hand.test.ts > god hand task 3: drop, grab on select > the grab on select: a person, herd, 
+settlement, army or band grabs; a tile, a nation or a religion does not
+TypeError: grabSpot is not a function
+ ❯ at tests/rendering/hand.test.ts:193:64
+    191|       },
+    192|     } as unknown as Simulation;
+    193|     const at = (kind: string, id: number, tool = 'inspect') => grabSpo…
+       |                                                                ^
+    194|     expect(at('person', 1)).toEqual({ x: 9, y: 9 }); // no simple posi…
+    195|     expect(at('herd', 2)).toEqual({ x: 6.5, y: 1.5 });
+ ❯ tests/rendering/hand.test.ts:194:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/15]⎯
+
+ FAIL  tests/rendering/hand.test.ts > god hand task 3: drop, grab on select > a tool in use never grabs: a tap uses 
+the tool, a brush or a placing tool shows no grab
+TypeError: grabSpot is not a function
+ ❯ tests/rendering/hand.test.ts:207:12
+    205|   it('a tool in use never grabs: a tap uses the tool, a brush or a pla…
+    206|     const sim = { w: { settlements: new Map(), herds: new Map(), bands…
+    207|     expect(grabSpot(sim, 'spawn_human', { kind: 'person', id: 1 }, 9, …
+       |            ^
+    208|     expect(grabSpot(sim, 'ocean', { kind: 'person', id: 1 }, 9, 9)).to…
+    209|     expect(grabSpot(sim, 'inspect', { kind: 'person', id: 1 }, 9, 9)).…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/15]⎯
+
+ FAIL  tests/rendering/hand.test.ts > god hand task 3: drop, grab on select > the grab plays the opening sprite 
+backward (fist last) and ends on the carry fist
+TypeError: grabPhase is not a function
+ ❯ at tests/rendering/hand.test.ts:213:31
+    211|
+    212|   it('the grab plays the opening sprite backward (fist last) and ends …
+    213|     const at = (p: number) => grabPhase(p, false);
+       |                               ^
+    214|     expect([0.05, 0.2, 0.35].map((p) => [at(p).sprite, at(p).frame, at…
+    215|       ['fx.hand.opening', 2, 0],
+ ❯ tests/rendering/hand.test.ts:214:42
+ ❯ tests/rendering/hand.test.ts:214:30
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/15]⎯
+
+ FAIL  tests/rendering/hand.test.ts > god hand task 3: drop, grab on select > the grab dips onto the target while 
+closing (lowest at the end of the closing frames) and then lifts and fades
+TypeError: grabPhase is not a function
+ ❯ tests/rendering/hand.test.ts:223:12
+    221|
+    222|   it('the grab dips onto the target while closing (lowest at the end o…
+    223|     expect(grabPhase(0, false).dy).toBe(-14); // above the target
+       |            ^
+    224|     expect(grabPhase(0.4, false).dy).toBe(0); // on the top edge
+    225|     for (let p = 0.4; p < 1; p += 0.05) expect(grabPhase(p, false).dy)…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/15]⎯
+
+ FAIL  tests/rendering/hand.test.ts > god hand task 3: drop, grab on select > the selection pop scales 1 to 1.15 to 1 
+over the closing frames, and not under reduced motion
+TypeError: grabPhase is not a function
+ ❯ tests/rendering/hand.test.ts:231:12
+    229|
+    230|   it('the selection pop scales 1 to 1.15 to 1 over the closing frames,…
+    231|     expect(grabPhase(0, false).pop).toBeCloseTo(1, 9);
+       |            ^
+    232|     expect(grabPhase(0.2, false).pop).toBeCloseTo(1.15, 9);
+    233|     expect(grabPhase(0.4, false).pop).toBeCloseTo(1, 9);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/15]⎯
+
+ FAIL  tests/rendering/hand.test.ts > god hand task 3: drop, grab on select > under reduced motion the grab is one 
+still: the carry fist on the top edge
+TypeError: grabPhase is not a function
+ ❯ tests/rendering/hand.test.ts:238:12
+    236|
+    237|   it('under reduced motion the grab is one still: the carry fist on th…
+    238|     expect(grabPhase(0.2, true)).toMatchObject({ sprite: 'fx.hand.carr…
+       |            ^
+    239|   });
+    240|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/15]⎯
+
+ FAIL  tests/rendering/hand.test.ts > god hand task 3: drop, grab on select > the grab draws the three closing frames, 
+then the carry fist, and then ends
+AssertionError: expected [] to deeply equal [ +0, 1, 2, 3 ]
+
+- Expected
++ Received
+
+- [
+-   0,
+-   1,
+-   2,
+-   3,
+- ]
++ []
+
+ ❯ tests/rendering/hand.test.ts:262:18
+    260|     const stages = motions.map((m) => (m.match(/grab(\d)y/) ?? [])[1])…
+    261|     const seen = stages.filter((s, i) => i === 0 || s !== stages[i - 1…
+    262|     expect(seen).toEqual([0, 1, 2, 3]);
+       |                  ^
+    263|     expect(left).toBe(0);
+    264|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/15]⎯
+
+ FAIL  tests/rendering/hand.test.ts > god hand task 3: drop, grab on select > reduced motion holds grab-still for 0.5 
+s, then the grab ends
+AssertionError: expected 8 to be less than or equal to 5
+ ❯ tests/rendering/hand.test.ts:270:26
+    268|     const shown = motions.filter((m) => m !== '');
+    269|     expect(shown.length).toBeGreaterThanOrEqual(4);
+    270|     expect(shown.length).toBeLessThanOrEqual(5);
+       |                          ^
+    271|     expect(shown.every((m) => m === 'grab-still')).toBe(true);
+    272|     expect(left).toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/15]⎯
+
+ FAIL  tests/rendering/hand.test.ts > god hand task 3: drop, grab on select > toggling reduced motion mid-grab makes 
+the next frame a still
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+
+ ❯ tests/rendering/hand.test.ts:277:65
+    275|   it('toggling reduced motion mid-grab makes the next frame a still', …
+    276|     const { motions } = runGrab(6, 0.05, false, 3);
+    277|     expect(motions.slice(0, 3).every((m) => /grab\dy/.test(m))).toBe(t…
+       |                                                                 ^
+    278|     expect(motions[3]).toBe('grab-still');
+    279|     expect(motions[4]).toBe('grab-still');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/15]⎯
+
+ FAIL  tests/rendering/hoverHand.test.ts > hover hand rules > the brush ring follows the tool on a switch: brush size 
+for brushes, 0.6 otherwise, hidden for placing tools and inspect
+AssertionError: expected { r: 5, visible: true } to deeply equal { r: 5, visible: true, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "color": "#5fd0c4",
+    "r": 5,
+    "visible": true,
+  }
+
+ ❯ tests/rendering/hoverHand.test.ts:102:42
+    100|     const tap = POWERS.find((p) => !isPlacingPower(p.id) && p.kind ===…
+    101|     const placing = POWERS.find((p) => isPlacingPower(p.id))!.id;
+    102|     expect(brushRingFor(brush, 5, true)).toEqual({ r: 5, visible: true…
+       |                                          ^
+    103|     expect(brushRingFor(tap, 5, true)).toEqual({ r: 0.6, visible: true…
+    104|     expect(brushRingFor(placing, 5, true)).toEqual({ r: 0.6, visible: …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/15]⎯
+
+ FAIL  tests/rendering/hoverHand.test.ts > god hand task 3: the brush colour, the grab, the press > a destructive tool 
+shows the red ring from the same rule on a tool switch and on hover
+AssertionError: expected undefined to be '#e2654e' // Object.is equality
+
+- Expected:
+"#e2654e"
+
++ Received:
+ Test Files  2 failed | 1 passed (3)
+      Tests  15 failed | 30 passed (45)
+   Start at  14:46:33
+   Duration  5.03s (tests 37%, transform 32%, import 30%, worker 1%)
+
+undefined
+
+ ❯ tests/rendering/hoverHand.test.ts:202:54
+    200|   it('a destructive tool shows the red ring from the same rule on a to…
+    201|     const destructive = POWERS.find((p) => p.destructive && p.kind ===…
+    202|     expect(brushRingFor(destructive, 3, true).color).toBe(DESTRUCTIVE);
+       |                                                      ^
+    203|     expect(brushRingFor(destructive, 3, false).color).toBe(DESTRUCTIVE…
+    204|     expect(brushRingFor(null, 3, true).color).toBe(TEAL);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/15]⎯
+
+ FAIL  tests/rendering/hoverHand.test.ts > god hand task 3: the brush colour, the grab, the press > while a grab plays 
+within 2 tiles of the pointer, the hover hand is not drawn; farther away it is
+AssertionError: expected [ [ 'fx.hand.open', 36, 33, 1 ] ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   [
++     "fx.hand.open",
++     36,
++     33,
++     1,
++   ],
++ ]
+
+ ❯ tests/rendering/hoverHand.test.ts:239:24
+    237|     near.layer.hand = { x: 4, y: 4, visible: true, label: '', pose: 'o…
+    238|     near.drawHand(near.view(0.1));
+    239|     expect(near.draws).toEqual([]);
+       |                        ^
+    240|     const far = marks([{ kind: 'fx.grab', x: 9, y: 9, t: 0.5, dur: 0.9…
+    241|     far.layer.hand = { x: 4, y: 4, visible: true, label: '', pose: 'op…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/15]⎯
+
+ FAIL  tests/rendering/hoverHand.test.ts > god hand task 3: the brush colour, the grab, the press > a tap with a tap 
+tool presses the finger for 150 ms (point frame 1, one row lower), then rests
+AssertionError: expected undefined to be 0.15 // Object.is equality
+
+- Expected:
+0.15
+
++ Received:
+undefined
+
+ ❯ tests/rendering/hoverHand.test.ts:247:27
+    245|
+    246|   it('a tap with a tap tool presses the finger for 150 ms (point frame…
+    247|     expect(PRESS_SECONDS).toBe(0.15);
+       |                           ^
+    248|     const h = marks([]);
+    249|     h.layer.hand = { x: 4, y: 4, visible: true, label: '', pose: 'poin…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/15]⎯
+
+ FAIL  tests/rendering/hoverHand.test.ts > god hand task 3: the brush colour, the grab, the press > the selection 
+outline pops 1 to 1.15 to 1 while the grab that selected it closes, and not under reduced motion
+AssertionError: expected 1 to be close to 1.15, received difference is 0.1499999999999999, but expected 5e-10
+ ❯ tests/rendering/hoverHand.test.ts:288:43
+    286|     const base = radius([], false);
+    287|     const at = (p: number) => [{ kind: 'fx.grab', x: 5, y: 5, t: 0.9 *…
+    288|     expect(radius(at(0.2), false) / base).toBeCloseTo(1.15, 9);
+       |                                           ^
+    289|     expect(radius(at(0.2), true) / base).toBeCloseTo(1, 9);
+    290|     expect(grabPhase(0.2, false).pop).toBeCloseTo(1.15, 9);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/15]⎯
+

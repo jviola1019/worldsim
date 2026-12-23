@@ -1,0 +1,41 @@
+
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/hand.test.ts (19 tests | 1 failed) 1271ms
+   ❯ god hand task 3: drop, grab on select (11)
+     × the grab dips onto the target while closing (lowest at the end of the closing frames) and then lifts and fades 19ms
+node.exe : 
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/hand.test.ts > god hand task 3: drop, grab on select > the grab dips onto the target while 
+closing (lowest at the end of the closing frames) and then lifts and fades
+AssertionError: expected -0 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ -0
+
+ ❯ tests/rendering/hand.test.ts:224:38
+    222|   it('the grab dips onto the target while closing (lowest at the end o…
+    223|     expect(grabPhase(0, false).dy).toBe(-14); // above the target
+    224|     expect(grabPhase(0.4, false).dy).toBe(0); // on the top edge
+       |                                      ^
+    225|     for (let p = 0.4; p < 1; p += 0.05) expect(grabPhase(p, false).dy)…
+    226|     expect(grabPhase(0.5, false).dy).toBeLessThan(grabPhase(0.9, false…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  1 failed | 58 passed (59)
+   Start at  14:48:01
+   Duration  5.56s (tests 38%, import 32%, transform 29%, worker 1%)
+

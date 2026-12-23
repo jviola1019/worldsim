@@ -21,6 +21,7 @@ import { StatsPanel } from '../panels/StatsPanel';
 import { LawsPanel } from '../panels/LawsPanel';
 import { MenuPanel } from '../panels/MenuPanel';
 import { favoritePosition } from '../../sim/favorites';
+import { addFx } from '../../sim/context';
 import type { Favorite } from '../../sim/types';
 import { OverlayPanel } from '../panels/OverlayPanel';
 import { CivListPanel } from '../panels/CivListPanel';
@@ -37,7 +38,7 @@ import { savePrefs } from '../screens/SettingsScreen';
 import { BUDGET_MS, QualityGuard, deviceClass, shouldTick } from '../../rendering/quality';
 import { DEFAULT_PERSON, handLabel, nextOneAfterTap, showsPersonPicker } from './founders';
 import type { PersonChoice } from '../../population/bands';
-import { brushRingFor, handFor, hoverHand } from '../../rendering/handPose';
+import { brushRingFor, GRAB_SECONDS, grabSpot, handFor, hoverHand, PRESS_SECONDS } from '../../rendering/handPose';
 
 export type Sheet = 'none' | 'inspect' | 'history' | 'stats' | 'laws' | 'menu' | 'overlays' | 'civs' | 'feed';
 
@@ -147,6 +148,9 @@ export function Game({ sim, prefs, exit, replaceSim }: { sim: Simulation; prefs:
       const sel: Selection | null = pid !== null ? { kind: 'person', id: pid } : pickEntity(sim, tx, ty);
       setSelection(sel);
       r.selection = sel && sel.kind !== 'tile' && sel.kind !== 'civ' ? { kind: sel.kind, id: sel.id } : null;
+      // god hand task 3: with no tool in use, the hand grabs what the tap selects (rendering only; never saved)
+      const g = grabSpot(sim, stateRef.current.tool, sel, tx, ty);
+      if (g) addFx(sim, 'fx.grab', g.x, g.y, GRAB_SECONDS);
       if (sel) {
         setSheet('inspect');
         if (sel.kind === 'civ') r.overlay.focusCiv = sel.id;
@@ -177,8 +181,10 @@ export function Game({ sim, prefs, exit, replaceSim }: { sim: Simulation; prefs:
       },
       onTap: (sx, sy) => {
         const p = POWER_BY_ID[stateRef.current.tool];
-        if (p && p.kind === 'tap') applyAt(sx, sy);
-        else selectAt(sx, sy);
+        if (p && p.kind === 'tap') {
+          applyAt(sx, sy);
+          r.handPress = PRESS_SECONDS; // the finger presses on the hover hand (mouse only: touch shows none)
+        } else selectAt(sx, sy);
       },
       onLongPress: (sx, sy) => selectAt(sx, sy),
       onPaint: (sx, sy, first) => {
@@ -201,11 +207,10 @@ export function Game({ sim, prefs, exit, replaceSim }: { sim: Simulation; prefs:
         else endStroke(sim, stateRef.current.tool);
       },
       onHover: (sx, sy, visible, fine = false) => {
-        const p = POWER_BY_ID[stateRef.current.tool];
         const [tx, ty] = r.cam.screenToTile(sx, sy);
         // the ring's radius and visibility: one rule shared with a tool switch (handPose.ts brushRingFor)
         const ring = brushRingFor(stateRef.current.tool, stateRef.current.brushSize, visible);
-        r.brush = { x: tx, y: ty, r: ring.r, color: p?.destructive ? '#e2654e' : '#5fd0c4', visible: ring.visible };
+        r.brush = { x: tx, y: ty, r: ring.r, color: ring.color, visible: ring.visible };
         // god hand task 2: every tool shows the hand on a mouse (touch never does); the pose and ring are the tool's
         const hh = hoverHand(stateRef.current.tool, stateRef.current.brushSize, visible, fine);
         r.hand = { x: tx, y: ty, visible: hh.visible, label: r.hand.label, pose: hh.pose, ring: hh.ring };
@@ -368,6 +373,7 @@ export function Game({ sim, prefs, exit, replaceSim }: { sim: Simulation; prefs:
       r.hand.ring = hh.ring;
       const ring = brushRingFor(id, stateRef.current.brushSize, r.hand.visible);
       r.brush.r = ring.r;
+      r.brush.color = ring.color;
       r.brush.visible = ring.visible;
     }
   };

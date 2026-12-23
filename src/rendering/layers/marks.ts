@@ -11,7 +11,7 @@ import { sickMarkerY } from '../fxLayout';
 import type { DataSink, Layer, View } from './types';
 import { unitScaleOf } from './util';
 import { drawSilhouette, silhouetteBand, SILHOUETTE_OUTLINE } from '../silhouette';
-import { HAND_SPRITE, handAnchorX, handAnchorY, type HandPose } from '../handPose';
+import { HAND_SPRITE, grabPhase, handAnchorX, handAnchorY, type HandPose } from '../handPose';
 
 export interface Brush {
   x: number;
@@ -27,6 +27,8 @@ export class MarksLayer implements Layer {
   brush: Brush = { x: 0, y: 0, r: 1, color: '#5fd0c4', visible: false };
   /** label: founders, the text beside the hand ("next: woman, young adult"); '' draws none. pose: the tool's hand (handPose.ts). */
   hand: { x: number; y: number; visible: boolean; label: string; pose: HandPose; ring: number } = { x: 0, y: 0, visible: false, label: '', pose: 'open', ring: 0.6 };
+  /** Seconds left of the finger press on the hover hand (set by a tap with a tap tool; render clock). */
+  press = 0;
 
   constructor(public sim: Sim, public atlas: Atlas, private set: DataSink) {}
 
@@ -133,13 +135,22 @@ export class MarksLayer implements Layer {
     }
     if (x < 0) return;
     const z = view.cam.zoom;
+    const pop = this.grabPop(x, y, view.reduceMotion);
     ctx.strokeStyle = '#5fd0c4';
     ctx.setLineDash([3 / z * 2, 2 / z * 2]);
     ctx.lineWidth = 1.5 / z;
     ctx.beginPath();
-    ctx.ellipse(x * TILE, y * TILE, r * TILE, r * TILE * 0.8, 0, 0, Math.PI * 2);
+    ctx.ellipse(x * TILE, y * TILE, r * TILE * pop, r * TILE * 0.8 * pop, 0, 0, Math.PI * 2);
     ctx.stroke();
     ctx.setLineDash([]);
+  }
+
+  /** The selection pop (task 3): the outline scales 1 to 1.15 to 1 while the grab that selected it closes. */
+  private grabPop(x: number, y: number, reduce: boolean): number {
+    for (const f of this.sim.fx) {
+      if (f.kind === 'fx.grab' && Math.abs(f.x - x) <= 0.5 && Math.abs(f.y - y) <= 0.5) return grabPhase(1 - f.t / f.dur, reduce).pop;
+    }
+    return 1;
   }
 
   private drawBrush(ctx: CanvasRenderingContext2D, view: View): void {
@@ -161,20 +172,23 @@ export class MarksLayer implements Layer {
    */
   private drawHoverHand(ctx: CanvasRenderingContext2D, view: View): void {
     const h = this.hand;
-    // while a drop plays near the pointer, only the dropping hand is drawn (two hands at once read as clutter)
-    const dropping = this.sim.fx.some((f) => f.kind === 'fx.hand' && Math.abs(f.x - h.x) <= 2 && Math.abs(f.y - h.y) <= 2);
+    // while a drop or a grab plays near the pointer, only that hand is drawn (two hands at once read as clutter)
+    const dropping = this.sim.fx.some((f) => (f.kind === 'fx.hand' || f.kind === 'fx.grab') && Math.abs(f.x - h.x) <= 2 && Math.abs(f.y - h.y) <= 2);
     this.set('hand', h.visible ? 'on' : 'off');
     this.set('handPose', h.pose);
+    const pressing = !view.reduceMotion && this.press > 0; // the finger press: 150 ms, no press under Reduce motion
+    if (this.press > 0) this.press = Math.max(0, this.press - view.dt);
     if (!h.visible || dropping) return;
     const k = unitScaleOf(view);
     const still = view.reduceMotion;
     const bob = still ? 0 : Math.round(Math.sin(4 * Math.PI * view.t)) * k; // 1 px at about 2 Hz, scaled with the hand
     const flex = !still && view.t % 4 < 0.3 ? 1 : 0; // the finger flex: frame 1 for 0.3 s every 4 s
     const X = handAnchorX(h.x);
-    const Y = handAnchorY(h.pose, h.y, k, h.ring) + bob;
+    // a press is the point's frame 1, one row lower (the anchor's worst bob, so the tile centre stays clear)
+    const Y = handAnchorY(h.pose, h.y, k, h.ring) + bob + (pressing ? k : 0);
     ctx.save();
     ctx.globalAlpha = 0.8;
-    this.atlas.draw(ctx, HAND_SPRITE[h.pose], X, Y, flex, undefined, false, false, k);
+    this.atlas.draw(ctx, HAND_SPRITE[h.pose], X, Y, pressing ? 1 : flex, undefined, false, false, k);
     ctx.restore();
     if (h.label) this.drawHandLabel(ctx, k, X, Y, h.label);
   }

@@ -5,7 +5,8 @@
  */
 import { describe, it, expect } from 'vitest';
 import { TILE } from '../../src/rendering/camera';
-import { brushRingFor, handAnchorX, handAnchorY, handFor, hoverHand, HAND_SPRITE, type HandPose } from '../../src/rendering/handPose';
+import { brushRingFor, grabPhase, handAnchorX, handAnchorY, handFor, hoverHand, HAND_SPRITE, PRESS_SECONDS, type HandPose } from '../../src/rendering/handPose';
+import type { VisualFx } from '../../src/sim/context';
 import { HAND_SPRITES } from '../../src/rendering/art/hand';
 import { MarksLayer } from '../../src/rendering/layers/marks';
 import { POWERS, isPlacingPower } from '../../src/powers/powers';
@@ -13,14 +14,21 @@ import { POWERS, isPlacingPower } from '../../src/powers/powers';
 const POSES: HandPose[] = ['open', 'carry', 'point', 'palm'];
 const TILES: [number, number][] = [[0, 0], [5, 7], [40, 20]];
 const SCALES = [1, 0.5, 0.2];
+const TEAL = '#5fd0c4';
+const DESTRUCTIVE = '#e2654e';
 const RINGS = [0.6, 1, 3];
 const TRANSPARENT = new Set(['.']); // '¤' is the see-through cast (drawn at KEY_ALPHA): it counts
 
 /** Every opaque cell of a pose, over all its frames (the soft cast counts), as sprite pixels [x, y]. */
 function opaqueCells(pose: HandPose): [number, number][] {
+  return opaqueIn(HAND_SPRITES[HAND_SPRITE[pose]].frames);
+}
+
+/** The opaque cells of the given frames (task 3: the grab sprites). */
+function opaqueIn(frames: string[][]): [number, number][] {
   const seen = new Set<string>();
   const out: [number, number][] = [];
-  for (const frame of HAND_SPRITES[HAND_SPRITE[pose]].frames) {
+  for (const frame of frames) {
     frame.forEach((row, y) => [...row].forEach((c, x) => {
       const k = `${x},${y}`;
       if (!TRANSPARENT.has(c) && !seen.has(k)) { seen.add(k); out.push([x, y]); }
@@ -91,11 +99,11 @@ describe('hover hand rules', () => {
     const brush = POWERS.find((p) => !isPlacingPower(p.id) && p.kind === 'brush')!.id;
     const tap = POWERS.find((p) => !isPlacingPower(p.id) && p.kind === 'tap')!.id;
     const placing = POWERS.find((p) => isPlacingPower(p.id))!.id;
-    expect(brushRingFor(brush, 5, true)).toEqual({ r: 5, visible: true });
-    expect(brushRingFor(tap, 5, true)).toEqual({ r: 0.6, visible: true });
-    expect(brushRingFor(placing, 5, true)).toEqual({ r: 0.6, visible: false });
-    expect(brushRingFor(null, 5, true)).toEqual({ r: 0.6, visible: false });
-    expect(brushRingFor('inspect', 5, true)).toEqual({ r: 0.6, visible: false });
+    expect(brushRingFor(brush, 5, true)).toEqual({ r: 5, visible: true, color: TEAL });
+    expect(brushRingFor(tap, 5, true)).toEqual({ r: 0.6, visible: true, color: TEAL });
+    expect(brushRingFor(placing, 5, true)).toEqual({ r: 0.6, visible: false, color: TEAL });
+    expect(brushRingFor(null, 5, true)).toEqual({ r: 0.6, visible: false, color: TEAL });
+    expect(brushRingFor('inspect', 5, true)).toEqual({ r: 0.6, visible: false, color: TEAL });
     expect(brushRingFor(brush, 5, false).visible).toBe(false); // no pointer over the map, no ring
   });
 
@@ -185,5 +193,101 @@ describe('hover hand drawing', () => {
     for (const m of stubs) (h.layer as unknown as Record<string, unknown>)[m] = () => { order.push(m); };
     (h.layer as unknown as MarksInternals).draw({}, h.view(0.1));
     expect(order.indexOf('drawHoverHand')).toBeLessThan(order.indexOf('drawBrush'));
+  });
+});
+
+describe('god hand task 3: the brush colour, the grab, the press', () => {
+  it('a destructive tool shows the red ring from the same rule on a tool switch and on hover', () => {
+    const destructive = POWERS.find((p) => p.destructive && p.kind === 'brush')!.id;
+    expect(brushRingFor(destructive, 3, true).color).toBe(DESTRUCTIVE);
+    expect(brushRingFor(destructive, 3, false).color).toBe(DESTRUCTIVE);
+    expect(brushRingFor(null, 3, true).color).toBe(TEAL);
+    expect(brushRingFor('spawn_human', 3, true).color).toBe(TEAL);
+  });
+
+  it('the grab hand keeps every drawn cell off the target tile centre, at its lowest point and at every bob', () => {
+    for (const sprite of ['fx.hand.opening', 'fx.hand.carry'] as const) {
+      const cells = opaqueIn(HAND_SPRITES[sprite].frames);
+      for (const [tx, ty] of TILES) for (const k of SCALES) for (const r of RINGS) for (const b of [-k, 0, k]) {
+        const X = handAnchorX(tx);
+        const Y = handAnchorY('open', ty, k, r) + b;
+        const cx = tx * TILE + TILE / 2;
+        const cy = ty * TILE + TILE / 2;
+        for (const cell of cells) {
+          const c = cellRect(X, Y, k, cell);
+          const covers = cx > c.x0 && cx < c.x1 && cy > c.y0 && cy < c.y1;
+          expect(covers, `${sprite} cell ${cell} at ${tx},${ty} k${k} bob${b}`).toBe(false);
+        }
+      }
+    }
+  });
+
+  /** A marks layer over a sim with a fx list; the drawn hover hand is read from the atlas calls. */
+  function marks(fx: VisualFx[]) {
+    const draws: [string, number, number, number][] = [];
+    const atlas = { draw: (_c: unknown, id: string, x: number, y: number, frame: number) => { draws.push([id, x, y, frame]); } };
+    const layer = new MarksLayer({ fx, w: {} } as never, atlas as never, (() => {}) as never);
+    const view = (t: number, reduceMotion = false) => ({ t, dt: 0.05, reduceMotion, tier: 'far', cam: { zoom: 1 } });
+    const ctx = { save() {}, restore() {} };
+    return { layer, draws, view, drawHand: (v: { t: number; dt: number; reduceMotion: boolean; tier: string; cam: { zoom: number } }) => (layer as unknown as MarksInternals).drawHoverHand(ctx, v) };
+  }
+
+  it('while a grab plays within 2 tiles of the pointer, the hover hand is not drawn; farther away it is', () => {
+    const near = marks([{ kind: 'fx.grab', x: 5, y: 5, t: 0.5, dur: 0.9 }]);
+    near.layer.hand = { x: 4, y: 4, visible: true, label: '', pose: 'open', ring: 0.6 };
+    near.drawHand(near.view(0.1));
+    expect(near.draws).toEqual([]);
+    const far = marks([{ kind: 'fx.grab', x: 9, y: 9, t: 0.5, dur: 0.9 }]);
+    far.layer.hand = { x: 4, y: 4, visible: true, label: '', pose: 'open', ring: 0.6 };
+    far.drawHand(far.view(0.1));
+    expect(far.draws.length).toBe(1);
+  });
+
+  it('a tap with a tap tool presses the finger for 150 ms (point frame 1, one row lower), then rests', () => {
+    expect(PRESS_SECONDS).toBe(0.15);
+    const hand = { x: 4, y: 4, visible: true, label: '', pose: 'point' as HandPose, ring: 0.6 };
+    const h = marks([]);
+    h.layer.hand = hand;
+    h.layer.press = PRESS_SECONDS;
+    const frames: number[] = [];
+    for (const t of [1.0, 1.05, 1.1, 1.15, 1.2]) {
+      h.draws.length = 0;
+      h.drawHand(h.view(t));
+      // the same moment with no press, for the bob's phase
+      const r = marks([]);
+      r.layer.hand = hand;
+      r.drawHand(r.view(t));
+      frames.push(h.draws[0][3]);
+      expect(h.draws[0][2] - r.draws[0][2]).toBe(frames.at(-1) === 1 ? 1 : 0); // one row lower while pressed
+    }
+    expect(frames).toEqual([1, 1, 1, 0, 0]); // 3 frames of 50 ms: 150 ms
+  });
+
+  it('no finger press under reduced motion', () => {
+    const h = marks([]);
+    h.layer.hand = { x: 4, y: 4, visible: true, label: '', pose: 'point', ring: 0.6 };
+    h.layer.press = PRESS_SECONDS;
+    h.drawHand(h.view(1.0, true));
+    expect(h.draws[0][3]).toBe(0);
+  });
+
+  it('the selection outline pops 1 to 1.15 to 1 while the grab that selected it closes, and not under reduced motion', () => {
+    const radius = (fx: VisualFx[], reduce: boolean) => {
+      const rx: number[] = [];
+      const ctx = {
+        save() {}, restore() {}, beginPath() {}, stroke() {}, setLineDash() {},
+        ellipse: (_x: number, _y: number, r: number) => { rx.push(r); },
+      };
+      const sim = { fx, w: { herds: new Map([[1, { x: 5, y: 5 }]]) } };
+      const layer = new MarksLayer(sim as never, {} as never, (() => {}) as never);
+      layer.selection = { kind: 'herd', id: 1 };
+      (layer as unknown as { drawSelection(c: unknown, v: unknown): void }).drawSelection(ctx, { cam: { zoom: 1 }, reduceMotion: reduce });
+      return rx[0];
+    };
+    const base = radius([], false);
+    const at = (p: number) => [{ kind: 'fx.grab', x: 5, y: 5, t: 0.9 * (1 - p), dur: 0.9 }] as VisualFx[];
+    expect(radius(at(0.2), false) / base).toBeCloseTo(1.15, 9);
+    expect(radius(at(0.2), true) / base).toBeCloseTo(1, 9);
+    expect(grabPhase(0.2, false).pop).toBeCloseTo(1.15, 9);
   });
 });

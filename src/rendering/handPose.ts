@@ -4,6 +4,7 @@
  * Rendering only: it reads the power table, never the sim.
  */
 import { POWER_BY_ID, isPlacingPower } from '../powers/powers';
+import type { Simulation } from '../sim/simulation';
 import { HAND_SPRITES } from './art/hand';
 import { TILE } from './camera';
 
@@ -32,11 +33,12 @@ export function handPoseFor(powerId: string | null): HandPose {
  * switch, so they cannot drift apart. Brushes use their size, other tools 0.6; placing tools, inspect and no tool hide it.
  * `hovering` is the pointer over the map.
  */
-export function brushRingFor(powerId: string | null, brushSize: number, hovering: boolean): { r: number; visible: boolean } {
+export function brushRingFor(powerId: string | null, brushSize: number, hovering: boolean): { r: number; visible: boolean; color: string } {
   const p = powerId === null ? undefined : POWER_BY_ID[powerId];
   return {
     r: p?.kind === 'brush' ? brushSize : 0.6,
     visible: hovering && !!p && !isPlacingPower(powerId as string),
+    color: p?.destructive ? '#e2654e' : '#5fd0c4',
   };
 }
 
@@ -79,4 +81,44 @@ export function handAnchorY(pose: HandPose, ty: number, k: number, ring: number)
   const bottomOffset = (LOWEST_ROW[pose] - 17) * k; // anchor -> the lowest drawn edge at bob +k
   if (pose === 'palm') return ty * TILE + TILE / 2 - Math.max(0.5, ring) * TILE - bottomOffset;
   return ty * TILE + 2 - bottomOffset;
+}
+
+/** Seconds a grab plays; under Reduce motion it is held as one still for GRAB_STILL. */
+export const GRAB_SECONDS = 0.9;
+export const GRAB_STILL = 0.5;
+/** Seconds the finger press shows on a tap with a tap tool (mouse hover only). */
+export const PRESS_SECONDS = 0.15;
+
+/** The entities a map tap can select and grab. A tile, a nation and a religion never grab. */
+const GRABBED = new Set(['person', 'settlement', 'army', 'herd', 'band']);
+
+/**
+ * Where a grab plays, or null for none. A map tap with no tool in use (the inspect state) grabs the entity it selects, at
+ * the entity's position; an entity with no simple position (a person drawn up close) grabs at the tapped tile.
+ */
+export function grabSpot(sim: Simulation, tool: string, sel: { kind: string; id: number } | null, tx: number, ty: number): { x: number; y: number } | null {
+  if (!sel || !GRABBED.has(sel.kind) || POWER_BY_ID[tool]) return null;
+  const w = sim.w;
+  const e: { x: number; y: number } | undefined =
+    sel.kind === 'settlement' ? w.settlements.get(sel.id) :
+    sel.kind === 'army' ? w.armies.get(sel.id) :
+    sel.kind === 'herd' ? w.herds.get(sel.id) :
+    sel.kind === 'band' ? w.bands.get(sel.id) : undefined;
+  return e ? { x: e.x, y: e.y } : { x: tx, y: ty };
+}
+
+/**
+ * One frame of the grab at progress p (0 to 1). Closing (0 to 0.4): the opening sprite's frames played backward, fist last
+ * (stage 0 to 2), dipping from above onto the top edge; the selection pops 1 to 1.15 to 1. Then (0.4 to 1): the carry fist
+ * (stage 3) lifts and fades. dy is in px above (negative) the anchor. Reduce motion: the carry fist on the anchor, held still.
+ */
+export function grabPhase(p: number, reduce: boolean): { sprite: string; frame: number; stage: number; dy: number; alpha: number; pop: number } {
+  if (reduce) return { sprite: 'fx.hand.carry', frame: 0, stage: 3, dy: 0, alpha: 1, pop: 1 };
+  if (p < 0.4) {
+    const q = p / 0.4;
+    const stage = Math.min(2, Math.floor(q * 3));
+    return { sprite: 'fx.hand.opening', frame: 2 - stage, stage, dy: -14 * (1 - q) ** 2, alpha: 1, pop: 1 + 0.15 * Math.sin(Math.PI * q) };
+  }
+  const q = Math.min(1, (p - 0.4) / 0.6);
+  return { sprite: 'fx.hand.carry', frame: 0, stage: 3, dy: -12 * q * q, alpha: p > 0.7 ? Math.max(0, 1 - (p - 0.7) / 0.3) : 1, pop: 1 };
 }
