@@ -179,7 +179,7 @@ function halfOpen(): Parts {
 
 /**
  * Pointing (owner amendment): a compact fist, the curled fingers as knuckle bumps on its front, the thumb tucked along its
- * right side (it does not stick out below), and one long straight index finger, 2 px wide, from the fist's lower left
+ * right side (it does not stick out below), and one long straight index finger, 3 px wide, from the fist's lower left
  * to a nail at the tip. `pressed` is the press: the index is one row lower (its cells move down, and the row it leaves
  * is refilled from the fist).
  */

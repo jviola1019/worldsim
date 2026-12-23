@@ -1,0 +1,39 @@
+
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/sim/conceptFx.test.ts (22 tests | 1 failed) 9776ms
+   ❯ one source of effects (1)
+     × no system pushes effects directly: addFx is only called by the registry 99ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/sim/conceptFx.test.ts > one source of effects > no system pushes effects directly: addFx is only called by the registry
+AssertionError: expected [ 'src\ui\game\grab.ts' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "src\\ui\\game\\grab.ts",
++ ]
+
+ ❯ tests/sim/conceptFx.test.ts:83:23
+     81|   it('no system pushes effects directly: addFx is only called by the r…
+     82|     const offenders = SRC.filter((f) => !f.endsWith('context.ts') && !…
+     83|     expect(offenders).toEqual([]);
+       |                       ^
+     84|   });
+     85| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 38 passed (39)
+      Tests  1 failed | 357 passed (358)
+   Start at  15:57:28
+   Duration  534.12s (tests 83%, import 17%)
+
+    Isolate  39 workers spawned · ~1.12s startup each (spawn + environment, per file)
+             at least ~13.42s faster with isolate: false — reuses workers across files instead of one per file
+

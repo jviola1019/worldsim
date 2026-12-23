@@ -83,8 +83,7 @@ export function handAnchorY(pose: HandPose, ty: number, k: number, ring: number)
   return ty * TILE + 2 - bottomOffset;
 }
 
-/** Seconds a grab plays; under Reduce motion it is held as one still for GRAB_STILL. */
-export const GRAB_SECONDS = 0.9;
+/** Seconds a grab is held as one still under Reduce motion (its full length is HAND_GRAB in sim/conceptFx.ts). */
 export const GRAB_STILL = 0.5;
 /** Seconds the finger press shows on a tap with a tap tool (mouse hover only). */
 export const PRESS_SECONDS = 0.15;

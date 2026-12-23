@@ -10,7 +10,8 @@ import { HAND_SPRITES, HAND_MATERIALS } from '../../src/rendering/art/hand';
 import { PALETTE, outlineKeys, hexToRgb } from '../../src/rendering/art/palette';
 import { TILE } from '../../src/rendering/camera';
 import { FxLayer } from '../../src/rendering/layers/fx';
-import { grabPhase, grabSpot, handAnchorX, GRAB_SECONDS } from '../../src/rendering/handPose';
+import { grabPhase, grabSpot, handAnchorX } from '../../src/rendering/handPose';
+import { HAND_GRAB } from '../../src/sim/conceptFx';
 import { playGrab } from '../../src/ui/game/grab';
 import { addFx, type Sim } from '../../src/sim/context';
 import { encodeWorld, decodeWorld } from '../../src/persistence/serialize';
@@ -210,7 +211,7 @@ describe('god hand task 3: drop, grab on select', () => {
   });
 
   it('selecting an entity plays exactly one grab, a second tap replaces it, and a tile or a nation plays none', () => {
-    const sim = { fx: [] as Sim['fx'], w: { settlements: new Map(), herds: new Map(), bands: new Map(), armies: new Map() } } as unknown as Simulation;
+    const sim = { cache: {}, fx: [] as Sim['fx'], w: { settlements: new Map(), herds: new Map(), bands: new Map(), armies: new Map() } } as unknown as Simulation;
     addFx(sim, 'fx.smoke', 1, 1);
     playGrab(sim, 'inspect', { kind: 'tile', id: 1 }, 3, 3);
     playGrab(sim, 'inspect', { kind: 'civ', id: 1 }, 3, 3);
@@ -261,7 +262,7 @@ describe('god hand task 3: drop, grab on select', () => {
     const sets: Record<string, string> = {};
     const atlas = { has: () => true, get: () => undefined, draw: () => {} };
     const sim = { fx: [] as Sim['fx'], w: { settlements: new Map() } };
-    addFx(sim as unknown as Sim, 'fx.grab', 3, 3, GRAB_SECONDS);
+    addFx(sim as unknown as Sim, 'fx.grab', 3, 3, HAND_GRAB.dur);
     const layer = new FxLayer(sim as unknown as Sim, atlas as never, (k: string, v: string) => { sets[k] = v; });
     const motions: string[] = [];
     let rm = reduce;
@@ -302,7 +303,7 @@ describe('god hand task 3: drop, grab on select', () => {
     a.syncRng();
     const b = new Simulation(decodeWorld(encodeWorld(a.w)));
     const [x, y] = land(a);
-    addFx(a, 'fx.grab', x, y, GRAB_SECONDS);
+    addFx(a, 'fx.grab', x, y, HAND_GRAB.dur);
     a.runYears(5);
     b.runYears(5);
     expect(a.digest()).toBe(b.digest());

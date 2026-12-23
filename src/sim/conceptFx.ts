@@ -144,6 +144,9 @@ export const FX_BY_POWER: Record<string, FxEntry> = {
   ai_awaken: fx('anomaly', 3),
 };
 
+/** The god hand closing on what a tap selects (ui/game/grab.ts). No concept and no sprite of its own: the hand layer draws it. */
+export const HAND_GRAB: FxSpec = fx('grab', 0.9);
+
 // ------------------------------------------------------------------------------- events
 
 const BY_POWER = 'god intervention: drawn by the power hook';

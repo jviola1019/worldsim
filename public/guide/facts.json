@@ -2,15 +2,15 @@
  "generated": "2026-12-23",
  "totals": {
   "srcFiles": 204,
-  "srcLines": 53406,
+  "srcLines": 53409,
   "testFiles": 155,
-  "testCases": 1320
+  "testCases": 1321
  },
  "folders": [
   {
    "name": "rendering",
    "files": 79,
-   "lines": 26367,
+   "lines": 26366,
    "deps": {
     "world": 23,
     "civilizations": 19,
@@ -51,7 +51,7 @@
   {
    "name": "civilizations",
    "files": 11,
-   "lines": 3221,
+   "lines": 3222,
    "deps": {
     "world": 8,
     "sim": 24,
@@ -70,7 +70,7 @@
   {
    "name": "sim",
    "files": 11,
-   "lines": 2870,
+   "lines": 2873,
    "deps": {
     "powers": 3,
     "culture": 5,
@@ -403,7 +403,7 @@
   {
    "path": "src/civilizations/urban.ts",
    "folder": "civilizations",
-   "lines": 1042,
+   "lines": 1043,
    "about": "Urban development. Each settlement runs at most one construction project at a time, chosen by utility from its measured needs (housing pressure, food deficit, material shortages, unworked deposits, energy deficit, services per capita, threats, transport links)"
   },
   {
@@ -1045,7 +1045,7 @@
   {
    "path": "src/rendering/handPose.ts",
    "folder": "rendering",
-   "lines": 125,
+   "lines": 124,
    "about": "Which god-hand pose a tool shows (owner request 2026-12-18)."
   },
   {
@@ -1255,7 +1255,7 @@
   {
    "path": "src/sim/conceptFx.ts",
    "folder": "sim",
-   "lines": 267,
+   "lines": 270,
    "about": "Round 7: the one place that decides what every concept shows on the map."
   },
   {
@@ -1598,8 +1598,8 @@
   },
   {
    "path": "tests/civilizations/floorRepair.test.ts",
-   "cases": 7,
-   "about": "Owner decision (B5, 2026-12-15, \"Floor repair\"): while a town is hungry, farms still come first, except that a repair of a building about to collapse (condition below condCollapse) goes ahead once the town's farm need is met for the year (a farm started this y"
+   "cases": 8,
+   "about": "Owner decision (B5, 2026-12-15, \"Floor repair\"): while a town is hungry, farms still come first, except that a repair of a building about to collapse (condition below condCollapse) may go ahead once the town's farm need is met for the year (a farm started this"
   },
   {
    "path": "tests/civilizations/foodBeforeRepair.test.ts",
@@ -2625,7 +2625,7 @@
   },
   {
    "path": "benchmarks/tier-bench.mjs",
-   "lines": 120,
+   "lines": 136,
    "about": "Frame-time bench per zoom tier (far, mid, close) on a Large (256²) world in era 10, Fast speed then normal."
   }
  ],
