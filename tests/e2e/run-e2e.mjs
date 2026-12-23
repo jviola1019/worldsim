@@ -129,9 +129,9 @@ async function run(label, ctxOpts) {
     return (oy === 'auto' || oy === 'scroll') && e.scrollHeight > e.clientHeight + 1 && !e.classList.contains('sheet-body');
   }).map((e) => e.className), sheetSel);
   const body = page.locator(`${sheetSel} .sheet-body`);
-  // the feed may still be filling: wait until the list is taller than the sheet, or scrolling can't move it
+  // a young world can have too few posts to fill the sheet (CI: 3 posts, 718/718): shorten it then, so it can scroll
   const sizes = () => body.evaluate((e) => `${e.scrollHeight}/${e.clientHeight}`);
-  for (let k = 0; k < 20 && !(await body.evaluate((e) => e.scrollHeight > e.clientHeight + 1)); k++) await page.waitForTimeout(250);
+  await body.evaluate((e) => { if (e.scrollHeight <= e.clientHeight + 1) e.style.maxHeight = '200px'; });
   const box = await body.boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   const st0 = await body.evaluate((e) => e.scrollTop);
@@ -451,6 +451,8 @@ async function startScreen() {
  * under Reduce motion both are still.
  */
 async function diseaseAndEruption(page, label, reduced) {
+  // still: nothing drawn changes or appears between samples; an unrelated effect (a nation's banner) may end meanwhile
+  const still = (xs) => xs.at(-1) !== '' && xs.every((x) => x.split(/[;|]/).every((part) => xs[0].split(/[;|]/).includes(part)));
   const canvas = page.locator('canvas.canvas:not(.gl)');
   const vp = page.viewportSize();
   const attr = async (n) => (await canvas.getAttribute(n)) ?? '';
@@ -467,7 +469,7 @@ async function diseaseAndEruption(page, label, reduced) {
   for (let k = 0; k < 5; k++) { pulses.push(`${await attr('data-fx-motion')}|${await attr('data-sick-pulse')}`); await page.waitForTimeout(250); }
   // the pall's frame ('f<n>;' in data-fx-motion); the ring radius is not compared, it changes as the ring grows
   check(`${label}: a plague shows the sickness pall and the sick-town marker (no skull)`, fx0.includes('fx.pall') && !fx0.includes('fx.skull') && sick0 >= 1, `fx "${fx0}", sick towns ${sick0}`);
-  if (reduced) check(`${label}: under Reduce motion the pall and the marker are still`, pulses.every((x) => x === pulses[0]), pulses.join(' / '));
+  if (reduced) check(`${label}: under Reduce motion the pall and the marker are still`, still(pulses), pulses.join(' / '));
   else check(`${label}: the pall drifts and the marker pulses`, new Set(pulses.map((x) => (x.split('|')[0].match(/f\d+;/g) ?? []).join())).size >= 2 && new Set(pulses.map((x) => x.split('|')[1])).size >= 2, pulses.join(' / '));
   // effect time is frame time capped at 0.1 s a frame (Game.tsx), so on slow frames the 3 s pall outlasts 3 s of wall time: poll
   let fx1 = await attr('data-fx');
@@ -501,7 +503,7 @@ async function diseaseAndEruption(page, label, reduced) {
   for (let k = 0; k < 5; k++) { samples.push(await attr('data-fx-motion')); await page.waitForTimeout(300); }
   const frames = new Set(samples.map((x) => (x.match(/f(\d+);/) ?? [])[1]));
   check(`${label}: an eruption plays the ash column (not the generic explosion)`, fxE.includes('fx.eruption') && !fxE.includes('fx.explosion'), `fx "${fxE}"`);
-  if (reduced) check(`${label}: under Reduce motion the eruption is one still`, samples.every((x) => x === samples[0]), samples.join(' / '));
+  if (reduced) check(`${label}: under Reduce motion the eruption is one still`, still(samples), samples.join(' / '));
   else check(`${label}: the eruption animates (5 samples)`, new Set(samples).size >= 4 && frames.size >= 2, samples.join(' / '));
   await page.getByLabel('Stop using this power').click().catch(() => {}); // cleanup: the sheet or power may already be closed, and no later check depends on it
   await page.keyboard.press('Escape').catch(() => {}); // cleanup: the sheet or power may already be closed, and no later check depends on it
