@@ -2,6 +2,7 @@
 // Presented frames are measured by in-page requestAnimationFrame deltas (independent of renderer code).
 //   npm run build && npx vite preview --port 4196 --strictPort &   node benchmarks/tier-bench.mjs [desktop|phone] [--gpu] [--close-floor]
 // --close-floor samples the close tier at the floor (~18.5 px per tile, the worst case: most chunks visible) instead of 40 px.
+// --hand samples mid and close with the hover hand on and off in turn (3 pairs, one world): the pointer is on the map or on the HUD.
 // BENCH_QUALITY=low forces the Graphics quality Low (a stored pref, the same one the Settings select writes).
 // BENCH_RENDERER=webgl|canvas forces the renderer pref and fails the run if another backend drew the frames.
 // --gpu launches Chromium with the D3D11 ANGLE flags so the page uses the GPU. Without it, headless Chromium
@@ -17,9 +18,10 @@ const { chromium } = pw;
 
 const gpu = process.argv.includes('--gpu');
 const closeFloor = process.argv.includes('--close-floor');
+const handAB = process.argv.includes('--hand');
 const CLOSE_FLOOR_PX = 18.5; // close holds down to CLOSE_LEAVE (18, tiers.ts); the sample sits just above it
 const profileName = process.argv.slice(2).find((a) => !a.startsWith('--')) ?? 'desktop';
-if (!['desktop', 'phone'].includes(profileName)) { console.error('usage: tier-bench.mjs [desktop|phone] [--gpu] [--close-floor]'); process.exit(2); }
+if (!['desktop', 'phone'].includes(profileName)) { console.error('usage: tier-bench.mjs [desktop|phone] [--gpu] [--close-floor] [--hand]'); process.exit(2); }
 const profile = profileName === 'phone' ? phone : desktop;
 const MS = 10000;
 
@@ -82,15 +84,29 @@ async function zoomToFloor(target) {
   return tilePx(page);
 }
 
+/** The same tier with the hand on and off, 3 times each, alternating so drift hits both sides alike. */
+async function measureHand(tier) {
+  for (let k = 1; k <= 3; k++) for (const on of k % 2 ? [true, false] : [false, true]) {
+    if (on) await page.mouse.move(vp.width / 2, vp.height / 2);
+    else await page.locator('.world-card').first().hover();
+    await page.waitForTimeout(200);
+    const seen = await page.locator('canvas.canvas:not(.gl)').getAttribute('data-hand');
+    if (seen !== (on ? 'on' : 'off')) throw new Error(`the hand is ${seen}, wanted ${on ? 'on' : 'off'}`);
+    await measure(`${tier}-hand-${on ? 'on' : 'off'}-${k}`);
+  }
+}
+
 // far: zoom out fully
-await zoomTo(page, 0, 'out', 60);
-await measure('far');
+if (!handAB) {
+  await zoomTo(page, 0, 'out', 60);
+  await measure('far');
+}
 
 // mid: about 8 px per tile
 await zoomTo(page, 8, 'in', 80);
 const midPx = await tilePx(page);
 if (midPx < 6 || midPx > 10) throw new Error(`mid tier missed: data-tile-px=${midPx}`);
-await measure('mid');
+await (handAB ? measureHand : measure)('mid');
 
 // close: the capital, then zoom in past 40 px per tile
 await page.getByLabel('Nations').click();
@@ -105,7 +121,7 @@ await zoomTo(page, 40, 'in', 80);
 if (closeFloor) await zoomToFloor(CLOSE_FLOOR_PX);
 const closePx = await tilePx(page);
 if (closeFloor ? closePx < 18 || closePx > 19.5 : closePx < 40) throw new Error(`close tier missed: data-tile-px=${closePx}`);
-await measure(closeFloor ? 'close-floor' : 'close');
+await (handAB ? measureHand : measure)(closeFloor ? 'close-floor' : 'close');
 
 const bake = await page.locator('canvas.canvas:not(.gl)').getAttribute('data-bake-p95'); // Task 7 hook; absent before it
 const cpus = os.cpus();

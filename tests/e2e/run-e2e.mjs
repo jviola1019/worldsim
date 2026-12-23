@@ -223,8 +223,12 @@ async function run(label, ctxOpts) {
     if (next !== prev) changes++;
     prev = next;
   }
-  await page.waitForTimeout(3000);
-  const fxLater = (await page.locator('canvas.canvas:not(.gl)').getAttribute('data-fx')) ?? '';
+  // wait for its end, up to 10 s: a frame advances an effect 0.1 s at most, so a loaded machine plays it slowly (WebKit, 2026-12-23)
+  let fxLater = fxNow;
+  for (let k = 0; k < 50 && fxLater.includes('fx.quake'); k++) {
+    await page.waitForTimeout(200);
+    fxLater = (await page.locator('canvas.canvas:not(.gl)').getAttribute('data-fx')) ?? '';
+  }
   check(`${label}: an earthquake shows its effect and ring, then it ends`, fxNow.includes('fx.quake') && !fxLater.includes('fx.quake'), `now "${fxNow}", later "${fxLater}"`);
   if (reduced) check(`${label}: under Reduce motion the effect is a still marker`, changes <= 1, `${changes} of 3 samples changed`);
   else check(`${label}: the effect animates`, changes >= 2, `${changes} of 3 samples changed (last: ${prev})`);
