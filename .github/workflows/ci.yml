@@ -34,7 +34,8 @@ jobs:
         browser: [chromium, webkit]
     name: browser (${{ matrix.browser }})
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # the checks take about 11 min; a slow Ubuntu mirror made the WebKit install alone take 21 min (run 49565598122)
+    timeout-minutes: 45
     env:
       BROWSER: ${{ matrix.browser }}
     steps:
