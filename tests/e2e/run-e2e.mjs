@@ -478,12 +478,17 @@ async function diseaseAndEruption(page, label, reduced) {
   // let time run until the town recovers (a divine plague lasts about a year)
   await page.getByLabel('Max', { exact: true }).click();
   // follow the plagued towns only (natural outbreaks elsewhere also show the marker), and wait in sim time, not
-  // wall time (WebKit runs fewer ticks per second): fail only if a plagued town is still marked 2 sim years on
+  // wall time (WebKit runs fewer ticks per second): fail only if a plagued town is never seen unmarked in 2 full sim
+  // years. Max runs up to 10 years a second, so look every 50 ms (at 500 ms CI got one look), the year before the marker
   const simYear = async () => Number((await page.locator('.world-card .year').innerText()).replace(/\D/g, ''));
-  const stillSick = async () => { const now = (await attr('data-sick-ids')).split(','); return plagued.filter((id) => now.includes(id)); };
   const yStart = await simYear();
-  let left = await stillSick(), yNow = yStart;
-  for (let k = 0; k < 240 && left.length && yNow < yStart + 2; k++) { await page.waitForTimeout(500); left = await stillSick(); yNow = await simYear(); }
+  let left = plagued, yNow = yStart;
+  for (let k = 0; k < 2400 && left.length && yNow < yStart + 3; k++) {
+    await page.waitForTimeout(50);
+    yNow = await simYear();
+    const now = (await attr('data-sick-ids')).split(',');
+    left = left.filter((id) => now.includes(id));
+  }
   await page.getByLabel('Paused', { exact: true }).click();
   check(`${label}: the sick-town marker goes when the town recovers`, plagued.length > 0 && left.length === 0, `plagued towns [${plagued}] still marked [${left}] (year ${yStart} → ${yNow})`);
   // an eruption a little way off: the ash column rises (sprite frames and ring change), or one still under Reduce motion
