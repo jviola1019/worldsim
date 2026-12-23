@@ -768,11 +768,12 @@ async function dropHand(page, label, reduced = false) {
   await page.waitForTimeout(150);
   const canvas = page.locator('canvas.canvas:not(.gl)');
   let fx = '';
+  let at = null;
   outer: for (const fy of [0.5, 0.4, 0.6, 0.3, 0.7]) for (const fxp of [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8]) {
     await page.mouse.click(vp.width * fxp, vp.height * fy);
     await page.waitForTimeout(80);
     fx = (await canvas.getAttribute('data-fx')) ?? '';
-    if (fx.includes('fx.hand')) break outer;
+    if (fx.includes('fx.hand')) { at = [vp.width * fxp, vp.height * fy]; break outer; }
   }
   // several samples while the hand plays: a slow runner can skip frames between two samples (CI #83, WebKit)
   const samples = [];
@@ -788,6 +789,15 @@ async function dropHand(page, label, reduced = false) {
   else check(`${label}: the hand moves (descends, opens, lifts)`, new Set(shown).size >= 2 && shown.every((x) => /^hand\d/.test(x)), samples.join(' / '));
   check(`${label}: the dropped band is on the map (1 tribe)`, /1\s+tribe/.test(hud), hud.replace(/\n/g, ' | '));
   await page.getByLabel('Stop using this power').click().catch(() => {}); // cleanup: the sheet or power may already be closed, and no later check depends on it
+  // god hand task 3: with no tool, a tap on the band selects it and the hand grabs it (sampled until it shows and ends)
+  if (!at) return;
+  await page.mouse.click(...at);
+  const grabs = [];
+  for (let k = 0; k < 14; k++) { grabs.push(((await canvas.getAttribute('data-fx-motion')) ?? '').match(/grab[^;]*/)?.[0] ?? ''); await page.waitForTimeout(100); }
+  const played = grabs.filter(Boolean);
+  const looks = reduced ? played.every((x) => x === 'grab-still') : new Set(played).size >= 2;
+  check(`${label}: selecting the band plays the grab${reduced ? ' as one still' : ''}, which then ends`, played.length > 0 && looks && grabs.at(-1) === '', grabs.join(' / '));
+  await page.getByLabel('Close').first().click().catch(() => {});
 }
 
 /** Founders (round 11): the Humans picker is keyboard operable; two people placed by mouse join one band of 2.
@@ -1244,35 +1254,26 @@ async function glChecks() {
   await browser.close();
 }
 
-if (process.env.ONLY === 'readout') {
-  // the frame readout check alone: ONLY=readout node tests/e2e/run-e2e.mjs
-  await frameReadoutCheck();
-  const f = results.filter((r) => !r.ok).length;
-  console.log(`\n${results.length - f}/${results.length} checks passed`);
-  process.exit(f ? 1 : 0);
+// ONLY=<section>[,<section>] runs part of the suite (sections share nothing, so parts can run side by side)
+const sections = {
+  start: startScreen,
+  realistic,
+  founders,
+  narrow,
+  phone: () => run('phone', { ...devices['iPhone 13'] }),
+  desktop: () => run('desktop', { viewport: { width: 1280, height: 800 } }),
+  cache: cachePressure,
+  close: closeLayerChecks,
+  tiers: tiersNoFlicker,
+  gl: async () => { await glChecks(); await glReducedCheck(); },
+  readout: frameReadoutCheck,
+  reduced: () => run('reduced', { viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' }),
+};
+const only = process.env.ONLY ? process.env.ONLY.split(',') : Object.keys(sections);
+for (const name of only) {
+  if (!sections[name]) throw new Error(`ONLY: no section "${name}" (have ${Object.keys(sections).join(', ')})`);
+  await sections[name]();
 }
-if (process.env.ONLY === 'gl') {
-  // the GL checks alone (faster iteration): ONLY=gl node tests/e2e/run-e2e.mjs
-  await glChecks();
-  await glReducedCheck();
-  const f = results.filter((r) => !r.ok).length;
-  console.log(`\n${results.length - f}/${results.length} checks passed`);
-  process.exit(f ? 1 : 0);
-}
-
-await startScreen();
-await realistic();
-await founders();
-await narrow();
-await run('phone', { ...devices['iPhone 13'] });
-await run('desktop', { viewport: { width: 1280, height: 800 } });
-await cachePressure();
-await closeLayerChecks();
-await tiersNoFlicker();
-await glChecks();
-await glReducedCheck();
-await frameReadoutCheck();
-await run('reduced', { viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
 const failed = results.filter((r) => !r.ok).length;
 console.log(`\n${results.length - failed}/${results.length} checks passed`);
 process.exit(failed ? 1 : 0);

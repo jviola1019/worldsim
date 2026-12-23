@@ -1,0 +1,236 @@
+
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ✓ tests/rendering/midStreetOrder.test.ts (1 test) 3902ms
+   ✓ mid decor stamp is drawn before the streets (layer 2, fix round 1, review focus 4) (1)
+     ✓ a street paints over an overhanging crown: the stamp drawImage precedes every street fillRect of its chunk 3895ms
+ ✓ tests/rendering/closeEraRefresh.test.ts (3 tests) 2570ms
+   ✓ close era refresh (layer 2, fix round 1, review focus 3) (2)
+     ✓ a nation that changes era group marks its baked close chunk dirty before the next year 1462ms
+     ✓ a change inside one era group re-plans no chunk 611ms
+   ✓ close era refresh draws the new group (fix round 1, I2) (1)
+     ✓ a chunk re-baked after its nation changes era group draws its buildings with the new group, not the old one 488ms
+ ✓ tests/rendering/nearTownMask.test.ts (2 tests) 5765ms
+   ✓ near-town mask (2)
+     ✓ equals nearTownOf on every tile of a seeded game world, and is not trivially all-false 5502ms
+ ✓ tests/rendering/midFootprint.test.ts (1 test) 4463ms
+   ✓ mid decor footprint never covers a blocked tile (layer 2, fix round 2, review focus 4 seams) (1)
+     ✓ a decor sprite on a chunk-top row does not cover the street row above it 4457ms
+ ✓ tests/rendering/hand.test.ts (21 tests) 5949ms
+   ✓ placing hand (4)
+     ✓ a placement plays the hand with the placed sprite; a refused one plays none 786ms
+     ✓ the hand changes no history: the same placement with and without its effect leaves the same world 3664ms
+   ✓ god hand task 3: drop, grab on select (13)
+     ✓ the grab changes no history: the same world with and without its fx.grab digests the same 1301ms
+ ✓ tests/rendering/painters.test.ts (14 tests) 9545ms
+   ✓ painter coverage and determinism (4)
+     ✓ variant changes pixels, terrain colours stay in ramp 708ms
+   ✓ pixel regression (1)
+     ✓ every tile is byte-identical to the recorded baseline 6435ms
+   ✓ performance smoke (1)
+     ✓ 512 mixed tiles paint in under 600 ms in node (smoke; quiet-machine reference 200 ms) 1707ms
+ ✓ tests/rendering/closeArt.test.ts (319 tests) 7105ms
+   ✓ closeLotId and closeBuildingId (3)
+     ✓ every building key, tier 0..7 and both facings resolves to a hand-drawn id or to today's sprite 334ms
+   ✓ registry: close art passes the style lint and the facing rules (4)
+     ✓ every close-art sprite passes the lint with its site limits 728ms
+   ✓ civic and commerce: close art has a front and a back for every tier, and each passes the lint (22)
+     ✓ each passes lintCloseSprite directly, at its site limits (every tier, both facings) 585ms
+   ✓ new buildings: close art has a front and a back for every tier, and the faces differ (16)
+     ✓ each building passes lintCloseSprite directly, at its site limits (every tier, both facings) 352ms
+   ✓ industry, energy, military, transport and special: close art has a front and a back for every tier, and each passes the lint (46)
+     ✓ each passes lintCloseSprite directly, at its site limits (every tier, both facings) 777ms
+     ✓ for a footprint-1 type drawn as a lone tile (closeLayer.ts:305, the 32 x 48 limit), the district main-lot limit is never looser 367ms
+   ✓ outdoor sprites fill their full-width main lot (1)
+     ✓ each front and back sprite of the five types has a body no wider than the narrowest lot, and no narrower than that lot less 2 px 1582ms
+   ✓ housing: every hand-drawn housing sprite uses the soft cast and none uses the hard key (72)
+     ✓ every housing sprite passes the soft-cast lint at its site limits 950ms
+   ✓ housing: every composer home id has hand-drawn front and back (1)
+     ✓ every home lot sprite the composer can request has a .front and a .back 369ms
+ ✓ tests/rendering/closeLayer.test.ts (17 tests) 9498ms
+   ✓ the chunk plan (4)
+     ✓ lists painter, nature and city entries for every tile of a chunk 1996ms
+     ✓ a road, a rail, a smog band or radiation on a tile changes that chunk signature 1719ms
+     ✓ a road joins its road neighbour with a line of the road colour, then a junction (the mid rules, scaled ×4 in the close) 458ms
+     ✓ a changed terrain tile changes that chunk's plan signature 312ms
+   ✓ the layer cache (4)
+     ✓ invalidateAll empties the cache, and a new layer for a new sim starts empty 737ms
+     ✓ markMapChunk(k) invalidates the 4 detail chunks of map chunk k and no others 981ms
+     ✓ a yearly check re-bakes a cached chunk only when its plan changed 312ms
+   ✓ Low rebake wait (final review I-3) (2)
+     ✓ an urgent map-change dirty at Low rebakes within 2 refreshes, inside the 2000 ms window 629ms
+     ✓ a routine dirty at Low inside the 2000 ms window does not rebake; it does after the window 321ms
+   ✓ cache capacity (3)
+     ✓ keeps every visible chunk cached when the view holds more than the floor 976ms
+ ✓ tests/rendering/hoverHand.test.ts (20 tests) 10091ms
+   ✓ hover hand geometry (rasterised cells, bob -k, 0, +k) (3)
+     ✓ no drawn cell of any pose covers the target tile centre 5941ms
+     ✓ no drawn cell of a palm enters the brush ring (its inner circle) at any bob or scale 1145ms
+   ✓ god hand task 3: the brush colour, the grab, the press (7)
+     ✓ the grab hand keeps every drawn cell off the target tile centre, at its lowest point and at every bob 2795ms
+ ✓ tests/rendering/glAtlas.test.ts (23 tests) 5824ms
+   ✓ packShelf (6)
+     ✓ keeps every rect inside its page 554ms
+     ✓ never overlaps two rects on a page, and keeps 1 px between them 5007ms
+ ✓ tests/rendering/sprites.test.ts (50 tests) 6902ms
+   ✓ sprite atlas registry (6)
+     ✓ every registered sprite rasterizes every frame with non-empty pixels 1171ms
+     ✓ team-colour slots take the civilization colour when tinted 596ms
+   ✓ selection helpers return registered sprites (3)
+     ✓ vehicles for every mode, tier and capability 441ms
+   ✓ civic: hand shading, the see-through cast and the contact band (style pass layer 1b, slice 2) (5)
+     ✓ every civic sprite has a contact band: at least half its body cells above the plinth are the darkest two shades 531ms
+   ✓ civic: one material per key, and window reveals (style pass fix round 1b) (3)
+     ✓ every window opening of 2x2 or more has a recess cell on its top edge (a wall shade, not the glass) 334ms
+   ✓ industry: hand shading, the see-through cast and the contact band (style pass layer 1b, slice 3) (10)
+     ✓ every industry sprite has a contact band: at least half its body cells above the plinth are the darkest two shades, per part of the contact row (fix round 1, I4: a heap is its own part) 535ms
+     ✓ every industry window opening of 2x2 or more has a recess cell on its top edge (the reveal, fix round 1b rule) 334ms
+   ✓ industry fix round 1: every face has a spec, reveals are darker than the pane, a face is one material, the mine heap (5)
+     ✓ I3: no face run mixes two materials (a key of one material never stands in another material's face) 666ms
+ ❯ tests/rendering/boundary.test.ts (1 test | 1 failed) 2549ms
+   ❯ rendering boundary (1)
+     × rendering never imports stateful sim APIs 2488ms
+ ✓ tests/rendering/edges.test.ts (13 tests) 2224ms
+   ✓ neighbour-aware blend (close tier) (10)
+     ✓ ramp only: every pixel of every blended tile is an own, neighbour, beach or foam colour 1834ms
+ ✓ tests/rendering/midDecorStamp.test.ts (1 test) 3941ms
+   ✓ mid decor stamp (layer 2, step 3) (1)
+     ✓ renders a chunk stamp once, and a re-bake with an unchanged decor list reuses it 3930ms
+ ✓ tests/rendering/passCuts.test.ts (15 tests) 1905ms
+   ✓ close pass: Low rebakes an already-baked dirty chunk at most once per 2 s (Task 12 fix round 1) (4)
+     ✓ a baked dirty chunk at Low is skipped inside the 2 s window and rebaked after it 1183ms
+     ✓ High rebakes a dirty chunk every time, with no wait 344ms
+ ✓ tests/rendering/vegShown.test.ts (5 tests) 1053ms
+   ✓ setVeg and the shown look (2)
+     ✓ a value wobbling across 70 marks the chunk once, not on every crossing 523ms
+ ✓ tests/rendering/pixelCache.test.ts (6 tests) 3253ms
+   ✓ overview pixels (1 px per tile) (1)
+     ✓ repainting only dirty chunks equals a full rebuild after scattered changes 1935ms
+   ✓ overlay pixels (4 px per tile, with borders) (2)
+     ✓ repainting only dirty zones equals a full rebuild after ownership changes at chunk edges 933ms
+     ✓ without the one-tile margin the border next door would go stale (the margin is needed) 360ms
+ ✓ tests/rendering/canvasVersion.test.ts (8 tests) 2562ms
+   ✓ bake sites (4)
+     ✓ baking a close chunk raises that chunk canvas version and leaves the others at 0 1035ms
+     ✓ a terrain chunk bake raises that chunk canvas version, and a re-bake raises it again 413ms
+     ✓ an overview update marks the rect of each repainted chunk inside the overview canvas 642ms
+ ✓ tests/rendering/atlasEra.test.ts (4 tests) 1303ms
+   ✓ Atlas.get keyed by era group (layer 3a) (3)
+     ✓ gives a building a different raster for wild and future 663ms
+     ✓ keeps the variant cache bounded: 8 groups x 3 colours give 24 entries, and repeats add none 350ms
+ ✓ tests/rendering/eraTheme.test.ts (15 tests) 2019ms
+   ✓ tileEraGroup (2)
+     ✓ is wild for an unowned tile, whatever the era of any nation 1496ms
+     ✓ gives the owner's group for an owned tile 406ms
+ ✓ tests/rendering/natureScatter.test.ts (12 tests) 878ms
+   ✓ natureScatter (9)
+     ✓ every id it can return is a nat sprite id within the kind variant count 301ms
+ ✓ tests/rendering/disasterFx.test.ts (14 tests) 121ms
+ ✓ tests/rendering/closeup.test.ts (6 tests) 31928ms
+   ✓ round 9 simulation: elder care and power urgency (1)
+     ✓ elder care is a job source: a town with elders and spare labour employs more in services with care than without 31879ms
+ ✓ tests/rendering/tiers.test.ts (12 tests) 47ms
+ ✓ tests/rendering/nature.test.ts (6 tests) 49ms
+ ✓ tests/rendering/terrainEra.test.ts (1 test) 1756ms
+   ✓ mid chunk era rebuild (layer 2, review focus 3) (1)
+     ✓ marks a baked mid chunk dirty when a tile owner changes era group, and not when no nation changes era 1750ms
+ ✓ tests/rendering/fxLayout.test.ts (14 tests) 182ms
+ ✓ tests/rendering/midRamp.test.ts (9 tests) 775ms
+   ✓ 8-px terrain sprites use their own ramp (2)
+     ✓ every pixel is a shade of the terrain ramp or a neutral (keys 0-7) 473ms
+ ✓ tests/rendering/overrides.test.ts (13 tests) 55ms
+ ✓ tests/rendering/quality.test.ts (18 tests) 259ms
+ ✓ tests/rendering/farPin.test.ts (1 test) 43ms
+ ✓ tests/rendering/palette.test.ts (26 tests) 327ms
+ ✓ tests/rendering/waterBands.test.ts (25 tests) 116ms
+ ✓ tests/rendering/dressing.test.ts (6 tests) 37ms
+ ✓ tests/rendering/frameStats.test.ts (10 tests) 145ms
+ ✓ tests/rendering/cityLayer.test.ts (10 tests) 213ms
+ ✓ tests/rendering/backend.test.ts (4 tests) 210ms
+ ✓ tests/rendering/glQuads.test.ts (4 tests) 19ms
+ ✓ tests/rendering/silhouette.test.ts (10 tests) 154ms
+ ✓ tests/rendering/sink.test.ts (7 tests) 50ms
+ ✓ tests/rendering/glSink.test.ts (7 tests) 24ms
+ ✓ tests/rendering/vegetation.test.ts (13 tests) 97ms
+ ✓ tests/rendering/glPick.test.ts (8 tests) 23ms
+ ✓ tests/rendering/terrainSlope.test.ts (21 tests) 37ms
+ ✓ tests/rendering/handPose.test.ts (7 tests) 39ms
+ ✓ tests/rendering/glFallback.test.ts (4 tests) 45ms
+ ✓ tests/rendering/cacheFreshness.test.ts (4 tests) 49233ms
+   ✓ render caches follow every god power (1)
+     ✓ each of the 108 powers marks every tile it changes for redraw 15704ms
+   ✓ render caches follow the simulation (3)
+     ✓ 30 years from era 1: every yearly change to a drawn field is marked 10074ms
+     ✓ 30 years from era 4: every yearly change to a drawn field is marked 16279ms
+     ✓ 30 years from era 6: every yearly change to a drawn field is marked 7141ms
+ ✓ tests/rendering/cityLife.test.ts (10 tests) 50133ms
+   ✓ parks at real-world shares (1)
+     ✓ a grown modern city's green space (park districts and pocket parks) lands near its era's park share 49657ms
+ ✓ tests/rendering/cityBlocks.test.ts (52 tests) 92861ms
+   ✓ composeBlock (8)
+     ✓ leaves open ground between buildings, inside the block, for every residential district and era 1485ms
+     ✓ keeps cars and garages out of early eras, huts out of later ones, and amenities in their own era 4964ms
+   ✓ which tiles get close-up detail (3)
+     ✓ blockContext treats the map edge as open land and returns null for non-detail tiles 2154ms
+   ✓ worn and scaffolded blocks (2)
+     ✓ worn blocks have a different signature and no sim RNG is drawn 417ms
+     ✓ a repair in progress scaffolds the building on its tile, and the signature follows it 703ms
+   ✓ varied city blocks: streets (11)
+     ✓ continuity: at every corner of four built tiles, the drawn ends are never exactly one, and matched partners agree in offset and width 2990ms
+     ✓ no new dead ends: every corner with exactly one drawn end (town edges included) also has one at BASE 30bab4e 676ms
+     ✓ a 4/5 checkerboard keeps every street: at each all-built corner both sides of the east and south streets are drawn 480ms
+     ✓ a skipped edge is never drawn over, and every returned street point still lies on a street 2628ms
+     ✓ fit: every main lot is at least its BASE size (30bab4e fixture), avenue and skipped tiles included 30943ms
+     ✓ avenue tiles: no lot or feature overlaps any drawn street, and the main lot still meets its BASE size 12085ms
+   ✓ varied city blocks: lots (8)
+     ✓ variety: for every residential and commerce type and tier, at least 70 % of multi-lot blocks (200 hashes) have two or more lot sizes 449ms
+     ✓ sound lots: every lot is at least 4 x 4, clear of the streets, and no two lots overlap (every non-terrace pair keeps a gap of at least 1 px) 8019ms
+     ✓ usable area: every lot and feature sits inside the composer's own usable rectangle (plan.usable, ux0..ux1 / uy0..uy1), and clear of the streets 6954ms
+     ✓ terraces: rowhouses in a row touch (0 px gap) and share one front (same top and height, no setback); a wider gap holds a non-rowhouse lot 445ms
+     ✓ big plots (villa, manor, mansion): a merged plot is its two cells (colW[q] + colGap[q] + colW[q+1]) less at most its 2 px setback, and a plot with no free neighbour cell is one cell; both paths occur, and no other lot starts inside a big plot 339ms
+     ✓ outdoor main lots (FARM, PASTURE, PLANTATION, FISHERY, NAVAL_BASE) are wider than BASE, with no side yard and no parking 1543ms
+   ✓ street dressing (style pass layer 3b) (8)
+     ✓ wild land has no dressing, for any block and hash 321ms
+     ✓ each group yields its dressing kinds in at least 50 % of blocks (200 hashes, every tier) 1476ms
+     ✓ a group shows only its own kinds, and every dress id names its kind and group 1720ms
+     ✓ dressing sits on a street, never on a lot, never touches one (1 px clear), and never on a quay 7134ms
+     ✓ dressing covers at most 30 % of each street it is on 1786ms
+     ✓ dressing items do not overlap one another 1161ms
+ ✓ tests/rendering/painterCap.test.ts (3 tests) 157018ms
+   ✓ close painter cache capacity on a grown map (3)
+     ✓ era 3: every distinct close painter key fits under CLOSE_PAINTER_CAP 67044ms
+     ✓ era 6: every distinct close painter key fits under CLOSE_PAINTER_CAP 44368ms
+     ✓ era 10: every distinct close painter key fits under CLOSE_PAINTER_CAP 45597ms
+System.Management.Automation.RemoteException
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+System.Management.Automation.RemoteException
+ FAIL  tests/rendering/boundary.test.ts > rendering boundary > rendering never imports stateful sim APIs
+AssertionError: expected [ Array(1) ] to deeply equal []
+System.Management.Automation.RemoteException
+- Expected
++ Received
+System.Management.Automation.RemoteException
+- []
++ [
++   "handPose.ts: import { addFx } from '../sim/context'",
++ ]
+System.Management.Automation.RemoteException
+ ❯ tests/rendering/boundary.test.ts:68:19
+     66|     expect(files.length).toBeGreaterThan(10);
+     67|     const found = files.flatMap((f) => violations(f).map((v) => `${rel…
+     68|     expect(found).toEqual([]);
+       |                   ^
+     69|   });
+     70| });
+System.Management.Automation.RemoteException
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+System.Management.Automation.RemoteException
+
+ Test Files  1 failed | 49 passed (50)
+      Tests  1 failed | 875 passed (876)
+   Start at  15:10:05
+   Duration  161.60s (tests 72%, import 24%, transform 2%, worker 1%)
+
+    Isolate  50 workers spawned · ~4.14s startup each (spawn + environment, per file)
+             at least ~9.65s faster with isolate: false — reuses workers across files instead of one per file
+

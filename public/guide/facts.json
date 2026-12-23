@@ -1,20 +1,20 @@
 {
- "generated": "2026-12-18",
+ "generated": "2026-12-23",
  "totals": {
-  "srcFiles": 203,
-  "srcLines": 53269,
+  "srcFiles": 204,
+  "srcLines": 53406,
   "testFiles": 155,
-  "testCases": 1298
+  "testCases": 1320
  },
  "folders": [
   {
    "name": "rendering",
    "files": 79,
-   "lines": 26258,
+   "lines": 26367,
    "deps": {
     "world": 23,
     "civilizations": 19,
-    "sim": 30,
+    "sim": 31,
     "core": 15,
     "population": 1,
     "powers": 1,
@@ -27,16 +27,16 @@
   },
   {
    "name": "ui",
-   "files": 29,
-   "lines": 3700,
+   "files": 30,
+   "lines": 3728,
    "deps": {
-    "sim": 39,
+    "sim": 41,
     "persistence": 7,
     "config": 6,
     "core": 3,
     "powers": 8,
     "population": 6,
-    "rendering": 21,
+    "rendering": 22,
     "history": 8,
     "scenarios": 3,
     "technology": 6,
@@ -1045,7 +1045,7 @@
   {
    "path": "src/rendering/handPose.ts",
    "folder": "rendering",
-   "lines": 49,
+   "lines": 125,
    "about": "Which god-hand pose a tool shows (owner request 2026-12-18)."
   },
   {
@@ -1069,7 +1069,7 @@
   {
    "path": "src/rendering/layers/fx.ts",
    "folder": "rendering",
-   "lines": 202,
+   "lines": 226,
    "about": "Round 11 Foundations, the renderer split: the simulation's effects (blasts, fires, weather bodies, the placing hand, rings and the sickness pall)."
   },
   {
@@ -1081,7 +1081,7 @@
   {
    "path": "src/rendering/layers/marks.ts",
    "folder": "rendering",
-   "lines": 199,
+   "lines": 206,
    "about": "Round 11 Foundations, the renderer split: the marks the game and the player put on the map: the highlight ring, the sick-town markers, the selection outline, the tool brush and the hover hand."
   },
   {
@@ -1201,7 +1201,7 @@
   {
    "path": "src/rendering/renderer.ts",
    "folder": "rendering",
-   "lines": 299,
+   "lines": 301,
    "about": "Frame renderer: the frame loop and the public API."
   },
   {
@@ -1381,8 +1381,14 @@
   {
    "path": "src/ui/game/Game.tsx",
    "folder": "ui",
-   "lines": 450,
+   "lines": 464,
    "about": ""
+  },
+  {
+   "path": "src/ui/game/grab.ts",
+   "folder": "ui",
+   "lines": 14,
+   "about": "God hand: starts the grab animation."
   },
   {
    "path": "src/ui/game/TopBar.tsx",
@@ -2062,7 +2068,7 @@
   },
   {
    "path": "tests/rendering/hand.test.ts",
-   "cases": 8,
+   "cases": 21,
    "about": "Round 10 addendum: a pixel hand drops placed people and animals onto the map."
   },
   {
@@ -2072,7 +2078,7 @@
   },
   {
    "path": "tests/rendering/hoverHand.test.ts",
-   "cases": 11,
+   "cases": 20,
    "about": "God hand, task 2: the hover hand for every tool."
   },
   {
@@ -2504,8 +2510,8 @@
   },
   {
    "path": "tools/hand-capture.mjs",
-   "lines": 47,
-   "about": "Round 10 addendum: capture the placing hand for the design review (descend, open and drop, landed), at 2x."
+   "lines": 185,
+   "about": "God hand evidence shots (2026-12-23; replaces the round-10 drop capture)."
   },
   {
    "path": "tools/housing-sheets.ts",

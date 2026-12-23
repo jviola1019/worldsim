@@ -263,6 +263,14 @@ describe('god hand task 3: the brush colour, the grab, the press', () => {
     expect(frames).toEqual([1, 1, 1, 0, 0]); // 3 frames of 50 ms: 150 ms
   });
 
+  it('only the pointing hand presses: a refused placement leaves the open hand at rest', () => {
+    const h = marks([]);
+    h.layer.hand = { x: 4, y: 4, visible: true, label: '', pose: 'open', ring: 0.6 };
+    h.layer.press = PRESS_SECONDS;
+    h.drawHand(h.view(1.0));
+    expect(h.draws[0][3]).toBe(0);
+  });
+
   it('no finger press under reduced motion', () => {
     const h = marks([]);
     h.layer.hand = { x: 4, y: 4, visible: true, label: '', pose: 'point', ring: 0.6 };
@@ -285,7 +293,7 @@ describe('god hand task 3: the brush colour, the grab, the press', () => {
       return rx[0];
     };
     const base = radius([], false);
-    const at = (p: number) => [{ kind: 'fx.grab', x: 5, y: 5, t: 0.9 * (1 - p), dur: 0.9 }] as VisualFx[];
+    const at = (p: number) => [{ kind: 'fx.grab', x: 9, y: 2, t: 0.9 * (1 - p), dur: 0.9 }] as VisualFx[];
     expect(radius(at(0.2), false) / base).toBeCloseTo(1.15, 9);
     expect(radius(at(0.2), true) / base).toBeCloseTo(1, 9);
     expect(grabPhase(0.2, false).pop).toBeCloseTo(1.15, 9);

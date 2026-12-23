@@ -1,0 +1,12 @@
+
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+
+ Test Files  25 passed (25)
+      Tests  609 passed (609)
+   Start at  15:17:02
+   Duration  89.77s (tests 67%, import 30%, transform 3%, worker 1%)
+
+    Isolate  25 workers spawned · ~1.72s startup each (spawn + environment, per file)
+             at least ~5.45s faster with isolate: false — reuses workers across files instead of one per file
+

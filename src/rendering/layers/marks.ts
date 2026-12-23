@@ -135,7 +135,8 @@ export class MarksLayer implements Layer {
     }
     if (x < 0) return;
     const z = view.cam.zoom;
-    const pop = this.grabPop(x, y, view.reduceMotion);
+    const grab = this.sim.fx.find((f) => f.kind === 'fx.grab'); // at most one plays, for the selection just made (ui/game/grab.ts)
+    const pop = grab ? grabPhase(1 - grab.t / grab.dur, view.reduceMotion).pop : 1;
     ctx.strokeStyle = '#5fd0c4';
     ctx.setLineDash([3 / z * 2, 2 / z * 2]);
     ctx.lineWidth = 1.5 / z;
@@ -143,14 +144,6 @@ export class MarksLayer implements Layer {
     ctx.ellipse(x * TILE, y * TILE, r * TILE * pop, r * TILE * 0.8 * pop, 0, 0, Math.PI * 2);
     ctx.stroke();
     ctx.setLineDash([]);
-  }
-
-  /** The selection pop (task 3): the outline scales 1 to 1.15 to 1 while the grab that selected it closes. */
-  private grabPop(x: number, y: number, reduce: boolean): number {
-    for (const f of this.sim.fx) {
-      if (f.kind === 'fx.grab' && Math.abs(f.x - x) <= 0.5 && Math.abs(f.y - y) <= 0.5) return grabPhase(1 - f.t / f.dur, reduce).pop;
-    }
-    return 1;
   }
 
   private drawBrush(ctx: CanvasRenderingContext2D, view: View): void {
@@ -176,7 +169,7 @@ export class MarksLayer implements Layer {
     const dropping = this.sim.fx.some((f) => (f.kind === 'fx.hand' || f.kind === 'fx.grab') && Math.abs(f.x - h.x) <= 2 && Math.abs(f.y - h.y) <= 2);
     this.set('hand', h.visible ? 'on' : 'off');
     this.set('handPose', h.pose);
-    const pressing = !view.reduceMotion && this.press > 0; // the finger press: 150 ms, no press under Reduce motion
+    const pressing = !view.reduceMotion && h.pose === 'point' && this.press > 0; // the finger press: 150 ms, no press under Reduce motion
     if (this.press > 0) this.press = Math.max(0, this.press - view.dt);
     if (!h.visible || dropping) return;
     const k = unitScaleOf(view);
@@ -184,7 +177,7 @@ export class MarksLayer implements Layer {
     const bob = still ? 0 : Math.round(Math.sin(4 * Math.PI * view.t)) * k; // 1 px at about 2 Hz, scaled with the hand
     const flex = !still && view.t % 4 < 0.3 ? 1 : 0; // the finger flex: frame 1 for 0.3 s every 4 s
     const X = handAnchorX(h.x);
-    // a press is the point's frame 1, one row lower (the anchor's worst bob, so the tile centre stays clear)
+    // a press is the point's frame 1, one row lower: at the worst bob it reaches 3 px into the tile, short of the centre (4)
     const Y = handAnchorY(h.pose, h.y, k, h.ring) + bob + (pressing ? k : 0);
     ctx.save();
     ctx.globalAlpha = 0.8;

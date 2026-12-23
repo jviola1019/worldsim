@@ -1,0 +1,59 @@
+
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/hand.test.ts (21 tests | 3 failed) 2574ms
+   ✓ placing hand (4)
+     ✓ every placing power shows the hand, carrying a sprite the atlas has 15ms
+     ✓ fx.hand is an alias of the open pose: two frames, rest and fingers flexed 1ms
+     ✓ a placement plays the hand with the placed sprite; a refused one plays none 186ms
+     ✓ the hand changes no history: the same placement with and without its effect leaves the same world 1324ms
+   ✓ god hand fix round 1 (task 1 review) (4)
+     ✓ finding 3: point frame 1 is the press, the index finger moved 1 px down and nothing else 8ms
+     ✓ finding 4: no hand face uses the neutral keys 0 to 7 (ruling d) 10ms
+     ✓ finding 5: each hand material has its own keys, rising luminance, and lit, dark and mid cells in place 6ms
+     ✓ finding 6: the drop draws the closed carry while descending, the opening frames as it opens, then the open hand 8ms
+   ❯ god hand task 3: drop, grab on select (13)
+     ✓ the drop signature runs carry (0), the three opening frames (1 to 3), then the open hand (4) 6ms
+     × the grab on select: a person, herd, settlement, army or band grabs; a tile, a nation or a religion does not 69ms
+     × the grab hand is centred on what it grabs, where the map draws it: a moving entity at x * TILE, a town mid-tile 3ms
+     × selecting an entity plays exactly one grab, a second tap replaces it, and a tile or a nation plays none 16ms
+     ✓ a tool in use never grabs: a tap uses the tool, a brush or a placing tool shows no grab 5ms
+     ✓ the grab plays the opening sprite backward (fist last) and ends on the carry fist 5ms
+     ✓ the grab dips onto the target while closing (lowest at the end of the closing frames) and then lifts and fades 35ms
+     ✓ the selection pop scales 1 to 1.15 to 1 over the closing frames, and not under reduced motion 1ms
+     ✓ under reduced motion the grab is one still: the carry fist on the top edge 7ms
+     ✓ the grab draws the three closing frames, then the carry fist, and then ends 7ms
+     ✓ reduced motion holds grab-still for 0.5 s, then the grab ends 9ms
+     ✓ toggling reduced motion mid-grab makes the next frame a still 2ms
+     ✓ the grab changes no history: the same world with and without its fx.grab digests the same 839ms
+ ❯ tests/rendering/hoverHand.test.ts (20 tests | 1 failed) 5121ms
+   ✓ hover hand geometry (rasterised cells, bob -k, 0, +k) (3)
+     ✓ no drawn cell of any pose covers the target tile centre 2365ms
+     ✓ no drawn cell of a palm enters the brush ring (its inner circle) at any bob or scale 1130ms
+     ✓ at the far tier the drawn hand spans at least 11 x 10 px (today size) 25ms
+   ✓ hover hand rules (3)
+     ✓ a touch hover never shows the hand; a mouse hover does, for every tool 8ms
+     ✓ the brush ring follows the tool on a switch: brush size for brushes, 0.6 otherwise, hidden for placing tools and inspect 82ms
+     ✓ a tool switch with no pointer move gives the new pose and, for brushes, the brush radius 7ms
+   ✓ hover hand drawing (7)
+     ✓ an edge tile is still drawn 5ms
+     ✓ a hidden hand draws nothing and reports off 1ms
+     ✓ the set hook reports the pose of the hand it draws (every pose) 13ms
+     ✓ the finger flex plays frame 1 for 0.3 s in every 4 s 1ms
+     ✓ reduced motion holds frame 0 and no bob 1ms
+     ✓ the bob moves the hand about 2 Hz when motion is allowed 15ms
+     ✓ the brush ring is drawn after the hover hand, so it stays on top 7ms
+   ❯ god hand task 3: the brush colour, the grab, the press (7)
+     ✓ a destructive tool shows the red ring from the same rule on a tool switch and on hover 1ms
+     ✓ the grab hand keeps every drawn cell off the target tile centre, at its lowest point and at every bob 1389ms
+     ✓ while a grab plays within 2 tiles of the pointer, the hover hand is not drawn; farther away it is 3ms
+     ✓ a tap with a tap tool presses the finger for 150 ms (point frame 1, one row lower), then rests 2ms
+     × only the pointing hand presses: a refused placement leaves the open hand at rest 28ms
+     ✓ no finger press under reduced motion 1ms
+     ✓ the selection outline pops 1 to 1.15 to 1 while the grab that selected it closes, and not under reduced motion 4ms
+
+ Test Files  2 failed (2)
+      Tests  4 failed | 37 passed (41)
+   Start at  15:09:20
+   Duration  8.26s (tests 60%, transform 22%, import 17%, worker 1%)
+

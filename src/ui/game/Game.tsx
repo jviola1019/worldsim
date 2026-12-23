@@ -21,7 +21,6 @@ import { StatsPanel } from '../panels/StatsPanel';
 import { LawsPanel } from '../panels/LawsPanel';
 import { MenuPanel } from '../panels/MenuPanel';
 import { favoritePosition } from '../../sim/favorites';
-import { addFx } from '../../sim/context';
 import type { Favorite } from '../../sim/types';
 import { OverlayPanel } from '../panels/OverlayPanel';
 import { CivListPanel } from '../panels/CivListPanel';
@@ -38,7 +37,8 @@ import { savePrefs } from '../screens/SettingsScreen';
 import { BUDGET_MS, QualityGuard, deviceClass, shouldTick } from '../../rendering/quality';
 import { DEFAULT_PERSON, handLabel, nextOneAfterTap, showsPersonPicker } from './founders';
 import type { PersonChoice } from '../../population/bands';
-import { brushRingFor, GRAB_SECONDS, grabSpot, handFor, hoverHand, PRESS_SECONDS } from '../../rendering/handPose';
+import { brushRingFor, handFor, hoverHand, PRESS_SECONDS } from '../../rendering/handPose';
+import { playGrab } from './grab';
 
 export type Sheet = 'none' | 'inspect' | 'history' | 'stats' | 'laws' | 'menu' | 'overlays' | 'civs' | 'feed';
 
@@ -149,8 +149,7 @@ export function Game({ sim, prefs, exit, replaceSim }: { sim: Simulation; prefs:
       setSelection(sel);
       r.selection = sel && sel.kind !== 'tile' && sel.kind !== 'civ' ? { kind: sel.kind, id: sel.id } : null;
       // god hand task 3: with no tool in use, the hand grabs what the tap selects (rendering only; never saved)
-      const g = grabSpot(sim, stateRef.current.tool, sel, tx, ty);
-      if (g) addFx(sim, 'fx.grab', g.x, g.y, GRAB_SECONDS);
+      playGrab(sim, stateRef.current.tool, sel, tx, ty);
       if (sel) {
         setSheet('inspect');
         if (sel.kind === 'civ') r.overlay.focusCiv = sel.id;

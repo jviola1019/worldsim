@@ -1,0 +1,53 @@
+
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/hand.test.ts (21 tests | 1 failed) 3257ms
+   ❯ god hand task 3: drop, grab on select (13)
+     × the grab on select: a person, herd, settlement, army or band grabs; a tile, a nation or a religion does not 198ms
+ ❯ tests/rendering/hoverHand.test.ts (20 tests | 1 failed) 5402ms
+   ❯ god hand task 3: the brush colour, the grab, the press (7)
+     × the selection outline pops 1 to 1.15 to 1 while the grab that selected it closes, and not under reduced motion 67ms
+System.Management.Automation.RemoteException
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+System.Management.Automation.RemoteException
+ FAIL  tests/rendering/hand.test.ts > god hand task 3: drop, grab on select > the grab on select: a person, herd, settlement, army or band grabs; a tile, a nation or a religion does not
+AssertionError: expected { x: 4, y: 5 } to deeply equal { x: 9, y: 9 }
+System.Management.Automation.RemoteException
+- Expected
++ Received
+System.Management.Automation.RemoteException
+  {
+-   "x": 9,
+-   "y": 9,
++   "x": 4,
++   "y": 5,
+  }
+System.Management.Automation.RemoteException
+ ❯ tests/rendering/hand.test.ts:198:33
+    196|     expect(at('person', 1)).toEqual({ x: 9, y: 9 }); // no simple posi…
+    197|     expect(at('herd', 2)).toEqual({ x: 6, y: 1 }); // a herd's x, y is…
+    198|     expect(at('settlement', 7)).toEqual({ x: 9, y: 9 }); // a town is …
+       |                                 ^
+    199|     expect(at('band', 3)).toEqual({ x: 1.5, y: 1.5 });
+    200|     expect(at('army', 99)).toEqual({ x: 9, y: 9 }); // gone: the tappe…
+System.Management.Automation.RemoteException
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+System.Management.Automation.RemoteException
+ FAIL  tests/rendering/hoverHand.test.ts > god hand task 3: the brush colour, the grab, the press > the selection outline pops 1 to 1.15 to 1 while the grab that selected it closes, and not under reduced motion
+AssertionError: expected 1 to be close to 1.15, received difference is 0.1499999999999999, but expected 5e-10
+ ❯ tests/rendering/hoverHand.test.ts:297:43
+    295|     const base = radius([], false);
+    296|     const at = (p: number) => [{ kind: 'fx.grab', x: 9, y: 2, t: 0.9 *…
+    297|     expect(radius(at(0.2), false) / base).toBeCloseTo(1.15, 9);
+       |                                           ^
+    298|     expect(radius(at(0.2), true) / base).toBeCloseTo(1, 9);
+    299|     expect(grabPhase(0.2, false).pop).toBeCloseTo(1.15, 9);
+System.Management.Automation.RemoteException
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+System.Management.Automation.RemoteException
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 39 passed (41)
+   Start at  15:23:50
+   Duration  10.18s (tests 47%, transform 37%, import 16%)
+

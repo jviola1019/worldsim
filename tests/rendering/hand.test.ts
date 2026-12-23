@@ -8,8 +8,10 @@ import { FX_BY_POWER, isSpec } from '../../src/sim/conceptFx';
 import { ALL_SPRITES } from '../../src/rendering/art/index';
 import { HAND_SPRITES, HAND_MATERIALS } from '../../src/rendering/art/hand';
 import { PALETTE, outlineKeys, hexToRgb } from '../../src/rendering/art/palette';
+import { TILE } from '../../src/rendering/camera';
 import { FxLayer } from '../../src/rendering/layers/fx';
-import { grabPhase, grabSpot, GRAB_SECONDS } from '../../src/rendering/handPose';
+import { grabPhase, grabSpot, handAnchorX, GRAB_SECONDS } from '../../src/rendering/handPose';
+import { playGrab } from '../../src/ui/game/grab';
 import { addFx, type Sim } from '../../src/sim/context';
 import { encodeWorld, decodeWorld } from '../../src/persistence/serialize';
 import { Simulation } from '../../src/sim/simulation';
@@ -192,14 +194,30 @@ describe('god hand task 3: drop, grab on select', () => {
     } as unknown as Simulation;
     const at = (kind: string, id: number, tool = 'inspect') => grabSpot(sim, tool, { kind, id }, 9, 9);
     expect(at('person', 1)).toEqual({ x: 9, y: 9 }); // no simple position: the tapped tile
-    expect(at('herd', 2)).toEqual({ x: 6.5, y: 1.5 });
-    expect(at('settlement', 7)).toEqual({ x: 4, y: 5 });
-    expect(at('band', 3)).toEqual({ x: 2, y: 2 });
+    expect(at('herd', 2)).toEqual({ x: 6, y: 1 }); // a herd's x, y is its centre; the grab takes a tile corner
+    expect(at('settlement', 7)).toEqual({ x: 9, y: 9 }); // a town is wide: the tapped tile, not its centre under the name label
+    expect(at('band', 3)).toEqual({ x: 1.5, y: 1.5 });
     expect(at('army', 99)).toEqual({ x: 9, y: 9 }); // gone: the tapped tile
     expect(at('tile', 0)).toBeNull();
     expect(at('civ', 1)).toBeNull();
     expect(at('religion', 1)).toBeNull();
     expect(grabSpot(sim, 'inspect', null, 9, 9)).toBeNull();
+  });
+
+  it('the grab hand is centred on what it grabs, where the map draws it: a moving entity at x * TILE', () => {
+    const sim = { w: { settlements: new Map([[7, { x: 4, y: 5 }]]), herds: new Map([[2, { x: 6.3, y: 1.8 }]]), bands: new Map(), armies: new Map() } } as unknown as Simulation;
+    expect(handAnchorX(grabSpot(sim, 'inspect', { kind: 'herd', id: 2 }, 6, 1)!.x)).toBeCloseTo(6.3 * TILE, 9);
+  });
+
+  it('selecting an entity plays exactly one grab, a second tap replaces it, and a tile or a nation plays none', () => {
+    const sim = { fx: [] as Sim['fx'], w: { settlements: new Map(), herds: new Map(), bands: new Map(), armies: new Map() } } as unknown as Simulation;
+    addFx(sim, 'fx.smoke', 1, 1);
+    playGrab(sim, 'inspect', { kind: 'tile', id: 1 }, 3, 3);
+    playGrab(sim, 'inspect', { kind: 'civ', id: 1 }, 3, 3);
+    expect(sim.fx.map((f) => f.kind)).toEqual(['fx.smoke']);
+    playGrab(sim, 'inspect', { kind: 'person', id: 1 }, 3, 3);
+    playGrab(sim, 'inspect', { kind: 'person', id: 2 }, 8, 8);
+    expect(sim.fx.map((f) => [f.kind, f.x])).toEqual([['fx.smoke', 1], ['fx.grab', 8]]);
   });
 
   it('a tool in use never grabs: a tap uses the tool, a brush or a placing tool shows no grab', () => {

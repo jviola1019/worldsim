@@ -1,7 +1,7 @@
 /**
  * Which god-hand pose a tool shows (owner request 2026-12-18). Placing tools open the hand, other taps point, brushes
  * lay a flat palm, and no tool (select and inspect) shows the open hand (the owner amendment dropped the pinch pose).
- * Rendering only: it reads the power table, never the sim.
+ * Rendering only: it reads the power table and where an entity stands, and writes nothing.
  */
 import { POWER_BY_ID, isPlacingPower } from '../powers/powers';
 import type { Simulation } from '../sim/simulation';
@@ -93,18 +93,18 @@ export const PRESS_SECONDS = 0.15;
 const GRABBED = new Set(['person', 'settlement', 'army', 'herd', 'band']);
 
 /**
- * Where a grab plays, or null for none. A map tap with no tool in use (the inspect state) grabs the entity it selects, at
- * the entity's position; an entity with no simple position (a person drawn up close) grabs at the tapped tile.
+ * Where a grab plays (a tile corner, like a tapped tile), or null for none. A map tap with no tool in use (the inspect
+ * state) grabs the entity it selects. A person drawn up close has no simple position and a town is wide, with a name label
+ * over its centre: both are grabbed at the tapped tile.
  */
 export function grabSpot(sim: Simulation, tool: string, sel: { kind: string; id: number } | null, tx: number, ty: number): { x: number; y: number } | null {
   if (!sel || !GRABBED.has(sel.kind) || POWER_BY_ID[tool]) return null;
   const w = sim.w;
   const e: { x: number; y: number } | undefined =
-    sel.kind === 'settlement' ? w.settlements.get(sel.id) :
     sel.kind === 'army' ? w.armies.get(sel.id) :
     sel.kind === 'herd' ? w.herds.get(sel.id) :
     sel.kind === 'band' ? w.bands.get(sel.id) : undefined;
-  return e ? { x: e.x, y: e.y } : { x: tx, y: ty };
+  return e ? { x: e.x - 0.5, y: e.y - 0.5 } : { x: tx, y: ty }; // a moving entity's x, y is its centre
 }
 
 /**
