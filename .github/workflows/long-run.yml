@@ -57,7 +57,7 @@ jobs:
           for i in $(seq 1 60); do curl -sf http://localhost:4173/ >/dev/null && break; sleep 1; done
           curl -sf http://localhost:4173/ >/dev/null || { echo "vite preview did not come up on 4173" >&2; exit 1; }
       # --no-save: the benchmarks import playwright; package.json and the lockfile stay as they are
-      - run: npm install --no-save playwright@1.65.2 && npx playwright@1.65.2 install --with-deps chromium
+      - run: npm install --no-save playwright@1.66.1 && npx playwright@1.66.1 install --with-deps chromium
       - name: Tier bench (record only)
         continue-on-error: true
         run: set -o pipefail; node benchmarks/tier-bench.mjs desktop | tee tier-desktop.txt
@@ -87,7 +87,7 @@ jobs:
           npx vite preview --port 4173 &
           for i in $(seq 1 60); do curl -sf http://localhost:4173/ >/dev/null && break; sleep 1; done
           curl -sf http://localhost:4173/ >/dev/null || { echo "vite preview did not come up on 4173" >&2; exit 1; }
-      - run: npm install --no-save playwright@1.65.2 && npx playwright@1.65.2 install --with-deps chromium
+      - run: npm install --no-save playwright@1.66.1 && npx playwright@1.66.1 install --with-deps chromium
       - name: Soak, paused leak gate (fails the job on fail)
         run: set -o pipefail; node benchmarks/soak.mjs --minutes "$SOAK_MINUTES" --paused | tee soak30-paused.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -117,7 +117,7 @@ jobs:
           npx vite preview --port 4173 &
           for i in $(seq 1 60); do curl -sf http://localhost:4173/ >/dev/null && break; sleep 1; done
           curl -sf http://localhost:4173/ >/dev/null || { echo "vite preview did not come up on 4173" >&2; exit 1; }
-      - run: npm install --no-save playwright@1.65.2 && npx playwright@1.65.2 install --with-deps chromium
+      - run: npm install --no-save playwright@1.66.1 && npx playwright@1.66.1 install --with-deps chromium
       - name: Soak, unpaused per-person gate (fails the job on fail)
         run: set -o pipefail; node benchmarks/soak.mjs --minutes "$SOAK_MINUTES" | tee soak30.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
