@@ -134,12 +134,14 @@ terrain across it, and never toward a generic target:
 - Land beside water: sand and open ground take a wet-sand band, the `beach` ramp one step below its mid.
 - Water beside land: foam (`foam` ramp). Close foam is painted by `paintWater`; the mid tier draws one row.
 - Shore bands (style pass 1b-T): a 2 px band of water colour lies past the foam (close: distances 3 and 4; mid: distances 1
-  and 2, where it wins over the deep-to-shallow dither). The band takes ramp 0 (dark) where the land lies to the north
+  and 2, where it wins over the fade between two waters). The band takes ramp 0 (dark) where the land lies to the north
   (N, NE or NW, the shadow under the top-left light), and ramp 2 (light) otherwise.
 - Corner-only land (land that touches the water only at a diagonal, with no N, E, S or W side) gets no shore band at
   either tier. At close the corner reach (2.5 px) never reaches the band distances; at mid `midBorder` requires a side
   bit. Only the foam corner dither applies.
-- Deep sea beside the shallows or a lake: dithers toward that water's ramp. Shallows and lakes take no blend.
+- Water beside water (2026-12-24, `fadeToLighter`): the darker of two waters fades into the lighter one over 12 of 32 px (3 of 8
+  at mid zoom), thinning out with distance: deep sea, open sea, lake, shallows, from dark to light. The outer half takes the
+  lighter water's darkest step, which lies between the two. The lighter water takes no blend.
 - Corners are radial: inside a masked corner's 4 px square the pixel distance is Euclidean, and a pixel beyond 2.5 px
   (close) or 1.5 px (mid) is not blended. A convex coast reads as a curve, not a stair.
 - Rock ground is irregular stones about 8 px wide, lit on the top-left rim and shaded on the bottom-right rim. Rock and ice
@@ -149,12 +151,27 @@ terrain across it, and never toward a generic target:
   fields, car parks, quays and buildings are never left out. Two blocks with different grounds and no street between them
   swap colours within 4 px (50, 35, 20 and 10 %). Hedges and fences are broken pieces, not a frame. Bushes, grass and
   saplings grow on both sides of the border: behind the buildings, never on a street.
+- **Nation borders** are solid lines between nations and against free land, never along the open sea: the coast is the border.
 - Every blended colour comes from a ramp. The dither is `hash3`, so the bake is deterministic. Blending is baked into
   the cached chunks, so it costs nothing per frame.
 
 Code: `painters/edges.ts` (`neighbourMask`, `nearestEdge`, `applyEdges`, `midBorder`, `shoreTone`), `painters/water.ts`
 (`paintWater`). Tests: `tests/rendering/edges.test.ts`, `tests/rendering/waterBands.test.ts`,
 `tests/rendering/terrainSlope.test.ts`.
+
+### Towns (owner 2026-12-23 and 2026-12-24; `townPlan.ts`, `cityBlocks.ts`, `fields.ts`)
+
+- **Every town has its own street plan**, a pure function of its place: old town, street town, ring town or grid town. No two
+  of 200 test towns are alike. Drawing only: the plan never touches the simulation.
+- **Never a chessboard.** The main streets cut a town into four quarters with side streets of their own. In a quarter the lanes
+  run one way, so blocks are long: fewer than 5 % of the test towns' blocks may have a street on all four sides.
+- **Streets** are main (with trees), side or lane; widths grow with the era. Up to tier 4 every street winds; from tier 5 on
+  they are straight. A street ends only at another street or at the edge of the town. Country roads join the streets.
+- **Zones:** a paved centre with houses wall to wall, then houses with gardens, then loose houses on green ground.
+- **Fields** are narrow strips before the machines (tiers 0 to 4) and whole parcels after, with one farmstead for about four tiles.
+- **Works** stand together at the edge of the town (simulation, 0.5.0); workshops and smithies nearer the centre.
+- **Vehicles** are drawn at the houses' scale up close (`vehicleScaleOf`: one vehicle pixel is one house pixel, 1/32 tile), so a car fits its street.
+  Tanks stand in two files of at most four on the army's own tile.
 
 ## 4. Era accents
 

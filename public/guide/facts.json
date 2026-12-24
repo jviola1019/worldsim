@@ -2,15 +2,15 @@
  "generated": "2026-12-24",
  "totals": {
   "srcFiles": 207,
-  "srcLines": 54528,
-  "testFiles": 164,
-  "testCases": 1396
+  "srcLines": 54585,
+  "testFiles": 165,
+  "testCases": 1407
  },
  "folders": [
   {
    "name": "rendering",
    "files": 82,
-   "lines": 27485,
+   "lines": 27523,
    "deps": {
     "world": 28,
     "civilizations": 22,
@@ -51,7 +51,7 @@
   {
    "name": "civilizations",
    "files": 11,
-   "lines": 3222,
+   "lines": 3231,
    "deps": {
     "world": 8,
     "sim": 24,
@@ -264,7 +264,7 @@
   {
    "name": "config",
    "files": 2,
-   "lines": 726,
+   "lines": 736,
    "deps": {
     "sim": 1,
     "world": 3
@@ -403,13 +403,13 @@
   {
    "path": "src/civilizations/urban.ts",
    "folder": "civilizations",
-   "lines": 1043,
+   "lines": 1052,
    "about": "Urban development. Each settlement runs at most one construction project at a time, chosen by utility from its measured needs (housing pressure, food deficit, material shortages, unworked deposits, energy deficit, services per capita, threats, transport links)"
   },
   {
    "path": "src/config/balance.ts",
    "folder": "config",
-   "lines": 442,
+   "lines": 452,
    "about": "Balance parameters. Every gameplay coefficient lives here (not scattered as magic numbers) so it can be tuned, tested for sensitivity and adjusted at runtime from the developer panel."
   },
   {
@@ -1171,7 +1171,7 @@
   {
    "path": "src/rendering/painters/edges.ts",
    "folder": "rendering",
-   "lines": 223,
+   "lines": 246,
    "about": "Edge masks and the neighbour-aware blend (style pass 1b-T)."
   },
   {
@@ -1183,7 +1183,7 @@
   {
    "path": "src/rendering/painters/terrain.ts",
    "folder": "rendering",
-   "lines": 234,
+   "lines": 232,
    "about": "Land painters at the close tier (32 px per tile)."
   },
   {
@@ -1201,7 +1201,7 @@
   {
    "path": "src/rendering/pixelCache.ts",
    "folder": "rendering",
-   "lines": 143,
+   "lines": 144,
    "about": "Round 7: WorldBox-style pixel caching."
   },
   {
@@ -1237,7 +1237,7 @@
   {
    "path": "src/rendering/townPlan.ts",
    "folder": "rendering",
-   "lines": 278,
+   "lines": 294,
    "about": "Town plans (owner, 2026-12-23: \"each city has a random but realistic layout\")."
   },
   {
@@ -1613,6 +1613,11 @@
    "path": "tests/civilizations/ethos.test.ts",
    "cases": 9,
    "about": "Round 5, P2: what societies value (ethos), the missions they pursue, how much they differ, and where they settle."
+  },
+  {
+   "path": "tests/civilizations/factorySites.test.ts",
+   "cases": 6,
+   "about": "Owner, 2026-12-23: factories \"Yes, at the edge\"."
   },
   {
    "path": "tests/civilizations/floorRepair.test.ts",
@@ -2056,7 +2061,7 @@
   },
   {
    "path": "tests/rendering/edges.test.ts",
-   "cases": 13,
+   "cases": 15,
    "about": "Style pass 1b-T: neighbour-aware terrain blending at close (32 px) and mid (8 px) zoom."
   },
   {
@@ -2186,7 +2191,7 @@
   },
   {
    "path": "tests/rendering/pixelCache.test.ts",
-   "cases": 6,
+   "cases": 7,
    "about": "Round 7: WorldBox-style pixel caching."
   },
   {
@@ -2231,7 +2236,7 @@
   },
   {
    "path": "tests/rendering/townPlan.test.ts",
-   "cases": 13,
+   "cases": 15,
    "about": "Town plans (owner, 2026-12-23: \"each city has a random but realistic layout\"): the rules of docs/superpowers/specs/2026-12-23-town-plan-design.md, over 200 towns and every size a town can have."
   },
   {
@@ -2515,6 +2520,11 @@
    "path": "scripts/wild-audit.ts",
    "lines": 69,
    "about": "Task 5 (owner options A + C, 2026-11-25): natural-world check."
+  },
+  {
+   "path": "scripts/works-audit.ts",
+   "lines": 117,
+   "about": "Balance audit of ENGINE_VERSION 0.5.0 (owner, 2026-12-23: factories \"Yes, at the edge\"; \"balance checks first\")."
   },
   {
    "path": "tools/balance-compare.mjs",
