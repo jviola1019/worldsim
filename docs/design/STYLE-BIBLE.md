@@ -169,6 +169,8 @@ Code: `painters/edges.ts` (`neighbourMask`, `nearestEdge`, `applyEdges`, `midBor
   they are straight. A street ends only at another street or at the edge of the town. Country roads join the streets.
 - **Zones:** a paved centre with houses wall to wall, then houses with gardens, then loose houses on green ground.
 - **Fields** are narrow strips before the machines (tiers 0 to 4) and whole parcels after, with one farmstead for about four tiles.
+- **Quarries** side by side are one open pit: an uneven rim, dark walls to the north and west, lit ones to the south and east, one building for about four tiles and none on a road (`fields.ts`).
+- **Works in the open** (farmhouse, pasture, lumber camp, mine, oil well) each stand on their own spot of the tile, in a corner beside a road or street.
 - **Works** stand together at the edge of the town (simulation, 0.5.0); workshops and smithies nearer the centre.
 - **Vehicles** are drawn at the houses' scale up close (`vehicleScaleOf`: one vehicle pixel is one house pixel, 1/32 tile), so a car fits its street.
   Tanks stand in two files of at most four on the army's own tile.

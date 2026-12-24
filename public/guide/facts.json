@@ -2,20 +2,20 @@
  "generated": "2026-12-24",
  "totals": {
   "srcFiles": 208,
-  "srcLines": 54784,
-  "testFiles": 166,
-  "testCases": 1412
+  "srcLines": 54889,
+  "testFiles": 167,
+  "testCases": 1421
  },
  "folders": [
   {
    "name": "rendering",
    "files": 83,
-   "lines": 27722,
+   "lines": 27827,
    "deps": {
     "world": 28,
     "civilizations": 23,
     "sim": 32,
-    "core": 18,
+    "core": 19,
     "population": 1,
     "powers": 1,
     "ecology": 2,
@@ -823,7 +823,7 @@
   {
    "path": "src/rendering/art/closeArt.ts",
    "folder": "rendering",
-   "lines": 173,
+   "lines": 174,
    "about": "Close-zoom art (art part 1): keys, facing, the hand-drawn fallback resolver and the style-bible lint."
   },
   {
@@ -967,7 +967,7 @@
   {
    "path": "src/rendering/closeLayer.ts",
    "folder": "rendering",
-   "lines": 405,
+   "lines": 406,
    "about": "The close layer (round 11 Task 7): at close zoom every tile is drawn at 32 px (CLOSE_PX), not only the city districts."
   },
   {
@@ -979,8 +979,8 @@
   {
    "path": "src/rendering/fields.ts",
    "folder": "rendering",
-   "lines": 77,
-   "about": "Farmland as fields (town plan, owner 2026-12-23): crops run across farm tiles in narrow strips before the machines and in whole parcels after, with a farmstead on about one tile in four."
+   "lines": 176,
+   "about": "Works in the open (town plan, owner 2026-12-23): crops run across farm tiles in narrow strips before the machines and in whole parcels after, quarries side by side are one open pit, and only about one such tile in four has its building; every work stands on it"
   },
   {
    "path": "src/rendering/flag.ts",
@@ -1075,7 +1075,7 @@
   {
    "path": "src/rendering/layers/animated.ts",
    "folder": "rendering",
-   "lines": 75,
+   "lines": 77,
    "about": "Round 11 Foundations, the renderer split: animated tiles (volcanoes, fires, the smoke and sprites of working buildings)."
   },
   {
@@ -1231,7 +1231,7 @@
   {
    "path": "src/rendering/terrainLayer.ts",
    "folder": "rendering",
-   "lines": 468,
+   "lines": 470,
    "about": "Static world layer, cached per 16x16-tile chunk."
   },
   {
@@ -2199,6 +2199,11 @@
    "path": "tests/rendering/passCuts.test.ts",
    "cases": 15,
    "about": "Round 11 Task 12: the pinned behaviour of the per-pass cuts."
+  },
+  {
+   "path": "tests/rendering/pits.test.ts",
+   "cases": 9,
+   "about": "Owner 2026-12-16 and 2026-12-24: \"should not all be square and exactly the same size/spacing for each building\"."
   },
   {
    "path": "tests/rendering/pixelCache.test.ts",

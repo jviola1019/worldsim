@@ -24,7 +24,7 @@ const BLEND = [50, 35, 20, 10];
 const isCityGround = (m: TileMap, i: number): boolean => isDetailTile(m, i) || (!!m.settle[i] && !!(m.bldFlags[i] & BLDF.PART));
 
 /** The sides (bits N, NE, E, SE, S, SW, W, NW as in painters/edges.ts) of tile (x, y) for which `hit` holds. */
-function sides(m: TileMap, x: number, y: number, hit: (j: number) => boolean): number {
+export function sides(m: TileMap, x: number, y: number, hit: (j: number) => boolean): number {
   let mask = 0;
   for (let k = 0; k < 8; k++) if (m.inBounds(x + DX[k], y + DY[k]) && hit(m.idx(x + DX[k], y + DY[k]))) mask |= 1 << k;
   return mask;

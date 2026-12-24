@@ -26,7 +26,7 @@ import { REACH, townStamp } from './townPlan';
 import { RADIATION_TINT, drawOps, networkOps, smogColor, type NetOp } from './networks';
 import { ChunkSweep, chunkRect, paintOverview, OVERVIEW_GROW } from './pixelCache';
 import { rebakeAllowed } from './closeLayer';
-import { hasFarmstead, paintField } from './fields';
+import { buildingShown, isOpenWork, paintField, workShift } from './fields';
 import { ERA_GROUPS, civEraStamp, tileEraGroup } from './art/eraTheme';
 import { midDecorOf } from './midDecor';
 import type { Quality } from './quality';
@@ -282,9 +282,9 @@ export class TerrainLayer {
           ctx.fillStyle = `rgb(${fr},${fg},${fb})`;
           ctx.fillRect(px, py, 8, 8);
         }
-        if (m.bld[i] === B.FARM) { paintField(this.borderPx.data, CHUNK * TILE, (x - x0) * TILE, (y - y0) * TILE, m, i, 4); stamped = true; }
+        if (isOpenWork(m.bld[i])) { paintField(this.borderPx.data, CHUNK * TILE, (x - x0) * TILE, (y - y0) * TILE, m, i, 4); stamped = true; }
       }
-    // the crop fields (fields.ts), under the relief and the tints
+    // the crop fields and quarry pits (fields.ts), under the relief and the tints
     if (stamped) {
       this.borderCtx.putImageData(this.borderPx, 0, 0);
       ctx.drawImage(this.borderCanvas, 0, PAD);
@@ -355,7 +355,8 @@ export class TerrainLayer {
         if (b) {
           if (m.bldFlags[i] & BLDF.PART) continue;
           if (this.opts.skipDetail && (isDetailTile(m, i) || BUILDINGS[b].footprint === 2)) continue; // BlockPainter draws these
-          if (b === B.FARM && (!hasFarmstead(m, i) || this.onStreet(i))) continue; // open field
+          const onStreet = this.onStreet(i);
+          if (!buildingShown(m, i, onStreet)) continue; // open field or pit
           const key = BUILDING_KEY_BY_ID[b];
           const tier = m.bldFlags[i] & BLDF.TIER_MASK;
           const id = this.spriteFor(i, x, y, b, key, tier);
@@ -363,8 +364,9 @@ export class TerrainLayer {
             const spr = this.atlas.get(id, this.ownerColor(i), true, tileEraGroup(this.sim, i));
             if (spr) {
               // multi-tile buildings: anchor at the bottom-center of the footprint
-              const ox = spr.fw > 1 ? bx + 4 : bx;
-              const oy = spr.fh > 1 ? by + 8 : by;
+              const at = workShift(m, i, onStreet);
+              const ox = spr.fw > 1 ? bx + 4 : bx + Math.round(at.x / 4);
+              const oy = spr.fh > 1 ? by + 8 : by + Math.round(at.y / 4);
               ctx.drawImage(spr.canvas, 0, 0, spr.w, spr.h, ox - spr.ax, oy - spr.ay, spr.w, spr.h);
             }
           }

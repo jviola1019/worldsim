@@ -6,8 +6,9 @@ import type { Sim } from '../../sim/context';
 import { hash3 } from '../../core/rng';
 import type { Atlas } from '../atlas';
 import { TILE } from '../camera';
-import { isDetailTile } from '../cityBlocks';
+import { isDetailTile, streetsOn } from '../cityBlocks';
 import { DETAIL } from '../cityLayer';
+import { workShift } from '../fields';
 import { HAZARD } from '../../world/tilemap';
 import { B, type BuildingKey } from '../../civilizations/buildingTypes';
 import type { Layer, View } from './types';
@@ -66,7 +67,8 @@ export class AnimatedLayer implements Layer<DrawSink> {
           const spr = id ? this.atlas.get(id) : undefined;
           if (id && spr && spr.frames > 1) {
             const own = m.owner[i] ? this.sim.w.civs.get(m.owner[i])?.color : undefined;
-            out.sprite(id, x * TILE + 4, y * TILE + 7, frameIdx(view, spr.fps, x + y), own, false, false, 1, tileEraGroup(this.sim, i));
+            const st = b === B.OIL_WELL ? streetsOn(this.sim, i) : null, at = workShift(m, i, !!st && st.e + st.s > 0); // where the map layer drew it
+            out.sprite(id, x * TILE + 4 + Math.round(at.x / 4), y * TILE + 7 + Math.round(at.y / 4), frameIdx(view, spr.fps, x + y), own, false, false, 1, tileEraGroup(this.sim, i));
           }
         }
       }

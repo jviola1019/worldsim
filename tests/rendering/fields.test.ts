@@ -2,7 +2,7 @@
  * Town plan, task 4: farmland is crop fields that run across farm tiles, with a farmstead on about one tile in four. Render-only.
  */
 import { describe, it, expect } from 'vitest';
-import { fieldAt, fieldSig, hasFarmstead, paintField, LAND } from '../../src/rendering/fields';
+import { buildingShown, fieldAt, fieldSig, paintField, LAND } from '../../src/rendering/fields';
 import { RAMPS } from '../../src/rendering/art/palette';
 import { CloseLayer, planChunk, planSignature } from '../../src/rendering/closeLayer';
 import type { Atlas } from '../../src/rendering/atlas';
@@ -47,10 +47,10 @@ describe('fields', () => {
   it('15 to 35 % of farm tiles have a farmstead; other farm buildings always stand', () => {
     const m = farms(3, 0, 0, 63, 63).w.map;
     let n = 0;
-    for (let i = 0; i < m.bld.length; i++) if (hasFarmstead(m, i)) n++;
+    for (let i = 0; i < m.bld.length; i++) if (buildingShown(m, i, false)) n++;
     expect(n / m.bld.length).toBeGreaterThan(0.15);
     expect(n / m.bld.length).toBeLessThan(0.35);
-    for (const b of [B.PASTURE, B.PLANTATION, B.GREENHOUSE]) { m.bld.fill(b); expect(Array.from({ length: 200 }, (_, i) => hasFarmstead(m, i)).every(Boolean)).toBe(true); }
+    for (const b of [B.PASTURE, B.PLANTATION, B.GREENHOUSE]) { m.bld.fill(b); expect(Array.from({ length: 200 }, (_, i) => buildingShown(m, i, false)).every(Boolean)).toBe(true); }
   });
 
   it('a field fades into wild land and closes up against another field', () => {
@@ -98,7 +98,7 @@ describe('fields', () => {
     const layer = new CloseLayer(sim, atlas, () => 'bld.farm.3', () => ({ width: 0, height: 0, getContext: () => ctx }) as unknown as HTMLCanvasElement);
     layer.refresh([9], 1);
     let want = 0;
-    for (let y = 8; y < 16; y++) for (let x = 8; x < 16; x++) if (hasFarmstead(m, m.idx(x, y))) want++;
+    for (let y = 8; y < 16; y++) for (let x = 8; x < 16; x++) if (buildingShown(m, m.idx(x, y), false)) want++;
     expect(want).toBeGreaterThan(0);
     expect(buildings).toBe(want);
   });

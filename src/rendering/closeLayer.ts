@@ -17,7 +17,7 @@ import { blockContext, blockSignature, groundOf, isDetailTile, streetFor, street
 import { citySides, edgePlants, landSides } from './cityEdge';
 import { BlockPainter, DCHUNK, DPAD, DetailCache, detailChunksOf } from './cityLayer';
 import { FrameStats } from './frameStats';
-import { fieldSig, hasFarmstead, paintField } from './fields';
+import { buildingShown, fieldSig, paintField, workShift } from './fields';
 import { drawOps, networkOps, radiationOf, RADIATION_TINT, smogColor, smogOf, type NetOp } from './networks';
 import type { Quality } from './quality';
 import { markPainted } from './gl/canvasVersion';
@@ -56,7 +56,7 @@ export interface TileEntry {
   blockSig: number;
   /** City tiles: the sides that meet land and the grounds across the straight sides, which shape the soft edge (cityEdge.ts). */
   edgeSig: number;
-  /** Farm tiles: what the field drawn here depends on (fields.ts), 0 elsewhere. */
+  /** Farm and quarry tiles: what the field or pit drawn here depends on (fields.ts), 0 elsewhere. */
   field: number;
   /** The town's main street over open land, or the streets round a 2 × 2 landmark (streetsOn), 0 when none. */
   street: number;
@@ -366,10 +366,11 @@ export class CloseLayer {
     for (const e of es) {
       const ox = (e.x - x0) * CLOSE_PX, oy = (e.y - y0) * CLOSE_PX + DPAD;
       for (const d of e.decor) { const a = decorAnchor(d); this.atlas.draw(ctx, d.id, ox + a.x, oy + a.y); } // the nature kit's scatter (layer 2)
-      if (e.bld && !e.city && BUILDINGS[e.bld].footprint === 1 && hasFarmstead(m, e.i) && !(e.street && e.bld === B.FARM)) {
+      if (e.bld && !e.city && BUILDINGS[e.bld].footprint === 1 && buildingShown(m, e.i, e.street > 0)) {
         // a hand-drawn 32×32 (+16) grid at 1:1, else the map sprite scaled (closeCoverage.test.ts: no type needs it today)
         const hand = closeBuildingId(this.atlas, BUILDING_KEY_BY_ID[e.bld], m.bldFlags[e.i] & BLDF.TIER_MASK, tileFacing(m, e.i));
-        if (hand) this.atlas.draw(ctx, hand, ox + CLOSE_PX / 2, oy + CLOSE_PX - 1, 0, this.ownerColor(e.i), false, true, 1, e.era);
+        const at = workShift(m, e.i, e.street > 0);
+        if (hand) this.atlas.draw(ctx, hand, ox + CLOSE_PX / 2 + at.x, oy + CLOSE_PX - 1 + at.y, 0, this.ownerColor(e.i), false, true, 1, e.era);
         else {
           const id = this.spriteIdFor(e.i);
           if (id) this.stamp(ctx, id, this.ownerColor(e.i), true, ox, oy, e.era);
