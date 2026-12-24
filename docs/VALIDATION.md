@@ -3102,6 +3102,17 @@ in 3 of 20 probed worlds (`capital-probe.txt`; 1 of 20 in a first probe that was
 yet, so there was no capital to open. Every tap on a capital did open the town. The test now goes on to the next nation, and fails when no town can be opened. Shown on that world, `harbor-quartz-529`: it
 went on to the second nation and passed 88/88.
 
+### Live (2026-12-24)
+
+The owner answered "Yes, go live (Recommended)". `main`, `round11`, `claude/epoch-civilizations-unbound-dap8pc` and `r11-webgl-art` moved
+forward from `7c1ad09` to `0e4821c`, without rewriting history. GitHub's CI passed on the branch before that (run 51676204490, all three jobs)
+and on `main` after it (51677971043); Pages deployed `0e4821c` (51679520681). The page and its three script and style files on the
+public site are byte for byte the tested build.
+
+One of the five CI runs of this same commit failed (`round11`, 51677971354): WebKit, 181 of 182, "selecting the band plays the grab
+as one still". The cause is in the test. It places a band and taps the spot seconds later, but the band walks up to one tile a second. In 60
+worlds the band was out of a tap's reach in 0 after 2 seconds, 4 after 3 and 18 after 6. A slow CI machine taps too late.
+
 ### Not done
 
 - The two street lines that do not pass everywhere (above).
