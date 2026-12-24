@@ -1,0 +1,227 @@
+/**
+ * Town plans (owner, 2026-12-23: "each city has a random but realistic layout"). A pure function of a town's seed: which tile
+ * edges carry a main street, a side street or a lane. Nothing here touches sim.rng, so drawing never changes history.
+ *
+ * Offsets are tiles from the town hall. Column line c runs along the east side of column c, row line r along the south
+ * side of row r, so a street belongs to the tile west or north of it, as in cityBlocks.
+ */
+import type { Sim } from '../sim/context';
+import type { TileMap } from '../world/tilemap';
+import { hash3 } from '../core/rng';
+import { eraToTier } from '../civilizations/buildingTypes';
+
+export type Line = 0 | 1 | 2 | 3; // none, lane, side street, main street
+export type Zone = 0 | 1 | 2; // centre, inner, outer
+export type Pattern = 'old' | 'street' | 'ring' | 'grid';
+
+/** Plans reach this far from the town hall: settlementRadius is at most 13. */
+export const REACH = 14;
+const W = 2 * REACH + 1;
+const at = (ox: number, oy: number): number => (oy + REACH) * W + ox + REACH;
+const inside = (v: number): boolean => v >= -REACH && v <= REACH;
+
+export interface TownNet extends Streets {
+  pattern: Pattern;
+  /** 1: the main axis runs north to south. */
+  axis: 0 | 1;
+  /** The main crossing: column line c0, row line r0 (0 or -1, so it is a corner of the town hall's tile). */
+  c0: number;
+  r0: number;
+  /** How far the zones are stretched along the main axis (1 to 1.5). */
+  stretch: number;
+}
+
+/** [main street jog chance, side street gaps, chance that a stretch of side street is missing, the same for lanes] */
+const RULES: Record<Pattern, { jog: number; gaps: readonly number[]; drop: number; laneDrop: number }> = {
+  old: { jog: 0.4, gaps: [2, 2, 3, 3], drop: 0.2, laneDrop: 0.45 },
+  street: { jog: 0.2, gaps: [2, 3, 3], drop: 0.15, laneDrop: 0.4 },
+  ring: { jog: 0.25, gaps: [2, 3, 3], drop: 0.15, laneDrop: 0.4 },
+  grid: { jog: 0, gaps: [], drop: 0.06, laneDrop: 0.25 },
+};
+
+export function buildNet(seed: number, axis: 0 | 1): TownNet {
+  const rnd = (a: number, b = 0) => hash3(seed, a, b) / 4294967296;
+  const p = rnd(1);
+  const pattern: Pattern = p < 0.35 ? 'old' : p < 0.6 ? 'street' : p < 0.8 ? 'ring' : 'grid';
+  const rule = RULES[pattern];
+  const c0 = rnd(2) < 0.5 ? 0 : -1, r0 = rnd(3) < 0.5 ? 0 : -1;
+  const e = new Uint8Array(W * W), s = new Uint8Array(W * W);
+  const up = (a: Uint8Array, ox: number, oy: number, l: Line) => { if (inside(ox) && inside(oy) && a[at(ox, oy)] < l) a[at(ox, oy)] = l; };
+
+  // 1. the side streets' lines: gaps from the rule, one list to each side of the crossing
+  const lines = (from: number, salt: number): Set<number> => {
+    const out = new Set<number>([from]);
+    const even = 2 + Math.floor(rnd(salt) * 2);
+    for (const dir of [1, -1]) for (let v = from, n = 0; ; n++) {
+      v += dir * (rule.gaps.length ? rule.gaps[Math.floor(rnd(salt + 1, n * 2 + (dir > 0 ? 1 : 0)) * rule.gaps.length)] : even);
+      if (!inside(v)) break;
+      out.add(v);
+    }
+    return out;
+  };
+  const cols = lines(c0, 10), rows = lines(r0, 20);
+
+  // 2. side streets, stretch by stretch between the crossings; a missing stretch leaves a T-junction and a longer block
+  for (let c = -REACH; c <= REACH; c++) for (let y = -REACH; y <= REACH; y++) up(e, c, y, 1);
+  for (let r = -REACH; r <= REACH; r++) for (let x = -REACH; x <= REACH; x++) up(s, x, r, 1);
+  const stretches = (cross: Set<number>): [number, number][] => { // [first tile, last tile] between two crossing lines
+    const v = [...cross].sort((a, b) => a - b), out: [number, number][] = [];
+    let from = -REACH;
+    for (const c of v) { if (c >= from) out.push([from, c]); from = c + 1; }
+    if (from <= REACH) out.push([from, REACH]);
+    return out;
+  };
+  const alongCol = stretches(rows), alongRow = stretches(cols);
+  for (let c = -REACH; c <= REACH; c++) alongCol.forEach(([a, b], n) => {
+    const side = cols.has(c), gone = hash3(seed, c * 64 + n, 31) / 4294967296 < (side ? rule.drop : rule.laneDrop);
+    for (let y = a; y <= b; y++) if (side && !gone) up(e, c, y, 2); else if (!side && gone) e[at(c, y)] = 0;
+  });
+  for (let r = -REACH; r <= REACH; r++) alongRow.forEach(([a, b], n) => {
+    const side = rows.has(r), gone = hash3(seed, r * 64 + n, 32) / 4294967296 < (side ? rule.drop : rule.laneDrop);
+    for (let x = a; x <= b; x++) if (side && !gone) up(s, x, r, 2); else if (!side && gone) s[at(x, r)] = 0;
+  });
+
+  // 3. the ring street
+  if (pattern === 'ring') {
+    const k = 2 + Math.floor(rnd(4) * 2);
+    for (let v = -k + 1; v <= k; v++) {
+      up(s, c0 + v, r0 - k, 2); up(s, c0 + v, r0 + k, 2);
+      up(e, c0 - k, r0 + v, 2); up(e, c0 + k, r0 + v, 2);
+    }
+  }
+
+  // 4. the main streets, walked outward from the crossing; a jog moves one line over along the street it crosses
+  const walk = (vertical: boolean, l: Line) => {
+    const [a, b] = vertical ? [e, s] : [s, e], start = vertical ? c0 : r0, cross = vertical ? r0 : c0;
+    const put = (arr: Uint8Array, line: number, along: number, isMain: boolean) => (vertical === isMain ? up(arr, line, along, l) : up(arr, along, line, l));
+    for (const dir of [1, -1]) {
+      let line = start, since = 0;
+      for (let t = dir > 0 ? cross + 1 : cross; inside(t); t += dir) {
+        put(a, line, t, true);
+        const corner = dir > 0 ? t : t - 1; // the crossing line at the far end of this tile
+        if (++since < 2 || Math.abs(line - start) > 3) continue;
+        const r = hash3(seed, t * 2 + (vertical ? 1 : 0), 41) / 4294967296;
+        if (r >= rule.jog) continue;
+        const step = r < rule.jog / 2 ? 1 : -1;
+        if (inside(corner)) put(b, corner, step > 0 ? line + 1 : line, false);
+        line += step; since = 0;
+      }
+    }
+  };
+  walk(axis === 1, 3);
+  walk(axis === 0, pattern === 'street' ? 2 : 3);
+  prune({ e, s }, 2, 2, 1); // a side street that leads nowhere is only a lane
+  return { pattern, axis, c0, r0, stretch: 1 + rnd(5) * (pattern === 'street' ? 0.7 : 0.35), e, s };
+}
+
+/** The zone of the tile at (ox, oy) in a town of that radius: ellipses round the main crossing with a ragged edge. */
+export function zoneOf(net: TownNet, seed: number, ox: number, oy: number, radius: number): Zone {
+  if (!ox && !oy) return 0; // the town hall
+  const x = ox - net.c0 - 0.5, y = oy - net.r0 - 0.5, k = Math.sqrt(net.stretch);
+  const d = net.axis === 1 ? Math.hypot(x * k, y / k) : Math.hypot(x / k, y * k);
+  const rag = d + (hash3(ox + 64, oy + 64, seed) % 100) / 160;
+  return rag <= Math.max(1, radius * 0.3) ? 0 : rag <= Math.max(2.2, radius * 0.58) ? 1 : 2;
+}
+
+/** The street class of every tile's east edge and south edge. */
+export interface Streets { e: Uint8Array; s: Uint8Array }
+
+/** The four streets at the corner of column line c and row line r: along the column [up, down], along the row [left, right]. */
+const ARMS = [[0, 0, 0, -1], [0, 1, 0, 1], [0, 0, -1, 0], [1, 0, 1, 0]] as const; // tile offset, then the far corner's offset
+
+/** Streets of class `from` to `to` that end at nothing become class `lower`. The rim of the plan is no dead end for `from` 2. */
+function prune(v: Streets, from: number, to: number, lower: Line): void {
+  const rim = (c: number, r: number) => c <= -REACH || r <= -REACH || c >= REACH || r >= REACH;
+  const follow = (c: number, r: number): void => { // take the lone street at this corner away, then look at its other end
+    for (;;) {
+      if (!inside(c) || !inside(r) || (from >= 2 && rim(c, r))) return;
+      let n = 0, k = 0;
+      for (let q = 0; q < 4; q++) { const x = c + ARMS[q][0], y = r + ARMS[q][1]; if (inside(x) && inside(y) && (q < 2 ? v.e : v.s)[at(x, y)] >= from) { n++; k = q; } }
+      const list = k < 2 ? v.e : v.s, i = n === 1 ? at(c + ARMS[k][0], r + ARMS[k][1]) : 0;
+      if (n !== 1 || list[i] > to) return;
+      list[i] = lower;
+      c += ARMS[k][2]; r += ARMS[k][3];
+    }
+  };
+  for (let r = -REACH; r <= REACH; r++) for (let c = -REACH; c <= REACH; c++) follow(c, r);
+}
+
+/**
+ * The streets a town of that radius shows: main and side streets within it, lanes in and near its centre, no dead ends, and
+ * nothing that cannot be reached from the main crossing. `dense` (from the industrial era on) runs the lanes one zone further
+ * out. A larger radius, or a later era, only ever adds streets.
+ */
+export function visibleNet(net: TownNet, seed: number, radius: number, dense = false): Streets {
+  const v: Streets = { e: new Uint8Array(W * W), s: new Uint8Array(W * W) };
+  const within = (ox: number, oy: number) => inside(ox) && inside(oy) && Math.hypot(ox, oy) <= radius + 0.5;
+  // two lane lines in five run one zone further out than the rest
+  const show = (l: number, line: number, ax: number, ay: number, bx: number, by: number): number => {
+    if (!l || !(within(ax, ay) || within(bx, by))) return 0;
+    if (l >= 2) return l;
+    return Math.min(zoneOf(net, seed, ax, ay, radius), zoneOf(net, seed, bx, by, radius)) <= (hash3(seed, line, 51) % 5 < 2 ? 1 : 0) + (dense ? 1 : 0) ? 1 : 0;
+  };
+  for (let y = -REACH; y <= REACH; y++) for (let x = -REACH; x <= REACH; x++) {
+    v.e[at(x, y)] = show(net.e[at(x, y)], x, x, y, x + 1, y);
+    v.s[at(x, y)] = show(net.s[at(x, y)], 64 + y, x, y, x, y + 1);
+  }
+  prune(v, 1, 1, 0);
+  // flood from the main crossing: 4 marks a street that was reached
+  const todo = [net.c0, net.r0], seen = new Uint8Array(W * W);
+  while (todo.length) {
+    const r = todo.pop()!, c = todo.pop()!;
+    if (!inside(c) || !inside(r) || seen[at(c, r)]) continue;
+    seen[at(c, r)] = 1;
+    for (let q = 0; q < 4; q++) {
+      const x = c + ARMS[q][0], y = r + ARMS[q][1], list = q < 2 ? v.e : v.s;
+      if (inside(x) && inside(y) && list[at(x, y)]) { list[at(x, y)] |= 4; todo.push(c + ARMS[q][2], r + ARMS[q][3]); }
+    }
+  }
+  for (const list of [v.e, v.s]) for (let i = 0; i < list.length; i++) list[i] = list[i] & 4 ? list[i] & 3 : 0;
+  return v;
+}
+
+/**
+ * The main street follows the land: along a shore or the foot of a slope, never straight down it. On even ground the seed
+ * decides. 1: north to south. Heights rather than water, so a rising sea does not turn the streets of a town.
+ */
+export function mainAxis(m: TileMap, x: number, y: number, seed: number): 0 | 1 {
+  let gx = 0, gy = 0;
+  for (let dy = -6; dy <= 6; dy++) for (let dx = -6; dx <= 6; dx++) {
+    if (!m.inBounds(x + dx, y + dy) || !m.inBounds(x - dx, y - dy)) continue; // only pairs, so the map's edge is no slope
+    const h = m.elev[m.idx(x + dx, y + dy)];
+    gx += Math.sign(dx) * h; gy += Math.sign(dy) * h;
+  }
+  gx = Math.abs(gx); gy = Math.abs(gy);
+  return Math.max(gx, gy) > 2 && Math.abs(gx - gy) > 0.3 * Math.max(gx, gy) ? (gx > gy ? 1 : 0) : (hash3(seed, 6, 0) & 1) as 0 | 1;
+}
+
+/** A tile's place in its town: the zone, the streets on its east and south edges, and the nation's building tier. */
+export interface TownSpot { zone: Zone; e: Line; s: Line; tier: number; pattern: Pattern }
+
+interface Town { x: number; y: number; seed: number; net: TownNet; radius: number; dense: boolean; streets: Streets }
+/**
+ * shortcut: the axis is read from the land when a town is first drawn, so land the player reshapes later can turn its streets
+ * after a reload; store the axis in the save if that is ever noticed.
+ */
+const towns = new WeakMap<Sim, Map<number, Town>>();
+
+/** The place in town of tile i, or null where no town holds the land. A pure function of the town's place, id and size. */
+export function townSpot(sim: Sim, i: number): TownSpot | null {
+  const m = sim.w.map, s = sim.w.settlements.get(m.settle[i]);
+  if (!s) return null;
+  let all = towns.get(sim);
+  if (!all) towns.set(sim, (all = new Map()));
+  let t = all.get(s.id);
+  if (!t || t.x !== s.x || t.y !== s.y) {
+    const seed = hash3(s.x, s.y, s.id);
+    all.set(s.id, (t = { x: s.x, y: s.y, seed, net: buildNet(seed, mainAxis(m, s.x, s.y, seed)), radius: -1, dense: false, streets: undefined! }));
+  }
+  const radius = Math.round(s.radius); // whole steps, so a town's yearly growth does not redraw it every year
+  const tier = eraToTier(sim.w.civs.get(s.civId)?.era ?? 0), dense = tier >= 5;
+  if (t.radius !== radius || t.dense !== dense) { t.radius = radius; t.dense = dense; t.streets = visibleNet(t.net, t.seed, radius, dense); }
+  const ox = m.xOf(i) - s.x, oy = m.yOf(i) - s.y, k = inside(ox) && inside(oy) ? at(ox, oy) : -1;
+  return {
+    zone: zoneOf(t.net, t.seed, ox, oy, radius), e: k < 0 ? 0 : (t.streets.e[k] as Line), s: k < 0 ? 0 : (t.streets.s[k] as Line),
+    tier, pattern: t.net.pattern,
+  };
+}

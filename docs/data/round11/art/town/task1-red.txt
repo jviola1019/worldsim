@@ -1,0 +1,25 @@
+
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/townPlan.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/townPlan.test.ts [ tests/rendering/townPlan.test.ts ]
+Error: Cannot find module '../../src/rendering/townPlan' imported from C:/Users/jviol/Downloads/worldsim/tests/rendering/townPlan.test.ts
+ ❯ tests/rendering/townPlan.test.ts:7:1
+      5| import { describe, it, expect } from 'vitest';
+      6| import { makeSim } from '../helpers';
+      7| import { buildNet, visibleNet, zoneOf, townSpot, mainAxis, REACH, type…
+       | ^
+      8| import { TileMap } from '../../src/world/tilemap';
+      9| import { eraToTier } from '../../src/civilizations/buildingTypes';
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  22:19:23
+   Duration  3.79s (worker 93%, environment 7%)
+
