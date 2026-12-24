@@ -23,6 +23,7 @@ the public site (`0e4821c`, 2026-12-24).
 | "vehicles are incorrectly sized" | Live | `a9c5302`; `tests/rendering/vehicleSizes.test.ts` |
 | "Why did the streets go back to being square" | Live: quarters with long blocks, winding streets in early eras | `13fb812` |
 | "Fix rivers first" | Live: every river is one winding line from its spring to the sea, wider with the water it carries, with banks, open mouths and bridges; houses stand beside it, not in it | `src/rendering/rivers.ts`; `tests/rendering/rivers.test.ts`; picture `docs/images/art/town/rivers.png` |
+| Nation borders up close: "Thinner with dark edge" | Built and checked; you answered "Yes, once checks pass" | `src/rendering/borders.ts`; `tests/rendering/borders.test.ts`; picture `docs/images/art/borders.png` |
 
 ## Open, and why
 
@@ -31,7 +32,6 @@ the public site (`0e4821c`, 2026-12-24).
   round 10 (STATUS 27). Found while checking the tests; the cause is not known.
 - **Medium zoom has less room:** 14.6 to 15.2 ms of work a frame where the version before it needed 12.1 to 12.7 (the limit for 60 frames a second is
   16.7). It still holds 59 on this computer.
-- **A blue nation's border looked like a canal up close.** You chose "Thinner with dark edge"; it is built on the branch `r11-borders` and goes live after your yes on the pictures.
 - **A real phone:** nothing here has been measured on one (STATUS 21). Settings → Show frame rate on the live site.
 - **Mint and stock exchange** did not appear in the grown world that was checked (STATUS 20).
 - **Building condition, rule B1 at era 1** stands as a recorded failure; the owner chose "Accept, redesign B1 later".

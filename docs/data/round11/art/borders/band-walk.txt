@@ -1,0 +1,1 @@
+60 worlds; out of a tap's reach after 1.5 s: 0, 2 s: 0, 3 s: 4, 4 s: 9, 6 s: 18, 10 s: 28

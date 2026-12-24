@@ -1,0 +1,12 @@
+old run 1: FAIL  realistic: selecting the band plays the grab, which then ends
+old run 1: PASS  realistic (Reduce motion): selecting the band plays the grab as one still, which then ends — grab-still / 
+old run 2: FAIL  realistic: selecting the band plays the grab, which then ends
+old run 2: PASS  realistic (Reduce motion): selecting the band plays the grab as one still, which then ends — grab-still / 
+old run 3: FAIL  realistic: selecting the band plays the grab, which then ends
+old run 3: FAIL  realistic (Reduce motion): selecting the band plays the grab as one still, which then ends
+new run 1: PASS  realistic: selecting the band plays the grab, which then ends — grab0y-12 / grab0y-9 / grab0y-7 / grab1y-6 / grab1y-4 / grab1y-3 / grab1y-2 / grab2y-1 / grab2y0 / grab3y0 / grab3y-1
+new run 1: PASS  realistic (Reduce motion): selecting the band plays the grab as one still, which then ends — grab-still / 
+new run 2: PASS  realistic: selecting the band plays the grab, which then ends — grab0y-12 / grab0y-8 / grab0y-6 / grab1y-6 / grab1y-4 / grab1y-3 / grab1y-2 / grab2y-1 / grab2y0 / grab3y0 / grab3y-1
+new run 2: PASS  realistic (Reduce motion): selecting the band plays the grab as one still, which then ends — grab-still / 
+new run 3: PASS  realistic: selecting the band plays the grab, which then ends — grab0y-13 / grab0y-9 / grab0y-7 / grab0y-6 / grab1y-6 / grab1y-4 / grab1y-3 / grab1y-2 / grab2y-1 / grab2y0 / grab3y0
+new run 3: PASS  realistic (Reduce motion): selecting the band plays the grab as one still, which then ends — grab-still / 

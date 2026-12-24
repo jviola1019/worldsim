@@ -3113,6 +3113,39 @@ One of the five CI runs of this same commit failed (`round11`, 51677971354): Web
 as one still". The cause is in the test. It places a band and taps the spot seconds later, but the band walks up to one tile a second. In 60
 worlds the band was out of a tap's reach in 0 after 2 seconds, 4 after 3 and 18 after 6. A slow CI machine taps too late.
 
+### Nation borders up close (owner 2026-12-24, "Thinner with dark edge")
+
+Up close a border was a quarter of a tile wide, and a blue nation's looked like a canal. Now it is a solid line of three house pixels in
+the nation's colour with one dark pixel on each side (`src/rendering/borders.ts`); mid and far zoom keep the wide line. Before and after:
+`docs/images/art/borders.png`. The owner saw the picture and answered "Yes, once checks pass (Recommended)".
+
+The first gate found a fault: Canvas blurred the thin line where WebGL put it on whole screen pixels, so 0.862 % of the pixels differed up
+close (limit 0.5 %, `gl-diff-first.txt`). Both now draw it on whole pixels: 0.136 %.
+
+Full gate on the fixed version (`890d8cb`), files in `docs/data/round11/art/borders/`, 2026-12-24, one Windows desktop, emulated phones:
+
+| Check | Result |
+|---|---|
+| Unit tests, four shards | 169 files: 2,106 passed, 1 expected fail |
+| Type check and build | exit 0 |
+| State hash | unchanged (`ec2e2b93fd325e74 / ee21b716b2bfd58c / c280a99f60ec9182`) |
+| Browser tests | 182/182 on Chromium and on WebKit |
+| Accessibility (axe-core) | 88/88 on both |
+| WebGL against Canvas | at most 0.320 % of pixels differ (limit 0.5 %), 4 of 4 views |
+| Six emulated devices | 6/6 |
+| Close zoom, drawing work p95, two runs | 12.7, 10.6 ms before; 12.9, 12.5 ms now (limit 16.7); 58.5 to 59.4 and 58.7 to 58.8 frames a second |
+
+### GitHub Actions and packages (2026-12-24)
+
+- **Two CI runs failed since 2026-12-15**, each on one browser check, while other runs of the same commit passed. Both were faults of the test.
+  51528394212 (tap parity) was fixed with the town plan. 51677971354 (the hand grabs a band, above): the test now pauses the world before
+  it places the band. With the tap ten seconds late on purpose, the old test failed 4 of 6 times and the new one 0 of 6 (`late-tap.txt`;
+  how far bands walk: `band-walk.txt`).
+- Cancelled and skipped Pages runs are the second trigger of the same commit, as designed. The weekly long run passed on its last five
+  Mondays.
+- Every action, Playwright and every package is at its newest stable version except Vite (8.4.5, newest 8.4.6 of this same day).
+  `npm audit`: 0 vulnerabilities.
+
 ### Not done
 
 - The two street lines that do not pass everywhere (above).
