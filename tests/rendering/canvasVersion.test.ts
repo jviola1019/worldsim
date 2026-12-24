@@ -126,7 +126,7 @@ describe('bake sites', () => {
     expect(rect.y + rect.h).toBeLessThanOrEqual(m.h);
   });
 
-  it('the nation tint is lighter in the close view (13 %), its border stays solid, and other modes keep theirs', () => {
+  it('the nation tint is lighter in the close view (13 %), where the thin solid line of borders.ts replaces the wide one', () => {
     const sim = makeSim('canvas-version-overlay', 64);
     const m = sim.w.map;
     const civ = [...sim.w.civs.values()][0];
@@ -139,12 +139,14 @@ describe('bake sites', () => {
     layer.update(false, 'high', () => true, false, 8, false);
     expect([alpha(inside, inside), alpha(edge, inside)]).toEqual([85, 235]);
     while (layer.update(false, 'high', () => true, false, 8, true)); // entering the close view repaints a few zones a frame
-    expect([alpha(inside, inside), alpha(edge, inside)]).toEqual([34, 235]);
+    expect([alpha(inside, inside), alpha(edge, inside)]).toEqual([34, 34]);
+    expect(layer.hasBorders).toBe(true); // OverlayPass draws the line now, in the nation's own colour
+    expect(layer.lineColor(2 * m.w + 4)).toBe(`rgb(${[1, 3, 5].map((k) => parseInt(civ.color.slice(k, k + 2), 16))})`);
     const n = layer.repaints;
     layer.update(false, 'high', () => true, false, 8, true);
     expect(layer.repaints).toBe(n); // settled: no more repaints
     while (layer.update(false, 'high', () => true, false, 8, false));
-    expect(alpha(inside, inside)).toBe(85);
+    expect([alpha(inside, inside), alpha(edge, inside)]).toEqual([85, 235]); // and back out the wide line returns
   });
 
   it('a zone repaint marks its rect in overlay-scale pixels (the same numbers as putImageData)', () => {
