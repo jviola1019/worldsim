@@ -109,7 +109,37 @@ describe('neighbour-aware blend (close tier)', () => {
     // shallow-only colours: waterDeep's lightest shade is waterShallow's darkest, so that one is not counted
     const shallow = new Set([...rampKeys('waterShallow')].filter((k) => !rampKeys('waterDeep').has(k)));
     expect(count(img, shallow, CLOSE_PX - 4)).toBeGreaterThan(count(base, shallow, CLOSE_PX - 4));
-    expect(count(img, shallow, 0, CLOSE_PX - 5)).toBe(0); // the blend reaches 5 px (distance 4 at 15 %)
+    expect(count(img, shallow, 0, CLOSE_PX - 12)).toBe(0); // between two waters the blend reaches 12 px
+  });
+
+  // owner 2026-12-17: "fix the oceans ... to blend each other more gracefully"; the step from open to deep sea had no blend
+  const WATERS = [[T.DEEP, T.OCEAN], [T.OCEAN, T.SHALLOW], [T.DEEP, T.SHALLOW], [T.LAKE, T.SHALLOW]] as const;
+  it('two waters: the darker one fades into the lighter one, thinning out over 12 px, and the lighter one stays as it is', () => {
+    for (const [dark, light] of WATERS) {
+      const lighter = rampKeys(materialOf(light));
+      let near = 0, mid = 0, far = 0;
+      for (let v = 0; v < 3; v++) {
+        const img = paintTile(dark, edgeTo(E, light), v, 0), plain = paintTile(dark, NO_EDGE, v, 0);
+        for (let y = 0; y < CLOSE_PX; y++) for (let x = 0; x < CLOSE_PX; x++) {
+          if (pixelKey(img, x, y) === pixelKey(plain, x, y)) continue;
+          expect(lighter.has(pixelKey(img, x, y))).toBe(true);
+          const d = CLOSE_PX - 1 - x;
+          expect(d).toBeLessThan(12);
+          if (d < 4) near++; else if (d < 8) mid++; else far++;
+        }
+      }
+      expect(near, `${dark} beside ${light}`).toBeGreaterThan(mid);
+      expect(mid).toBeGreaterThan(far);
+      expect(far).toBeGreaterThan(0);
+      expect(neighbourMask(new Uint8Array([dark, light]), 2, 1, 0, 0).mask).toBe(E);
+      expect(neighbourMask(new Uint8Array([dark, light]), 2, 1, 1, 0).mask).toBe(0);
+    }
+  });
+
+  it('two waters: a lighter tile across the corner alone fades in on a radius', () => {
+    const img = paintTile(T.OCEAN, edgeTo(NE, T.SHALLOW), 0, 0), shallow = rampKeys('waterShallow');
+    expect(count(img, shallow, CLOSE_PX - 6, CLOSE_PX, 0, 6)).toBeGreaterThan(count(img, shallow, CLOSE_PX - 12, CLOSE_PX - 6, 6, 12));
+    expect(count(img, shallow, 0, CLOSE_PX - 12)).toBe(0);
   });
 
   it('a land tile beside deep water takes no deep-water colour', () => {
@@ -138,6 +168,9 @@ describe('mid tier border (8 px)', () => {
     const shallow = rampKeys('waterShallow');
     expect(deep.length).toBeGreaterThan(0);
     for (const p of deep) expect(shallow.has(key(...p.c))).toBe(true);
+    const open = midBorder(T.DEEP, edgeTo(E, T.OCEAN), 0), ocean = rampKeys('ocean');
+    expect(open.some((p) => p.x === 5)).toBe(true); // 3 of 8 px
+    for (const p of open) expect(ocean.has(key(...p.c))).toBe(true);
   });
 
   it('terrainLayer draws no rgba shore rim or foam any more', () => {

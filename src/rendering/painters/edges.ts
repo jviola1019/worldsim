@@ -5,10 +5,10 @@
  * Corners blend on a radius. Pure and deterministic: the dither is hash3, never a random source or sim.rng.
  */
 import { hash3 } from '../../core/rng';
-import { TERRAIN, TERRAIN_COUNT, isWaterTerrain, type TerrainId } from '../../world/terrain';
+import { TERRAIN, TERRAIN_COUNT, isWaterTerrain, type TerrainId, type TerrainKey } from '../../world/terrain';
 import type { Material } from '../art/palette';
 import type { RgbaImage } from '../art/raster';
-import { CLOSE_PX, groupOf, materialOf, put, rampRgb, seedOf, tone, type Group, type Rgb } from './terrain';
+import { CLOSE_PX, groupOf, materialOf, put, rampRgb, seedOf, tone, type Rgb } from './terrain';
 
 /** Bits, in the order N, NE, E, SE, S, SW, W, NW. */
 export const N = 1;
@@ -36,16 +36,17 @@ export function edgeTo(mask: number, u: TerrainId): Edge {
   return { mask, across: DX.map((_, k) => (mask & (1 << k) ? u : null)) };
 }
 
-/** Deep water is its own edge group, so deep sea and the shallows get a border; the other terrains use groupOf. One lookup per terrain, not per tile. */
-const EDGE_GROUP: readonly Group[] = Array.from({ length: TERRAIN_COUNT }, (_, t) => {
-  const k = TERRAIN[t as TerrainId].key;
-  return k === 'DEEP' || k === 'OCEAN' ? 'deep' : groupOf(t as TerrainId);
-});
-const edgeGroupOf = (t: TerrainId): Group => EDGE_GROUP[t];
+/** How dark each water is. Of two waters the darker one fades into the lighter one, so only the darker one has an edge there. */
+const DEPTH: Partial<Record<TerrainKey, number>> = { SHALLOW: 0, LAKE: 1, OCEAN: 2, DEEP: 3 };
+/** One lookup per terrain pair, not per tile: does t get an edge beside u? */
+const EDGE_TO: readonly boolean[][] = Array.from({ length: TERRAIN_COUNT }, (_, t) => Array.from({ length: TERRAIN_COUNT }, (_, u) => {
+  const a = DEPTH[TERRAIN[t as TerrainId].key], b = DEPTH[TERRAIN[u as TerrainId].key];
+  return a !== undefined && b !== undefined ? a > b : groupOf(t as TerrainId) !== groupOf(u as TerrainId);
+}));
 
 /** Off-map neighbours count as the same group, so the map border never gets an edge. Interior tiles return NO_EDGE (no allocation). */
 export function neighbourMask(terrain: Uint8Array, w: number, h: number, x: number, y: number): Edge {
-  const g = edgeGroupOf(terrain[y * w + x] as TerrainId);
+  const edgeBeside = EDGE_TO[terrain[y * w + x]];
   let mask = 0;
   const across: (TerrainId | null)[] = [null, null, null, null, null, null, null, null];
   for (let k = 0; k < 8; k++) {
@@ -53,7 +54,7 @@ export function neighbourMask(terrain: Uint8Array, w: number, h: number, x: numb
     const ny = y + DY[k];
     if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
     const u = terrain[ny * w + nx] as TerrainId;
-    if (edgeGroupOf(u) !== g) {
+    if (edgeBeside[u]) {
       mask |= 1 << k;
       across[k] = u;
     }
@@ -124,8 +125,8 @@ const MID_FOAM_PROB = [100];
 /**
  * What a tile of terrain t blends toward across the terrain u, or undefined for no blend. Land toward land takes the
  * ramp of u (rock and mountain edges read as scree, the stone ramp). Land beside water takes a wet-sand band on sand
- * and open ground. Water beside land takes foam (mid tier only; close foam is painted by paintWater). Deep sea takes
- * the ramp of the shallows and lakes.
+ * and open ground. Water beside land takes foam (mid tier only; close foam is painted by paintWater); beside water it
+ * fades (fadeToLighter).
  */
 const BLEND_CACHE = new Map<number, Blend | undefined>();
 /** The blend is a pure function of (t, u, tier), so it is built once per key: blendFor runs per border pixel. */
@@ -141,7 +142,7 @@ function buildBlend(t: TerrainId, u: TerrainId, size: number): Blend | undefined
   const mid = size !== CLOSE_PX;
   if (isWaterTerrain(t)) {
     if (!isWaterTerrain(u)) return mid ? { ramp: rampRgb('foam'), shade: 2, prob: MID_FOAM_PROB } : undefined;
-    return edgeGroupOf(t) === 'deep' && edgeGroupOf(u) !== 'deep' ? { ramp: rampRgb(materialOf(u)), prob: mid ? MID_PROB : CLOSE_PROB } : undefined;
+    return undefined; // two waters: fadeToLighter
   }
   if (isWaterTerrain(u)) {
     const g = groupOf(t);
@@ -151,6 +152,22 @@ function buildBlend(t: TerrainId, u: TerrainId, size: number): Blend | undefined
   }
   const target: Material = groupOf(u) === 'rock' ? 'stone' : materialOf(u);
   return { ramp: rampRgb(target), prob: mid ? MID_PROB : CLOSE_PROB };
+}
+
+/** How far the darker of two waters fades, as a share of the tile: 12 of 32 px close, 3 of 8 at mid zoom. */
+const FADE = 0.375;
+/** The lighter water's colour at pixel (x, y) of a darker water tile, or null. `step` is the pixel's own ramp step (-1: foam, left alone). */
+function fadeToLighter(edge: Edge, x: number, y: number, size: number, step: number, seed: number): Rgb | null {
+  let d = FADE * size, u: TerrainId | null = null;
+  for (let k = 0; k < 8; k++) {
+    const v = edge.across[k];
+    if (v === null || !isWaterTerrain(v)) continue;
+    const dk = Math.hypot(DX[k] > 0 ? size - 1 - x : DX[k] < 0 ? x : 0, DY[k] > 0 ? size - 1 - y : DY[k] < 0 ? y : 0);
+    if (dk < d) { d = dk; u = v; }
+  }
+  if (u === null || step < 0 || hash3(x, y, seed + 17) % 100 >= 90 * (1 - d / (FADE * size))) return null;
+  // further out the lighter water's darkest step, which lies between the two; the open sea's is as dark as the deep sea
+  return tone(rampRgb(materialOf(u)), d < (FADE * size) / 2 || TERRAIN[u].key === 'OCEAN' ? step : 0);
 }
 
 /**
@@ -163,8 +180,14 @@ export function applyEdges(img: RgbaImage, t: TerrainId, edge: Edge, variant: nu
   const own = rampRgb(materialOf(t));
   const seam = groupOf(t) === 'rock' || groupOf(t) === 'ice';
   const seed = seedOf(t, variant);
+  const stepAt = (o: number) => own.findIndex((c) => c[0] === img.data[o] && c[1] === img.data[o + 1] && c[2] === img.data[o + 2]);
   for (let y = 0; y < CLOSE_PX; y++)
     for (let x = 0; x < CLOSE_PX; x++) {
+      if (isWaterTerrain(t)) { // foam and shore are painted by paintWater
+        const c = fadeToLighter(edge, x, y, CLOSE_PX, stepAt((y * img.width + x) * 4), seed);
+        if (c) put(img, x, y, c);
+        continue;
+      }
       const { d, k } = nearestEdge(edge.mask, x, y);
       if (k < 0) continue;
       const u = edge.across[k];
@@ -174,10 +197,7 @@ export function applyEdges(img: RgbaImage, t: TerrainId, edge: Edge, variant: nu
       }
       const b = u === null ? undefined : blendFor(t, u, CLOSE_PX);
       if (!b || d >= b.prob.length || hash3(x, y, seed + 11) % 100 >= b.prob[Math.floor(d)]) continue;
-      const o = (y * img.width + x) * 4;
-      let i = -1;
-      for (let j = 0; j < own.length && i < 0; j++)
-        if (own[j][0] === img.data[o] && own[j][1] === img.data[o + 1] && own[j][2] === img.data[o + 2]) i = j;
+      const i = stepAt((y * img.width + x) * 4);
       if (i >= 0) put(img, x, y, b.shade !== undefined ? tone(b.ramp, b.shade) : tone(b.ramp, Math.round((i * (b.ramp.length - 1)) / (own.length - 1))));
     }
 }
@@ -215,8 +235,11 @@ export function midBorder(t: TerrainId, edge: Edge, variant: number): { x: numbe
       const { d, k } = nearestEdge(edge.mask, x, y, size);
       const u = k < 0 ? null : edge.across[k];
       const b = u === null || u === undefined ? undefined : blendFor(t, u, size);
-      if (!b || d >= b.prob.length || hash3(x, y, seed + 13) % 100 >= b.prob[Math.floor(d)]) continue;
-      out.push({ x, y, c: tone(b.ramp, b.shade ?? Math.floor(b.ramp.length / 2)) });
+      if (b && d < b.prob.length && hash3(x, y, seed + 13) % 100 < b.prob[Math.floor(d)]) out.push({ x, y, c: tone(b.ramp, b.shade ?? Math.floor(b.ramp.length / 2)) });
+      else if (isWaterTerrain(t)) {
+        const c = fadeToLighter(edge, x, y, size, 2, seed); // step 2 is the flat colour of every water at this zoom (overviewRgb)
+        if (c) out.push({ x, y, c });
+      }
     }
   return out;
 }
