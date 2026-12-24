@@ -3,6 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { ALL_SPRITES } from '../../src/rendering/art/index';
 import { luminanceOf, PALETTE, SHADOW_SOFT_KEY } from '../../src/rendering/art/palette';
 import type { SpriteDef } from '../../src/rendering/art/types';
+import { NAT_FACES } from '../../src/rendering/art/nature';
+import { VEG_FACES, vegVariants } from '../../src/rendering/art/vegetation';
+
+const sprites = ALL_SPRITES as Record<string, SpriteDef>;
 
 const rows = (id: string) => (ALL_SPRITES as Record<string, SpriteDef>)[id].frames[0];
 const near = (key: string) => !!PALETTE[key] && luminanceOf(key) >= luminanceOf('6'); // near white or white
@@ -36,5 +40,39 @@ describe('art review: buildings', () => {
       const panes = r.filter((x) => (x.match(/[qz]z/g) ?? []).length === 2);
       expect(panes.length, `tier ${t}: rows with two windows`).toBeGreaterThanOrEqual(2);
     }
+  });
+});
+
+describe('plants: more shapes, sizes and greens (owner: "too much alike")', () => {
+  const variantsOf = (prefix: string) => Object.keys(sprites).filter((id) => id.startsWith(`${prefix}.`)).sort();
+  const silhouette = (id: string) => sprites[id].frames[0].map((r) => r.replace(/[^.]/g, (c) => (c === SHADOW_SOFT_KEY ? '.' : '#'))).join('/');
+  const bodyW = (id: string) => Math.max(...silhouette(id).split('/').map((r) => (r.includes('#') ? r.lastIndexOf('#') - r.indexOf('#') + 1 : 0)));
+  /** The crown's green: the first declared face of the sprite. */
+  const green = (id: string) => (id.startsWith('nat.') ? NAT_FACES : VEG_FACES)[id][0][0];
+
+  it.each([['nat.tree_broad', 6], ['nat.tree_conifer', 4], ['nat.bush', 5], ['nat.tree_jungle', 3], ['nat.tree_palm', 2], ['veg.oak', 5], ['veg.pine', 5], ['veg.bush', 3], ['veg.birch', 2]])(
+    '%s has at least %i different outlines',
+    (prefix, n) => {
+      expect(new Set(variantsOf(prefix as string).map(silhouette)).size).toBeGreaterThanOrEqual(n as number);
+    },
+  );
+  it('the most repeated kinds come in several greens and clearly different widths', () => {
+    for (const [prefix, greens] of [['nat.tree_broad', 3], ['nat.bush', 3], ['nat.tree_conifer', 2], ['veg.oak', 3], ['veg.pine', 2], ['veg.bush', 3]] as const) {
+      expect(new Set(variantsOf(prefix).map(green)).size, prefix).toBeGreaterThanOrEqual(greens);
+    }
+    for (const prefix of ['nat.tree_broad', 'nat.bush', 'nat.tree_conifer']) {
+      const w = variantsOf(prefix).map(bodyW);
+      expect(Math.max(...w) - Math.min(...w), prefix).toBeGreaterThanOrEqual(4);
+    }
+  });
+  it('a palm has a notched crown, not a solid plank', () => {
+    for (const id of variantsOf('nat.tree_palm')) {
+      const rows = silhouette(id).split('/').slice(0, 6);
+      expect(rows.some((r) => /#\.+#/.test(r)), id).toBe(true);
+    }
+  });
+  it('the close and mid tiers count the variants from the sprite sheet', () => {
+    for (const kind of ['oak', 'pine', 'bush', 'birch', 'jungle', 'palm', 'snowpine', 'cactus', 'alien', 'acacia', 'mangrove'])
+      expect(vegVariants(kind), kind).toBe(variantsOf(`veg.${kind}`).length);
   });
 });

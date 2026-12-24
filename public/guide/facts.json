@@ -2,15 +2,15 @@
  "generated": "2026-12-24",
  "totals": {
   "srcFiles": 204,
-  "srcLines": 53430,
+  "srcLines": 53761,
   "testFiles": 156,
-  "testCases": 1326
+  "testCases": 1329
  },
  "folders": [
   {
    "name": "rendering",
    "files": 79,
-   "lines": 26387,
+   "lines": 26718,
    "deps": {
     "world": 23,
     "civilizations": 19,
@@ -865,13 +865,13 @@
   {
    "path": "src/rendering/art/nature.ts",
    "folder": "rendering",
-   "lines": 106,
-   "about": "The nature kit (style pass layer 2): round, outlined decor sprites for close zoom (and the larger kinds at mid zoom)."
+   "lines": 323,
+   "about": "The nature kit (style pass layer 2): outlined decor sprites for close zoom (and the larger kinds at mid zoom)."
   },
   {
    "path": "src/rendering/art/palette.ts",
    "folder": "rendering",
-   "lines": 343,
+   "lines": 351,
    "about": "EPOCH master palette."
   },
   {
@@ -913,7 +913,7 @@
   {
    "path": "src/rendering/art/vegetation.ts",
    "folder": "rendering",
-   "lines": 450,
+   "lines": 554,
    "about": "Trees, bushes, cacti and crops (veg.*)"
   },
   {
@@ -955,7 +955,7 @@
   {
    "path": "src/rendering/closeLayer.ts",
    "folder": "rendering",
-   "lines": 387,
+   "lines": 388,
    "about": "The close layer (round 11 Task 7): at close zoom every tile is drawn at 32 px (CLOSE_PX), not only the city districts."
   },
   {
@@ -1213,7 +1213,7 @@
   {
    "path": "src/rendering/terrainLayer.ts",
    "folder": "rendering",
-   "lines": 428,
+   "lines": 429,
    "about": "Static world layer, cached per 16x16-tile chunk."
   },
   {
@@ -1948,7 +1948,7 @@
   },
   {
    "path": "tests/rendering/artReview.test.ts",
-   "cases": 3,
+   "cases": 6,
    "about": "The owner's art review of 2026-12-23 (docs/superpowers/plans/2026-12-23-art-review.md): what they asked to bring back or redraw."
   },
   {

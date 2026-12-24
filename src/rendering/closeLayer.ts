@@ -19,6 +19,7 @@ import { FrameStats } from './frameStats';
 import { drawOps, networkOps, radiationOf, RADIATION_TINT, smogColor, smogOf, type NetOp } from './networks';
 import type { Quality } from './quality';
 import { markPainted } from './gl/canvasVersion';
+import { vegVariants } from './art/vegetation';
 import { closeBuildingId, tileFacing } from './art/closeArt';
 import { ERA_GROUPS, civEraStamp, tileEraGroup, type EraGroup } from './art/eraTheme';
 import { decorAnchor, natureScatter, nearTownMaskOf, noSpotBlocked, type Decor } from './natureScatter';
@@ -74,7 +75,7 @@ function natureOf(m: TileMap, vegShown: Uint8Array, i: number, x: number, y: num
   if (def.trees.length && look >= 2 && !m.fire[i]) {
     const kinds = m.temp[i] < -2 && def.trees.includes('pine') ? ['snowpine'] : def.trees;
     const kind = kinds[h % kinds.length];
-    const variants = ['oak', 'pine', 'jungle', 'alien'].includes(kind) ? 3 : ['snowpine', 'palm', 'bush', 'cactus'].includes(kind) ? 2 : 1;
+    const variants = vegVariants(kind);
     return `veg.${kind}.${hash3(x, y, 20) % variants}`;
   }
   if (look >= 1 && h % 7 === 0 && (t === T.GRASS || t === T.SAVANNA)) return 'veg.flowers.0';

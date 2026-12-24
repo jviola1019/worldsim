@@ -9,8 +9,8 @@ import { NAT_DIMS } from './art/nature';
 
 /** Variants per nature kind: sprite id nat.<kind>.<variant>, variant 0 to count-1. */
 export const NATURE_VARIANTS: Readonly<Record<string, number>> = {
-  tree_broad: 3, tree_conifer: 2, tree_palm: 1, tree_jungle: 1, tree_dead: 1, tree_snow: 1,
-  bush: 2, rock: 2, flowers: 2, tallgrass: 2, reeds: 1, pond: 1, mushroom: 1, cactus: 1,
+  tree_broad: 6, tree_conifer: 4, tree_palm: 2, tree_jungle: 3, tree_dead: 1, tree_snow: 1,
+  bush: 5, rock: 2, flowers: 2, tallgrass: 2, reeds: 1, pond: 1, mushroom: 1, cactus: 1,
   orchard: 1, hedgerow: 1, field: 1, avenue_tree: 1, planter: 1, crystal: 1,
 };
 export const NATURE_KINDS: readonly string[] = Object.keys(NATURE_VARIANTS);

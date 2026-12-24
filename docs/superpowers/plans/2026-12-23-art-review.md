@@ -28,7 +28,7 @@ still applies, §11 included: nothing copied from another game.
       Tests: white foam cells on the dam, a white X on the barn door, the dark wall differs from the first type, a police sign
       wider than half the front.
 - [x] **2. Lime.** Kept (see the ruling above).
-- [ ] **3. Plants.** More shapes and sizes for the trees and bushes that repeat the most, in two or three greens, chosen by tile hash. No density change.
+- [x] **3. Plants.** More shapes and sizes for the trees and bushes that repeat the most, in two or three greens, chosen by tile hash. No density change.
 - [ ] **4. City edges.**
       (a) Close zoom: the outer pixels of a city block's ground fade by the coast's falling chances
       (`painters/edges.ts`, 90 / 70 / 50 / 30 / 15 %). Against nature the land underneath shows; against another city block with a

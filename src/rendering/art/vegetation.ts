@@ -350,6 +350,98 @@ V['veg.crystal.0'] = S([
 ]);
 
 
+// ---------------------------------------------------------------- more shapes in the leaf and forest greens (art review)
+/** Redraws rows written in the lime letters (j face, k lit, i dark, h and g outline) in another green. */
+const LEAF = { j: 'Ł', k: 'ł', i: 'Ɣ', h: 'h', g: 'h' } as const;
+const FOREST = { j: 'Ƙ', k: 'ƙ', i: 'Ļ', h: 'g', g: 'g', K: 'Ļ' } as const;
+const inGreen = (tone: Readonly<Record<string, string>>, rows: string[]) => S(rows.map((r) => [...r].map((c) => tone[c] ?? c).join('')));
+// a tall oval crown
+V['veg.oak.3'] = inGreen(LEAF, [
+  '..hh..',
+  '.hjjh.',
+  '.hjjg.',
+  'hjjjjg',
+  'hjjjjg',
+  'hjjijg',
+  'hjjjjg',
+  'hjjjjg',
+  '.gjjg.',
+  '..gg..',
+  '..cb..',
+  '..cb..',
+]);
+// a wide, low, spreading crown
+V['veg.oak.4'] = inGreen(FOREST, [
+  '...hhh....',
+  '.hhkkjhhh.',
+  'hkkjjhkjjg',
+  'hkjjijjjig',
+  'hjjjjiijig',
+  '.gghggihg.',
+  '....cb.gg.',
+  '....cb....',
+  '...ccbb...',
+]);
+// two thin white stems under a split crown
+V['veg.birch.1'] = inGreen(LEAF, [
+  '.hh....',
+  'hkkh.h.',
+  'hkjjhkh',
+  'hjjihjg',
+  '.hjjjig',
+  '.giigg.',
+  '..6.65.',
+  '..5.6..',
+  '..616..',
+  '...65..',
+  '...65..',
+]);
+// a broad dark spruce
+V['veg.pine.3'] = inGreen(FOREST, [
+  '....h....',
+  '...hjg...',
+  '..hkjig..',
+  '...hjg...',
+  '..hkjig..',
+  '.hkjjjig.',
+  '..hkjig..',
+  '.hkjjjig.',
+  'hkjjjjjig',
+  'gghgggggg',
+  '....c....',
+  '....b....',
+]);
+// a bare-stemmed pine with its crown at the top
+V['veg.pine.4'] = inGreen(FOREST, [
+  '..hhh..',
+  '.hkkjg.',
+  'hkjjjig',
+  'gjjiiig',
+  '.gggcg.',
+  '...cb..',
+  '..hhb..',
+  '.hkjg..',
+  '..ggb..',
+  '...cb..',
+  '...cb..',
+]);
+// a wide double bush
+V['veg.bush.2'] = inGreen(LEAF, [
+  '..hh.....',
+  '.hkjh.hh.',
+  'hkjjihkjg',
+  'hjjiijjig',
+  '.gggggggg',
+]);
+// a small dark one
+V['veg.bush.3'] = inGreen(FOREST, [
+  '.hh..',
+  'hkjg.',
+  'hjjjg',
+  'gjiig',
+  '.ggg.',
+]);
+
 /**
  * Each vegetation sprite's shaded faces (style pass layer 1b, slice 4): [face key, lit key, dark key]. The face is a
  * canopy or trunk material; lit is one ramp step up (light from the top left) and dark one step down (the bottom right).
@@ -360,10 +452,15 @@ export const VEG_FACES: Readonly<Record<string, readonly VegFace[]>> = {
   'veg.oak.0': [['j', 'k', 'i'], ['c', 'd', 'b']],
   'veg.oak.1': [['j', 'k', 'i'], ['c', 'd', 'b']],
   'veg.oak.2': [['j', 'k', 'i'], ['c', 'd', 'b']],
+  'veg.oak.3': [['Ł', 'ł', 'Ɣ'], ['c', 'd', 'b']],
+  'veg.oak.4': [['Ƙ', 'ƙ', 'Ļ'], ['c', 'd', 'b']],
   'veg.birch.0': [['j', 'k', 'i'], ['6', '7', '5']],
+  'veg.birch.1': [['Ł', 'ł', 'Ɣ'], ['6', '7', '5']],
   'veg.pine.0': [['j', 'k', 'i'], ['c', 'd', 'b']],
   'veg.pine.1': [['j', 'k', 'i'], ['c', 'd', 'b']],
   'veg.pine.2': [['j', 'k', 'i'], ['c', 'd', 'b']],
+  'veg.pine.3': [['Ƙ', 'ƙ', 'Ļ'], ['c', 'd', 'b']],
+  'veg.pine.4': [['Ƙ', 'ƙ', 'Ļ'], ['c', 'd', 'b']],
   'veg.snowpine.0': [['j', 'k', 'i'], ['6', '7', '5'], ['c', 'd', 'b']],
   'veg.snowpine.1': [['j', 'k', 'i'], ['6', '7', '5'], ['c', 'd', 'b']],
   'veg.palm.0': [['j', 'k', 'i'], ['c', 'd', 'b'], ['d', 'e', 'c']],
@@ -379,6 +476,8 @@ export const VEG_FACES: Readonly<Record<string, readonly VegFace[]>> = {
   'veg.deadtree.0': [['c', 'd', 'b']],
   'veg.bush.0': [['j', 'k', 'i']],
   'veg.bush.1': [['j', 'k', 'i']],
+  'veg.bush.2': [['Ł', 'ł', 'Ɣ']],
+  'veg.bush.3': [['Ƙ', 'ƙ', 'Ļ']],
   'veg.reeds.0': [['Y', 'ʄ', 'X'], ['c', 'd', 'b']],
   'veg.flowers.0': [['j', 'k', 'i']],
   'veg.stump.0': [['d', 'e', 'c'], ['c', 'd', 'b']],
@@ -447,3 +546,8 @@ export const VEG_RAW: Readonly<Record<string, readonly string[]>> = Object.fromE
 for (const id of Object.keys(V)) V[id] = shadeVeg(id, V[id]);
 
 export const VEGETATION_SPRITES: SpriteSheet = V;
+
+const VARIANTS = new Map<string, number>();
+for (const id of Object.keys(V)) { const kind = id.split('.')[1]; VARIANTS.set(kind, (VARIANTS.get(kind) ?? 0) + 1); }
+/** How many drawings a plant kind has (veg.<kind>.0 to n-1): the close and mid tiers pick one by tile hash. */
+export const vegVariants = (kind: string): number => VARIANTS.get(kind) ?? 1;

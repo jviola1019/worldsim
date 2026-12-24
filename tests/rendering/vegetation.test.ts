@@ -104,8 +104,8 @@ function castProblems(id: string, def: SpriteDef): string[] {
 }
 
 describe('vegetation: every vegetation sprite is in the declared set (style pass layer 1b, slice 4)', () => {
-  it('finds the 30 vegetation sprites, each with its face declaration', () => {
-    expect(ids.length).toBe(30); // non-vacuous
+  it('finds the 37 vegetation sprites, each with its face declaration', () => {
+    expect(ids.length).toBe(37); // non-vacuous
     expect(Object.keys(VEG_FACES).sort()).toEqual(ids);
     for (const id of ids) expect(VEG_FACES[id].length, id).toBeGreaterThan(0);
   });

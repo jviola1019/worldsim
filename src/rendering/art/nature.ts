@@ -1,7 +1,8 @@
 /**
- * The nature kit (style pass layer 2): round, outlined decor sprites for close zoom (and the larger kinds at mid zoom).
- * Each is drawn in code from a shape (an ellipse, a triangle, a diamond, a column) and then hand-shaded by the vegetation
- * pass (shadeFaces): lit and dark steps, a contact band and a see-through round cast. Outlines are the darkest ramp shade.
+ * The nature kit (style pass layer 2): outlined decor sprites for close zoom (and the larger kinds at mid zoom).
+ * Trees and bushes are hand-drawn crowns (`crown`) in three greens; the small ground pieces are simple shapes (an ellipse,
+ * a diamond, a column). All are then hand-shaded by the vegetation pass (shadeFaces): lit and dark steps, a contact band
+ * and a see-through round cast. Outlines are the darkest ramp shade.
  * Ids: nat.<kind>.<variant>; the kinds and variant counts are in natureScatter.ts (NATURE_VARIANTS).
  */
 import { S, type SpriteSheet } from './types';
@@ -24,9 +25,6 @@ function shape(w: number, h: number, inside: (x: number, y: number) => boolean, 
 }
 const ellipse = (w: number, h: number, face: string, edge: string) =>
   shape(w, h, (x, y) => ((x + 0.5 - w / 2) / (w / 2)) ** 2 + ((y + 0.5 - h / 2) / (h / 2)) ** 2 <= 1, face, edge);
-/** A conifer: a triangle that widens toward its base. */
-const conifer = (w: number, h: number, face: string, edge: string) =>
-  shape(w, h, (x, y) => Math.abs(x + 0.5 - w / 2) <= ((y + 0.5) / h) * (w / 2), face, edge);
 const diamond = (w: number, h: number, face: string, edge: string) =>
   shape(w, h, (x, y) => Math.abs(x + 0.5 - w / 2) / (w / 2) + Math.abs(y + 0.5 - h / 2) / (h / 2) <= 1, face, edge);
 /** A trunk three cells wide: outline sides and base, timber centre. */
@@ -48,6 +46,8 @@ function row(parts: string[][], gap: number): string[] {
 }
 
 const GREEN: VegFace = ['j', 'k', 'i'];
+const LEAF: VegFace = ['Ł', 'ł', 'Ɣ'];
+const FOREST: VegFace = ['Ƙ', 'ƙ', 'Ļ'];
 const DEEP: VegFace = ['c', 'd', 'b'];
 const SNOW: VegFace = ['6', '7', '5'];
 const STONE: VegFace = ['t', 'u', 's'];
@@ -56,19 +56,236 @@ const POND: VegFace = ['ŉ', 'q', 'z'];
 const CAP: VegFace = ['%', '^', '#'];
 const GLASS: VegFace = [')', ',', '('];
 
+/** A crown's silhouette in a green: '#' leaves, 'o' a dark gap between leaf clumps (the pass lights the leaves beside it). */
+function crown([face, , dark]: VegFace, edge: string, rows: string[]): string[] {
+  const body = shape(rows[0].length, rows.length, (x, y) => rows[y][x] !== '.', face, edge);
+  return body.map((r, y) => [...r].map((c, x) => (c === face && rows[y][x] === 'o' ? dark : c)).join(''));
+}
+const ROUND = [
+  '..####...',
+  '.#######.',
+  '#########',
+  '###o#####',
+  '######o##',
+  '.########',
+  '..#####..',
+];
+const SPREADING = [
+  '....####.....',
+  '..#######.##.',
+  '.############',
+  '#####o#######',
+  '####o###o####',
+  '########o####',
+  '###o#########',
+  '.####..#####.',
+];
+const TALL_OVAL = [
+  '...#...',
+  '..###..',
+  '.#####.',
+  '.#####.',
+  '.##o##.',
+  '#######',
+  '####o##',
+  '##o####',
+  '#######',
+  '####o##',
+  '.#####.',
+  '..###..',
+];
+const LAYERED = [
+  '....#####....',
+  '..#########..',
+  '.###########.',
+  '...##ooo##...',
+  '.###########.',
+  '#############',
+  '####o###o####',
+  '.####...####.',
+];
+const TWIN = [
+  '..###......',
+  '.#####.##..',
+  '#######.###',
+  '###o#######',
+  '#######o###',
+  '.###o######',
+  '..#########',
+  '...######..',
+];
+const SAPLING = [
+  '.###.',
+  '#####',
+  '#####',
+  '.###.',
+];
+const SPRUCE = [
+  '.....#.....',
+  '....###....',
+  '....###....',
+  '...#####...',
+  '..#######..',
+  '...#####...',
+  '..#######..',
+  '.#########.',
+  '...##o##...',
+  '..#######..',
+  '.####o####.',
+  '###########',
+];
+const SLIM_SPRUCE = [
+  '...#...',
+  '..###..',
+  '..###..',
+  '.#####.',
+  '..###..',
+  '.#####.',
+  '.#####.',
+  '..###..',
+  '.#####.',
+  '#######',
+  '.##o##.',
+  '#######',
+];
+const YOUNG_SPRUCE = [
+  '..#..',
+  '.###.',
+  '.###.',
+  '#####',
+  '.###.',
+  '#####',
+];
+const HIGH_PINE = [
+  '..####...',
+  '.######..',
+  '#########',
+  '####o####',
+  '..#######',
+];
+const PALM = [
+  '..###.###..',
+  '.#########.',
+  '###########',
+  '##.#####.##',
+  '#...###...#',
+];
+const PALM_BENT = [
+  '...####....',
+  '.########..',
+  '##########.',
+  '##..######.',
+  '#..###..##.',
+  '...####..#.',
+];
+const JUNGLE_DOME = [
+  '....#####....',
+  '..#########..',
+  '.####o######.',
+  '#############',
+  '###o####o####',
+  '######o######',
+  '#############',
+  '.##o#####o##.',
+  '..####.####..',
+];
+const JUNGLE_TIERS = [
+  '...#####...',
+  '.#########.',
+  '###########',
+  '..##ooo##..',
+  '.#########.',
+  '###########',
+  '####o##o###',
+  '.###...###.',
+];
+const JUNGLE_LEAN = [
+  '...######..',
+  '.##########',
+  '###o#######',
+  '#######o###',
+  '.####o####.',
+  '..######...',
+  '...####....',
+];
+const MOUND = [
+  '..###..',
+  '.#####.',
+  '#######',
+  '###o###',
+  '.#####.',
+];
+const LOW_BUSH = [
+  '..###......',
+  '.#####.###.',
+  '###########',
+  '####o###o##',
+  '.#########.',
+];
+const TINY_BUSH = [
+  '.###.',
+  '#####',
+  '#####',
+  '.###.',
+];
+const TALL_BUSH = [
+  '..###..',
+  '.#####.',
+  '.###o#.',
+  '#######',
+  '##o####',
+  '#######',
+  '.#####.',
+];
+const BERRY_BUSH = [
+  '.##.##.',
+  '#######',
+  '###o###',
+  '.#####.',
+  '..###..',
+];
+/** Red berries on a drawn bush, at (x, y) cells inside its outline. */
+const berries = (rows: string[], at: readonly (readonly [number, number])[]) =>
+  rows.map((r, y) => [...r].map((c, x) => (at.some(([bx, by]) => bx === x && by === y) ? 'n' : c)).join(''));
+/** A bare tree: a forked dark stem with a lit bark centre. */
+const BARE = [
+  '.a.....a.',
+  '.aa...aa.',
+  '..aa.aa..',
+  'a..aaca..',
+  'aaaacca..',
+  '..aacca.a',
+  '...accaaa',
+  '...aca...',
+  '...aca...',
+  '...aca...',
+  '...aaa...',
+];
+
 /** The sprites' raw rows and their shading faces (the faces are the body materials; the rest of the body is outline). */
 const RAW: Record<string, { rows: string[]; faces: VegFace[] }> = {
-  'nat.tree_broad.0': { rows: tree(ellipse(9, 8, 'j', 'h'), 3), faces: [GREEN, DEEP] },
-  'nat.tree_broad.1': { rows: tree(ellipse(11, 10, 'j', 'h'), 3), faces: [GREEN, DEEP] },
-  'nat.tree_broad.2': { rows: tree(ellipse(13, 11, 'j', 'h'), 4), faces: [GREEN, DEEP] },
-  'nat.tree_conifer.0': { rows: tree(conifer(9, 10, 'j', 'g'), 2), faces: [GREEN, DEEP] },
-  'nat.tree_conifer.1': { rows: tree(conifer(7, 12, 'j', 'g'), 2), faces: [GREEN, DEEP] },
-  'nat.tree_palm.0': { rows: tree(ellipse(13, 4, 'j', 'h'), 8), faces: [GREEN, DEEP] },
-  'nat.tree_jungle.0': { rows: tree(ellipse(13, 12, 'j', 'g'), 3), faces: [GREEN, DEEP] },
-  'nat.tree_dead.0': { rows: tree(ellipse(7, 5, 'c', 'a'), 4), faces: [DEEP] },
-  'nat.tree_snow.0': { rows: tree(conifer(9, 10, '6', 'Ă'), 2), faces: [SNOW, DEEP] },
-  'nat.bush.0': { rows: ellipse(7, 5, 'j', 'h'), faces: [GREEN] },
-  'nat.bush.1': { rows: ellipse(6, 4, 'j', 'h'), faces: [GREEN] },
+  'nat.tree_broad.0': { rows: tree(crown(LEAF, 'h', ROUND), 3), faces: [LEAF, DEEP] },
+  'nat.tree_broad.1': { rows: tree(crown(GREEN, 'h', SPREADING), 3), faces: [GREEN, DEEP] },
+  'nat.tree_broad.2': { rows: tree(crown(FOREST, 'g', LAYERED), 4), faces: [FOREST, DEEP] },
+  'nat.tree_broad.3': { rows: tree(crown(LEAF, 'h', TALL_OVAL), 3), faces: [LEAF, DEEP] },
+  'nat.tree_broad.4': { rows: tree(crown(FOREST, 'g', TWIN), 3), faces: [FOREST, DEEP] },
+  'nat.tree_broad.5': { rows: tree(crown(GREEN, 'h', SAPLING), 2), faces: [GREEN, DEEP] },
+  'nat.tree_conifer.0': { rows: tree(crown(FOREST, 'g', SPRUCE), 2), faces: [FOREST, DEEP] },
+  'nat.tree_conifer.1': { rows: tree(crown(LEAF, 'h', SLIM_SPRUCE), 2), faces: [LEAF, DEEP] },
+  'nat.tree_conifer.2': { rows: tree(crown(LEAF, 'h', YOUNG_SPRUCE), 2), faces: [LEAF, DEEP] },
+  'nat.tree_conifer.3': { rows: tree(crown(FOREST, 'g', HIGH_PINE), 7), faces: [FOREST, DEEP] },
+  'nat.tree_palm.0': { rows: tree(crown(LEAF, 'h', PALM), 7), faces: [LEAF, DEEP] },
+  'nat.tree_palm.1': { rows: tree(crown(GREEN, 'h', PALM_BENT), 5), faces: [GREEN, DEEP] },
+  'nat.tree_jungle.0': { rows: tree(crown(LEAF, 'g', JUNGLE_DOME), 3), faces: [LEAF, DEEP] },
+  'nat.tree_jungle.1': { rows: tree(crown(FOREST, 'g', JUNGLE_TIERS), 4), faces: [FOREST, DEEP] },
+  'nat.tree_jungle.2': { rows: tree(crown(GREEN, 'g', JUNGLE_LEAN), 5), faces: [GREEN, DEEP] },
+  'nat.tree_dead.0': { rows: BARE, faces: [DEEP] },
+  'nat.tree_snow.0': { rows: tree(crown(SNOW, 'Ă', SPRUCE), 2), faces: [SNOW, DEEP] },
+  'nat.bush.0': { rows: crown(LEAF, 'h', MOUND), faces: [LEAF] },
+  'nat.bush.1': { rows: crown(FOREST, 'g', LOW_BUSH), faces: [FOREST] },
+  'nat.bush.2': { rows: crown(GREEN, 'h', TINY_BUSH), faces: [GREEN] },
+  'nat.bush.3': { rows: berries(crown(FOREST, 'g', BERRY_BUSH), [[2, 1], [4, 2], [3, 3]]), faces: [FOREST] },
+  'nat.bush.4': { rows: crown(LEAF, 'h', TALL_BUSH), faces: [LEAF] },
   'nat.rock.0': { rows: ellipse(6, 4, 't', 'Σ'), faces: [STONE] },
   'nat.rock.1': { rows: ellipse(8, 5, 't', 'Σ'), faces: [STONE] },
   'nat.flowers.0': { rows: ellipse(7, 5, 'j', 'h').map((r, y) => (y === 2 ? r.slice(0, 2) + 'n' + r.slice(3, 4) + 'o' + r.slice(5) : r)), faces: [GREEN] },
@@ -79,10 +296,10 @@ const RAW: Record<string, { rows: string[]; faces: VegFace[] }> = {
   'nat.pond.0': { rows: ellipse(11, 5, 'ŉ', 'y'), faces: [POND] },
   'nat.mushroom.0': { rows: ellipse(5, 3, '%', 'Ξ'), faces: [CAP] },
   'nat.cactus.0': { rows: shape(3, 7, () => true, 'j', 'h'), faces: [GREEN] },
-  'nat.orchard.0': { rows: row([ellipse(5, 5, 'j', 'h'), ellipse(5, 5, 'j', 'h'), ellipse(5, 5, 'j', 'h')], 1), faces: [GREEN] },
-  'nat.hedgerow.0': { rows: shape(12, 5, () => true, 'j', 'h'), faces: [GREEN] },
+  'nat.orchard.0': { rows: row([ellipse(5, 5, 'Ł', 'h'), ellipse(5, 5, 'Ł', 'h'), ellipse(5, 5, 'Ł', 'h')], 1), faces: [LEAF] },
+  'nat.hedgerow.0': { rows: crown(FOREST, 'g', ['.###.#####..', '############', '###o####o###', '############', '############']), faces: [FOREST] },
   'nat.field.0': { rows: shape(10, 4, () => true, 'Y', 'ʂ'), faces: [DRY] },
-  'nat.avenue_tree.0': { rows: tree(ellipse(7, 10, 'j', 'h'), 3), faces: [GREEN, DEEP] },
+  'nat.avenue_tree.0': { rows: tree(ellipse(7, 10, 'Ł', 'h'), 3), faces: [LEAF, DEEP] },
   'nat.planter.0': { rows: [...ellipse(7, 3, 'j', 'h'), ...shape(7, 3, () => true, 'c', 'a')], faces: [GREEN, DEEP] },
   'nat.crystal.0': { rows: diamond(5, 11, ')', 'Ψ'), faces: [GLASS] },
 };

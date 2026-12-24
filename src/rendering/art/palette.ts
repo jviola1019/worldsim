@@ -159,6 +159,12 @@ export const PALETTE: Readonly<Record<string, string>> = {
   'Ɯ': '#f2fbfd', // the dam's white foam (foam ramp 3)
   'Ɲ': '#fbf7f0', // white paint (the X on the barn door; no wall material)
   'ƌ': '#764a2e', // dark timber 3
+  'Ɣ': '#3f8a35', // leaf 1 (art review: the mid green of trees and bushes)
+  'Ł': '#74bf45', // leaf 2
+  'ł': '#a5dd68', // leaf 3
+  'Ļ': '#2f7535', // forest 2 (the dark green of trees and bushes; its outline is g)
+  'Ƙ': '#3a8238', // forest 3
+  'ƙ': '#4f9a45', // forest 4
   'Ă': '#8f899a', // snow outline (snow ramp step 0; fix round 1, industry snow faces)
   'ă': '#2b2534', // industry glass recess: one ramp step darker than the pane glazing ɠ (fix round 1, reveal rule)
   'Ψ': '#1d4f63', // glass 0 (outline)
@@ -183,7 +189,7 @@ export const PALETTE: Readonly<Record<string, string>> = {
  * recolour may change ONLY these keys (the neutral keys are shared by design and stay as they are).
  * A test checks this list against the sprites.
  */
-export const TERRAIN_MATERIAL_KEYS: readonly string[] = ['A', 'B', 'C', 'F', 'G', 'H', 'K', 'O', 'P', 'Q', 'X', 'Y', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'w', 'x', 'y', 'z', 'Ж', 'ʄ'];
+export const TERRAIN_MATERIAL_KEYS: readonly string[] = ['A', 'B', 'C', 'F', 'G', 'H', 'K', 'O', 'P', 'Q', 'X', 'Y', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'w', 'x', 'y', 'z', 'Ж', 'ʄ', 'Ɣ', 'Ł', 'ł', 'Ļ', 'Ƙ', 'ƙ'];
 
 export const TEAM_KEYS = ['T', 'U', 'V'] as const;
 
@@ -232,7 +238,7 @@ export function mutedTeamShades(mainHex: string): { T: string; U: string; V: str
 export type Material =
   | 'grass' | 'dryGrass' | 'sand' | 'stone' | 'iron' | 'rock' | 'snow' | 'timber' | 'thatch' | 'terracotta' | 'slate'
   | 'brick' | 'concrete' | 'glass' | 'waterDeep' | 'waterShallow' | 'foam' | 'ice' | 'soil' | 'ash' | 'alien'
-  | 'crystal' | 'corrupt' | 'barn' | 'darkTimber'
+  | 'crystal' | 'corrupt' | 'barn' | 'darkTimber' | 'leaf'
   | 'tundra' | 'jungle' | 'forest' | 'taiga' | 'volcanic' | 'savanna' | 'alienMeadow' | 'beach' | 'ocean' | 'lake';
 
 export const RAMPS: Readonly<Record<Material, readonly string[]>> = {
@@ -263,6 +269,8 @@ export const RAMPS: Readonly<Record<Material, readonly string[]>> = {
   corrupt: ['#2a0f1e', '#5e1620', '#9b2730', '#b98ad6'],
   barn: ['#2c1018', '#611a24', '#9e2d37', '#c6535f'],
   darkTimber: ['#24150e', '#412616', '#5a3521', '#764a2e', '#9a6a45'],
+  // leaf: the mid green between the lime grass and the forest ramp, so trees stand out from both (shares grass step 0)
+  leaf: ['#23592f', '#3f8a35', '#74bf45', '#a5dd68', '#cdf09a'],
   // Task 8 look-alike ramps: each mid shade (index floor(len/2)) is the terrain colour it stands for
   tundra: ['#4e5a4a', '#6e7a60', '#99a382', '#b9bfa6', '#d6dac6'],
   jungle: ['#0a2a1e', '#12472c', '#1a5e38', '#22784a', '#3c9a5e'],

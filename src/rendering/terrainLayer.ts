@@ -16,6 +16,7 @@ import { BUILDING_KEY_BY_ID, B } from '../civilizations/buildingTypes';
 import { overviewRgb } from './painters/terrain';
 import { midBorder, neighbourMask, type Edge } from './painters/index';
 import { edgeCode } from './painters/edges';
+import { vegVariants } from './art/vegetation';
 import { sportsVenueSprite, eraVenueSprite, airportSprite, portSprite, housingStyleForEthos, type Sport } from './art/select';
 import type { SportKey } from '../culture/sports';
 import { isDetailTile } from './cityBlocks';
@@ -350,7 +351,7 @@ export class TerrainLayer {
           const count = look === 4 ? 2 : 1;
           for (let t = 0; t < count; t++) {
             const hh = hash3(x, y, 20 + t);
-            const variants = ['oak', 'pine', 'jungle', 'alien'].includes(kind) ? 3 : ['snowpine', 'palm', 'bush', 'cactus'].includes(kind) ? 2 : 1;
+            const variants = vegVariants(kind);
             const id = `veg.${kind}.${hh % variants}`;
             const dx = count === 2 ? (t === 0 ? -2 : 2) : (hh % 3) - 1;
             const dy = count === 2 ? (t === 0 ? -2 : 0) : 0;
