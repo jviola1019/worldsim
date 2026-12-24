@@ -25,6 +25,8 @@ the public site (`7c1ad09`). "Built" means finished on the branch `r11-town-plan
 
 - **Speed at medium zoom** ("Accept on the average, re-measure later"): needs a quiet computer or a real device (STATUS 19).
 - **A real phone:** nothing here has been measured on one (STATUS 21). Settings → Show frame rate on the live site.
+- **"C. House scale" is not everywhere yet:** volcanoes, camps, ruins, craters, the spaceport and building sites outside towns still
+  use the old, larger pixels up close. They need new drawings (VALIDATION §R11 Art review, Not done).
 - **Mint and stock exchange** did not appear in the grown world that was checked (STATUS 20).
 - **Building condition, rule B1 at era 1** stands as a recorded failure; the owner chose "Accept, redesign B1 later".
 - **Last step of the round** (CLAUDE.md): the GitHub Actions audit and the package upgrades.
