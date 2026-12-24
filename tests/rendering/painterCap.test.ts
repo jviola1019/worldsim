@@ -23,7 +23,7 @@ function distinctKeys(era: number): number {
   const m = sim.w.map;
   const cx = Math.ceil(m.w / DCHUNK), cy = Math.ceil(m.h / DCHUNK);
   const keys = new Set<string>();
-  for (let k = 0; k < cx * cy; k++) for (const e of planChunk(sim, k)) keys.add(painterKey(e.terrain, e.edge, e.variant, e.river));
+  for (let k = 0; k < cx * cy; k++) for (const e of planChunk(sim, k)) keys.add(painterKey(e.terrain, e.edge, e.variant));
   return keys.size;
 }
 

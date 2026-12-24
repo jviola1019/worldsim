@@ -9,7 +9,7 @@ import { TILE } from './camera';
 import type { Atlas } from './atlas';
 import { BLDF, type TileMap } from '../world/tilemap';
 import { BUILDINGS } from '../civilizations/buildings';
-import { blockContext, composeBlock, blockSignature, isDetailTile, lawnOf, streetColor, streetFor, streetRuns, streetsOn, STREET_COLORS, BLOCK, HOME_KINDS, type BlockContext, type BlockPlan, type Feature } from './cityBlocks';
+import { blockContext, composeBlock, blockSignature, isDetailTile, keepOffRiver, lawnOf, streetColor, streetFor, streetRuns, streetsOn, STREET_COLORS, BLOCK, HOME_KINDS, type BlockContext, type BlockPlan, type Feature } from './cityBlocks';
 import { hash3 } from '../core/rng';
 import type { StreetSeg } from './cityBlocks';
 import type { Line } from './townPlan';
@@ -19,6 +19,7 @@ import { RAMPS } from './art/palette';
 import { BUILDING_KEY_BY_ID, type BuildingKey } from '../civilizations/buildingTypes';
 import { blendSide, edgePlants, fadeHoles, landSides, softFill } from './cityEdge';
 import { decorAnchor } from './natureScatter';
+import { riverMask } from './rivers';
 
 /** Detail pixels per map art pixel. */
 export const DETAIL = 4;
@@ -126,6 +127,11 @@ export class DetailCache<V> {
   }
 }
 
+/** The pixels a ground leaves out: where it fades into the land, and the river. */
+function without(holes: Uint8Array | null, wet: Uint8Array | null): Uint8Array | null {
+  return holes && wet ? holes.map((v, k) => v | wet[k]) : holes ?? wet;
+}
+
 const YARD: Record<string, string> = { grass: '#7aa456', dirt: '#957f58', paved: '#9b9892', garden: '#88a05c' };
 
 /**
@@ -136,12 +142,13 @@ export class BlockPlans {
   private plans = new Map<number, { sig: number; plan: BlockPlan }>();
 
   /** The composed block of tile i for its context c (cached by signature). */
-  of(i: number, c: BlockContext): BlockPlan {
+  of(m: TileMap, i: number, c: BlockContext): BlockPlan {
     const sig = blockSignature(c);
     const hit = this.plans.get(i);
     if (hit && hit.sig === sig) return hit.plan;
     if (this.plans.size > 4000) this.plans.clear();
-    const plan = composeBlock(c);
+    const plan = composeBlock(c), wet = c.river ? riverMask(m, i) : null;
+    if (wet) keepOffRiver(plan, wet);
     this.plans.set(i, { sig, plan });
     return plan;
   }
@@ -149,7 +156,7 @@ export class BlockPlans {
   /** The composed block on tile i, or null when it is not a city block. */
   at(sim: Sim, i: number): BlockPlan | null {
     const c = blockContext(sim, i);
-    return c ? this.of(i, c) : null;
+    return c ? this.of(sim.w.map, i, c) : null;
   }
 }
 
@@ -193,7 +200,7 @@ export class BlockPainter {
     const cx = blockContext(this.sim, i);
     if (!cx) return false;
     if (!isComposedBlock(m, i)) { this.plaza(ctx, ox, oy, x, y); this.openStreets(ctx, i, ox, oy); return true; }
-    this.drawPlan(ctx, this.plans.of(i, cx), ox, oy, cx.color, cx.tier, x, y, this.spriteIdFor(i), BUILDING_KEY_BY_ID[cx.b]);
+    this.drawPlan(ctx, this.plans.of(m, i, cx), ox, oy, cx.color, cx.tier, x, y, this.spriteIdFor(i), BUILDING_KEY_BY_ID[cx.b]);
     return true;
   }
 
@@ -248,15 +255,16 @@ export class BlockPainter {
   }
 
   private plaza(ctx: CanvasRenderingContext2D, ox: number, oy: number, x: number, y: number): void {
+    const m = this.sim.w.map, wet = riverMask(m, m.idx(x, y));
     ctx.fillStyle = YARD.paved;
-    softFill(ctx, ox, oy, 0, 0, BLOCK, BLOCK, fadeHoles(landSides(this.sim.w.map, x, y), hash3(x, y, 67)));
-    const l = lawnOf(this.sim, this.sim.w.map.idx(x, y));
+    softFill(ctx, ox, oy, 0, 0, BLOCK, BLOCK, without(fadeHoles(landSides(m, x, y), hash3(x, y, 67)), wet));
+    const l = lawnOf(this.sim, m.idx(x, y));
     if (!l) return;
     ctx.fillStyle = YARD.grass;
-    ctx.fillRect(ox + l.x, oy + l.y, l.w, l.h);
+    softFill(ctx, ox, oy, l.x, l.y, l.w, l.h, wet);
     for (let n = 0; n < 4; n++) { // a tree in each quarter of the lawn
-      const h = hash3(x * 4 + n, y, 73), size = h % 3;
-      this.atlas.draw(ctx, `lot.tree.${size}`, ox + l.x + 3 + (n & 1 ? l.w >> 1 : 0) + ((h >> 3) % 3), oy + l.y + 6 + (n >> 1 ? l.h >> 1 : 0) + size);
+      const h = hash3(x * 4 + n, y, 73), size = h % 3, a = l.x + 3 + (n & 1 ? l.w >> 1 : 0) + ((h >> 3) % 3), b = l.y + 6 + (n >> 1 ? l.h >> 1 : 0) + size;
+      if (!wet?.[b * BLOCK + a]) this.atlas.draw(ctx, `lot.tree.${size}`, ox + a, oy + b);
     }
   }
 
@@ -282,7 +290,7 @@ export class BlockPainter {
     return neighbourStreetsAt(this.sim.w.map, x, y, (i) => this.plans.at(this.sim, i));
   }
 
-  private drawStreets(ctx: CanvasRenderingContext2D, streets: readonly StreetSeg[], ox: number, oy: number): void {
+  private drawStreets(ctx: CanvasRenderingContext2D, streets: readonly StreetSeg[], ox: number, oy: number, wet: Uint8Array | null): void {
     for (const s of streets) {
       ctx.fillStyle = streetColor(s.surface);
       ctx.fillRect(ox + s.x, oy + s.y, s.w, s.h);
@@ -318,35 +326,42 @@ export class BlockPainter {
         if (vert) for (let j = 2; j < s.h; j += 6) ctx.fillRect(ox + mid, oy + s.y + j, 1, 3);
         else for (let j = 2; j < s.w; j += 6) ctx.fillRect(ox + s.x + j, oy + mid, 3, 1);
       }
+      if (!wet) continue;
+      ctx.fillStyle = s.surface === 'dirt' ? RAMPS.timber[1] : RAMPS.stone[0]; // over the river the street is a bridge: a rail on each side
+      for (let t = 0; t < (vert ? s.h : s.w); t++)
+        for (const side of [0, (vert ? s.w : s.h) - 1]) {
+          const a = s.x + (vert ? side : t), b = s.y + (vert ? t : side);
+          if (wet[b * BLOCK + a]) ctx.fillRect(ox + a, oy + b, 1, 1);
+        }
     }
   }
 
   /** The town's streets on a tile that is not a city block: over open land, or on the plaza round a 2 × 2 landmark. */
   openStreets(ctx: CanvasRenderingContext2D, i: number, ox: number, oy: number): void {
     const m = this.sim.w.map, t = streetsOn(this.sim, i);
-    if (t) this.drawStreets(ctx, streetRuns(t.tier, t.e, t.s, m.xOf(i), m.yOf(i)), ox, oy);
+    if (t) this.drawStreets(ctx, streetRuns(t.tier, t.e, t.s, m.xOf(i), m.yOf(i)), ox, oy, riverMask(m, i));
   }
 
   /** Paint one composed block at (ox, oy) in detail pixels. Also used by the aerial photo. */
   drawPlan(ctx: CanvasRenderingContext2D, plan: BlockPlan, ox: number, oy: number, color: string | undefined, tier: number, x: number, y: number, mapSpriteId?: string, key?: BuildingKey): void {
     const land = landSides(this.sim.w.map, x, y), h = hash3(x, y, 67);
-    const holes = fadeHoles(land, h);
+    const wet = riverMask(this.sim.w.map, this.sim.w.map.idx(x, y)), holes = without(fadeHoles(land, h), wet);
     ctx.fillStyle = plan.ground;
     softFill(ctx, ox, oy, 0, 0, BLOCK, BLOCK, holes);
-    this.drawStreets(ctx, plan.streets, ox, oy);
+    this.drawStreets(ctx, plan.streets, ox, oy, wet);
     for (const e of plan.edges) {
       if (e.kind === 'quay') {
         ctx.fillStyle = '#978c7c';
-        if (e.side === 0) ctx.fillRect(ox + BLOCK - 2, oy, 2, BLOCK);
-        else if (e.side === 1) ctx.fillRect(ox, oy + BLOCK - 2, BLOCK, 2);
-        else if (e.side === 2) ctx.fillRect(ox, oy, 2, BLOCK);
-        else ctx.fillRect(ox, oy, BLOCK, 2);
+        const flat = e.side === 1 || e.side === 3;
+        softFill(ctx, ox, oy, e.side === 0 ? BLOCK - 2 : 0, e.side === 1 ? BLOCK - 2 : 0, flat ? BLOCK : 2, flat ? 2 : BLOCK, wet); // open where a river runs out
         continue;
       }
       const horiz = e.side === 1 || e.side === 3;
       const id = `lot.${e.kind === 'hedge' ? 'hedge' : 'fence'}.${horiz ? 'h' : 'v'}`;
       for (let t = 0; t < BLOCK; t += 8) {
         if (hash3(h, e.side * 4 + t / 8, 71) % 5 >= 2) continue; // broken pieces: a whole line would frame the block again
+        const far = e.side < 2 ? BLOCK - 1 : 0;
+        if (wet && [0, 4, 7].some((a) => wet[horiz ? far * BLOCK + t + a : (t + a) * BLOCK + far])) continue;
         if (horiz) this.atlas.draw(ctx, id, ox + t + 4, oy + (e.side === 1 ? BLOCK - 1 : 1));
         else this.atlas.draw(ctx, id, ox + (e.side === 0 ? BLOCK - 1 : 0), oy + t + 7);
       }
@@ -359,11 +374,11 @@ export class BlockPainter {
     const onStreet = (a: number, b: number, w = 1, hh = 1) => plan.streets.some((s) => a < s.x + s.w && s.x < a + w && b < s.y + s.h && s.y < b + hh);
     for (const k of [0, 2, 4, 6] as const) {
       const ground = this.groundAcross(plan, x, y, k);
-      if (ground) blendSide(ctx, ox, oy, k, ground, h, onStreet);
+      if (ground) blendSide(ctx, ox, oy, k, ground, h, (a, b) => onStreet(a, b) || !!wet?.[b * BLOCK + a]);
     }
     for (const f of plan.features) this.drawFeature(ctx, f, ox, oy, x, y);
     // the edge's plants stand behind the buildings, so none covers a wall or a door
-    const taken = (a: number, b: number, w: number, hh: number) => onStreet(a, b, w, hh) || plan.features.some((f) => a < f.x + f.w && f.x < a + w && b < f.y + f.h && f.y < b + hh);
+    const taken = (a: number, b: number, w: number, hh: number) => onStreet(a, b, w, hh) || !!wet?.[Math.min(BLOCK - 1, b + hh - 1) * BLOCK + a + (w >> 1)] || plan.features.some((f) => a < f.x + f.w && f.x < a + w && b < f.y + f.h && f.y < b + hh);
     for (const d of edgePlants(this.sim.w.map.terrain[y * this.sim.w.map.w + x], land, h, taken)) { const a = decorAnchor(d); this.atlas.draw(ctx, d.id, ox + a.x, oy + a.y); }
     // layer 3b: street dressing down the streets, after the grounds and before the buildings, so every building (its doors
     // too) is drawn over it. The sprite's foot sits on its footprint; a team-coloured banner takes the nation colour.

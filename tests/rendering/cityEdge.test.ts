@@ -38,7 +38,7 @@ function paint(sim: Sim) {
   const atlas = { get: () => undefined, has: () => false, draw: (_: unknown, id: string, x: number, y: number) => { draws.push({ id, x, y }); } } as unknown as Atlas;
   const i = sim.w.map.idx(X, Y);
   new BlockPainter(sim, atlas, () => undefined).drawTileBlock(ctx, i, 0, 0);
-  return { px, draws, plan: new BlockPlans().of(i, blockContext(sim, i)!) };
+  return { px, draws, plan: new BlockPlans().of(sim.w.map, i, blockContext(sim, i)!) };
 }
 const depth = (k: number) => Math.min(k % BLOCK, BLOCK - 1 - (k % BLOCK), (k / BLOCK) | 0, BLOCK - 1 - ((k / BLOCK) | 0));
 const shareOpen = (px: (string | null)[], keep: (k: number) => boolean) => { const ks = px.map((_, k) => k).filter(keep); return ks.filter((k) => px[k] === null).length / ks.length; };

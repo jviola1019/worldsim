@@ -20,6 +20,7 @@ import { roadEdges, townSpot, type Line, type TownSpot, type Zone } from './town
 import { RAMPS } from './art/palette';
 import { ERA_GROUPS, tileEraGroup, type EraGroup } from './art/eraTheme';
 import { DRESSING_SPRITES } from './art/dressing';
+import { riverSig } from './rivers';
 import { SHADOW_SOFT_KEY } from './art/palette';
 
 export const BLOCK = 32;
@@ -57,6 +58,8 @@ export interface BlockContext {
   y?: number;
   /** The tile's place in its town (townPlan.ts). Without one (hand-made contexts) every built edge has a lane. */
   town?: TownSpot | null;
+  /** The river water over the tile (riverSig), 0 when there is none. */
+  river?: number;
   /** Style pass layer 3b: the owner's era group (its street dressing and sprite ids). Absent means wild: no dressing. */
   group?: EraGroup;
 }
@@ -233,6 +236,7 @@ export function blockContext(sim: Sim, i: number): BlockContext | null {
     x, y,
     town: townSpot(sim, i),
     group: tileEraGroup(sim, i),
+    river: riverSig(m, i),
   };
 }
 
@@ -255,7 +259,7 @@ export function blockSignature(c: BlockContext): number {
   s = (s * 4 + (c.worn ? 1 : 0) + (c.scaffold ? 2 : 0)) | 0;
   if (c.town) s = (((s * 11 + c.town.tier) | 0) * 48 + c.town.zone * 16 + c.town.e * 4 + c.town.s) | 0;
   s = (s * 9 + ERA_GROUPS.indexOf(c.group ?? 'wild')) | 0; // layer 3b: a group change re-composes the dressing
-  return (s * 31 + (c.parks ?? 0)) >>> 0;
+  return (Math.imul(s * 31 + (c.parks ?? 0), 16777619) ^ (c.river ?? 0)) >>> 0;
 }
 
 // ------------------------------------------------------------------- composition
@@ -586,6 +590,20 @@ export function composeBlock(c: BlockContext): BlockPlan {
     if (cracks.length) plan.cracks = cracks;
   }
   return plan;
+}
+
+/** Share of a house lot that may lie in the river: a house on the bank. */
+const BANK_SHARE = 0.2;
+/** A block with a river (`wet`: riverMask): what would stand in the water goes, but for the tile's main building, which the river runs under. */
+export function keepOffRiver(plan: BlockPlan, wet: Uint8Array): void {
+  const share = (r: Rect): number => { let n = 0; for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) n += wet[y * BLOCK + x]; return n / (r.w * r.h); };
+  const on = (x: number, y: number): boolean => plan.lots.some((l) => x >= l.x && x < l.x + l.w && y >= l.y && y < l.y + l.h);
+  const dry = plan.lots.filter((l) => l.mapSprite || share(l) <= BANK_SHARE);
+  plan.lots = dry.length || !plan.lots.length ? dry : [plan.lots.reduce((p, l) => (share(l) < share(p) ? l : p))]; // a district always shows a building
+  plan.features = plan.features.filter((f) => !share(f));
+  plan.trees = plan.trees.filter((t) => !wet[Math.min(BLOCK - 1, t.y) * BLOCK + Math.min(BLOCK - 1, t.x)]);
+  plan.wash = plan.wash?.filter((r) => on(r.x, r.y));
+  plan.cracks = plan.cracks?.filter((p) => on(p.x, p.y));
 }
 
 /**

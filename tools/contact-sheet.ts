@@ -52,7 +52,7 @@ if (GROUND !== undefined && !(GROUND in GROUND_TERRAIN)) {
   console.error(`--ground must be grass, sand or snow (got '${GROUND}')`);
   process.exit(1);
 }
-const GROUND_IMG = GROUND !== undefined ? paintTile(GROUND_TERRAIN[GROUND], NO_EDGE, 0, 0) : undefined;
+const GROUND_IMG = GROUND !== undefined ? paintTile(GROUND_TERRAIN[GROUND], NO_EDGE, 0) : undefined;
 const TILE_PX = CLOSE_PX * SCALE;
 /** Height of a cell's sprite box: the sprite, or the ground tile when that is taller. */
 const boxH = (d: { h: number }): number => (GROUND_IMG ? Math.max(d.h * SCALE, TILE_PX) : d.h * SCALE);
@@ -267,7 +267,7 @@ function renderPainters(out: string): void {
     const y0 = PAD + HEAD + def.id * CELL;
     drawText(px, W, H, def.name, PAD, y0 + 8, 2, [230, 230, 236]);
     MASKS.forEach(([, mask], c) => {
-      const img = paintTile(def.id, edgeTo(mask, T.GRASS), 0, 0);
+      const img = paintTile(def.id, edgeTo(mask, T.GRASS), 0);
       const x0 = PAD + LABEL_W + c * CELL + 4;
       for (let y = 0; y < CLOSE_PX; y++)
         for (let x = 0; x < CLOSE_PX; x++) {

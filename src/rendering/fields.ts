@@ -10,6 +10,7 @@ import { BLDF, type TileMap } from '../world/tilemap';
 import { RAMPS } from './art/palette';
 import { fadeHoles, landSides, sides } from './cityEdge';
 import { E, N, NE, NW, S, SE, SW, W } from './painters/edges';
+import { riverMask } from './rivers';
 
 const PX = 32;
 /** The four straight sides (bits N, E, S, W of painters/edges.ts). */
@@ -48,14 +49,23 @@ export function buildingShown(m: TileMap, i: number, onStreet: boolean): boolean
 const FREE: Partial<Record<number, readonly [number, number]>> = {
   [B.FARM]: [24, 20], [B.PASTURE]: [24, 13], [B.PLANTATION]: [24, 14], [B.LUMBER]: [14, 12], [B.QUARRY]: [14, 12], [B.MINE]: [14, 16], [B.OIL_WELL]: [14, 13],
 };
-/** How far (close pixels) a work stands from the bottom middle of its tile: anywhere on open land, in a corner beside a road or street. */
+/**
+ * How far (close pixels) a work stands from the bottom middle of its tile: anywhere on open land, in a corner beside a road or street,
+ * and where the least river runs under it. */
 export function workShift(m: TileMap, i: number, onStreet: boolean): { x: number; y: number } {
   const size = FREE[m.bld[i]];
   if (!size) return { x: 0, y: 0 };
   const h = hash3(m.xOf(i), m.yOf(i), 1619), rx = (PX - size[0]) / 2 - 1, ry = PX - size[1] - 2;
   if (onStreet) return { x: -rx, y: -ry }; // the streets run along the east and south edges
-  if (onLine(m, i)) return { x: h & 1 ? rx : -rx, y: h & 2 ? 0 : -ry };
-  return { x: (h % (2 * rx + 1)) - rx, y: -((h >>> 8) % (ry + 1)) };
+  const at = onLine(m, i) ? { x: h & 1 ? rx : -rx, y: h & 2 ? 0 : -ry } : { x: (h % (2 * rx + 1)) - rx, y: -((h >>> 8) % (ry + 1)) };
+  const wet = riverMask(m, i);
+  if (!wet) return at;
+  const under = (s: { x: number; y: number }): number => {
+    let n = 0;
+    for (let b = PX + s.y - size[1]; b < PX + s.y; b++) for (let a = (PX - size[0]) / 2 + s.x; a < (PX + size[0]) / 2 + s.x; a++) n += wet[b * PX + a];
+    return n;
+  };
+  return [at, { x: -rx, y: -ry }, { x: rx, y: -ry }, { x: -rx, y: 0 }, { x: rx, y: 0 }].reduce((p, c) => (under(c) < under(p) ? c : p));
 }
 
 /** The crop of a tile: per strip below tier 5, per parcel of 2 × 2 tiles (every other row shifted by one) from tier 5. */

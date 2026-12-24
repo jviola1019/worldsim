@@ -22,13 +22,13 @@ the public site (`7c1ad09`). "Built" means finished on the branch `r11-town-plan
 | Factories "Yes, at the edge" | Built (`5d7d4e8`). Balance on 24 worlds per start era: no loss of people shown. Two of sixteen comparisons are worse: output 5.3 % lower at era 10, living standard 1.8 % lower at era 1. The famine, building condition and game mode rules pass | `docs/data/round11/art/town/balance/README.md`; VALIDATION §R11 Town plan |
 | "vehicles are incorrectly sized" | Built | `a9c5302`; `tests/rendering/vehicleSizes.test.ts` |
 | "Why did the streets go back to being square" | Built: quarters with long blocks, winding streets in early eras | `13fb812` |
+| "Fix rivers first" | Built: every river is one winding line from its spring to the sea, wider with the water it carries, with banks, open mouths and bridges; houses stand beside it, not in it | `src/rendering/rivers.ts`; `tests/rendering/rivers.test.ts`; picture `docs/images/art/town/rivers.png` |
 
 ## Open, and why
 
 - **Speed at medium zoom** ("Accept on the average, re-measure later"): needs a quiet computer or a real device (STATUS 19).
 - **Clean power saves little**: about 2 % of a warmed world's emissions over three years, on the live version too, not the 5 to 38 % written in
   round 10 (STATUS 27). Found while checking the tests; the cause is not known.
-- **Rivers up close** are flat blue bars with blunt ends in places. The live version does this too; not in this update.
 - **Medium zoom has less room:** 14.5 to 15.7 ms of work a frame where the live version needs 12.1 to 12.7 (the limit for 60 frames a second is
   16.7). It still holds 59 on this computer.
 - **A real phone:** nothing here has been measured on one (STATUS 21). Settings → Show frame rate on the live site.

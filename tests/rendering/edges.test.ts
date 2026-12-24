@@ -26,8 +26,8 @@ const EAST = 4;
 
 describe('neighbour-aware blend (close tier)', () => {
   // grass with a neighbour to the east: the band of the last 4 columns takes the neighbour's ramp
-  const east = (u: TerrainId) => paintTile(T.GRASS, edgeTo(E, u), 0, 0);
-  const plain = paintTile(T.GRASS, NO_EDGE, 0, 0);
+  const east = (u: TerrainId) => paintTile(T.GRASS, edgeTo(E, u), 0);
+  const plain = paintTile(T.GRASS, NO_EDGE, 0);
 
   it('blends toward the neighbour: rock east gives stone pixels, never soil', () => {
     const img = east(T.MOUNTAIN);
@@ -42,11 +42,11 @@ describe('neighbour-aware blend (close tier)', () => {
   });
 
   it('a tile with no different neighbour keeps its base painting', () => {
-    expect(paintTile(T.GRASS, NO_EDGE, 0, 0).data).toEqual(plain.data);
+    expect(paintTile(T.GRASS, NO_EDGE, 0).data).toEqual(plain.data);
   });
 
   it('foothills: grass beside a hill carries scree (stone ramp) in its south border band', () => {
-    const img = paintTile(T.GRASS, edgeTo(S, T.HILLS), 0, 0);
+    const img = paintTile(T.GRASS, edgeTo(S, T.HILLS), 0);
     expect(count(img, rampKeys('stone'), 0, CLOSE_PX, CLOSE_PX - 4)).toBeGreaterThanOrEqual(20);
   });
 
@@ -60,7 +60,7 @@ describe('neighbour-aware blend (close tier)', () => {
       // rock edges blend toward the stone ramp (scree); every other terrain toward its own material
       const target = groupOf(u) === 'rock' ? 'stone' : materialOf(u);
       const allowed = rampKeys(materialOf(t), target, 'beach', 'foam');
-      const img = paintTile(t, edgeTo(E | S, u), 1, 0);
+      const img = paintTile(t, edgeTo(E | S, u), 1);
       for (let y = 0; y < CLOSE_PX; y++)
         for (let x = 0; x < CLOSE_PX; x++) expect(allowed.has(pixelKey(img, x, y)), `${t}/${u} at ${x},${y}`).toBe(true);
       if (count(img, rampKeys(target), CLOSE_PX - 4) > 0 || count(img, rampKeys('beach'), CLOSE_PX - 4) > 0) exercised.add(`${t}/${u}`);
@@ -74,7 +74,7 @@ describe('neighbour-aware blend (close tier)', () => {
     map[0] = T.OCEAN; map[1] = T.OCEAN; map[2] = T.OCEAN; map[5] = T.OCEAN;
     const e = neighbourMask(map, 3, 3, 1, 1);
     expect(e.mask & (N | NE | E)).toBe(N | NE | E);
-    const img = paintTile(T.GRASS, e, 0, 0);
+    const img = paintTile(T.GRASS, e, 0);
     let blended = 0;
     for (let y = 0; y < CLOSE_PX; y++)
       for (let x = 0; x < CLOSE_PX; x++) {
@@ -87,16 +87,16 @@ describe('neighbour-aware blend (close tier)', () => {
   });
 
   it('coast band: a shallow tile beside land has a foam pixel within 1 px of the edge', () => {
-    const img = paintTile(T.SHALLOW, edgeTo(E, T.GRASS), 0, 0);
+    const img = paintTile(T.SHALLOW, edgeTo(E, T.GRASS), 0);
     expect(count(img, rampKeys('foam'), CLOSE_PX - 1)).toBeGreaterThan(0);
-    expect(count(paintTile(T.SHALLOW, NO_EDGE, 0, 0), rampKeys('foam'))).toBe(0);
+    expect(count(paintTile(T.SHALLOW, NO_EDGE, 0), rampKeys('foam'))).toBe(0);
   });
 
   it('coast band: sand or open land beside water has a wet-sand band (one step darker than the beach mid)', () => {
     const wet = RAMPS.beach[1];
     const [r, g, b] = hexToRgb(wet);
     for (const t of [T.GRASS, T.BEACH]) {
-      const img = paintTile(t, edgeTo(E, T.OCEAN), 0, 0);
+      const img = paintTile(t, edgeTo(E, T.OCEAN), 0);
       let n = 0;
       for (let y = 0; y < CLOSE_PX; y++) for (let x = CLOSE_PX - 2; x < CLOSE_PX; x++) if (pixelKey(img, x, y) === key(r, g, b)) n++;
       expect(n, `${t}`).toBeGreaterThan(0);
@@ -104,8 +104,8 @@ describe('neighbour-aware blend (close tier)', () => {
   });
 
   it('coast band: deep sea beside shallows dithers toward the shallow ramp', () => {
-    const img = paintTile(T.DEEP, edgeTo(E, T.SHALLOW), 0, 0);
-    const base = paintTile(T.DEEP, NO_EDGE, 0, 0);
+    const img = paintTile(T.DEEP, edgeTo(E, T.SHALLOW), 0);
+    const base = paintTile(T.DEEP, NO_EDGE, 0);
     // shallow-only colours: waterDeep's lightest shade is waterShallow's darkest, so that one is not counted
     const shallow = new Set([...rampKeys('waterShallow')].filter((k) => !rampKeys('waterDeep').has(k)));
     expect(count(img, shallow, CLOSE_PX - 4)).toBeGreaterThan(count(base, shallow, CLOSE_PX - 4));
@@ -119,7 +119,7 @@ describe('neighbour-aware blend (close tier)', () => {
       const lighter = rampKeys(materialOf(light));
       let near = 0, mid = 0, far = 0;
       for (let v = 0; v < 3; v++) {
-        const img = paintTile(dark, edgeTo(E, light), v, 0), plain = paintTile(dark, NO_EDGE, v, 0);
+        const img = paintTile(dark, edgeTo(E, light), v), plain = paintTile(dark, NO_EDGE, v);
         for (let y = 0; y < CLOSE_PX; y++) for (let x = 0; x < CLOSE_PX; x++) {
           if (pixelKey(img, x, y) === pixelKey(plain, x, y)) continue;
           expect(lighter.has(pixelKey(img, x, y))).toBe(true);
@@ -137,13 +137,13 @@ describe('neighbour-aware blend (close tier)', () => {
   });
 
   it('two waters: a lighter tile across the corner alone fades in on a radius', () => {
-    const img = paintTile(T.OCEAN, edgeTo(NE, T.SHALLOW), 0, 0), shallow = rampKeys('waterShallow');
+    const img = paintTile(T.OCEAN, edgeTo(NE, T.SHALLOW), 0), shallow = rampKeys('waterShallow');
     expect(count(img, shallow, CLOSE_PX - 6, CLOSE_PX, 0, 6)).toBeGreaterThan(count(img, shallow, CLOSE_PX - 12, CLOSE_PX - 6, 6, 12));
     expect(count(img, shallow, 0, CLOSE_PX - 12)).toBe(0);
   });
 
   it('a land tile beside deep water takes no deep-water colour', () => {
-    const landEdge = paintTile(T.GRASS, edgeTo(W, T.DEEP), 0, 0);
+    const landEdge = paintTile(T.GRASS, edgeTo(W, T.DEEP), 0);
     expect(count(landEdge, rampKeys('waterDeep'))).toBe(0);
   });
 });

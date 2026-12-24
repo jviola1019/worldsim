@@ -209,11 +209,10 @@ describe('cache capacity', () => {
 });
 
 describe('painter keys', () => {
-  it('refuse a variant or river level that would alias another tile', () => {
+  it('refuse a variant that does not exist', () => {
     const p = new PainterCache(8);
-    expect(() => p.get(T.GRASS, NO_EDGE, 4, 0)).toThrow(RangeError);
-    expect(() => p.get(T.GRASS, NO_EDGE, 0, 4)).toThrow(RangeError);
-    expect(() => p.get(T.GRASS, NO_EDGE, 3, 3)).not.toThrow();
+    expect(() => p.get(T.GRASS, NO_EDGE, 4)).toThrow(RangeError);
+    expect(() => p.get(T.GRASS, NO_EDGE, 3)).not.toThrow();
   });
 });
 

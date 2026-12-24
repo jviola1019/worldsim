@@ -1,21 +1,21 @@
 {
  "generated": "2026-12-24",
  "totals": {
-  "srcFiles": 208,
-  "srcLines": 54889,
-  "testFiles": 167,
-  "testCases": 1423
+  "srcFiles": 209,
+  "srcLines": 55085,
+  "testFiles": 168,
+  "testCases": 1434
  },
  "folders": [
   {
    "name": "rendering",
-   "files": 83,
-   "lines": 27827,
+   "files": 84,
+   "lines": 28023,
    "deps": {
-    "world": 28,
+    "world": 30,
     "civilizations": 23,
     "sim": 32,
-    "core": 19,
+    "core": 21,
     "population": 1,
     "powers": 1,
     "ecology": 2,
@@ -949,7 +949,7 @@
   {
    "path": "src/rendering/cityBlocks.ts",
    "folder": "rendering",
-   "lines": 778,
+   "lines": 796,
    "about": "Close-up city blocks (round 6)."
   },
   {
@@ -961,13 +961,13 @@
   {
    "path": "src/rendering/cityLayer.ts",
    "folder": "rendering",
-   "lines": 441,
+   "lines": 456,
    "about": "Close-up block helpers (round 6, generalized in round 11 Task 7)."
   },
   {
    "path": "src/rendering/closeLayer.ts",
    "folder": "rendering",
-   "lines": 406,
+   "lines": 413,
    "about": "The close layer (round 11 Task 7): at close zoom every tile is drawn at 32 px (CLOSE_PX), not only the city districts."
   },
   {
@@ -979,7 +979,7 @@
   {
    "path": "src/rendering/fields.ts",
    "folder": "rendering",
-   "lines": 176,
+   "lines": 186,
    "about": "Works in the open (town plan, owner 2026-12-23): crops run across farm tiles in narrow strips before the machines and in whole parcels after, quarries side by side are one open pit, and only about one such tile in four has its building; every work stands on it"
   },
   {
@@ -1153,8 +1153,8 @@
   {
    "path": "src/rendering/networks.ts",
    "folder": "rendering",
-   "lines": 74,
-   "about": "Line networks (rivers, rails; the roads are streets, cityBlocks streetsOn) and the land tints (smog, radiation), shared by the mid layer (terrainLayer, 8 px per tile) and the close layer (closeLayer, 32 px per tile: the same ops at ×4)."
+   "lines": 59,
+   "about": "The rail lines (the roads are streets, cityBlocks streetsOn; the rivers are rivers.ts) and the land tints (smog, radiation), shared by the mid layer (terrainLayer, 8 px per tile) and the close layer (closeLayer, 32 px per tile: the same ops at ×4)."
   },
   {
    "path": "src/rendering/overlays.ts",
@@ -1183,7 +1183,7 @@
   {
    "path": "src/rendering/painters/index.ts",
    "folder": "rendering",
-   "lines": 61,
+   "lines": 57,
    "about": "32-px terrain and water painters (close tier), with an LRU tile cache."
   },
   {
@@ -1195,8 +1195,8 @@
   {
    "path": "src/rendering/painters/water.ts",
    "folder": "rendering",
-   "lines": 69,
-   "about": "Water painters at the close tier: wave bands, crests, foam where land touches, and the river band."
+   "lines": 48,
+   "about": "Water painters at the close tier: wave bands, crests and foam where land touches (the rivers are rivers.ts)."
   },
   {
    "path": "src/rendering/photos.ts",
@@ -1223,6 +1223,12 @@
    "about": "Frame renderer: the frame loop and the public API."
   },
   {
+   "path": "src/rendering/rivers.ts",
+   "folder": "rendering",
+   "lines": 180,
+   "about": "Rivers (owner, 2026-12-24): one winding stream from the source to the sea instead of bars from tile to tile."
+  },
+  {
    "path": "src/rendering/silhouette.ts",
    "folder": "rendering",
    "lines": 55,
@@ -1231,7 +1237,7 @@
   {
    "path": "src/rendering/terrainLayer.ts",
    "folder": "rendering",
-   "lines": 470,
+   "lines": 476,
    "about": "Static world layer, cached per 16x16-tile chunk."
   },
   {
@@ -2187,7 +2193,7 @@
   },
   {
    "path": "tests/rendering/painters.test.ts",
-   "cases": 15,
+   "cases": 13,
    "about": "Round 11 Foundations, Task 6: the 32-px terrain and water painters, the edge masks and the LRU tile cache."
   },
   {
@@ -2214,6 +2220,11 @@
    "path": "tests/rendering/quality.test.ts",
    "cases": 18,
    "about": "Round 11 Task 10: the Graphics quality guard, the tick gate, the stable Low halving and the device budgets."
+  },
+  {
+   "path": "tests/rendering/rivers.test.ts",
+   "cases": 13,
+   "about": "Rivers (owner, 2026-12-24: \"Fix rivers first\"): water that winds from its source to the sea, wider as it grows, the same course at both zooms, with nothing standing in it."
   },
   {
    "path": "tests/rendering/silhouette.test.ts",

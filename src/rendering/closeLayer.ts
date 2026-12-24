@@ -1,7 +1,7 @@
 /**
  * The close layer (round 11 Task 7): at close zoom every tile is drawn at 32 px (CLOSE_PX), not only the city districts.
- * Each 8×8-tile chunk is baked once into a canvas, in this order: the painted ground of every tile (painters/), the
- * river, road and rail lines, the nature kit's decor at 1:1 (natureScatter.ts, layer 2), the nature and building sprites at
+ * Each 8×8-tile chunk is baked once into a canvas, in this order: the painted ground of every tile (painters/) with its
+ * fields and rivers, the road and rail lines, the nature kit's decor at 1:1 (natureScatter.ts, layer 2), the nature and building sprites at
  * ×4 (placeholder scale until sub-project 2), then the city blocks of the district tiles
  * and the 2×2 landmarks. Chunks are invalidated by the simulation's dirty flags (mapped from 16-tile map chunks), baked
  * a few per frame nearest first (`budget`), and evicted least-recently-used. A chunk that is not ready is skipped, so
@@ -12,13 +12,14 @@ import type { Atlas } from './atlas';
 import { BLDF, HAZARD, type TileMap } from '../world/tilemap';
 import { TERRAIN, T, isWaterTerrain, type TerrainId } from '../world/terrain';
 import { hash3 } from '../core/rng';
-import { CLOSE_PX, PainterCache, VARIANTS, neighbourMask, riverLevel, type Edge } from './painters/index';
+import { CLOSE_PX, PainterCache, VARIANTS, neighbourMask, type Edge } from './painters/index';
 import { blockContext, blockSignature, groundOf, isDetailTile, streetFor, streetsOn } from './cityBlocks';
 import { citySides, edgePlants, landSides } from './cityEdge';
 import { BlockPainter, DCHUNK, DPAD, DetailCache, detailChunksOf } from './cityLayer';
 import { FrameStats } from './frameStats';
 import { buildingShown, fieldSig, paintField, workShift } from './fields';
 import { drawOps, networkOps, radiationOf, RADIATION_TINT, smogColor, smogOf, type NetOp } from './networks';
+import { paintRivers, riverMask, riverSig } from './rivers';
 import type { Quality } from './quality';
 import { markPainted } from './gl/canvasVersion';
 import { closeBuildingId, tileFacing } from './art/closeArt';
@@ -45,6 +46,7 @@ export interface TileEntry {
   /** The neighbour-aware edge: the sides that differ and the terrain across each (painters/edges.ts). */
   edge: Edge;
   variant: number;
+  /** What the river water on this tile depends on (rivers.ts), 0 when there is none. */
   river: number;
   /** The tile's era group (eraTheme.ts): the owner's, or wild. Enters the bake signature. */
   era: EraGroup;
@@ -88,6 +90,9 @@ export function decorBlocked(m: TileMap, i: number): boolean {
   return !!m.bld[i] || isDetailTile(m, i) || m.roadTier(i) > 0 || m.railTier(i) > 0 || isWaterTerrain(m.terrain[i]) || !!(m.hazard[i] & HAZARD.VENT);
 }
 
+/** Whether a plant's foot (three pixels wide) stands in the river. */
+const inWater = (wet: Uint8Array, d: Decor): boolean => [-1, 0, 1].some((a) => wet[Math.min(CLOSE_PX - 1, d.y) * CLOSE_PX + Math.min(CLOSE_PX - 1, Math.max(0, d.x + a))]);
+
 /** The tile entries of detail chunk k (fewer on a ragged right or bottom edge). Pure: reads the sim, never mutates it. */
 export function planChunk(sim: Sim, k: number): TileEntry[] {
   const m = sim.w.map;
@@ -118,6 +123,7 @@ export function planChunk(sim: Sim, k: number): TileEntry[] {
         ...edgePlants(m.terrain[i], citySides(m, x, y), hash3(x, y, 67), noSpotBlocked), // the city's greenery spills over its border
       ];
       decor.push(...stand); // under the trees the ground carries little (fertility 0), so the wood shows no pattern
+      const river = riverSig(m, i), wet = river && decor.length ? riverMask(m, i) : null;
       const st = c && BUILDINGS[c.b].footprint !== 2 ? null : streetsOn(sim, i), wide = st ? streetFor(st.tier, 3).w : 0;
       out.push({
         i,
@@ -126,9 +132,9 @@ export function planChunk(sim: Sim, k: number): TileEntry[] {
         terrain: m.terrain[i] as TerrainId,
         edge: neighbourMask(m.terrain, m.w, m.h, x, y),
         variant: hash3(x, y, VARIANT_SEED) % VARIANTS,
-        river: m.isLand(i) ? riverLevel(m.river[i]) : 0,
+        river,
         era: tileEraGroup(sim, i),
-        decor: st && (st.e || st.s) ? decor.filter((d) => !(st.e && d.x >= CLOSE_PX - wide) && !(st.s && d.y >= CLOSE_PX - wide)) : decor, // nothing stands on the street
+        decor: decor.filter((d) => !(st?.e && d.x >= CLOSE_PX - wide) && !(st?.s && d.y >= CLOSE_PX - wide) && !(wet && inWater(wet, d))), // nothing stands on the street or in the river
         bld: m.bld[i],
         city,
         blockSig: c ? blockSignature(c) : 0,
@@ -170,7 +176,7 @@ export function rebakeAllowed(quality: Quality, nowMs: number, lastBakeMs: numbe
   return nowMs - lastBakeMs >= LOW_REBAKE_MS;
 }
 
-/** The close layer's painter cache capacity (keys are terrain, edge code, variant, river). */
+/** The close layer's painter cache capacity (keys are terrain, edge code, variant). */
 export const CLOSE_PAINTER_CAP = 4096;
 
 export class CloseLayer {
@@ -344,11 +350,12 @@ export class CloseLayer {
     const W = DCHUNK * CLOSE_PX;
     const ground = ctx.createImageData(W, W);
     for (const e of es) {
-      const img = this.painters.get(e.terrain, e.edge, e.variant, e.river);
+      const img = this.painters.get(e.terrain, e.edge, e.variant);
       const bx = (e.x - x0) * CLOSE_PX, by = (e.y - y0) * CLOSE_PX;
       for (let r = 0; r < CLOSE_PX; r++) ground.data.set(img.data.subarray(r * CLOSE_PX * 4, (r + 1) * CLOSE_PX * 4), ((by + r) * W + bx) * 4);
       if (e.field) paintField(ground.data, W, bx, by, m, e.i, 1);
     }
+    if (es.some((e) => e.river)) paintRivers(ground.data, W, m, x0, y0, DCHUNK, DCHUNK, 1);
     ctx.putImageData(ground, 0, DPAD);
     // 1b. the land tints (smog, radiation) as the mid layer draws them over the ground
     for (const e of es) {
@@ -357,7 +364,7 @@ export class CloseLayer {
       if (e.smog) { ctx.fillStyle = smogColor(e.smog); ctx.fillRect(ox, oy, CLOSE_PX, CLOSE_PX); }
       if (e.rad) { ctx.fillStyle = RADIATION_TINT; ctx.fillRect(ox, oy, CLOSE_PX, CLOSE_PX); }
     }
-    // 1c. the rivers, roads and rails: the mid layer's rules (networks.ts), drawn at LINE_SCALE
+    // 1c. the roads and rails: the mid layer's rules (networks.ts), drawn at LINE_SCALE
     for (const e of es) {
       drawOps(ctx, networkOps(m, e.x, e.y, ops), (e.x - x0) * CLOSE_PX, (e.y - y0) * CLOSE_PX + DPAD, LINE_SCALE);
       if (e.street && !e.city) this.blocks.openStreets(ctx, e.i, (e.x - x0) * CLOSE_PX, (e.y - y0) * CLOSE_PX + DPAD);

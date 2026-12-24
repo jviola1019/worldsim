@@ -15,7 +15,6 @@ import {
   groupOf,
   materialOf,
   paintTile,
-  riverLevel,
 } from '../../src/rendering/painters/index';
 
 const N = 1;
@@ -45,7 +44,7 @@ const FOAM = rampKeys('foam');
 describe('painter coverage and determinism', () => {
   it('every terrain id has a painter: 32x32, more than 3 colours', () => {
     for (let t = 0; t < TERRAIN_COUNT; t++) {
-      const img = paintTile(t as TerrainId, NO_EDGE, 0, 0);
+      const img = paintTile(t as TerrainId, NO_EDGE, 0);
       expect(img.width).toBe(CLOSE_PX);
       expect(img.height).toBe(CLOSE_PX);
       expect(colours(img).size).toBeGreaterThan(3);
@@ -60,16 +59,16 @@ describe('painter coverage and determinism', () => {
   });
 
   it('pure and deterministic', () => {
-    const a = paintTile(T.HILLS, edgeTo(E | S, T.GRASS), 2, 1);
-    const b = paintTile(T.HILLS, edgeTo(E | S, T.GRASS), 2, 1);
+    const a = paintTile(T.HILLS, edgeTo(E | S, T.GRASS), 2);
+    const b = paintTile(T.HILLS, edgeTo(E | S, T.GRASS), 2);
     expect(a.data).toEqual(b.data);
   });
 
   it('variant changes pixels, terrain colours stay in ramp', () => {
     const ramp = rampKeys('meadow', 'soil', 'dryGrass');
-    const first = paintTile(T.GRASS, NO_EDGE, 0, 0);
+    const first = paintTile(T.GRASS, NO_EDGE, 0);
     for (let v = 0; v < 4; v++) {
-      const img = paintTile(T.GRASS, NO_EDGE, v, 0);
+      const img = paintTile(T.GRASS, NO_EDGE, v);
       for (let y = 0; y < CLOSE_PX; y++)
         for (let x = 0; x < CLOSE_PX; x++) {
           const o = (y * CLOSE_PX + x) * 4;
@@ -77,7 +76,7 @@ describe('painter coverage and determinism', () => {
           expect(ramp.has(pixelKey(img, x, y))).toBe(true);
         }
     }
-    expect(paintTile(T.GRASS, NO_EDGE, 1, 0).data).not.toEqual(first.data);
+    expect(paintTile(T.GRASS, NO_EDGE, 1).data).not.toEqual(first.data);
   });
 });
 
@@ -100,8 +99,8 @@ describe('edge masks', () => {
   });
 
   it('a masked edge draws the neighbour transition', () => {
-    const base = paintTile(T.GRASS, NO_EDGE, 0, 0);
-    const edged = paintTile(T.GRASS, edgeTo(E, T.MOUNTAIN), 0, 0);
+    const base = paintTile(T.GRASS, NO_EDGE, 0);
+    const edged = paintTile(T.GRASS, edgeTo(E, T.MOUNTAIN), 0);
     let differs = false;
     for (let y = 0; y < CLOSE_PX; y++)
       for (let x = CLOSE_PX - 4; x < CLOSE_PX; x++) if (pixelKey(edged, x, y) !== pixelKey(base, x, y)) differs = true;
@@ -109,7 +108,7 @@ describe('edge masks', () => {
   });
 
   it('a masked edge keeps every pixel inside the ramps', () => {
-    const img = paintTile(T.HILLS, edgeTo(S, T.GRASS), 1, 0);
+    const img = paintTile(T.HILLS, edgeTo(S, T.GRASS), 1);
     // the hill blends toward the grass across its south edge (edges.ts), so grass joins its stone
     const ramp = rampKeys('stone', 'meadow');
     for (let y = 0; y < CLOSE_PX; y++) for (let x = 0; x < CLOSE_PX; x++) expect(ramp.has(pixelKey(img, x, y))).toBe(true);
@@ -122,7 +121,7 @@ describe('woods', () => {
       // mean brightness by column and by row, folded at 16 px (the old crowns' grid) and smoothed over 4 px
       const cols = new Float64Array(16), rows = new Float64Array(16);
       for (let v = 0; v < 4; v++) {
-        const img = paintTile(t, NO_EDGE, v, 0);
+        const img = paintTile(t, NO_EDGE, v);
         for (let y = 0; y < CLOSE_PX; y++) for (let x = 0; x < CLOSE_PX; x++) {
           const o = (y * CLOSE_PX + x) * 4, share = (img.data[o] + img.data[o + 1] + img.data[o + 2]) / 3 / 256;
           cols[x % 16] += share; rows[y % 16] += share;
@@ -136,50 +135,31 @@ describe('woods', () => {
   });
 });
 
-describe('water and rivers', () => {
+describe('water', () => {
   it('water tiles carry foam only where land touches', () => {
-    expect(countIn(paintTile(T.OCEAN, NO_EDGE, 0, 0), FOAM)).toBe(0);
-    const edged = paintTile(T.OCEAN, edgeTo(E, T.GRASS), 0, 0);
+    expect(countIn(paintTile(T.OCEAN, NO_EDGE, 0), FOAM)).toBe(0);
+    const edged = paintTile(T.OCEAN, edgeTo(E, T.GRASS), 0);
     expect(countIn(edged, FOAM, CLOSE_PX - 4)).toBeGreaterThan(0);
     expect(countIn(edged, FOAM, 0, CLOSE_PX - 4)).toBe(0);
-  });
-
-  it('river > 0 draws water through land tiles, and the band grows with the level', () => {
-    const water = rampKeys('waterShallow');
-    const counts = [0, 1, 2, 3].map((q) => countIn(paintTile(T.GRASS, NO_EDGE, 0, q), water));
-    expect(counts[0]).toBe(0);
-    expect(counts[1]).toBeGreaterThan(0);
-    expect(counts[2]).toBeGreaterThan(counts[1]);
-    expect(counts[3]).toBeGreaterThan(counts[2]);
-  });
-
-  it('riverLevel bands match terrainLayer.ts at every boundary', () => {
-    expect(riverLevel(0)).toBe(0);
-    expect(riverLevel(1)).toBe(1);
-    expect(riverLevel(20)).toBe(1);
-    expect(riverLevel(21)).toBe(2);
-    expect(riverLevel(60)).toBe(2);
-    expect(riverLevel(61)).toBe(3);
-    expect(riverLevel(65535)).toBe(3);
   });
 });
 
 describe('PainterCache', () => {
   it('cap 1024 evicts least recently used', () => {
     const c = new PainterCache(2);
-    const a = c.get(T.GRASS, NO_EDGE, 0, 0);
-    const b = c.get(T.BEACH, NO_EDGE, 0, 0);
-    expect(c.get(T.GRASS, NO_EDGE, 0, 0)).toBe(a); // touch A, so B is now the oldest
-    c.get(T.HILLS, NO_EDGE, 0, 0); // evicts B
+    const a = c.get(T.GRASS, NO_EDGE, 0);
+    const b = c.get(T.BEACH, NO_EDGE, 0);
+    expect(c.get(T.GRASS, NO_EDGE, 0)).toBe(a); // touch A, so B is now the oldest
+    c.get(T.HILLS, NO_EDGE, 0); // evicts B
     expect(c.size()).toBe(2);
-    expect(c.get(T.GRASS, NO_EDGE, 0, 0)).toBe(a);
-    expect(c.get(T.BEACH, NO_EDGE, 0, 0)).not.toBe(b);
+    expect(c.get(T.GRASS, NO_EDGE, 0)).toBe(a);
+    expect(c.get(T.BEACH, NO_EDGE, 0)).not.toBe(b);
     expect(new PainterCache().size()).toBe(0);
   });
 });
 
 describe('pixel regression', () => {
-  // Digest of sha256 per tile over every terrain x 8 masks x 4 variants x 4 river levels (3072 tiles), recorded
+  // Digest of sha256 per tile over every terrain x 8 masks x 4 variants (768 tiles; with 4 river levels 3072 until the rivers moved out), recorded
   // before the Uint32 and cache changes of round 11 Task 6 fix. A painter change must keep it, or update it on purpose.
   // Re-recorded in round 11 Task 8 on purpose: the look-alike terrains (beach, savanna, tundra, forest, taiga, jungle,
   // volcanic, alien meadow, ocean, lake) now paint from their own ramps, and woods take their terrain's ramp for the canopy (swamp keeps grass).
@@ -197,16 +177,18 @@ describe('pixel regression', () => {
   // re-baseline (calm grass and house scale, owner 2026-12-23): the meadow greens, a quieter mottle on all open ground, and
   // undergrowth instead of painted trees in the woods. 1520 of 3072 keys changed: open ground, woods, and corrupt land where it meets grass (docs/data/round11/art/review/task7-painter-keys.txt).
   // The old value was 8c30a389dfaf9d7ed359966f948df21c6667b2b0209d4fd638b0bd034e9d74a3
-  const GOLDEN = 'e8b59166f7567a55832bcb7c223ca138fab917aa23c220cc4388660c66cd7a58';
+  // re-baseline (rivers, owner 2026-12-24): the tiles have no river band any more (rivers.ts paints over them). The 768 tiles without a
+  // river are the same bytes as before: 0.5.0 gives this digest for its river level 0. The old value (3072 tiles) was
+  // e8b59166f7567a55832bcb7c223ca138fab917aa23c220cc4388660c66cd7a58
+  const GOLDEN = 'e320359cd4f29724c4a1f05898906e4f318ce369e2d01447bde8de86e544d625';
   it('every tile is byte-identical to the recorded baseline', () => {
     const lines: string[] = [];
     for (let t = 0; t < TERRAIN_COUNT; t++)
       for (const m of [0, 1, 2, 4, 8, 16, 64, 255])
-        for (let v = 0; v < 4; v++)
-          for (let r = 0; r < 4; r++) {
-            const sha = createHash('sha256').update(paintTile(t as TerrainId, edgeTo(m, ((t + 7) % TERRAIN_COUNT) as TerrainId), v, r).data).digest('hex');
-            lines.push(`${t}:${m}:${v}:${r}=${sha}`);
-          }
+        for (let v = 0; v < 4; v++) {
+          const sha = createHash('sha256').update(paintTile(t as TerrainId, edgeTo(m, ((t + 7) % TERRAIN_COUNT) as TerrainId), v).data).digest('hex');
+          lines.push(`${t}:${m}:${v}=${sha}`);
+        }
     expect(createHash('sha256').update(lines.join('\n')).digest('hex')).toBe(GOLDEN);
   });
 });
@@ -214,7 +196,7 @@ describe('pixel regression', () => {
 describe('performance smoke', () => {
   it('512 mixed tiles paint in under 600 ms in node (smoke; quiet-machine reference 200 ms)', () => {
     const masks = [0, N, E, S, W, 255];
-    const tile = (i: number) => paintTile((i % TERRAIN_COUNT) as TerrainId, edgeTo(masks[i % masks.length], T.GRASS), i % 4, i % 4);
+    const tile = (i: number) => paintTile((i % TERRAIN_COUNT) as TerrainId, edgeTo(masks[i % masks.length], T.GRASS), i % 4);
     tile(0); // warm-up: JIT and first-use allocation are not what the bound measures
     // The minimum of three batches removes scheduler noise from a loaded machine.
     const runs: number[] = [];

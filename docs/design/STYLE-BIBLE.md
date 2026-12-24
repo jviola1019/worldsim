@@ -151,6 +151,10 @@ terrain across it, and never toward a generic target:
   fields, car parks, quays and buildings are never left out. Two blocks with different grounds and no street between them
   swap colours within 4 px (50, 35, 20 and 10 %). Hedges and fences are broken pieces, not a frame. Bushes, grass and
   saplings grow on both sides of the border: behind the buildings, never on a street.
+- **Rivers** (owner 2026-12-24, "Fix rivers first"; `rivers.ts`): one winding line from the spring to the sea, never a bar per tile.
+  It uses the `lake` water, with a shaded north bank and a dark line of earth beside it up close. It starts as a thread, widens with
+  the water it carries, and opens into the sea or a lake without a seam. The same course is drawn at medium zoom. Nothing stands in
+  the water except a town's main building; streets cross on bridges (timber on dirt streets, stone otherwise).
 - **Nation borders** are solid lines between nations and against free land, never along the open sea: the coast is the border.
 - Every blended colour comes from a ramp. The dither is `hash3`, so the bake is deterministic. Blending is baked into
   the cached chunks, so it costs nothing per frame.

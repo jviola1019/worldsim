@@ -116,7 +116,7 @@ describe('country roads', () => {
   it('a railway keeps its line on diagonal steps', () => {
     const { m } = land();
     m.setRail(m.idx(30, 30), 1); m.setRail(m.idx(31, 31), 1); m.setRail(m.idx(32, 31), 1);
-    const far = (x: number, y: number) => networkOps(m, x, y, []).flatMap((o) => (o.line ? [`${o.x1},${o.y1}`] : []));
+    const far = (x: number, y: number) => networkOps(m, x, y, []).map((o) => `${o.x1},${o.y1}`);
     expect(far(30, 30)).toEqual(['8,8']);
     expect(far(31, 31).sort()).toEqual(['0,0', '8,4']);
     expect(far(32, 31)).toEqual(['0,4']); // the corner is joined by the straight link already

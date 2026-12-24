@@ -27,6 +27,7 @@ import { RADIATION_TINT, drawOps, networkOps, smogColor, type NetOp } from './ne
 import { ChunkSweep, chunkRect, paintOverview, OVERVIEW_GROW } from './pixelCache';
 import { rebakeAllowed } from './closeLayer';
 import { buildingShown, isOpenWork, paintField, workShift } from './fields';
+import { paintRivers } from './rivers';
 import { ERA_GROUPS, civEraStamp, tileEraGroup } from './art/eraTheme';
 import { midDecorOf } from './midDecor';
 import type { Quality } from './quality';
@@ -328,7 +329,12 @@ export class TerrainLayer {
     // It is stamped once BEFORE the streets (pass 2), a second layer of protection.
     const midDecor = midDecorOf(this.sim, k, PAD);
     if (midDecor.length) this.stampMidDecor(c, ctx, k, midDecor);
-    // pass 2: rivers, roads, rails (line networks, networks.ts)
+    // pass 2: rivers (rivers.ts), then roads and rails (networks.ts)
+    this.borderPx.data.fill(0);
+    if (paintRivers(this.borderPx.data, CHUNK * TILE, m, x0, y0, CHUNK, CHUNK, 4)) {
+      this.borderCtx.putImageData(this.borderPx, 0, 0);
+      ctx.drawImage(this.borderCanvas, 0, PAD);
+    }
     const ops: NetOp[] = [];
     for (let y = y0; y < y1; y++)
       for (let x = x0; x < x1; x++) {
