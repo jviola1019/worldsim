@@ -145,13 +145,15 @@ async function run(label, ctxOpts) {
   const focusSeen = [];
   for (let k = 0; k < 25; k++) {
     await page.keyboard.press('Tab');
-    focusSeen.push(await page.evaluate(() => {
+    focusSeen.push(await page.evaluate(async () => {
       const e = document.activeElement;
       if (!e || e === document.body) return null;
       const cs = getComputedStyle(e);
       const w = parseFloat(cs.outlineWidth) || 0;
-      const r = e.getBoundingClientRect();
-      const hidden = r.bottom < 0 || r.top > innerHeight;
+      // WebKit scrolls the focused control into view a frame or more after the key press: give it up to 0.5 s
+      const off = () => { const r = e.getBoundingClientRect(); return r.bottom < 0 || r.top > innerHeight; };
+      for (const t0 = performance.now(); off() && performance.now() - t0 < 500;) await new Promise((done) => setTimeout(done, 20));
+      const hidden = off();
       return { tag: e.tagName, label: e.getAttribute('aria-label') ?? e.textContent?.trim().slice(0, 20), outline: cs.outlineStyle !== 'none' && w >= 2, shadow: cs.boxShadow !== 'none', hidden };
     }));
   }

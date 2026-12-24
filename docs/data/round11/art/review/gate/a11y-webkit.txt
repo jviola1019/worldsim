@@ -1,0 +1,61 @@
+PASS  axe phone: title
+PASS  axe phone: settings
+PASS  axe phone: load
+PASS  axe phone: new world
+PASS  phone: era confirmation dialog opened
+PASS  axe phone: new world (era confirmation)
+PASS  phone: Escape closes the era confirmation
+PASS  axe phone: game HUD (god mode)
+PASS  axe phone: dock tools open
+PASS  axe phone: founders picker
+PASS  axe phone: layers
+PASS  phone: Escape closes layers
+PASS  axe phone: nations
+PASS  phone: Escape closes nations
+PASS  axe phone: history
+PASS  phone: Escape closes history
+PASS  axe phone: feed (carving)
+PASS  phone: Escape closes feed (carving)
+PASS  axe phone: statistics
+PASS  phone: Escape closes statistics
+PASS  axe phone: menu
+PASS  phone: Escape closes menu
+PASS  axe phone: laws
+PASS  axe phone: nation Overview
+PASS  axe phone: nation Feed
+PASS  axe phone: nation Album
+PASS  axe phone: nation History
+PASS  axe phone: nation Technology
+PASS  axe phone: nation Military
+PASS  axe phone: nation Economy
+PASS  axe phone: nation Culture
+PASS  axe phone: nation Diplomacy
+PASS  axe phone: nation Statistics
+PASS  axe phone: inspector (person)
+PASS  axe phone: inspector (settlement)
+PASS  phone: keyboard focus is visible on every stop — 25 stops; without a visible focus: []; off screen: []
+PASS  axe phone: game HUD (Realistic)
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('[data-testid=starts] button.preset').filter({ hasText: 'Observer' }).first()
+    - locator resolved to <button aria-pressed="false" class="preset start-card">…</button>
+  - attempting click action
+    - waiting for element to be visible, enabled and stable
+
+    at newWorld (<repo>\tests\e2e\run-a11y.mjs:46:99)
+    at async run (<repo>\tests\e2e\run-a11y.mjs:164:3)
+    at async <repo>/tests/e2e/run-a11y.mjs:205:1 {
+  log: [
+    "  - waiting for locator('[data-testid=starts] button.preset').filter({ hasText: 'Observer' }).first()",
+    '    - locator resolved to <button aria-pressed="false" class="preset start-card">…</button>',
+    '  - attempting click action',
+    '    - waiting for element to be visible, enabled and stable'
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v25.8.2

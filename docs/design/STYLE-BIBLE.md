@@ -74,7 +74,8 @@ Round 11 style pass, layer 1 (2026-12-16): the table above is the brighter palet
 
 | Material | Shade 1 (darkest) | Shade 2 | Shade 3 | Shade 4 | Shade 5 | Shade 6 |
 |---|---|---|---|---|---|---|
-| `grass` | `#23592f` | `#4a9a2c` | `#b4f05c` | `#d8f594` | `#f2fccf` |
+| `grass` | `#23592f` | `#4a9a2c` | `#9ccf5f` | `#b3dc7c` | `#d6efab` |
+| `meadow` | `#23592f` | `#83b750` | `#9ccf5f` | `#b3dc7c` | `#d6efab` |
 | `dryGrass` | `#3e5234` | `#5c7a46` | `#8a9a5a` | `#b5b272` | `#d6cf8c` |
 | `sand` | `#8a7140` | `#c4aa6a` | `#ecdfc0` | `#f6eedb` | `#fcf8ec` |
 | `stone` | `#4f4538` | `#7d6f5d` | `#ab9d88` | `#d2c6b0` | `#ebe3d4` |
@@ -101,13 +102,28 @@ Round 11 style pass, layer 1 (2026-12-16): the table above is the brighter palet
 
 Use the ramps as follows:
 
-- `grass` and `dryGrass` are for ground tiles only. Effects must never use these shades (see section 8).
+- `meadow` and `dryGrass` are for ground tiles, `grass` for plants and yards. Effects must never use these shades (see section 8).
+- **Calm meadow green** (owner 2026-12-23; it replaces the lime `#b4f05c`): the open ground is quiet. Its speckle covers one
+  block in seven and uses only the two shades next to the mid, each less than 10 CIEDE2000 from it. One nation colour,
+  `#6bb84f`, is closer to this green than the rule of 15 allows (at least 8; every other nation at least 13.5). The owner
+  chose the green knowing this; that nation keeps its solid border.
 - `waterDeep`, `waterShallow` and `foam` cover water. `ice` covers frozen ground.
 - `timber`, `thatch`, `terracotta`, `slate` and `brick` cover roofs and walls.
 - `concrete` and `glass` cover the modern city.
 - `alien`, `crystal` and `corrupt` cover the speculative eras and magic terrain.
 - Trees and bushes come in three greens (art review 2026-12-23): `grass`, `leaf` (the mid green, also the hill mounds) and
   `forest` (dark). `darkTimber` is the third early wooden house.
+
+**House scale** (owner 2026-12-23, "C. House scale"): up close everything is drawn at about one pixel size, 1/32 of a tile,
+the size of a house pixel.
+
+- A wood is four trees a tile, six in thick growth and two beside a road, each about as tall as a house (`treeStand` in
+  `natureScatter.ts`). They stand on random free spots, never in rows. The ground under them is undergrowth, not painted trees.
+- A mountain is two small peaks a tile, and every third hill carries one low olive knoll.
+- People, animals, armies and vehicles are at most half their old size (`HOUSE_SCALE`), and exactly one house pixel at the
+  closest zoom. The god hand keeps its size: it is a pointer, not a thing in the world.
+- Still at the old, larger pixel size: volcanoes, building sites outside towns, camps, ruins and craters.
+- The nation tint is 13 % in the close view and 33 % at mid and far; borders stay solid at every zoom.
 
 **Blending between terrains** (style pass 1b-T, owner request 2026-12-17). A border dithers toward the ramp of the
 terrain across it, and never toward a generic target:
@@ -196,7 +212,7 @@ Swapped keys are the building keys of each material's steps 1 to n (`MATERIAL_ST
 |---|---|---|
 | Far | 1 px per tile | Colour per tile, taken from each terrain's mid-ramp shade. Each settlement gets a city silhouette, sized by population band and tinted by the nation colour. No outlines. |
 | Mid | 8 px per tile | Terrain tiles redrawn in the style bible. Roofs, roads and walls at 8 px. Buildings keep the old sprites until the next sub-project, recoloured where a key changes. No outlines. |
-| Close | 32 px per tile | Everything: terrain, water, nature, cities. Windows, doors, people, carts, signs, animated chimneys and water. Outlines and hard shadows. |
+| Close | 32 px per tile | Everything: terrain, water, nature, cities. Windows, doors, people, carts, signs, animated chimneys and water. Outlines and soft shadows. One pixel size (§3, House scale). |
 
 ### Street dressing (layer 3b, close zoom only)
 

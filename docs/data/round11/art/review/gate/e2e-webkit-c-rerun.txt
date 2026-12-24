@@ -1,0 +1,42 @@
+engine: webkit
+PASS  desktop: close-up settles on a 1920x1080 screen (no thrash) — 80 drawn, 0 pending, redraws 80 -> 80, at 23.8 px per tile
+PASS  close: close layer draws chunks at close zoom — 64 chunks
+PASS  close: the close centre pixels differ from the mid tier
+PASS  close: resizing at close zoom leaves no chunk unpainted (2 s) — 8 samples, non-zero 0
+PASS  close: loading a save at close zoom draws nothing of the world before it — hash 2967970291 → 260668590
+PASS  close: after the load, every chunk stays painted (2 s) — non-zero 0 of 8
+PASS  close: an eruption at close zoom rebakes its chunk within 1 s — redraws 358 → 372
+PASS  close: the centre pixels change after the eruption
+PASS  tiers: a ±0.3 px pinch at 20 px per tile changes data-tier at most once — 0 changes, tier mid
+PASS  tiers: a ±0.15 px pinch at 2.6 (inside the 2.4–2.8 band) changes data-tier at most once — 0 changes
+PASS  tiers: a ±0.3 px pinch at 2.6 changes data-tier once per crossing (10 steps, 10 crossings) — 10 changes
+PASS  tiers: no unpainted chunk while panning 5 s at close zoom — 19 samples, non-zero 0
+PASS  webgl: switching Renderer Canvas → WebGL in Settings keeps data-tilePx within 0.1 — 12 → 12
+PASS  webgl: the WebGL backend draws the map (data-renderer webgl, one GL canvas) — webgl
+PASS  webgl: far tier: no unpainted chunk on WebGL (1 s), GL draws — tier far, 4 samples, 3 GL draw calls
+PASS  webgl: far tier: the WebGL picture is not blank (screenshot) — 589 colours, top colour 0.78, sd 40.4
+PASS  webgl: mid tier: no unpainted chunk on WebGL (1 s), GL draws — tier mid, 5 samples, 59 GL draw calls
+PASS  webgl: mid tier: the WebGL picture is not blank (screenshot) — 522 colours, top colour 0.28, sd 71.5
+PASS  webgl: close tier: no unpainted chunk on WebGL (1 s), GL draws — tier close, 5 samples, 44 GL draw calls
+PASS  webgl: close tier: the WebGL picture is not blank (screenshot) — 302 colours, top colour 0.33, sd 57.4
+PASS  webgl: close tier: people are drawn on WebGL and the sprite layers issue ≤ 16 draw calls — 147 people, 3 sprite draw calls, 47 GL draw calls in total
+PASS  webgl: resizing the window keeps the GL canvas the size of the 2D canvas and the map painted — GL 900x700, 2D 900x700, 0 unpainted samples of 3
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.click: Error: strict mode violation: getByLabel('Menu') resolved to 2 elements:
+    1) <button class="icon-btn" aria-label="Menu" aria-pressed="true" title="Save, load and settings">…</button> aka getByRole('button', { name: 'Menu' })
+    2) <aside class="sheet" aria-label="Game menu">…</aside> aka getByRole('complementary', { name: 'Game menu' })
+
+Call log:
+  - waiting for getByLabel('Menu')
+
+    at openLoad (<repo>\tests\e2e\run-e2e.mjs:1114:37)
+    at glChecks (<repo>\tests\e2e\run-e2e.mjs:1127:11)
+    at async Object.gl (<repo>\tests\e2e\run-e2e.mjs:1282:21)
+    at async <repo>/tests/e2e/run-e2e.mjs:1289:3 {
+  log: [ "  - waiting for getByLabel('Menu')" ]
+}
+
+Node.js v25.8.2

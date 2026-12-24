@@ -2848,3 +2848,68 @@ publish after the restore. The CI failure itself was not reproduced.
 - No real phone or tablet; touch behaviour is tested by script only.
 - The owner approved the redrawn hand ("Put it live", 2026-12-23). It is live at `99fa43d`: CI passed on `main` (51474146392),
   `round11` (51474146111) and the epoch branch (51474145763), and the Pages deploy passed (51476120639).
+
+## §R11 Art review (2026-12-23)
+
+Plan and the owner's answers: `docs/superpowers/plans/2026-12-23-art-review.md`. Branch `r11-webgl-art`, commits `82f7afb` to
+`a111526` on top of the live `99fa43d`. Drawing only: the state hash is unchanged. Test and cost files are in
+`docs/data/round11/art/review/`.
+
+**First look.** The owner judged the 13 open pictures. Built from the answers: white foam on the dam and a white cross on the
+barn door, a dark third wooden house, police stations with a bigger sign, clear windows and a blue lamp, trees and bushes in more
+shapes and three greens, and city edges that fade into the land with bushes and saplings on the border.
+
+**Second look.** The owner then asked whether trees, grass and figures should be so lively and large. Three choices were put as
+pictures (`docs/images/art/review/choice-*.png`): size "C. House scale", grass "Calm meadow green", nation tint "Lighter up close".
+
+| | Before | After |
+|---|---|---|
+| Size of one pixel at 25 px a tile: house / tree / person or animal | 0.78 / 3.13 / 3.0 screen px | trees at the house's 0.78; people and animals 1.6 |
+| A wood, close zoom | one tree a tile, 4 times its drawn size | four small trees a tile, six in thick growth, no rows |
+| Mountain, close zoom | one large peak a tile | two small peaks a tile |
+| Grass | lime `#b4f05c`; two ground blocks in five a shade off | meadow green `#9ccf5f`; one in seven |
+| Nation tint, close view | 33 % | 13 %, borders solid; mid and far stay at 33 % |
+
+**Rules changed on purpose, because the owner chose this green.** Two palette tests asked for a brighter, more saturated grass,
+and one for at least 15 CIEDE2000 between grass and every nation colour. Now one nation colour (`#6bb84f`) may come as close as 8
+and the others 13.5. Sand, snow and sea keep the limit of 15.
+
+**Bug found and fixed.** Up close, mills, wind turbines and data centres had their old small animated sprite drawn over the
+hand-drawn building. The old sprite is gone there, so their blades no longer turn in the close view. At mid zoom they still do.
+
+**Baking cost** (p95 of one map chunk, software GPU, medians of three alternating runs, desktop, not a phone): the soft city edges
+raised it from 9.8 to 11.2 ms (`task4-bake.txt`). The house scale, grass and tint did not raise it: 16.2 ms before, 12.7 after,
+with runs up to 6.9 ms apart, so this shows "not slower" and no gain (`task6-8-bake.txt`).
+
+### Gate
+
+Commit `a111526`, 2026-12-23, one Windows desktop. Files: `docs/data/round11/art/review/gate/`. Emulated phones, not real devices.
+
+| Check | Result | File |
+|---|---|---|
+| Unit tests, four shards | 158 files: 2,016 passed, 1 expected fail | `unit-1.txt` to `unit-4.txt` |
+| Type check and build | exit 0 | `build.txt` |
+| State hash | unchanged: `acd2924caba1e00a / 33112eb57fcb1004 / 46ab418b0085daf6` | `state-hash.txt` |
+| Browser tests, Chromium | 182/182 (41 + 109 + 32) | `e2e-chromium-{a,b,c}.txt` |
+| Browser tests, WebKit | 182/182 (41 + 109 + 32), after two repeats | `e2e-webkit-a-rerun.txt`, `-b.txt`, `-c-fixed.txt` |
+| Accessibility (axe-core) | 88/88 on both, WebKit after two repeats | `a11y-{chromium,webkit}-fixed.txt` |
+| WebGL against Canvas | at most 0.342 % of pixels differ (limit 0.5 %), 4 of 4 views | `gl-diff.txt` |
+| Six emulated devices | 6/6 | `viewports.txt` |
+
+**WebKit did not pass at the first try.** Three parts failed while three browser runs shared the machine. All first runs are kept.
+
+| Failed check | Cause | What was done |
+|---|---|---|
+| Part a: the hand's grab was not seen under Reduce motion (`e2e-webkit-a.txt`) | Not found. It did not come back in 12 repeats (6 on this build, 6 on the live one) or in the rerun on a quiet machine | Nothing changed. Watch it |
+| Part c: the menu was still open after "Branch timeline here" (`e2e-webkit-c.txt`, `-c-rerun.txt`) | The test waited a fixed 800 ms. Saving takes 0.8 to 1.3 s on this build and 1.0 to 2.2 s on the live one, so the art did not slow it (`branch-time-webkit.txt`) | The test now waits until the menu closes; rerun on both browsers |
+| Accessibility: a click timed out (`a11y-webkit.txt`), then a focused button was off screen (`a11y-webkit-rerun.txt`, STATUS 23) | The timeout came under load. The button: WebKit scrolls to a focused control just after the key press, and the check looked before that. All 5 controls that were off screen at once were in view 150 ms later (`a11y-focus-scroll-webkit.txt`) | The check now waits up to 0.5 s; a control that stays off screen still fails. Rerun on both browsers |
+
+In the 12 repeats a different check failed once on each build: placing a band gave two people and two tribes instead of one
+(`repeat/g5-1.txt`, `repeat/live-6.txt`). The live build does it too, so the art did not cause it. The likely reason is a second
+click by the test on a slow page; that is not proven.
+
+### Not done
+
+- Volcanoes, building sites outside towns, camps, ruins and craters still use the old, larger pixel size up close.
+- The mid budget was not re-measured (STATUS 19), and no real phone was used (STATUS 21).
+- Town structure is the next update (STATUS 26).

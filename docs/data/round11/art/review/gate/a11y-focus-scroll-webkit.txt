@@ -1,0 +1,14 @@
+STATUS 23: where a focused control of the nation panel is right after Tab, and 150 ms later (WebKit, iPhone 13 profile, 3 seeds,
+40 Tab presses each; only stops that moved, were off screen, or are the biography button). Every control that was off screen at
+once was in view 150 ms later: WebKit scrolls after the key press, and the check measured before that.
+webkit seed 0 stop 11: Shoarkkash | at once top 624 scroll 0 hidden false | +150 ms top 618 scroll 6 hidden false | window 664
+webkit seed 0 stop 14: Save PNG | at once top 1032 scroll 6 hidden true | +150 ms top 511 scroll 527 hidden false | window 664
+webkit seed 0 stop 16: Elder Krougerk Tlagiar | at once top 877 scroll 811 hidden true | +150 ms top 504 scroll 1184 hidden false | window 664
+webkit seed 0 stop 17: Leader's biography | at once top 511 scroll 1385 hidden false | +150 ms top 511 scroll 1385 hidden false | window 664
+webkit seed 0 stop 19: Open Shoarkkash | at once top 623 scroll 1385 hidden false | +150 ms top 618 scroll 1390 hidden false | window 664
+webkit seed 1 stop 18: Leader's biography | at once top 701 scroll 1180 hidden true | +150 ms top 500 scroll 1381 hidden false | window 664
+webkit seed 1 stop 38: 75kpeople | at once top -987 scroll 1381 hidden true | +150 ms top 394 scroll 0 hidden false | window 664
+webkit seed 2 stop 16: Save PNG | at once top 1128 scroll 0 hidden true | +150 ms top 519 scroll 609 hidden false | window 664
+webkit seed 2 stop 18: Elder Cosh Saekhekage | at once top 885 scroll 959 hidden true | +150 ms top 512 scroll 1332 hidden false | window 664
+webkit seed 2 stop 19: Leader's biography | at once top 519 scroll 1533 hidden false | +150 ms top 519 scroll 1533 hidden false | window 664
+chromium seed 0 stop 13: Leader's biography | at once top 512 scroll 1384 hidden false | +150 ms top 512 scroll 1384 hidden false | window 664

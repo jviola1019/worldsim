@@ -1,0 +1,6 @@
+Time from "Branch timeline here" until the game menu closes (WebKit, seed epoch-gl-diff, era 6, 3 branches per round, builds alternating).
+dist-live = 99fa43d, dist-g5 = a111526. The accessibility run was still going at the start. The browser test waited a fixed 800 ms here.
+webkit dist-live round 1: 1325 2224 1717 ms
+webkit dist-g5 round 1: 1244 1316 1220 ms
+webkit dist-g5 round 2: 832 1138 1199 ms
+webkit dist-live round 2: 1230 1046 1211 ms

@@ -1,0 +1,21 @@
+engine: webkit
+PASS  realistic: Slow pace is chosen — true
+PASS  realistic: Pace is locked to Slow (Standard disabled) — true
+PASS  realistic: empty at year 0 with a hint to place the first humans — New World | Year 0 | Bloom | No people yet / No people yet: pick Humans in the Peoples tools and tap dry land near water to place a person.
+PASS  realistic: only grounded tools — Nature,Peoples / Inspect,Humans
+PASS  realistic: the dock offers only Peoples and Nature — Nature,Peoples
+PASS  realistic: every real animal can be placed (24), elephants and seals included — 24 animals
+PASS  realistic: an open hand hovers under the pointer while placing — on
+PASS  realistic: switching to Inspect by keyboard keeps the open hand — on open
+PASS  realistic: dropping humans plays the hand, which then ends — now "fx.hand", later ""
+PASS  realistic: the hand moves (descends, opens, lifts) — hand0y-20; / hand0y-11; / hand1y-10; / hand3y-10; / hand4y-12;
+PASS  realistic: the dropped band is on the map (1 tribe) — New World | Year 0 | Waking | Prehistoric · 1 people · 1 tribe
+PASS  realistic: selecting the band plays the grab, which then ends —  / grab1y-4 / grab2y-1 / grab3y0 / grab3y-2 / grab3y-3 / grab3y-8 /  /  /  /  /  /  / 
+PASS  realistic (Reduce motion): an open hand hovers under the pointer while placing — on
+PASS  realistic (Reduce motion): switching to Inspect by keyboard keeps the open hand — on open
+PASS  realistic (Reduce motion): dropping humans plays the hand, which then ends — now "fx.hand", later ""
+PASS  realistic (Reduce motion): the hand is one still frame — hand-still;hand-still; / hand-still;hand-still; / hand-still;hand-still; / hand-still;hand-still; / hand-still;hand-still;
+FAIL  realistic (Reduce motion): the dropped band is on the map (1 tribe) — New World | Year 0 | Frost | Prehistoric · 2 people · 2 tribes
+PASS  realistic (Reduce motion): selecting the band plays the grab as one still, which then ends —  / grab-still / grab-still / grab-still / grab-still / grab-still /  /  /  /  /  /  /  / 
+
+17/18 checks passed

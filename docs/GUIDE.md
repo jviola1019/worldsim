@@ -489,7 +489,7 @@ A test, `cacheFreshness.test.ts`, runs every god power and 30-year histories fro
 
 <img src="images/r6-close-up-modern.png" alt="Close-up of a modern city" width="720" />
 
-**Close zoom, WorldBox-style** (round 9, `rendering/closeup.ts`): past 20 px per tile the map stops scaling its actors up with the camera. People, animals, armies and vehicles keep a readable on-screen size (`readableScale`), so a close view shows many small figures, not a few giant ones.
+**Close zoom, WorldBox-style** (round 9, `rendering/closeup.ts`): past 20 px per tile the map stops scaling its actors up with the camera. People, animals, armies and vehicles stay small beside the houses (`unitScaleOf` in `rendering/layers/util.ts`: at most half their mid-zoom scale, one house pixel at the closest zoom), and a wood is four to six small trees a tile (`treeStand` in `rendering/natureScatter.ts`).
 - **Real people:** small towns (individual mode) draw their actual living residents, at most 40 of them. The sprite comes from their role (ruler, general, priest…), then their age (children are smaller), then their job.
 - **Big cities** (cohort mode) draw their notables, each marked with a small star, plus a crowd sampled from the city's real employment mix.
 - **Tapping a figure** opens that person in the inspector.

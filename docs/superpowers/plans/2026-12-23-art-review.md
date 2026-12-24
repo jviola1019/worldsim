@@ -73,7 +73,7 @@ still applies, §11 included: nothing copied from another game.
       Tests: `task6-8-red.txt`, `task6-8-green.txt` (54 files, 930 tests). State hash unchanged. Bake p95 not slower (`task6-8-bake.txt`).
       Still at the old pixel size up close: volcanoes, building sites outside towns, camps, ruins and craters.
 
-- [ ] **9. Evidence.** Unit tests in four shards, e2e on both browsers, accessibility, WebGL against Canvas, state hash, bake cost
+- [x] **9. Evidence.** (Results: VALIDATION §R11 Art review, Gate.) Unit tests in four shards, e2e on both browsers, accessibility, WebGL against Canvas, state hash, bake cost
       before and after. One showcase sheet: far, mid, close and closest, in several eras. Owner sees it before it goes live.
 
 ## Not in this plan

@@ -1,0 +1,35 @@
+engine: chromium
+PASS  desktop: close-up settles on a 1920x1080 screen (no thrash) — 140 drawn, 0 pending, redraws 140 -> 140, at 23.8 px per tile
+PASS  close: close layer draws chunks at close zoom — 64 chunks
+PASS  close: the close centre pixels differ from the mid tier
+PASS  close: resizing at close zoom leaves no chunk unpainted (2 s) — 8 samples, non-zero 0
+PASS  close: loading a save at close zoom draws nothing of the world before it — hash 2093923741 → 3006763085
+PASS  close: after the load, every chunk stays painted (2 s) — non-zero 0 of 8
+PASS  close: an eruption at close zoom rebakes its chunk within 1 s — redraws 310 → 365
+PASS  close: the centre pixels change after the eruption
+PASS  tiers: a ±0.3 px pinch at 20 px per tile changes data-tier at most once — 0 changes, tier mid
+PASS  tiers: a ±0.15 px pinch at 2.6 (inside the 2.4–2.8 band) changes data-tier at most once — 0 changes
+PASS  tiers: a ±0.3 px pinch at 2.6 changes data-tier once per crossing (10 steps, 10 crossings) — 10 changes
+PASS  tiers: no unpainted chunk while panning 5 s at close zoom — 15 samples, non-zero 0
+PASS  webgl: switching Renderer Canvas → WebGL in Settings keeps data-tilePx within 0.1 — 12 → 12
+PASS  webgl: the WebGL backend draws the map (data-renderer webgl, one GL canvas) — webgl
+PASS  webgl: far tier: no unpainted chunk on WebGL (1 s), GL draws — tier far, 4 samples, 3 GL draw calls
+PASS  webgl: far tier: the WebGL picture is not blank (screenshot) — 551 colours, top colour 0.72, sd 63.3
+PASS  webgl: mid tier: no unpainted chunk on WebGL (1 s), GL draws — tier mid, 4 samples, 70 GL draw calls
+PASS  webgl: mid tier: the WebGL picture is not blank (screenshot) — 536 colours, top colour 0.39, sd 69.9
+PASS  webgl: close tier: no unpainted chunk on WebGL (1 s), GL draws — tier close, 4 samples, 52 GL draw calls
+PASS  webgl: close tier: the WebGL picture is not blank (screenshot) — 447 colours, top colour 0.09, sd 50.1
+PASS  webgl: close tier: people are drawn on WebGL and the sprite layers issue ≤ 16 draw calls — 252 people, 3 sprite draw calls, 59 GL draw calls in total
+PASS  webgl: resizing the window keeps the GL canvas the size of the 2D canvas and the map painted — GL 900x700, 2D 900x700, 0 unpainted samples of 3
+PASS  webgl: a branch made in WebGL mode adds a slot whose card has a drawn image — slots 1 → 2, newest thumbnail 19866 characters
+PASS  webgl: a lost WebGL context keeps the map painted, and the restore is handled within 1 s — restored 1, 8 samples
+PASS  webgl: the frame stats publish again within 5 s of a restored WebGL context — 2 publishes during the loss and the restore
+PASS  webgl: WebGL: the loaded save's GL ground is drawn and differs from the previous world (screenshot) — hash 3758730408 → 2484853347, 243 colours
+PASS  webgl: WebGL: after the load, every chunk stays painted (1.5 s) — non-zero 0 of 7
+PASS  webgl: WebGL: Branch timeline repaints the GL ground (screenshot, two paused branches at the default view, ≤ 5 % of cells differ) — 0.03 % of cells differ (11 of 41600), colours 612 / 612, clock {"paused":"true","dial":"Year 2Thaw"} / {"paused":"true","dial":"Year 2Thaw"}, hash 2378718722 → 4018496853
+PASS  webgl: tap parity: a tap on data-person-at opens the same inspector target under Canvas and WebGL — Canvas {"spot":"511,434","kind":"person","id":"9","people":"114","tile":"24.0"}, WebGL {"spot":"502,385","kind":"person","id":"9","people":"114","tile":"24.0"}
+PASS  webgl: no console errors
+PASS  webgl (Reduce motion): zoomed in, people are drawn up close (data-people > 0, as on Canvas) — renderer webgl, 89 people
+PASS  webgl (Reduce motion): no console errors
+
+32/32 checks passed

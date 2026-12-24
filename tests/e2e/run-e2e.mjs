@@ -1123,7 +1123,7 @@ async function glChecks() {
     await page.waitForTimeout(500);
     await page.getByLabel('Menu').click();
     await page.getByRole('button', { name: 'Branch timeline here' }).click();
-    await page.waitForTimeout(800);
+    await page.getByRole('complementary', { name: 'Game menu' }).waitFor({ state: 'hidden' }); // the menu closes once the branch is saved
     await openLoad();
     const slotsAfter = await page.locator('.device-group .slot').count();
     const newest = page.locator('.device-group .slot').first();
