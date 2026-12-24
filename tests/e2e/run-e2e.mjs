@@ -1134,9 +1134,10 @@ async function glChecks() {
     await page.waitForTimeout(500);
     // context loss: the 2D canvas carries the ground while lost (never blank), and the restore is handled within 1 s
     await page.evaluate(() => {
-      // the frame stats publish about once a second (renderer.ts): a change in data-frame-p95 counts a publish
-      window.__p95Changes = 0;
-      new MutationObserver(() => { window.__p95Changes++; }).observe(document.querySelector('canvas.canvas:not(.gl)'), { attributes: true, attributeFilter: ['data-frame-p95'] });
+      // the frame stats publish about once a second (renderer.ts), and only values that changed are written: watch them all
+      // (one value alone can stay the same for seconds)
+      window.__statPublishes = 0;
+      new MutationObserver(() => { window.__statPublishes++; }).observe(document.querySelector('canvas.canvas:not(.gl)'), { attributes: true, attributeFilter: ['data-frame-p50', 'data-frame-p95', 'data-frame-max', 'data-fps', 'data-pass-ms'] });
       const c = document.querySelector('canvas.gl');
       const g = c?.getContext('webgl2');
       window.__glRestored = 0;
@@ -1149,9 +1150,11 @@ async function glChecks() {
     await page.evaluate(() => { window.__glExt?.restoreContext(); });
     const restoredSamples = await sampleUnpainted(1000);
     const restored = await page.evaluate(() => window.__glRestored);
-    const p95Publishes = await page.evaluate(() => window.__p95Changes);
+    // a slow machine can take over 2 s between two publishes, so wait for one after the restore instead of counting in a fixed time
+    const publishesAt = await page.evaluate(() => window.__statPublishes);
+    const publishedAgain = await page.waitForFunction((n) => window.__statPublishes > n, publishesAt, { timeout: 5000 }).then(() => true, () => false);
     check(`${label}: a lost WebGL context keeps the map painted, and the restore is handled within 1 s`, restored === 1 && [...lostSamples, ...restoredSamples].every((s) => s === '0'), `restored ${restored}, ${lostSamples.length + restoredSamples.length} samples`);
-    check(`${label}: the frame stats keep publishing through the loss and the restore (data-frame-p95 changes)`, p95Publishes >= 1, `${p95Publishes} data-frame-p95 publishes in 1.5 s`);
+    check(`${label}: the frame stats publish again within 5 s of a restored WebGL context`, publishedAgain, `${publishesAt} publishes during the loss and the restore`);
     // the GL canvas alone: every element is hidden except the GL canvas, over the page background. A <style> element would be
     // refused by the app's style-src 'self', so each element gets an inline visibility (CSSOM, allowed) and the old values return in finally
     const glOnlyPicture = async () => {

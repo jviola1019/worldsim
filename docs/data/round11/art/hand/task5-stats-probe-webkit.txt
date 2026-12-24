@@ -1,0 +1,1 @@
+{"publishes":21,"p95Changes":5,"maxGapAny":2693,"maxGapP95":7634,"p95Times":[1804,8644,16278,23239,28764],"frameP95":"419.0","fps":"5.5"}
