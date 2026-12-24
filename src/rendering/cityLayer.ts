@@ -9,9 +9,10 @@ import { TILE } from './camera';
 import type { Atlas } from './atlas';
 import { BLDF, type TileMap } from '../world/tilemap';
 import { BUILDINGS } from '../civilizations/buildings';
-import { blockContext, composeBlock, blockSignature, isDetailTile, streetColor, STREET_COLORS, BLOCK, HOME_KINDS, type BlockContext, type BlockPlan, type Feature } from './cityBlocks';
+import { blockContext, composeBlock, blockSignature, isDetailTile, streetColor, streetFor, streetRuns, streetsOn, STREET_COLORS, BLOCK, HOME_KINDS, type BlockContext, type BlockPlan, type Feature } from './cityBlocks';
 import { hash3 } from '../core/rng';
 import type { StreetSeg } from './cityBlocks';
+import type { Line } from './townPlan';
 import { closeBuildingId, closeLotId, lotFacing, northWestStreets, tileFacing } from './art/closeArt';
 import { tileEraGroup } from './art/eraTheme';
 import { RAMPS } from './art/palette';
@@ -160,6 +161,11 @@ export class BlockPainter {
   drawLandmark(ctx: CanvasRenderingContext2D, i: number, ox: number, oy: number): boolean {
     const m = this.sim.w.map;
     if (m.bldFlags[i] & BLDF.PART || !isDetailTile(m, i) || BUILDINGS[m.bld[i]].footprint !== 2) return false;
+    // the building stands clear of the streets on its plot's east and south edges
+    const [ne, sw, se] = [i + 1, i + m.w, i + m.w + 1].map((j) => streetsOn(this.sim, j));
+    const width = (l: Line) => (l ? streetFor(se?.tier ?? 0, l).w : 0);
+    ox -= Math.max(width(ne?.e ?? 0), width(se?.e ?? 0)) >> 1;
+    oy -= Math.max(width(sw?.s ?? 0), width(se?.s ?? 0));
     const hand = closeBuildingId(this.atlas, BUILDING_KEY_BY_ID[m.bld[i]], m.bldFlags[i] & BLDF.TIER_MASK, tileFacing(m, i));
     if (hand) {
       // a hand-drawn 64×64 (+16) grid at 1:1, its anchor on the bottom centre of the 2×2 footprint
@@ -181,12 +187,12 @@ export class BlockPainter {
     const x = m.xOf(i), y = m.yOf(i);
     if (m.bldFlags[i] & BLDF.PART && m.settle[i]) {
       const a = this.anchorOf(x, y);
-      if (a >= 0 && isDetailTile(m, a)) { this.plaza(ctx, ox, oy, x, y); return true; }
+      if (a >= 0 && isDetailTile(m, a)) { this.plaza(ctx, ox, oy, x, y); this.openStreets(ctx, i, ox, oy); return true; }
       return false;
     }
     const cx = blockContext(this.sim, i);
     if (!cx) return false;
-    if (!isComposedBlock(m, i)) { this.plaza(ctx, ox, oy, x, y); return true; }
+    if (!isComposedBlock(m, i)) { this.plaza(ctx, ox, oy, x, y); this.openStreets(ctx, i, ox, oy); return true; }
     this.drawPlan(ctx, this.plans.of(i, cx), ox, oy, cx.color, cx.tier, x, y, this.spriteIdFor(i), BUILDING_KEY_BY_ID[cx.b]);
     return true;
   }
@@ -268,13 +274,8 @@ export class BlockPainter {
     return neighbourStreetsAt(this.sim.w.map, x, y, (i) => this.plans.at(this.sim, i));
   }
 
-  /** Paint one composed block at (ox, oy) in detail pixels. Also used by the aerial photo. */
-  drawPlan(ctx: CanvasRenderingContext2D, plan: BlockPlan, ox: number, oy: number, color: string | undefined, tier: number, x: number, y: number, mapSpriteId?: string, key?: BuildingKey): void {
-    const land = landSides(this.sim.w.map, x, y), h = hash3(x, y, 67);
-    const holes = fadeHoles(land, h);
-    ctx.fillStyle = plan.ground;
-    softFill(ctx, ox, oy, 0, 0, BLOCK, BLOCK, holes);
-    for (const s of plan.streets) {
+  private drawStreets(ctx: CanvasRenderingContext2D, streets: readonly StreetSeg[], ox: number, oy: number): void {
+    for (const s of streets) {
       ctx.fillStyle = streetColor(s.surface);
       ctx.fillRect(ox + s.x, oy + s.y, s.w, s.h);
       const vert = s.w < s.h;
@@ -310,6 +311,21 @@ export class BlockPainter {
         else for (let j = 2; j < s.w; j += 6) ctx.fillRect(ox + s.x + j, oy + mid, 3, 1);
       }
     }
+  }
+
+  /** The town's streets on a tile that is not a city block: over open land, or on the plaza round a 2 × 2 landmark. */
+  openStreets(ctx: CanvasRenderingContext2D, i: number, ox: number, oy: number): void {
+    const m = this.sim.w.map, t = streetsOn(this.sim, i);
+    if (t) this.drawStreets(ctx, streetRuns(t.tier, t.e, t.s, m.xOf(i), m.yOf(i)), ox, oy);
+  }
+
+  /** Paint one composed block at (ox, oy) in detail pixels. Also used by the aerial photo. */
+  drawPlan(ctx: CanvasRenderingContext2D, plan: BlockPlan, ox: number, oy: number, color: string | undefined, tier: number, x: number, y: number, mapSpriteId?: string, key?: BuildingKey): void {
+    const land = landSides(this.sim.w.map, x, y), h = hash3(x, y, 67);
+    const holes = fadeHoles(land, h);
+    ctx.fillStyle = plan.ground;
+    softFill(ctx, ox, oy, 0, 0, BLOCK, BLOCK, holes);
+    this.drawStreets(ctx, plan.streets, ox, oy);
     for (const e of plan.edges) {
       if (e.kind === 'quay') {
         ctx.fillStyle = '#978c7c';

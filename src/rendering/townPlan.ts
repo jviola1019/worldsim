@@ -6,9 +6,10 @@
  * side of row r, so a street belongs to the tile west or north of it, as in cityBlocks.
  */
 import type { Sim } from '../sim/context';
-import type { TileMap } from '../world/tilemap';
+import { BLDF, type TileMap } from '../world/tilemap';
 import { hash3 } from '../core/rng';
 import { eraToTier } from '../civilizations/buildingTypes';
+import { BUILDINGS } from '../civilizations/buildings';
 
 export type Line = 0 | 1 | 2 | 3; // none, lane, side street, main street
 export type Zone = 0 | 1 | 2; // centre, inner, outer
@@ -219,9 +220,37 @@ export function townSpot(sim: Sim, i: number): TownSpot | null {
   const radius = Math.round(s.radius); // whole steps, so a town's yearly growth does not redraw it every year
   const tier = eraToTier(sim.w.civs.get(s.civId)?.era ?? 0), dense = tier >= 5;
   if (t.radius !== radius || t.dense !== dense) { t.radius = radius; t.dense = dense; t.streets = visibleNet(t.net, t.seed, radius, dense); }
-  const ox = m.xOf(i) - s.x, oy = m.yOf(i) - s.y, k = inside(ox) && inside(oy) ? at(ox, oy) : -1;
-  return {
-    zone: zoneOf(t.net, t.seed, ox, oy, radius), e: k < 0 ? 0 : (t.streets.e[k] as Line), s: k < 0 ? 0 : (t.streets.s[k] as Line),
-    tier, pattern: t.net.pattern,
-  };
+  const ox = m.xOf(i) - s.x, oy = m.yOf(i) - s.y;
+  return { zone: zoneOf(t.net, t.seed, ox, oy, radius), ...roundLandmarks(m, i, s.id, t, ox, oy), tier, pattern: t.net.pattern };
 }
+
+/** Where a tile can stand to a 2 × 2 landmark whose streets it helps to lead round: its offset from the landmark's first tile. */
+const BESIDE = [[0, 0], [1, 0], [0, 1], [1, 1], [1, -1], [-1, 1]] as const;
+
+/**
+ * The streets of the tile at (ox, oy). No street runs under a 2 × 2 landmark: a main or side street that would cross it goes
+ * round, on its east side or its south side.
+ */
+function roundLandmarks(m: TileMap, i: number, town: number, t: Town, ox: number, oy: number): { e: Line; s: Line } {
+  const plan = (list: Uint8Array, a: number, b: number): Line => (inside(a) && inside(b) ? (list[at(a, b)] as Line) : 0);
+  let e = plan(t.streets.e, ox, oy), s = plan(t.streets.s, ox, oy);
+  const x = m.xOf(i), y = m.yOf(i);
+  for (const [dx, dy] of BESIDE) {
+    if (!m.inBounds(x - dx, y - dy)) continue;
+    const j = m.idx(x - dx, y - dy);
+    if (m.settle[j] !== town || !m.bld[j] || m.bldFlags[j] & BLDF.PART || BUILDINGS[m.bld[j]].footprint !== 2) continue;
+    const a = ox - dx, b = oy - dy;
+    const v = Math.max(plan(t.streets.e, a, b), plan(t.streets.e, a, b + 1)), h = Math.max(plan(t.streets.s, a, b), plan(t.streets.s, a + 1, b));
+    const down = v >= 2 ? v : 0, across = h >= 2 ? h : 0; // a lane simply ends at the landmark
+    if (dy >= 0 && dx === 0) e = 0;
+    if (dx >= 0 && dy === 0) s = 0;
+    if (dx === 1 && dy >= 0) e = Math.max(e, down) as Line;
+    if (dx === 1 && dy !== 0) s = Math.max(s, down) as Line;
+    if (dy === 1 && dx >= 0) s = Math.max(s, across) as Line;
+    if (dy === 1 && dx !== 0) e = Math.max(e, across) as Line;
+  }
+  return { e, s };
+}
+
+/** A number that changes when the streets a town shows can change: its radius in whole steps and its nation's building tier. */
+export const townStamp = (sim: Sim, s: { radius: number; civId: number }): number => Math.round(s.radius) * 16 + eraToTier(sim.w.civs.get(s.civId)?.era ?? 0);

@@ -13,7 +13,7 @@ import { BLDF, HAZARD, type TileMap } from '../world/tilemap';
 import { TERRAIN, T, isWaterTerrain, type TerrainId } from '../world/terrain';
 import { hash3 } from '../core/rng';
 import { CLOSE_PX, PainterCache, VARIANTS, neighbourMask, riverLevel, type Edge } from './painters/index';
-import { blockContext, blockSignature, groundOf, isDetailTile } from './cityBlocks';
+import { blockContext, blockSignature, groundOf, isDetailTile, streetFor, streetsOn } from './cityBlocks';
 import { citySides, edgePlants, landSides } from './cityEdge';
 import { BlockPainter, DCHUNK, DPAD, DetailCache, detailChunksOf } from './cityLayer';
 import { FrameStats } from './frameStats';
@@ -24,7 +24,7 @@ import { markPainted } from './gl/canvasVersion';
 import { closeBuildingId, tileFacing } from './art/closeArt';
 import { ERA_GROUPS, civEraStamp, tileEraGroup, type EraGroup } from './art/eraTheme';
 import { decorAnchor, natureScatter, nearTownMaskOf, noSpotBlocked, treeStand, type Decor } from './natureScatter';
-import { BUILDING_KEY_BY_ID } from '../civilizations/buildingTypes';
+import { B, BUILDING_KEY_BY_ID } from '../civilizations/buildingTypes';
 import { BUILDINGS } from '../civilizations/buildings';
 
 /** Placeholder scale of the map sprites at close zoom (sub-project 2 replaces them with 32-px art). */
@@ -58,6 +58,8 @@ export interface TileEntry {
   edgeSig: number;
   /** Farm tiles: what the field drawn here depends on (fields.ts), 0 elsewhere. */
   field: number;
+  /** The town's main street over open land, or the streets round a 2 × 2 landmark (streetsOn), 0 when none. */
+  street: number;
   /** Road and rail tiers, the smog band and radiation: the mid layer's line networks and tints (networks.ts). */
   road: number;
   rail: number;
@@ -116,6 +118,7 @@ export function planChunk(sim: Sim, k: number): TileEntry[] {
         ...edgePlants(m.terrain[i], citySides(m, x, y), hash3(x, y, 67), noSpotBlocked), // the city's greenery spills over its border
       ];
       decor.push(...stand); // under the trees the ground carries little (fertility 0), so the wood shows no pattern
+      const st = c && BUILDINGS[c.b].footprint !== 2 ? null : streetsOn(sim, i), wide = st ? streetFor(st.tier, 3).w : 0;
       out.push({
         i,
         x,
@@ -125,12 +128,13 @@ export function planChunk(sim: Sim, k: number): TileEntry[] {
         variant: hash3(x, y, VARIANT_SEED) % VARIANTS,
         river: m.isLand(i) ? riverLevel(m.river[i]) : 0,
         era: tileEraGroup(sim, i),
-        decor,
+        decor: st && (st.e || st.s) ? decor.filter((d) => !(st.e && d.x >= CLOSE_PX - wide) && !(st.s && d.y >= CLOSE_PX - wide)) : decor, // nothing stands on the street
         bld: m.bld[i],
         city,
         blockSig: c ? blockSignature(c) : 0,
         edgeSig: city || m.bldFlags[i] & BLDF.PART ? edgeSignature(x, y) : 0,
         field: fieldSig(m, i),
+        street: st && (st.e || st.s) ? 1 + st.tier * 16 + st.e * 4 + st.s : 0,
         road: m.roadTier(i),
         rail: m.railTier(i),
         smog: smogOf(m, i),
@@ -145,7 +149,7 @@ export function planSignature(es: readonly TileEntry[]): number {
   let h = 2166136261;
   const mix = (v: number) => { h = Math.imul(h ^ v, 16777619); };
   for (const e of es) {
-    mix(e.terrain); mix(e.edge.mask); for (const u of e.edge.across) mix(u === null ? 0 : u + 1); mix(e.variant); mix(e.river); mix(e.bld); mix(e.blockSig); mix(e.edgeSig); mix(e.field); mix(e.city ? 1 : 0);
+    mix(e.terrain); mix(e.edge.mask); for (const u of e.edge.across) mix(u === null ? 0 : u + 1); mix(e.variant); mix(e.river); mix(e.bld); mix(e.blockSig); mix(e.edgeSig); mix(e.field); mix(e.street); mix(e.city ? 1 : 0);
     mix(e.road); mix(e.rail); mix(e.smog); mix(e.rad ? 1 : 0);
     mix(ERA_GROUPS.indexOf(e.era));
     for (const d of e.decor) { for (let c = 0; c < d.id.length; c++) mix(d.id.charCodeAt(c)); mix(d.x); mix(d.y); }
@@ -356,12 +360,13 @@ export class CloseLayer {
     // 1c. the rivers, roads and rails: the mid layer's rules (networks.ts), drawn at LINE_SCALE
     for (const e of es) {
       drawOps(ctx, networkOps(m, e.x, e.y, ops), (e.x - x0) * CLOSE_PX, (e.y - y0) * CLOSE_PX + DPAD, LINE_SCALE);
+      if (e.street && !e.city) this.blocks.openStreets(ctx, e.i, (e.x - x0) * CLOSE_PX, (e.y - y0) * CLOSE_PX + DPAD);
     }
     // 2. nature, then the buildings that are not city blocks (the 2×2 parts are drawn with their anchor)
     for (const e of es) {
       const ox = (e.x - x0) * CLOSE_PX, oy = (e.y - y0) * CLOSE_PX + DPAD;
       for (const d of e.decor) { const a = decorAnchor(d); this.atlas.draw(ctx, d.id, ox + a.x, oy + a.y); } // the nature kit's scatter (layer 2)
-      if (e.bld && !e.city && !(m.bldFlags[e.i] & BLDF.PART) && hasFarmstead(m, e.i)) {
+      if (e.bld && !e.city && !(m.bldFlags[e.i] & BLDF.PART) && hasFarmstead(m, e.i) && !(e.street && e.bld === B.FARM)) {
         // a hand-drawn 32×32 (+16) grid at 1:1 when the atlas has one; the 2-tile types keep today's sprite
         const hand = BUILDINGS[e.bld].footprint === 1 ? closeBuildingId(this.atlas, BUILDING_KEY_BY_ID[e.bld], m.bldFlags[e.i] & BLDF.TIER_MASK, tileFacing(m, e.i)) : null;
         if (hand) this.atlas.draw(ctx, hand, ox + CLOSE_PX / 2, oy + CLOSE_PX - 1, 0, this.ownerColor(e.i), false, true, 1, e.era);

@@ -20,8 +20,9 @@ import { hillId } from './art/terrain';
 import { vegVariants } from './art/vegetation';
 import { sportsVenueSprite, eraVenueSprite, airportSprite, portSprite, housingStyleForEthos, type Sport } from './art/select';
 import type { SportKey } from '../culture/sports';
-import { isDetailTile } from './cityBlocks';
-import { ROAD_COLORS, RADIATION_TINT, drawOps, networkOps, smogColor, type NetOp } from './networks';
+import { isDetailTile, streetColor, streetFor, streetsOn } from './cityBlocks';
+import { REACH, townStamp } from './townPlan';
+import { RADIATION_TINT, drawOps, networkOps, smogColor, type NetOp } from './networks';
 import { ChunkSweep, chunkRect, paintOverview, OVERVIEW_GROW } from './pixelCache';
 import { rebakeAllowed } from './closeLayer';
 import { hasFarmstead, paintField } from './fields';
@@ -53,6 +54,8 @@ export class TerrainLayer {
   /** Mid-tier coast borders per terrain, by edge code and variant (pixel lists, no canvas per key). */
   private readonly borders: Map<number, ReturnType<typeof midBorder>>[] = Array.from({ length: TERRAIN_COUNT }, () => new Map());
   /** The chunk's border pixels, stamped once per bake (one putImageData, one drawImage). */
+  /** Per settlement: the town stamp its chunks were last drawn for. */
+  private towns = new Map<number, number>();
   private readonly borderCanvas: HTMLCanvasElement;
   private readonly borderCtx: CanvasRenderingContext2D;
   private readonly borderPx: ImageData;
@@ -141,6 +144,7 @@ export class TerrainLayer {
       this.eraStamp = stamp;
       this.eraCheck();
     }
+    this.townCheck();
     let n = 0;
     for (const k of wanted) {
       if (n >= budget) break;
@@ -172,6 +176,24 @@ export class TerrainLayer {
   private eraCheck(): void {
     for (let k = 0; k < this.chunks.length; k++)
       if (this.chunks[k] && this.eraSignature(k) !== this.eraSig[k]) this.dirty[k] = 1;
+  }
+
+  /** A town that grew or shrank a whole step, or changed its building tier, shows other streets: its chunks are drawn again. */
+  private townCheck(): void {
+    for (const s of this.sim.w.settlements.values()) {
+      const stamp = townStamp(this.sim, s);
+      if (this.towns.get(s.id) === stamp) continue;
+      this.towns.set(s.id, stamp);
+      const at = (v: number, n: number) => Math.max(0, Math.min(n - 1, Math.floor(v / CHUNK)));
+      for (let cy = at(s.y - REACH, this.cy); cy <= at(s.y + REACH, this.cy); cy++)
+        for (let cx = at(s.x - REACH, this.cx); cx <= at(s.x + REACH, this.cx); cx++) this.dirty[cy * this.cx + cx] = 1;
+    }
+  }
+
+  /** A main street of the town crosses this open tile. */
+  private onStreet(i: number): boolean {
+    const st = streetsOn(this.sim, i);
+    return !!st && (st.e > 0 || st.s > 0);
   }
 
   private alloc(k: number): HTMLCanvasElement {
@@ -312,14 +334,14 @@ export class TerrainLayer {
         const i = y * m.w + x;
         networkOps(m, x, y, ops);
         drawOps(ctx, ops, (x - x0) * TILE, (y - y0) * TILE + PAD);
-        // a street between neighbouring city blocks (east and south edges, so each is drawn once)
-        if (isDetailTile(m, i)) {
-          const tier = m.bldFlags[i] & BLDF.TIER_MASK;
-          const col = ROAD_COLORS[Math.max(1, Math.min(4, m.roadTier(i) || (tier >= 5 ? 3 : tier >= 3 ? 2 : 1)))];
-          const px = (x - x0) * TILE, py = (y - y0) * TILE + PAD;
-          ctx.fillStyle = col;
-          if (x + 1 < m.w && isDetailTile(m, i + 1)) ctx.fillRect(px + 7, py, 1, 8);
-          if (y + 1 < m.h && tier > 2 && isDetailTile(m, i + m.w)) ctx.fillRect(px, py + 7, 8, 1); // early towns have one lane per block (cityBlocks streetFor)
+        // the town's main and side streets (the close layer's, without the lanes), on the tile's east and south edges
+        const st = streetsOn(this.sim, i);
+        for (const l of [2, 3] as const) { // a main street runs over a side street
+          if (!st || (st.e !== l && st.s !== l)) continue;
+          const px = (x - x0) * TILE, py = (y - y0) * TILE + PAD, w = l - 1;
+          ctx.fillStyle = streetColor(streetFor(st.tier, l).surface);
+          if (st.e === l) ctx.fillRect(px + 8 - w, py, w, 8);
+          if (st.s === l) ctx.fillRect(px, py + 8 - w, 8, w);
         }
       }
     // pass 3: standing things (trees, peaks, buildings) in row order for overlap
@@ -332,7 +354,7 @@ export class TerrainLayer {
         if (b) {
           if (m.bldFlags[i] & BLDF.PART) continue;
           if (this.opts.skipDetail && isDetailTile(m, i)) continue;
-          if (!hasFarmstead(m, i)) continue; // open field
+          if (b === B.FARM && (!hasFarmstead(m, i) || this.onStreet(i))) continue; // open field
           const key = BUILDING_KEY_BY_ID[b];
           const tier = m.bldFlags[i] & BLDF.TIER_MASK;
           const id = this.spriteFor(i, x, y, b, key, tier);
@@ -361,7 +383,7 @@ export class TerrainLayer {
         }
         if (m.hazard[i] & HAZARD.VENT) continue; // animated volcano drawn per frame
         const look = this.sim.vegShown[i]; // the drawn look (vegShownLook): 1 flowers, 2 a tree, 4 two trees
-        if (def.trees.length && look >= 2 && !m.fire[i]) {
+        if (def.trees.length && look >= 2 && !m.fire[i] && !this.onStreet(i)) {
           const kinds = m.temp[i] < -2 && def.trees.includes('pine') ? ['snowpine'] : def.trees;
           const kind = kinds[h % kinds.length];
           const count = look === 4 ? 2 : 1;

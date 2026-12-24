@@ -9,7 +9,8 @@
  */
 import type { Sim } from '../sim/context';
 import type { TileMap } from '../world/tilemap';
-import { BLDF } from '../world/tilemap';
+import { BLDF, HAZARD } from '../world/tilemap';
+import { T } from '../world/terrain';
 import { B } from '../civilizations/buildingTypes';
 import { BUILDINGS } from '../civilizations/buildings';
 import type { EthosKey } from '../civilizations/ethos';
@@ -403,6 +404,34 @@ function zoneGround(zone: Zone, tier: number): string {
   return zone === 0 ? (tier <= 2 ? RAMPS.beach[0] : tier <= 4 ? RAMPS.stone[2] : RAMPS.concrete[3]) : zone === 1 ? RAMPS.dryGrass[2] : RAMPS.meadow[1];
 }
 
+/** The pieces of the streets on a tile's east and south edges, the bigger one last, so it runs over the smaller. */
+export function streetRuns(tier: number, e: Line, s: Line, x: number, y: number): StreetSeg[] {
+  const run = (line: Line, axis: 'v' | 'h'): StreetSeg[] => {
+    if (!line) return [];
+    const { w, ...look } = streetFor(tier, line);
+    return lanePieces(w, hash3(x, y, axis === 'v' ? 811 : 812), tier <= 4 && line < 3).map((p) => (axis === 'v'
+      ? { x: BLOCK - p.w, y: p.a, w: p.w, h: p.b - p.a, axis, ...look }
+      : { x: p.a, y: BLOCK - p.w, w: p.b - p.a, h: p.w, axis, ...look }));
+  };
+  const east = run(e, 'v'), south = run(s, 'h');
+  return e > s ? [...south, ...east] : [...east, ...south];
+}
+
+/**
+ * The town streets drawn on tile i, at every zoom: all of the plan's on a city block, the main and side streets round a 2 × 2
+ * landmark, and only the main streets over a town's open land. None along water. Null where no town street can be.
+ */
+export function streetsOn(sim: Sim, i: number): { e: Line; s: Line; tier: number } | null {
+  const m = sim.w.map;
+  if (!m.settle[i] || m.isWater(i)) return null;
+  const t = townSpot(sim, i);
+  if (!t) return null;
+  const b = m.bld[i], big = !!b && BUILDINGS[b].footprint === 2;
+  const least = big ? 2 : isDetailTile(m, i) ? 1 : m.terrain[i] === T.MOUNTAIN || m.hazard[i] & HAZARD.VENT ? 4 : 3;
+  const x = m.xOf(i), y = m.yOf(i), wet = (a: number, c: number) => m.inBounds(a, c) && m.isWater(m.idx(a, c));
+  return { e: t.e >= least && !wet(x + 1, y) ? t.e : 0, s: t.s >= least && !wet(x, y + 1) ? t.s : 0, tier: t.tier };
+}
+
 /** The ground colour of a block, without composing it (composeBlock paints the same). */
 export const groundOf = (c: BlockContext): string => (c.town ? zoneGround(c.town.zone, c.town.tier) : groundFor(c, layoutFor(c).yard));
 
@@ -415,15 +444,7 @@ export function composeBlock(c: BlockContext): BlockPlan {
   const side = [c.nb[0], c.nb[2], c.nb[4], c.nb[6]];
   const eLine: Line = side[0] === 'water' ? 0 : T ? T.e : side[0] === 'built' ? 1 : 0;
   const sLine: Line = side[1] === 'water' ? 0 : T ? T.s : side[1] === 'built' && c.tier > 2 ? 1 : 0;
-  const run = (line: Line, axis: 'v' | 'h'): StreetSeg[] => {
-    if (!line) return [];
-    const { w, ...look } = streetFor(tier, line);
-    return lanePieces(w, hash3(x, y, axis === 'v' ? 811 : 812), tier <= 4 && line < 3).map((p) => (axis === 'v'
-      ? { x: BLOCK - p.w, y: p.a, w: p.w, h: p.b - p.a, axis, ...look }
-      : { x: p.a, y: BLOCK - p.w, w: p.b - p.a, h: p.w, axis, ...look }));
-  };
-  const east = run(eLine, 'v'), south = run(sLine, 'h');
-  plan.streets.push(...(eLine > sLine ? [...south, ...east] : [...east, ...south])); // the bigger street runs over the smaller
+  plan.streets.push(...streetRuns(tier, eLine, sLine, x, y));
   let ux0 = 0, uy0 = 0;
   let ux1 = BLOCK - (eLine ? streetFor(tier, eLine).w : 1);
   let uy1 = BLOCK - (sLine ? streetFor(tier, sLine).w : 1);

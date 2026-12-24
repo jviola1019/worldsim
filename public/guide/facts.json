@@ -1,21 +1,21 @@
 {
  "generated": "2026-12-24",
  "totals": {
-  "srcFiles": 205,
-  "srcLines": 54072,
-  "testFiles": 158,
-  "testCases": 1355
+  "srcFiles": 207,
+  "srcLines": 54477,
+  "testFiles": 162,
+  "testCases": 1384
  },
  "folders": [
   {
    "name": "rendering",
-   "files": 80,
-   "lines": 27029,
+   "files": 82,
+   "lines": 27434,
    "deps": {
-    "world": 25,
-    "civilizations": 19,
-    "sim": 31,
-    "core": 16,
+    "world": 28,
+    "civilizations": 22,
+    "sim": 32,
+    "core": 18,
     "population": 1,
     "powers": 1,
     "ecology": 2,
@@ -943,7 +943,7 @@
   {
    "path": "src/rendering/cityBlocks.ts",
    "folder": "rendering",
-   "lines": 754,
+   "lines": 749,
    "about": "Close-up city blocks (round 6)."
   },
   {
@@ -955,13 +955,13 @@
   {
    "path": "src/rendering/cityLayer.ts",
    "folder": "rendering",
-   "lines": 404,
+   "lines": 433,
    "about": "Close-up block helpers (round 6, generalized in round 11 Task 7)."
   },
   {
    "path": "src/rendering/closeLayer.ts",
    "folder": "rendering",
-   "lines": 395,
+   "lines": 405,
    "about": "The close layer (round 11 Task 7): at close zoom every tile is drawn at 32 px (CLOSE_PX), not only the city districts."
   },
   {
@@ -969,6 +969,12 @@
    "folder": "rendering",
    "lines": 107,
    "about": "Round 9: WorldBox-style close zoom."
+  },
+  {
+   "path": "src/rendering/fields.ts",
+   "folder": "rendering",
+   "lines": 77,
+   "about": "Farmland as fields (town plan, owner 2026-12-23): crops run across farm tiles in narrow strips before the machines and in whole parcels after, with a farmstead on about one tile in four."
   },
   {
    "path": "src/rendering/flag.ts",
@@ -1219,7 +1225,7 @@
   {
    "path": "src/rendering/terrainLayer.ts",
    "folder": "rendering",
-   "lines": 430,
+   "lines": 467,
    "about": "Static world layer, cached per 16x16-tile chunk."
   },
   {
@@ -1227,6 +1233,12 @@
    "folder": "rendering",
    "lines": 30,
    "about": "Zoom tiers with hysteresis (round 11 Foundations)."
+  },
+  {
+   "path": "src/rendering/townPlan.ts",
+   "folder": "rendering",
+   "lines": 257,
+   "about": "Town plans (owner, 2026-12-23: \"each city has a random but realistic layout\")."
   },
   {
    "path": "src/scenarios/scenarios.ts",
@@ -2004,8 +2016,8 @@
   },
   {
    "path": "tests/rendering/cityLife.test.ts",
-   "cases": 10,
-   "about": "Round 7: streets and parks at real-world rates, homes in many forms past huts and caves, traffic from demand over street capacity, and highways on simulated roads."
+   "cases": 9,
+   "about": "Round 7: streets and parks at real-world rates, homes in many forms past huts and caves, and traffic from demand over street capacity."
   },
   {
    "path": "tests/rendering/closeArt.test.ts",
@@ -2051,6 +2063,11 @@
    "path": "tests/rendering/farPin.test.ts",
    "cases": 1,
    "about": "Style pass 1b-T: the far tier's overview pin."
+  },
+  {
+   "path": "tests/rendering/fields.test.ts",
+   "cases": 7,
+   "about": "Town plan, task 4: farmland is crop fields that run across farm tiles, with a farmstead on about one tile in four."
   },
   {
    "path": "tests/rendering/frameStats.test.ts",
@@ -2201,6 +2218,21 @@
    "path": "tests/rendering/tiers.test.ts",
    "cases": 14,
    "about": "Round 11 Foundations, Task 4: zoom tiers with hysteresis, the timed close fade, and the far tier's reachability."
+  },
+  {
+   "path": "tests/rendering/townFronts.test.ts",
+   "cases": 6,
+   "about": "Town plan, task 3: homes and shops fill in the street fronts round public buildings, workshops and greens."
+  },
+  {
+   "path": "tests/rendering/townPlan.test.ts",
+   "cases": 11,
+   "about": "Town plans (owner, 2026-12-23: \"each city has a random but realistic layout\"): the rules of docs/superpowers/specs/2026-12-23-town-plan-design.md, over 200 towns and every size a town can have."
+  },
+  {
+   "path": "tests/rendering/townStreets.test.ts",
+   "cases": 6,
+   "about": "Town plan, task 5: the streets between the buildings."
   },
   {
    "path": "tests/rendering/vegetation.test.ts",
