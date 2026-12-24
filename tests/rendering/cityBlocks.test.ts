@@ -9,11 +9,12 @@ import {
 import { B } from '../../src/civilizations/buildingTypes';
 import { BLDF, TileMap } from '../../src/world/tilemap';
 import { makeSim } from '../helpers';
+import { hash3 } from '../../src/core/rng';
 import { DRESSING_SPRITES } from '../../src/rendering/art/dressing';
 import { SHADOW_SOFT_KEY } from '../../src/rendering/art/palette';
 
 const ALL_BUILT: NeighbourKind[] = ['built', 'built', 'built', 'built', 'built', 'built', 'built', 'built'];
-const ctx = (o: Partial<BlockContext> = {}): BlockContext => ({ b: B.HOUSE, tier: 6, band: 'city', nb: [...ALL_BUILT], road: 0, h: 12345, ...o });
+const ctx = (o: Partial<BlockContext> = {}): BlockContext => ({ b: B.HOUSE, tier: 6, band: 'city', nb: [...ALL_BUILT], h: 12345, ...o });
 type Rect = { x: number; y: number; w: number; h: number };
 const overlap = (a: Rect, b: Rect, gap = 0) => a.x < b.x + b.w + gap && b.x < a.x + a.w + gap && a.y < b.y + b.h + gap && b.y < a.y + a.h + gap;
 const RESIDENTIAL = [B.HUT, B.HOUSE, B.TOWNHOUSE, B.TENEMENT, B.APARTMENT, B.SUBURB, B.TOWER, B.ARCOLOGY];
@@ -74,7 +75,7 @@ describe('composeBlock', () => {
   });
 
   it('streets follow the era: dirt lanes, then cobbles, then paved roads with sidewalks', () => {
-    const w = (tier: number) => composeBlock(ctx({ tier, x: plainXs(tier, 1)[0] ?? 0 })).streets.filter((s) => s.x + s.w === 32)[0];
+    const w = (tier: number) => composeBlock(ctx({ tier })).streets.filter((s) => s.x + s.w === 32)[0];
     expect(w(1)).toMatchObject({ w: 3, surface: 'dirt', sidewalk: false });
     expect(w(3)).toMatchObject({ w: 3, surface: 'cobble', sidewalk: false });
     expect(w(5)).toMatchObject({ w: 4, surface: 'paved', sidewalk: true });
@@ -262,274 +263,154 @@ describe('fix round 1: rush scaffolding, signature, home-only wear', () => {
   });
 });
 
-// ---- varied city blocks, task 1: winding lanes, avenues, superblocks (render-only; keyed on tile coords)
+// ---- town plan, task 2: a block takes its streets and its ground from its place in town (render-only)
 import { readFileSync } from 'node:fs';
-import { isAvenueLine, skipsStreet, streetPoint, streetFor, streetShare, type BlockPlan } from '../../src/rendering/cityBlocks';
-import { hash3 } from '../../src/core/rng';
+import { streetPoint, streetFor, streetShare, groundOf, type BlockPlan } from '../../src/rendering/cityBlocks';
+import { buildNet, visibleNet, zoneOf, REACH, type Line, type TownSpot, type Zone } from '../../src/rendering/townPlan';
+import { STREET_SHARE, streetBand } from '../../src/economy/traffic';
 
-const at = (o: Partial<BlockContext> = {}): BlockContext => ctx({ x: 0, y: 0, ...o });
+const spot = (o: Partial<TownSpot> = {}): TownSpot => ({ zone: 1, e: 2, s: 2, tier: 6, pattern: 'old', ...o });
 const verticalE = (p: BlockPlan) => p.streets.filter((s) => s.axis === 'v' && s.x + s.w === 32);
 const horizontalS = (p: BlockPlan) => p.streets.filter((s) => s.axis === 'h' && s.y + s.h === 32);
-const avenueXs = (n: number) => Array.from({ length: 200 }, (_, x) => x).filter((x) => isAvenueLine('col', x + 1)).slice(0, n);
-const plainXs = (tier: number, n: number) => Array.from({ length: 200 }, (_, x) => x)
-  .filter((x) => !isAvenueLine('col', x + 1) && !skipsStreet('col', x, 0, tier)).slice(0, n);
-const skipXs = (tier: number, n: number) => Array.from({ length: 200 }, (_, x) => x).filter((x) => skipsStreet('col', x, 0, tier)).slice(0, n);
+const LINES: Line[] = [0, 1, 2, 3];
 
-const MAP_N = 30;
-const DXN = [1, 1, 0, -1, -1, -1, 0, 1], DYN = [0, 1, 1, 1, 0, -1, -1, -1]; // DX8 order: E, SE, S, SW, W, NW, N, NE
-type Cell = { built: boolean; tier: number; road: number };
-interface MapCase { name: string; cell: (x: number, y: number) => Cell }
-const hashAt = (x: number, y: number, salt: number) => hash3(x, y, salt);
-/** Random maps: built or open (outside the map is open), tiers 0-7, arterial roads on some tiles. */
-function randomMap(name: string, p: number, tierAt: (x: number, y: number) => number, roadAt: (x: number, y: number) => number): MapCase {
-  return {
-    name,
-    cell: (x, y) => {
-      const inside = x >= 0 && y >= 0 && x < MAP_N && y < MAP_N;
-      return { built: inside && hashAt(x, y, 911) % 100 < p * 100, tier: inside ? tierAt(x, y) : 0, road: inside ? roadAt(x, y) : 0 };
-    },
-  };
-}
-const noRoad = () => 0;
-const MAPS: MapCase[] = [
-  randomMap('uniform 5', 1, () => 5, noRoad),
-  randomMap('random 0-7, p 0.7', 0.7, (x, y) => hashAt(x, y, 909) % 8, noRoad),
-  randomMap('random 0-7, p 0.9', 0.9, (x, y) => hashAt(x, y, 909) % 8, noRoad),
-  randomMap('random 0-7, p 0.5', 0.5, (x, y) => hashAt(x, y, 909) % 8, noRoad),
-  randomMap('checkerboard 4/5', 1, (x, y) => ((x + y) % 2 ? 4 : 5), noRoad),
-  randomMap('4/5 with arterials, p 0.8', 0.8, (x, y) => (hashAt(x, y, 915) % 2 ? 4 : 5), (x, y) => [0, 0, 3, 4][hashAt(x, y, 917) % 4]),
-  randomMap('random 0-7 with arterials, p 0.7', 0.7, (x, y) => hashAt(x, y, 909) % 8, (x, y) => [0, 0, 3, 4][hashAt(x, y, 917) % 4]),
-];
-/** Composes the plan of each built tile of a map (memoised), with its 3x3 ring. */
-function planner(map: MapCase): (x: number, y: number) => BlockPlan | null {
-  const memo = new Map<number, BlockPlan | null>();
-  return (x, y) => {
-    const key = x * 1000 + y;
-    if (memo.has(key)) return memo.get(key)!;
-    const c = map.cell(x, y);
-    let out: BlockPlan | null = null;
-    if (c.built) {
-      const ring = DXN.map((dx, d) => map.cell(x + dx, y + DYN[d]));
-      out = composeBlock({
-        b: B.HOUSE, tier: c.tier, band: 'city', road: c.road, h: hashAt(x, y, 61), x, y,
-        nb: ring.map((n) => (n.built ? 'built' : 'open')) as NeighbourKind[],
-        ring: { tier: ring.map((n) => n.tier), road: ring.map((n) => n.road) },
-      });
+describe('town plan: streets and ground of a block', () => {
+  it('a street runs along an edge exactly when the plan has one there, whatever stands across it, but never along water', () => {
+    for (const nb of ['built', 'open', 'farm', 'water'] as const) for (const e of LINES) for (const s of LINES) for (let tier = 0; tier <= 7; tier++) {
+      const p = composeBlock(ctx({ tier, nb: Array(8).fill(nb), town: spot({ e, s, tier }) }));
+      expect(verticalE(p).length > 0, `${nb} e${e} tier ${tier}`).toBe(e > 0 && nb !== 'water');
+      expect(horizontalS(p).length > 0, `${nb} s${s} tier ${tier}`).toBe(s > 0 && nb !== 'water');
+      // no hedge or fence stands on a street
+      for (const g of p.edges) if (g.kind !== 'quay' && (g.side === 0 || g.side === 1)) expect(g.side === 0 ? e : s).toBe(0);
     }
-    memo.set(key, out);
-    return out;
-  };
-}
-/** The drawn street ends meeting at corner (X, Y): east ends of the NW and SW tiles, south ends of the NW and NE tiles. */
-function cornerEnds(plan: (x: number, y: number) => BlockPlan | null, X: number, Y: number) {
-  const vert = (p: BlockPlan | null) => (p ? p.streets.filter((q) => q.axis === 'v' && q.x + q.w === 32) : []);
-  const horz = (p: BlockPlan | null) => (p ? p.streets.filter((q) => q.axis === 'h' && q.y + q.h === 32) : []);
-  const eA = vert(plan(X - 1, Y - 1)).find((q) => q.y + q.h === 32);
-  const eC = vert(plan(X - 1, Y)).find((q) => q.y === 0);
-  const sA = horz(plan(X - 1, Y - 1)).find((q) => q.x + q.w === 32);
-  const sB = horz(plan(X, Y - 1)).find((q) => q.x === 0);
-  return { eA, eC, sA, sB, count: [eA, eC, sA, sB].filter(Boolean).length };
-}
-/** BASE 30bab4e's rule for the same corner: an east street runs between two built tiles; a south street between two built tiles whose owner is tier 3+. */
-function baseCount(map: MapCase, X: number, Y: number): number {
-  const b = (x: number, y: number) => map.cell(x, y).built;
-  const t = (x: number, y: number) => map.cell(x, y).tier;
-  const A = [X - 1, Y - 1], Bt = [X, Y - 1], Cc = [X - 1, Y], Dd = [X, Y];
-  return [
-    b(A[0], A[1]) && b(Bt[0], Bt[1]),
-    b(Cc[0], Cc[1]) && b(Dd[0], Dd[1]),
-    b(A[0], A[1]) && b(Cc[0], Cc[1]) && t(A[0], A[1]) >= 3,
-    b(Bt[0], Bt[1]) && b(Dd[0], Dd[1]) && t(Bt[0], Bt[1]) >= 3,
-  ].filter(Boolean).length;
-}
+  });
 
-describe('varied city blocks: streets', () => {
-  it('continuity: at every corner of four built tiles, the drawn ends are never exactly one, and matched partners agree in offset and width', () => {
-    let corners = 0, pairs = 0;
-    for (const map of MAPS) {
-      const plan = planner(map);
-      for (let X = 1; X < MAP_N; X++) for (let Y = 1; Y < MAP_N; Y++) {
-        if (![[X - 1, Y - 1], [X, Y - 1], [X - 1, Y], [X, Y]].every(([i, j]) => map.cell(i, j).built)) continue;
-        corners++;
-        const e = cornerEnds(plan, X, Y);
-        expect(e.count, `${map.name} corner ${X},${Y}`).not.toBe(1);
-        if (e.eA && e.eC) {
-          pairs++;
-          expect(e.eA.x, `${map.name} E ${X},${Y}`).toBe(e.eC.x);
-          expect(e.eA.w, `${map.name} E ${X},${Y}`).toBe(e.eC.w);
-        }
-        if (e.sA && e.sB) {
-          pairs++;
-          expect(e.sA.y, `${map.name} S ${X},${Y}`).toBe(e.sB.y);
-          expect(e.sA.h, `${map.name} S ${X},${Y}`).toBe(e.sB.h);
-        }
+  it('a main street is wider than a side street, a side street than a lane, and the nation sets the style, not the building', () => {
+    for (let tier = 0; tier <= 7; tier++) {
+      const w = LINES.map((l) => (l ? streetFor(tier, l).w : 0));
+      expect(w[1] < w[2] && w[2] < w[3], `tier ${tier}: ${w}`).toBe(true);
+      for (const l of [1, 2, 3] as const) {
+        const east = verticalE(composeBlock(ctx({ tier: 2, town: spot({ e: l, tier }) })));
+        expect(Math.max(...east.map((q) => q.w)), `tier ${tier} class ${l}`).toBe(w[l]);
+        expect(east[0].surface).toBe(streetFor(tier, l).surface);
       }
     }
-    expect(corners).toBeGreaterThan(0);
-    expect(pairs).toBeGreaterThan(0);
   });
 
-  it('no new dead ends: every corner with exactly one drawn end (town edges included) also has one at BASE 30bab4e', () => {
-    let ends = 0;
-    for (const map of MAPS) {
-      const plan = planner(map);
-      for (let X = 0; X <= MAP_N; X++) for (let Y = 0; Y <= MAP_N; Y++) {
-        const e = cornerEnds(plan, X, Y);
-        if (e.count === 1) { ends++; expect(baseCount(map, X, Y), `${map.name} corner ${X},${Y}`).toBe(1); }
-      }
+  it('main streets run straight and carry traffic lanes from tier 5; lanes and side streets wind before that', () => {
+    for (let tier = 0; tier <= 7; tier++) for (let x = 0; x < 12; x++) {
+      const main = verticalE(composeBlock(ctx({ tier, x, y: 3, town: spot({ e: 3, tier }) })));
+      expect(main.length).toBe(1);
+      expect(main[0].lanes ?? 0).toBe(tier >= 5 ? (tier === 6 ? 4 : 2) : 0);
     }
-    expect(ends).toBeGreaterThan(0); // non-vacuity: some corner has exactly one drawn end to check
-  });
-
-  it('a 4/5 checkerboard keeps every street: at each all-built corner both sides of the east and south streets are drawn', () => {
-    const map = MAPS.find((m) => m.name === 'checkerboard 4/5')!;
-    const plan = planner(map);
-    for (let X = 1; X < MAP_N; X++) for (let Y = 1; Y < MAP_N; Y++) {
-      const e = cornerEnds(plan, X, Y);
-      expect(!!e.eA && !!e.eC && !!e.sA && !!e.sB, `corner ${X},${Y}`).toBe(true);
-    }
-  });
-
-  it('a skip needs both tiles across the edge to be tier 5+', () => {
-    let skips = 0;
-    for (let x = 0; x < 64; x++) {
-      if (!skipsStreet('col', x, 3, 5, 5)) continue;
-      skips++;
-      expect(skipsStreet('col', x, 3, 5, 4), `x ${x}`).toBe(false);
-      expect(skipsStreet('col', x, 3, 4, 5), `x ${x}`).toBe(false);
-    }
-    expect(skips).toBeGreaterThan(0); // non-vacuity: some tier-5 edge is skipped, so both checks ran
-  });
-
-  it('winding: at tiers 0-4, at least half of the east streets have two or more distinct x-offsets along their length', () => {
     for (let tier = 0; tier <= 4; tier++) {
-      let winding = 0, total = 0;
-      for (let x = 0; x < 8; x++) for (let y = 0; y < 8; y++) {
-        const e = verticalE(composeBlock(at({ tier, x, y, nb: Array(8).fill('built') })));
-        total++;
-        if (new Set(e.map((s) => s.x)).size >= 2) winding++;
-      }
-      expect(winding / total, `tier ${tier}`).toBeGreaterThanOrEqual(0.5);
+      let winding = 0;
+      for (let x = 0; x < 8; x++) for (let y = 0; y < 8; y++) if (verticalE(composeBlock(ctx({ tier, x, y, town: spot({ e: 2, tier }) }))).length > 1) winding++;
+      expect(winding / 64, `tier ${tier}`).toBeGreaterThanOrEqual(0.5);
     }
   });
 
-  it('avenues: at tiers 5-7 every tile on an avenue column draws a street one px wider than the side street', () => {
-    for (let tier = 5; tier <= 7; tier++) {
-      const side = streetFor(tier).w;
-      for (const x of avenueXs(3)) for (let y = 0; y < 4; y++) {
-        const e = verticalE(composeBlock(at({ tier, x, y, nb: Array(8).fill('built') })));
-        expect(e.length, `tier ${tier} avenue ${x},${y}`).toBeGreaterThan(0);
-        expect(e.every((s) => s.w === side + 1), `tier ${tier} avenue ${x},${y}`).toBe(true);
-      }
-      for (const x of plainXs(tier, 3)) {
-        const e = verticalE(composeBlock(at({ tier, x, nb: Array(8).fill('built') })));
-        expect(e.every((s) => s.w === side), `tier ${tier} side ${x}`).toBe(true);
-      }
-    }
-    for (let k = 0; k < 200; k++) expect(isAvenueLine('row', k)).toBe(false);
+  it('where two streets cross in a block, the bigger one is drawn last, on top', () => {
+    const last = (e: Line, s: Line) => composeBlock(ctx({ town: spot({ e, s }) })).streets.at(-1)!.axis;
+    expect(last(3, 1)).toBe('v');
+    expect(last(1, 3)).toBe('h');
   });
 
-  it('superblocks: at tiers 5-7 some built-built edges have no street, and the usable area extends to that edge', () => {
-    for (let tier = 5; tier <= 7; tier++) {
-      const skipped = Array.from({ length: 200 }, (_, x) => x).filter((x) => skipsStreet('col', x, 0, tier));
-      expect(skipped.length, `tier ${tier} skips`).toBeGreaterThan(0);
-      for (const x of skipped.slice(0, 5)) {
-        const p = composeBlock(at({ tier, x, y: 0, b: B.HOUSE, nb: Array(8).fill('built') }));
-        expect(verticalE(p).length, `tier ${tier} skipped ${x}`).toBe(0);
-        expect(Math.max(...p.lots.map((l) => l.x + l.w)), `tier ${tier} skipped ${x}`).toBeGreaterThan(32 - streetFor(tier).w - 1);
-      }
+  it('the ground follows the zone: paved in the centre, then two greens', () => {
+    for (let tier = 0; tier <= 7; tier++) for (const b of [B.HOUSE, B.TEMPLE, B.FACTORY, B.PARK]) {
+      const g = ([0, 1, 2] as Zone[]).map((zone) => composeBlock(ctx({ b, tier, town: spot({ zone, tier }) })).ground);
+      expect(new Set(g).size, `tier ${tier}`).toBe(3);
+      ([0, 1, 2] as Zone[]).forEach((zone) => expect(groundOf(ctx({ b, tier, town: spot({ zone, tier }) }))).toBe(g[zone]));
     }
-    // south edges are never skipped (superblocks join east-west only)
-    expect(Array.from({ length: 200 }, (_, y) => y).some((y) => skipsStreet('row', 0, y, 6))).toBe(false);
   });
 
-  it('a skipped edge is never drawn over, and every returned street point still lies on a street', () => {
-    let skips = 0;
-    for (let tier = 5; tier <= 7; tier++) {
-      const side = streetFor(tier).w;
-      for (const x of Array.from({ length: 200 }, (_, k) => k).filter((k) => skipsStreet('col', k, 0, tier)).slice(0, 3))
-        for (const y of [0, 3, 7, 20]) {
-          const p = composeBlock(at({ tier, x, y, nb: Array(8).fill('built') }));
-          skips++;
-          if (!p.streets.length) continue; // both edges skipped: no street, so no point
-          for (let h = 0; h < 64; h++) for (const t of [0, 0.3, 0.7]) for (const lane of [true, false]) {
-            const pt = streetPoint(p, h, t, lane);
-            expect(pt, `tier ${tier} ${x},${y}`).not.toBeNull();
-            // both checks always run: the joined area is the east band above the south street, tested on its own
-            const onStreet = p.streets.some((s) => pt!.x >= s.x && pt!.x < s.x + s.w && pt!.y >= s.y && pt!.y < s.y + s.h);
-            const inJoined = pt!.x >= 32 - side && pt!.y < 32 - side;
-            expect(onStreet, `tier ${tier} ${x},${y} point off street`).toBe(true);
-            expect(inJoined, `tier ${tier} ${x},${y} point in joined area`).toBe(false);
-          }
+  it('every part of its place in town re-composes a block', () => {
+    const base = blockSignature(ctx({ town: spot() }));
+    for (const o of [{ zone: 0 }, { zone: 2 }, { e: 0 }, { e: 1 }, { e: 3 }, { s: 0 }, { s: 1 }, { s: 3 }, { tier: 5 }] as Partial<TownSpot>[])
+      expect(blockSignature(ctx({ town: spot(o) })), JSON.stringify(o)).not.toBe(base);
+  });
+
+  it('in a whole town, two pieces of one street meet with the same width and line, at every tier', () => {
+    const W = 2 * REACH + 1, at = (x: number, y: number) => (y + REACH) * W + x + REACH;
+    let joins = 0;
+    for (let n = 0; n < 24; n++) {
+      const seed = (n * 2654435761) >>> 0, net = buildNet(seed, (n & 1) as 0 | 1), tier = n % 8, v = visibleNet(net, seed, 8, tier >= 5);
+      const plan = (x: number, y: number) => composeBlock(ctx({ tier, x: x + 40, y: y + 40, h: hash3(x + 40, y + 40, 61), town: spot({ zone: zoneOf(net, seed, x, y, 8), e: v.e[at(x, y)] as Line, s: v.s[at(x, y)] as Line, tier }) }));
+      for (let y = -8; y < 8; y++) for (let x = -8; x < 8; x++) {
+        const here = plan(x, y);
+        if (v.e[at(x, y)] && v.e[at(x, y)] === v.e[at(x, y + 1)]) {
+          joins++;
+          expect(verticalE(here).find((q) => q.y + q.h === 32)!.w).toBe(verticalE(plan(x, y + 1)).find((q) => q.y === 0)!.w);
         }
+        if (v.s[at(x, y)] && v.s[at(x, y)] === v.s[at(x + 1, y)]) {
+          joins++;
+          expect(horizontalS(here).find((q) => q.x + q.w === 32)!.h).toBe(horizontalS(plan(x + 1, y)).find((q) => q.x === 0)!.h);
+        }
+      }
     }
-    expect(skips).toBeGreaterThan(0);
+    expect(joins).toBeGreaterThan(1000);
   });
 
-  it('fit: every main lot is at least its BASE size (30bab4e fixture), avenue and skipped tiles included', () => {
+  it("the built part of a town has its era's real-world street share, within 5 points", () => {
+    const W = 2 * REACH + 1, at = (x: number, y: number) => (y + REACH) * W + x + REACH;
+    for (const tier of [1, 2, 3, 4, 5, 6, 7]) {
+      let sum = 0, n = 0;
+      for (let k = 0; k < 60; k++) for (const R of [5, 8, 11]) {
+        const seed = (k * 2654435761) >>> 0, v = visibleNet(buildNet(seed, (k & 1) as 0 | 1), seed, R, tier >= 5);
+        for (let y = -9; y <= 9; y++) for (let x = -9; x <= 9; x++) if (Math.hypot(x, y) <= R * 0.75) {
+          sum += streetShare(composeBlock(ctx({ tier, x: x + 40, y: y + 40, town: spot({ e: v.e[at(x, y)] as Line, s: v.s[at(x, y)] as Line, tier }) })));
+          n++;
+        }
+      }
+      expect(Math.abs(sum / n - STREET_SHARE[streetBand(tier)]), `tier ${tier}: ${(sum / n).toFixed(3)}`).toBeLessThanOrEqual(0.05);
+    }
+  });
+
+  it('fit: beside any street the main building keeps the width its hand-drawn art needs, and stands clear of the streets', () => {
     const fixture = JSON.parse(readFileSync(new URL('./fixtures/mainLots.base.json', import.meta.url), 'utf8')) as Record<string, { w: number; h: number }>;
-    const nbFor: Record<string, NeighbourKind[]> = {
-      built: Array(8).fill('built'), open: Array(8).fill('open'),
-      eOnly: ['built', 'open', 'open', 'open', 'open', 'open', 'open', 'open'],
-      sOnly: ['open', 'open', 'built', 'open', 'open', 'open', 'open', 'open'],
-    };
-    const xs = [0, ...avenueXs(2), ...plainXs(6, 2), ...skipXs(6, 2)];
     let checked = 0;
-    for (const [key, base] of Object.entries(fixture)) {
-      const [name, tier, cfg] = key.split('|');
-      for (const x of xs) for (const y of [0, 1]) for (let h = 0; h < 16; h++) {
-        const plan = composeBlock({ b: B[name as keyof typeof B], tier: Number(tier), band: 'city', nb: nbFor[cfg], road: 0, h, x, y });
-        const main = plan.lots.find((l) => l.mapSprite);
+    for (const key of Object.keys(fixture)) {
+      const [name, t] = key.split('|');
+      const tier = Number(t);
+      if (OUTDOOR.includes(B[name as keyof typeof B])) continue; // never part of a town's blocks
+      for (const e of LINES) for (const s of LINES) for (const townTier of [tier, 6]) for (let h = 0; h < 4; h++) {
+        const p = composeBlock(ctx({ b: B[name as keyof typeof B], tier, h, town: spot({ e, s, tier: townTier }) }));
+        const main = p.lots.find((l) => l.mapSprite);
         if (!main) continue;
         checked++;
-        expect(main.w, `${key} x${x} y${y} h${h}`).toBeGreaterThanOrEqual(base.w);
-        expect(main.h, `${key} x${x} y${y} h${h}`).toBeGreaterThanOrEqual(base.h);
+        expect(main.w, `${key} e${e} s${s}`).toBeGreaterThanOrEqual(tier >= 5 ? 14 : 15);
+        for (const q of p.streets) for (const r of [...p.lots, ...p.features]) expect(overlap(r, q), `${key} e${e} s${s} on the street`).toBe(false);
       }
     }
     expect(checked).toBeGreaterThan(1000);
   });
 
-  it('avenue tiles: no lot or feature overlaps any drawn street, and the main lot still meets its BASE size', () => {
+  it('without a town (a hand-made context) every built edge has a lane, and the main lot is at least its BASE size', () => {
     const fixture = JSON.parse(readFileSync(new URL('./fixtures/mainLots.base.json', import.meta.url), 'utf8')) as Record<string, { w: number; h: number }>;
-    const nbFor: Record<string, NeighbourKind[]> = {
-      built: Array(8).fill('built'), open: Array(8).fill('open'),
-      eOnly: ['built', 'open', 'open', 'open', 'open', 'open', 'open', 'open'],
-      sOnly: ['open', 'open', 'built', 'open', 'open', 'open', 'open', 'open'],
-    };
-    const hit = (a: { x: number; y: number; w: number; h: number }, b: { x: number; y: number; w: number; h: number }) =>
-      a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
     let checked = 0;
     for (const [key, base] of Object.entries(fixture)) {
       const [name, tier, cfg] = key.split('|');
-      if (Number(tier) < 5 || !(cfg in nbFor)) continue;
-      for (const x of avenueXs(3)) for (const y of [0, 1]) for (const road of [0, 3]) for (let h = 0; h < 16; h++) {
-        const plan = composeBlock({ b: B[name as keyof typeof B], tier: Number(tier), band: 'city', nb: nbFor[cfg], road, h, x, y });
-        for (const s of plan.streets) for (const r of [...plan.lots, ...plan.features]) {
-          checked++;
-          expect(hit(r, s), `${key} avenue x${x} y${y} h${h}`).toBe(false);
-        }
-        const main = plan.lots.find((l) => l.mapSprite);
-        if (main && road === 0) { // the BASE fixture is road-0 geometry; an arterial takes 2 px at BASE too
-          expect(main.w, `${key} avenue x${x} y${y} h${h}`).toBeGreaterThanOrEqual(base.w);
-          expect(main.h, `${key} avenue x${x} y${y} h${h}`).toBeGreaterThanOrEqual(base.h);
-        }
+      for (const x of [0, 1, 7]) for (let h = 0; h < 16; h++) {
+        const main = composeBlock({ b: B[name as keyof typeof B], tier: Number(tier), band: 'city', nb: NB_CFG[cfg], h, x, y: 1 }).lots.find((l) => l.mapSprite);
+        if (!main) continue;
+        checked++;
+        expect(main.w, `${key} x${x} h${h}`).toBeGreaterThanOrEqual(base.w);
+        expect(main.h, `${key} x${x} h${h}`).toBeGreaterThanOrEqual(base.h);
       }
     }
-    expect(checked).toBeGreaterThan(0);
+    expect(checked).toBeGreaterThan(1000);
   });
 
-  it('streetPoint agrees with the street axis on every street, including arterial and jog pieces', () => {
-    let checked = 0;
-    for (let tier = 0; tier <= 7; tier++) for (let x = 0; x < 40; x++) for (const road of [0, 3, 4]) {
-      const p = composeBlock(at({ tier, x, y: 0, road, nb: Array(8).fill('built') }));
-      p.streets.forEach((s, i) => {
-        const pt = streetPoint(p, i, 0.5, true);
-        if (!pt) return;
-        checked++;
-        expect(pt.horiz, `tier ${tier} x ${x} road ${road} street ${i}`).toBe(s.axis === 'h');
-      });
+  it('streetPoint lies on a street of the block and agrees with its axis', () => {
+    for (let tier = 0; tier <= 7; tier++) for (const e of LINES) for (const s of LINES) {
+      const p = composeBlock(ctx({ tier, town: spot({ e, s, tier }) }));
+      if (!p.streets.length) { expect(streetPoint(p, 5, 0.5, true)).toBeNull(); continue; }
+      for (let h = 0; h < 64; h++) for (const t of [0, 0.3, 0.7]) for (const lane of [true, false]) {
+        const pt = streetPoint(p, h, t, lane)!, q = p.streets[pt.seg];
+        expect(pt.x >= q.x && pt.x < q.x + q.w && pt.y >= q.y && pt.y < q.y + q.h, `tier ${tier} e${e} s${s}`).toBe(true);
+        expect(pt.horiz).toBe(q.axis === 'h');
+      }
     }
-    expect(checked).toBeGreaterThan(0);
   });
 });
 
@@ -694,7 +575,7 @@ describe('varied city blocks: lots', () => {
       const [name, tier, cfg] = key.split('|');
       if (!OUTDOOR.includes(B[name as keyof typeof B]) || !(cfg in NB_CFG)) continue;
       for (const x of [0, 1, 2]) for (const y of [0, 1]) for (let h = 0; h < 16; h++) {
-        const plan = composeBlock({ b: B[name as keyof typeof B], tier: Number(tier), band: 'city', nb: NB_CFG[cfg], road: 0, h, x, y });
+        const plan = composeBlock({ b: B[name as keyof typeof B], tier: Number(tier), band: 'city', nb: NB_CFG[cfg], h, x, y });
         const main = plan.lots.find((l) => l.mapSprite)!;
         checked++;
         expect(main.w, `${key} x${x} y${y} h${h}`).toBeGreaterThan(base.w);
@@ -847,32 +728,20 @@ describe('street dressing fits its street (style pass layer 3b, fix round 2)', (
     expect(bad.length).toBe(0);
   });
 
-  it('no dressing body rises above its own block, on any street, so it never paints a north block whose street is skipped', () => {
-    // the north block N skips its east street (superblock, tiers 5+). This block B keeps its own east street because its
-    // east neighbour is low, so B's east-street dressing sits at the block top and could rise into N's east-most lot column.
-    const ring = (tier: number[]) => ({ tier, road: Array<number>(8).fill(0) });
+  it('no dressing body rises above its own block, so it never paints the block to the north, which may have no street there', () => {
     const rise = (id: string) => {
       const def = DRESSING_SPRITES[id];
       return Math.max(...def.frames.map((f) => (def.ay ?? def.h - 1) - f.findIndex((r) => [...r].some((c) => c !== '.' && c !== SHADOW_SOFT_KEY))));
     };
-    let skipCases = 0, checked = 0;
+    let checked = 0;
     const bad: string[] = [];
-    for (const tier of [5, 6, 7]) for (let x = 0; x < 48; x++) {
-      const n = composeBlock(ctx({ tier, x, y: 0, ring: ring(Array<number>(8).fill(tier)) }));
-      if (n.streets.some((s) => s.axis === 'v')) continue; // N keeps its east street: nothing to paint over
-      skipCases++;
-      for (let k = 0; k < 200; k++) {
-        const b = composeBlock(ctx({ tier, x, y: 1, h: k * 7919 + 3, group: GROUPS[(k + tier) % 8], ring: ring([3, ...Array<number>(7).fill(tier)]) }));
-        for (const d of b.dressing) {
-          checked++;
-          const ay = d.y + (d.h > 1 ? d.h - 1 : 0); // the anchor row (dressFits and the atlas use the same anchor)
-          const top = ay - rise(d.id);
-          if (top < 0) bad.push(`${d.id} at ${d.x},${d.y} (tier ${tier}, x ${x}, h ${k}) rises to ${top}`);
-        }
+    for (const tier of [0, 2, 4, 5, 6, 7]) for (const e of LINES) for (let k = 0; k < 200; k++)
+      for (const d of composeBlock(ctx({ tier, h: k * 7919 + 3, group: GROUPS[k % 8], town: spot({ e, tier }) })).dressing) {
+        checked++;
+        const top = d.y + (d.h > 1 ? d.h - 1 : 0) - rise(d.id); // the anchor row (dressFits and the atlas use the same anchor)
+        if (top < 0) bad.push(`${d.id} at ${d.x},${d.y} (tier ${tier}, e${e}, h ${k}) rises to ${top}`);
       }
-    }
-    expect(skipCases).toBeGreaterThan(0);
-    expect(checked).toBeGreaterThan(0);
+    expect(checked).toBeGreaterThan(500);
     expect(bad.slice(0, 10)).toEqual([]);
   });
 });

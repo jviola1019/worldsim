@@ -23,7 +23,7 @@ describe('muted nation colour', () => {
 });
 
 describe('street-scale walkers and traffic', () => {
-  const ctx: BlockContext = { b: B.HOUSE, tier: 6, band: 'city', nb: Array(8).fill('built'), road: 0, h: 99 };
+  const ctx: BlockContext = { b: B.HOUSE, tier: 6, band: 'city', nb: Array(8).fill('built'), h: 99 };
   const plan = composeBlock(ctx);
   it('people walk on sidewalks and vehicles drive in the lane, always inside a street', () => {
     for (let k = 0; k < 50; k++)

@@ -33,7 +33,7 @@ const plan = (streets: Partial<StreetSeg>[], lots: Lot[] = []): BlockPlan => ({
 const LOT: Lot = { x: 4, y: 4, w: 10, h: 10, kind: 'house', sprite: 'lot.house.a.0', yard: 'grass' };
 const LIMITS = { maxW: 16, maxH: 26 };
 const ALL_BUILT = ['built', 'built', 'built', 'built', 'built', 'built', 'built', 'built'] as BlockContext['nb'];
-const ctx = (o: Partial<BlockContext> = {}): BlockContext => ({ b: B.HOUSE, tier: 6, band: 'city', nb: [...ALL_BUILT], road: 0, h: 12345, ...o });
+const ctx = (o: Partial<BlockContext> = {}): BlockContext => ({ b: B.HOUSE, tier: 6, band: 'city', nb: [...ALL_BUILT], h: 12345, ...o });
 
 describe('lotFacing', () => {
   it('is front when a street touches the south edge', () => {
@@ -755,7 +755,7 @@ describe('industry, energy, military, transport and special: close art has a fro
 // ---- varied city blocks, task 2: the outdoor types' sprites use the full width of their main lot (render-only)
 describe('outdoor sprites fill their full-width main lot', () => {
   const OUTDOOR = /^bld32\.(FARM|PASTURE|PLANTATION|FISHERY|NAVAL_BASE)\.\d\.(front|back)$/;
-  // the narrowest outdoor main lot over every tier, road (0, the arterial 3 and 4) and six neighbour sets (built, open,
+  // the narrowest outdoor main lot over every tier and six neighbour sets (built, open,
   // east-only, south-only, farm, water); the widest street gives the narrowest lot. Memoised: each type is swept once.
   const NB: NeighbourKind[][] = [Array(8).fill('built'), Array(8).fill('open'),
     ['built', 'open', 'open', 'open', 'open', 'open', 'open', 'open'], ['open', 'open', 'built', 'open', 'open', 'open', 'open', 'open'],
@@ -764,8 +764,8 @@ describe('outdoor sprites fill their full-width main lot', () => {
   const narrowest = (name: string): number => {
     if (lotMin.has(name)) return lotMin.get(name)!;
     let min = Infinity;
-    for (let tier = 0; tier <= 7; tier++) for (const nb of NB) for (const road of [0, 3, 4]) for (let x = 0; x < 3; x++) for (let y = 0; y < 2; y++) for (let h = 0; h < 16; h++) {
-      const main = composeBlock({ b: B[name as keyof typeof B], tier, band: 'city', nb, road, h, x, y }).lots.find((l) => l.mapSprite);
+    for (let tier = 0; tier <= 7; tier++) for (const nb of NB) for (let x = 0; x < 3; x++) for (let y = 0; y < 2; y++) for (let h = 0; h < 16; h++) {
+      const main = composeBlock({ b: B[name as keyof typeof B], tier, band: 'city', nb, h, x, y }).lots.find((l) => l.mapSprite);
       if (main) min = Math.min(min, main.w);
     }
     lotMin.set(name, min);

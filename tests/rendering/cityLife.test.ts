@@ -1,6 +1,6 @@
 /**
  * Round 7: streets and parks at real-world rates, homes in many forms past huts and caves,
- * traffic from demand over street capacity, and highways on simulated roads.
+ * and traffic from demand over street capacity.
  */
 import { describe, it, expect } from 'vitest';
 import { makeSim } from '../helpers';
@@ -10,27 +10,17 @@ import { B } from '../../src/civilizations/buildingTypes';
 import { eraToTier } from '../../src/civilizations/buildingTypes';
 import type { Settlement, Civ } from '../../src/sim/types';
 
-const ctx = (o: Partial<BlockContext> = {}): BlockContext => ({ b: B.HOUSE, tier: 6, band: 'city', nb: Array(8).fill('built'), road: 0, h: 12345, ...o });
+const ctx = (o: Partial<BlockContext> = {}): BlockContext => ({ b: B.HOUSE, tier: 6, band: 'city', nb: Array(8).fill('built'), h: 12345, ...o });
 
 describe('streets at real-world shares', () => {
   it('a block between built neighbours gives the street share of its era (within 5 points)', () => {
-    // averaged over 64 tiles (x, y in 0..7): avenues and superblock skips are per map line
+    // averaged over 64 tiles: a winding lane is a pixel narrower for part of its way. Whole towns: cityBlocks.test.ts
     for (const tier of [1, 3, 5, 6, 7]) {
       let sum = 0;
       for (let x = 0; x < 8; x++) for (let y = 0; y < 8; y++) sum += streetShare(composeBlock(ctx({ tier, x, y })));
       const got = sum / 64;
       expect(Math.abs(got - STREET_SHARE[streetBand(tier)]), `tier ${tier}: ${got.toFixed(3)}`).toBeLessThanOrEqual(0.05);
     }
-  });
-
-  it('a district on a paved road gets a wider arterial with lanes; on a highway, a divided road with a median', () => {
-    // the widest east piece: the street's end pieces may be narrower where a side-street neighbour meets them
-    const east = (o: Partial<BlockContext>) => composeBlock(ctx(o)).streets.filter((s) => s.axis === 'v' && s.x + s.w === 32);
-    const widest = (o: Partial<BlockContext>) => Math.max(...east(o).map((s) => s.w));
-    const plain = widest({ tier: 6 }), paved = widest({ tier: 6, road: 3 });
-    expect(paved).toBeGreaterThan(plain);
-    expect(east({ tier: 6, road: 3 })[0].lanes).toBe(2);
-    expect(east({ tier: 6, road: 4 })[0].lanes).toBe(4);
   });
 });
 

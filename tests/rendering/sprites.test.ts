@@ -248,7 +248,7 @@ function requestedLotSprites(): Set<string> {
         for (const ethos of ethoses)
           for (const nb of nbs)
             for (let h = 0; h < 24; h++) {
-              const c: BlockContext = { b, tier, band, ethos, nb, road: 0, h: h * 2654435761 >>> 0 };
+              const c: BlockContext = { b, tier, band, ethos, nb, h: h * 2654435761 >>> 0 };
               for (const l of composeBlock(c).lots) ids.add(l.sprite);
             }
   }

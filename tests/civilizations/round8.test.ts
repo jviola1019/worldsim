@@ -156,7 +156,7 @@ describe('F3 climate mitigation: emissions and the feedback store', () => {
 });
 
 describe('F4 round-6 leftovers', () => {
-  const ctx = (o: Partial<BlockContext>): BlockContext => ({ b: B.HOUSE, tier: 6, band: 'city', nb: Array(8).fill('built'), road: 0, h: 1, ...o });
+  const ctx = (o: Partial<BlockContext>): BlockContext => ({ b: B.HOUSE, tier: 6, band: 'city', nb: Array(8).fill('built'), h: 1, ...o });
   it('militarist and mercantile blocks have different signatures (same length and first letter)', () => {
     expect(blockSignature(ctx({ ethos: 'militarist' }))).not.toBe(blockSignature(ctx({ ethos: 'mercantile' })));
   });
