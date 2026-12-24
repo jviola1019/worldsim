@@ -97,7 +97,7 @@ export class OverlayLayer {
   private zones: ChunkSweep;
   private shownMode: OverlayMode | null = null;
   private shownFocus = -1;
-  /** The close view's lighter nation tint is on the canvas (or on its way there, zone by zone). */
+  /** The close view's lighter nation tint without border lines is on the canvas (or on its way there, zone by zone). */
   private shownClose = false;
   /** Zones repainted so far (test and perf hook). */
   repaints = 0;
@@ -122,7 +122,7 @@ export class OverlayLayer {
     }
     if (close !== this.shownClose) { // zooming in or out: a few zones per frame, as for any change
       this.shownClose = close;
-      if (this.mode === 'political') this.zones.markAll();
+      if (this.hasBorders) this.zones.markAll();
     }
     for (let k = 0; k < sim.overlayDirty.length; k++) if (sim.overlayDirty[k]) {
       this.zones.mark(k);
@@ -139,6 +139,17 @@ export class OverlayLayer {
     const ks = this.zones.take(sweep, inView, limit); // off-screen zones stay stale until in view; the rest wait for later frames
     if (ks.length) this.render(ks);
     return ks.length;
+  }
+
+  /** Modes that show the nations' borders: a wide line on this canvas, or up close the thin one of borders.ts. */
+  get hasBorders(): boolean {
+    return this.mode === 'political' || this.mode === 'diplomacy' || this.mode === 'military';
+  }
+
+  /** The colour of the border line on tile i, or null where the mode shows none. */
+  lineColor(i: number): string | null {
+    const c = this.colorFor(i);
+    return c && `rgb(${c[0]},${c[1]},${c[2]})`;
   }
 
   private colorFor(i: number): [number, number, number, number] | null {
@@ -230,11 +241,10 @@ export class OverlayLayer {
     const d = this.img.data;
     const ctx = this.canvas.getContext('2d')!;
     const blank = this.mode === 'terrain' || this.mode === 'trade';
-    const border = this.mode === 'political' || this.mode === 'diplomacy' || this.mode === 'military';
     const color: OverlayColor = blank ? () => null : (i) => this.colorFor(i);
     for (const k of ks) {
       const r = chunkRect(m, k, OVERLAY_GROW);
-      paintOverlay(m, d, r, color, border);
+      paintOverlay(m, d, r, color, this.hasBorders && !this.shownClose);
       const dx = r.x0 * SCALE, dy = r.y0 * SCALE, dw = (r.x1 - r.x0) * SCALE, dh = (r.y1 - r.y0) * SCALE;
       ctx.putImageData(this.img, 0, 0, dx, dy, dw, dh);
       markPainted(this.canvas, { x: dx, y: dy, w: dw, h: dh });

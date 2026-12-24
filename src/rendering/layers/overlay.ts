@@ -6,12 +6,17 @@ import type { Sim } from '../../sim/context';
 import { TILE } from '../camera';
 import { CHUNK } from '../../sim/context';
 import type { OverlayLayer } from '../overlays';
+import { borderLines, type BorderLine } from '../borders';
+import { PALETTE } from '../art/palette';
 import type { View } from './types';
 import type { DrawSink } from './sink';
 
 /** Not a Layer: the trade routes take the raw ctx as well as the sink (the one exception). */
 export class OverlayPass {
   private timer = 0;
+  /** The close view's border lines, dark ones first, kept until the view or the land in it changes. */
+  private lines: (BorderLine & { color: string | null })[] = [];
+  private linesKey = '';
 
   constructor(public sim: Sim, public overlay: OverlayLayer) {}
 
@@ -19,6 +24,7 @@ export class OverlayPass {
   setSim(sim: Sim, overlay: OverlayLayer): void {
     this.sim = sim;
     this.overlay = overlay;
+    this.linesKey = '';
   }
 
   draw(out: DrawSink, ctx: CanvasRenderingContext2D, view: View): void {
@@ -30,7 +36,22 @@ export class OverlayPass {
     if (due) this.timer = 0.4;
     if (this.overlay.mode !== 'terrain') this.overlay.update(false, view.quality, this.inView(view), due, OverlayPass.zoneLimit(view.quality), view.tier === 'close');
     if (this.overlay.mode !== 'terrain') out.image(this.overlay.canvas, 0, 0, this.overlay.canvas.width, this.overlay.canvas.height, 0, 0, m.w * TILE, m.h * TILE);
+    if (view.closeAlpha > 0 && this.overlay.hasBorders) this.drawBorders(out, view);
     if (this.overlay.mode === 'trade') this.drawTradeRoutes(ctx);
+  }
+
+  /** The thin borders of the close view, faded in with it. */
+  private drawBorders(out: DrawSink, view: View): void {
+    const key = `${view.vis} ${this.overlay.repaints}`; // land that changes hands repaints its overlay zone
+    if (key !== this.linesKey) {
+      this.linesKey = key;
+      const lines = borderLines(this.sim.w.map, ...view.vis).map((l) => ({ ...l, color: l.dark ? PALETTE['0'] : this.overlay.lineColor(l.tile) }));
+      this.lines = [...lines.filter((l) => l.dark), ...lines.filter((l) => !l.dark)];
+    }
+    const k = TILE / 32, prevAlpha = out.alpha;
+    out.alpha = view.closeAlpha;
+    for (const l of this.lines) if (l.color) out.rect(l.x * k, l.y * k, l.w * k, l.h * k, l.color);
+    out.alpha = prevAlpha;
   }
 
   /** Changed overlay zones repainted per frame: 3 at Low, 8 at High (about 2 ms a zone on the emulated phone). */
