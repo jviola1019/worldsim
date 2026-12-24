@@ -298,16 +298,16 @@ describe('town plan: streets and ground of a block', () => {
     }
   });
 
-  it('main streets run straight and carry traffic lanes from tier 5; lanes and side streets wind before that', () => {
+  it('from tier 5 main streets run straight and carry traffic lanes; before that every class of street winds', () => {
     for (let tier = 0; tier <= 7; tier++) for (let x = 0; x < 12; x++) {
       const main = verticalE(composeBlock(ctx({ tier, x, y: 3, town: spot({ e: 3, tier }) })));
-      expect(main.length).toBe(1);
+      if (tier >= 5) expect(main.length).toBe(1);
       expect(main[0].lanes ?? 0).toBe(tier >= 5 ? (tier === 6 ? 4 : 2) : 0);
     }
-    for (let tier = 0; tier <= 4; tier++) {
+    for (let tier = 0; tier <= 4; tier++) for (const l of [1, 2, 3] as const) {
       let winding = 0;
-      for (let x = 0; x < 8; x++) for (let y = 0; y < 8; y++) if (verticalE(composeBlock(ctx({ tier, x, y, town: spot({ e: 2, tier }) }))).length > 1) winding++;
-      expect(winding / 64, `tier ${tier}`).toBeGreaterThanOrEqual(0.5);
+      for (let x = 0; x < 8; x++) for (let y = 0; y < 8; y++) if (verticalE(composeBlock(ctx({ tier, x, y, town: spot({ e: l, tier }) }))).length > 1) winding++;
+      expect(winding / 64, `tier ${tier} class ${l}`).toBeGreaterThanOrEqual(0.5);
     }
   });
 

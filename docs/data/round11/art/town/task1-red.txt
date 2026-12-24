@@ -1,12 +1,12 @@
 
- RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+ RUN  v5.1.2 <repo>
 
  ❯ tests/rendering/townPlan.test.ts (0 test)
 
 ⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
 
  FAIL  tests/rendering/townPlan.test.ts [ tests/rendering/townPlan.test.ts ]
-Error: Cannot find module '../../src/rendering/townPlan' imported from C:/Users/jviol/Downloads/worldsim/tests/rendering/townPlan.test.ts
+Error: Cannot find module '../../src/rendering/townPlan' imported from <repo>/tests/rendering/townPlan.test.ts
  ❯ tests/rendering/townPlan.test.ts:7:1
       5| import { describe, it, expect } from 'vitest';
       6| import { makeSim } from '../helpers';

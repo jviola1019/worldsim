@@ -1,0 +1,18 @@
+How square are the streets? Same five grown worlds: live = 7c1ad09, t5 = 6e430c9, now = the quarters (2026-12-24).
+Script: squares.mts beside this file (run from .superpowers/ with the two old versions unpacked in .superpowers/cmp/).
+
+t5    alpha        era 10: 15 % of blocks have a street on all four sides; blocks of 1/2/3/4+ tiles: 1527/530/108/121; crossings 699 four-way, 373 T; bent street pieces 0 %
+t5    alpha        era 3: 3 % of blocks have a street on all four sides; blocks of 1/2/3/4+ tiles: 135/55/22/33; crossings 30 four-way, 22 T; bent street pieces 50 %
+t5    alpha        era 6: 8 % of blocks have a street on all four sides; blocks of 1/2/3/4+ tiles: 725/300/107/172; crossings 337 four-way, 255 T; bent street pieces 58 %
+t5    city-blocks  era 10: 15 % of blocks have a street on all four sides; blocks of 1/2/3/4+ tiles: 1855/633/156/160; crossings 874 four-way, 455 T; bent street pieces 0 %
+t5    river        era 6: 8 % of blocks have a street on all four sides; blocks of 1/2/3/4+ tiles: 659/305/122/168; crossings 306 four-way, 235 T; bent street pieces 58 %
+now   alpha        era 10: 3 % of blocks have a street on all four sides; blocks of 1/2/3/4+ tiles: 877/603/281/109; crossings 400 four-way, 421 T; bent street pieces 0 %
+now   alpha        era 3: 3 % of blocks have a street on all four sides; blocks of 1/2/3/4+ tiles: 135/76/23/27; crossings 28 four-way, 37 T; bent street pieces 78 %
+now   alpha        era 6: 3 % of blocks have a street on all four sides; blocks of 1/2/3/4+ tiles: 543/338/185/138; crossings 246 four-way, 268 T; bent street pieces 75 %
+now   city-blocks  era 10: 3 % of blocks have a street on all four sides; blocks of 1/2/3/4+ tiles: 1068/663/328/184; crossings 481 four-way, 458 T; bent street pieces 0 %
+now   river        era 6: 3 % of blocks have a street on all four sides; blocks of 1/2/3/4+ tiles: 581/321/178/139; crossings 233 four-way, 265 T; bent street pieces 76 %
+live  alpha        era 10: 21 % of blocks have a street on all four sides; blocks of 1/2/3/4+ tiles: 2372/77/122/79; crossings 901 four-way, 379 T; bent street pieces 3 %
+live  alpha        era 3: 0 % of blocks have a street on all four sides; blocks of 1/2/3/4+ tiles: 67/40/36/37; crossings 0 four-way, 0 T; bent street pieces 81 %
+live  alpha        era 6: 16 % of blocks have a street on all four sides; blocks of 1/2/3/4+ tiles: 1334/29/68/99; crossings 450 four-way, 294 T; bent street pieces 76 %
+live  city-blocks  era 10: 20 % of blocks have a street on all four sides; blocks of 1/2/3/4+ tiles: 2836/135/132/101; crossings 1046 four-way, 468 T; bent street pieces 3 %
+live  river        era 6: 14 % of blocks have a street on all four sides; blocks of 1/2/3/4+ tiles: 1402/28/45/74; crossings 411 four-way, 265 T; bent street pieces 75 %

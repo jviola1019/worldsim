@@ -36,6 +36,28 @@ describe('street plans', () => {
     expect(shared / pairs).toBeLessThan(0.6);
   });
 
+  // owner, 2026-12-24: "Why did the streets go back to being square/not randomized again?"
+  it('long blocks, not squares: at most 1 tile in 20 round the centre has a street on all four sides', () => {
+    for (const dense of [false, true]) {
+      let tiles = 0, square = 0;
+      for (const { net, seed } of TOWNS) {
+        const v = visibleNet(net, seed, 8, dense);
+        for (let y = -4; y <= 4; y++) for (let x = -4; x <= 4; x++) { tiles++; if (get(v.e, x, y) && get(v.s, x, y) && get(v.e, x - 1, y) && get(v.s, x, y - 1)) square++; }
+      }
+      expect(square / tiles, dense ? 'industrial and later' : 'before').toBeLessThan(0.05);
+    }
+  });
+
+  it('the quarters differ: outside grid towns, side streets mostly do not line up across the main crossing', () => {
+    let lined = 0, all = 0;
+    for (const { net } of TOWNS) if (net.pattern !== 'grid') for (let c = -8; c <= 8; c++) {
+      if (Math.abs(c - net.c0) < 2) continue;
+      const north = get(net.e, c, net.r0 - 1) === 2, south = get(net.e, c, net.r0 + 2) === 2;
+      if (north || south) { all++; if (north && south) lined++; }
+    }
+    expect(lined / all).toBeLessThan(0.4);
+  });
+
   it('connected: every street can be reached from the main crossing, at every size', () => {
     for (const { net, sizes, seed } of TOWNS) sizes.forEach((v, k) => {
       const seen = new Set<string>([`${net.c0},${net.r0}`]), todo: [number, number][] = [[net.c0, net.r0]];

@@ -1,118 +1,118 @@
-Town audit, 2026-12-24: CHECKPOINT=<dir> npx tsx scripts/town-audit.ts <seed> <startEra>   (192 x 192, 40 years; nine worlds, one process each)
+Town audit, 2026-12-24, quarters with long blocks: CHECKPOINT=<dir> npx tsx scripts/town-audit.ts <seed> <startEra>   (192 x 192, 40 years; nine worlds, one process each)
 
 alpha, start era 3 (tier 1), year 40: 21 towns of 8 blocks or more, 448 blocks
        patterns: street 9, ring 6, old 5, grid 1
   ok   different: 0 of 210 pairs have the same streets
-  ok   different: two towns share 30.3 % of their streets on average (under 60)
-  ok   connected: 97.4 % of 721 streets can be reached from the town hall (95 or more; water and mountains cut off the rest)
+  ok   different: two towns share 29.8 % of their streets on average (under 60)
+  ok   connected: 96.3 % of 726 streets can be reached from the town hall (95 or more; water and mountains cut off the rest)
   ok   no dead ends: 0 streets end between four blocks of a town
   ok   the centre: a main street touches the town hall in 21 of 21 towns
   ok   the centre: more street per block than the outskirts in 5 of 5 towns of radius 5 or more
-  ok   the centre: 4.1 / 3.7 / 2.0 buildings per block (centre / inner / outer); street 18.9 / 13.1 / 12.2 %
-  ok   street share: +3.5 points from the real-world share of the era (5 or less)
+  ok   the centre: 4.1 / 3.7 / 2.0 buildings per block (centre / inner / outer); street 17.9 / 14.0 / 11.2 %
+  ok   street share: +3.2 points from the real-world share of the era (5 or less)
   ok   country roads: 95 of 95 road edges on town blocks are drawn as streets
        2 × 2 landmarks on this map: 0
 
 city-blocks, start era 3 (tier 1), year 40: 19 towns of 8 blocks or more, 365 blocks
        patterns: street 7, grid 5, old 7
   ok   different: 0 of 171 pairs have the same streets
-  ok   different: two towns share 32.2 % of their streets on average (under 60)
-  ok   connected: 97.3 % of 595 streets can be reached from the town hall (95 or more; water and mountains cut off the rest)
+  ok   different: two towns share 32.7 % of their streets on average (under 60)
+  ok   connected: 96.5 % of 623 streets can be reached from the town hall (95 or more; water and mountains cut off the rest)
   ok   no dead ends: 0 streets end between four blocks of a town
   ok   the centre: a main street touches the town hall in 19 of 19 towns
   ok   the centre: more street per block than the outskirts in 3 of 3 towns of radius 5 or more
-  ok   the centre: 4.2 / 3.7 / 1.6 buildings per block (centre / inner / outer); street 18.4 / 12.9 / 11.4 %
-  ok   street share: +3.1 points from the real-world share of the era (5 or less)
+  ok   the centre: 4.2 / 3.7 / 1.6 buildings per block (centre / inner / outer); street 18.3 / 13.4 / 11.2 %
+  ok   street share: +3.2 points from the real-world share of the era (5 or less)
   ok   country roads: 71 of 71 road edges on town blocks are drawn as streets
        2 × 2 landmarks on this map: 0
 
 river, start era 3 (tier 1), year 40: 23 towns of 8 blocks or more, 491 blocks
        patterns: ring 6, street 4, old 9, grid 4
   ok   different: 0 of 253 pairs have the same streets
-  ok   different: two towns share 27.1 % of their streets on average (under 60)
-  FAIL connected: 94.8 % of 862 streets can be reached from the town hall (95 or more; water and mountains cut off the rest)
+  ok   different: two towns share 28.3 % of their streets on average (under 60)
+  ok   connected: 96.1 % of 865 streets can be reached from the town hall (95 or more; water and mountains cut off the rest)
   ok   no dead ends: 0 streets end between four blocks of a town
   ok   the centre: a main street touches the town hall in 23 of 23 towns
   ok   the centre: more street per block than the outskirts in 6 of 6 towns of radius 5 or more
-  ok   the centre: 4.1 / 3.7 / 1.8 buildings per block (centre / inner / outer); street 19.0 / 13.6 / 11.9 %
-  ok   street share: +3.9 points from the real-world share of the era (5 or less)
+  ok   the centre: 4.1 / 3.7 / 1.8 buildings per block (centre / inner / outer); street 18.8 / 13.0 / 11.8 %
+  ok   street share: +3.5 points from the real-world share of the era (5 or less)
   ok   country roads: 104 of 104 road edges on town blocks are drawn as streets
        2 × 2 landmarks on this map: 0
 
 alpha, start era 6 (tier 4), year 40: 56 towns of 8 blocks or more, 2495 blocks
        patterns: street 17, grid 13, old 17, ring 9
   ok   different: 0 of 1540 pairs have the same streets
-  ok   different: two towns share 30.7 % of their streets on average (under 60)
-  ok   connected: 96.5 % of 4118 streets can be reached from the town hall (95 or more; water and mountains cut off the rest)
+  ok   different: two towns share 28.6 % of their streets on average (under 60)
+  ok   connected: 96.4 % of 3780 streets can be reached from the town hall (95 or more; water and mountains cut off the rest)
   ok   no dead ends: 0 streets end between four blocks of a town
   ok   the centre: a main street touches the town hall in 56 of 56 towns
-  ok   the centre: more street per block than the outskirts in 29 of 29 towns of radius 5 or more
-  ok   the centre: 5.1 / 3.0 / 1.0 buildings per block (centre / inner / outer); street 19.5 / 13.9 / 10.8 %
-  ok   street share: -0.3 points from the real-world share of the era (5 or less)
+  FAIL the centre: more street per block than the outskirts in 28 of 29 towns of radius 5 or more
+  ok   the centre: 5.1 / 3.0 / 1.0 buildings per block (centre / inner / outer); street 19.1 / 14.3 / 11.6 %
+  ok   street share: -0.1 points from the real-world share of the era (5 or less)
   ok   country roads: 449 of 449 road edges on town blocks are drawn as streets
        2 × 2 landmarks on this map: 13
 
 city-blocks, start era 6 (tier 4), year 40: 55 towns of 8 blocks or more, 2129 blocks
        patterns: street 12, old 22, ring 8, grid 13
   ok   different: 0 of 1485 pairs have the same streets
-  ok   different: two towns share 29.8 % of their streets on average (under 60)
-  ok   connected: 97.8 % of 3599 streets can be reached from the town hall (95 or more; water and mountains cut off the rest)
+  ok   different: two towns share 29.2 % of their streets on average (under 60)
+  ok   connected: 97.2 % of 3526 streets can be reached from the town hall (95 or more; water and mountains cut off the rest)
   ok   no dead ends: 0 streets end between four blocks of a town
   ok   the centre: a main street touches the town hall in 55 of 55 towns
-  ok   the centre: more street per block than the outskirts in 25 of 25 towns of radius 5 or more
-  ok   the centre: 5.0 / 3.0 / 1.1 buildings per block (centre / inner / outer); street 19.4 / 13.4 / 11.7 %
-  ok   street share: -0.7 points from the real-world share of the era (5 or less)
+  FAIL the centre: more street per block than the outskirts in 23 of 25 towns of radius 5 or more
+  ok   the centre: 5.0 / 3.0 / 1.1 buildings per block (centre / inner / outer); street 19.3 / 14.8 / 13.2 %
+  ok   street share: +0.4 points from the real-world share of the era (5 or less)
   ok   country roads: 343 of 343 road edges on town blocks are drawn as streets
        2 × 2 landmarks on this map: 11
 
 river, start era 6 (tier 4), year 40: 61 towns of 8 blocks or more, 2467 blocks
        patterns: ring 11, old 22, grid 11, street 17
   ok   different: 0 of 1830 pairs have the same streets
-  ok   different: two towns share 25.9 % of their streets on average (under 60)
-  ok   connected: 96.6 % of 3999 streets can be reached from the town hall (95 or more; water and mountains cut off the rest)
+  ok   different: two towns share 26.2 % of their streets on average (under 60)
+  ok   connected: 96.7 % of 3767 streets can be reached from the town hall (95 or more; water and mountains cut off the rest)
   ok   no dead ends: 0 streets end between four blocks of a town
   ok   the centre: a main street touches the town hall in 61 of 61 towns
   ok   the centre: more street per block than the outskirts in 30 of 30 towns of radius 5 or more
-  ok   the centre: 5.1 / 2.9 / 1.3 buildings per block (centre / inner / outer); street 19.3 / 13.7 / 10.6 %
-  ok   street share: -0.7 points from the real-world share of the era (5 or less)
+  ok   the centre: 5.1 / 2.9 / 1.3 buildings per block (centre / inner / outer); street 19.6 / 14.1 / 11.8 %
+  ok   street share: -0.1 points from the real-world share of the era (5 or less)
   ok   country roads: 465 of 465 road edges on town blocks are drawn as streets
        2 × 2 landmarks on this map: 8
 
 alpha, start era 10 (tier 6), year 40: 62 towns of 8 blocks or more, 3466 blocks
        patterns: street 21, ring 6, old 22, grid 13
   ok   different: 0 of 1891 pairs have the same streets
-  ok   different: two towns share 26.1 % of their streets on average (under 60)
-  ok   connected: 95.1 % of 6795 streets can be reached from the town hall (95 or more; water and mountains cut off the rest)
+  ok   different: two towns share 24.0 % of their streets on average (under 60)
+  FAIL connected: 93.8 % of 5989 streets can be reached from the town hall (95 or more; water and mountains cut off the rest)
   ok   no dead ends: 0 streets end between four blocks of a town
   ok   the centre: a main street touches the town hall in 62 of 62 towns
-  ok   the centre: more street per block than the outskirts in 43 of 43 towns of radius 5 or more
-  ok   the centre: 3.7 / 2.7 / 1.0 buildings per block (centre / inner / outer); street 29.3 / 25.6 / 19.9 %
-  ok   street share: -3.0 points from the real-world share of the era (5 or less)
+  FAIL the centre: more street per block than the outskirts in 42 of 43 towns of radius 5 or more
+  ok   the centre: 3.7 / 2.7 / 1.0 buildings per block (centre / inner / outer); street 30.9 / 25.6 / 21.0 %
+  ok   street share: -2.2 points from the real-world share of the era (5 or less)
   ok   country roads: 461 of 461 road edges on town blocks are drawn as streets
        2 × 2 landmarks on this map: 32
 
 city-blocks, start era 10 (tier 6), year 40: 72 towns of 8 blocks or more, 4337 blocks
        patterns: street 16, grid 20, ring 12, old 24
   ok   different: 0 of 2556 pairs have the same streets
-  ok   different: two towns share 27.8 % of their streets on average (under 60)
-  FAIL connected: 93.8 % of 8413 streets can be reached from the town hall (95 or more; water and mountains cut off the rest)
+  ok   different: two towns share 24.8 % of their streets on average (under 60)
+  FAIL connected: 93.8 % of 7267 streets can be reached from the town hall (95 or more; water and mountains cut off the rest)
   ok   no dead ends: 0 streets end between four blocks of a town
   ok   the centre: a main street touches the town hall in 72 of 72 towns
-  FAIL the centre: more street per block than the outskirts in 50 of 52 towns of radius 5 or more
-  ok   the centre: 3.6 / 2.7 / 1.0 buildings per block (centre / inner / outer); street 29.8 / 27.1 / 19.7 %
-  ok   street share: -2.8 points from the real-world share of the era (5 or less)
+  FAIL the centre: more street per block than the outskirts in 51 of 52 towns of radius 5 or more
+  ok   the centre: 3.6 / 2.7 / 1.0 buildings per block (centre / inner / outer); street 30.7 / 26.4 / 20.9 %
+  ok   street share: -2.5 points from the real-world share of the era (5 or less)
   ok   country roads: 576 of 576 road edges on town blocks are drawn as streets
        2 × 2 landmarks on this map: 40
 
 river, start era 10 (tier 6), year 40: 72 towns of 8 blocks or more, 3217 blocks
        patterns: ring 9, street 22, old 31, grid 10
   ok   different: 0 of 2556 pairs have the same streets
-  ok   different: two towns share 31.0 % of their streets on average (under 60)
-  FAIL connected: 94.0 % of 6498 streets can be reached from the town hall (95 or more; water and mountains cut off the rest)
+  ok   different: two towns share 27.7 % of their streets on average (under 60)
+  FAIL connected: 92.5 % of 5771 streets can be reached from the town hall (95 or more; water and mountains cut off the rest)
   ok   no dead ends: 0 streets end between four blocks of a town
   ok   the centre: a main street touches the town hall in 72 of 72 towns
-  FAIL the centre: more street per block than the outskirts in 39 of 40 towns of radius 5 or more
-  ok   the centre: 3.6 / 2.7 / 1.1 buildings per block (centre / inner / outer); street 29.5 / 26.3 / 19.2 %
-  ok   street share: -3.1 points from the real-world share of the era (5 or less)
+  ok   the centre: more street per block than the outskirts in 40 of 40 towns of radius 5 or more
+  ok   the centre: 3.6 / 2.7 / 1.1 buildings per block (centre / inner / outer); street 31.0 / 26.2 / 20.4 %
+  ok   street share: -2.4 points from the real-world share of the era (5 or less)
   ok   country roads: 469 of 469 road edges on town blocks are drawn as streets
        2 × 2 landmarks on this map: 33

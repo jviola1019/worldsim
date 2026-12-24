@@ -35,12 +35,15 @@ export interface TownNet extends Streets {
   stretch: number;
 }
 
-/** [main street jog chance, side street gaps, chance that a stretch of side street is missing, the same for lanes] */
+/**
+ * `gaps`: tiles between two side streets (none: one even spacing for the whole town). `drop`: chance that a stretch of side
+ * street is only a lane. `laneDrop`: chance that a lane between two blocks is missing, which leaves a block two tiles deep.
+ */
 const RULES: Record<Pattern, { jog: number; gaps: readonly number[]; drop: number; laneDrop: number }> = {
-  old: { jog: 0.4, gaps: [2, 2, 3, 3], drop: 0.2, laneDrop: 0.45 },
-  street: { jog: 0.2, gaps: [2, 3, 3], drop: 0.15, laneDrop: 0.4 },
-  ring: { jog: 0.25, gaps: [2, 3, 3], drop: 0.15, laneDrop: 0.4 },
-  grid: { jog: 0, gaps: [], drop: 0.06, laneDrop: 0.25 },
+  old: { jog: 0.4, gaps: [2, 3, 3, 4], drop: 0.2, laneDrop: 0.2 },
+  street: { jog: 0.2, gaps: [2, 3, 4], drop: 0.15, laneDrop: 0.2 },
+  ring: { jog: 0.25, gaps: [2, 3, 3, 4], drop: 0.15, laneDrop: 0.2 },
+  grid: { jog: 0, gaps: [], drop: 0.06, laneDrop: 0.1 },
 };
 
 /** `wetW`, `wetN`: water west or north of the hall. No street is drawn on a water tile, so the main ones take the hall's own edges. */
@@ -53,49 +56,35 @@ export function buildNet(seed: number, axis: 0 | 1, wetW = false, wetN = false):
   const e = new Uint8Array(W * W), s = new Uint8Array(W * W);
   const up = (a: Uint8Array, ox: number, oy: number, l: Line) => { if (inside(ox) && inside(oy) && a[at(ox, oy)] < l) a[at(ox, oy)] = l; };
 
-  // 1. the side streets' lines: gaps from the rule, one list to each side of the crossing
-  const lines = (from: number, salt: number): Set<number> => {
-    const out = new Set<number>([from]);
-    const even = 2 + Math.floor(rnd(salt) * 2);
-    for (const dir of [1, -1]) for (let v = from, n = 0; ; n++) {
-      v += dir * (rule.gaps.length ? rule.gaps[Math.floor(rnd(salt + 1, n * 2 + (dir > 0 ? 1 : 0)) * rule.gaps.length)] : even);
+  // 1. The quarters: the main streets cut the town in four, and each part has side streets of its own, so few of them line up
+  //    across a main street. In every quarter the lanes run one way only, so its blocks are long, not square (owner, 2026-12-24).
+  const ring = pattern === 'ring' ? 2 + Math.floor(rnd(4) * 2) : 0; // a ring street: the first side street of all four parts
+  const even = 2 + Math.floor(rnd(10) * 2), grain = rnd(11) < 0.5;
+  const cuts = (from: number, dir: 1 | -1, salt: number): number[] => { // the side streets' lines, outward from the main street
+    const out = [from];
+    for (let n = 0, v = from; ; n++) {
+      const gap = rule.gaps.length ? rule.gaps[Math.floor(rnd(salt, n) * rule.gaps.length)] : even;
+      v += dir * (n ? gap : ring || Math.min(3, gap)); // the first blocks, round the main crossing, are the smallest
       if (!inside(v)) break;
-      out.add(v);
+      out.push(v);
     }
-    return out;
+    return [...out, dir > 0 ? REACH + 1 : -REACH - 1];
   };
-  const cols = lines(c0, 10), rows = lines(r0, 20);
-
-  // 2. side streets, stretch by stretch between the crossings; a missing stretch leaves a T-junction and a longer block
-  for (let c = -REACH; c <= REACH; c++) for (let y = -REACH; y <= REACH; y++) up(e, c, y, 1);
-  for (let r = -REACH; r <= REACH; r++) for (let x = -REACH; x <= REACH; x++) up(s, x, r, 1);
-  const stretches = (cross: Set<number>): [number, number][] => { // [first tile, last tile] between two crossing lines
-    const v = [...cross].sort((a, b) => a - b), out: [number, number][] = [];
-    let from = -REACH;
-    for (const c of v) { if (c >= from) out.push([from, c]); from = c + 1; }
-    if (from <= REACH) out.push([from, REACH]);
-    return out;
-  };
-  const alongCol = stretches(rows), alongRow = stretches(cols);
-  for (let c = -REACH; c <= REACH; c++) alongCol.forEach(([a, b], n) => {
-    const side = cols.has(c), gone = hash3(seed, c * 64 + n, 31) / 4294967296 < (side ? rule.drop : rule.laneDrop);
-    for (let y = a; y <= b; y++) if (side && !gone) up(e, c, y, 2); else if (!side && gone) e[at(c, y)] = 0;
-  });
-  for (let r = -REACH; r <= REACH; r++) alongRow.forEach(([a, b], n) => {
-    const side = rows.has(r), gone = hash3(seed, r * 64 + n, 32) / 4294967296 < (side ? rule.drop : rule.laneDrop);
-    for (let x = a; x <= b; x++) if (side && !gone) up(s, x, r, 2); else if (!side && gone) s[at(x, r)] = 0;
-  });
-
-  // 3. the ring street
-  if (pattern === 'ring') {
-    const k = 2 + Math.floor(rnd(4) * 2);
-    for (let v = -k + 1; v <= k; v++) {
-      up(s, c0 + v, r0 - k, 2); up(s, c0 + v, r0 + k, 2);
-      up(e, c0 - k, r0 + v, 2); up(e, c0 + k, r0 + v, 2);
+  for (const dx of [-1, 1] as const) for (const dy of [-1, 1] as const) {
+    const q = 20 + (dx + 1) * 2 + (dy + 1), cols = cuts(c0, dx, q), rows = cuts(r0, dy, q + 8);
+    for (let i = 1; i < cols.length; i++) for (let j = 1; j < rows.length; j++) {
+      const x0 = Math.min(cols[i - 1], cols[i]) + 1, x1 = Math.max(cols[i - 1], cols[i]);
+      const y0 = Math.min(rows[j - 1], rows[j]) + 1, y1 = Math.max(rows[j - 1], rows[j]);
+      const r = (k: number) => hash3(seed, q * 4096 + i * 256 + j * 16 + k, 31) / 4294967296;
+      const isRing = ring > 0 && i === 1 && j === 1, gone = i + j === 2 ? 0 : rule.laneDrop; // no lane is missing in the centre
+      for (let y = y0; y <= y1; y++) up(e, cols[i], y, isRing || r(0) >= rule.drop ? 2 : 1);
+      for (let x = x0; x <= x1; x++) up(s, x, rows[j], isRing || r(1) >= rule.drop ? 2 : 1);
+      if (rule.gaps.length ? r(2) < 0.5 : grain) { for (let c = x0; c < x1; c++) if (r(4 + c - x0) >= gone) for (let y = y0; y <= y1; y++) up(e, c, y, 1); }
+      else for (let l = y0; l < y1; l++) if (r(4 + l - y0) >= gone) for (let x = x0; x <= x1; x++) up(s, x, l, 1);
     }
   }
 
-  // 4. the main streets, walked outward from the crossing; a jog moves one line over along the street it crosses
+  // 2. the main streets, walked outward from the crossing; a jog moves one line over along the street it crosses
   const walk = (vertical: boolean, l: Line) => {
     const [a, b] = vertical ? [e, s] : [s, e], start = vertical ? c0 : r0, cross = vertical ? r0 : c0;
     const put = (arr: Uint8Array, line: number, along: number, isMain: boolean) => (vertical === isMain ? up(arr, line, along, l) : up(arr, along, line, l));
@@ -115,6 +104,7 @@ export function buildNet(seed: number, axis: 0 | 1, wetW = false, wetN = false):
   };
   walk(axis === 1, 3);
   walk(axis === 0, pattern === 'street' ? 2 : 3);
+  mend({ e, s }); // where a main street has moved over, the lanes that ran up to it follow
   prune({ e, s }, 2, 2, 1); // a side street that leads nowhere is only a lane
   return { pattern, axis, c0, r0, stretch: 1 + rnd(5) * (pattern === 'street' ? 0.7 : 0.35), e, s };
 }
@@ -151,6 +141,21 @@ function prune(v: Streets, from: number, to: number, lower: Line): void {
   for (let r = -REACH; r <= REACH; r++) for (let c = -REACH; c <= REACH; c++) follow(c, r);
 }
 
+/** Lengthens a street that ends at nothing by up to two tiles, straight on, when that brings it to another street. */
+function mend(v: Streets): void {
+  const has = (q: number, c: number, r: number) => { const x = c + ARMS[q][0], y = r + ARMS[q][1]; return inside(x) && inside(y) ? (q < 2 ? v.e : v.s)[at(x, y)] : 0; };
+  for (let r = -REACH + 1; r < REACH; r++) for (let c = -REACH + 1; c < REACH; c++) {
+    const met = [0, 1, 2, 3].filter((q) => has(q, c, r));
+    if (met.length !== 1) continue;
+    const on = met[0] ^ 1; // straight on: up and down, left and right are pairs
+    for (let n = 1, x = c + ARMS[on][2], y = r + ARMS[on][3]; n <= 2 && inside(x) && inside(y); n++, x += ARMS[on][2], y += ARMS[on][3]) {
+      if (![0, 1, 2, 3].some((q) => q !== (on ^ 1) && has(q, x, y))) continue;
+      for (let k = 0; k < n; k++) (on < 2 ? v.e : v.s)[at(c + k * ARMS[on][2] + ARMS[on][0], r + k * ARMS[on][3] + ARMS[on][1])] = 1;
+      break;
+    }
+  }
+}
+
 /**
  * The streets a town of that radius shows: main and side streets within it, lanes in and near its centre, no dead ends, and
  * nothing that cannot be reached from the main crossing. `dense` (from the industrial era on) runs the lanes one zone further
@@ -169,6 +174,17 @@ export function visibleNet(net: TownNet, seed: number, radius: number, dense = f
     v.e[at(x, y)] = show(net.e[at(x, y)], x, x, y, x + 1, y);
     v.s[at(x, y)] = show(net.s[at(x, y)], 64 + y, x, y, x, y + 1);
   }
+  // a lane that is shown at all is shown from one side street to the next, else its hidden end would take the rest with it
+  const spread = (list: Uint8Array, full: Uint8Array, cross: Uint8Array, dx: number, dy: number) => {
+    for (const dir of [1, -1]) for (let a = -REACH; a <= REACH; a++) for (let k = -REACH + 1; k <= REACH; k++) {
+      const t = k * dir, x = dx ? t : a, y = dx ? a : t, px = x - dx * dir, py = y - dy * dir; // the tile before this one on the line
+      const cx = dir > 0 ? px : x, cy = dir > 0 ? py : y; // the corner between the two
+      if (list[at(x, y)] || full[at(x, y)] !== 1 || !list[at(px, py)] || !(within(x, y) || within(x + dy, y + dx))) continue;
+      if (cross[at(cx, cy)] < 2 && !(inside(cx + dy) && inside(cy + dx) && cross[at(cx + dy, cy + dx)] >= 2)) list[at(x, y)] = 1;
+    }
+  };
+  spread(v.e, net.e, net.s, 0, 1);
+  spread(v.s, net.s, net.e, 1, 0);
   prune(v, 1, 1, 0);
   // flood from the main crossing: 4 marks a street that was reached
   const todo = [net.c0, net.r0], seen = new Uint8Array(W * W);

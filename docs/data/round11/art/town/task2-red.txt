@@ -1,5 +1,5 @@
 
- RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+ RUN  v5.1.2 <repo>
 
  ❯ tests/rendering/cityBlocks.test.ts (52 tests | 7 failed | 41 skipped) 56838ms
    ❯ town plan: streets and ground of a block (11)

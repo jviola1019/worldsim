@@ -263,7 +263,7 @@ export function blockSignature(c: BlockContext): number {
 const rnd = (c: BlockContext, salt: number) => hash3(c.h, salt, 977) / 4294967296;
 
 /** Street widths by class (lane, side street, main street) and tier. */
-const WIDTHS = [[3, 4, 5], [3, 4, 5], [3, 4, 5], [3, 4, 6], [3, 4, 6], [4, 5, 7], [5, 6, 9], [4, 6, 8]] as const;
+const WIDTHS = [[3, 4, 5], [3, 4, 5], [3, 4, 5], [3, 5, 6], [3, 5, 6], [4, 6, 8], [5, 8, 10], [4, 7, 8]] as const;
 /**
  * Streets sized to real-world street shares (traffic.ts STREET_SHARE) over the built part of a town: dirt, then cobbles, then
  * paved streets with pavements, then transit decks. A main street carries traffic lanes from the industrial era on.
@@ -409,7 +409,7 @@ export function streetRuns(tier: number, e: Line, s: Line, x: number, y: number)
   const run = (line: Line, axis: 'v' | 'h'): StreetSeg[] => {
     if (!line) return [];
     const { w, ...look } = streetFor(tier, line);
-    return lanePieces(w, hash3(x, y, axis === 'v' ? 811 : 812), tier <= 4 && line < 3).map((p) => (axis === 'v'
+    return lanePieces(w, hash3(x, y, axis === 'v' ? 811 : 812), tier <= 4).map((p) => (axis === 'v'
       ? { x: BLOCK - p.w, y: p.a, w: p.w, h: p.b - p.a, axis, ...look }
       : { x: p.a, y: BLOCK - p.w, w: p.b - p.a, h: p.w, axis, ...look }));
   };
