@@ -15,6 +15,7 @@ import { encodeWorld, decodeWorld } from '../../src/persistence/serialize';
 import { Simulation } from '../../src/sim/simulation';
 import { T } from '../../src/world/terrain';
 import { fossilDispatch } from '../../src/economy/market';
+import { markSitesDirty, settlementEconomy } from '../../src/economy/production';
 import { Good } from '../../src/world/resources';
 
 const clone = (s: Simulation) => { s.syncRng(); return new Simulation(decodeWorld(encodeWorld(s.w))); };
@@ -111,30 +112,54 @@ describe('F3 climate mitigation', () => {
 });
 
 describe('F3 climate mitigation: emissions and the feedback store', () => {
-  // round 10 addendum: a 3-year mechanism test over 3 warmed worlds (was one world over 20 years). Over 20 years the twins
-  // diverge chaotically (+-8%), and before this round the mean effect (about +-3%) was smaller than that noise, partly
-  // because fossil plants drew fuel before the mines produced it and often stood idle. With plants burning this month's
-  // fuel (production.ts), measured on 6 worlds: every world emits less over 3 years (5-38%, mean about 15%); year 1 is
-  // too early in some worlds (new plants take time). The large reduction in warming comes from the feedback store (next test).
-  it('warmed worlds emit less over 3 years with electric steel and clean power than without (counterfactual, 3 twin worlds)', () => {
+  // What the rules do, in each of 3 warmed worlds: fossil plants give way to sun and wind. What that saves in a whole world
+  // is small and not the same in each, so it is measured, not tested here. 32 worlds per version, 3 years, 2026-12-24
+  // (docs/data/round11/art/town/gate/seven-tests): 2.4 % fewer emissions on 0.5.0 [0.5, 4.3], in 28 of 32 worlds; 2.0 % on
+  // 0.4.0 [-1.8, 5.7]. Round 10's "every world, 15 % on average" (6 worlds) no longer held on 0.4.0. The large reduction in
+  // warming comes from the feedback store (next test).
+  it('warmed worlds have fewer fossil plants and more sun and wind after 3 years with the climate rules than without (3 twin worlds)', () => {
     for (const seed of ['r8-emit', 'r8-emit-2', 'r8-emit-3']) {
       const base = makeSim(seed, 96, (c) => { c.settings.startEra = 13; });
       base.runYears(2);
       base.w.climate.anomaly = 3;
       const on = clone(base), off = clone(base);
       const keep = { s: BALANCE.steelGreenStrict, b: BALANCE.steelGreenBasic, n: BALANCE.steelGreenNone, p: BALANCE.cleanPowerScore, c: BALANCE.cleanPowerStrictBonus };
-      const emitted = (sim: Simulation) => { const c0 = sim.w.climate.cumulativeEmissions; sim.runYears(3); return sim.w.climate.cumulativeEmissions - c0; };
-      let a = 0, b = 0;
+      const plants = (sim: Simulation, ...types: number[]) => [...sim.w.settlements.values()].reduce((n, s) => n + types.reduce((k, t) => k + (s.bld[t] ?? 0), 0), 0);
       try {
-        a = emitted(on);
+        on.runYears(3);
         Object.assign(BALANCE, { steelGreenStrict: 0, steelGreenBasic: 0, steelGreenNone: 0, cleanPowerScore: 0, cleanPowerStrictBonus: 0 });
-        b = emitted(off);
+        off.runYears(3);
       } finally {
         Object.assign(BALANCE, { steelGreenStrict: keep.s, steelGreenBasic: keep.b, steelGreenNone: keep.n, cleanPowerScore: keep.p, cleanPowerStrictBonus: keep.c });
       }
-      expect(a, seed).toBeLessThan(b);
+      expect(plants(on, B.POWER_FOSSIL), seed).toBeLessThan(plants(off, B.POWER_FOSSIL));
+      expect(plants(on, B.SOLAR, B.WIND), seed).toBeGreaterThan(plants(off, B.SOLAR, B.WIND));
     }
   }, 300000);
+
+  it('electric steel: the same mills make as much steel from less coal under a strict climate policy', () => {
+    const base = makeSim('r8-steel', 96, (c) => { c.settings.startEra = 10; });
+    base.runYears(2);
+    const big = [...base.w.settlements.values()].filter((s) => base.w.civs.get(s.civId)?.alive).sort((p, q) => q.pop - p.pop)[0]!;
+    const month = (environment: 'none' | 'strict') => {
+      const sim = clone(base);
+      const s = sim.w.settlements.get(big.id)!, civ = sim.w.civs.get(s.civId)!;
+      s.bld.fill(0);
+      s.bld[B.STEEL_MILL] = 1;
+      markSitesDirty(sim, s.id);
+      civ.caps.electrification = 1;
+      civ.policies.environment = environment;
+      civ.stock.fill(1e7);
+      civ.acc.prod.fill(0); civ.acc.use.fill(0); civ.acc.want.fill(0); civ.acc.emissions = 0;
+      settlementEconomy(sim, s, civ, 0);
+      return { steel: civ.acc.prod[Good.METAL], burnt: civ.acc.emissions };
+    };
+    const none = month('none'), strict = month('strict');
+    expect(none.steel).toBeGreaterThan(0);
+    expect(strict.steel).toBeCloseTo(none.steel, 6);
+    expect(none.burnt).toBeGreaterThan(0);
+    expect(strict.burnt).toBeLessThan(none.burnt * 0.7);
+  });
 
   it('merit-order dispatch: with a climate policy, fossil plants run only for demand clean power does not cover', () => {
     const civ = { policies: { environment: 'strict' }, fossilDispatch: 1, acc: { energyFossil: 400, energyUse: 0, use: [] as number[], want: [] as number[], prod: [] as number[] } } as never as Parameters<typeof fossilDispatch>[0];

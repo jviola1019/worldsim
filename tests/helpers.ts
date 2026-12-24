@@ -3,6 +3,14 @@ import { createSimulation } from '../src/sim/bootstrap';
 import { TECHS } from '../src/technology/techData';
 import { techState, eraOf, techPermitted } from '../src/technology/research';
 import type { Sim } from '../src/sim/context';
+import { encodeWorld, decodeWorld } from '../src/persistence/serialize';
+import { Simulation } from '../src/sim/simulation';
+
+/** The same world again, through a save: what one copy does cannot reach the other. */
+export function twin(sim: Simulation): Simulation {
+  sim.syncRng();
+  return new Simulation(decodeWorld(encodeWorld(sim.w)));
+}
 
 /**
  * Round 10 second addendum: no world starts past MAX_START_ERA. Tests that need a digital or space-age world

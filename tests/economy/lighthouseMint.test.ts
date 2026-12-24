@@ -4,7 +4,7 @@
  * with and without the building on the same world rather than against a hard-coded number.
  */
 import { describe, it, expect } from 'vitest';
-import { makeSim } from '../helpers';
+import { makeSim, twin } from '../helpers';
 import { B } from '../../src/civilizations/buildingTypes';
 import { tradeYearly } from '../../src/economy/trade';
 import { fisheryYieldYear, getSites, markSitesDirty, settlementEconomy } from '../../src/economy/production';
@@ -99,8 +99,8 @@ describe('fisheries', () => {
 
 describe('the lighthouse reaches the fishery through the settlement economy', () => {
   it('a city with a lighthouse gets lighthouseFishery more fish a month than the same city without (everything else equal)', () => {
-    // a developed world; the largest settlement gets one fishery on a free tile. The same city is measured twice,
-    // with the lighthouse off and on. Food demand is unbounded (national stock at zero) so the fishery runs at full staff.
+    // a developed world; the largest settlement gets one fishery on a free tile. Two copies of that world
+    // run the month, one with a lighthouse (a month hunts herds, so a second month on the same world starts from another one). Food demand is unbounded (national stock at zero) so the fishery runs at full staff.
     const sim = makeSim('lh-wire', 96, (c) => { c.settings.startEra = 7; });
     sim.runYears(2);
     const s = [...sim.w.settlements.values()].filter((x) => sim.w.civs.get(x.civId)?.alive).sort((p, q) => q.pop - p.pop)[0]!;
@@ -112,15 +112,18 @@ describe('the lighthouse reaches the fishery through the settlement economy', ()
     m.bld[tile] = B.FISHERY;
     s.bld[B.FISHERY] = 1;
     markSitesDirty(sim, s.id);
-    const foodMonth = (): number => {
-      civ.stock[Good.FOOD] = 0;
-      civ.acc.prod[Good.FOOD] = 0;
-      settlementEconomy(sim, s, civ, 0);
-      return civ.acc.prod[Good.FOOD];
+    const foodMonth = (lighthouse: number): number => {
+      const t = twin(sim);
+      const ts = t.w.settlements.get(s.id)!;
+      const tc = t.w.civs.get(civ.id)!;
+      ts.bld[B.LIGHTHOUSE] = lighthouse;
+      tc.stock[Good.FOOD] = 0;
+      tc.acc.prod[Good.FOOD] = 0;
+      settlementEconomy(t, ts, tc, 0);
+      return tc.acc.prod[Good.FOOD];
     };
-    const plain = foodMonth();
-    s.bld[B.LIGHTHOUSE] = 1;
-    const lit = foodMonth();
+    const plain = foodMonth(0);
+    const lit = foodMonth(1);
     // the fishery's full-staff output a month, from the same sites the economy reads (not from the function under test)
     const fishMonth = getSites(sim, s).fishPot * BALANCE.fisheryYield * (1 + civ.caps.fishing) / 12;
     expect(fishMonth).toBeGreaterThan(0);

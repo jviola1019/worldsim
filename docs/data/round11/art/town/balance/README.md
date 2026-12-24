@@ -13,3 +13,14 @@ before it goes live. Code under test: commit `5d7d4e8`. Before: `7c1ad09` (0.4.0
    - (d) mode audit, 12 seeds (`industrial,islands,islands4,space_race`): no promise drops by 0.25 or more.
 
 Worlds 1 to 4 were used to choose `worksSoilCost` (0, 4 and 8 were tried) and are not part of the comparison.
+
+## Results (2026-12-24)
+
+1. `compare.txt`: no population loss shown at any start era; two of sixteen comparisons worse (output at era 10 −5.3 %
+   [−10.1, −0.2]; living standard at era 1 −1.8 % [−3.5, −0.1]).
+2. The 0.4.0 rules:
+   - (a) condition, `condition/`: B5 fails in 0 of 24 worlds (before 0). B3 and B4 pass as before. B1 passes here, 7.07 times
+     (before 0.85); it rests on 20 collapses, so it says little.
+   - (c) famine, `famine/`: the worst nation at year 20 keeps 0.684 of its people (the line is 0.5; before 0.715).
+   - (d) mode, `mode/`: no promise drops by 0.25. The largest drop is two rival nations in space, 8 to 6 of 12; the late industrial
+     era goes 9 to 8 of 12. A sea trade route goes 9 to 12 of 12, a space station 10 to 12 of 12.

@@ -5,7 +5,7 @@
  * without the building on the same world, rather than against a hard-coded number.
  */
 import { describe, it, expect } from 'vitest';
-import { makeSim } from '../helpers';
+import { makeSim, twin } from '../helpers';
 import { B } from '../../src/civilizations/buildingTypes';
 import { transferSettlement } from '../../src/civilizations/settlement';
 import { settlementEconomy, markSitesDirty } from '../../src/economy/production';
@@ -26,8 +26,15 @@ function developedCity(seed: string): { sim: Simulation; s: Settlement; civ: Civ
   return { sim, s, civ };
 }
 
-/** One month of the city's economy with ample national stock, so every workshop and smithy runs at full capacity. */
-function monthOutput(sim: Simulation, s: Settlement, civ: Civ, goods: number[]): number {
+/**
+ * One month of the city's economy with ample national stock, so every workshop and smithy runs at full capacity. It runs
+ * on a copy: a month hunts herds and wears down the wild land, so a second month on the same world starts from another one.
+ */
+function monthOutput(base: Simulation, id: number, goods: number[], change: (sim: Simulation, s: Settlement, civ: Civ) => void = () => {}): number {
+  const sim = twin(base);
+  const s = sim.w.settlements.get(id)!;
+  const civ = sim.w.civs.get(s.civId)!;
+  change(sim, s, civ);
   civ.stock.fill(1e6);
   civ.access.fill(1);
   civ.acc.prod.fill(0);
@@ -40,28 +47,24 @@ function monthOutput(sim: Simulation, s: Settlement, civ: Civ, goods: number[]):
 
 describe('a guild hall lifts workshop and smithy output in its own city', () => {
   it('a workshop city with a guild hall makes guildHallCrafts (20%) more goods than the same city without', () => {
-    const { sim, s, civ } = developedCity('guild-workshop');
+    const { sim, s } = developedCity('guild-workshop');
     s.bld.fill(0);
     // enough workshops to take all the free labour: the hall's own jobs (staffed after the workshops) then cannot
     // shrink the informal sector's goods, which would otherwise confound the ratio
     s.bld[B.WORKSHOP] = 1000;
-    // a discarded first month: the city's first call reads its state slightly differently (0.02% on this world)
-    monthOutput(sim, s, civ, [Good.GOODS]);
-    const plain = monthOutput(sim, s, civ, [Good.GOODS]);
-    s.bld[B.GUILD_HALL] = 1;
-    const hall = monthOutput(sim, s, civ, [Good.GOODS]);
+    const plain = monthOutput(sim, s.id, [Good.GOODS]);
+    const hall = monthOutput(sim, s.id, [Good.GOODS], (_, c) => { c.bld[B.GUILD_HALL] = 1; });
     expect(plain).toBeGreaterThan(0);
     expect(hall / plain).toBeCloseTo(1 + BALANCE.guildHallCrafts, 6);
   });
 
   it('a smithy city with a guild hall makes guildHallCrafts (20%) more metal and arms than the same city without', () => {
-    const { sim, s, civ } = developedCity('guild-smithy');
+    const { sim, s } = developedCity('guild-smithy');
     s.bld.fill(0);
     s.bld[B.SMITHY] = 3;
     const smithGoods = [Good.METAL, Good.ARMS, Good.MACHINERY];
-    const plain = monthOutput(sim, s, civ, smithGoods);
-    s.bld[B.GUILD_HALL] = 1;
-    const hall = monthOutput(sim, s, civ, smithGoods);
+    const plain = monthOutput(sim, s.id, smithGoods);
+    const hall = monthOutput(sim, s.id, smithGoods, (_, c) => { c.bld[B.GUILD_HALL] = 1; });
     expect(plain).toBeGreaterThan(0);
     expect(hall / plain).toBeCloseTo(1 + BALANCE.guildHallCrafts, 6);
   });
@@ -70,15 +73,13 @@ describe('a guild hall lifts workshop and smithy output in its own city', () => 
     const { sim, s, civ } = developedCity('guild-other-city');
     s.bld.fill(0);
     s.bld[B.WORKSHOP] = 1000;
-    // the same discarded warm-up month as the other tests, then a plain-vs-plain check on unchanged state
-    monthOutput(sim, s, civ, [Good.GOODS]);
-    const plain = monthOutput(sim, s, civ, [Good.GOODS]);
-    expect(monthOutput(sim, s, civ, [Good.GOODS])).toBeCloseTo(plain, 6);
-    const other = [...civ.settlements].map((id) => sim.w.settlements.get(id)).find((o) => o && o !== s);
+    const plain = monthOutput(sim, s.id, [Good.GOODS]);
+    expect(plain).toBeGreaterThan(0);
+    expect(monthOutput(sim, s.id, [Good.GOODS])).toBe(plain); // two copies of one world do the same
+    const other = [...civ.settlements].find((id) => id !== s.id && sim.w.settlements.has(id));
     expect(other).toBeDefined();
-    other!.bld[B.GUILD_HALL] = 1;
-    const withOther = monthOutput(sim, s, civ, [Good.GOODS]);
-    expect(withOther).toBeCloseTo(plain, 6);
+    const withOther = monthOutput(sim, s.id, [Good.GOODS], (w) => { w.w.settlements.get(other!)!.bld[B.GUILD_HALL] = 1; });
+    expect(withOther).toBe(plain);
   });
 });
 
@@ -226,7 +227,9 @@ describe('an exchange does not distort the growth and credit rules', () => {
     const ex = steadyNation('steady-twin', true);
     const p = steadyRun(plain.sim, plain.civ);
     const e = steadyRun(ex.sim, ex.civ);
-    expect(e.inflation).toBeCloseTo(p.inflation, 3);
+    // Measured on 8 worlds per version (docs/data/round11/art/town/gate/seven-tests): the gap settles at 0.0001 to 0.0008. With
+    // the fault this test is for (the exchange counted in GDP and not in income) it settles at 0.010 to 0.016.
+    expect(Math.abs(e.inflation - p.inflation)).toBeLessThan(0.002);
     expect(Math.sign(e.creditDelta)).toBe(Math.sign(p.creditDelta));
   });
 

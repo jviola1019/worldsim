@@ -3,7 +3,7 @@
  * nation is fed as a whole at the start, a town need not feed itself from its own land, and population grows only
  * where food is available to it (own land plus what the nation ships).
  */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { makeSim } from '../helpers';
 import { settlementEconomy, getSites, freeLabour } from '../../src/economy/production';
 import { BALANCE } from '../../src/config/balance';
@@ -28,15 +28,14 @@ function freshSim(seed: string, era: number): Sim {
 const SEEDS = ['fam-a', 'fam-b', 'fam-c'];
 const ERAS = [7, 10];
 /**
- * Known reserve gaps (open, owner to decide; RESULT.md "reserve gaps"): a town with farms below its staffable count and
- * no site found at layout time, while a site is found at test time. findSite returns null only when no tile scores above
- * zero, and its score carries rng noise, so the layout's result depends on the draw order.
+ * Is there land for one more farm? findSite adds a little luck (0 to 0.3) to every site's score and takes none at or below
+ * zero, so on poor land far from the centre luck decides. Without luck the answer is about the land alone. That such poor
+ * land stays empty at the start is the open point in RESULT.md, "reserve gaps" (owner to decide): about 1 town in 40.
  */
-const KNOWN_GAPS = [
-  { era: 7, seed: 'fam-a', civ: 1, town: 2 },
-  { era: 10, seed: 'fam-a', civ: 4, town: 11 },
-  { era: 10, seed: 'fam-c', civ: 2, town: 9 },
-];
+function farmLand(sim: Sim, s: Settlement): boolean {
+  const luck = vi.spyOn(sim.rng, 'float').mockReturnValue(0);
+  try { return findSite(sim, s, BUILDINGS[B.FARM]) !== null; } finally { luck.mockRestore(); }
+}
 
 /** The town that is not the capital (the access and surplus tests use one, so the capital's own rules do not hide them). */
 function nonCapital(sim: Sim, civ: Civ): Settlement {
@@ -68,9 +67,8 @@ describe('a developed nation can feed its people at the start', () => {
         for (const id of civ.settlements) {
           const s = sim.w.settlements.get(id)!;
           if (s.mode !== 'cohort' || ownFoodYear(sim, civ, s) >= townFoodTarget(s.pop)) continue;
-          if (KNOWN_GAPS.some((g) => g.era === era && g.seed === seed && g.civ === civ.id && g.town === s.id)) continue;
           const labourCapped = getSites(sim, s).farms >= staffableFarms(sim, civ, s);
-          const landCapped = findSite(sim, s, BUILDINGS[B.FARM]) === null;
+          const landCapped = !farmLand(sim, s);
           expect(labourCapped || landCapped, `civ ${civ.id} era ${era} ${seed} town ${s.id}: short with farms ${getSites(sim, s).farms} and free land`).toBe(true);
         }
       }

@@ -1,0 +1,7 @@
+import { readdirSync, readFileSync } from 'node:fs';
+const t = readdirSync('.superpowers/seven/emit').map((f) => readFileSync('.superpowers/seven/emit/' + f, 'utf8')).join('');
+const by = {};
+for (const m of t.matchAll(/^(\S+) emit (\S+): gdp (\S+) on\/off after 1,2,3 years (\S+) (\S+) ([\d.]+); on (\d+) off (\d+)/gm)) (by[m[1]] ??= new Map()).set(m[2], { gdp: +m[3], r: [+m[4], +m[5], +m[6]], on: +m[7], off: +m[8] });
+const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length, ci = (a) => { const m = mean(a), s = Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / (a.length - 1)), h = 2.04 * s / Math.sqrt(a.length); return `${(100 * (Math.exp(m) - 1)).toFixed(1)} % [${(100 * (Math.exp(m - h) - 1)).toFixed(1)}, ${(100 * (Math.exp(m + h) - 1)).toFixed(1)}]`; };
+for (const [v, w] of Object.entries(by)) { const a = [...w.values()]; console.log(`${v}: ${a.length} worlds; emissions with clean power against without, 3 years: ${ci(a.map((x) => Math.log(x.r[2])))}; less in ${a.filter((x) => x.r[2] < 1).length}; GDP ${ci(a.map((x) => Math.log(x.gdp)))}; per GDP ${ci(a.map((x) => Math.log(x.r[2] / x.gdp)))}; all worlds together ${(a.reduce((q, x) => q + x.on, 0) / a.reduce((q, x) => q + x.off, 0)).toFixed(3)}`); }
+const vs = Object.keys(by); if (vs.length === 2) { const d = [...by[vs[0]].keys()].filter((k) => by[vs[1]].has(k)).map((k) => Math.log(by[vs[1]].get(k).r[2] / by[vs[0]].get(k).r[2])); console.log(`${vs[1]} against ${vs[0]}, ${d.length} pairs: ${ci(d)}`); }

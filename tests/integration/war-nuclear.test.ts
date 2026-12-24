@@ -58,10 +58,14 @@ describe('nuclear deterrence', () => {
 });
 
 describe('nuclear exchange', () => {
-  const base = makeSim('p5-nuke', 64, (c) => { c.settings.startEra = 10; });
-  base.runYears(2);
+  const world = (seed: string): Simulation => {
+    const sim = makeSim(seed, 64, (c) => { c.settings.startEra = 10; });
+    sim.runYears(2);
+    return sim;
+  };
 
-  it('kills people recorded in the ledger (war), lofts soot, cools the world and cuts crop yields', () => {
+  it('kills people recorded in the ledger (war), lofts soot, cools the world and lowers the crop multiplier', () => {
+    const base = world('p5-nuke');
     const A = clone(base);
     const B = clone(base);
     expect(B.digest()).toBe(A.digest());
@@ -81,7 +85,22 @@ describe('nuclear exchange', () => {
     expect(globalCooling(B.w.climate)).toBeGreaterThan(1.5);
     expect(coolingYieldMult(B)).toBeLessThan(0.9);
     expect(coolingYieldMult(A)).toBeGreaterThan(0.97);
-    // crop yields: food per farm worker in towns outside the fallout zones falls
+  }, 60000);
+
+  it('cuts crop yields: food per farm worker in towns outside the fallout zones falls', () => {
+    // the mean of three worlds: one world has its own harvest. Measured on 8 worlds per version, it fell in all 16, to
+    // 0.68 to 0.93 of the twin's (docs/data/round11/art/town/gate/seven-tests)
+    const left = ['p5-nuke', 'nk-a', 'nk-b'].map((seed) => cropsLeft(world(seed)));
+    for (const r of left) expect(r).toBeLessThan(1);
+    expect(left.reduce((a, r) => a + r, 0) / left.length).toBeLessThan(0.92);
+  }, 60000);
+
+  /** Food per farm worker a year after six warheads, against the untouched twin, away from the fallout. */
+  function cropsLeft(base: Simulation): number {
+    const A = clone(base);
+    const B = clone(base);
+    const [x, y] = living(B);
+    expect(forceExchange(B, x, y, 6)).toBeGreaterThan(0);
     const struck = new Set(B.w.events.filter((e) => e.type === 'nuclear_strike').flatMap((e) => e.settlements));
     const far = (S: Simulation) => [...S.w.settlements.values()].filter((s) => [...struck].every((id) => {
       const t = B.w.settlements.get(id) ?? A.w.settlements.get(id);
@@ -95,8 +114,8 @@ describe('nuclear exchange', () => {
       return food / Math.max(1, work);
     };
     expect(far(B).length).toBeGreaterThan(0);
-    expect(perWorker(B)).toBeLessThan(perWorker(A) * 0.92);
-  }, 60000);
+    return perWorker(B) / perWorker(A);
+  }
 });
 
 describe('technological overtaking', () => {
