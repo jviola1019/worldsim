@@ -29,8 +29,8 @@ function sides(m: TileMap, x: number, y: number, hit: (j: number) => boolean): n
   for (let k = 0; k < 8; k++) if (m.inBounds(x + DX[k], y + DY[k]) && hit(m.idx(x + DX[k], y + DY[k]))) mask |= 1 << k;
   return mask;
 }
-/** The sides on which a city tile meets land (not water, not another city tile). */
-export const landSides = (m: TileMap, x: number, y: number): number => sides(m, x, y, (j) => !isWaterTerrain(m.terrain[j]) && !isCityGround(m, j));
+/** The sides on which a tile meets land: not water, not a city tile, and not what `except` names (fields next to a field). */
+export const landSides = (m: TileMap, x: number, y: number, except?: (j: number) => boolean): number => sides(m, x, y, (j) => !isWaterTerrain(m.terrain[j]) && !isCityGround(m, j) && !except?.(j));
 /** The sides on which a land tile meets the city. */
 export const citySides = (m: TileMap, x: number, y: number): number => sides(m, x, y, (j) => isCityGround(m, j));
 

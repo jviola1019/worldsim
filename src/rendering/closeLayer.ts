@@ -17,6 +17,7 @@ import { blockContext, blockSignature, groundOf, isDetailTile } from './cityBloc
 import { citySides, edgePlants, landSides } from './cityEdge';
 import { BlockPainter, DCHUNK, DPAD, DetailCache, detailChunksOf } from './cityLayer';
 import { FrameStats } from './frameStats';
+import { fieldSig, hasFarmstead, paintField } from './fields';
 import { drawOps, networkOps, radiationOf, RADIATION_TINT, smogColor, smogOf, type NetOp } from './networks';
 import type { Quality } from './quality';
 import { markPainted } from './gl/canvasVersion';
@@ -55,6 +56,8 @@ export interface TileEntry {
   blockSig: number;
   /** City tiles: the sides that meet land and the grounds across the straight sides, which shape the soft edge (cityEdge.ts). */
   edgeSig: number;
+  /** Farm tiles: what the field drawn here depends on (fields.ts), 0 elsewhere. */
+  field: number;
   /** Road and rail tiers, the smog band and radiation: the mid layer's line networks and tints (networks.ts). */
   road: number;
   rail: number;
@@ -127,6 +130,7 @@ export function planChunk(sim: Sim, k: number): TileEntry[] {
         city,
         blockSig: c ? blockSignature(c) : 0,
         edgeSig: city || m.bldFlags[i] & BLDF.PART ? edgeSignature(x, y) : 0,
+        field: fieldSig(m, i),
         road: m.roadTier(i),
         rail: m.railTier(i),
         smog: smogOf(m, i),
@@ -141,7 +145,7 @@ export function planSignature(es: readonly TileEntry[]): number {
   let h = 2166136261;
   const mix = (v: number) => { h = Math.imul(h ^ v, 16777619); };
   for (const e of es) {
-    mix(e.terrain); mix(e.edge.mask); for (const u of e.edge.across) mix(u === null ? 0 : u + 1); mix(e.variant); mix(e.river); mix(e.bld); mix(e.blockSig); mix(e.edgeSig); mix(e.city ? 1 : 0);
+    mix(e.terrain); mix(e.edge.mask); for (const u of e.edge.across) mix(u === null ? 0 : u + 1); mix(e.variant); mix(e.river); mix(e.bld); mix(e.blockSig); mix(e.edgeSig); mix(e.field); mix(e.city ? 1 : 0);
     mix(e.road); mix(e.rail); mix(e.smog); mix(e.rad ? 1 : 0);
     mix(ERA_GROUPS.indexOf(e.era));
     for (const d of e.decor) { for (let c = 0; c < d.id.length; c++) mix(d.id.charCodeAt(c)); mix(d.x); mix(d.y); }
@@ -339,6 +343,7 @@ export class CloseLayer {
       const img = this.painters.get(e.terrain, e.edge, e.variant, e.river);
       const bx = (e.x - x0) * CLOSE_PX, by = (e.y - y0) * CLOSE_PX;
       for (let r = 0; r < CLOSE_PX; r++) ground.data.set(img.data.subarray(r * CLOSE_PX * 4, (r + 1) * CLOSE_PX * 4), ((by + r) * W + bx) * 4);
+      if (e.field) paintField(ground.data, W, bx, by, m, e.i, 1);
     }
     ctx.putImageData(ground, 0, DPAD);
     // 1b. the land tints (smog, radiation) as the mid layer draws them over the ground
@@ -356,7 +361,7 @@ export class CloseLayer {
     for (const e of es) {
       const ox = (e.x - x0) * CLOSE_PX, oy = (e.y - y0) * CLOSE_PX + DPAD;
       for (const d of e.decor) { const a = decorAnchor(d); this.atlas.draw(ctx, d.id, ox + a.x, oy + a.y); } // the nature kit's scatter (layer 2)
-      if (e.bld && !e.city && !(m.bldFlags[e.i] & BLDF.PART)) {
+      if (e.bld && !e.city && !(m.bldFlags[e.i] & BLDF.PART) && hasFarmstead(m, e.i)) {
         // a hand-drawn 32×32 (+16) grid at 1:1 when the atlas has one; the 2-tile types keep today's sprite
         const hand = BUILDINGS[e.bld].footprint === 1 ? closeBuildingId(this.atlas, BUILDING_KEY_BY_ID[e.bld], m.bldFlags[e.i] & BLDF.TIER_MASK, tileFacing(m, e.i)) : null;
         if (hand) this.atlas.draw(ctx, hand, ox + CLOSE_PX / 2, oy + CLOSE_PX - 1, 0, this.ownerColor(e.i), false, true, 1, e.era);

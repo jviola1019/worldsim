@@ -24,6 +24,7 @@ import { isDetailTile } from './cityBlocks';
 import { ROAD_COLORS, RADIATION_TINT, drawOps, networkOps, smogColor, type NetOp } from './networks';
 import { ChunkSweep, chunkRect, paintOverview, OVERVIEW_GROW } from './pixelCache';
 import { rebakeAllowed } from './closeLayer';
+import { hasFarmstead, paintField } from './fields';
 import { ERA_GROUPS, civEraStamp, tileEraGroup } from './art/eraTheme';
 import { midDecorOf } from './midDecor';
 import type { Quality } from './quality';
@@ -258,7 +259,20 @@ export class TerrainLayer {
           ctx.fillStyle = `rgb(${fr},${fg},${fb})`;
           ctx.fillRect(px, py, 8, 8);
         }
-        if (!def.water) {
+        if (m.bld[i] === B.FARM) { paintField(this.borderPx.data, CHUNK * TILE, (x - x0) * TILE, (y - y0) * TILE, m, i, 4); stamped = true; }
+      }
+    // the crop fields (fields.ts), under the relief and the tints
+    if (stamped) {
+      this.borderCtx.putImageData(this.borderPx, 0, 0);
+      ctx.drawImage(this.borderCanvas, 0, PAD);
+      this.borderPx.data.fill(0);
+      stamped = false;
+    }
+    for (let y = y0; y < y1; y++)
+      for (let x = x0; x < x1; x++) {
+        const i = y * m.w + x, v = hash3(x, y, seed) % 3;
+        const px = (x - x0) * TILE, py = (y - y0) * TILE + PAD;
+        if (!TERRAIN[m.terrain[i]].water) {
           // relief shading from the north-west light
           const up = y > 0 ? m.elev[i - m.w] : m.elev[i];
           const left = x > 0 ? m.elev[i - 1] : m.elev[i];
@@ -318,6 +332,7 @@ export class TerrainLayer {
         if (b) {
           if (m.bldFlags[i] & BLDF.PART) continue;
           if (this.opts.skipDetail && isDetailTile(m, i)) continue;
+          if (!hasFarmstead(m, i)) continue; // open field
           const key = BUILDING_KEY_BY_ID[b];
           const tier = m.bldFlags[i] & BLDF.TIER_MASK;
           const id = this.spriteFor(i, x, y, b, key, tier);
