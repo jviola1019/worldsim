@@ -14,7 +14,7 @@ import { flagCanvas } from '../flag';
 import { SPECIES_BY_KEY, MONSTERS } from '../../ecology/species';
 import { eraToTier } from '../../civilizations/buildingTypes';
 import type { View } from './types';
-import { frameIdx, unitScaleOf } from './util';
+import { frameIdx, unitScaleOf, vehicleScaleOf } from './util';
 import type { DrawSink } from './sink';
 import { lowSkips } from '../quality';
 
@@ -210,7 +210,7 @@ export class ActorsLayer {
       const id = onWater ? (civ && civ.caps.navalTier >= 5 ? 'veh.steamship' : 'veh.caravel') : a.kind === 'refugee' || a.kind === 'migrant' ? 'unit.refugee' : a.kind === 'colonist' ? 'unit.settler' : `unit.${a.kind}`;
       const next = a.path[Math.min(a.path.length - 1, a.pathPos + 1)];
       const flip = next !== undefined && w.map.xOf(next) + 0.5 < a.x;
-      out.sprite(atlas.has(id) ? id : 'unit.settler', a.x * TILE, a.y * TILE, frameIdx(view, 5, a.id), civ?.color, flip, false, unitScaleOf(view));
+      out.sprite(atlas.has(id) ? id : 'unit.settler', a.x * TILE, a.y * TILE, frameIdx(view, 5, a.id), civ?.color, flip, false, onWater ? vehicleScaleOf(view) : unitScaleOf(view));
     }
   }
 
@@ -230,17 +230,19 @@ export class ActorsLayer {
       if (onWater) {
         const naval = civ?.caps.navalTier ?? 2;
         const ship = naval >= 7 ? 'veh.droneship' : naval >= 6 ? 'veh.battleship' : naval >= 5 ? 'veh.ironclad' : naval >= 4 ? 'veh.galleon' : naval >= 3 ? 'veh.caravel' : 'veh.galley';
-        out.sprite(ship, a.x * TILE, a.y * TILE, frameIdx(view, 3), civ?.color, flip, false, unitScaleOf(view));
+        out.sprite(ship, a.x * TILE, a.y * TILE, frameIdx(view, 3), civ?.color, flip, false, vehicleScaleOf(view));
         continue;
       }
       const tier = Math.min(12, a.tier);
       const unit = tier >= 9 && a.comp[3] > 0 ? 'veh.tank' : `unit.soldier.${tier}`;
-      const n = Math.min(SOLDIER_MAX, Math.max(1, Math.round(Math.log10(a.manpower + 1) * 2)));
+      // up close a tank is as small as the houses: a column of two files, at most as many as fit the army's tile
+      const tanks = unit === 'veh.tank' && view.tier === 'close', u = tanks ? vehicleScaleOf(view) : unitScaleOf(view);
+      const [files, dx, dy, most] = tanks ? [2, 15, 8, 8] : [4, 4, 3, SOLDIER_MAX];
+      const n = Math.min(most, Math.max(1, Math.round(Math.log10(a.manpower + 1) * 2)));
       for (let k = 0; k < n; k++) {
-        const col = k % 4;
-        const row = Math.floor(k / 4);
-        const u = unitScaleOf(view);
-        out.sprite(unit, a.x * TILE + ((col - 1.5) * 4 + (row % 2)) * u, a.y * TILE + (row * 3 - 3) * u, frameIdx(view, a.state === 'battle' ? 8 : 5, k), civ?.color, flip, false, u);
+        const col = k % files;
+        const row = Math.floor(k / files);
+        out.sprite(unit, a.x * TILE + ((col - (files - 1) / 2) * dx + (row % 2)) * u, a.y * TILE + (row - 1) * dy * u, frameIdx(view, a.state === 'battle' ? 8 : 5, k), civ?.color, flip, false, u);
       }
       if (civ) {
         // banner pole + the nation's own flag (6×4 art px at world scale)

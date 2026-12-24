@@ -14,7 +14,7 @@ import { BlockPlans, motionTime, DETAIL } from '../cityLayer';
 import { streetPoint } from '../cityBlocks';
 import { B, eraToTier } from '../../civilizations/buildingTypes';
 import type { Layer, View } from './types';
-import { frameIdx, unitScaleOf } from './util';
+import { frameIdx, unitScaleOf, vehicleScaleOf } from './util';
 import type { DrawSink } from './sink';
 
 export class TrafficLayer implements Layer<DrawSink> {
@@ -31,7 +31,7 @@ export class TrafficLayer implements Layer<DrawSink> {
     const vis = view.vis;
     const time = motionTime(view.t, view.reduceMotion); // under reduce motion: steps once a second
     const w = this.sim.w;
-    const m = w.map;
+    const m = w.map, k1 = vehicleScaleOf(view);
     // ships along active sea trade routes
     for (const r of w.routes.values()) {
       if (!r.active || r.mode !== 'sea' || r.volume <= 0 || r.path.length < 2) continue;
@@ -45,7 +45,7 @@ export class TrafficLayer implements Layer<DrawSink> {
         if (x < vis[0] || x > vis[2] || y < vis[1] || y > vis[3] || !m.isWater(i)) continue;
         const naval = civ?.caps.navalTier ?? 3;
         const id = naval >= 6 ? 'veh.cargo' : naval >= 5 ? 'veh.steamship' : naval >= 4 ? 'veh.galleon' : 'veh.cog';
-        out.sprite(id, x * TILE + 4, y * TILE + 6, frameIdx(view, 3), civ?.color);
+        out.sprite(id, x * TILE + 4, y * TILE + 6, frameIdx(view, 3), civ?.color, false, false, k1);
       }
     }
     if (tilePx < 7) return;
@@ -59,7 +59,7 @@ export class TrafficLayer implements Layer<DrawSink> {
         const t = time * 0.8 + s.id;
         const dx = Math.cos(t * 0.3) * s.radius;
         const ri = m.idx(Math.max(0, Math.min(m.w - 1, Math.round(s.x + dx))), s.y);
-        if (m.railTier(ri)) out.sprite(train, (s.x + dx) * TILE, s.y * TILE + 5, frameIdx(view, 4), civ.color, Math.sin(t * 0.3) > 0);
+        if (m.railTier(ri)) out.sprite(train, (s.x + dx) * TILE, s.y * TILE + 5, frameIdx(view, 4), civ.color, Math.sin(t * 0.3) > 0, false, k1);
       }
       // street traffic of the era: porters and carts, horses and buggies, trams, cars and buses, hovercars
       if (civ.caps.roadTier >= 1 && s.pop > 2000 && !view.reduceMotion) {
@@ -88,7 +88,7 @@ export class TrafficLayer implements Layer<DrawSink> {
             const p = plan && streetPoint(plan, hh, time * 0.05 * (1 + (hh % 2)) + (hh % 89) / 89, true);
             if (!p) continue;
             const tx = m.xOf(i), ty = m.yOf(i);
-            out.spriteScaled(veh, tx * TILE + p.x / DETAIL, ty * TILE + (p.y + 1) / DETAIL, frameIdx(view, 4, k), civ.color, p.horiz ? (hh & 1) === 1 : false, unitScaleOf(view) * 0.9);
+            out.spriteScaled(veh, tx * TILE + p.x / DETAIL, ty * TILE + (p.y + 1) / DETAIL, frameIdx(view, 4, k), civ.color, p.horiz ? (hh & 1) === 1 : false, veh.startsWith('char.') ? unitScaleOf(view) * 0.9 : k1); // a porter is a person
           }
         }
       }
@@ -96,11 +96,11 @@ export class TrafficLayer implements Layer<DrawSink> {
         const t = (time * 0.05 + s.id * 0.37) % 1;
         const x = s.x + (t - 0.5) * 40;
         const y = s.y - 6 + Math.sin(t * 6) * 2;
-        out.sprite(vehicleSprite('air', civ.caps, eraToTier(civ.era), s.id) ?? 'veh.biplane', x * TILE, y * TILE, frameIdx(view, 6), civ.color);
+        out.sprite(vehicleSprite('air', civ.caps, eraToTier(civ.era), s.id) ?? 'veh.biplane', x * TILE, y * TILE, frameIdx(view, 6), civ.color, false, false, k1);
       }
       if (civ.caps.spaceTier >= 1 && s.bld[B.SPACEPORT]) {
         const cycle = (time * 0.1 + s.id) % 6;
-        if (cycle < 1.5) out.sprite('veh.rocket', (s.x + 1) * TILE, s.y * TILE - cycle * 60, frameIdx(view, 8), civ.color);
+        if (cycle < 1.5) out.sprite('veh.rocket', (s.x + 1) * TILE, s.y * TILE - cycle * 60, frameIdx(view, 8), civ.color, false, false, k1);
       }
     }
   }

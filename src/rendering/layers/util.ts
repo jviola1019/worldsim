@@ -6,7 +6,12 @@ import type { View } from './types';
 
 /** The close view's largest figures: half their old size, so they fit the houses (owner 2026-12-23, "House scale"). */
 export const HOUSE_SCALE = 0.5;
-/** Units, walkers, animals and vehicles. At the closest zoom (96 px a tile) READABLE_PX makes one figure pixel exactly one house pixel, 1/32 tile. */
+/**
+ * Vehicles on the road, on rails, at sea and in the air (owner 2026-12-24: "vehicles are incorrectly sized"). Up close one
+ * vehicle pixel is one house pixel, 1/32 tile, at every zoom, so a car fits its street and a train is as tall as a house.
+ */
+export const vehicleScaleOf = (v: View): number => (v.tier === 'close' ? 1 / 4 : 1);
+/** Units, walkers and animals. At the closest zoom (96 px a tile) READABLE_PX makes one figure pixel exactly one house pixel, 1/32 tile. */
 export const unitScaleOf = (v: View): number => (v.tier === 'close' ? Math.min(HOUSE_SCALE, readableScale(v.cam.zoom)) : 1);
 /** The god hand is a pointer, not a thing in the world: it keeps the readable size in the close tier. */
 export const handScaleOf = (v: View): number => (v.tier === 'close' ? readableScale(v.cam.zoom) : 1);
