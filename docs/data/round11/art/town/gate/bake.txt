@@ -1,0 +1,12 @@
+dist-g5 era=6 bakeP95=15.60
+dist-town era=6 bakeP95=16.40
+dist-g5 era=6 bakeP95=15.40
+dist-town era=6 bakeP95=15.90
+dist-g5 era=6 bakeP95=15.90
+dist-town era=6 bakeP95=17.40
+dist-g5 era=10 bakeP95=15.10
+dist-town era=10 bakeP95=18.30
+dist-g5 era=10 bakeP95=15.00
+dist-town era=10 bakeP95=18.30
+dist-g5 era=10 bakeP95=15.10
+dist-town era=10 bakeP95=20.00

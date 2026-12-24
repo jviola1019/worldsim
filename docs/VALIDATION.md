@@ -2927,3 +2927,143 @@ click by the test on a slow page; that is not proven.
 - Volcanoes, building sites outside towns, camps, ruins and craters still use the old, larger pixel size up close.
 - The mid budget was not re-measured (STATUS 19), and no real phone was used (STATUS 21).
 - Town structure is the next update (STATUS 26).
+
+## §R11 Town plan (2026-12-23 to 12-24)
+
+Spec `docs/superpowers/specs/2026-12-23-town-plan-design.md`, plan `docs/superpowers/plans/2026-12-23-town-plan.md`. Branch
+`r11-town-plan`, from the live `7c1ad09`. What the owner asked for, line by line, and where each point stands:
+`docs/handoff/OWNER-REQUESTS.md`. Data: `docs/data/round11/art/town/`.
+
+**The question.** "Why does it also look like from those images cities are still built with no realistic road, building/yardage
+structure, etc? Downtowns should be structured similarly to real life." The cause was double: every city block was the same
+square with the same lane on every side, and the simulation put factories next to the centre.
+
+**The answers.** Town plan: "Do what is recommended; verify each city has a random but realistic layout as well." Factories:
+"Yes, at the edge (Recommended)".
+
+### Drawing only (histories unchanged up to `13fb812`)
+
+- Every town has its own street plan (`townPlan.ts`): old, main-street, ring or grid, turned to follow the shore or the slope, with
+  a centre, an inner and an outer zone. Homes and shops close up in the centre; the outskirts have gardens and vegetable plots.
+- After the first pictures the owner asked "Why did the streets go back to being square". They were right: 8 to 15 % of the blocks
+  still had a street on all four sides in eras 6 and 10. Each quarter now has side streets of its own and lanes one way only: 3 %.
+  Live it is 14 to 21 % in those eras (`squares.txt`).
+- Farms are crop fields with a farmhouse on about one tile in four. Quarries side by side are one open pit. Mines, lumber camps,
+  pastures and farmhouses each stand on their own spot of the tile. In one era-10 world 445 quarries had been the same drawing on
+  the same spot, some of them on a road.
+- "Vehicles are incorrectly sized": up close, one vehicle pixel is now one house pixel, so a car fits its street.
+- Every darker water fades into the lighter one, deep sea included. A nation's border is no longer drawn along the open sea.
+- Building sites, ruins, craters, the volcano, airports, air bases and spaceports now have the house's pixel size up close. The last
+  three had close drawings since the art plan that were never shown; they were redrawn and connected. Camps needed nothing: in a
+  town they are drawn as huts.
+
+### Factories at the edge (ENGINE_VERSION 0.5.0, `5d7d4e8`; changes histories)
+
+`placementScore` now sends works (industry, mines excepted) to the edge of the town, keeps them off the best soil
+(`worksSoilCost`) and lets fields give way. State hash `ec2e2b93fd325e74 / ee21b716b2bfd58c / c280a99f60ec9182` (0.4.0:
+`acd2924caba1e00a / 33112eb57fcb1004 / 46ab418b0085daf6`). Old saves load; their factories stay where they are.
+
+Rules written before the runs: `docs/data/round11/art/town/balance/README.md`. Paired comparison, 24 worlds per start era on both
+versions (192 runs; `balance/compare.txt`), change per world with a 95 % interval:
+
+| Start era, years | Industry in the inner third | Works in the outer half | Population | Output (GDP) | Food deaths per 1,000 person-years | Living standard |
+|---|---|---|---|---|---|---|
+| 1, 300 | 11.3 → 5.38 % | 8.71 → 34.1 % | +1.2 % [−2.2, +4.7] | −3.5 % [−9.0, +2.4] | +0.08 [−0.02, +0.18] | **−1.8 % [−3.5, −0.1]** |
+| 3, 150 | 7.66 → 6.88 % | 21.6 → 34.7 % | −3.2 % [−9.4, +3.4] | −2.5 % [−8.2, +3.7] | +0.14 [−0.38, +0.67] | +0.7 % [−0.6, +1.9] |
+| 6, 100 | 9.94 → 6.13 % | 16.2 → 26.3 % | +2.4 % [−1.3, +6.3] | +2.7 % [−8.3, +15.1] | −0.02 [−0.50, +0.47] | −0.1 % [−4.9, +5.1] |
+| 10, 50 | 32.6 → 3.58 % | 9.67 → 66.5 % | −1.3 % [−5.8, +3.4] | **−5.3 % [−10.1, −0.2]** | −0.20 [−0.67, +0.27] | −2.2 % [−4.5, +0.1] |
+
+- The factories moved, most of all in modern towns. No population loss was shown, so the rule that would have stopped the change
+  (a shown loss of more than 5 %) did not apply.
+- **Two of the sixteen comparisons are worse**: output at start era 10 and the living standard at start era 1. The other fourteen
+  show no change; that is not proof of none (the intervals reach −10 % for output). With sixteen comparisons at 95 %, about one
+  false alarm is expected; both are reported as they are.
+- "A nation below half its start population at year 20" went 0 → 0 worlds at eras 3, 6 and 10. At era 1 no nation exists at the
+  start, so that line measures nothing there.
+
+### Every city different and realistic: the street check
+
+`scripts/town-audit.ts` on nine worlds grown for 40 years on 0.5.0 (three seeds, start eras 3, 6 and 10; 436 towns of eight blocks
+or more), `town-audit-0.5.0.txt`:
+
+- No two towns have the same streets; two towns share 24.6 to 32.8 % of them on average (the line is under 60). No dead ends.
+  A main street reaches the town hall in all 436.
+- **Two lines do not pass everywhere.** Connected streets: 93.4 % and 94.0 % in two of the three era-10 worlds (the line is 95).
+  Water and mountains cut most of the rest off. "More street per block in the centre than in the outskirts": 231 of 243 larger towns; the
+  12 others have few outer blocks (1 to 17), along a main street. The averages of the zones are in the right order in every world.
+  The lines were not changed to make them pass.
+
+### The other balance rules of 0.5.0
+
+The rules that 0.4.0 had to pass, on 0.5.0 (`docs/data/round11/art/town/balance/`, results at the end of its README):
+
+| Rule | 0.4.0 | 0.5.0 | |
+|---|---|---|---|
+| Building condition, era 7, 24 worlds × 150 years: worlds where funded cities fall below Fair (B5) | 0 | 0 | PASS |
+| Famine, 12 worlds × 50 years: what the worst nation keeps of its people at year 20 (0.5 or more) | 0.715 | 0.684 | PASS |
+| Game modes, 12 seeds: largest drop of a promise (under 0.25) | – | 0.17: two rival nations in space, 8 → 6 of 12 | PASS |
+
+The other modes: late industrial era 9 → 8, sea trade route 9 → 12 and 11 → 11, space station 10 → 12, all of 12; the rest stayed.
+B1 (rushed buildings collapse more often) went from 0.85 to 7.07 times and now passes, on 20 collapses; that is too few to call it solved.
+
+### Seven unit tests failed on 0.5.0, and what they turned out to be
+
+The first full run on 0.5.0 failed 7 of 2,088 tests on their assertions, not on time. Each was measured on more worlds, on the live
+0.4.0 and on 0.5.0 (`docs/data/round11/art/town/gate/seven-tests/`). None is a fault of 0.5.0; each had hung on one world:
+
+| Test | What the measurement showed | Now |
+|---|---|---|
+| Guild hall (2 tests), lighthouse | The test ran the month twice on one world, and a month hunts herds and wears down wild land, so the second month began in another world | Two copies of the world; the result must be equal |
+| Exchange and inflation | The gap settles at 0.0001 or 0.0008 in both versions (4 of 8 worlds on 0.4.0 failed the old line of 0.0005). The fault it is for gives 0.010 to 0.016 | Line 0.002 |
+| Nuclear winter cuts crops | Food per worker fell in all 16 worlds, to 0.68 to 0.93 | Mean of three worlds, the same line of 0.92 |
+| A short town has no farm land left | The site search adds luck, and on poor land luck decides: 8 cases in 16 worlds on 0.4.0, 7 on 0.5.0 | Judged without luck; replaces a list of known worlds |
+| Warmed worlds emit less with clean power | **The claim was no longer true on 0.4.0 either** (9 of 10 worlds) | See below |
+
+**Clean power saves less than this document said.** Round 10 found "all 6 probed worlds emit 5–38% less" over three years. On 32
+worlds per version, emissions are 2.0 % lower on 0.4.0 [−1.8, 5.7] and 2.4 % lower on 0.5.0 [0.5, 4.3], in 23 and 28 of 32 worlds.
+The two versions do not differ (−0.4 % [−4.2, +3.6]). The test now checks what the rules do in every world (fewer fossil plants, more sun
+and wind, less coal for the same steel). Why the saving shrank since round 10 is not known (STATUS 27).
+
+### Drawing cost
+
+p95 of one map chunk (`gate/bake.txt`), Chromium with a software GPU, 24 px a tile, three alternating runs, one desktop. The two versions
+grow different worlds, so this is the cost of a typical town on each, not of the same one:
+
+| Start era | Live 0.4.0 | 0.5.0 |
+|---|---|---|
+| 6 | 15.6 ms (15.4 to 15.9) | 16.4 ms (15.9 to 17.4) |
+| 10 | 15.1 ms (15.0 to 15.1) | **18.3 ms (18.3 to 20.0)** |
+
+A chunk in a modern town takes about a fifth longer to draw. It is drawn once, when it comes into view or changes.
+
+Frames on the same desktop with its real GPU (WebGL, quality Low, a Large world in era 10, two alternating runs, `gate/tier-bench.txt`):
+
+| Zoom | Frame p95, live → 0.5.0 | Drawing work p95, live → 0.5.0 |
+|---|---|---|
+| Far | 16.8 → 16.7 to 16.8 ms | 3.1 to 3.7 → 3.2 to 3.3 ms |
+| Mid | 16.8 → 16.7 to 16.8 ms | 12.1 to 12.7 → **14.5 to 15.7 ms** |
+| Close | 16.7 to 16.8 → 16.8 ms | 7.7 to 10.1 → 10.1 to 10.7 ms |
+
+It holds 59 frames a second at every zoom, as before, but the mid zoom has less room left under 16.7 ms: about 1 to 2 ms where it had 4. The
+longest single frame was 100 to 150 ms against 67 to 117. A slower computer or a phone may notice; neither was measured.
+
+### Gate
+
+Source of `0c9773c`, tests of `f1c9a0a`, 2026-12-24, one Windows desktop. Files: `docs/data/round11/art/town/gate/`. Emulated phones, not
+real devices.
+
+| Check | Result | File |
+|---|---|---|
+| Unit tests, four shards | 167 files: 2,089 passed, 1 expected fail (first run: 7 failed, see above) | `unit-1.txt` to `unit-4.txt`; `first-run/` |
+| Type check and build | exit 0 | `build.txt` |
+| State hash | `ec2e2b93fd325e74 / ee21b716b2bfd58c / c280a99f60ec9182`, as recorded for 0.5.0 | `state-hash.txt` |
+| Browser tests | 182/182 on Chromium and on WebKit, first try | `e2e-{chromium,webkit}-{a,b,c}.txt` |
+| Accessibility (axe-core) | 88/88 on both, first try | `a11y-{chromium,webkit}.txt` |
+| WebGL against Canvas | at most 0.320 % of pixels differ (limit 0.5 %), 4 of 4 views | `gl-diff.txt` |
+| Six emulated devices | 6/6 | `viewports.txt` |
+
+### Not done
+
+- Rivers up close are flat blue bars with blunt ends in places (seen on `eight-towns-0.5.0.png`). The live version draws them the same way.
+- The two street lines that do not pass everywhere (above).
+- The mid budget was not re-measured on a quiet machine (STATUS 19), and no real phone was used (STATUS 21).

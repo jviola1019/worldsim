@@ -1,0 +1,27 @@
+
+ RUN  v5.1.2 .
+
+ ❯ tests/integration/war-nuclear.test.ts (4 tests | 1 failed) 696ms
+   ❯ nuclear exchange (1)
+     × kills people recorded in the ledger (war), lofts soot, cools the world and cuts crop yields 520ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/integration/war-nuclear.test.ts > nuclear exchange > kills people recorded in the ledger (war), lofts soot, cools the world and cuts crop yields
+AssertionError: expected 24.137910465385637 to be less than 23.819646829071274
+ ❯ tests/integration/war-nuclear.test.ts:98:26
+     96|     };
+     97|     expect(far(B).length).toBeGreaterThan(0);
+     98|     expect(perWorker(B)).toBeLessThan(perWorker(A) * 0.92);
+       |                          ^
+     99|   }, 60000);
+    100| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 41 passed (42)
+      Tests  1 failed | 393 passed (394)
+   Start at  03:55:29
+   Duration  251.97s (tests 85%, import 14%)
+

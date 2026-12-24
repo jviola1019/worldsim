@@ -1,0 +1,71 @@
+
+ RUN  v5.1.2 .
+
+ ❯ tests/civilizations/round8.test.ts (12 tests | 1 failed) 85732ms
+   ❯ F3 climate mitigation: emissions and the feedback store (3)
+     × warmed worlds emit less over 3 years with electric steel and clean power than without (counterfactual, 3 twin worlds) 3298ms
+ ❯ tests/economy/guildExchange.test.ts (9 tests | 3 failed) 9982ms
+   ❯ a guild hall lifts workshop and smithy output in its own city (3)
+     × a workshop city with a guild hall makes guildHallCrafts (20%) more goods than the same city without 1746ms
+     × a guild hall in another city does not lift this city's workshop 920ms
+   ❯ an exchange does not distort the growth and credit rules (2)
+     × an exchange nation and its identical twin without one have the same inflation and credit direction 1235ms
+(node:34784) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/economy/guildExchange.test.ts > a guild hall lifts workshop and smithy output in its own city > a workshop city with a guild hall makes guildHallCrafts (20%) more goods than the same city without
+AssertionError: expected 1.1998697560356433 to be close to 1.2, received difference is 0.00013024396435667995, but expected 5e-7
+ ❯ tests/economy/guildExchange.test.ts:54:26
+     52|     const hall = monthOutput(sim, s, civ, [Good.GOODS]);
+     53|     expect(plain).toBeGreaterThan(0);
+     54|     expect(hall / plain).toBeCloseTo(1 + BALANCE.guildHallCrafts, 6);
+       |                          ^
+     55|   });
+     56|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  tests/economy/guildExchange.test.ts > a guild hall lifts workshop and smithy output in its own city > a guild hall in another city does not lift this city's workshop
+AssertionError: expected 7799.214698813312 to be close to 7821.383040526848, received difference is 22.168341713536392, but expected 5e-7
+ ❯ tests/economy/guildExchange.test.ts:76:52
+     74|     monthOutput(sim, s, civ, [Good.GOODS]);
+     75|     const plain = monthOutput(sim, s, civ, [Good.GOODS]);
+     76|     expect(monthOutput(sim, s, civ, [Good.GOODS])).toBeCloseTo(plain, …
+       |                                                    ^
+     77|     const other = [...civ.settlements].map((id) => sim.w.settlements.g…
+     78|     expect(other).toBeDefined();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  tests/economy/guildExchange.test.ts > an exchange does not distort the growth and credit rules > an exchange nation and its identical twin without one have the same inflation and credit direction
+AssertionError: expected 0.03274048101026175 to be close to 0.031970983029187536, received difference is 0.0007694979810742159, but expected 0.0005
+ ❯ tests/economy/guildExchange.test.ts:229:25
+    227|     const p = steadyRun(plain.sim, plain.civ);
+    228|     const e = steadyRun(ex.sim, ex.civ);
+    229|     expect(e.inflation).toBeCloseTo(p.inflation, 3);
+       |                         ^
+    230|     expect(Math.sign(e.creditDelta)).toBe(Math.sign(p.creditDelta));
+    231|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  tests/civilizations/round8.test.ts > F3 climate mitigation: emissions and the feedback store > warmed worlds emit less over 3 years with electric steel and clean power than without (counterfactual, 3 twin worlds)
+AssertionError: r8-emit: expected 2594002.152704675 to be less than 2278364.9564545085
+ ❯ tests/civilizations/round8.test.ts:135:23
+    133|         Object.assign(BALANCE, { steelGreenStrict: keep.s, steelGreenB…
+    134|       }
+    135|       expect(a, seed).toBeLessThan(b);
+       |                       ^
+    136|     }
+    137|   }, 300000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  2 failed | 39 passed (41)
+      Tests  4 failed | 612 passed (616)
+   Start at  04:07:42
+   Duration  447.15s (tests 97%, import 3%)
+

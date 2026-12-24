@@ -1,0 +1,51 @@
+
+ RUN  v5.1.2 .
+
+ ❯ tests/sim/developedFood.test.ts (10 tests | 1 failed) 15912ms
+   ❯ a developed nation can feed its people at the start (2)
+     × a town short of its reserve target (townFoodTarget) after the cap is short only because its labour or its land is used up 808ms
+ ❯ tests/economy/lighthouseMint.test.ts (9 tests | 1 failed) 9707ms
+   ❯ the lighthouse reaches the fishery through the settlement economy (1)
+     × a city with a lighthouse gets lighthouseFishery more fish a month than the same city without (everything else equal) 952ms
+(node:42892) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/sim/developedFood.test.ts > a developed nation can feed its people at the start > a town short of its reserve target (townFoodTarget) after the cap is short only because its labour or its land is used up
+AssertionError: civ 1 era 7 fam-b town 1: short with farms 64 and free land: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/sim/developedFood.test.ts:74:153
+     72|           const labourCapped = getSites(sim, s).farms >= staffableFarm…
+     73|           const landCapped = findSite(sim, s, BUILDINGS[B.FARM]) === n…
+     74|           expect(labourCapped || landCapped, `civ ${civ.id} era ${era}…
+       |                                                                                                                                                         ^
+     75|         }
+     76|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/economy/lighthouseMint.test.ts > the lighthouse reaches the fishery through the settlement economy > a city with a lighthouse gets lighthouseFishery more fish a month than the same city without (everything else equal)
+AssertionError: expected 5.610398980140417 to be close to 5.61064705882353, received difference is 0.0002480786831133841, but expected 5e-7
+ ❯ tests/economy/lighthouseMint.test.ts:127:25
+    125|     const fishMonth = getSites(sim, s).fishPot * BALANCE.fisheryYield …
+    126|     expect(fishMonth).toBeGreaterThan(0);
+    127|     expect(lit - plain).toBeCloseTo(BALANCE.lighthouseFishery * fishMo…
+       |                         ^
+    128|   });
+    129| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 40 passed (42)
+      Tests  2 failed | 610 passed (612)
+   Start at  04:02:50
+   Duration  286.91s (tests 96%, import 3%)
+
