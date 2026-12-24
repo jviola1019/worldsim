@@ -1,21 +1,21 @@
 {
  "generated": "2026-12-24",
  "totals": {
-  "srcFiles": 209,
-  "srcLines": 55085,
-  "testFiles": 168,
-  "testCases": 1434
+  "srcFiles": 210,
+  "srcLines": 55169,
+  "testFiles": 169,
+  "testCases": 1439
  },
  "folders": [
   {
    "name": "rendering",
-   "files": 84,
-   "lines": 28023,
+   "files": 85,
+   "lines": 28107,
    "deps": {
-    "world": 30,
+    "world": 31,
     "civilizations": 23,
     "sim": 32,
-    "core": 21,
+    "core": 22,
     "population": 1,
     "powers": 1,
     "ecology": 2,
@@ -941,6 +941,12 @@
    "about": "Sprite atlas: rasterizes every palette-keyed sprite into canvases once at startup, with lazily created team-colored variants (T/U/V keys replaced by a civilization's colors)."
   },
   {
+   "path": "src/rendering/borders.ts",
+   "folder": "rendering",
+   "lines": 51,
+   "about": "Nation borders up close (owner, 2026-12-24): a solid line of three house pixels in the nation's colour with one dark pixel on each side, on the nation's own land."
+  },
+  {
    "path": "src/rendering/camera.ts",
    "folder": "rendering",
    "lines": 70,
@@ -1105,7 +1111,7 @@
   {
    "path": "src/rendering/layers/overlay.ts",
    "folder": "rendering",
-   "lines": 73,
+   "lines": 94,
    "about": "Round 11 Foundations, the renderer split: the map overlay (its canvas refreshed every 0.4 s) and the trade routes."
   },
   {
@@ -1159,7 +1165,7 @@
   {
    "path": "src/rendering/overlays.ts",
    "folder": "rendering",
-   "lines": 255,
+   "lines": 265,
    "about": "Map overlay modes. Every color is computed from live simulation state."
   },
   {
@@ -1207,7 +1213,7 @@
   {
    "path": "src/rendering/pixelCache.ts",
    "folder": "rendering",
-   "lines": 144,
+   "lines": 146,
    "about": "Round 7: WorldBox-style pixel caching."
   },
   {
@@ -2000,6 +2006,11 @@
    "path": "tests/rendering/backend.test.ts",
    "cases": 4,
    "about": ""
+  },
+  {
+   "path": "tests/rendering/borders.test.ts",
+   "cases": 5,
+   "about": "Nation borders up close (owner, 2026-12-24: \"Thinner with dark edge\"): one house pixel of dark, three of the nation's colour, one of dark, inside the nation's own land."
   },
   {
    "path": "tests/rendering/boundary.test.ts",

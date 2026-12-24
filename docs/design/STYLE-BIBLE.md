@@ -123,7 +123,7 @@ the size of a house pixel.
 - People, animals, armies and vehicles are at most half their old size (`HOUSE_SCALE`), and exactly one house pixel at the
   closest zoom. The god hand keeps its size: it is a pointer, not a thing in the world.
 - Still at the old, larger pixel size: volcanoes, building sites outside towns, camps, ruins and craters.
-- The nation tint is 13 % in the close view and 33 % at mid and far; borders stay solid at every zoom.
+- The nation tint is 13 % in the close view and 33 % at mid and far; borders stay solid at every zoom, and up close they are thin (see Nation borders).
 
 **Blending between terrains** (style pass 1b-T, owner request 2026-12-17). A border dithers toward the ramp of the
 terrain across it, and never toward a generic target:
@@ -156,6 +156,8 @@ terrain across it, and never toward a generic target:
   the water it carries, and opens into the sea or a lake without a seam. The same course is drawn at medium zoom. Nothing stands in
   the water except a town's main building; streets cross on bridges (timber on dirt streets, stone otherwise).
 - **Nation borders** are solid lines between nations and against free land, never along the open sea: the coast is the border.
+  Up close (owner 2026-12-24, "Thinner with dark edge"; `borders.ts`) a line is three house pixels in the nation's colour with one pixel
+  of the outline colour on each side, on the nation's own land, unbroken round every bend. At mid and far zoom it is a quarter of a tile wide.
 - Every blended colour comes from a ramp. The dither is `hash3`, so the bake is deterministic. Blending is baked into
   the cached chunks, so it costs nothing per frame.
 
