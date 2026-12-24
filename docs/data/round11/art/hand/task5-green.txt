@@ -1,0 +1,42 @@
+﻿
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/palette.test.ts (26 tests | 1 failed) 137ms
+   ❯ material ramps (style bible) (7)
+     × every fx.* sprite rasterizes byte-identical to base (sha256 of rasterizeSprite data) 40ms
+node.exe : 
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/palette.test.ts > material ramps (style bible) > every fx.* sprite rasterizes byte-identical to 
+base (sha256 of rasterizeSprite data)
+AssertionError: fx.hand.carry: expected '036ba657578c39e80f337bf3aa2e6fd807263…' to be 
+'827a6e0c36bf13f0be295fe24077c7c47a4a7…' // Object.is equality
+
+Expected: "827a6e0c36bf13f0be295fe24077c7c47a4a717cb3090f0f7a33027eede94d06"
+Received: "036ba657578c39e80f337bf3aa2e6fd807263a8be90af2312ab831bf56704814"
+
+ ❯ tests/rendering/palette.test.ts:163:84
+    161|     for (const id of ids) {
+    162|       const img = rasterizeSprite(ALL_SPRITES[id]);
+    163|       expect(createHash('sha256').update(Buffer.from(img.data)).digest…
+       |                                                                                    ^
+    164|     }
+    165|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 49 passed (50)
+      Tests  1 failed | 877 passed (878)
+   Start at  18:32:49
+   Duration  71.89s (tests 85%, import 13%, transform 2%)
+
+    Isolate  50 workers spawned · ~534ms startup each (spawn + environment, per file)
+             at least ~3.92s faster with isolate: false — reuses workers across files instead of one per file
+

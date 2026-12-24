@@ -2,15 +2,15 @@
  "generated": "2026-12-23",
  "totals": {
   "srcFiles": 204,
-  "srcLines": 53409,
+  "srcLines": 53423,
   "testFiles": 155,
-  "testCases": 1321
+  "testCases": 1323
  },
  "folders": [
   {
    "name": "rendering",
    "files": 79,
-   "lines": 26366,
+   "lines": 26380,
    "deps": {
     "world": 23,
     "civilizations": 19,
@@ -847,7 +847,7 @@
   {
    "path": "src/rendering/art/hand.ts",
    "folder": "rendering",
-   "lines": 252,
+   "lines": 266,
    "about": "The god hand's pixel sprites (owner request 2026-12-18): one set per pose, drawn in our own style."
   },
   {
@@ -2068,7 +2068,7 @@
   },
   {
    "path": "tests/rendering/hand.test.ts",
-   "cases": 21,
+   "cases": 22,
    "about": "Round 10 addendum: a pixel hand drops placed people and animals onto the map."
   },
   {
@@ -2078,7 +2078,7 @@
   },
   {
    "path": "tests/rendering/hoverHand.test.ts",
-   "cases": 20,
+   "cases": 21,
    "about": "God hand, task 2: the hover hand for every tool."
   },
   {

@@ -2720,7 +2720,7 @@ folder). It is now a registry entry (`HAND_GRAB`, `c2116f0`).
 **In-game sheets** (`tools/hand-capture.mjs`, emulated desktop, log `docs/data/round11/art/hand/gate/hand-capture.txt`):
 `docs/images/art/hand/ingame-hover-mid.png` and `ingame-hover-close.png` (each pose on grass, sand, water and snow),
 `ingame-drop.png` and `ingame-grab.png` (frame strips), `ingame-drop-reduced.png` and `ingame-grab-reduced.png` (stills).
-There is no hover sheet over a city. The older `hover-open-humans.png` and `hover-open-inspect.png` show an earlier version
+The close hover sheet includes a city column. The older `hover-open-humans.png` and `hover-open-inspect.png` show an earlier version
 of the art.
 
 ### Cost, hand on against hand off
@@ -2819,7 +2819,31 @@ working notes had labelled them with larger models by mistake. The review above 
   beside it, now allow an effect to end but not to change or appear.
 - After both fixes the 109-check part passed on Chromium and WebKit (`final4-e2e-{chromium,webkit}-b.txt`).
 
+### Fist and pointing finger (owner, 2026-12-23: "Fix both"; town repair: "Keep it as it is")
+
+The owner looked at the in-game sheets and chose to fix both weak spots. Drawing only.
+
+- **Closed fist** (`src/rendering/art/hand.ts`): four curled fingers side by side with gaps, the thumb folded across the first
+  two, no bundle of cloth below the sleeve. The half-open hand between fist and open hand was redrawn to match.
+- **Pointing finger** (`src/rendering/layers/marks.ts`): when idle it only bobs. The bent frame is now used for a real press only.
+- Both tests failed first (`docs/data/round11/art/hand/task5-red.txt`: 2 failed, 41 passed). The two sprite pins in
+  `palette.test.ts` changed on purpose (`fx.hand.carry`, `fx.hand.opening`).
+- New sheets: `docs/images/art/hand/fist2-drop.png` and `fist2-grab.png`. The `ingame-*` sheets show the hand before this fix.
+
+| Check (files `docs/data/round11/art/hand/task5-*`) | Result |
+|---|---|
+| Unit tests | 155 files, **1,973 passed, 1 expected fail**, one run of 1,168 s (`full-vitest.txt`) |
+| Build | exit 0 (`build.txt`) |
+| State hash | unchanged: acd2924caba1e00a / 33112eb57fcb1004 / 46ab418b0085daf6 (`state-hash.txt`) |
+| E2E, Chromium and WebKit | 182/182 on each browser in three parts, 41 + 109 + 32 (`e2e-{chromium,webkit}-{a,b,c}.txt`) |
+
+**CI after the test fixes were merged (`e79c5d5`).** `round11` (51463991848) and the epoch branch (51463992620) passed. `main`
+(51463992113) failed one WebKit check of 182: "the frame stats keep publishing" saw no change of `data-frame-p95` in 1.5 s.
+The rerun of the same commit passed. The page writes a stat only when its value changes, and p95 can stay the same for a while. A 30 s WebKit probe on a
+busy machine (5.5 fps) saw 21 publishes but only 5 changes of p95, with up to 7.6 s between changes and up to 2.7 s between publishes
+(`task5-stats-probe.mjs`, `task5-stats-probe-webkit.txt`). The check now watches all five stats and waits up to 5 s for a
+publish after the restore. The CI failure itself was not reproduced.
+
 ### Not done
 - No real phone or tablet; touch behaviour is tested by script only.
-- The owner has not judged the final sheets. The closed fist reads a little like a jar.
-- The pointing finger's idle flex (every 4 s) can look like a press.
+- The owner has not judged the redrawn fist yet.

@@ -146,35 +146,49 @@ function art(rows: string[]): Parts {
 
 const SLEEVE_ROWS = [grid([5, '|||||||']), grid([5, '|||||||']), grid([5, '|||||||'])];
 
-/** Closed fist, holding: knuckle bumps along the top, curled finger seams, the thumb across the front, the carried bundle below. */
+/**
+ * Closed fist (redrawn 2026-12-23: the owner agreed the first one read as a jar): the back of the hand, four fingers curled
+ * side by side, and the thumb folded across the first two. A row more sleeve, so the fist closes near the open hand's fingertips.
+ */
 function carry(): Parts {
   return art([
     ...SLEEVE_ROWS,
-    grid([6, 'xxxxx']),
-    grid([4, 'xxxxxxxxx']),
-    grid([3, 'xcxxxcxxxcx']),
-    grid([3, 'xxxxxxxxxxx']),
-    grid([3, 'xcxxxxxxxcx']),
-    grid([3, 'xxxxxxxxxxx']),
-    grid([3, 'xxxcxxxcxxx']),
-    grid([3, 'ggggggggggg']),
-    grid([2, 'xxxxxxxxxxxxx']),
-    grid([3, 'xxxxxxxxxxxx']),
+    SLEEVE_ROWS[0],
+    grid([5, 'xxxxxxx']),
     grid([4, 'xxxxxxxxxx']),
-    grid([4, '|||||||||']),
-    grid([4, '|||||||||']),
-    grid([4, '|||||||||']),
+    grid([3, 'xxxxxxxxxxxx']),
+    grid([2, 'xxxxxxxxxxxxxx']),
+    grid([2, 'xxxgxxgxxgxxxx']), // the curled fingers, an outline cell between them
+    grid([2, 'xxxgxxgxxgxxxx']),
+    grid([2, 'xxxgxxgxxgxxxx']),
+    grid([1, 'xggggggxxxgxxxx']), // the thumb's top edge
+    grid([1, 'xxxxxxxgxxgxxxx']),
+    grid([1, 'xxxxxxxgxxgxxxx']),
+    grid([2, 'xxxxxxgxxgxxx']),
+    grid([3, 'xxxxx'], [9, 'xx'], [12, 'xx']),
+    grid(),
   ]);
 }
 
-/** Half open: fingers begin to part from the fist (the drop's opening frame). */
+/** Half open: the thumb is off the fingers, which are still curled, in the open hand's columns (the drop's opening frame). */
 function halfOpen(): Parts {
-  return {
-    cloth: SLEEVE,
-    skin: join(WRIST, box([4, 4, 14, 9]), box([3, 10, 4, 14]), box([5, 10, 6, 15]), box([8, 10, 9, 16]), box([11, 10, 12, 15]), box([14, 10, 14, 13])),
-    gaps: join(box([7, 10, 7, 15]), box([10, 10, 10, 15])),
-    tips: join(box([5, 15, 6, 15]), box([8, 16, 9, 16]), box([11, 15, 12, 15])),
-  };
+  return art([
+    ...SLEEVE_ROWS,
+    SLEEVE_ROWS[0],
+    grid([5, 'xxxxxxx']),
+    grid([4, 'xxxxxxxxxx']),
+    grid([3, 'xxxxxxxxxxxxx']),
+    grid([2, 'xxxxxxxxxxxxxxx']),
+    grid([1, 'xxxxxxxxxxxxxxxx']),
+    grid([1, 'xxxgxxxxxxxxxxxx']),
+    grid([1, 'xxxgxxgxxgxxgxxx']),
+    grid([1, 'xxxgxxgxxgxxgxxx']),
+    grid([1, 'xxxgxxgxxgxxgxxx']),
+    grid([2, 'xxgxxgxxgxxgxxx']),
+    grid([4, 'gxxgxxgxxgxxx']),
+    grid([5, 'xx'], [8, 'xx'], [11, 'xx'], [14, 'xx']),
+    grid(),
+  ]);
 }
 
 /**

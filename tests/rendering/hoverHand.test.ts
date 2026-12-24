@@ -167,6 +167,14 @@ describe('hover hand drawing', () => {
     expect(frameAt(4.1)).toBe(1);
   });
 
+  it('an idle pointing finger only bobs: its frame 1 is the press, so the flex never shows it (owner, 2026-12-23)', () => {
+    const h = harness();
+    h.layer.hand = { x: 4, y: 4, visible: true, label: '', pose: 'point', ring: 0.6 };
+    for (let t = 0; t < 8; t += 0.05) h.drawHand(h.view(t));
+    expect(new Set(h.draws.map((d) => d[3]))).toEqual(new Set([0]));
+    expect(new Set(h.draws.map((d) => d[2])).size).toBeGreaterThan(1); // it still bobs
+  });
+
   it('reduced motion holds frame 0 and no bob', () => {
     const h = harness();
     h.layer.hand = { x: 4, y: 4, visible: true, label: '', pose: 'open', ring: 0.6 };

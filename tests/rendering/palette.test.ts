@@ -125,9 +125,9 @@ describe('material ramps (style bible)', () => {
       'fx.flood': 'f8da51746e12e9be8f74ee22c36957f6b7b768de21a1dacdcab4278bb9759f6e',
       'fx.foam': 'e2817ccbf7e1fba7b5c7dd59a0d01816428b7a43194956f9b68d0e55b5b1d0de',
       'fx.hand': 'a0ce4e1bb6b1db4ec9ce83c2b572fdb9a7d05d8c206ac7a716f0fa53e7ea277e', // alias of fx.hand.open (god hand, 2026-12-18; re-baselined fix round 1: linen sleeve)
-      'fx.hand.carry': '827a6e0c36bf13f0be295fe24077c7c47a4a717cb3090f0f7a33027eede94d06',
+      'fx.hand.carry': '036ba657578c39e80f337bf3aa2e6fd807263a8be90af2312ab831bf56704814', // re-baselined 2026-12-23: the fist redrawn (owner)
       'fx.hand.open': 'a0ce4e1bb6b1db4ec9ce83c2b572fdb9a7d05d8c206ac7a716f0fa53e7ea277e',
-      'fx.hand.opening': '840d5039ec0538763eb62aa70a3221d1c81457664d66308b4bad3afc5b1be113',
+      'fx.hand.opening': '7515a7b175c0764a8255ba2e151eab8721379c771b53954d43030900e337fdb4', // re-baselined 2026-12-23: the fist redrawn (owner)
       'fx.hand.palm': '2c3fdb767364f4ae7c9e738da09f0a377e8736afa799f262337eb88152846eec',
       'fx.hand.point': '2dcb6baec57ac105394fadead19974f30f4efb16aa47cf05ea2245425d63b830',
       'fx.heal': '63031e96eb3e369419d314a39d37192a62ea87e53b8bde49fd79f0f282406e60',

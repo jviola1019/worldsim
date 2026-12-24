@@ -1,0 +1,81 @@
+﻿
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/hand.test.ts (22 tests | 1 failed) 819ms
+   ❯ god hand fix round 1 (task 1 review) (5)
+     × the closed fist reads as a fist: four curled fingers side by side, and no cloth below the sleeve (owner, 2026-12-23) 14ms
+ ❯ tests/rendering/hoverHand.test.ts (21 tests | 1 failed) 1836ms
+   ❯ hover hand drawing (8)
+     × an idle pointing finger only bobs: its frame 1 is the press, so the flex never shows it (owner, 2026-12-23) 14ms
+node.exe : 
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/hand.test.ts > god hand fix round 1 (task 1 review) > the closed fist reads as a fist: four 
+curled fingers side by side, and no cloth below the sleeve (owner, 2026-12-23)
+AssertionError: expected [ 'ɯ', 'ɮ', 'ɮ', 'ɮ', 'ɮ', 'ɮ', …(8) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "ɯ",
++   "ɮ",
++   "ɮ",
++   "ɮ",
++   "ɮ",
++   "ɮ",
++   "ɭ",
++   "ɯ",
++   "ɭ",
++   "ɭ",
++   "ɭ",
++   "ɭ",
++   "ɭ",
++   "ɭ",
++ ]
+
+ ❯ tests/rendering/hand.test.ts:153:71
+    151|     const skin = new Set<string>([...HAND_MATERIALS.skin.ramp, ...HAND…
+    152|     const firstSkin = f.findIndex((r) => r.some((c) => skin.has(c)));
+    153|     expect(f.slice(firstSkin + 1).flat().filter((c) => cloth.has(c))).…
+       |                                                                       ^
+    154|     // a finger is a run of skin between outline cells; the thumb may …
+    155|     const runs = (r: string[]) => r.map((c) => (skin.has(c) ? 's' : ' …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/rendering/hoverHand.test.ts > hover hand drawing > an idle pointing finger only bobs: its frame 1 is the 
+press, so the flex never shows it (owner, 2026-12-23)
+AssertionError: expected Set{ 1, +0 } to deeply equal Set{ +0 }
+
+- Expected
++ Received
+
+  Set {
+    0,
++   1,
+  }
+
+ ❯ tests/rendering/hoverHand.test.ts:174:47
+    172|     h.layer.hand = { x: 4, y: 4, visible: true, label: '', pose: 'poin…
+    173|     for (let t = 0; t < 8; t += 0.05) h.drawHand(h.view(t));
+    174|     expect(new Set(h.draws.map((d) => d[3]))).toEqual(new Set([0]));
+       |                                               ^
+    175|     expect(new Set(h.draws.map((d) => d[2])).size).toBeGreaterThan(1);…
+    176|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 41 passed (43)
+   Start at  18:31:24
+   Duration  3.23s (tests 49%, transform 26%, import 25%, worker 1%)
+

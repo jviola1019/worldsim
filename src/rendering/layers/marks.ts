@@ -160,8 +160,8 @@ export class MarksLayer implements Layer {
 
   /**
    * Round 10 addendum, god hand task 2: the hover hand under the pointer for every tool (the game clears `visible` for touch).
-   * It bobs about 2 Hz and flexes its fingers for 0.3 s every 4 s, both from the render clock; reduced motion holds frame 0
-   * with no bob. A drop playing near the pointer is drawn instead of a second hand.
+   * It bobs about 2 Hz and flexes its fingers for 0.3 s every 4 s (a pointing finger only bobs), both from the render clock;
+   * reduced motion holds frame 0 with no bob. A drop playing near the pointer is drawn instead of a second hand.
    */
   private drawHoverHand(ctx: CanvasRenderingContext2D, view: View): void {
     const h = this.hand;
@@ -175,7 +175,7 @@ export class MarksLayer implements Layer {
     const k = unitScaleOf(view);
     const still = view.reduceMotion;
     const bob = still ? 0 : Math.round(Math.sin(4 * Math.PI * view.t)) * k; // 1 px at about 2 Hz, scaled with the hand
-    const flex = !still && view.t % 4 < 0.3 ? 1 : 0; // the finger flex: frame 1 for 0.3 s every 4 s
+    const flex = !still && h.pose !== 'point' && view.t % 4 < 0.3 ? 1 : 0; // the finger flex: frame 1 for 0.3 s every 4 s; the point's frame 1 is the press
     const X = handAnchorX(h.x);
     // a press is the point's frame 1, one row lower: at the worst bob it reaches 3 px into the tile, short of the centre (4)
     const Y = handAnchorY(h.pose, h.y, k, h.ring) + bob + (pressing ? k : 0);

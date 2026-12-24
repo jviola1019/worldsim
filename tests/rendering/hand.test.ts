@@ -145,6 +145,17 @@ describe('god hand fix round 1 (task 1 review)', () => {
     expect(problems).toEqual([]);
   });
 
+  it('the closed fist reads as a fist: four curled fingers side by side, and no cloth below the sleeve (owner, 2026-12-23)', () => {
+    const f = cellsOf(HAND_SPRITES['fx.hand.carry'].frames[0]);
+    const cloth = new Set<string>(HAND_MATERIALS.linen.ramp);
+    const skin = new Set<string>([...HAND_MATERIALS.skin.ramp, ...HAND_MATERIALS.skin.extra]);
+    const firstSkin = f.findIndex((r) => r.some((c) => skin.has(c)));
+    expect(f.slice(firstSkin + 1).flat().filter((c) => cloth.has(c))).toEqual([]);
+    // a finger is a run of skin between outline cells; the thumb may add a fifth run on the same row
+    const runs = (r: string[]) => r.map((c) => (skin.has(c) ? 's' : ' ')).join('').trim().split(/ +/).length;
+    expect(f.filter((r) => runs(r) >= 4).length).toBeGreaterThanOrEqual(3);
+  });
+
   it('finding 6: the drop draws the closed carry while descending, the opening frames as it opens, then the open hand', () => {
     const drawn: string[] = [];
     const atlas = {
