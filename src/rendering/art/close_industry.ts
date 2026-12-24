@@ -17,6 +17,7 @@
  * (literal '2'). No glass key is used: blue glass stays with the office and the tier-7 lab.
  */
 import type { SpriteSheet } from './types';
+import { canvas, plot, rowsOf, type Canvas } from './pixelDraw';
 import {
   softFaces, SHADED_MATS, type Built, type Door, type Mat, run, gable, plain, centre, fitTo, storeys, wallW, doorOf, put,
 } from './close_civic';
@@ -279,19 +280,6 @@ function station(t: number): Built {
 }
 
 
-/** Spaceport (two tiles): a lattice launch gantry with a white rocket on the pad, and a launch-control house with its door at the foot. */
-function spaceport(t: number): Built {
-  const W = 24, m = t === 7 ? IRON : CONCRETE;
-  const rocket = ['.E.', 'EWE', 'EWE', 'EWE', 'EWE', 'EWE', 'EWE', 'EnE', 'EEE'].map((r) => run(m, r));
-  const scene = centre(beside([lattice(m, 6, 16), rocket], 2), W);
-  const house = [ctrRow(run(CONCRETE, 'E'.repeat(10)), W), ...rep(ctrRow(run(CONCRETE, `E${'W'.repeat(8)}E`), W), 3)];
-  return {
-    body: [...scene, under(scene[scene.length - 1], m, CONCRETE.w), edge(CONCRETE, W), ...house, edge(CONCRETE, W)],
-    door: door(10, 3, INDUSTRY_ENTRANCE.SPACEPORT, 2, CONCRETE.o),
-  };
-}
-
-
 // ───────────────────────────── SPECIAL ─────────────────────────────
 
 /** Data centre: a grey hall of racks with lit indicator dots, roof fans and two exhaust vents. */
@@ -367,25 +355,93 @@ function silo6(): Built {
 
 
 
-/** Air base (two tiles): a Quonset hangar with an arched roof and its door in the wall, a control tower, and a ground strip. */
-function airbase(): Built {
-  const W = 48;
-  const arch = [24, 22, 20, 18, 16].map((w, i) => ctrRow(run(IRON, i === 0 ? 'E'.repeat(w) : `E${'W'.repeat(w - 2)}E`), 24));
-  const hangarWalls = storeys(IRON, 'W'.repeat(22), 24, 4);
-  const hangar = [...arch, edge(IRON, 24), ...hangarWalls];
-  const tower = [run(CONCRETE, '.EEEEE.'), run(CONCRETE, 'EɠɠɠɠɠE'), run(CONCRETE, 'EWWWWWE'), run(CONCRETE, '.EWWWE.'), ...rep(run(CONCRETE, '.EWE.'), 6), run(CONCRETE, '.EEE.')];
-  const scene = beside([hangar, tower], 6);
-  return { body: [...scene.map((r) => pad(r, W)), edge(CONCRETE, W)], door: door(9, 6, INDUSTRY_ENTRANCE.AIRBASE, 2) };
+// ───────────────────────────── the two-by-two sites: airport, air base, spaceport ─────────────────────────────
+// Seen from above and in front, as the city blocks are: the runway lies behind, the buildings stand on the near edge.
+
+const SITE_W = 58; // with the 6 px cast it fills the 64 px of two tiles
+/** Rows of pattern cells of one material, as run() reads them. */
+const cut = (m: Mat, rows: string[]): string[] => rows.map((r) => run(m, r));
+/** Paste rows onto a canvas; transparent cells leave what is there. */
+function paste(c: Canvas, rows: string[], x0: number, y0: number): void {
+  rows.forEach((r, y) => [...r].forEach((ch, x) => { if (ch !== '.') plot(c, x0 + x, y0 + y, ch); }));
+}
+/** A runway across the site's far edge with its centre line and thresholds, a grass strip with two taxiways, and the apron. */
+function airfield(H: number): Canvas {
+  const c = canvas(SITE_W, H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < SITE_W; x++) {
+    const side = x === 0 || x === SITE_W - 1, taxi = (x > 8 && x < 15) || (x > 42 && x < 49);
+    if (y <= 10) plot(c, x, y, side || y === 0 || y === 10 ? '1' : '2');
+    else if (y <= 15) plot(c, x, y, taxi ? 'Π' : side ? 'h' : 'j');
+    else plot(c, x, y, 'Π');
+  }
+  for (let x = 9; x < SITE_W - 9; x += 7) for (let k = 0; k < 4; k++) plot(c, x + k, 5, 'Ŵ');
+  for (const x of [2, SITE_W - 5]) for (const y of [2, 4, 6, 8]) for (let k = 0; k < 3; k++) plot(c, x + k, y, 'Ŵ');
+  return c;
+}
+/** An airliner from above, nose to the runway. */
+const AIRLINER = cut(SNOW, [
+  '......E......', '.....EWE.....', '.....EWE.....', '.....EWE.....', '....EEWEE....', '..EEWWWWWEE..', 'EEWWWWWWWWWEE', 'EWWEEEWEEEWWE',
+  'EEE..EWE..EEE', '.....EWE.....', '....EEWEE....', '...EWWWWWE...', '...EEEEEEE...',
+]);
+/** A fighter jet from above. */
+const JET = [
+  '....1....', '...1N1...', '...1L1...', '...1N1...', '..1NNN1..', '.1NNNNN1.', '1NNMNMNN1', '1111N1111', '...1N1...', '..1NMN1..', '..11111..',
+];
+/** A control tower: a lit cab wider than its shaft, `h` rows of shaft. Steel, so its outline stands out from the apron. */
+const controlTower = (h: number): string[] => [
+  ...cut(IRON, ['...EEE...', '.EEWWWEE.', 'EOOEOEOOE', 'EOOEOEOOE', 'EEEEEEEEE', '.EWWWWWE.', '..EEEEE..']), ...rep(run(IRON, '..EWWWE..'), h),
+];
+/** A flat roof edge in the nation's colour: lit above, shaded below. */
+const teamRoof = (o: string, W: number): string[] => [plain(o, W), bar(o, 'V'.repeat(W - 2), W), bar(o, 'T'.repeat(W - 2), W), bar(o, 'U'.repeat(W - 2), W), plain(o, W)];
+
+/** Airport: two airliners and a baggage cart on the apron, a glazed terminal along the near edge, the tower behind its right end. */
+function airport(): Built {
+  const c = airfield(60);
+  paste(c, AIRLINER, 3, 18); paste(c, AIRLINER, 20, 21);
+  paste(c, ['111111', '1oo1o1', '111111'], 35, 30);
+  paste(c, controlTower(12), 45, 18);
+  const W = SITE_W;
+  paste(c, [
+    ...teamRoof(CONCRETE.o, W), ...storeys(CONCRETE, 'Wɠɠɠ'.repeat(14), W, 6), edge(CONCRETE, W), ...storeys(CONCRETE, `${'WɠɠW'.repeat(5)}WWWWWWWWWWWWWWWW${'WɠɠW'.repeat(5)}`, W, 4), ...storeys(CONCRETE, 'W'.repeat(W - 2), W, 3), edge(CONCRETE, W),
+  ], 0, 40);
+  return { body: rowsOf(c), door: door(24, 10, INDUSTRY_ENTRANCE.AIRPORT, 5) };
 }
 
-/** Airport (two tiles): a long terminal with a glazed canopy row and a tall control tower, on a ground strip. The door is in the terminal wall. */
-function airport(): Built {
-  const W = 48;
-  const tower = [run(CONCRETE, '.EEEEE.'), run(CONCRETE, 'EɠɠɠɠɠE'), run(CONCRETE, 'EWWWWWE'), run(CONCRETE, '.EWWWE.'), ...rep(run(CONCRETE, '..EWE..'), 6), run(CONCRETE, '..EEE..')];
-  const wallRow = Array.from({ length: 32 }, (_, x) => (x >= 15 && x <= 20 ? 'W' : x % 2 === 0 ? 'W' : 'ɠ')).join('');
-  const terminal = [edge(CONCRETE, 34), CONCRETE.o + run(CONCRETE, 'W'.repeat(32)) + CONCRETE.o, ...storeys(CONCRETE, wallRow, 34, 4)];
-  const scene = beside([terminal, tower], 6).map((r) => pad(r, W));
-  return { body: [...scene, edge(CONCRETE, W)], door: door(16, 4, INDUSTRY_ENTRANCE.AIRPORT, 2) };
+/** Air base: three jets on the apron, two arched hangars on the near edge (one open, a jet inside) and the tower between them. */
+function airbase(): Built {
+  const c = airfield(56), W = SITE_W;
+  paste(c, JET, 4, 18); paste(c, JET, 16, 20); paste(c, JET, 45, 18);
+  paste(c, controlTower(24), 24, 24);
+  const arch = [...[10, 16, 20, 22].map((w, i, all) => {
+    const inner = i === 0 ? 0 : all[i - 1]; // cells under the row above are roof, the rest is its stepped edge
+    return ctrRow(run(IRON, 'E'.repeat((w - inner) / 2) + 'W'.repeat(inner) + 'E'.repeat((w - inner) / 2)), 24);
+  }), ctrRow(run(IRON, `E${'W'.repeat(22)}E`), 24), ...storeys(IRON, 'W'.repeat(22), 24, 14), edge(IRON, 24)];
+  paste(c, arch, 0, 36); paste(c, arch, W - 24, 36);
+  for (let y = 43; y < 53; y++) for (let x = W - 20; x < W - 4; x++) plot(c, x, y, '2');
+  paste(c, JET.slice(0, 9), W - 17, 44);
+  paste(c, [edge(IRON, 10)], 24, 55);
+  return { body: rowsOf(c), door: door(5, 14, INDUSTRY_ENTRANCE.AIRBASE, 9) };
+}
+
+/** Spaceport (concrete at 6, steel at 7): an assembly hall with a tall door, and a rocket beside its red gantry on a launch pad. */
+function spaceport(t: number): Built {
+  const W = SITE_W, H = 66, c = canvas(W, H), m = t === 7 ? IRON : CONCRETE, hallW = 22;
+  paste(c, [...teamRoof(m.o, hallW), ...storeys(m, 'W'.repeat(hallW - 2), hallW, 29), edge(m, hallW)], 0, H - 35);
+  // the pad: a raised platform with a dark flame trench under the rocket
+  paste(c, [edge(m, W - hallW), ...storeys(m, `${'W'.repeat(15)}22222222${'W'.repeat(11)}`, W - hallW, 7), edge(m, W - hallW)], hallW, H - 9);
+  // the gantry: a red lattice with two arms to the rocket
+  for (let y = 10; y < H - 9; y++) for (let x = 0; x < 7; x++) if (x === 0 || x === 6 || y % 6 === 4 || (x + y) % 6 === 0) plot(c, 28 + x, y, 'Γ');
+  for (const y of [18, 34]) for (let x = 34; x < 40; x++) for (let k = 0; k < 2; k++) plot(c, x, y + k, 'Γ');
+  // the rocket: nose, white body with two red bands, fins and engine
+  const o = SNOW.o, body = (w: string) => o + w + o;
+  const rocket = [
+    '.....E.....', '....EWE....', '....EWE....', '...EWWWE...', '...EWWWE...', ...rep('..EWWWWWE..', 40), '..EEEEEEE..',
+  ].map((r) => run(SNOW, r));
+  for (const y of [12, 13, 30, 31]) rocket[y] = `..${body('nnnnn')}..`;
+  for (let y = 36; y < 46; y++) rocket[y] = `${y > 40 ? 'Γ' : '.'}${'Γ'}${rocket[y].slice(2, 9)}${'Γ'}${y > 40 ? 'Γ' : '.'}`;
+  paste(c, rocket, 38, H - 9 - 48);
+  paste(c, ['.11111.', '.12221.'], 40, H - 11);
+  return { body: rowsOf(c), door: door(5, 12, INDUSTRY_ENTRANCE.SPACEPORT, 18, m.o) };
 }
 
 /** Space elevator base (megastructure, two tiles): a cable to a counterweight over a monumental stepped foot with a gate. */

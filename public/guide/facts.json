@@ -1,19 +1,19 @@
 {
  "generated": "2026-12-24",
  "totals": {
-  "srcFiles": 207,
-  "srcLines": 54585,
-  "testFiles": 165,
-  "testCases": 1407
+  "srcFiles": 208,
+  "srcLines": 54784,
+  "testFiles": 166,
+  "testCases": 1412
  },
  "folders": [
   {
    "name": "rendering",
-   "files": 82,
-   "lines": 27523,
+   "files": 83,
+   "lines": 27722,
    "deps": {
     "world": 28,
-    "civilizations": 22,
+    "civilizations": 23,
     "sim": 32,
     "core": 18,
     "population": 1,
@@ -803,6 +803,12 @@
    "about": "Close-zoom art for the seven new buildings (art sub-project 2, Task 8): bld32.<TYPE>.<tier>.<front|back> grids."
   },
   {
+   "path": "src/rendering/art/close_ground.ts",
+   "folder": "rendering",
+   "lines": 137,
+   "about": "Close-zoom art for what is not a finished building: a building site, ruins, a crater and the volcano (owner 2026-12-23, \"C."
+  },
+  {
    "path": "src/rendering/art/close_housing.ts",
    "folder": "rendering",
    "lines": 387,
@@ -811,13 +817,13 @@
   {
    "path": "src/rendering/art/close_industry.ts",
    "folder": "rendering",
-   "lines": 649,
+   "lines": 705,
    "about": "Close-zoom art for the food, extraction, industry, energy, military, transport and special types (art sub-project 2, Task 11): bld32.<TYPE>.<tier>.<front|back> grids for the 36 types the earlier slices did not draw."
   },
   {
    "path": "src/rendering/art/closeArt.ts",
    "folder": "rendering",
-   "lines": 172,
+   "lines": 173,
    "about": "Close-zoom art (art part 1): keys, facing, the hand-drawn fallback resolver and the style-bible lint."
   },
   {
@@ -859,7 +865,7 @@
   {
    "path": "src/rendering/art/index.ts",
    "folder": "rendering",
-   "lines": 57,
+   "lines": 59,
    "about": "Sprite registry: merges every sheet into one id -> SpriteDef map."
   },
   {
@@ -1069,7 +1075,7 @@
   {
    "path": "src/rendering/layers/animated.ts",
    "folder": "rendering",
-   "lines": 73,
+   "lines": 75,
    "about": "Round 11 Foundations, the renderer split: animated tiles (volcanoes, fires, the smoke and sprites of working buildings)."
   },
   {
@@ -1225,7 +1231,7 @@
   {
    "path": "src/rendering/terrainLayer.ts",
    "folder": "rendering",
-   "lines": 467,
+   "lines": 468,
    "about": "Static world layer, cached per 16x16-tile chunk."
   },
   {
@@ -2028,6 +2034,11 @@
    "path": "tests/rendering/closeArt.test.ts",
    "cases": 80,
    "about": "Art part 1, Task 1: close-art plumbing."
+  },
+  {
+   "path": "tests/rendering/closeCoverage.test.ts",
+   "cases": 5,
+   "about": "Owner 2026-12-23, \"C."
   },
   {
    "path": "tests/rendering/closeEraRefresh.test.ts",

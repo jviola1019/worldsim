@@ -134,10 +134,10 @@ describe('closeLotId and closeBuildingId', () => {
     expect(closeLotId(atlasOf(['lot.house.a.0.back']), 'lot.house.a.0', 'front')).toBe('lot.house.a.0');
   });
 
-  it('closeBuildingId returns the grid at or below the tier, and null when none exists', () => {
-    const a = atlasOf(['bld32.HOUSE.3.front']);
+  it('closeBuildingId returns the grid at or below the tier, else the lowest one, and null when none exists', () => {
+    const a = atlasOf(['bld32.HOUSE.3.front', 'bld32.HOUSE.6.front']);
     expect(closeBuildingId(a, 'HOUSE', 5, 'front')).toBe('bld32.HOUSE.3.front');
-    expect(closeBuildingId(a, 'HOUSE', 2, 'front')).toBeNull();
+    expect(closeBuildingId(a, 'HOUSE', 2, 'front'), 'a tier 1 lighthouse: its first drawing is tier 2').toBe('bld32.HOUSE.3.front');
     expect(closeBuildingId(a, 'HOUSE', 5, 'back')).toBeNull();
   });
 
@@ -343,8 +343,9 @@ function limitsFor(id: string, lot: Record<string, { w: number; h: number }>, ma
   const m = /^bld32\.([A-Z_]+)\.(\d)\./.exec(id)!;
   const def = BUILDINGS[B[m[1] as BuildingKey]];
   if (def.footprint === 2) return { maxW: 64, maxH: 64 + 16 };
-  // a footprint-1 type drawn as a district main lot keeps the lot limit (the strictest place it is drawn); otherwise a lone tile
-  const main = mainBy[`${m[1]}.${m[2]}`];
+  // a footprint-1 type drawn as a district main lot keeps the lot limit (the strictest place it is drawn); otherwise a lone tile.
+  // Ruins, building sites and craters are never a district block (cityBlocks NEVER), in town or out
+  const main = ['RUINS', 'CONSTRUCTION', 'CRATER'].includes(m[1]) ? undefined : mainBy[`${m[1]}.${m[2]}`];
   if (main) return { maxW: main.w, maxH: main.h + 16 };
   return { maxW: 32, maxH: 32 + 16 };
 }

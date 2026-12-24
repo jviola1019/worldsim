@@ -22,8 +22,9 @@ const TEAM_LIMIT = 0.15;
  * so the test then asserts the art exists rather than passing on an empty set. Slice 2 (new buildings) adds 50: 70 + 50.
  * Slice 3 (civic and commerce, Task 10) adds 96 (48 tiers, two facings): 120 + 96.
  * Slice 4 (industry, energy, military, transport and special, Task 11) adds 136 (68 tiers, two facings): 216 + 136.
+ * Ruins (two tiers), building sites and craters (close_ground.ts) add 8: 352 + 8.
  */
-export const CLOSE_ART_MIN_IDS = 352;
+export const CLOSE_ART_MIN_IDS = 360;
 
 const BLD32_RE = /^bld32\.([A-Z_]+)\.(\d)\.(front|back)$/;
 const LOT_HOME_RE = /^lot\.(hut|house|rowhouse|apartment|tower)\.[abcd]\.\d+\.(front|back)$/;
@@ -77,10 +78,11 @@ export function closeLotId(atlas: { has(id: string): boolean }, lotSprite: strin
   return atlas.has(id) ? id : lotSprite;
 }
 
-/** bld32 id for a type, tier and facing (nearest lower tier first), or null to use today's scaled sprite. */
+/** bld32 id for a type, tier and facing (the nearest tier at or below, else the lowest), or null to use the scaled map sprite. */
 export function closeBuildingId(atlas: { has(id: string): boolean }, key: BuildingKey, tier: number, facing: Facing): string | null {
-  for (let t = Math.min(7, tier); t >= 0; t--) {
-    const id = `bld32.${key}.${t}.${facing}`;
+  const own = Math.min(7, tier);
+  for (let k = 0; k <= 7; k++) {
+    const id = `bld32.${key}.${k <= own ? own - k : k}.${facing}`; // down to 0, then up from the own tier
     if (atlas.has(id)) return id;
   }
   return null;

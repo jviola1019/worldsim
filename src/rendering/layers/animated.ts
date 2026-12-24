@@ -7,6 +7,7 @@ import { hash3 } from '../../core/rng';
 import type { Atlas } from '../atlas';
 import { TILE } from '../camera';
 import { isDetailTile } from '../cityBlocks';
+import { DETAIL } from '../cityLayer';
 import { HAZARD } from '../../world/tilemap';
 import { B, type BuildingKey } from '../../civilizations/buildingTypes';
 import type { Layer, View } from './types';
@@ -36,7 +37,8 @@ export class AnimatedLayer implements Layer<DrawSink> {
       const x = i % m.w;
       const y = (i / m.w) | 0;
       if (x < x0 || x > x1 || y < y0 || y > y1) continue;
-      out.sprite('mtn.volcano', x * TILE + 4, y * TILE + 7, frameIdx(view, 3, i));
+      if (view.closeAlpha > 0) out.spriteScaled('close.volcano', x * TILE + 4, y * TILE + 8, frameIdx(view, 3, i), undefined, false, 1 / DETAIL);
+      else out.sprite('mtn.volcano', x * TILE + 4, y * TILE + 7, frameIdx(view, 3, i));
     }
     const fires = this.sim.cache.fires as Set<number> | undefined;
     if (fires) for (const i of fires) {

@@ -362,13 +362,13 @@ export class CloseLayer {
       drawOps(ctx, networkOps(m, e.x, e.y, ops), (e.x - x0) * CLOSE_PX, (e.y - y0) * CLOSE_PX + DPAD, LINE_SCALE);
       if (e.street && !e.city) this.blocks.openStreets(ctx, e.i, (e.x - x0) * CLOSE_PX, (e.y - y0) * CLOSE_PX + DPAD);
     }
-    // 2. nature, then the buildings that are not city blocks (the 2×2 parts are drawn with their anchor)
+    // 2. nature, then the buildings of one tile that are not city blocks (step 4 draws every 2×2 building)
     for (const e of es) {
       const ox = (e.x - x0) * CLOSE_PX, oy = (e.y - y0) * CLOSE_PX + DPAD;
       for (const d of e.decor) { const a = decorAnchor(d); this.atlas.draw(ctx, d.id, ox + a.x, oy + a.y); } // the nature kit's scatter (layer 2)
-      if (e.bld && !e.city && !(m.bldFlags[e.i] & BLDF.PART) && hasFarmstead(m, e.i) && !(e.street && e.bld === B.FARM)) {
-        // a hand-drawn 32×32 (+16) grid at 1:1 when the atlas has one; the 2-tile types keep today's sprite
-        const hand = BUILDINGS[e.bld].footprint === 1 ? closeBuildingId(this.atlas, BUILDING_KEY_BY_ID[e.bld], m.bldFlags[e.i] & BLDF.TIER_MASK, tileFacing(m, e.i)) : null;
+      if (e.bld && !e.city && BUILDINGS[e.bld].footprint === 1 && hasFarmstead(m, e.i) && !(e.street && e.bld === B.FARM)) {
+        // a hand-drawn 32×32 (+16) grid at 1:1, else the map sprite scaled (closeCoverage.test.ts: no type needs it today)
+        const hand = closeBuildingId(this.atlas, BUILDING_KEY_BY_ID[e.bld], m.bldFlags[e.i] & BLDF.TIER_MASK, tileFacing(m, e.i));
         if (hand) this.atlas.draw(ctx, hand, ox + CLOSE_PX / 2, oy + CLOSE_PX - 1, 0, this.ownerColor(e.i), false, true, 1, e.era);
         else {
           const id = this.spriteIdFor(e.i);
@@ -380,7 +380,7 @@ export class CloseLayer {
     for (const e of es) {
       if (e.city || (m.bldFlags[e.i] & BLDF.PART && m.settle[e.i])) this.blocks.drawTileBlock(ctx, e.i, (e.x - x0) * CLOSE_PX, (e.y - y0) * CLOSE_PX + DPAD);
     }
-    // 4. 2×2 landmarks, including ones anchored just outside this chunk
+    // 4. the 2×2 buildings, including ones anchored just outside this chunk
     for (let y = y0 - 1; y < y0 + DCHUNK; y++)
       for (let x = x0 - 1; x < x0 + DCHUNK; x++) {
         if (!m.inBounds(x, y)) continue;

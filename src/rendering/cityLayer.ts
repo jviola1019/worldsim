@@ -157,10 +157,10 @@ export class BlockPlans {
 export class BlockPainter {
   constructor(private sim: Sim, private atlas: Atlas, private spriteIdFor: (i: number) => string | undefined, private plans = new BlockPlans()) {}
 
-  /** Draw a 2×2 landmark anchored on tile i whose block origin is (ox, oy); no-op for other tiles. */
+  /** Draw the 2×2 building (a city landmark, an airport, an air base) anchored on tile i whose origin is (ox, oy); no-op for other tiles. */
   drawLandmark(ctx: CanvasRenderingContext2D, i: number, ox: number, oy: number): boolean {
     const m = this.sim.w.map;
-    if (m.bldFlags[i] & BLDF.PART || !isDetailTile(m, i) || BUILDINGS[m.bld[i]].footprint !== 2) return false;
+    if (m.bldFlags[i] & BLDF.PART || BUILDINGS[m.bld[i]].footprint !== 2) return false;
     // the building stands clear of the streets on its plot's east and south edges
     const [ne, sw, se] = [i + 1, i + m.w, i + m.w + 1].map((j) => streetsOn(this.sim, j));
     const width = (l: Line) => (l ? streetFor(se?.tier ?? 0, l).w : 0);

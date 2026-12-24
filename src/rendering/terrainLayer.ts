@@ -13,6 +13,7 @@ import { TERRAIN, TERRAIN_COUNT, T, isWaterTerrain, type TerrainId } from '../wo
 import { hash3 } from '../core/rng';
 import { BLDF, HAZARD } from '../world/tilemap';
 import { BUILDING_KEY_BY_ID, B } from '../civilizations/buildingTypes';
+import { BUILDINGS } from '../civilizations/buildings';
 import { overviewRgb } from './painters/terrain';
 import { midBorder, neighbourMask, type Edge } from './painters/index';
 import { edgeCode } from './painters/edges';
@@ -353,7 +354,7 @@ export class TerrainLayer {
         const b = m.bld[i];
         if (b) {
           if (m.bldFlags[i] & BLDF.PART) continue;
-          if (this.opts.skipDetail && isDetailTile(m, i)) continue;
+          if (this.opts.skipDetail && (isDetailTile(m, i) || BUILDINGS[b].footprint === 2)) continue; // BlockPainter draws these
           if (b === B.FARM && (!hasFarmstead(m, i) || this.onStreet(i))) continue; // open field
           const key = BUILDING_KEY_BY_ID[b];
           const tier = m.bldFlags[i] & BLDF.TIER_MASK;

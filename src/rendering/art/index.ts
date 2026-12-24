@@ -23,6 +23,7 @@ import { CITY_LOT_SPRITES } from './city_lots';
 import { CLOSE_HOUSING_SPRITES } from './close_housing';
 import { CLOSE_CIVIC_SPRITES } from './close_civic';
 import { CLOSE_INDUSTRY_SPRITES } from './close_industry';
+import { CLOSE_GROUND_SPRITES } from './close_ground';
 
 /** Every sheet, in registration order (also used by tests to detect duplicate ids). */
 export const SPRITE_SHEETS: Readonly<Record<string, SpriteSheet>> = {
@@ -45,6 +46,7 @@ export const SPRITE_SHEETS: Readonly<Record<string, SpriteSheet>> = {
   closeHousing: CLOSE_HOUSING_SPRITES,
   closeCivic: CLOSE_CIVIC_SPRITES,
   closeIndustry: CLOSE_INDUSTRY_SPRITES,
+  closeGround: CLOSE_GROUND_SPRITES,
 };
 
 export const ALL_SPRITES: SpriteSheet = Object.assign({}, ...Object.values(SPRITE_SHEETS)) as SpriteSheet;
