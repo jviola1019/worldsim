@@ -1,0 +1,12 @@
+dist-town era=6 bakeP95=20.90
+dist-river era=6 bakeP95=19.30
+dist-town era=6 bakeP95=14.90
+dist-river era=6 bakeP95=18.00
+dist-town era=6 bakeP95=17.00
+dist-river era=6 bakeP95=16.40
+dist-town era=10 bakeP95=19.00
+dist-river era=10 bakeP95=18.60
+dist-town era=10 bakeP95=18.50
+dist-river era=10 bakeP95=18.30
+dist-town era=10 bakeP95=17.90
+dist-river era=10 bakeP95=19.00

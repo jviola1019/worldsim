@@ -3062,8 +3062,47 @@ real devices.
 | WebGL against Canvas | at most 0.320 % of pixels differ (limit 0.5 %), 4 of 4 views | `gl-diff.txt` |
 | Six emulated devices | 6/6 | `viewports.txt` |
 
+### Rivers (owner 2026-12-24, "Fix rivers first")
+
+Up close every river tile was a flat blue bar, with blunt ends and gaps. Now a river is one winding line from its spring to the sea
+(`src/rendering/rivers.ts`, commit `717f73b`): it follows the flow the simulation already had, widens with the water it carries, has a
+shaded north bank, opens into the sea and lakes without a seam, and keeps the same course at medium zoom. Streets cross it on bridges.
+Before and after: `docs/images/art/town/rivers.png`. Drawing only: the state hash is the one of 0.5.0.
+
+**Towns on a river lose some houses.** Counted on the nine grown worlds (`docs/data/round11/art/town/rivers/river-plots.txt`): a river
+touches 679 town blocks, and 1,723 of their 2,171 plots (79.4 %) still show a building. A plot goes when more than a fifth of it lies in
+the water. No block is left without a building; 6 big buildings stand over the water. People and output do not change: the plots
+are drawing.
+
+**Drawing cost** against the town build without the new rivers, same desktop, alternating runs (`bake.txt`, `tier-bench.txt`). No cost
+shows above the spread of the runs:
+
+| | Before the rivers | With them |
+|---|---|---|
+| One map chunk, era 6, p95 of three runs | 20.9, 14.9, 17.0 ms | 19.3, 18.0, 16.4 ms |
+| One map chunk, era 10, p95 of three runs | 19.0, 18.5, 17.9 ms | 18.6, 18.3, 19.0 ms |
+| Mid zoom, drawing work p95, two runs | 15.7, 16.0 ms | 15.2, 14.6 ms |
+| Close zoom, drawing work p95, two runs | 10.3, 13.4 ms | 10.2, 11.1 ms |
+| Frames a second, all zooms | 57.9 to 59.7 | 58.3 to 59.6 |
+
+**The full gate again** on this source (files in `docs/data/round11/art/town/rivers/`), 2026-12-24, one Windows desktop, emulated phones:
+
+| Check | Result |
+|---|---|
+| Unit tests, four shards | 168 files: 2,100 passed, 1 expected fail |
+| Type check and build | exit 0 |
+| State hash | `ec2e2b93fd325e74 / ee21b716b2bfd58c / c280a99f60ec9182`, unchanged |
+| Browser tests | 182/182 on Chromium and on WebKit, first try |
+| Accessibility (axe-core) | WebKit 88/88. Chromium 87/87 on the first run, 88/88 after a fix of the test (below) |
+| WebGL against Canvas | at most 0.320 % of pixels differ (limit 0.5 %), 4 of 4 views |
+| Six emulated devices | 6/6 |
+
+**87 of 87 was not a pass.** One check, the panel of a town, had been left out without a word. Each run plays a new random world, and
+in 3 of 20 probed worlds (`capital-probe.txt`; 1 of 20 in a first probe that was not kept) the first nation had not founded a town
+yet, so there was no capital to open. Every tap on a capital did open the town. The test now goes on to the next nation, and fails when no town can be opened. Shown on that world, `harbor-quartz-529`: it
+went on to the second nation and passed 88/88.
+
 ### Not done
 
-- Rivers up close are flat blue bars with blunt ends in places (seen on `eight-towns-0.5.0.png`). The live version draws them the same way.
 - The two street lines that do not pass everywhere (above).
 - The mid budget was not re-measured on a quiet machine (STATUS 19), and no real phone was used (STATUS 21).

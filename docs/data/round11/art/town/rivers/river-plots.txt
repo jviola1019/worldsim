@@ -1,0 +1,10 @@
+town-alpha-10-40y.bin: 335 land tiles with water (mean 13 % of the tile); 88 town blocks, 252 plots -> 213, 0 blocks left without a building; 2 big buildings over water
+town-alpha-3-40y.bin: 335 land tiles with water (mean 13 % of the tile); 18 town blocks, 47 plots -> 27, 0 blocks left without a building; 0 big buildings over water
+town-alpha-6-40y.bin: 335 land tiles with water (mean 13 % of the tile); 69 town blocks, 234 plots -> 190, 0 blocks left without a building; 0 big buildings over water
+town-city%2Dblocks-10-40y.bin: 528 land tiles with water (mean 13 % of the tile); 130 town blocks, 330 plots -> 274, 0 blocks left without a building; 0 big buildings over water
+town-city%2Dblocks-3-40y.bin: 528 land tiles with water (mean 13 % of the tile); 10 town blocks, 35 plots -> 23, 0 blocks left without a building; 0 big buildings over water
+town-city%2Dblocks-6-40y.bin: 528 land tiles with water (mean 13 % of the tile); 101 town blocks, 421 plots -> 326, 0 blocks left without a building; 0 big buildings over water
+town-river-10-40y.bin: 461 land tiles with water (mean 13 % of the tile); 125 town blocks, 376 plots -> 298, 0 blocks left without a building; 3 big buildings over water
+town-river-3-40y.bin: 461 land tiles with water (mean 13 % of the tile); 51 town blocks, 144 plots -> 103, 0 blocks left without a building; 0 big buildings over water
+town-river-6-40y.bin: 461 land tiles with water (mean 13 % of the tile); 87 town blocks, 332 plots -> 269, 0 blocks left without a building; 1 big buildings over water
+all 679 2171 1723 0 3972 6 plots kept 79.4 %

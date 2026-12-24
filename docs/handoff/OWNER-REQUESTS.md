@@ -29,8 +29,9 @@ the public site (`7c1ad09`). "Built" means finished on the branch `r11-town-plan
 - **Speed at medium zoom** ("Accept on the average, re-measure later"): needs a quiet computer or a real device (STATUS 19).
 - **Clean power saves little**: about 2 % of a warmed world's emissions over three years, on the live version too, not the 5 to 38 % written in
   round 10 (STATUS 27). Found while checking the tests; the cause is not known.
-- **Medium zoom has less room:** 14.5 to 15.7 ms of work a frame where the live version needs 12.1 to 12.7 (the limit for 60 frames a second is
+- **Medium zoom has less room:** 14.6 to 15.2 ms of work a frame where the live version needs 12.1 to 12.7 (the limit for 60 frames a second is
   16.7). It still holds 59 on this computer.
+- **A blue nation's border looks like a canal up close:** borders are wide solid lines by your earlier decision, so this is asked, not changed.
 - **A real phone:** nothing here has been measured on one (STATUS 21). Settings → Show frame rate on the live site.
 - **Mint and stock exchange** did not appear in the grown world that was checked (STATUS 20).
 - **Building condition, rule B1 at era 1** stands as a recorded failure; the owner chose "Accept, redesign B1 later".

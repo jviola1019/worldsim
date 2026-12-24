@@ -129,18 +129,28 @@ async function run(label, ctxOpts) {
     await page.locator('.sheet-body ul.list li button').first().click();
     await page.waitForTimeout(300);
   } else check(`${label}: a ruler card to open the person inspector`, false);
-  // settlement: show the capital and tap it
+  // settlement: show a capital and tap it; in some worlds the first nation has not settled yet, then the next one
   const cap = page.getByText('Show capital');
+  for (let k = 1; k < 5 && !(await cap.count()); k++) {
+    await close(page);
+    await page.getByLabel('Nations', { exact: true }).click();
+    const next = page.locator('.sheet-body ul.list li button').nth(k);
+    if (!(await next.count())) break;
+    await next.click();
+    await page.waitForTimeout(300);
+  }
+  let kind = null;
   if (await cap.count()) {
     await cap.first().click();
     await close(page);
     const vp = page.viewportSize();
     await page.mouse.click(vp.width / 2, vp.height / 2);
     await page.waitForTimeout(400);
-    const kind = await page.locator('aside.sheet').getAttribute('data-kind').catch(() => null);
-    if (kind) await audit(page, `${label}: inspector (${kind})`);
-    await close(page);
+    kind = await page.locator('aside.sheet').getAttribute('data-kind', { timeout: 5000 }).catch(() => null);
   }
+  if (kind) await audit(page, `${label}: inspector (${kind})`);
+  else check(`${label}: a capital to open the settlement inspector`, false); // never skipped in silence
+  await close(page);
   // keyboard: Tab reaches the controls, and focus is always visible (2.4.7) with a 2 px+ outline
   const focusSeen = [];
   for (let k = 0; k < 25; k++) {

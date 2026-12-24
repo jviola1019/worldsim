@@ -1,0 +1,11 @@
+
+ RUN  v5.1.2 .
+
+(node:18752) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ Test Files  42 passed (42)
+      Tests  465 passed | 1 expected fail (466)
+   Start at  14:47:13
+   Duration  267.16s (tests 86%, import 13%)
+
