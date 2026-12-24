@@ -309,7 +309,7 @@ Plan: [`superpowers/plans/2026-11-25-realistic-life-hand.md`](superpowers/plans/
 **Seed-dependent tests were re-measured over more worlds, not re-seeded:**
 - **Ethos temples:** 8 worlds, 14 against 6, never reversed.
 - **Public jobs:** 4 twin worlds; 5 of 6 probed were lower.
-- **Clean levers:** a 3-year mechanism test. With plants burning fuel, all 6 probed worlds emit 5–38% less.
+- **Clean levers:** a 3-year mechanism test. With plants burning fuel, all 6 probed worlds emit 5–38% less. *(No longer true: about 2 % on 32 worlds, measured 2026-12-24, §R11 Town plan.)*
 - **Knowledge diffusion:** the control now excludes each arm's own research target.
 - **Island sea trade:** run to the scenario's 200-year horizon.
 - **Long Standoff:** a world that reaches its goal (3 of 5 do).

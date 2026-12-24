@@ -4,7 +4,7 @@
   "srcFiles": 208,
   "srcLines": 54889,
   "testFiles": 167,
-  "testCases": 1421
+  "testCases": 1423
  },
  "folders": [
   {
@@ -1692,7 +1692,7 @@
   },
   {
    "path": "tests/civilizations/round8.test.ts",
-   "cases": 12,
+   "cases": 13,
    "about": "Round 8: city composition, public-service jobs, climate mitigation, and the round-6 leftovers."
   },
   {
@@ -1857,7 +1857,7 @@
   },
   {
    "path": "tests/integration/war-nuclear.test.ts",
-   "cases": 4,
+   "cases": 5,
    "about": "Phase P5: war, nuclear weapons and technological overtaking."
   },
   {
@@ -2539,7 +2539,7 @@
   },
   {
    "path": "scripts/works-audit.ts",
-   "lines": 117,
+   "lines": 118,
    "about": "Balance audit of ENGINE_VERSION 0.5.0 (owner, 2026-12-23: factories \"Yes, at the edge\"; \"balance checks first\")."
   },
   {

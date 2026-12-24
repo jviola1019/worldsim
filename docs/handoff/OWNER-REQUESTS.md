@@ -19,13 +19,15 @@ the public site (`7c1ad09`). "Built" means finished on the branch `r11-town-plan
 | Police stations redrawn | Live | STATUS 18 |
 | "realistic road, building/yardage structure ... Downtowns should be structured similarly to real life" | Built | Plan `docs/superpowers/plans/2026-12-23-town-plan.md`, tasks 1 to 6 |
 | "verify each city has a random but realistic layout as well" | Built and checked twice, on nine grown worlds each time. With factories at the edge: 436 towns, no two with the same streets, no dead ends. Two of my own lines do not pass everywhere: in two era-10 worlds 93.4 and 94.0 % of the streets are connected (the line is 95; the rest is mostly cut off by water or mountains), and in 12 of 243 larger towns the few outer blocks have more street than the centre | `docs/data/round11/art/town/town-audit-0.5.0.txt`, before the factories `town-audit.txt`; picture `docs/images/art/town/eight-towns-0.5.0.png` |
-| Factories "Yes, at the edge" | Built (`5d7d4e8`); the balance results go to the owner before it is live | `scripts/works-audit.ts` |
+| Factories "Yes, at the edge" | Built (`5d7d4e8`). Balance on 24 worlds per start era: no loss of people shown. Two of sixteen comparisons are worse: output 5.3 % lower at era 10, living standard 1.8 % lower at era 1. The famine, building condition and game mode rules pass | `docs/data/round11/art/town/balance/README.md`; VALIDATION §R11 Town plan |
 | "vehicles are incorrectly sized" | Built | `a9c5302`; `tests/rendering/vehicleSizes.test.ts` |
 | "Why did the streets go back to being square" | Built: quarters with long blocks, winding streets in early eras | `13fb812` |
 
 ## Open, and why
 
 - **Speed at medium zoom** ("Accept on the average, re-measure later"): needs a quiet computer or a real device (STATUS 19).
+- **Clean power saves little**: about 2 % of a warmed world's emissions over three years, on the live version too, not the 5 to 38 % written in
+  round 10 (STATUS 27). Found while checking the tests; the cause is not known.
 - **A real phone:** nothing here has been measured on one (STATUS 21). Settings → Show frame rate on the live site.
 - **Mint and stock exchange** did not appear in the grown world that was checked (STATUS 20).
 - **Building condition, rule B1 at era 1** stands as a recorded failure; the owner chose "Accept, redesign B1 later".
