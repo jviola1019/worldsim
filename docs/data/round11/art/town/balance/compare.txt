@@ -1,0 +1,69 @@
+scripts/works-audit.ts compare, 24 worlds (seeds 101 to 124) on each version, 2026-12-24. Percent changes are per world, with a 95 % interval.
+
+Start era 1, 300 years, 24 worlds
+  population                             +1.2 %  [-2.2 %, +4.7 %]  medians 6.316e+4 -> 5.982e+4  no change shown
+  output (GDP)                           -3.5 %  [-9.0 %, +2.4 %]  medians 7.472e+4 -> 7.016e+4  no change shown
+  food deaths per 1,000 person-years      +0.08  [-0.02, +0.18]  medians 0.2356 -> 0.2516  no change shown
+  living standard                        -1.8 %  [-3.5 %, -0.1 %]  medians 1.014 -> 1.010  WORSE
+  nation below half at year 20          not measured: no nation exists at the start
+  industry in the inner third, %       median 11.3 -> 5.38
+  works in the outer half, %           median 8.71 -> 34.1
+  fields in the inner third, %         median 15.6 -> 16.3
+  industry output                      median 1.52e+4 -> 1.31e+4
+  unemployment, %                      median 0.00 -> 0.00
+  pollution at homes                   median 0.00 -> 0.00
+  pollution at farms                   median 0.00 -> 0.00
+  technologies known (mean)            median 28.9 -> 29.2
+  industry buildings                   median 44.5 -> 44.5
+  nations                              median 5.00 -> 5.00
+
+Start era 3, 150 years, 24 worlds
+  population                             -3.2 %  [-9.4 %, +3.4 %]  medians 9.056e+5 -> 8.767e+5  no change shown
+  output (GDP)                           -2.5 %  [-8.2 %, +3.7 %]  medians 1.275e+6 -> 1.229e+6  no change shown
+  food deaths per 1,000 person-years      +0.14  [-0.38, +0.67]  medians 4.356 -> 4.390  no change shown
+  living standard                        +0.7 %  [-0.6 %, +1.9 %]  medians 1.246 -> 1.264  no change shown
+  nation below half at year 20          0 -> 0 worlds; lowest 0.649 -> 0.902
+  industry in the inner third, %       median 7.66 -> 6.88
+  works in the outer half, %           median 21.6 -> 34.7
+  fields in the inner third, %         median 22.8 -> 22.6
+  industry output                      median 3.62e+5 -> 3.55e+5
+  unemployment, %                      median 0.00 -> 0.00
+  pollution at homes                   median 0.00 -> 0.00
+  pollution at farms                   median 0.00 -> 0.00
+  technologies known (mean)            median 57.4 -> 56.8
+  industry buildings                   median 235 -> 261
+  nations                              median 8.00 -> 8.00
+
+Start era 6, 100 years, 24 worlds
+  population                             +2.4 %  [-1.3 %, +6.3 %]  medians 1.759e+6 -> 1.821e+6  no change shown
+  output (GDP)                           +2.7 %  [-8.3 %, +15.1 %]  medians 4.441e+6 -> 4.823e+6  no change shown
+  food deaths per 1,000 person-years      -0.02  [-0.50, +0.47]  medians 4.708 -> 4.562  no change shown
+  living standard                        -0.1 %  [-4.9 %, +5.1 %]  medians 1.767 -> 1.747  no change shown
+  nation below half at year 20          0 -> 0 worlds; lowest 0.604 -> 0.972
+  industry in the inner third, %       median 9.94 -> 6.13
+  works in the outer half, %           median 16.2 -> 26.3
+  fields in the inner third, %         median 16.3 -> 14.4
+  industry output                      median 2.01e+6 -> 2.17e+6
+  unemployment, %                      median 0.147 -> 0.141
+  pollution at homes                   median 0.00 -> 0.00
+  pollution at farms                   median 0.0430 -> 0.0804
+  technologies known (mean)            median 93.5 -> 93.6
+  industry buildings                   median 289 -> 289
+  nations                              median 9.00 -> 9.00
+
+Start era 10, 50 years, 24 worlds
+  population                             -1.3 %  [-5.8 %, +3.4 %]  medians 8.037e+6 -> 8.051e+6  no change shown
+  output (GDP)                           -5.3 %  [-10.1 %, -0.2 %]  medians 5.694e+7 -> 5.366e+7  WORSE
+  food deaths per 1,000 person-years      -0.20  [-0.67, +0.27]  medians 2.459 -> 2.108  no change shown
+  living standard                        -2.2 %  [-4.5 %, +0.1 %]  medians 2.838 -> 2.819  no change shown
+  nation below half at year 20          0 -> 0 worlds; lowest 0.943 -> 1.080
+  industry in the inner third, %       median 32.6 -> 3.58
+  works in the outer half, %           median 9.67 -> 66.5
+  fields in the inner third, %         median 23.7 -> 21.0
+  industry output                      median 4.50e+7 -> 4.21e+7
+  unemployment, %                      median 5.31 -> 5.87
+  pollution at homes                   median 0.00 -> 0.00
+  pollution at farms                   median 0.00 -> 0.00
+  technologies known (mean)            median 151 -> 152
+  industry buildings                   median 631 -> 662
+  nations                              median 10.0 -> 10.0

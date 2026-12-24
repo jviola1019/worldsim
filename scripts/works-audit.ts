@@ -52,7 +52,8 @@ function compare(before: Row[], after: Row[]): void {
       console.log(`  ${label.padEnd(36)} ${f(mean).padStart(8)}  [${f(mean - h)}, ${f(mean + h)}]  medians ${median(pairs.map((p) => p[0][k])).toPrecision(4)} -> ${median(pairs.map((p) => p[1][k])).toPrecision(4)}  ${verdict}`);
     }
     const low = (i: 0 | 1) => pairs.filter((p) => p[i].worst20 < 0.5).length;
-    console.log(`  nation below half at year 20          ${low(0)} -> ${low(1)} worlds; lowest ${Math.min(...pairs.map((p) => p[0].worst20)).toFixed(3)} -> ${Math.min(...pairs.map((p) => p[1].worst20)).toFixed(3)}`);
+    if (pairs.every((p) => p[0].worst20 === null && p[1].worst20 === null)) console.log('  nation below half at year 20          not measured: no nation exists at the start');
+    else console.log(`  nation below half at year 20          ${low(0)} -> ${low(1)} worlds; lowest ${Math.min(...pairs.map((p) => p[0].worst20)).toFixed(3)} -> ${Math.min(...pairs.map((p) => p[1].worst20)).toFixed(3)}`);
     for (const [k, label] of SHOWN) console.log(`  ${label.padEnd(36)} median ${median(pairs.map((p) => p[0][k])).toPrecision(3)} -> ${median(pairs.map((p) => p[1][k])).toPrecision(3)}`);
   }
 }
