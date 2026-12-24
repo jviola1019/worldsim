@@ -1,0 +1,4 @@
+Chunk bake p95 (data-bake-p95, ms), Chromium headless with a software GPU, era 6 start, seed city-blocks, 24 px tiles, one pan
+circle over the capital. Three alternating runs per build. before = 4d05e11 (new plants, old edges). Desktop, not a phone.
+first version of the edges:  before 7.80  9.10  8.30 (median 8.30)   after 13.00 13.80 13.00 (median 13.00)
+stone map once per tile:     before 8.60 10.60  9.80 (median 9.80)   after 10.50 11.20 11.30 (median 11.20)

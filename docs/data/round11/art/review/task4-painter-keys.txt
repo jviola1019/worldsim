@@ -1,0 +1,9 @@
+864 of 3072 keys changed
+SNOW (ice): 112
+GLACIER (ice): 112
+HILLS (rock): 128
+MOUNTAIN (rock): 128
+VOLCANIC (rock): 128
+CORRUPT (rock): 128
+CRYSTAL (rock): 128
+changed with a zero mask: HILLS (rock), MOUNTAIN (rock), VOLCANIC (rock), CORRUPT (rock), CRYSTAL (rock)

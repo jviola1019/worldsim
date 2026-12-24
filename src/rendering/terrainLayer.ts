@@ -16,6 +16,7 @@ import { BUILDING_KEY_BY_ID, B } from '../civilizations/buildingTypes';
 import { overviewRgb } from './painters/terrain';
 import { midBorder, neighbourMask, type Edge } from './painters/index';
 import { edgeCode } from './painters/edges';
+import { hillId } from './art/terrain';
 import { vegVariants } from './art/vegetation';
 import { sportsVenueSprite, eraVenueSprite, airportSprite, portSprite, housingStyleForEthos, type Sport } from './art/select';
 import type { SportKey } from '../culture/sports';
@@ -340,7 +341,7 @@ export class TerrainLayer {
           continue;
         }
         if (m.terrain[i] === T.HILLS && h % 3 === 0) {
-          this.atlas.draw(ctx, `mtn.hill.${h % 2}`, bx, by);
+          this.atlas.draw(ctx, hillId(h), bx, by);
           continue;
         }
         if (m.hazard[i] & HAZARD.VENT) continue; // animated volcano drawn per frame

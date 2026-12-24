@@ -904,21 +904,39 @@ T['mtn.snowpeak.2'] = S([
   'ss222211',
 ]);
 T['mtn.hill.0'] = S([
-  '..kkjj..',
-  '.kkjjji.',
-  'kkjjjjii',
-  'kjjjjiiX',
-  'jjjjiiXX',
+  '..łłŁŁ..',
+  '.łłŁŁŁŁ.',
+  'łłŁŁŁŁƔƔ',
+  'łŁŁŁŁƔƔƔ',
+  'ŁŁŁŁƔƔXX',
   '.XXXXXX.',
 ]);
 T['mtn.hill.1'] = S([
-  '.....kj.',
-  '.kkj.jji',
-  'kjjjjiiX',
-  'kjjjiiXi',
-  'jjjiiXXX',
+  '.....łŁ.',
+  '.łłŁ.ŁŁƔ',
+  'łŁŁŁŁƔƔƔ',
+  'łŁŁŁƔƔXƔ',
+  'ŁŁŁƔƔXXX',
   '.XXXXXX.',
 ]);
+// a long low rise with bare stone at its foot
+T['mtn.hill.2'] = S([
+  '..łłŁ...',
+  '.łłŁŁŁŁ.',
+  'łłŁŁŁŁƔƔ',
+  'ŁŁŁƔtuƔX',
+  '.XXƔtsX.',
+]);
+// a small knoll beside a rock
+T['mtn.hill.3'] = S([
+  '..łłŁ...',
+  '.łłŁŁƔ..',
+  'łłŁŁƔƔut',
+  'ŁŁŁƔƔtts',
+  '.XXƔXsss',
+]);
+/** The hill sprite of a hills tile from its hash (the tile draws one when the hash is a multiple of 3). */
+export const hillId = (h: number): string => `mtn.hill.${Math.floor(h / 3) % 4}`;
 
 /** Volcano: shared cone with per-frame smoke (rows 0-3) and crater glow (row 5). */
 function volcanoFrame(smoke: string[], lava: string, streak: string): string[] {
@@ -963,7 +981,7 @@ T['mtn.alien.0'] = S([
 /**
  * Slope shading (style pass 1b-T, light from the top left): a face cell with no opaque cell above or to its left takes
  * the lit step, one ramp step above the face; a face cell with no opaque cell below or to its right takes the dark step,
- * one below. The face is the declared material key of the family: stone for peaks, grass for hills.
+ * one below. The face is the declared material key of the family: stone for peaks, leaf (the trees' mid green) for hills.
  */
 function slope(rows: string[], face: string, lit: string, dark: string): string[] {
   const opaque = (x: number, y: number) => y >= 0 && x >= 0 && y < rows.length && x < rows[y].length && rows[y][x] !== '.';
@@ -982,7 +1000,7 @@ function slope(rows: string[], face: string, lit: string, dark: string): string[
 for (const [prefix, face, lit, dark] of [
   ['mtn.peak.', 't', 'u', 's'],
   ['mtn.snowpeak.', 't', 'u', 's'],
-  ['mtn.hill.', 'j', 'k', 'i'],
+  ['mtn.hill.', 'Ł', 'ł', 'Ɣ'],
   ['mtn.volcano', '4', '5', '3'],
   ['mtn.alien.', 'Q', 'Ж', 'P'],
 ] as const)

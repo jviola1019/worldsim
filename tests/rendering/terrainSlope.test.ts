@@ -1,6 +1,6 @@
 /**
  * Style pass 1b-T: slope shading of the mountain and hill sprites. The face is the declared material key (the stone
- * ramp for peaks, the grass ramp for hills); the lit step is one ramp step above it, the dark step one below.
+ * ramp for peaks, the leaf ramp for hills); the lit step is one ramp step above it, the dark step one below.
  */
 import { describe, it, expect } from 'vitest';
 import { ALL_SPRITES } from '../../src/rendering/art/index';
@@ -9,7 +9,7 @@ import { PALETTE, RAMPS, SHADOW_SOFT_KEY, hexToRgb } from '../../src/rendering/a
 const FAMILIES = [
   { prefix: 'mtn.peak.', face: 't', lit: 'u', dark: 's', material: 'stone' as const },
   { prefix: 'mtn.snowpeak.', face: 't', lit: 'u', dark: 's', material: 'stone' as const },
-  { prefix: 'mtn.hill.', face: 'j', lit: 'k', dark: 'i', material: 'grass' as const },
+  { prefix: 'mtn.hill.', face: 'Ł', lit: 'ł', dark: 'Ɣ', material: 'leaf' as const },
   // volcano rock is the ash ramp (2 outline, 3, 4, 5); the face is its mid shade 4, so the dark step 3 is not the outline 2
   { prefix: 'mtn.volcano', face: '4', lit: '5', dark: '3', material: 'ash' as const },
   // the alien ramp is p (outline), P, Q, and a top shade with its own key; the face is Q, the dark step P (not p)

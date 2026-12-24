@@ -1,0 +1,95 @@
+﻿
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/cityEdge.test.ts (9 tests | 6 failed) 837ms
+   ❯ the city ground fades into the land (5)
+     × a lone block shows most of the land at its rim, less further in, and none past 5 px 177ms
+     × the plaza of a 2Ã—2 building fades too 70ms
+   ❯ two city squares with different grounds blend (1)
+     × a home beside a park takes some of the park ground near the shared side only 42ms
+   ❯ greenery at the city edge (2)
+     × grows on blocks that face land, behind the buildings and off the streets, and never inside the city 37ms
+     × land beside a city gets extra plants near the shared side, inside its own tile 115ms
+   ❯ a bake never keeps an old edge (1)
+     × land turning into a park across the chunk border changes the signature 176ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/cityEdge.test.ts > the city ground fades into the land > a lone block shows most of the land at its rim, less further in, and none past 5 px
+AssertionError: expected 0 to be greater than 0.75
+ ❯ tests/rendering/cityEdge.test.ts:49:50
+     47|   it('a lone block shows most of the land at its rim, less further in,…
+     48|     const { px } = paint(town());
+     49|     expect(shareOpen(px, (k) => depth(k) === 0)).toBeGreaterThan(0.75);
+       |                                                  ^
+     50|     const mid = shareOpen(px, (k) => depth(k) === 2);
+     51|     expect(mid).toBeGreaterThan(0.3);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  tests/rendering/cityEdge.test.ts > the city ground fades into the land > the plaza of a 2Ã—2 building fades too
+AssertionError: expected 0 to be greater than 0.5
+ ❯ tests/rendering/cityEdge.test.ts:72:61
+     70|   it('the plaza of a 2Ã—2 building fades too', () => {
+     71|     const sim = town([], B.ARENA);
+     72|     expect(shareOpen(paint(sim).px, (k) => depth(k) === 0)).toBeGreate…
+       |                                                             ^
+     73|   });
+     74| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  tests/rendering/cityEdge.test.ts > two city squares with different grounds blend > a home beside a park takes some of the park ground near the shared side only
+AssertionError: expected 0 to be greater than or equal to 12
+ ❯ tests/rendering/cityEdge.test.ts:84:18
+     82|     expect(plan.ground).not.toBe(park);
+     83|     const near = px.filter((c, k) => c === park && k % BLOCK < 4).leng…
+     84|     expect(near).toBeGreaterThanOrEqual(12);
+       |                  ^
+     85|     expect(far).toBe(0);
+     86|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  tests/rendering/cityEdge.test.ts > greenery at the city edge > grows on blocks that face land, behind the buildings and off the streets, and never inside the city
+AssertionError: expected 0 to be greater than or equal to 2
+ ❯ tests/rendering/cityEdge.test.ts:94:27
+     92|     const { draws, plan } = paint(town([[1, 0], [1, 1], [1, -1]]));
+     93|     const greens = draws.filter((d) => isGreen(d.id));
+     94|     expect(greens.length).toBeGreaterThanOrEqual(2);
+       |                           ^
+     95|     const firstLot = draws.findIndex((d) => /^(lot|close|bld)\.(?!hedg…
+     96|     expect(draws.findLastIndex((d) => isGreen(d.id))).toBeLessThan(fir…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  tests/rendering/cityEdge.test.ts > greenery at the city edge > land beside a city gets extra plants near the shared side, inside its own tile
+AssertionError: expected 0 to be greater than or equal to 1
+ ❯ tests/rendering/cityEdge.test.ts:112:19
+    110|     wild.w.map.settle.fill(0);
+    111|     const extra = at(town()).length - at(wild).length;
+    112|     expect(extra).toBeGreaterThanOrEqual(1);
+       |                   ^
+    113|     for (const d of at(town())) { const { w, ax } = NAT_DIMS[d.id]; ex…
+    114|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  tests/rendering/cityEdge.test.ts > a bake never keeps an old edge > land turning into a park across the chunk border changes the signature
+AssertionError: expected 2403964830 not to be 2403964830 // Object.is equality
+ ❯ tests/rendering/cityEdge.test.ts:129:32
+    127|   it('land turning into a park across the chunk border changes the sig…
+    128|     expect(border(0)).toBe(border(0));
+    129|     expect(border(B.PARK)).not.toBe(border(0));
+       |                                ^
+    130|   });
+    131| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  6 failed | 3 passed (9)
+   Start at  20:02:41
+   Duration  2.50s (tests 41%, transform 34%, import 24%, worker 1%)
+

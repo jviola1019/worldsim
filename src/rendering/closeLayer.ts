@@ -13,12 +13,14 @@ import { BLDF, HAZARD, type TileMap } from '../world/tilemap';
 import { TERRAIN, T, isWaterTerrain, type TerrainId } from '../world/terrain';
 import { hash3 } from '../core/rng';
 import { CLOSE_PX, PainterCache, VARIANTS, neighbourMask, riverLevel, type Edge } from './painters/index';
-import { blockContext, blockSignature, isDetailTile } from './cityBlocks';
+import { blockContext, blockSignature, groundOf, isDetailTile } from './cityBlocks';
+import { citySides, edgePlants, landSides } from './cityEdge';
 import { BlockPainter, DCHUNK, DPAD, DetailCache, detailChunksOf } from './cityLayer';
 import { FrameStats } from './frameStats';
 import { drawOps, networkOps, radiationOf, RADIATION_TINT, smogColor, smogOf, type NetOp } from './networks';
 import type { Quality } from './quality';
 import { markPainted } from './gl/canvasVersion';
+import { hillId } from './art/terrain';
 import { vegVariants } from './art/vegetation';
 import { closeBuildingId, tileFacing } from './art/closeArt';
 import { ERA_GROUPS, civEraStamp, tileEraGroup, type EraGroup } from './art/eraTheme';
@@ -55,6 +57,8 @@ export interface TileEntry {
   /** A city district: drawn as its close-up block. */
   city: boolean;
   blockSig: number;
+  /** City tiles: the sides that meet land and the grounds across the straight sides, which shape the soft edge (cityEdge.ts). */
+  edgeSig: number;
   /** Road and rail tiers, the smog band and radiation: the mid layer's line networks and tints (networks.ts). */
   road: number;
   rail: number;
@@ -69,7 +73,7 @@ function natureOf(m: TileMap, vegShown: Uint8Array, i: number, x: number, y: num
   if (def.water) return undefined;
   const h = hash3(x, y, 11);
   if (t === T.MOUNTAIN) return `mtn.${m.temp[i] < 2 ? 'snowpeak' : 'peak'}.${h % 3}`;
-  if (t === T.HILLS && h % 3 === 0) return `mtn.hill.${h % 2}`;
+  if (t === T.HILLS && h % 3 === 0) return hillId(h);
   if (m.hazard[i] & HAZARD.VENT) return undefined; // the animated volcano is drawn per frame
   const look = vegShown[i]; // the drawn look (vegShownLook), as the mid layer uses
   if (def.trees.length && look >= 2 && !m.fire[i]) {
@@ -94,6 +98,17 @@ export function planChunk(sim: Sim, k: number): TileEntry[] {
   const x0 = (k % cx) * DCHUNK, y0 = Math.floor(k / cx) * DCHUNK;
   const out: TileEntry[] = [];
   const near = nearTownMaskOf(sim);
+  // each block's ground is asked for by up to four neighbours, so it is worked out once per plan (the colour as a number)
+  const grounds = new Map<number, number>();
+  const groundAt = (x: number, y: number): number => {
+    if (!m.inBounds(x, y)) return 0;
+    const j = y * m.w + x;
+    let g = grounds.get(j);
+    if (g === undefined) { const c = blockContext(sim, j); grounds.set(j, (g = c ? parseInt(groundOf(c).slice(1), 16) : 0)); }
+    return g;
+  };
+  const edgeSignature = (x: number, y: number): number =>
+    [groundAt(x, y - 1), groundAt(x + 1, y), groundAt(x, y + 1), groundAt(x - 1, y)].reduce((h, g) => Math.imul(h ^ g, 16777619), landSides(m, x, y) + 1);
   for (let y = y0; y < Math.min(m.h, y0 + DCHUNK); y++)
     for (let x = x0; x < Math.min(m.w, x0 + DCHUNK); x++) {
       const i = y * m.w + x;
@@ -103,7 +118,10 @@ export function planChunk(sim: Sim, k: number): TileEntry[] {
       // the sim shows trees here (the same look the tree sprites use): the nature kit adds crowns only on those tiles
       const trees = sim.vegShown[i] >= 2 && !m.fire[i];
       // decorBlocked is per tile (every spot of a blocked tile is blocked), so a blocked tile skips the scatter
-      const decor = nature?.startsWith('mtn.') || decorBlocked(m, i) ? [] : natureScatter(m.terrain[i], m.fert[i], tileEraGroup(sim, i), near[i] === 1, hash3(x, y, 13), noSpotBlocked, trees);
+      const decor = nature?.startsWith('mtn.') || decorBlocked(m, i) ? [] : [
+        ...natureScatter(m.terrain[i], m.fert[i], tileEraGroup(sim, i), near[i] === 1, hash3(x, y, 13), noSpotBlocked, trees),
+        ...edgePlants(m.terrain[i], citySides(m, x, y), hash3(x, y, 67), noSpotBlocked), // the city's greenery spills over its border
+      ];
       out.push({
         i,
         x,
@@ -118,6 +136,7 @@ export function planChunk(sim: Sim, k: number): TileEntry[] {
         bld: m.bld[i],
         city,
         blockSig: c ? blockSignature(c) : 0,
+        edgeSig: city || m.bldFlags[i] & BLDF.PART ? edgeSignature(x, y) : 0,
         road: m.roadTier(i),
         rail: m.railTier(i),
         smog: smogOf(m, i),
@@ -132,7 +151,7 @@ export function planSignature(es: readonly TileEntry[]): number {
   let h = 2166136261;
   const mix = (v: number) => { h = Math.imul(h ^ v, 16777619); };
   for (const e of es) {
-    mix(e.terrain); mix(e.edge.mask); for (const u of e.edge.across) mix(u === null ? 0 : u + 1); mix(e.variant); mix(e.river); mix(e.bld); mix(e.blockSig); mix(e.city ? 1 : 0);
+    mix(e.terrain); mix(e.edge.mask); for (const u of e.edge.across) mix(u === null ? 0 : u + 1); mix(e.variant); mix(e.river); mix(e.bld); mix(e.blockSig); mix(e.edgeSig); mix(e.city ? 1 : 0);
     mix(e.road); mix(e.rail); mix(e.smog); mix(e.rad ? 1 : 0);
     if (e.nature) for (let c = 0; c < e.nature.length; c++) mix(e.nature.charCodeAt(c));
     mix(ERA_GROUPS.indexOf(e.era));

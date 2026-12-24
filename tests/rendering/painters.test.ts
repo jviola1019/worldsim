@@ -171,7 +171,10 @@ describe('pixel regression', () => {
   // re-baseline (style pass 1b-T, water bands, 2026-12-17): the shore band (2 px past the foam; dark where land lies N, NE or NW)
   // changed only the water tiles (terrain ids 0-3: deep, ocean, shallow, lake) with an edge; 320 of 3072 keys changed,
   // none with a zero mask. The old value was 4395fc8e4b97d47db72fe055810c72c0e0724ce35dcd41c7b0e2efb927f2abe8
-  const GOLDEN = '0b94a930d9e0907358b6c8ba1bd5c2679d30286ec4c1862cb64715219fdf4736';
+  // re-baseline (art review, 2026-12-23): rock ground is irregular stones, and rock and ice dither into other land (the dark
+  // seam stays against water). 864 of 3072 keys changed: every rock tile, and snow and glacier tiles with an edge
+  // (docs/data/round11/art/review/task4-painter-keys.txt). The old value was 0b94a930d9e0907358b6c8ba1bd5c2679d30286ec4c1862cb64715219fdf4736
+  const GOLDEN = '8c30a389dfaf9d7ed359966f948df21c6667b2b0209d4fd638b0bd034e9d74a3';
   it('every tile is byte-identical to the recorded baseline', () => {
     const lines: string[] = [];
     for (let t = 0; t < TERRAIN_COUNT; t++)

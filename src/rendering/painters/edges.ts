@@ -156,7 +156,7 @@ function buildBlend(t: TerrainId, u: TerrainId, size: number): Blend | undefined
 /**
  * Blend the close tile's borders by dithering toward the terrain across each masked side. A pixel takes the shade of
  * the target ramp with the same relative lightness as its own shade, so only ramp colours appear. Rock and ice keep a
- * dark 1 px seam on a masked edge.
+ * dark 1 px seam where they meet water, and dither into other land.
  */
 export function applyEdges(img: RgbaImage, t: TerrainId, edge: Edge, variant: number): void {
   if (!edge.mask) return;
@@ -167,11 +167,11 @@ export function applyEdges(img: RgbaImage, t: TerrainId, edge: Edge, variant: nu
     for (let x = 0; x < CLOSE_PX; x++) {
       const { d, k } = nearestEdge(edge.mask, x, y);
       if (k < 0) continue;
-      if (seam && d === 0) {
+      const u = edge.across[k];
+      if (seam && d === 0 && u !== null && isWaterTerrain(u)) {
         put(img, x, y, own[0]);
         continue;
       }
-      const u = edge.across[k];
       const b = u === null ? undefined : blendFor(t, u, CLOSE_PX);
       if (!b || d >= b.prob.length || hash3(x, y, seed + 11) % 100 >= b.prob[Math.floor(d)]) continue;
       const o = (y * img.width + x) * 4;

@@ -451,6 +451,9 @@ function groundFor(c: BlockContext, yard: Lot['yard']): string {
   return yard === 'paved' ? '#8c8a86' : yard === 'dirt' ? '#8a7650' : yard === 'garden' ? '#7d8f52' : '#6f9a4e';
 }
 
+/** The ground colour of a block, without composing it (composeBlock paints the same). */
+export const groundOf = (c: BlockContext): string => groundFor(c, layoutFor(c).yard);
+
 export function composeBlock(c: BlockContext): BlockPlan {
   const plan: BlockPlan = { ground: '', streets: [], edges: [], lots: [], features: [], trees: [], dressing: [], worn: !!c.worn, scaffold: !!c.scaffold };
   const st = streetFor(c.tier);

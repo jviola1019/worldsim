@@ -1,21 +1,21 @@
 {
  "generated": "2026-12-24",
  "totals": {
-  "srcFiles": 204,
-  "srcLines": 53761,
-  "testFiles": 156,
-  "testCases": 1329
+  "srcFiles": 205,
+  "srcLines": 53967,
+  "testFiles": 157,
+  "testCases": 1338
  },
  "folders": [
   {
    "name": "rendering",
-   "files": 79,
-   "lines": 26718,
+   "files": 80,
+   "lines": 26924,
    "deps": {
-    "world": 23,
+    "world": 25,
     "civilizations": 19,
     "sim": 31,
-    "core": 15,
+    "core": 16,
     "population": 1,
     "powers": 1,
     "ecology": 2,
@@ -895,7 +895,7 @@
   {
    "path": "src/rendering/art/terrain.ts",
    "folder": "rendering",
-   "lines": 1013,
+   "lines": 1031,
    "about": "Terrain ground tiles (ter.*), mountains/hills (mtn.*), water details and shore pieces (shore.*)"
   },
   {
@@ -943,19 +943,25 @@
   {
    "path": "src/rendering/cityBlocks.ts",
    "folder": "rendering",
-   "lines": 751,
+   "lines": 754,
    "about": "Close-up city blocks (round 6)."
+  },
+  {
+   "path": "src/rendering/cityEdge.ts",
+   "folder": "rendering",
+   "lines": 118,
+   "about": "Soft city edges (owner, art review 2026-12-23): where a city block meets land, its flat grounds fade out pixel by pixel with the coast's falling chances, so the land painted underneath shows through; where two blocks with different grounds meet without a stree"
   },
   {
    "path": "src/rendering/cityLayer.ts",
    "folder": "rendering",
-   "lines": 379,
+   "lines": 404,
    "about": "Close-up block helpers (round 6, generalized in round 11 Task 7)."
   },
   {
    "path": "src/rendering/closeLayer.ts",
    "folder": "rendering",
-   "lines": 388,
+   "lines": 407,
    "about": "The close layer (round 11 Task 7): at close zoom every tile is drawn at 32 px (CLOSE_PX), not only the city districts."
   },
   {
@@ -1171,7 +1177,7 @@
   {
    "path": "src/rendering/painters/terrain.ts",
    "folder": "rendering",
-   "lines": 231,
+   "lines": 253,
    "about": "Land painters at the close tier (32 px per tile)."
   },
   {
@@ -1213,7 +1219,7 @@
   {
    "path": "src/rendering/terrainLayer.ts",
    "folder": "rendering",
-   "lines": 429,
+   "lines": 430,
    "about": "Static world layer, cached per 16x16-tile chunk."
   },
   {
@@ -1980,6 +1986,11 @@
    "path": "tests/rendering/cityBlocks.test.ts",
    "cases": 52,
    "about": "Round 6: close-up city blocks."
+  },
+  {
+   "path": "tests/rendering/cityEdge.test.ts",
+   "cases": 9,
+   "about": "Soft city edges and greenery (owner, art review 2026-12-23): the city's ground fades into the land instead of ending in a square."
   },
   {
    "path": "tests/rendering/cityLayer.test.ts",

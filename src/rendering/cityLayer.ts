@@ -15,6 +15,8 @@ import type { StreetSeg } from './cityBlocks';
 import { closeBuildingId, closeLotId, lotFacing, northWestStreets, tileFacing } from './art/closeArt';
 import { tileEraGroup } from './art/eraTheme';
 import { BUILDING_KEY_BY_ID, type BuildingKey } from '../civilizations/buildingTypes';
+import { blendSide, edgePlants, fadeHoles, landSides, softFill } from './cityEdge';
+import { decorAnchor } from './natureScatter';
 
 /** Detail pixels per map art pixel. */
 export const DETAIL = 4;
@@ -178,12 +180,12 @@ export class BlockPainter {
     const x = m.xOf(i), y = m.yOf(i);
     if (m.bldFlags[i] & BLDF.PART && m.settle[i]) {
       const a = this.anchorOf(x, y);
-      if (a >= 0 && isDetailTile(m, a)) { this.plaza(ctx, ox, oy); return true; }
+      if (a >= 0 && isDetailTile(m, a)) { this.plaza(ctx, ox, oy, x, y); return true; }
       return false;
     }
     const cx = blockContext(this.sim, i);
     if (!cx) return false;
-    if (!isComposedBlock(m, i)) { this.plaza(ctx, ox, oy); return true; }
+    if (!isComposedBlock(m, i)) { this.plaza(ctx, ox, oy, x, y); return true; }
     this.drawPlan(ctx, this.plans.of(i, cx), ox, oy, cx.color, cx.tier, x, y, this.spriteIdFor(i), BUILDING_KEY_BY_ID[cx.b]);
     return true;
   }
@@ -233,9 +235,21 @@ export class BlockPainter {
     }
   }
 
-  private plaza(ctx: CanvasRenderingContext2D, ox: number, oy: number): void {
+  private plaza(ctx: CanvasRenderingContext2D, ox: number, oy: number, x: number, y: number): void {
     ctx.fillStyle = YARD.paved;
-    ctx.fillRect(ox, oy, BLOCK, BLOCK);
+    softFill(ctx, ox, oy, 0, 0, BLOCK, BLOCK, fadeHoles(landSides(this.sim.w.map, x, y), hash3(x, y, 67)));
+  }
+
+  /** Side k (0 N, 2 E, 4 S, 6 W): the ground of the block across it, when that differs and no street runs between the two. */
+  private groundAcross(plan: BlockPlan, x: number, y: number, k: 0 | 2 | 4 | 6): string | null {
+    const m = this.sim.w.map;
+    const nx = x + (k === 2 ? 1 : k === 6 ? -1 : 0), ny = y + (k === 4 ? 1 : k === 0 ? -1 : 0);
+    if (!m.inBounds(nx, ny) || !isComposedBlock(m, m.idx(nx, ny))) return null;
+    const there = this.plans.at(this.sim, m.idx(nx, ny));
+    // a block owns its east ('v') and south ('h') streets, so the west and north sides look at the neighbour's
+    const owner = k === 2 || k === 4 ? plan : there;
+    if (!there || there.ground === plan.ground || owner!.streets.some((s) => s.axis === (k === 2 || k === 6 ? 'v' : 'h'))) return null;
+    return there.ground;
   }
 
   private ownerColor(i: number): string | undefined {
@@ -250,8 +264,10 @@ export class BlockPainter {
 
   /** Paint one composed block at (ox, oy) in detail pixels. Also used by the aerial photo. */
   drawPlan(ctx: CanvasRenderingContext2D, plan: BlockPlan, ox: number, oy: number, color: string | undefined, tier: number, x: number, y: number, mapSpriteId?: string, key?: BuildingKey): void {
+    const land = landSides(this.sim.w.map, x, y), h = hash3(x, y, 67);
+    const holes = fadeHoles(land, h);
     ctx.fillStyle = plan.ground;
-    ctx.fillRect(ox, oy, BLOCK, BLOCK);
+    softFill(ctx, ox, oy, 0, 0, BLOCK, BLOCK, holes);
     for (const s of plan.streets) {
       ctx.fillStyle = streetColor(s.surface);
       ctx.fillRect(ox + s.x, oy + s.y, s.w, s.h);
@@ -296,15 +312,24 @@ export class BlockPainter {
       const horiz = e.side === 1 || e.side === 3;
       const id = `lot.${e.kind === 'hedge' ? 'hedge' : 'fence'}.${horiz ? 'h' : 'v'}`;
       for (let t = 0; t < BLOCK; t += 8) {
+        if (hash3(h, e.side * 4 + t / 8, 71) % 5 >= 2) continue; // broken pieces: a whole line would frame the block again
         if (horiz) this.atlas.draw(ctx, id, ox + t + 4, oy + (e.side === 1 ? BLOCK - 1 : 1));
         else this.atlas.draw(ctx, id, ox + (e.side === 0 ? BLOCK - 1 : 0), oy + t + 7);
       }
     }
     for (const l of plan.lots) {
       ctx.fillStyle = YARD[l.yard];
-      ctx.fillRect(ox + l.x, oy + l.y, l.w, l.h);
+      softFill(ctx, ox, oy, l.x, l.y, l.w, l.h, holes);
+    }
+    const onStreet = (a: number, b: number, w = 1, hh = 1) => plan.streets.some((s) => a < s.x + s.w && s.x < a + w && b < s.y + s.h && s.y < b + hh);
+    for (const k of [0, 2, 4, 6] as const) {
+      const ground = this.groundAcross(plan, x, y, k);
+      if (ground) blendSide(ctx, ox, oy, k, ground, h, onStreet);
     }
     for (const f of plan.features) this.drawFeature(ctx, f, ox, oy, x, y);
+    // the edge's plants stand behind the buildings, so none covers a wall or a door
+    const taken = (a: number, b: number, w: number, hh: number) => onStreet(a, b, w, hh) || plan.features.some((f) => a < f.x + f.w && f.x < a + w && b < f.y + f.h && f.y < b + hh);
+    for (const d of edgePlants(this.sim.w.map.terrain[y * this.sim.w.map.w + x], land, h, taken)) { const a = decorAnchor(d); this.atlas.draw(ctx, d.id, ox + a.x, oy + a.y); }
     // layer 3b: street dressing down the streets, after the grounds and before the buildings, so every building (its doors
     // too) is drawn over it. The sprite's foot sits on its footprint; a team-coloured banner takes the nation colour.
     for (const d of plan.dressing) {

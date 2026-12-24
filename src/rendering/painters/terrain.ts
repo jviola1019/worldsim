@@ -166,16 +166,38 @@ function paintSand(img: RgbaImage, R: readonly Rgb[], seed: number): void {
     }
 }
 
-/** Rock facets: 8 px blocks, each split by a diagonal into a lit half (top left) and a shaded half, with a dark seam on the top and left edges. */
+/**
+ * Rock: irregular stones about 8 px wide (each pixel belongs to its nearest site), lit on the rim toward the top left and
+ * shaded on the rim toward the bottom right. The outer sites sit in the same place in every variant, so the stones run on
+ * across tile borders.
+ */
 function paintRock(img: RgbaImage, R: readonly Rgb[], seed: number): void {
-  const n = R.length;
+  const inner = (c: number) => c === 1 || c === 2;
+  const site = (cx: number, cy: number) => {
+    const mx = cx & 3, my = cy & 3, s = inner(mx) && inner(my) ? seed : 977;
+    return { x: cx * 8 + 1 + (H(mx, my, s) % 7), y: cy * 8 + 1 + (H(mx, my, s + 1) % 7), base: H(mx, my, s + 2) % 3 === 0 ? 1 : 2 };
+  };
+  const sites = Array.from({ length: 36 }, (_, i) => site((i % 6) - 1, Math.floor(i / 6) - 1));
+  // the stone of each pixel, with a 1 px border round the tile so that rims are found at its edges too
+  const G = CLOSE_PX + 2;
+  const near = new Uint8Array(G * G);
+  for (let y = -1; y <= CLOSE_PX; y++)
+    for (let x = -1; x <= CLOSE_PX; x++) {
+      let best = 0, bd = 1e9;
+      const cx = x >> 3, cy = y >> 3; // -1..4: the site grid starts at -1
+      for (let j = Math.max(0, cy); j <= Math.min(5, cy + 2); j++)
+        for (let i = Math.max(0, cx); i <= Math.min(5, cx + 2); i++) {
+          const q = sites[j * 6 + i], dx = q.x - x, dy = q.y - y, d = dx * dx + dy * dy;
+          if (d < bd) { bd = d; best = j * 6 + i; }
+        }
+      near[(y + 1) * G + x + 1] = best;
+    }
   for (let y = 0; y < CLOSE_PX; y++)
     for (let x = 0; x < CLOSE_PX; x++) {
-      const lx = x & 7;
-      const ly = y & 7;
-      const base = (H(x >> 3, y >> 3, seed) % (n - 2)) + 1;
-      if (lx === 0 || ly === 0) put(img, x, y, R[0]);
-      else put(img, x, y, tone(R, lx + ly < 8 ? base + 1 : base - 1));
+      const o = (y + 1) * G + x + 1, k = near[o], { base } = sites[k];
+      const shaded = near[o + 1] !== k || near[o + G] !== k;
+      const lit = near[o - 1] !== k || near[o - G] !== k;
+      put(img, x, y, tone(R, shaded ? base - 1 : lit ? base + 1 : base));
     }
 }
 

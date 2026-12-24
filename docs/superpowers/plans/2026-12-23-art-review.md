@@ -29,7 +29,7 @@ still applies, §11 included: nothing copied from another game.
       wider than half the front.
 - [x] **2. Lime.** Kept (see the ruling above).
 - [x] **3. Plants.** More shapes and sizes for the trees and bushes that repeat the most, in two or three greens, chosen by tile hash. No density change.
-- [ ] **4. City edges.**
+- [x] **4. City edges.**
       (a) Close zoom: the outer pixels of a city block's ground fade by the coast's falling chances
       (`painters/edges.ts`, 90 / 70 / 50 / 30 / 15 %). Against nature the land underneath shows; against another city block with a
       different ground, that ground shows. Streets, yards and buildings are not touched. Water sides keep the quay.
@@ -37,6 +37,10 @@ still applies, §11 included: nothing copied from another game.
       a street, a door or a lot.
       (c) The bake signature includes the neighbours that decide the edge, so an old picture never stays.
       (d) The aerial photo uses the same block painter, so check it.
+      Added while building it, because the first pictures showed them: the hills' lime mounds take the trees' mid green in four
+      shapes, rock ground is irregular stones instead of a bevelled grid, rock and ice dither into other land (the dark seam
+      stays against water), and hedges and fences are broken pieces instead of a frame. Yards fade with the ground.
+      Bake p95: 9.8 ms before, 11.2 ms after (medians of three runs, `docs/data/round11/art/review/task4-bake.txt`).
 - [ ] **5. Evidence.** Unit tests in four shards, e2e on both browsers, accessibility, WebGL against Canvas, state hash, bake cost
       before and after. One showcase sheet: far, mid, close and closest, in several eras. Owner sees it before it goes live.
 
