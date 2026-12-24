@@ -868,7 +868,7 @@ function openingTops(rows: string[]): { minX: number; w: number; h: number; top:
 // ---- Fix round 1 (industry, reviewer I1-I4): every face is shaded and has a spec; a reveal is darker than its pane; a face is
 // one material; the mine keeps its spoil heap. RED is recorded before the fix (docs/data/round11/art/style/shade-industry/red-fix1-sprites.txt).
 const IND_FRAME_ROWS = (id: string): string[] => ((ALL_SPRITES as Record<string, Def>)[id].frames[0]);
-const GROUND_RAMPS = new Set(['grass', 'forest', 'waterShallow', 'waterDeep', 'alien']); // ground and water, not walls or roofs
+const GROUND_RAMPS = new Set(['grass', 'forest', 'waterShallow', 'waterDeep', 'foam', 'alien']); // ground and water, not walls or roofs
 const GLAZE_KEYS = new Set(['ɠ', '2']);
 const DOOR_KEYS = new Set<string>(Object.values(INDUSTRY_ENTRANCE));
 /** Relative luminance (WCAG) of a palette key's colour. */

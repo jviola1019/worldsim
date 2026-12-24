@@ -72,7 +72,7 @@ function centre(total: number, w: number, s: string): string {
 interface Mat { e: string; m: string; hi: string; deep: string; recess: string }
 const TIMBER: Mat = { e: 'a', m: 'c', hi: 'd', deep: 'b', recess: 'b' };
 const TIMBER_L: Mat = { e: 'a', m: 'd', hi: 'e', deep: 'c', recess: 'c' };
-const TIMBER_D: Mat = { e: 'a', m: 'c', hi: 'd', deep: 'b', recess: 'b' };
+const TIMBER_D: Mat = { e: 'Ɗ', m: 'Ƌ', hi: 'ƌ', deep: 'ɗ', recess: 'ɗ' };
 const STONE: Mat = { e: 'Σ', m: 't', hi: 'u', deep: 's', recess: 's' };
 const BRICK: Mat = { e: 'Γ', m: '<', hi: '>', deep: '=', recess: '=' };
 const CONC: Mat = { e: 'Π', m: ']', hi: '{', deep: '[', recess: '[' };

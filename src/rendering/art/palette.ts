@@ -153,6 +153,12 @@ export const PALETTE: Readonly<Record<string, string>> = {
   'Ć': '#9e2d37', // barn wall (barn ramp step 2, the barn's colour; its own key so the civic R code 'm' stays civic's)
   'ć': '#611a24', // barn shade (barn ramp step 1)
   'ā': '#c6535f', // barn lit (barn ramp step 3)
+  'Ɗ': '#24150e', // dark timber 0 (outline; art review: the third early house)
+  'ɗ': '#412616', // dark timber 1
+  'Ƌ': '#5a3521', // dark timber 2
+  'Ɯ': '#f2fbfd', // the dam's white foam (foam ramp 3)
+  'Ɲ': '#fbf7f0', // white paint (the X on the barn door; no wall material)
+  'ƌ': '#764a2e', // dark timber 3
   'Ă': '#8f899a', // snow outline (snow ramp step 0; fix round 1, industry snow faces)
   'ă': '#2b2534', // industry glass recess: one ramp step darker than the pane glazing ɠ (fix round 1, reveal rule)
   'Ψ': '#1d4f63', // glass 0 (outline)
@@ -226,7 +232,7 @@ export function mutedTeamShades(mainHex: string): { T: string; U: string; V: str
 export type Material =
   | 'grass' | 'dryGrass' | 'sand' | 'stone' | 'iron' | 'rock' | 'snow' | 'timber' | 'thatch' | 'terracotta' | 'slate'
   | 'brick' | 'concrete' | 'glass' | 'waterDeep' | 'waterShallow' | 'foam' | 'ice' | 'soil' | 'ash' | 'alien'
-  | 'crystal' | 'corrupt' | 'barn'
+  | 'crystal' | 'corrupt' | 'barn' | 'darkTimber'
   | 'tundra' | 'jungle' | 'forest' | 'taiga' | 'volcanic' | 'savanna' | 'alienMeadow' | 'beach' | 'ocean' | 'lake';
 
 export const RAMPS: Readonly<Record<Material, readonly string[]>> = {
@@ -256,6 +262,7 @@ export const RAMPS: Readonly<Record<Material, readonly string[]>> = {
   crystal: ['#2a4a6e', '#4f7fb0', '#9fb8e0', '#d6e6ff'],
   corrupt: ['#2a0f1e', '#5e1620', '#9b2730', '#b98ad6'],
   barn: ['#2c1018', '#611a24', '#9e2d37', '#c6535f'],
+  darkTimber: ['#24150e', '#412616', '#5a3521', '#764a2e', '#9a6a45'],
   // Task 8 look-alike ramps: each mid shade (index floor(len/2)) is the terrain colour it stands for
   tundra: ['#4e5a4a', '#6e7a60', '#99a382', '#b9bfa6', '#d6dac6'],
   jungle: ['#0a2a1e', '#12472c', '#1a5e38', '#22784a', '#3c9a5e'],

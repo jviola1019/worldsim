@@ -389,52 +389,52 @@ function fire7(): string[] {
   ];
 }
 
-// ───────────────────────────── POLICE STATION (66): a slate-capped lamp, a blue canopy, a flag at tier 7 ─────────────────────────────
+// ───────────────────────────── POLICE STATION (66): a blue roof lamp, a blue sign with a gold badge, blue windows; a flag at tier 7 ─────────────────────────────
+// Drawn at the width fitLot allows (11 px for the low tier 5, 10 px for the tall tiers), so no column is cut from the sign or a window.
 
-/** The roof lamp, 5 by 3: a slate cap over a 3 px blue lens, with slate at the sides. */
-const LAMP3: string[] = ['....' + 'ΘΘΘΘΘ' + '....', '....' + 'Θzzz' + 'Θ....', '....' + 'ΘΘΘΘΘ' + '....'];
-/** A blue canopy over the door, one row above the transom (front only). */
-const canopy = (at: number, w: number): Painter => (rows) => {
-  const y = rows.length - 5;
-  rows[y] = put(rows[y], at - 1, 'y'.repeat(w + 2));
-  return rows;
-};
-const POLICE_DOOR: Door = { at: 5, w: 3, key: 'Θ', transom: 'z' };
+/** The roof lamp, 7 by 3: a slate cap over a 5 px blue lens with a glint, centred on a body `W` wide. */
+const policeLamp = (W: number): string[] => ['ΘΘΘΘΘΘΘ', 'ΘqzzzyΘ', 'ΘΘΘΘΘΘΘ'].map((r) => '.'.repeat(Math.floor((W - 7) / 2)) + r + '.'.repeat(Math.ceil((W - 7) / 2)));
+/** The sign: a blue board across the whole front with a gold badge in the middle (owner, 2026-12-23). `n` is the wall's inner width. */
+const policeSign = (m: Mat, n: number): string[] => (n === 9 ? ['yyyoooyyy', 'yyyoooyyy', 'yyyyoyyyy'] : ['yyooooyy', 'yyooooyy', 'yyyooyyy']).map((r) => wall(m, r));
+/** A window each side, 2 by 3: a dark blue top edge over two rows of blue pane with a glint. */
+const policeWindows = (m: Mat, n: number): string[] => ['yy', 'qz', 'zz'].map((r) => wall(m, `W${r}${'W'.repeat(n - 6)}${r}W`));
 
-/** Tier 5 brick, one storey: a blue band across the upper wall, door in the foot under a blue canopy. */
+/** Tier 5 brick, one storey under a tile roof: the sign, a window each side of the door. */
 function police5(): string[] {
-  const m = SH_BRICK;
+  const m = SH_BRICK, w = wall(m, 'WWWWWWWWW');
   return [
-    ...LAMP3,
-    plain('Ξ', 13), 'Ξ' + '%'.repeat(11) + 'Ξ', plain('Ξ', 13),
-    wall(m, 'WWWWWWWWWWW'), wall(m, 'WGGWWWWWGGW'), wall(m, 'WGGWWWWWGGW'), wall(m, 'WWWWWWWWWWW'),
-    wall(m, 'KKKKKKKKKKK'),
-    wall(m, 'WWWWWWWWWWW'), wall(m, 'WWWWWWWWWWW'), wall(m, 'WWWWWWWWWWW'), wall(m, 'WWWWWWWWWWW'), wall(m, 'WWWWWWWWWWW'),
-    plain('Γ', 13),
+    ...policeLamp(11),
+    plain('Ξ', 11), 'Ξ' + '%'.repeat(9) + 'Ξ', plain('Ξ', 11),
+    ...policeSign(m, 9), w,
+    ...policeWindows(m, 9), w, w,
+    plain('Γ', 11),
   ];
 }
-/** Tier 6 concrete, two storeys with a blue band between, blue windows in the upper storey, the lamp on the roof. */
+/** Tier 6 concrete: two rows of windows, the sign, and a third row over the door. */
 function police6(): string[] {
-  const m = SH_CONCRETE;
-  const upper = [wall(m, 'WWWWWWWWWWW'), wall(m, 'WKKWWWWWKKW'), wall(m, 'WKKWWWWWKKW'), wall(m, 'WWWWWWWWWWW'), wall(m, 'WWWWWWWWWWW'), wall(m, 'WWWWWWWWWWW'), wall(m, 'WKKWWWWWKKW'), wall(m, 'WKKWWWWWKKW'), wall(m, 'WWWWWWWWWWW'), wall(m, 'WWWWWWWWWWW')];
-  const ground = Array.from({ length: 10 }, () => wall(m, 'WWWWWWWWWWW'));
-  return [...LAMP3, plain('Π', 13), 'Π' + '{'.repeat(11) + 'Π', plain('Π', 13), ...upper, wall(m, 'KKKKKKKKKKK'), ...ground, plain('Π', 13)];
-}
-/** Tier 7: brick masonry with no window columns. A flag on a slate pole stands on the blue lamp; one blue band. */
-function police7(): string[] {
-  const m = SH_BRICK;
-  const FLAG: string[] = [
-    '......Θ' + 'yyyy' + '..', // the pole and a waving flag, five rows
-    '......Θ' + 'yyyyy' + '.',
-    '......Θ' + 'yyyy' + '..',
-    '......Θ' + 'yy' + '....',
-    '......Θ' + '......',
+  const m = SH_CONCRETE, w = wall(m, 'WWWWWWWW');
+  return [
+    ...policeLamp(10), plain('Π', 10), 'Π' + '{'.repeat(8) + 'Π', plain('Π', 10),
+    w, ...policeWindows(m, 8), w, ...policeWindows(m, 8), w,
+    ...policeSign(m, 8), w,
+    ...policeWindows(m, 8), w, w, w, w,
+    plain('Π', 10),
   ];
-  const wallRow = wall(m, 'WWWWWWWWWWW');
-  const upper = Array.from({ length: 10 }, (_, i) => (i === 4 ? wall(m, 'KKKKKKKKKKK') : wallRow));
-  const ground = Array.from({ length: 10 }, () => wallRow);
-  return [...FLAG, ...LAMP3, plain('Γ', 13), ...upper, ...ground, plain('Γ', 13)];
 }
+/** Tier 7: brick masonry (no glass keys). A flag on a slate pole stands on the blue lamp. */
+function police7(): string[] {
+  const m = SH_BRICK, w = wall(m, 'WWWWWWWW');
+  const FLAG = ['Θyyyy.', 'Θyyyyy', 'Θyyyy.', 'Θyy...', 'Θ.....'].map((r) => '....' + r); // the pole and a waving flag
+  return [
+    ...FLAG, ...policeLamp(10), plain('Γ', 10),
+    w, ...policeWindows(m, 8), w,
+    ...policeSign(m, 8), w,
+    ...policeWindows(m, 8), w, w, w, w, w,
+    plain('Γ', 10),
+  ];
+}
+/** The entrance: a slate door under a lit transom, in the middle of the front. */
+const policeDoor = (at: number, w: number): Door => ({ at, w, key: 'Θ', transom: 'O' });
 
 // ───────────────────────────── LIGHTHOUSE (67): a banded tower and a lamp room (lone tile, 9 px wide) ─────────────────────────────
 
@@ -862,9 +862,9 @@ export const CLOSE_CIVIC_SPRITES: SpriteSheet = {
   ...softFaces('bld32.FIRE_STATION.5', fire5(), BAYS),
   ...softFaces('bld32.FIRE_STATION.6', fire6(), BAYS),
   ...softFaces('bld32.FIRE_STATION.7', fire7(), BAYS),
-  ...softFaces('bld32.POLICE_STATION.5', police5(), POLICE_DOOR, false, { front: canopy(POLICE_DOOR.at, POLICE_DOOR.w) }),
-  ...softFaces('bld32.POLICE_STATION.6', police6(), POLICE_DOOR, false, { front: canopy(POLICE_DOOR.at, POLICE_DOOR.w) }),
-  ...softFaces('bld32.POLICE_STATION.7', police7(), POLICE_DOOR, false, { front: canopy(POLICE_DOOR.at, POLICE_DOOR.w) }),
+  ...softFaces('bld32.POLICE_STATION.5', police5(), policeDoor(4, 3)),
+  ...softFaces('bld32.POLICE_STATION.6', police6(), policeDoor(3, 4)),
+  ...softFaces('bld32.POLICE_STATION.7', police7(), policeDoor(3, 4)),
   ...softFaces('bld32.LIGHTHOUSE.2', lighthouse(22), { at: 3, w: 3, key: 'Φ', transom: 'O' }),
   ...softFaces('bld32.LIGHTHOUSE.4', lighthouse(26), { at: 3, w: 3, key: 'Φ', transom: 'O' }),
   ...softFaces('bld32.LIGHTHOUSE.5', lighthouse(28), { at: 3, w: 3, key: 'Φ', transom: 'O' }),

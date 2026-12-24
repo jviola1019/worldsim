@@ -423,7 +423,7 @@ function farmBarn(): Built {
   const gambrel = steps.map((r, i) => [...r].map((c, x) => (c === '4' && (i === 0 || steps[i - 1][x] === '.') ? '1' : c)).join(''));
   const eave = edge(IRON, W);
   const walls = rep(run(RED, `E${'W'.repeat(20)}E`), 7);
-  const o = RED.l, brace = [`${o}##${o}`, `#${o}${o}#`, `#${o}${o}#`, `${o}##${o}`]; // a light X over the door (the barn's own lit key), '#' = the door key
+  const brace = ['Ɲ##Ɲ', '#ƝƝ#', '#ƝƝ#', 'Ɲ##Ɲ']; // a white X over the door (owner, 2026-12-23), '#' = the door key
   return { body: [...gambrel, eave, ...walls, edge(RED, W)], door: { at: 9, w: 4, key: INDUSTRY_ENTRANCE.FARM, transom: RED.o, h: 4, brace } };
 }
 
@@ -585,8 +585,8 @@ function hydro(): Built {
     body: [
       plain('y', W), bar('y', 'z'.repeat(10), W), // the thin water band above the dam
       row(10, ']'.repeat(8)), // the crest, narrow
-      row(10, '[[{{{{[['), row(11, '[[{{{{[[['), row(11, '[[{{{{[[['), // a gravity dam: each course wider than the one above,
-      row(12, '[[[{{{{[[['), row(12, '[[[{{{{[[['), row(12, '[[[{{{{[[['), row(12, '[[[[[[[[[['), // with the spillway down its face
+      row(10, '[[ƜqƜƜ[['), row(11, '[[ƜƜqƜ[[['), row(11, '[[qƜƜƜ[[['), // a gravity dam: each course wider than the one above,
+      row(12, '[[[ƜƜƜq[[['), row(12, '[[[ƜqƜƜ[[['), row(12, '[[[qƜƜƜ[[['), row(12, '[[[[[[[[[['), // with the white spillway down its face
       edge(CONCRETE, W),
     ],
     door: door(4, 3, INDUSTRY_ENTRANCE.HYDRO, 3),

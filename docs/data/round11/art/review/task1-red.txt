@@ -1,0 +1,14 @@
+﻿
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/artReview.test.ts (3 tests | 3 failed) 23ms
+   ❯ art review: buildings (3)
+     × the dam spills white foam, and the barn door carries a white X 14ms
+     × the third wooden house is darker than the first, on both facings 3ms
+     × a police station has a wide blue sign with a gold badge, and windows of 3x3 blue panes 1ms
+
+ Test Files  1 failed (1)
+      Tests  3 failed (3)
+   Start at  19:40:24
+   Duration  1.59s (import 62%, transform 34%, tests 2%, worker 2%)
+

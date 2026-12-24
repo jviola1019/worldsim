@@ -1,16 +1,16 @@
 {
- "generated": "2026-12-23",
+ "generated": "2026-12-24",
  "totals": {
   "srcFiles": 204,
-  "srcLines": 53423,
-  "testFiles": 155,
-  "testCases": 1323
+  "srcLines": 53430,
+  "testFiles": 156,
+  "testCases": 1326
  },
  "folders": [
   {
    "name": "rendering",
    "files": 79,
-   "lines": 26380,
+   "lines": 26387,
    "deps": {
     "world": 23,
     "civilizations": 19,
@@ -871,7 +871,7 @@
   {
    "path": "src/rendering/art/palette.ts",
    "folder": "rendering",
-   "lines": 336,
+   "lines": 343,
    "about": "EPOCH master palette."
   },
   {
@@ -1945,6 +1945,11 @@
    "path": "tests/powers/realWorld.test.ts",
    "cases": 6,
    "about": "Round 10 addendum: Realistic and Observer worlds contain only what could exist in the real world: no fantasy peoples or monsters, no god-only horrors, no alien land or wildlife, no exotic matter."
+  },
+  {
+   "path": "tests/rendering/artReview.test.ts",
+   "cases": 3,
+   "about": "The owner's art review of 2026-12-23 (docs/superpowers/plans/2026-12-23-art-review.md): what they asked to bring back or redraw."
   },
   {
    "path": "tests/rendering/atlasEra.test.ts",
