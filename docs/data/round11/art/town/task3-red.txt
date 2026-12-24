@@ -1,0 +1,10 @@
+     × a centre block is built up: at least 3 buildings round a public building, a workshop or a green, and in every home block 12ms
+     × yards stay where they belong: factories at the edge keep their yard, schools outside the centre their field 7ms
+     × the centre is terraces with shops, wall to wall; the outskirts are loose houses with vegetable plots between them 10ms
+     × buildings per block fall from the centre to the outskirts, in every era 11ms
+AssertionError: building 39 tier 1 e0 s0: expected 1 to be greater than or equal to 3
+AssertionError: expected true to be false // Object.is equality
+AssertionError: shops tier 2: expected 0 to be greater than 0.6
+AssertionError: tier 1: 1.86 1.86 1.86: expected false to be true // Object.is equality
+ Test Files  1 failed (1)
+      Tests  4 failed | 2 passed (6)

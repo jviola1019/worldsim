@@ -86,7 +86,7 @@ export interface Lot {
   /** Draw the district's own map sprite (×2) instead of `sprite`: civic buildings and industry keep their identity. */
   mapSprite?: boolean;
 }
-export interface Feature { x: number; y: number; w: number; h: number; kind: 'field' | 'parking' | 'yard' | 'court' }
+export interface Feature { x: number; y: number; w: number; h: number; kind: 'field' | 'parking' | 'yard' | 'court' | 'garden' }
 export interface StreetSeg {
   x: number; y: number; w: number; h: number; surface: 'dirt' | 'cobble' | 'paved' | 'transit'; sidewalk: boolean;
   /** Which way the street runs: 'v' an east street, 'h' a south street. Set by composeBlock, never inferred from shape. */
@@ -99,7 +99,7 @@ export interface BlockPlan {
   streets: StreetSeg[];
   edges: { side: 0 | 1 | 2 | 3; kind: 'fence' | 'hedge' | 'wall' | 'quay' }[];
   lots: Lot[];
-  /** Grounds of civic and industrial blocks: sports fields, car parks, work yards, courtyards. */
+  /** Grounds: sports fields, car parks, work yards and courtyards of public buildings and industry, vegetable plots of outer homes. */
   features: Feature[];
   trees: { x: number; y: number; size: 0 | 1 | 2 }[];
   worn?: boolean;
@@ -439,7 +439,13 @@ export function composeBlock(c: BlockContext): BlockPlan {
     ux0 += ux0 & 1; uy0 += uy0 & 1; ux1 -= ux1 & 1; uy1 -= uy1 & 1;
   }
   plan.usable = { x0: ux0, y0: uy0, x1: ux1, y1: uy1 };
-  const L = layoutFor(c);
+  let L = layoutFor(c);
+  // in a town, homes close up into terraces with shops in the centre and stand looser in the outer zone
+  const centre = T?.zone === 0;
+  if (T && c.tier >= 2 && HOME_KINDS.has(L.kind) && L.kind !== 'tower') {
+    if (centre && L.kind !== 'apartment') L = { kind: 'rowhouse', cols: 3, rows: 2, shared: true, yard: 'paved' };
+    else if (T.zone === 2 && L.kind === 'house') L = { ...L, cols: 2, yard: 'grass' };
+  }
   plan.ground = T ? zoneGround(T.zone, T.tier) : groundFor(c, L.yard);
   if (L.kind === 'civic' || L.kind === 'industry') {
     groundsBlock(c, plan, L, ux0, uy0, ux1, uy1, grid);
@@ -479,8 +485,14 @@ export function composeBlock(c: BlockContext): BlockPlan {
         const il = hash3(c.h, n, 402) & 1, ir = hash3(c.h, n, 403) & 1, it = hash3(c.h, n, 404) % 3, ib = hash3(c.h, n, 405) & 1;
         x += il; w -= il + ir; y += it; h -= it + ib;
       }
+      if (T?.zone === 2 && homes && L.cols * L.rows >= 4 && rnd(c, 800 + n) < 0.34) { // no house here: a vegetable plot with a tree
+        plan.features.push({ x: x + 1, y: y + 2, w: w - 2, h: h - 4, kind: 'garden' });
+        plan.trees.push({ x: x + (w >> 1), y: y + h - 4, size: 2 });
+        continue;
+      }
       let kind: LotKind = look ? look.kind : L.kind;
       let yard = look?.yard ?? L.yard;
+      if (centre && L.shared && c.tier >= 2 && kind !== 'apartment') kind = rnd(c, 820 + n) < 0.4 ? 'shop' : 'rowhouse';
       // a terrace cell under 6 px stays a rowhouse, whatever form or amenity it drew: a 1 px passage either side would leave under 4 px
       const narrowTerrace = L.shared && w < 6;
       if (narrowTerrace) { kind = 'rowhouse'; yard = L.yard; form = undefined; }
@@ -490,8 +502,8 @@ export function composeBlock(c: BlockContext): BlockPlan {
         else if (form && parkP > 0 && L.cols * L.rows > 1 && rnd(c, 700 + n) < parkP) { kind = 'park'; form = undefined; yard = 'grass'; } // a pocket park
       }
       if (look?.inset && form) { x += look.inset; y += look.inset; w -= look.inset * 2; h -= look.inset; }
-      if (L.shared && kind !== 'rowhouse') {
-        // an amenity inside a terrace keeps a 1 px passage either side
+      if (L.shared && kind !== 'rowhouse' && !centre) {
+        // an amenity inside a terrace keeps a 1 px passage either side (the centre is wall to wall)
         x += 1;
         w -= 2;
       }
@@ -507,6 +519,7 @@ export function composeBlock(c: BlockContext): BlockPlan {
       if ((kind === 'house' || kind === 'apartment' || kind === 'park') && c.tier >= 2 && (vh & 3) !== 0) plan.trees.push({ x: x + 1 + (vh % Math.max(1, w - 2)), y: y + 2, size: ((vh >> 3) % 3) as 0 | 1 | 2 });
     }
   plan.dressing = dressingOf(c, plan);
+  if (L.kind === 'park' && T && T.zone < 2 && c.tier >= 1) backRow(c, plan, ux0, uy0, ux1, 10, false); // houses along the north side of a green
   if (L.kind === 'park') for (let t = 0; t < 5; t++) {
     const th = hash3(c.h, t, 43);
     plan.trees.push({ x: ux0 + (th % Math.max(1, W)), y: uy0 + ((th >> 8) % Math.max(1, H)), size: ((th >> 16) % 3) as 0 | 1 | 2 });
@@ -618,6 +631,10 @@ function groundsBlock(c: BlockContext, plan: BlockPlan, L: Layout, ux0: number, 
   plan.lots.push(main);
   if (outdoor) return;
   const fx = ux0 + mw + 2, fw = ux1 - fx;
+  const Z = c.town?.zone ?? 2;
+  // in a town, homes and shops fill in round the building; factories at the edge keep their yard, schools outside the centre their field
+  const keeps = L.kind === 'industry' ? Z === 2 : FIELD_CIVIC.has(c.b) && c.tier >= 2 && Z > 0;
+  if (c.town && c.tier >= 1 && !keeps) { infill(c, plan, ux0, uy0, ux1, uy1, fx, fw); return; }
   if (fw < 4) return;
   const modern = c.tier >= 5;
   if (L.kind === 'industry') {
@@ -633,6 +650,37 @@ function groundsBlock(c: BlockContext, plan: BlockPlan, L: Layout, ux0: number, 
     plan.features.push({ x: fx, y: uy0, w: fw, h: FH, kind: 'court' });
     for (let t = 0; t < 2; t++) plan.trees.push({ x: fx + 1 + ((c.h >> (t * 4)) % Math.max(1, fw - 2)), y: uy0 + 2 + t * Math.max(2, (FH >> 1)), size: 1 });
   }
+}
+
+/** A filled-in lot: a home, or a shop or office by chance. Drawn only: the inspector counts the simulation's own homes. */
+function fillLot(c: BlockContext, x: number, y: number, w: number, h: number, n: number, shopP: number): Lot {
+  const centre = c.town!.zone === 0;
+  const home: LotKind = c.tier <= 1 ? 'hut' : !centre ? 'house' : c.tier >= 5 ? 'apartment' : 'rowhouse';
+  const kind = rnd(c, 865 + n) < shopP ? (home === 'apartment' ? 'office' : 'shop') : home;
+  return { x, y, w, h, kind, sprite: lotSprite(kind, c.tier, hash3(c.h, n, 42)), yard: centre ? 'paved' : 'garden' };
+}
+
+/** A row of homes along the north street, `h` px deep: closed in the centre, with gaps and trees further out. */
+function backRow(c: BlockContext, plan: BlockPlan, ux0: number, uy0: number, ux1: number, h: number, behind: boolean): void {
+  const z = c.town!.zone;
+  const n = z === 0 ? (c.tier >= 5 ? 2 : 3) : z === 1 ? 2 : 1, cw = Math.floor((ux1 - ux0) / Math.max(2, n));
+  const row: Lot[] = [];
+  for (let k = 0; k < n; k++) {
+    if (z > 0 && rnd(c, 860 + k) < (z === 1 ? 0.2 : 0.4)) plan.trees.push({ x: ux0 + k * cw + (cw >> 1), y: uy0 + 4, size: 2 });
+    else row.push(fillLot(c, ux0 + k * cw, uy0, z === 0 ? cw : cw - 1, h, k, z === 0 ? 0.35 : 0));
+  }
+  if (behind) plan.lots.unshift(...row);
+  else plan.lots.push(...row);
+}
+
+/** Street fronts: homes and shops round a public building or a workshop, a row behind it and one lot beside it. */
+function infill(c: BlockContext, plan: BlockPlan, ux0: number, uy0: number, ux1: number, uy1: number, fx: number, fw: number): void {
+  const z = c.town!.zone;
+  backRow(c, plan, ux0, uy0, ux1, 11, true);
+  if (fw < 6) return;
+  const h = Math.min(13, uy1 - uy0 - 11); // clear of the row behind
+  if (z < 2) plan.lots.push(fillLot(c, fx, uy1 - h, fw, h, 7, z === 0 ? 0.6 : 0.3));
+  else for (let t = 0; t < 2; t++) plan.trees.push({ x: fx + 1 + (hash3(c.h, t, 45) % Math.max(1, fw - 2)), y: uy1 - 12 + t * 7, size: (1 + t) as 1 | 2 });
 }
 
 /**

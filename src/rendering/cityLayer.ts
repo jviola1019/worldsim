@@ -14,6 +14,7 @@ import { hash3 } from '../core/rng';
 import type { StreetSeg } from './cityBlocks';
 import { closeBuildingId, closeLotId, lotFacing, northWestStreets, tileFacing } from './art/closeArt';
 import { tileEraGroup } from './art/eraTheme';
+import { RAMPS } from './art/palette';
 import { BUILDING_KEY_BY_ID, type BuildingKey } from '../civilizations/buildingTypes';
 import { blendSide, edgePlants, fadeHoles, landSides, softFill } from './cityEdge';
 import { decorAnchor } from './natureScatter';
@@ -203,7 +204,12 @@ export class BlockPainter {
 
   private drawFeature(ctx: CanvasRenderingContext2D, f: Feature, ox: number, oy: number, x: number, y: number): void {
     const X = ox + f.x, Y = oy + f.y;
-    if (f.kind === 'field') {
+    if (f.kind === 'garden') {
+      ctx.fillStyle = RAMPS.soil[2];
+      ctx.fillRect(X, Y, f.w, f.h);
+      ctx.fillStyle = RAMPS.grass[1];
+      for (let j = 1; j < f.h; j += 2) for (let a = 0; a < f.w; a++) if (hash3(x * BLOCK + f.x + a, y * BLOCK + f.y + j, 29) % 4) ctx.fillRect(X + a, Y + j, 1, 1);
+    } else if (f.kind === 'field') {
       ctx.fillStyle = '#5e9a48';
       ctx.fillRect(X, Y, f.w, f.h);
       ctx.fillStyle = '#e8eee0';
@@ -276,6 +282,10 @@ export class BlockPainter {
         ctx.fillStyle = STREET_COLORS[3];
         if (vert) { ctx.fillRect(ox + s.x, oy + s.y, 1, s.h); ctx.fillRect(ox + s.x + s.w - 1, oy + s.y, 1, s.h); }
         else { ctx.fillRect(ox + s.x, oy + s.y, s.w, 1); ctx.fillRect(ox + s.x, oy + s.y + s.h - 1, s.w, 1); }
+      } else if (Math.min(s.w, s.h) >= 5) { // kerbs mark a main street in towns without pavements
+        ctx.fillStyle = RAMPS.stone[1];
+        if (vert) { ctx.fillRect(ox + s.x, oy + s.y, 1, s.h); ctx.fillRect(ox + s.x + s.w - 1, oy + s.y, 1, s.h); }
+        else { ctx.fillRect(ox + s.x, oy + s.y, s.w, 1); ctx.fillRect(ox + s.x, oy + s.y + s.h - 1, s.w, 1); }
       }
       const mid = vert ? s.x + (s.w >> 1) : s.y + (s.h >> 1);
       if (s.surface === 'transit') {
@@ -318,6 +328,7 @@ export class BlockPainter {
       }
     }
     for (const l of plan.lots) {
+      if (l.yard !== 'paved' && l.kind !== 'park') continue; // gardens run into one another on the block's own ground
       ctx.fillStyle = YARD[l.yard];
       softFill(ctx, ox, oy, l.x, l.y, l.w, l.h, holes);
     }
@@ -373,7 +384,9 @@ export class BlockPainter {
       ctx.fillStyle = '#2b2622';
       for (const k of plan.cracks ?? []) ctx.fillRect(ox + k.x, oy + k.y, 1, 3);
     }
+    const main = plan.lots.some((l) => l.mapSprite); // the simulation repairs the main building, not the houses drawn round it
     if (plan.scaffold) for (const l of plan.lots) {
+      if (main && !l.mapSprite) continue;
       ctx.fillStyle = '#a0743f';
       ctx.fillRect(ox + l.x, oy + l.y, 1, l.h);
       ctx.fillRect(ox + l.x + l.w - 1, oy + l.y, 1, l.h);
