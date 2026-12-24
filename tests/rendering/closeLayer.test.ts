@@ -11,7 +11,7 @@ import { networkOps, ROAD_COLORS } from '../../src/rendering/networks';
 import type { Sim } from '../../src/sim/context';
 import type { Atlas } from '../../src/rendering/atlas';
 import { CloseLayer, planChunk, planSignature } from '../../src/rendering/closeLayer';
-import { detailChunksOf, DCHUNK } from '../../src/rendering/cityLayer';
+import { detailChunksOf, DCHUNK, DPAD } from '../../src/rendering/cityLayer';
 import { NO_EDGE, PainterCache } from '../../src/rendering/painters/index';
 import { markTile, markTileUrgent } from '../../src/sim/context';
 import { CHUNK } from '../../src/sim/context';
@@ -242,5 +242,36 @@ describe('nature kit in the chunk plan (layer 2)', () => {
     const after = planChunk(sim, 9);
     expect(after.find((e) => e.i === i)!.era).toBe('industrial');
     expect(planSignature(after)).not.toBe(sigBefore);
+  });
+});
+
+describe('trees in a forest (owner 2026-12-23: "Too much alike")', () => {
+  it('do not stand in rows: each one is nudged by its tile hash, stays on its own tile and is never cut at a chunk side', () => {
+    const sim = world();
+    sim.w.map.terrain.fill(T.FOREST);
+    sim.w.map.owner.fill(0);
+    sim.w.map.bld.fill(0);
+    sim.vegShown.fill(2); // every tile shows a tree
+    const tree = { canvas: {}, w: 8, h: 8, ax: 4, ay: 8 }; // 32 px wide at close zoom, as the tree sprites are
+    const atlas = { get: () => tree, draw: () => undefined } as unknown as Atlas;
+    const bakeOf = (k: number): { x: number; y: number; w: number }[] => {
+      const drawn: { x: number; y: number; w: number }[] = [];
+      const ctx = stubContext();
+      (ctx as unknown as { drawImage: (...a: number[]) => void }).drawImage = (...a) => { if (a.length === 9) drawn.push({ x: a[5], y: a[6], w: a[7] }); };
+      new CloseLayer(sim, atlas, () => undefined, () => ({ width: 0, height: 0, getContext: () => ctx }) as unknown as HTMLCanvasElement).refresh([k], 1);
+      return drawn;
+    };
+    const trees = bakeOf(9);
+    expect(trees).toHaveLength(DCHUNK * DCHUNK);
+    const at = trees.map((t, n) => ({ dx: t.x - (n % DCHUNK) * 32, dy: t.y - (Math.floor(n / DCHUNK) * 32 + DPAD), ...t }));
+    expect(new Set(at.map((t) => t.dx)).size).toBeGreaterThanOrEqual(5);
+    expect(new Set(at.map((t) => t.dy)).size).toBeGreaterThanOrEqual(3);
+    for (const t of at) {
+      expect(Math.abs(t.dx)).toBeLessThanOrEqual(8); // the trunk is mid-sprite, so it stays on its own tile
+      expect(t.x).toBeGreaterThanOrEqual(0);
+      expect(t.x + t.w).toBeLessThanOrEqual(DCHUNK * 32);
+      expect(t.dy).toBeLessThanOrEqual(0); // up only: the canvas has room above (DPAD), none below
+    }
+    expect(bakeOf(9)).toEqual(trees); // the same tile always gets the same nudge
   });
 });

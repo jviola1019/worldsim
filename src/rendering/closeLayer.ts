@@ -86,6 +86,15 @@ function natureOf(m: TileMap, vegShown: Uint8Array, i: number, x: number, y: num
   return undefined;
 }
 
+/**
+ * How far a tree stands off the middle of its tile, in px: up to 8 sideways and up to 8 up, so a forest does not grow in rows.
+ * The outer columns of a chunk only lean inwards, because the chunk's canvas ends there.
+ */
+function treeNudge(x: number, y: number): { dx: number; dy: number } {
+  const h = hash3(x, y, 23), side = (h % 9) * 2 - 8, col = x % DCHUNK;
+  return { dx: col === 0 ? Math.abs(side) : col === DCHUNK - 1 ? -Math.abs(side) : side, dy: -2 * ((h >>> 8) % 5) };
+}
+
 /** A tile the nature kit leaves bare: buildings and city lots, streets and rails, water, and volcano vents. */
 export function decorBlocked(m: TileMap, i: number): boolean {
   return !!m.bld[i] || isDetailTile(m, i) || m.roadTier(i) > 0 || m.railTier(i) > 0 || isWaterTerrain(m.terrain[i]) || !!(m.hazard[i] & HAZARD.VENT);
@@ -367,8 +376,10 @@ export class CloseLayer {
     for (const e of es) {
       const ox = (e.x - x0) * CLOSE_PX, oy = (e.y - y0) * CLOSE_PX + DPAD;
       for (const d of e.decor) { const a = decorAnchor(d); this.atlas.draw(ctx, d.id, ox + a.x, oy + a.y); } // the nature kit's scatter (layer 2)
-      if (e.nature) this.stamp(ctx, e.nature, undefined, false, ox, oy);
-      else if (e.bld && !e.city && !(m.bldFlags[e.i] & BLDF.PART)) {
+      if (e.nature) {
+        const { dx, dy } = e.nature.startsWith('veg.') ? treeNudge(e.x, e.y) : { dx: 0, dy: 0 };
+        this.stamp(ctx, e.nature, undefined, false, ox + dx, oy + dy);
+      } else if (e.bld && !e.city && !(m.bldFlags[e.i] & BLDF.PART)) {
         // a hand-drawn 32×32 (+16) grid at 1:1 when the atlas has one; the 2-tile types keep today's sprite
         const hand = BUILDINGS[e.bld].footprint === 1 ? closeBuildingId(this.atlas, BUILDING_KEY_BY_ID[e.bld], m.bldFlags[e.i] & BLDF.TIER_MASK, tileFacing(m, e.i)) : null;
         if (hand) this.atlas.draw(ctx, hand, ox + CLOSE_PX / 2, oy + CLOSE_PX - 1, 0, this.ownerColor(e.i), false, true, 1, e.era);

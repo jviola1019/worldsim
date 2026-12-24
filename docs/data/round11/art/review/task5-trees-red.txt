@@ -1,0 +1,27 @@
+
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/closeLayer.test.ts (18 tests | 1 failed) 1465ms
+   ❯ trees in a forest (owner 2026-12-23: "Too much alike") (1)
+     × do not stand in rows: each one is nudged by its tile hash, stays on its own tile and is never cut at a chunk side 63ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/closeLayer.test.ts > trees in a forest (owner 2026-12-23: "Too much alike") > do not stand in rows: each one is nudged by its tile hash, stays on its own tile and is never cut at a chunk side
+AssertionError: expected 1 to be greater than or equal to 5
+ ❯ tests/rendering/closeLayer.test.ts:267:47
+    265|     expect(trees).toHaveLength(DCHUNK * DCHUNK);
+    266|     const at = trees.map((t, n) => ({ dx: t.x - (n % DCHUNK) * 32, dy:…
+    267|     expect(new Set(at.map((t) => t.dx)).size).toBeGreaterThanOrEqual(5…
+       |                                               ^
+    268|     expect(new Set(at.map((t) => t.dy)).size).toBeGreaterThanOrEqual(3…
+    269|     for (const t of at) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 17 passed (18)
+   Start at  20:45:19
+   Duration  3.58s (tests 50%, transform 31%, import 18%, worker 1%)
+

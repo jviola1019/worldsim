@@ -2,15 +2,15 @@
  "generated": "2026-12-24",
  "totals": {
   "srcFiles": 205,
-  "srcLines": 53967,
+  "srcLines": 53978,
   "testFiles": 157,
-  "testCases": 1338
+  "testCases": 1339
  },
  "folders": [
   {
    "name": "rendering",
    "files": 80,
-   "lines": 26924,
+   "lines": 26935,
    "deps": {
     "world": 25,
     "civilizations": 19,
@@ -961,7 +961,7 @@
   {
    "path": "src/rendering/closeLayer.ts",
    "folder": "rendering",
-   "lines": 407,
+   "lines": 418,
    "about": "The close layer (round 11 Task 7): at close zoom every tile is drawn at 32 px (CLOSE_PX), not only the city districts."
   },
   {
@@ -2014,7 +2014,7 @@
   },
   {
    "path": "tests/rendering/closeLayer.test.ts",
-   "cases": 17,
+   "cases": 18,
    "about": "Round 11 Foundations, Task 7: the close layer draws every tile at 32 px."
   },
   {

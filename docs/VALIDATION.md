@@ -2497,7 +2497,7 @@ For the three rows marked over 3 ms the 95 % upper bound is over the gate, so th
 - **Doors:** buildings are drawn after the dressing, so doors are not covered (draw order; no separate test).
 - **Concrete posts:** not declared as faces (ruling above).
 
-### Owner VISUAL review list (not yet judged by the owner)
+### Owner VISUAL review list (judged by the owner on 2026-12-23; answers and changes in §R11 Art review)
 1. Hydro spillway foam is now concrete lit `{`; farm barn X brace is now barn lit `ā` (1b-3).
 2. Hostless civic glass reveal `)` `#4fa3c0` is lighter than the pane (1b-2).
 3. School tier 6 sand changed to terracotta (1b-2).
@@ -2846,4 +2846,5 @@ publish after the restore. The CI failure itself was not reproduced.
 
 ### Not done
 - No real phone or tablet; touch behaviour is tested by script only.
-- The owner has not judged the redrawn fist yet.
+- The owner approved the redrawn hand ("Put it live", 2026-12-23). It is live at `99fa43d`: CI passed on `main` (51474146392),
+  `round11` (51474146111) and the epoch branch (51474145763), and the Pages deploy passed (51476120639).

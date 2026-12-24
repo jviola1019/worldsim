@@ -96,6 +96,8 @@ Round 11 style pass, layer 1 (2026-12-16): the table above is the brighter palet
 | `alien` | `#3a2550` | `#6b3f8f` | `#a77fcf` | `#c9aee6` |
 | `crystal` | `#2a4a6e` | `#4f7fb0` | `#9fb8e0` | `#d6e6ff` |
 | `corrupt` | `#2a0f1e` | `#5e1620` | `#9b2730` | `#b98ad6` |
+| `darkTimber` | `#24150e` | `#412616` | `#5a3521` | `#764a2e` | `#9a6a45` |
+| `leaf` | `#23592f` | `#3f8a35` | `#74bf45` | `#a5dd68` | `#cdf09a` |
 
 Use the ramps as follows:
 
@@ -104,6 +106,8 @@ Use the ramps as follows:
 - `timber`, `thatch`, `terracotta`, `slate` and `brick` cover roofs and walls.
 - `concrete` and `glass` cover the modern city.
 - `alien`, `crystal` and `corrupt` cover the speculative eras and magic terrain.
+- Trees and bushes come in three greens (art review 2026-12-23): `grass`, `leaf` (the mid green, also the hill mounds) and
+  `forest` (dark). `darkTimber` is the third early wooden house.
 
 **Blending between terrains** (style pass 1b-T, owner request 2026-12-17). A border dithers toward the ramp of the
 terrain across it, and never toward a generic target:
@@ -122,6 +126,13 @@ terrain across it, and never toward a generic target:
 - Deep sea beside the shallows or a lake: dithers toward that water's ramp. Shallows and lakes take no blend.
 - Corners are radial: inside a masked corner's 4 px square the pixel distance is Euclidean, and a pixel beyond 2.5 px
   (close) or 1.5 px (mid) is not blended. A convex coast reads as a curve, not a stair.
+- Rock ground is irregular stones about 8 px wide, lit on the top-left rim and shaded on the bottom-right rim. Rock and ice
+  dither into other land; they keep a dark 1 px seam only against water.
+- **City against land** (owner 2026-12-23, "Soft edges plus greenery"; `cityEdge.ts`): a block's ground and yards are left out
+  pixel by pixel within 5 px of land, with the chances of `CLOSE_PROB`, so the land under the block shows. Streets, sports
+  fields, car parks, quays and buildings are never left out. Two blocks with different grounds and no street between them
+  swap colours within 4 px (50, 35, 20 and 10 %). Hedges and fences are broken pieces, not a frame. Bushes, grass and
+  saplings grow on both sides of the border: behind the buildings, never on a street.
 - Every blended colour comes from a ramp. The dither is `hash3`, so the bake is deterministic. Blending is baked into
   the cached chunks, so it costs nothing per frame.
 
