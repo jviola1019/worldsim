@@ -56,11 +56,12 @@ export type OverlayColor = (i: number) => readonly [number, number, number, numb
 
 /**
  * Write the overlay pixels (OVERLAY_SCALE px per tile) of the tiles in `r` into RGBA `d`
- * (map size × scale). With `border`, tile edges that face another owner are drawn opaque.
+ * (map size × scale). With `border`, tile edges that face another owner are drawn opaque, except along water nobody owns.
  */
 export function paintOverlay(m: TileMap, d: Uint8ClampedArray, r: Rect, color: OverlayColor, border: boolean): void {
   const S = OVERLAY_SCALE;
   const W = m.w * S;
+  const foreign = (j: number, o: number) => m.owner[j] !== o && (m.owner[j] > 0 || !m.isWater(j)); // the open sea needs no line
   for (let y = r.y0; y < r.y1; y++)
     for (let x = r.x0; x < r.x1; x++) {
       const i = y * m.w + x;
@@ -77,7 +78,7 @@ export function paintOverlay(m: TileMap, d: Uint8ClampedArray, r: Rect, color: O
           if (border && o) {
             const edgeX = sx === 0 ? x - 1 : sx === S - 1 ? x + 1 : -1;
             const edgeY = sy === 0 ? y - 1 : sy === S - 1 ? y + 1 : -1;
-            if ((edgeX >= 0 && edgeX < m.w && m.owner[y * m.w + edgeX] !== o) || (edgeY >= 0 && edgeY < m.h && m.owner[edgeY * m.w + x] !== o) || edgeX === m.w || edgeY === m.h) a = 235;
+            if ((edgeX >= 0 && edgeX < m.w && foreign(y * m.w + edgeX, o)) || (edgeY >= 0 && edgeY < m.h && foreign(edgeY * m.w + x, o)) || edgeX === m.w || edgeY === m.h) a = 235;
           }
           d[p] = c[0];
           d[p + 1] = c[1];

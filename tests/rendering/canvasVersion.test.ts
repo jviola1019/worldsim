@@ -130,7 +130,7 @@ describe('bake sites', () => {
     const sim = makeSim('canvas-version-overlay', 64);
     const m = sim.w.map;
     const civ = [...sim.w.civs.values()][0];
-    m.owner.fill(0);
+    m.owner.fill(0); m.terrain.fill(T.GRASS); // land all round: along the open sea there is no line
     for (let y = 0; y < 5; y++) for (let x = 0; x < 5; x++) m.owner[y * m.w + x] = civ.id;
     const img = stubContext().createImageData(m.w * SCALE, m.h * SCALE);
     const layer = Object.assign(Object.create(OverlayLayer.prototype), { sim, canvas: stubCanvas(), img, mode: 'political', zones: new ChunkSweep(sim.chunksX * sim.chunksY), shownMode: null, shownFocus: -1, shownClose: false, focusCiv: 0, stamp: -1, repaints: 0 }) as OverlayLayer;

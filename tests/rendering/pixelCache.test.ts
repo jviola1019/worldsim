@@ -71,6 +71,18 @@ describe('overlay pixels (4 px per tile, with borders)', () => {
     expect(Buffer.from(cached).equals(Buffer.from(fresh))).toBe(true);
   });
 
+  it('draws a line between nations and against free land, but none along the open sea: the coast is the border', () => {
+    const sim = makeSim('px-ol3', 64);
+    const m = sim.w.map;
+    m.owner.fill(0); m.terrain.fill(T.GRASS);
+    for (let y = 0; y < m.h; y++) { m.terrain[m.idx(20, y)] = T.OCEAN; m.owner[m.idx(21, y)] = 1; m.owner[m.idx(22, y)] = 2; m.owner[m.idx(40, y)] = 1; }
+    const d = new Uint8ClampedArray(m.n * OVERLAY_SCALE * OVERLAY_SCALE * 4);
+    paintOverlay(m, d, { ...full, x1: m.w, y1: m.h }, (i) => (m.owner[i] ? ([200, 90, 120, 85] as const) : null), true);
+    const alpha = (x: number, sx: number) => d[((10 * OVERLAY_SCALE + 1) * m.w * OVERLAY_SCALE + x * OVERLAY_SCALE + sx) * 4 + 3];
+    expect(alpha(21, 0)).toBe(85); // the sea side
+    expect(alpha(21, OVERLAY_SCALE - 1)).toBe(235); // the other nation
+    expect(alpha(40, 0)).toBe(235); // free land
+  });
   it('without the one-tile margin the border next door would go stale (the margin is needed)', () => {
     const sim = makeSim('px-ol2', 64);
     const m = sim.w.map;
