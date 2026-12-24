@@ -184,10 +184,18 @@ function placementScore(sim: Sim, s: Settlement, def: BuildingDef, i: number, x:
     case 'center':
       return 10 - d * 2;
     case 'urban': {
-      let adj = 0;
+      let adj = 0, works = 0;
       for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
         const j = (y + dy) * m.w + x + dx;
-        if (m.inBounds(x + dx, y + dy) && m.bld[j] && m.settle[j] === s.id && BUILDINGS[m.bld[j]].category !== 'food') adj++;
+        if (m.inBounds(x + dx, y + dy) && m.bld[j] && m.settle[j] === s.id && BUILDINGS[m.bld[j]].category !== 'food') {
+          adj++;
+          if (BUILDINGS[m.bld[j]].category === 'industry') works++;
+        }
+      }
+      if (def.category === 'industry') { // works stand together at the edge of the town, on the water if there is any
+        const ring = s.radius * (def.id === B.WORKSHOP || def.id === B.SMITHY ? BALANCE.craftRing : BALANCE.worksRing);
+        const soil = (m.fert[i] / 255) * cropSuitability(m.temp[i], m.moist[i], false);
+        return 12 - Math.abs(d - ring) * 0.8 + works * BALANCE.worksKinBonus - soil * BALANCE.worksSoilCost + (m.isCoastal(i) ? 0.8 : 0) - (t === T.HILLS ? 0.5 : 0);
       }
       return 8 - d * 1.2 + adj * BALANCE.urbanAdjBonus - (adj === 4 ? BALANCE.enclosedPenalty : 0) - (t === T.HILLS ? 0.5 : 0);
     }
@@ -196,6 +204,7 @@ function placementScore(sim: Sim, s: Settlement, def: BuildingDef, i: number, x:
       const irr = (sim.w.civs.get(s.civId)?.caps.irrigation ?? 0) > 0 && m.hasFreshWater(i);
       const pot = (m.fert[i] / 255) * cropSuitability(m.temp[i], m.moist[i], irr);
       if (pot < 0.08) return -1;
+      if (d < s.radius * BALANCE.fieldsFrom) return pot * 2; // the centre is for the town: fields only when nothing else is left
       return pot * 10 - Math.abs(d - Math.max(1.5, s.radius * 0.5)) * 0.4 + (m.hasFreshWater(i) ? 1 : 0);
     }
     case 'coast':

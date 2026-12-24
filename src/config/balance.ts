@@ -190,6 +190,16 @@ export const BALANCE = {
   urbanAdjBonus: 1.0,
   /** [S] Site-score penalty for a site enclosed with no open land beside it (planning rule). */
   enclosedPenalty: 2.0,
+  /** [S] Where factories and mills stand, as a share of the town's radius (owner 2026-12-23: at the edge of the town). */
+  worksRing: 0.72,
+  /** [S] Where workshops and smithies stand, as a share of the town's radius: nearer the centre than factories. */
+  craftRing: 0.4,
+  /** [S] Site-score bonus per neighbouring industry building, so that works stand together. */
+  worksKinBonus: 0.9,
+  /** [S] Site-score cost of good farm soil to an industry building (times crop yield, 0 to 1): works leave the fields to the farms. */
+  worksSoilCost: 4,
+  /** [S] Share of the town's radius inside which fields are the last choice. */
+  fieldsFrom: 0.35,
   /** [S] Housing pressure (people / homes) above which homes may fill the gaps between blocks. */
   infillPressure: 1.5,
   /** [S] Round 7: priority of renovating a home district two or more era styles out of date (below most needs). */
