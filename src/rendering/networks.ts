@@ -1,5 +1,5 @@
 /**
- * Line networks (rivers, roads, rails) and the land tints (smog, radiation), shared by the mid layer (terrainLayer, 8 px
+ * Line networks (rivers, rails; the roads are streets, cityBlocks streetsOn) and the land tints (smog, radiation), shared by the mid layer (terrainLayer, 8 px
  * per tile) and the close layer (closeLayer, 32 px per tile: the same ops at ×4). The rules are computed once here, so the
  * two scales cannot drift apart. Pure apart from drawOps, which needs a canvas.
  */
@@ -8,7 +8,6 @@ import { HAZARD } from '../world/tilemap';
 import { DX8, DY8 } from '../core/math';
 import { pollutionLook } from '../sim/context';
 
-export const ROAD_COLORS = ['', '#a98b62', '#9b8466', '#7d7a78', '#5f5d63'];
 const RIVER = '#3f86c8';
 const RAIL = '#3b3340';
 /** A land tile under radiation (drawn over the ground). */
@@ -23,8 +22,8 @@ export type NetOp =
 export const smogColor = (smog: number): string => `rgba(70,60,50,${smog * 0.05})`;
 
 /**
- * The network ops of tile (x, y) in draw order, into `out` (cleared first): the river, then per direction the road,
- * its centre or median line and the rail, then the road junction. The centre of a tile is (4, 4) in mid px.
+ * The network ops of tile (x, y) in draw order, into `out` (cleared first): the river, then the rail to each neighbour
+ * with one (across the corner where a line steps diagonally). The centre of a tile is (4, 4) in mid px.
  */
 export function networkOps(m: TileMap, x: number, y: number, out: NetOp[]): NetOp[] {
   out.length = 0;
@@ -36,23 +35,10 @@ export function networkOps(m: TileMap, x: number, y: number, out: NetOp[]): NetO
     out.push({ line: false, x: cx - (w >> 1), y: cy - (w >> 1), w, h: w, color: RIVER });
     if (d >= 0) out.push({ line: true, x0: cx, y0: cy, x1: cx + DX8[d] * 8, y1: cy + DY8[d] * 8, w, color: RIVER });
   }
-  const road = m.roadTier(i), rail = m.railTier(i);
-  if (road || rail) {
-    for (let d = 0; d < 4; d++) {
-      const dir = d * 2; // E,S,W,N
-      const nx = x + DX8[dir];
-      const ny = y + DY8[dir];
-      if (!m.inBounds(nx, ny)) continue;
-      const j = ny * m.w + nx;
-      if (road && (m.roadTier(j) || m.bld[j])) {
-        const ex = cx + DX8[dir] * 4, ey = cy + DY8[dir] * 4;
-        out.push({ line: true, x0: cx, y0: cy, x1: ex, y1: ey, w: road >= 4 ? 3 : 2, color: ROAD_COLORS[road] });
-        // highways read as highways: a dashed centre line on paved roads, a pale median on divided highways
-        if (road >= 3 && (road >= 4 || (x + y) % 2 === 0)) out.push({ line: true, x0: cx, y0: cy, x1: ex, y1: ey, w: 1, color: road >= 4 ? '#b9b4ab' : '#e8d27a' });
-      }
-      if (rail && m.railTier(j)) out.push({ line: true, x0: cx, y0: cy, x1: cx + DX8[dir] * 4, y1: cy + DY8[dir] * 4, w: 1, color: RAIL });
-    }
-    if (road) out.push({ line: false, x: cx - 1, y: cy - 1, w: 2, h: 2, color: ROAD_COLORS[road] });
+  const rail = (d: number) => { const nx = x + DX8[d & 7], ny = y + DY8[d & 7]; return m.inBounds(nx, ny) && m.railTier(ny * m.w + nx) > 0; };
+  if (m.railTier(i)) for (let d = 0; d < 8; d++) {
+    if (!rail(d) || (d & 1 && (rail(d + 1) || rail(d + 7)))) continue;
+    out.push({ line: true, x0: cx, y0: cy, x1: cx + DX8[d] * 4, y1: cy + DY8[d] * 4, w: 1, color: RAIL });
   }
   return out;
 }

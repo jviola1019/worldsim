@@ -25,7 +25,10 @@ export interface TownNet extends Streets {
   pattern: Pattern;
   /** 1: the main axis runs north to south. */
   axis: 0 | 1;
-  /** The main crossing: column line c0, row line r0 (0 or -1, so it is a corner of the town hall's tile). */
+  /**
+   * The main crossing: column line c0, row line r0 (0 or -1, so it is a corner of the town hall's tile). Never both -1: country
+   * roads arrive at the hall's south-east corner, so a main street or its cross street has to pass there.
+   */
   c0: number;
   r0: number;
   /** How far the zones are stretched along the main axis (1 to 1.5). */
@@ -40,12 +43,13 @@ const RULES: Record<Pattern, { jog: number; gaps: readonly number[]; drop: numbe
   grid: { jog: 0, gaps: [], drop: 0.06, laneDrop: 0.25 },
 };
 
-export function buildNet(seed: number, axis: 0 | 1): TownNet {
+/** `wetW`, `wetN`: water west or north of the hall. No street is drawn on a water tile, so the main ones take the hall's own edges. */
+export function buildNet(seed: number, axis: 0 | 1, wetW = false, wetN = false): TownNet {
   const rnd = (a: number, b = 0) => hash3(seed, a, b) / 4294967296;
   const p = rnd(1);
   const pattern: Pattern = p < 0.35 ? 'old' : p < 0.6 ? 'street' : p < 0.8 ? 'ring' : 'grid';
   const rule = RULES[pattern];
-  const c0 = rnd(2) < 0.5 ? 0 : -1, r0 = rnd(3) < 0.5 ? 0 : -1;
+  const c0 = wetW || rnd(2) < 0.5 ? 0 : -1, r0 = wetN || c0 || rnd(3) < 0.5 ? 0 : -1;
   const e = new Uint8Array(W * W), s = new Uint8Array(W * W);
   const up = (a: Uint8Array, ox: number, oy: number, l: Line) => { if (inside(ox) && inside(oy) && a[at(ox, oy)] < l) a[at(ox, oy)] = l; };
 
@@ -196,13 +200,27 @@ export function mainAxis(m: TileMap, x: number, y: number, seed: number): 0 | 1 
   return Math.max(gx, gy) > 2 && Math.abs(gx - gy) > 0.3 * Math.max(gx, gy) ? (gx > gy ? 1 : 0) : (hash3(seed, 6, 0) & 1) as 0 | 1;
 }
 
+/**
+ * Which of tile i's own edges the country roads run along. A road joins the south-east corners of its tiles, as a street does,
+ * so it runs into a town's streets. A diagonal step goes round by the corner between its two tiles, on the dry side.
+ */
+export function roadEdges(m: TileMap, i: number): { e: boolean; s: boolean } {
+  const x = m.xOf(i), y = m.yOf(i);
+  const road = (dx: number, dy: number) => m.inBounds(x + dx, y + dy) && m.roadTier(m.idx(x + dx, y + dy)) > 0;
+  const wet = (dx: number, dy: number) => m.isWater(m.idx(x + dx, y + dy));
+  const n = road(0, -1), w = road(-1, 0), ne = road(1, -1), sw = road(-1, 1);
+  if (!road(0, 0)) return { s: w && road(0, 1) && !sw, e: n && road(1, 0) && !ne && wet(1, -1) }; // the corner of a diagonal step
+  const nw = road(-1, -1) && !n && !w, east = nw && !wet(0, -1);
+  return { s: w || (sw && !road(0, 1)) || (nw && !east), e: n || (ne && !road(1, 0)) || east };
+}
+
 /** A tile's place in its town: the zone, the streets on its east and south edges, and the nation's building tier. */
 export interface TownSpot { zone: Zone; e: Line; s: Line; tier: number; pattern: Pattern }
 
 interface Town { x: number; y: number; seed: number; net: TownNet; radius: number; dense: boolean; streets: Streets }
 /**
- * shortcut: the axis is read from the land when a town is first drawn, so land the player reshapes later can turn its streets
- * after a reload; store the axis in the save if that is ever noticed.
+ * shortcut: the axis and the main crossing are read from the land when a town is first drawn, so land the player reshapes later can turn its streets
+ * after a reload; store both in the save if that is ever noticed.
  */
 const towns = new WeakMap<Sim, Map<number, Town>>();
 
@@ -214,8 +232,8 @@ export function townSpot(sim: Sim, i: number): TownSpot | null {
   if (!all) towns.set(sim, (all = new Map()));
   let t = all.get(s.id);
   if (!t || t.x !== s.x || t.y !== s.y) {
-    const seed = hash3(s.x, s.y, s.id);
-    all.set(s.id, (t = { x: s.x, y: s.y, seed, net: buildNet(seed, mainAxis(m, s.x, s.y, seed)), radius: -1, dense: false, streets: undefined! }));
+    const seed = hash3(s.x, s.y, s.id), wet = (x: number, y: number) => m.inBounds(x, y) && m.isWater(m.idx(x, y));
+    all.set(s.id, (t = { x: s.x, y: s.y, seed, net: buildNet(seed, mainAxis(m, s.x, s.y, seed), wet(s.x - 1, s.y), wet(s.x, s.y - 1)), radius: -1, dense: false, streets: undefined! }));
   }
   const radius = Math.round(s.radius); // whole steps, so a town's yearly growth does not redraw it every year
   const tier = eraToTier(sim.w.civs.get(s.civId)?.era ?? 0), dense = tier >= 5;
@@ -229,18 +247,21 @@ const BESIDE = [[0, 0], [1, 0], [0, 1], [1, 1], [1, -1], [-1, 1]] as const;
 
 /**
  * The streets of the tile at (ox, oy). No street runs under a 2 × 2 landmark: a main or side street that would cross it goes
- * round, on its east side or its south side.
+ * round, on its east side or its south side. A country road that comes into town is a side street there, or a main one.
  */
 function roundLandmarks(m: TileMap, i: number, town: number, t: Town, ox: number, oy: number): { e: Line; s: Line } {
-  const plan = (list: Uint8Array, a: number, b: number): Line => (inside(a) && inside(b) ? (list[at(a, b)] as Line) : 0);
-  let e = plan(t.streets.e, ox, oy), s = plan(t.streets.s, ox, oy);
   const x = m.xOf(i), y = m.yOf(i);
+  const plan = (k: 'e' | 's', a: number, b: number): Line => {
+    const l = inside(a) && inside(b) ? (t.streets[k][at(a, b)] as Line) : 0;
+    return l < 2 && m.inBounds(x + a - ox, y + b - oy) && roadEdges(m, m.idx(x + a - ox, y + b - oy))[k] ? 2 : l;
+  };
+  let e = plan('e', ox, oy), s = plan('s', ox, oy);
   for (const [dx, dy] of BESIDE) {
     if (!m.inBounds(x - dx, y - dy)) continue;
     const j = m.idx(x - dx, y - dy);
     if (m.settle[j] !== town || !m.bld[j] || m.bldFlags[j] & BLDF.PART || BUILDINGS[m.bld[j]].footprint !== 2) continue;
     const a = ox - dx, b = oy - dy;
-    const v = Math.max(plan(t.streets.e, a, b), plan(t.streets.e, a, b + 1)), h = Math.max(plan(t.streets.s, a, b), plan(t.streets.s, a + 1, b));
+    const v = Math.max(plan('e', a, b), plan('e', a, b + 1)), h = Math.max(plan('s', a, b), plan('s', a + 1, b));
     const down = v >= 2 ? v : 0, across = h >= 2 ? h : 0; // a lane simply ends at the landmark
     if (dy >= 0 && dx === 0) e = 0;
     if (dx >= 0 && dy === 0) s = 0;

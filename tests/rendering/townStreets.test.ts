@@ -4,7 +4,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { townSpot, type Line } from '../../src/rendering/townPlan';
-import { streetsOn, blockContext, composeBlock, streetFor, streetColor } from '../../src/rendering/cityBlocks';
+import { streetsOn, blockContext, composeBlock, lawnOf, streetFor, streetColor } from '../../src/rendering/cityBlocks';
 import { TerrainLayer } from '../../src/rendering/terrainLayer';
 import { planChunk, planSignature } from '../../src/rendering/closeLayer';
 import type { Atlas } from '../../src/rendering/atlas';
@@ -49,7 +49,7 @@ function reached(sim: Sim, m: TileMap, from: [number, number], min: number): Set
 describe('streets between the buildings', () => {
   it('the arena is a 2 × 2 landmark', () => expect(BUILDINGS[B.ARENA].footprint).toBe(2));
 
-  it('a main street is unbroken across farms, parks and empty land; lesser streets stop there; none runs along water', () => {
+  it('a main street is unbroken across farms and empty land; a lesser street needs a block on one of its sides; a shore keeps its main and side streets', () => {
     for (let id = 1; id <= 12; id++) {
       const { sim, m } = town(id);
       const plan = (i: number) => townSpot(sim, i)!;
@@ -59,14 +59,23 @@ describe('streets between the buildings', () => {
         if (!m.settle[i]) continue;
         const p = plan(i);
         for (const b of [0, B.FARM]) {
+          const across = [m.idx(x + 1, y), m.idx(x, y + 1)];
           m.bld[i] = b;
-          for (const k of ['e', 's'] as Edge[]) { expect(cls(sim, m, x, y, k)).toBe(p[k] === 3 ? 3 : 0); if (p[k] === 3) mains++; }
+          // houses across the street keep it; between two open tiles only a main street runs
+          for (const [q, k] of (['e', 's'] as Edge[]).entries()) {
+            expect(cls(sim, m, x, y, k)).toBe(m.bld[across[q]] ? p[k] : p[k] === 3 ? 3 : 0);
+            const was = m.bld[across[q]];
+            m.bld[across[q]] = b;
+            expect(cls(sim, m, x, y, k)).toBe(p[k] === 3 ? 3 : 0);
+            m.bld[across[q]] = was;
+            if (p[k] === 3) mains++;
+          }
         }
         m.bld[i] = B.HOUSE;
         expect([cls(sim, m, x, y, 'e'), cls(sim, m, x, y, 's')]).toEqual([p.e, p.s]);
         const j = m.idx(x + 1, y), was = m.terrain[j];
         m.terrain[j] = T.OCEAN;
-        expect(cls(sim, m, x, y, 'e'), 'along water').toBe(0);
+        expect(cls(sim, m, x, y, 'e'), 'along water').toBe(p.e >= 2 ? p.e : 0);
         expect(streetsOn(sim, j), 'on water').toBeNull();
         m.terrain[j] = was;
       }
@@ -95,6 +104,23 @@ describe('streets between the buildings', () => {
       }
     }
     expect(blocked).toBeGreaterThan(20);
+  });
+
+  it('an arena stands in a public garden: a lawn on each of its four tiles, clear of the streets and of the building; an airport is paved', () => {
+    for (let id = 1; id <= 20; id++) {
+      const { sim, m } = town(id);
+      landmark(m, 33, 32);
+      for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
+        const i = m.idx(33 + dx, 32 + dy), l = lawnOf(sim, i)!, st = streetsOn(sim, i)!;
+        const we = st.e ? streetFor(st.tier, st.e).w : 0, ws = st.s ? streetFor(st.tier, st.s).w : 0;
+        expect(l.w * l.h).toBeGreaterThan(80);
+        expect(l.x >= 3 && l.y >= 3 && l.x + l.w <= 32 - we && l.y + l.h <= 32 - ws).toBe(true);
+        if (dy) expect(dx ? l.x : 32 - l.x - l.w).toBe(13); // the forecourt: 26 px of paving round the building's 20
+        m.bld[i] = B.AIRPORT;
+        expect(lawnOf(sim, i)).toBeNull();
+        m.bld[i] = B.ARENA;
+      }
+    }
   });
 
   it('two towns that touch never put two streets on one edge', () => {

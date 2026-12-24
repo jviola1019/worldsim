@@ -275,11 +275,12 @@ const horizontalS = (p: BlockPlan) => p.streets.filter((s) => s.axis === 'h' && 
 const LINES: Line[] = [0, 1, 2, 3];
 
 describe('town plan: streets and ground of a block', () => {
-  it('a street runs along an edge exactly when the plan has one there, whatever stands across it, but never along water', () => {
+  it('a street runs along an edge exactly when the plan has one there, whatever stands across it; along water only a main or side street, behind the quay', () => {
     for (const nb of ['built', 'open', 'farm', 'water'] as const) for (const e of LINES) for (const s of LINES) for (let tier = 0; tier <= 7; tier++) {
       const p = composeBlock(ctx({ tier, nb: Array(8).fill(nb), town: spot({ e, s, tier }) }));
-      expect(verticalE(p).length > 0, `${nb} e${e} tier ${tier}`).toBe(e > 0 && nb !== 'water');
-      expect(horizontalS(p).length > 0, `${nb} s${s} tier ${tier}`).toBe(s > 0 && nb !== 'water');
+      expect(verticalE(p).length > 0, `${nb} e${e} tier ${tier}`).toBe(e > (nb === 'water' ? 1 : 0));
+      expect(horizontalS(p).length > 0, `${nb} s${s} tier ${tier}`).toBe(s > (nb === 'water' ? 1 : 0));
+      if (nb === 'water') expect(p.edges.filter((g) => g.kind === 'quay').length).toBe(4);
       // no hedge or fence stands on a street
       for (const g of p.edges) if (g.kind !== 'quay' && (g.side === 0 || g.side === 1)) expect(g.side === 0 ? e : s).toBe(0);
     }

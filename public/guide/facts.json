@@ -2,15 +2,15 @@
  "generated": "2026-12-24",
  "totals": {
   "srcFiles": 207,
-  "srcLines": 54477,
-  "testFiles": 162,
-  "testCases": 1384
+  "srcLines": 54528,
+  "testFiles": 164,
+  "testCases": 1396
  },
  "folders": [
   {
    "name": "rendering",
    "files": 82,
-   "lines": 27434,
+   "lines": 27485,
    "deps": {
     "world": 28,
     "civilizations": 22,
@@ -943,7 +943,7 @@
   {
    "path": "src/rendering/cityBlocks.ts",
    "folder": "rendering",
-   "lines": 749,
+   "lines": 778,
    "about": "Close-up city blocks (round 6)."
   },
   {
@@ -955,7 +955,7 @@
   {
    "path": "src/rendering/cityLayer.ts",
    "folder": "rendering",
-   "lines": 433,
+   "lines": 441,
    "about": "Close-up block helpers (round 6, generalized in round 11 Task 7)."
   },
   {
@@ -1063,7 +1063,7 @@
   {
    "path": "src/rendering/layers/actors.ts",
    "folder": "rendering",
-   "lines": 267,
+   "lines": 269,
    "about": "Round 11 Foundations, the renderer split: the living things and the agents."
   },
   {
@@ -1129,7 +1129,7 @@
   {
    "path": "src/rendering/layers/util.ts",
    "folder": "rendering",
-   "lines": 32,
+   "lines": 37,
    "about": "Helpers shared by the layers (moved from renderer.ts unchanged)."
   },
   {
@@ -1147,8 +1147,8 @@
   {
    "path": "src/rendering/networks.ts",
    "folder": "rendering",
-   "lines": 88,
-   "about": "Line networks (rivers, roads, rails) and the land tints (smog, radiation), shared by the mid layer (terrainLayer, 8 px per tile) and the close layer (closeLayer, 32 px per tile: the same ops at ×4)."
+   "lines": 74,
+   "about": "Line networks (rivers, rails; the roads are streets, cityBlocks streetsOn) and the land tints (smog, radiation), shared by the mid layer (terrainLayer, 8 px per tile) and the close layer (closeLayer, 32 px per tile: the same ops at ×4)."
   },
   {
    "path": "src/rendering/overlays.ts",
@@ -1237,7 +1237,7 @@
   {
    "path": "src/rendering/townPlan.ts",
    "folder": "rendering",
-   "lines": 257,
+   "lines": 278,
    "about": "Town plans (owner, 2026-12-23: \"each city has a random but realistic layout\")."
   },
   {
@@ -2031,13 +2031,18 @@
   },
   {
    "path": "tests/rendering/closeLayer.test.ts",
-   "cases": 21,
+   "cases": 20,
    "about": "Round 11 Foundations, Task 7: the close layer draws every tile at 32 px."
   },
   {
    "path": "tests/rendering/closeup.test.ts",
    "cases": 7,
    "about": "Round 9: WorldBox-style close zoom and the round-9 simulation changes (elder care, power urgency)."
+  },
+  {
+   "path": "tests/rendering/countryRoads.test.ts",
+   "cases": 6,
+   "about": "Town plan, task 6: country roads use the same tile edges as town streets, so a road runs into a town's streets instead of ending at a house, and a road that steps diagonally stays in one piece."
   },
   {
    "path": "tests/rendering/disasterFx.test.ts",
@@ -2226,12 +2231,12 @@
   },
   {
    "path": "tests/rendering/townPlan.test.ts",
-   "cases": 11,
+   "cases": 13,
    "about": "Town plans (owner, 2026-12-23: \"each city has a random but realistic layout\"): the rules of docs/superpowers/specs/2026-12-23-town-plan-design.md, over 200 towns and every size a town can have."
   },
   {
    "path": "tests/rendering/townStreets.test.ts",
-   "cases": 6,
+   "cases": 7,
    "about": "Town plan, task 5: the streets between the buildings."
   },
   {
@@ -2243,6 +2248,11 @@
    "path": "tests/rendering/vegShown.test.ts",
    "cases": 5,
    "about": "2026-12-10 frame budget: the drawn vegetation look has a margin around each threshold (40, 70, 150, 200), so grazing and regrowth that wobble a tile across a threshold do not re-dirty its chunk every few ticks (1,304 new chunk marks in 10 s at mid zoom, emulat"
+  },
+  {
+   "path": "tests/rendering/vehicleSizes.test.ts",
+   "cases": 4,
+   "about": "Owner, 2026-12-24: \"vehicles are incorrectly sized inside images above\"."
   },
   {
    "path": "tests/rendering/waterBands.test.ts",
@@ -2495,6 +2505,11 @@
    "path": "scripts/state-hash.ts",
    "lines": 32,
    "about": "Round 11 follow-ups: a world-state hash probe."
+  },
+  {
+   "path": "scripts/town-audit.ts",
+   "lines": 117,
+   "about": "Town audit (owner, 2026-12-23: \"verify each city has a random but realistic layout as well\")."
   },
   {
    "path": "scripts/wild-audit.ts",

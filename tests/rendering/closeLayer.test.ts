@@ -7,7 +7,6 @@ import { makeSim } from '../helpers';
 import { B } from '../../src/civilizations/buildingTypes';
 import { T } from '../../src/world/terrain';
 import { HAZARD, TileMap } from '../../src/world/tilemap';
-import { networkOps, ROAD_COLORS } from '../../src/rendering/networks';
 import type { Sim } from '../../src/sim/context';
 import type { Atlas } from '../../src/rendering/atlas';
 import { CloseLayer, planChunk, planSignature } from '../../src/rendering/closeLayer';
@@ -74,15 +73,6 @@ describe('the chunk plan', () => {
       change(sim.w.map);
       expect(planSignature(planChunk(sim, 0)), name).not.toBe(before);
     }
-  });
-  it('a road joins its road neighbour with a line of the road colour, then a junction (the mid rules, scaled ×4 in the close)', () => {
-    const sim = world();
-    const m = sim.w.map;
-    m.setRoad(m.idx(5, 5), 2);
-    m.setRoad(m.idx(6, 5), 2);
-    const ops = networkOps(m, 5, 5, []);
-    expect(ops.find((o) => o.line && o.x1 === 8 && o.y1 === 4)).toMatchObject({ w: 2, color: ROAD_COLORS[2] });
-    expect(ops[ops.length - 1]).toMatchObject({ line: false, w: 2, h: 2, color: ROAD_COLORS[2] });
   });
   it('a changed terrain tile changes that chunk\'s plan signature', () => {
     const sim = world();

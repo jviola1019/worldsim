@@ -74,6 +74,19 @@ describe('street plans', () => {
     });
   });
 
+  it('a town hall with water to the west or north has its main streets on its own dry edges', () => {
+    for (const { seed, net } of TOWNS) {
+      expect(buildNet(seed, net.axis, true, false).c0).toBe(0);
+      expect(buildNet(seed, net.axis, false, true).r0).toBe(0);
+      const both = visibleNet(buildNet(seed, net.axis, true, true), seed, 6);
+      expect([get(both.e, 0, 0), get(both.s, 0, 0)], `town ${seed}`).toContain(3);
+    }
+  });
+
+  it('the south-east corner of the town hall, where the country roads arrive, lies on a street', () => {
+    for (const { sizes, seed } of TOWNS) sizes.forEach((v, k) => expect(arms(v, 0, 0).some(([l]) => l >= 2), `town ${seed} radius ${RADII[k]}`).toBe(true));
+  });
+
   it('stable: a growing town keeps every street it has, and no street gets smaller', () => {
     for (const { sizes, seed } of TOWNS) for (let k = 1; k < sizes.length; k++) for (const side of ['e', 's'] as const)
       for (let i = 0; i < W * W; i++) if (sizes[k][side][i] < sizes[k - 1][side][i]) expect.fail(`town ${seed} lost a street from radius ${RADII[k - 1]} to ${RADII[k]}`);

@@ -16,7 +16,7 @@ import { BUILDINGS } from '../civilizations/buildings';
 import type { EthosKey } from '../civilizations/ethos';
 import { hash3 } from '../core/rng';
 import { DX8, DY8 } from '../core/math';
-import { townSpot, type Line, type TownSpot, type Zone } from './townPlan';
+import { roadEdges, townSpot, type Line, type TownSpot, type Zone } from './townPlan';
 import { RAMPS } from './art/palette';
 import { ERA_GROUPS, tileEraGroup, type EraGroup } from './art/eraTheme';
 import { DRESSING_SPRITES } from './art/dressing';
@@ -417,19 +417,47 @@ export function streetRuns(tier: number, e: Line, s: Line, x: number, y: number)
   return e > s ? [...south, ...east] : [...east, ...south];
 }
 
+/** The street style of a country road by its tier: trail, stone road, paved road, highway. */
+const ROAD_STYLE = [0, 1, 4, 5, 6] as const;
 /**
- * The town streets drawn on tile i, at every zoom: all of the plan's on a city block, the main and side streets round a 2 × 2
- * landmark, and only the main streets over a town's open land. None along water. Null where no town street can be.
+ * The streets drawn on tile i, at every zoom: all of the plan's beside a city block, the main and side streets round a 2 × 2
+ * landmark, only the main streets over a town's open land, and the country roads everywhere. A lane does not run
+ * along water. Null on water and where there is neither town nor road.
  */
 export function streetsOn(sim: Sim, i: number): { e: Line; s: Line; tier: number } | null {
   const m = sim.w.map;
-  if (!m.settle[i] || m.isWater(i)) return null;
-  const t = townSpot(sim, i);
-  if (!t) return null;
-  const b = m.bld[i], big = !!b && BUILDINGS[b].footprint === 2;
-  const least = big ? 2 : isDetailTile(m, i) ? 1 : m.terrain[i] === T.MOUNTAIN || m.hazard[i] & HAZARD.VENT ? 4 : 3;
-  const x = m.xOf(i), y = m.yOf(i), wet = (a: number, c: number) => m.inBounds(a, c) && m.isWater(m.idx(a, c));
-  return { e: t.e >= least && !wet(x + 1, y) ? t.e : 0, s: t.s >= least && !wet(x, y + 1) ? t.s : 0, tier: t.tier };
+  if (m.isWater(i)) return null;
+  const t = townSpot(sim, i), road = roadEdges(m, i);
+  if (!t) return road.e || road.s ? { e: road.e ? 2 : 0, s: road.s ? 2 : 0, tier: ROAD_STYLE[roadTierBy(m, i)] } : null;
+  const big = (j: number) => !!m.bld[j] && BUILDINGS[m.bld[j]].footprint === 2, block = (j: number) => isDetailTile(m, j) && !big(j);
+  const rock = m.terrain[i] === T.MOUNTAIN || !!(m.hazard[i] & HAZARD.VENT), open = !big(i) && !block(i);
+  const on = (l: Line, across: number, r: boolean): Line => {
+    const least = block(i) ? 1 : big(i) ? 2 : rock ? 4 : across >= 0 && block(across) ? 1 : 3;
+    return (l >= least && (l > 1 || across < 0 || !m.isWater(across))) || (open && r) ? l : 0;
+  };
+  return { e: on(t.e, m.xOf(i) + 1 < m.w ? i + 1 : -1, road.e), s: on(t.s, i + m.w < m.n ? i + m.w : -1, road.s), tier: t.tier };
+}
+
+/** The tier of the road on tile i, or of the road beside it where this tile only holds the corner of a diagonal step. */
+function roadTierBy(m: TileMap, i: number): number {
+  const x = m.xOf(i), y = m.yOf(i), own = m.roadTier(i);
+  return own || Math.max(x > 0 ? m.roadTier(i - 1) : 0, y > 0 ? m.roadTier(i - m.w) : 0);
+}
+
+/**
+ * The lawn of tile i in the public garden round an arena (null round any other landmark: airports and the like are paved).
+ * Paths run between the four lawns and along the streets, and the forecourt in front of the building stays paved.
+ */
+export function lawnOf(sim: Sim, i: number): { x: number; y: number; w: number; h: number } | null {
+  const m = sim.w.map;
+  if (m.bld[i] !== B.ARENA) return null;
+  const x = m.xOf(i), y = m.yOf(i), part = !!(m.bldFlags[i] & BLDF.PART);
+  const same = (a: number, b: number) => m.inBounds(a, b) && m.bld[m.idx(a, b)] === B.ARENA;
+  const right = part && same(x - 1, y), low = part && same(x, y - 1);
+  const st = streetsOn(sim, i), wide = (l: Line) => (st && l ? streetFor(st.tier, l).w : 0);
+  const door = low ? 13 : 3; // px from the plot's middle line to the lawn
+  const x0 = right ? door : 3;
+  return { x: x0, y: 3, w: BLOCK - x0 - (right ? 3 + wide(st?.e ?? 0) : door), h: BLOCK - 6 - (low ? wide(st?.s ?? 0) : 0) };
 }
 
 /** The ground colour of a block, without composing it (composeBlock paints the same). */
@@ -442,8 +470,8 @@ export function composeBlock(c: BlockContext): BlockPlan {
   const T = c.town, tier = T ? T.tier : c.tier; // one street style per town: the nation's, not each building's
   // E and S streets are owned by this block; W and N streets belong to the neighbour on that side.
   const side = [c.nb[0], c.nb[2], c.nb[4], c.nb[6]];
-  const eLine: Line = side[0] === 'water' ? 0 : T ? T.e : side[0] === 'built' ? 1 : 0;
-  const sLine: Line = side[1] === 'water' ? 0 : T ? T.s : side[1] === 'built' && c.tier > 2 ? 1 : 0;
+  const line = (s: 0 | 1, own: boolean): Line => (!T ? (side[s] === 'built' && own ? 1 : 0) : side[s] === 'water' && (s ? T.s : T.e) < 2 ? 0 : s ? T.s : T.e);
+  const eLine = line(0, true), sLine = line(1, c.tier > 2);
   plan.streets.push(...streetRuns(tier, eLine, sLine, x, y));
   let ux0 = 0, uy0 = 0;
   let ux1 = BLOCK - (eLine ? streetFor(tier, eLine).w : 1);
@@ -581,6 +609,7 @@ function dressingOf(c: BlockContext, plan: BlockPlan): Dress[] {
       const s = plan.streets[si];
       const vert = s.axis ? s.axis === 'v' : s.h > s.w;
       const len = vert ? s.h : s.w;
+      if (plan.edges.some((e) => e.kind === 'quay' && e.side === (vert ? 0 : 1))) continue; // the quay wall takes the outer 2 px
       if (len < along + 2 || ((used.get(si) ?? 0) + along) / len > 0.3) continue;
       const start = Math.floor(rnd(c, 920 + k) * (len - along));
       const d: Dress = vert

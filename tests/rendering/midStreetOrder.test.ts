@@ -4,7 +4,7 @@
 import { describe, it, expect } from 'vitest';
 import { makeSim } from '../helpers';
 import { TerrainLayer } from '../../src/rendering/terrainLayer';
-import { ROAD_COLORS } from '../../src/rendering/networks';
+import { streetColor, streetFor } from '../../src/rendering/cityBlocks';
 import type { Atlas } from '../../src/rendering/atlas';
 
 interface Call { owner: object; name: string; args: unknown[]; fill: string }
@@ -57,7 +57,7 @@ describe('mid decor stamp is drawn before the streets (layer 2, fix round 1, rev
       const stamp = (layer as unknown as { decorStamps: Map<number, { canvas: object }> }).decorStamps.get(k)!.canvas;
       const onChunk = calls.filter((c) => c.owner === chunk);
       const stampAt = onChunk.findIndex((c) => c.name === 'drawImage' && c.args[0] === stamp);
-      const streetAt = onChunk.findIndex((c) => c.name === 'fillRect' && (ROAD_COLORS as readonly string[]).includes(c.fill));
+      const streetAt = onChunk.findIndex((c) => c.name === 'fillRect' && c.fill === streetColor(streetFor(1, 2).surface));
       expect(streetAt).toBeGreaterThanOrEqual(0);
       expect(stampAt).toBeGreaterThanOrEqual(0);
       expect(stampAt).toBeLessThan(streetAt);

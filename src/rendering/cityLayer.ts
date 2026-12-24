@@ -9,7 +9,7 @@ import { TILE } from './camera';
 import type { Atlas } from './atlas';
 import { BLDF, type TileMap } from '../world/tilemap';
 import { BUILDINGS } from '../civilizations/buildings';
-import { blockContext, composeBlock, blockSignature, isDetailTile, streetColor, streetFor, streetRuns, streetsOn, STREET_COLORS, BLOCK, HOME_KINDS, type BlockContext, type BlockPlan, type Feature } from './cityBlocks';
+import { blockContext, composeBlock, blockSignature, isDetailTile, lawnOf, streetColor, streetFor, streetRuns, streetsOn, STREET_COLORS, BLOCK, HOME_KINDS, type BlockContext, type BlockPlan, type Feature } from './cityBlocks';
 import { hash3 } from '../core/rng';
 import type { StreetSeg } from './cityBlocks';
 import type { Line } from './townPlan';
@@ -250,6 +250,14 @@ export class BlockPainter {
   private plaza(ctx: CanvasRenderingContext2D, ox: number, oy: number, x: number, y: number): void {
     ctx.fillStyle = YARD.paved;
     softFill(ctx, ox, oy, 0, 0, BLOCK, BLOCK, fadeHoles(landSides(this.sim.w.map, x, y), hash3(x, y, 67)));
+    const l = lawnOf(this.sim, this.sim.w.map.idx(x, y));
+    if (!l) return;
+    ctx.fillStyle = YARD.grass;
+    ctx.fillRect(ox + l.x, oy + l.y, l.w, l.h);
+    for (let n = 0; n < 4; n++) { // a tree in each quarter of the lawn
+      const h = hash3(x * 4 + n, y, 73), size = h % 3;
+      this.atlas.draw(ctx, `lot.tree.${size}`, ox + l.x + 3 + (n & 1 ? l.w >> 1 : 0) + ((h >> 3) % 3), oy + l.y + 6 + (n >> 1 ? l.h >> 1 : 0) + size);
+    }
   }
 
   /** Side k (0 N, 2 E, 4 S, 6 W): the ground of the block across it, when that differs and no street runs between the two. */

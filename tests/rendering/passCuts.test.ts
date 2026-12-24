@@ -111,8 +111,8 @@ describe('ground pass: Low rebakes an already-baked dirty terrain chunk at most 
   function layer() {
     const baked: number[] = [];
     const t = Object.create(TerrainLayer.prototype) as TerrainLayer;
-    // sim.w.civs: the era stamp (refresh) reads the nations; a real TerrainLayer always has a sim
-    Object.assign(t, { sim: { w: { civs: new Map() } }, chunks: new Array(4).fill(null), dirty: new Uint8Array(4).fill(1), bakedAt: new Float64Array(4) });
+    // refresh reads the nations (the era stamp) and the towns (their size); a real TerrainLayer always has a sim
+    Object.assign(t, { sim: { w: { civs: new Map(), settlements: new Map() } }, chunks: new Array(4).fill(null), dirty: new Uint8Array(4).fill(1), bakedAt: new Float64Array(4) });
     (t as any).drawChunk = (k: number) => { baked.push(k); t.chunks[k] = {} as HTMLCanvasElement; };
     return { t, baked };
   }
