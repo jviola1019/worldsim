@@ -111,9 +111,9 @@ export class ActorsLayer {
     }
     void m;
     this.set('people', String(drawn));
-    // test hook: where on screen (CSS px) one real person stands, clear of the top bar and the dock
-    const onScreen = this.peopleHits.map((p) => view.cam.worldToScreen(p.x, p.y - 4 * k)).find(([sx, sy]) => sx > 40 && sx < view.cam.viewW - 40 && sy > 140 && sy < view.cam.viewH - 180);
-    this.set('personAt', onScreen ? `${Math.round(onScreen[0])},${Math.round(onScreen[1])}` : '');
+    // test hook: where on screen (CSS px) one real person stands, clear of the top bar and the dock, and who it is
+    const at = this.peopleHits.map((p) => [...view.cam.worldToScreen(p.x, p.y - 4 * k), p.id]).find(([sx, sy]) => sx > 40 && sx < view.cam.viewW - 40 && sy > 140 && sy < view.cam.viewH - 180);
+    this.set('personAt', at ? `${Math.round(at[0])},${Math.round(at[1])},${at[2]}` : '');
   }
 
   /** A walking spot on the streets of a settlement for hash h (world px), or null. */

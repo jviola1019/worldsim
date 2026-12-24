@@ -2908,6 +2908,20 @@ In the 12 repeats a different check failed once on each build: placing a band ga
 (`repeat/g5-1.txt`, `repeat/live-6.txt`). The live build does it too, so the art did not cause it. The likely reason is a second
 click by the test on a slow page; that is not proven.
 
+### Merge record (2026-12-24)
+
+- The owner's answer was "Now, once checks pass (Recommended)". CI on `r11-webgl-art` at `7c1ad09` passed all three jobs
+  (51526286678), so `main`, `round11` and `claude/epoch-civilizations-unbound-dap8pc` were fast-forwarded from `99fa43d`.
+- CI passed on `main` (51528393715) and the epoch branch (51528393347). On `round11` (51528394212) the same commit failed one
+  Chromium check, and a different one on the rerun. Both are faults of the test, fixed on `r11-town-plan`:
+  - "Selecting the band plays the grab as one still" (181/182): the still lasts 0.5 s and the test took its first look only
+    after the tap had returned. On a slow machine that can be too late. This also explains the WebKit failure in the table
+    above. The page now records every change itself.
+  - "Tap parity" (182/183): the test asked once for a named person on screen, and at that moment nobody named was in view. It
+    now waits for one, and checks that the tap opens exactly that person.
+- Pages: run 51530285857 deployed; 51530160834, started shortly before, was cancelled. The live `index-Bm723-y5.js` and
+  `index-CEs5c4RY.css` have the same SHA-256 as the tested build. The live site was not run through the browser tests this time.
+
 ### Not done
 
 - Volcanoes, building sites outside towns, camps, ruins and craters still use the old, larger pixel size up close.

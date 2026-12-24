@@ -173,7 +173,7 @@ async function run(label, ctxOpts) {
   // round 9: up close, people are drawn at a readable size, and tapping one of the real people opens that person
   const peopleUp = Number(await page.locator('canvas.canvas:not(.gl)').getAttribute('data-people'));
   check(`${label}: zoomed in, people are drawn up close`, peopleUp > 0, `${peopleUp} people`);
-  const spot = await page.locator('canvas.canvas:not(.gl)').getAttribute('data-person-at');
+  const spot = await personSpot(page);
   if (spot) {
     const [px, py] = spot.split(',').map(Number);
     await page.mouse.click(px, py);
@@ -802,9 +802,14 @@ async function dropHand(page, label, reduced = false) {
   await page.getByLabel('Stop using this power').click().catch(() => {}); // cleanup: the sheet or power may already be closed, and no later check depends on it
   // god hand task 3: with no tool, a tap on the band selects it and the hand grabs it (sampled until it shows and ends)
   if (!at) return;
+  // recorded in the page, change by change: under Reduce motion the still lasts 0.5 s, and a slow runner can sample too late (CI 51528394212)
+  await canvas.evaluate((c) => {
+    const seen = (window.__grabs = []);
+    new MutationObserver(() => { const g = (c.dataset.fxMotion ?? '').match(/grab[^;]*/)?.[0] ?? ''; if (g !== (seen.at(-1) ?? '')) seen.push(g); }).observe(c, { attributes: true, attributeFilter: ['data-fx-motion'] });
+  });
   await page.mouse.click(...at);
-  const grabs = [];
-  for (let k = 0; k < 14; k++) { grabs.push(((await canvas.getAttribute('data-fx-motion')) ?? '').match(/grab[^;]*/)?.[0] ?? ''); await page.waitForTimeout(100); }
+  await page.waitForFunction(() => window.__grabs.length > 1 && window.__grabs.at(-1) === '', null, { timeout: 10000 }).catch(() => {});
+  const grabs = await page.evaluate(() => window.__grabs);
   const played = grabs.filter(Boolean);
   const looks = reduced ? played.every((x) => x === 'grab-still') : new Set(played).size >= 2;
   check(`${label}: selecting the band plays the grab${reduced ? ' as one still' : ''}, which then ends`, played.length > 0 && looks && grabs.at(-1) === '', grabs.join(' / '));
@@ -869,6 +874,12 @@ async function founders() {
  * not a device test.
  */
 /** Waits until the camera stops moving: the follow lerp converges and holds. Read from data-camera (renderer.ts), 100 ms apart. */
+/** "x,y,id" of a real person on screen, or ''. People walk, so for a moment nobody named may be in view (CI 51528394212): wait for one. */
+async function personSpot(p) {
+  await p.waitForFunction(() => document.querySelector('canvas.canvas:not(.gl)')?.dataset.personAt, null, { timeout: 15000 }).catch(() => {});
+  return p.locator('canvas.canvas:not(.gl)').getAttribute('data-person-at');
+}
+
 async function untilCameraSettles(p) {
   const cam = p.locator('canvas.canvas:not(.gl)');
   let last = null;
@@ -1217,14 +1228,14 @@ async function glChecks() {
     const sameClock = branchA.at.paused === 'true' && branchB.at.paused === 'true' && branchA.at.dial === branchB.at.dial;
     check(`${label}: WebGL: Branch timeline repaints the GL ground (screenshot, two paused branches at the default view, ≤ 5 % of cells differ)`, sameClock && branchA.colours >= 16 && branchB.colours >= 16 && diffFrac <= 0.05, `${(diffFrac * 100).toFixed(2)} % of cells differ (${diffCells} of ${branchA.grid.length}), colours ${branchA.colours} / ${branchB.colours}, clock ${JSON.stringify(branchA.at)} / ${JSON.stringify(branchB.at)}, hash ${branchA.hash} → ${branchB.hash}`);
   }
-  // tap parity: input is sim-side, so a tap on data-person-at must open the same inspector target under Canvas and WebGL.
+  // tap parity: input is sim-side, so a tap on data-person-at must open that person under Canvas and under WebGL.
   // The same save is loaded twice; the camera is carried over the Settings round trip (the backend changes), so both taps see one view
   if (!hasGL2) console.log(`SKIP  ${label}: tap parity needs WebGL2`);
   else {
     const tapTarget = async () => {
-      const spot = await attr('data-person-at');
+      const spot = await personSpot(page);
       if (!spot) return { spot, kind: null, id: null, people: await attr('data-people'), tile: await attr('data-tile-px'), tier: await attr('data-tier') };
-      const [px, py] = spot.split(',').map(Number);
+      const [px, py, who] = spot.split(',').map(Number);
       await page.mouse.click(px, py);
       await page.waitForTimeout(400);
       const sheet = page.locator('aside.sheet').first();
@@ -1232,7 +1243,7 @@ async function glChecks() {
       const id = await sheet.getAttribute('data-id').catch(() => null);
       await page.getByLabel('Close').first().click().catch(() => {});
       await page.waitForTimeout(300);
-      return { spot, kind, id, people: await attr('data-people'), tile: await attr('data-tile-px') };
+      return { spot, kind, id, opened: kind === 'person' && Number(id) === who, people: await attr('data-people'), tile: await attr('data-tile-px') };
     };
     await page.getByLabel('Menu').click();
     await page.getByText('Leave to title').click();
@@ -1261,8 +1272,7 @@ async function glChecks() {
     await page.waitForSelector('canvas.canvas:not(.gl)', { timeout: 60000 });
     await page.waitForTimeout(800);
     const tapGL = await tapTarget();
-    const same = tapCanvas.kind !== null && tapCanvas.kind === tapGL.kind && tapCanvas.id === tapGL.id;
-    check(`${label}: tap parity: a tap on data-person-at opens the same inspector target under Canvas and WebGL`, same, `Canvas ${JSON.stringify(tapCanvas)}, WebGL ${JSON.stringify(tapGL)}`);
+    check(`${label}: tap parity: a tap on a person opens that person under Canvas and WebGL`, tapCanvas.opened && tapGL.opened, `Canvas ${JSON.stringify(tapCanvas)}, WebGL ${JSON.stringify(tapGL)}`);
   }
   check(`${label}: no console errors`, errors.length === 0, errors.slice(0, 3).join(' | '));
   await browser.close();
