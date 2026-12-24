@@ -3,6 +3,10 @@
  */
 import { describe, it, expect } from 'vitest';
 import { readableScale, personSprite, personSize, peopleOf, crowdSize, herdShown, notablesBySettlement, workSprite, MAX_PEOPLE, READABLE_PX } from '../../src/rendering/closeup';
+import { ActorsLayer } from '../../src/rendering/layers/actors';
+import { unitScaleOf } from '../../src/rendering/layers/util';
+import type { Camera } from '../../src/rendering/camera';
+import type { View } from '../../src/rendering/layers/types';
 import { makeSim } from '../helpers';
 import type { Person, Settlement } from '../../src/sim/types';
 import { BALANCE } from '../../src/config/balance';
@@ -20,6 +24,20 @@ describe('readable sprites up close', () => {
     expect(readableScale(READABLE_PX)).toBe(1);
     for (const z of [4, 6, 12]) expect(readableScale(z) * z).toBeCloseTo(READABLE_PX, 9);
     expect(readableScale(1000)).toBe(0.2);
+  });
+
+  it('a person drawn at house scale is as easy to tap as before: at least 12 screen px around (WCAG 2.5.8, 24 px across) at every close zoom', () => {
+    const layer = Object.create(ActorsLayer.prototype) as ActorsLayer;
+    layer.peopleHits = [{ x: 100, y: 100, id: 7 }];
+    for (const zoom of [1.4, 1.575, 2.25, 4, 6, 12]) {
+      const cam = { zoom, screenToWorld: (x: number, y: number) => [x / zoom, y / zoom] } as unknown as Camera;
+      const k = unitScaleOf({ tier: 'close', cam } as View);
+      const reach = Math.max(4, 9 * readableScale(zoom)) * zoom; // what it was with the larger figures
+      const at = (dx: number) => layer.personAt(cam, k, 100 * zoom + dx, (100 - 4 * k) * zoom);
+      expect(reach).toBeGreaterThanOrEqual(12);
+      expect(at(reach - 0.5), `zoom ${zoom}`).toBe(7);
+      expect(at(reach + 1), `zoom ${zoom}`).toBeNull();
+    }
   });
 
   it('a real person is drawn by role, then age, then work; children smaller', () => {

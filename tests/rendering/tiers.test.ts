@@ -4,8 +4,8 @@
 import { describe, it, expect } from 'vitest';
 import { FAR_ENTER, FAR_LEAVE, CLOSE_ENTER, CLOSE_LEAVE, FADE_MS, nextTier, stepFade, type Tier } from '../../src/rendering/tiers';
 import { Camera, TILE } from '../../src/rendering/camera';
-import { unitScaleOf } from '../../src/rendering/layers/util';
-import { readableScale } from '../../src/rendering/closeup';
+import { handScaleOf, HOUSE_SCALE, unitScaleOf } from '../../src/rendering/layers/util';
+import { READABLE_PX } from '../../src/rendering/closeup';
 import type { View } from '../../src/rendering/layers/types';
 import { rendererSource } from './rendererSource';
 
@@ -109,13 +109,22 @@ describe('close decisions follow the tier, not a 20 px rule', () => {
   it('the unit scale follows the tier: up at 22, down below 18', () => {
     const up = nextTier('mid', 22);
     expect(up).toBe('close');
-    expect(unitScaleOf(viewAt(up, 22))).toBe(readableScale(22 / TILE));
+    expect(unitScaleOf(viewAt(up, 22))).toBe(HOUSE_SCALE);
     const down = nextTier('close', 17.9);
     expect(down).toBe('mid');
     expect(unitScaleOf(viewAt(down, 17.9))).toBe(1);
-    // READABLE_PX is 3, so the scale drops below 1 only above 24 px: there the same zoom gives 1 in mid and the readable scale in close
     expect(unitScaleOf(viewAt('mid', 40))).toBe(1);
     expect(unitScaleOf(viewAt('close', 40))).toBeLessThan(1);
+  });
+  it('up close people, animals and vehicles are at most half their old size (owner 2026-12-23, "House scale"), and at the closest zoom one figure pixel is one house pixel', () => {
+    for (const px of [22, 24, 40, 48]) expect(unitScaleOf(viewAt('close', px)), `${px} px a tile`).toBe(0.5);
+    for (const px of [64, 96]) expect(unitScaleOf(viewAt('close', px)) * (px / TILE), `${px} px a tile`).toBeCloseTo(READABLE_PX, 9);
+    expect(unitScaleOf(viewAt('close', 96)) / TILE).toBeCloseTo(1 / 32, 9); // a house pixel is 1/32 tile, a figure's art pixel 1/8 tile at scale 1
+  });
+  it('the god hand keeps its size: 1 in the mid tier, the readable size up close', () => {
+    expect(handScaleOf(viewAt('mid', 19))).toBe(1);
+    expect(handScaleOf(viewAt('close', 24))).toBe(1);
+    expect(handScaleOf(viewAt('close', 96)) * (96 / TILE)).toBeCloseTo(READABLE_PX, 9);
   });
   it('no close cut-off is hard-coded at 20 px in the draw layers or the renderer', () => {
     const hits = rendererSource().match(/tilePx\s*(>=|<|>|<=)\s*20\b/g) ?? [];

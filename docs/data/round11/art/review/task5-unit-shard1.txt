@@ -1,0 +1,29 @@
+
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+···························································x···························································································································································································································································································································
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/assets/manifest.test.ts > sprite export > writes one sheet per family and an index that places every sprite frame inside its sheet
+TestTimeoutError: Test timed out in 60000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/assets/manifest.test.ts:142:3
+    140|   });
+    141|
+    142|   it('writes one sheet per family and an index that places every sprit…
+       |   ^
+    143|     const out = mkdtempSync(join(tmpdir(), 'epoch-sheets-'));
+    144|     exportSheets(out, ALL_SPRITES);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 39 passed (40)
+      Tests  1 failed | 374 passed (375)
+   Start at  20:27:17
+   Duration  497.22s (tests 73%, import 27%)
+
+    Isolate  40 workers spawned · ~11.42s startup each (spawn + environment, per file)
+             at least ~19.03s faster with isolate: false — reuses workers across files instead of one per file
+

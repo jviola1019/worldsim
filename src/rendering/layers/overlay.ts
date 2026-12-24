@@ -28,7 +28,7 @@ export class OverlayPass {
     this.timer -= view.dt;
     const due = this.timer <= 0;
     if (due) this.timer = 0.4;
-    if (this.overlay.mode !== 'terrain') this.overlay.update(false, view.quality, this.inView(view), due, OverlayPass.zoneLimit(view.quality));
+    if (this.overlay.mode !== 'terrain') this.overlay.update(false, view.quality, this.inView(view), due, OverlayPass.zoneLimit(view.quality), view.tier === 'close');
     if (this.overlay.mode !== 'terrain') out.image(this.overlay.canvas, 0, 0, this.overlay.canvas.width, this.overlay.canvas.height, 0, 0, m.w * TILE, m.h * TILE);
     if (this.overlay.mode === 'trade') this.drawTradeRoutes(ctx);
   }

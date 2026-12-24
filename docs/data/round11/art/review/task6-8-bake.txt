@@ -1,0 +1,5 @@
+Chunk bake p95 (data-bake-p95, ms), Chromium headless with a software GPU, era 6 start, seed city-blocks, 24 px tiles, one pan
+circle over the capital. Three alternating runs per build. Desktop, not a phone. The machine was not otherwise loaded by me.
+before = 0ec5348:                                        11.00 17.90 16.20 (median 16.20)
+after  = house scale, calm grass, tint (tasks 6 to 8):   12.80 12.70  9.90 (median 12.70)
+The runs spread by up to 6.9 ms, so this shows "not slower", not a gain.

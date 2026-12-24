@@ -30,7 +30,7 @@ const GROUP_OF: Record<TerrainKey, Group> = {
 const MATERIAL_OF: Record<TerrainKey, Material> = {
   DEEP: 'waterDeep', OCEAN: 'ocean', SHALLOW: 'waterShallow', LAKE: 'lake',
   BEACH: 'beach', DESERT: 'sand',
-  GRASS: 'grass', STEPPE: 'dryGrass', SAVANNA: 'savanna', TUNDRA: 'tundra', ASH: 'ash', ALIEN: 'alien', ALIEN_GRASS: 'alienMeadow',
+  GRASS: 'meadow', STEPPE: 'dryGrass', SAVANNA: 'savanna', TUNDRA: 'tundra', ASH: 'ash', ALIEN: 'alien', ALIEN_GRASS: 'alienMeadow',
   FOREST: 'forest', TAIGA: 'taiga', JUNGLE: 'jungle', SWAMP: 'soil',
   HILLS: 'stone', MOUNTAIN: 'rock', VOLCANIC: 'volcanic', CRYSTAL: 'crystal', CORRUPT: 'corrupt',
   SNOW: 'snow', GLACIER: 'ice',
@@ -124,8 +124,8 @@ export function paintGround(t: TerrainId, variant: number): RgbaImage {
       paintIce(img, R, seed);
       break;
     case 'wood':
-      // canopies take the terrain's own ramp (forest, taiga, jungle; swamp keeps grass), the floor is soil; swamp adds standing water
-      paintWood(img, rampRgb('soil'), t === T.SWAMP ? rampRgb('grass') : R, seed, t === T.TAIGA || t === T.SWAMP ? 4 : 6, t === T.SWAMP);
+      // undergrowth in the terrain's own dark greens (the trees are sprites, natureScatter.ts); a swamp is mud, moss and puddles
+      paintUndergrowth(img, R, t === T.SWAMP ? rampRgb('dryGrass') : R, seed, t === T.SWAMP);
       break;
     case 'water':
     case 'deep':
@@ -134,19 +134,19 @@ export function paintGround(t: TerrainId, variant: number): RgbaImage {
   return img;
 }
 
-/** Grass tufts on a mottled base. Also used for steppe, savanna, tundra, ash and alien ground. */
+/** A few tufts on a quiet, lightly mottled base (one 2 px block in seven is a shade off). Also steppe, savanna, tundra, ash and alien ground. */
 function paintOpen(img: RgbaImage, R: readonly Rgb[], seed: number): void {
   const n = R.length;
   const mid = Math.floor((n - 1) / 2);
   for (let y = 0; y < CLOSE_PX; y++)
     for (let x = 0; x < CLOSE_PX; x++) {
-      const c = H(x >> 1, y >> 1, seed) % 5;
+      const c = H(x >> 1, y >> 1, seed) % 14;
       put(img, x, y, tone(R, c === 0 ? mid - 1 : c === 1 ? mid + 1 : mid));
     }
   // a tuft is three pixels: a lit tip and two blades
   for (let y = 2; y < CLOSE_PX - 2; y++)
     for (let x = 1; x < CLOSE_PX - 2; x++)
-      if (H(x, y, seed + 7) % 37 === 0) {
+      if (H(x, y, seed + 7) % 110 === 0) {
         put(img, x, y, tone(R, n - 2));
         put(img, x, y - 1, tone(R, n - 1));
         put(img, x + 1, y - 1, tone(R, n - 2));
@@ -213,40 +213,21 @@ function paintIce(img: RgbaImage, R: readonly Rgb[], seed: number): void {
     }
 }
 
-/**
- * Trees: round canopies on a 16 px grid, lit from the top left, with a 2 px hard shadow falling down and to the right.
- * Canopy level 0 is the outline, 1 shade, 2 mid, 3 lit.
- */
-function paintWood(img: RgbaImage, ground: readonly Rgb[], canopy: readonly Rgb[], seed: number, rad: number, wet: boolean): void {
-  const n = CLOSE_PX;
-  const level = new Int8Array(n * n).fill(-1);
-  for (let cy = -1; cy <= 2; cy++)
-    for (let cx = -1; cx <= 2; cx++) {
-      const ox = cx * 16 + 8 + (H(cx, cy, seed) % 5) - 2;
-      const oy = cy * 16 + 8 + (H(cx, cy, seed + 1) % 5) - 2;
-      const r = rad + (H(cx, cy, seed + 2) % 2);
-      // scan only the circle's bounding box
-      for (let y = Math.max(0, oy - r); y <= Math.min(n - 1, oy + r); y++)
-        for (let x = Math.max(0, ox - r); x <= Math.min(n - 1, ox + r); x++) {
-          const dx = x - ox;
-          const dy = y - oy;
-          const d2 = dx * dx + dy * dy;
-          if (d2 > r * r) continue;
-          level[y * n + x] = d2 > (r - 1) * (r - 1) ? 0 : dx + dy < -r / 3 ? 3 : dx + dy > r / 2 ? 1 : 2;
-        }
-    }
-  const water = rampRgb('waterShallow');
+/** The floor of a wood: a dark mottled ground (ramp step 1), bare soil here and there, low ferns, and puddles where it is wet. */
+function paintUndergrowth(img: RgbaImage, R: readonly Rgb[], fern: readonly Rgb[], seed: number, wet: boolean): void {
+  const n = CLOSE_PX, soil = rampRgb('soil'), water = rampRgb('waterShallow');
   for (let y = 0; y < n; y++)
     for (let x = 0; x < n; x++) {
-      const L = level[y * n + x];
-      if (L >= 0) {
-        put(img, x, y, tone(canopy, L));
-      } else if (x >= 2 && y >= 2 && level[(y - 2) * n + (x - 2)] >= 0) {
-        put(img, x, y, tone(ground, 0));
-      } else if (wet && H(x, y, seed + 5) % 9 === 0) {
-        put(img, x, y, tone(water, 1));
-      } else {
-        put(img, x, y, tone(ground, H(x >> 1, y >> 1, seed) % 4 === 0 ? 2 : 1));
-      }
+      const c = H(x >> 1, y >> 1, seed) % 32;
+      const puddle = wet && H((x + (y >> 1)) >> 2, y >> 1, seed + 5) % 9 === 0;
+      put(img, x, y, puddle ? tone(water, y & 1) : c === 0 ? tone(soil, 1) : tone(R, c <= 4 ? 0 : c <= 6 ? 2 : 1));
     }
+  // a fern is three pixels: a lit tip and two fronds
+  for (let y = 1; y < n; y++)
+    for (let x = 1; x < n - 1; x++)
+      if (H(x, y, seed + 7) % 60 === 0) {
+        put(img, x, y - 1, tone(fern, 2));
+        put(img, x - 1, y, tone(fern, wet ? 1 : 2));
+        put(img, x + 1, y, tone(fern, wet ? 1 : 2));
+      }
 }

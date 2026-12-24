@@ -126,6 +126,27 @@ describe('bake sites', () => {
     expect(rect.y + rect.h).toBeLessThanOrEqual(m.h);
   });
 
+  it('the nation tint is lighter in the close view (13 %), its border stays solid, and other modes keep theirs', () => {
+    const sim = makeSim('canvas-version-overlay', 64);
+    const m = sim.w.map;
+    const civ = [...sim.w.civs.values()][0];
+    m.owner.fill(0);
+    for (let y = 0; y < 5; y++) for (let x = 0; x < 5; x++) m.owner[y * m.w + x] = civ.id;
+    const img = stubContext().createImageData(m.w * SCALE, m.h * SCALE);
+    const layer = Object.assign(Object.create(OverlayLayer.prototype), { sim, canvas: stubCanvas(), img, mode: 'political', zones: new ChunkSweep(sim.chunksX * sim.chunksY), shownMode: null, shownFocus: -1, shownClose: false, focusCiv: 0, stamp: -1, repaints: 0 }) as OverlayLayer;
+    const alpha = (x: number, y: number) => img.data[(y * m.w * SCALE + x) * 4 + 3];
+    const inside = 2 * SCALE + 1, edge = 5 * SCALE - 1;
+    layer.update(false, 'high', () => true, false, 8, false);
+    expect([alpha(inside, inside), alpha(edge, inside)]).toEqual([85, 235]);
+    while (layer.update(false, 'high', () => true, false, 8, true)); // entering the close view repaints a few zones a frame
+    expect([alpha(inside, inside), alpha(edge, inside)]).toEqual([34, 235]);
+    const n = layer.repaints;
+    layer.update(false, 'high', () => true, false, 8, true);
+    expect(layer.repaints).toBe(n); // settled: no more repaints
+    while (layer.update(false, 'high', () => true, false, 8, false));
+    expect(alpha(inside, inside)).toBe(85);
+  });
+
   it('a zone repaint marks its rect in overlay-scale pixels (the same numbers as putImageData)', () => {
     const sim = makeSim('canvas-version-overlay', 64);
     sim.w.map.terrain.fill(T.GRASS);

@@ -1,0 +1,200 @@
+
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+ ❯ tests/rendering/natureScatter.test.ts (0 test)
+ ❯ tests/rendering/tiers.test.ts (14 tests | 3 failed) 70ms
+   ❯ close decisions follow the tier, not a 20 px rule (5)
+     × the unit scale follows the tier: up at 22, down below 18 18ms
+     × up close people, animals and vehicles share the houses' pixel size (owner 2026-12-23, "House scale"), and never pass 3 screen px per art px 8ms
+     × the god hand keeps its size: 1 in the mid tier, the readable size up close 3ms
+ ❯ tests/rendering/palette.test.ts (28 tests | 1 failed) 159ms
+   ❯ style pass layer 1: a brighter palette (10)
+     × calm grass (owner 2026-12-23): softer than the lime it replaces, and the shades next to the mid stay close to it 11ms
+ ❯ tests/rendering/canvasVersion.test.ts (9 tests | 1 failed) 756ms
+   ❯ bake sites (5)
+     × the nation tint is lighter in the close view (13 %), its border stays solid, and other modes keep theirs 132ms
+ ❯ tests/rendering/closeLayer.test.ts (19 tests | 2 failed) 1842ms
+   ❯ trees at house scale (owner 2026-12-23: "C. House scale") (2)
+     × a forest chunk plans several small trees per tile and no sprite at 4 times its size 54ms
+     × a road through a forest stays in sight: two trees per tile, both clear of the road crossing 58ms
+ ❯ tests/rendering/closeup.test.ts (7 tests | 1 failed) 5960ms
+   ❯ readable sprites up close (6)
+     × a person drawn at house scale is as easy to tap as before: at least 12 screen px around (WCAG 2.5.8, 24 px across) at every close zoom 17ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/natureScatter.test.ts [ tests/rendering/natureScatter.test.ts ]
+Error: Transform failed with 1 error:
+
+[PARSE_ERROR] Identifier `decorAnchor` has already been declared
+    ╭─[ tests/rendering/natureScatter.test.ts:3:10 ]
+    │
+  3 │ import { decorAnchor, natureScatter, isMidDecor, treeStand, NATURE_VARIANTS, type Decor } from '../../src/rendering/natureScatter';
+    │          ─────┬─────  
+    │               ╰─────── `decorAnchor` has already been declared here
+    │ 
+ 71 │ import { decorAnchor } from '../../src/rendering/natureScatter';
+    │          ─────┬─────  
+    │               ╰─────── It can not be redeclared here
+────╯
+
+  Plugin: vite:oxc
+  File: C:/Users/jviol/Downloads/worldsim/tests/rendering/natureScatter.test.ts
+ ❯ transformWithOxc node_modules/vite/dist/node/chunks/node.js:7548:19
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/node.js:7623:26
+ ❯ TransformPluginContext.<anonymous> node_modules/vite/dist/node/chunks/node.js:35529:27
+ ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/node.js:9138:51
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/node.js:19892:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/canvasVersion.test.ts > bake sites > the nation tint is lighter in the close view (13 %), its border stays solid, and other modes keep theirs
+AssertionError: expected [ 85, 235 ] to deeply equal [ 34, 235 ]
+
+- Expected
++ Received
+
+  [
+-   34,
++   85,
+    235,
+  ]
+
+ ❯ tests/rendering/canvasVersion.test.ts:142:58
+    140|     expect([alpha(inside, inside), alpha(edge, inside)]).toEqual([85, …
+    141|     while (layer.update(false, 'high', () => true, false, 8, true)); /…
+    142|     expect([alpha(inside, inside), alpha(edge, inside)]).toEqual([34, …
+       |                                                          ^
+    143|     const n = layer.repaints;
+    144|     layer.update(false, 'high', () => true, false, 8, true);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+ FAIL  tests/rendering/closeLayer.test.ts > trees at house scale (owner 2026-12-23: "C. House scale") > a forest chunk plans several small trees per tile and no sprite at 4 times its size
+AssertionError: expected 'veg.oak.3' to be undefined
+
+- Expected:
+undefined
+
++ Received:
+"veg.oak.3"
+
+ ❯ tests/rendering/closeLayer.test.ts:257:26
+    255|       const es = planChunk(sim, 9);
+    256|       for (const e of es) {
+    257|         expect(e.nature).toBeUndefined();
+       |                          ^
+    258|         expect(e.decor.filter((d) => /^(nat\.tree_|veg\.)/.test(d.id))…
+    259|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+
+ FAIL  tests/rendering/closeLayer.test.ts > trees at house scale (owner 2026-12-23: "C. House scale") > a road through a forest stays in sight: two trees per tile, both clear of the road crossing
+AssertionError: expected [] to have a length of 2 but got +0
+
+- Expected
++ Received
+
+- 2
++ 0
+
+ ❯ tests/rendering/closeLayer.test.ts:273:19
+    271|     m.setRoad(i, 2);
+    272|     const trees = planChunk(sim, 9).find((e) => e.i === i)!.decor;
+    273|     expect(trees).toHaveLength(2);
+       |                   ^
+    274|     for (const d of trees) expect(d.y).toBeLessThan(16);
+    275|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
+
+ FAIL  tests/rendering/closeup.test.ts > readable sprites up close > a person drawn at house scale is as easy to tap as before: at least 12 screen px around (WCAG 2.5.8, 24 px across) at every close zoom
+AssertionError: zoom 12: expected 7 to be null
+
+- Expected:
+null
+
++ Received:
+7
+
+ ❯ tests/rendering/closeup.test.ts:39:45
+     37|       expect(reach).toBeGreaterThanOrEqual(12);
+     38|       expect(at(reach - 0.5), `zoom ${zoom}`).toBe(7);
+     39|       expect(at(reach + 1), `zoom ${zoom}`).toBeNull();
+       |                                             ^
+     40|     }
+     41|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
+
+ FAIL  tests/rendering/palette.test.ts > style pass layer 1: a brighter palette > calm grass (owner 2026-12-23): softer than the lime it replaces, and the shades next to the mid stay close to it
+AssertionError: expected 0.6509803921568628 to be less than 0.6509803921568628
+ ❯ tests/rendering/palette.test.ts:276:15
+    274|   it('calm grass (owner 2026-12-23): softer than the lime it replaces,…
+    275|     const [, , s] = hslOf(midOf('grass'));
+    276|     expect(s).toBeLessThan(hslOf('#b4f05c')[2]);
+       |               ^
+    277|     expect(hslOf(midOf('grass'))[1]).toBeLessThan(hslOf('#b4f05c')[1] …
+    278|     // the ground speckle uses these two: neighbours by eye, not light…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯
+
+ FAIL  tests/rendering/tiers.test.ts > close decisions follow the tier, not a 20 px rule > the unit scale follows the tier: up at 22, down below 18
+AssertionError: expected 1 to be undefined // Object.is equality
+
+- Expected:
+undefined
+
++ Received:
+1
+
+ ❯ tests/rendering/tiers.test.ts:112:41
+    110|     const up = nextTier('mid', 22);
+    111|     expect(up).toBe('close');
+    112|     expect(unitScaleOf(viewAt(up, 22))).toBe(HOUSE_SCALE);
+       |                                         ^
+    113|     const down = nextTier('close', 17.9);
+    114|     expect(down).toBe('mid');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯
+
+ FAIL  tests/rendering/tiers.test.ts > close decisions follow the tier, not a 20 px rule > up close people, animals and vehicles share the houses' pixel size (owner 2026-12-23, "House scale"), and never pass 3 screen px per art px
+AssertionError: 22 px a tile: expected 1 to be 0.5 // Object.is equality
+
+- Expected
++ Received
+
+- 0.5
++ 1
+
+ ❯ tests/rendering/tiers.test.ts:121:100
+    119|   it('up close people, animals and vehicles share the houses\' pixel s…
+    120|     // a house pixel is 1/32 tile, a unit's art pixel is 1/16 tile at …
+    121|     for (const px of [22, 40, 64, 96]) expect(unitScaleOf(viewAt('clos…
+       |                                                                                                    ^
+    122|     expect(unitScaleOf(viewAt('close', 192)) * (192 / TILE)).toBeClose…
+    123|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯
+
+ FAIL  tests/rendering/tiers.test.ts > close decisions follow the tier, not a 20 px rule > the god hand keeps its size: 1 in the mid tier, the readable size up close
+TypeError: handScaleOf is not a function
+ ❯ tests/rendering/tiers.test.ts:125:12
+    123|   });
+    124|   it('the god hand keeps its size: 1 in the mid tier, the readable siz…
+    125|     expect(handScaleOf(viewAt('mid', 19))).toBe(1);
+       |            ^
+    126|     expect(handScaleOf(viewAt('close', 25))).toBe(1);
+    127|     expect(handScaleOf(viewAt('close', 96)) * (96 / TILE)).toBeCloseTo…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯
+
+
+ Test Files  6 failed (6)
+      Tests  8 failed | 69 passed (77)
+   Start at  21:04:39
+   Duration  8.31s (tests 55%, transform 24%, import 20%, worker 1%)
+

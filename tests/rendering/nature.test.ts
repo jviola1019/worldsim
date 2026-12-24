@@ -10,6 +10,8 @@ import type { SpriteDef } from '../../src/rendering/art/types';
 const sprites = ALL_SPRITES as Record<string, SpriteDef>;
 const ids = Object.keys(sprites).filter((id) => id.startsWith('nat.')).sort();
 const LIMITS = { maxW: 20, maxH: 20 }; // decor: the orchard row is the widest (three crowns)
+const RELIEF = { maxW: 46, maxH: 49 }; // peaks and knolls: up to a tile and a half with their cast; a chunk has 64 px of room above
+const limitsOf = (id: string) => (/^nat\.(peak|snowpeak|hill)\./.test(id) ? RELIEF : LIMITS);
 const hexOf = (k: string) => String(PALETTE[k] ?? '').toLowerCase();
 const rampStep = (key: string): { ramp: readonly string[]; i: number } | null => {
   for (const ramp of Object.values(RAMPS)) { const i = ramp.indexOf(hexOf(key)); if (i >= 0) return { ramp, i }; }
@@ -30,7 +32,7 @@ describe('nature kit: the registry holds every kind and variant', () => {
 
 describe('nature kit: every nat.* sprite passes the close lint, outline included', () => {
   it('lintCloseSprite reports no problem for any nat sprite', () => {
-    const problems = ids.flatMap((id) => lintCloseSprite(id, sprites[id], LIMITS));
+    const problems = ids.flatMap((id) => lintCloseSprite(id, sprites[id], limitsOf(id)));
     expect(problems).toEqual([]);
   });
   it('the lint can fail: a sprite with a bare open edge is reported (non-vacuity guard)', () => {

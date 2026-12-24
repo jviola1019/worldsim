@@ -1,0 +1,16 @@
+
+start era 3: Zhetane pop 8492 radius 7.007729268052859 building tiles 53, tiles with a road 11
+  ring 0 (15): HOUSE 53%, WORKSHOP 13%, PALACE 7%, HARBOR 7%, SMITHY 7%, MARKET 7%, PASTURE 7%
+  ring 1 (23): HOUSE 17%, TEMPLE 17%, FISHERY 9%, MONUMENT 9%, MARKET 9%, LUMBER 4%, GRANARY 4%, WORKSHOP 4%, LIBRARY 4%
+  ring 2 (15): FARM 33%, HOUSE 27%, MINE 13%, LUMBER 13%, LIBRARY 7%, PASTURE 7%
+
+start era 6: Shen pop 68027 radius 13 building tiles 115, tiles with a road 20
+  ring 0 (35): TOWNHOUSE 54%, WORKSHOP 17%, FARM 11%, SMITHY 11%, PALACE 3%, HOUSE 3%
+  ring 1 (78): FARM 31%, TOWNHOUSE 15%, PASTURE 12%, WORKSHOP 10%, SMITHY 6%, PARK 5%, ARENA 5%, HOSPITAL 4%, FISHERY 3%
+  ring 2 (2): FARM 100%
+
+start era 10: Braebroucyl pop 1230319 radius 13 building tiles 257, tiles with a road 21
+  ring 0 (49): FACTORY 71%, HOSPITAL 10%, PARK 8%, SMITHY 4%, FARM 4%, TOWER 2%
+  ring 1 (151): FARM 77%, SCHOOL 7%, HOSPITAL 6%, FACTORY 4%, SMITHY 3%, TOWER 3%, PARK 1%
+  ring 2 (56): FARM 98%, POWER_NUCLEAR 2%
+  ring 3 (1): FARM 100%

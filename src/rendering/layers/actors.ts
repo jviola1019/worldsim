@@ -9,7 +9,7 @@ import type { Atlas } from '../atlas';
 import { TILE, type Camera } from '../camera';
 import { BlockPlans, DETAIL } from '../cityLayer';
 import { streetPoint } from '../cityBlocks';
-import { personSprite, personSize, workSprite, peopleOf, crowdSize, herdShown, notablesBySettlement } from '../closeup';
+import { personSprite, personSize, workSprite, peopleOf, crowdSize, herdShown, notablesBySettlement, readableScale } from '../closeup';
 import { flagCanvas } from '../flag';
 import { SPECIES_BY_KEY, MONSTERS } from '../../ecology/species';
 import { eraToTier } from '../../civilizations/buildingTypes';
@@ -141,7 +141,7 @@ export class ActorsLayer {
   /** The real person drawn under a screen point (CSS px), if any: tapping a person opens them. */
   personAt(cam: Camera, k: number, sx: number, sy: number): number | null {
     const [wx, wy] = cam.screenToWorld(sx, sy);
-    const reach = Math.max(4, 9 * k);
+    const reach = Math.max(4, 9 * readableScale(cam.zoom)); // the tap area does not shrink with the figures (WCAG 2.5.8)
     let best: number | null = null, bestD = reach * reach;
     for (const p of this.peopleHits) {
       const d = (p.x - wx) ** 2 + (p.y - 4 * k - wy) ** 2;

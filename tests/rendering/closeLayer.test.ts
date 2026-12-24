@@ -11,7 +11,7 @@ import { networkOps, ROAD_COLORS } from '../../src/rendering/networks';
 import type { Sim } from '../../src/sim/context';
 import type { Atlas } from '../../src/rendering/atlas';
 import { CloseLayer, planChunk, planSignature } from '../../src/rendering/closeLayer';
-import { detailChunksOf, DCHUNK, DPAD } from '../../src/rendering/cityLayer';
+import { detailChunksOf, DCHUNK } from '../../src/rendering/cityLayer';
 import { NO_EDGE, PainterCache } from '../../src/rendering/painters/index';
 import { markTile, markTileUrgent } from '../../src/sim/context';
 import { CHUNK } from '../../src/sim/context';
@@ -245,33 +245,62 @@ describe('nature kit in the chunk plan (layer 2)', () => {
   });
 });
 
-describe('trees in a forest (owner 2026-12-23: "Too much alike")', () => {
-  it('do not stand in rows: each one is nudged by its tile hash, stays on its own tile and is never cut at a chunk side', () => {
+describe('trees at house scale (owner 2026-12-23: "C. House scale")', () => {
+  it('a forest chunk plans several small trees per tile and no sprite at 4 times its size', () => {
     const sim = world();
     sim.w.map.terrain.fill(T.FOREST);
-    sim.w.map.owner.fill(0);
     sim.w.map.bld.fill(0);
-    sim.vegShown.fill(2); // every tile shows a tree
-    const tree = { canvas: {}, w: 8, h: 8, ax: 4, ay: 8 }; // 32 px wide at close zoom, as the tree sprites are
-    const atlas = { get: () => tree, draw: () => undefined } as unknown as Atlas;
-    const bakeOf = (k: number): { x: number; y: number; w: number }[] => {
-      const drawn: { x: number; y: number; w: number }[] = [];
-      const ctx = stubContext();
-      (ctx as unknown as { drawImage: (...a: number[]) => void }).drawImage = (...a) => { if (a.length === 9) drawn.push({ x: a[5], y: a[6], w: a[7] }); };
-      new CloseLayer(sim, atlas, () => undefined, () => ({ width: 0, height: 0, getContext: () => ctx }) as unknown as HTMLCanvasElement).refresh([k], 1);
-      return drawn;
-    };
-    const trees = bakeOf(9);
-    expect(trees).toHaveLength(DCHUNK * DCHUNK);
-    const at = trees.map((t, n) => ({ dx: t.x - (n % DCHUNK) * 32, dy: t.y - (Math.floor(n / DCHUNK) * 32 + DPAD), ...t }));
-    expect(new Set(at.map((t) => t.dx)).size).toBeGreaterThanOrEqual(5);
-    expect(new Set(at.map((t) => t.dy)).size).toBeGreaterThanOrEqual(3);
-    for (const t of at) {
-      expect(Math.abs(t.dx)).toBeLessThanOrEqual(8); // the trunk is mid-sprite, so it stays on its own tile
-      expect(t.x).toBeGreaterThanOrEqual(0);
-      expect(t.x + t.w).toBeLessThanOrEqual(DCHUNK * 32);
-      expect(t.dy).toBeLessThanOrEqual(0); // up only: the canvas has room above (DPAD), none below
+    for (const [look, trees] of [[2, 4], [4, 6]] as const) {
+      sim.vegShown.fill(look);
+      const es = planChunk(sim, 9);
+      for (const e of es) {
+        expect(e.decor.filter((d) => /^(nat\.tree_|veg\.)/.test(d.id)), `tile ${e.x},${e.y}`).toHaveLength(trees);
+      }
+      expect(new Set(es.flatMap((e) => e.decor.map((d) => d.id)).filter((id) => /^(nat\.tree_|veg\.)/.test(id))).size).toBeGreaterThanOrEqual(6); // a mixed wood
     }
-    expect(bakeOf(9)).toEqual(trees); // the same tile always gets the same nudge
+  });
+
+  it('a road through a forest stays in sight: two trees per tile, both clear of the road crossing', () => {
+    const sim = world();
+    const m = sim.w.map;
+    m.terrain.fill(T.FOREST);
+    m.bld.fill(0);
+    sim.vegShown.fill(4);
+    const i = 9 * m.w + 9;
+    m.setRoad(i, 2);
+    const trees = planChunk(sim, 9).find((e) => e.i === i)!.decor;
+    expect(trees).toHaveLength(2);
+    for (const d of trees) expect(d.y).toBeLessThan(16);
+  });
+});
+
+describe('mountains and hills at house scale (one pixel size up close)', () => {
+  const chunkOf = (terrain: number, temp: number) => {
+    const sim = world();
+    const m = sim.w.map;
+    m.terrain.fill(terrain);
+    m.bld.fill(0);
+    m.temp.fill(temp);
+    sim.vegShown.fill(4);
+    m.setRoad(9 * m.w + 9, 2);
+    return { m, es: planChunk(sim, 9) };
+  };
+  it('a mountain tile is two small peaks, no two tiles alike, with snow where it is cold; a road goes through a pass', () => {
+    for (const [temp, kind] of [[10, 'peak'], [-10, 'snowpeak']] as const) {
+      const { m, es } = chunkOf(T.MOUNTAIN, temp);
+      const at = es.map((e) => ({ e, peaks: e.decor.filter((d) => d.id.startsWith(`nat.${kind}.`)) }));
+      for (const { e, peaks } of at) {
+        expect(e.decor.length, `tile ${e.x},${e.y}`).toBe(peaks.length); // nothing else grows among the peaks
+        expect(peaks.length).toBe(m.roadTier(e.i) ? 0 : 2);
+      }
+      expect(new Set(at.map(({ peaks }) => peaks.map((d) => `${d.id}@${d.x},${d.y}`).join(' '))).size).toBe(es.length);
+    }
+  });
+  it('about a third of the hills carry a knoll, never on a road', () => {
+    const { m, es } = chunkOf(T.HILLS, 10);
+    const knolls = es.filter((e) => e.decor.some((d) => d.id.startsWith('nat.hill.')));
+    expect(knolls.length).toBeGreaterThan(10);
+    expect(knolls.length).toBeLessThan(34);
+    expect(knolls.some((e) => m.roadTier(e.i) > 0)).toBe(false);
   });
 });

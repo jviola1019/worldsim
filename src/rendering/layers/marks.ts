@@ -9,7 +9,7 @@ import { TILE } from '../camera';
 import { sickMarker } from '../fxMotion';
 import { sickMarkerY } from '../fxLayout';
 import type { DataSink, Layer, View } from './types';
-import { unitScaleOf } from './util';
+import { handScaleOf, unitScaleOf } from './util';
 import { drawSilhouette, silhouetteBand, SILHOUETTE_OUTLINE } from '../silhouette';
 import { HAND_SPRITE, grabPhase, handAnchorX, handAnchorY, type HandPose } from '../handPose';
 
@@ -172,7 +172,7 @@ export class MarksLayer implements Layer {
     const pressing = !view.reduceMotion && h.pose === 'point' && this.press > 0; // the finger press: 150 ms, no press under Reduce motion
     if (this.press > 0) this.press = Math.max(0, this.press - view.dt);
     if (!h.visible || dropping) return;
-    const k = unitScaleOf(view);
+    const k = handScaleOf(view);
     const still = view.reduceMotion;
     const bob = still ? 0 : Math.round(Math.sin(4 * Math.PI * view.t)) * k; // 1 px at about 2 Hz, scaled with the hand
     const flex = !still && h.pose !== 'point' && view.t % 4 < 0.3 ? 1 : 0; // the finger flex: frame 1 for 0.3 s every 4 s; the point's frame 1 is the press

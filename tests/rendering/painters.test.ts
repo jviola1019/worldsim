@@ -66,7 +66,7 @@ describe('painter coverage and determinism', () => {
   });
 
   it('variant changes pixels, terrain colours stay in ramp', () => {
-    const ramp = rampKeys('grass', 'soil', 'dryGrass');
+    const ramp = rampKeys('meadow', 'soil', 'dryGrass');
     const first = paintTile(T.GRASS, NO_EDGE, 0, 0);
     for (let v = 0; v < 4; v++) {
       const img = paintTile(T.GRASS, NO_EDGE, v, 0);
@@ -111,8 +111,28 @@ describe('edge masks', () => {
   it('a masked edge keeps every pixel inside the ramps', () => {
     const img = paintTile(T.HILLS, edgeTo(S, T.GRASS), 1, 0);
     // the hill blends toward the grass across its south edge (edges.ts), so grass joins its stone
-    const ramp = rampKeys('stone', 'grass');
+    const ramp = rampKeys('stone', 'meadow');
     for (let y = 0; y < CLOSE_PX; y++) for (let x = 0; x < CLOSE_PX; x++) expect(ramp.has(pixelKey(img, x, y))).toBe(true);
+  });
+});
+
+describe('woods', () => {
+  it('the floor of a wood carries no painted trees: nothing repeats every 16 px, so a forest shows no grid', () => {
+    for (const t of [T.FOREST, T.TAIGA, T.JUNGLE, T.SWAMP]) {
+      // mean brightness by column and by row, folded at 16 px (the old crowns' grid) and smoothed over 4 px
+      const cols = new Float64Array(16), rows = new Float64Array(16);
+      for (let v = 0; v < 4; v++) {
+        const img = paintTile(t, NO_EDGE, v, 0);
+        for (let y = 0; y < CLOSE_PX; y++) for (let x = 0; x < CLOSE_PX; x++) {
+          const o = (y * CLOSE_PX + x) * 4, share = (img.data[o] + img.data[o + 1] + img.data[o + 2]) / 3 / 256;
+          cols[x % 16] += share; rows[y % 16] += share;
+        }
+      }
+      for (const line of [cols, rows]) {
+        const smooth = Array.from({ length: 16 }, (_, k) => [0, 1, 2, 3].reduce((n, d) => n + line[(k + d) % 16] / 4, 0));
+        expect(Math.max(...smooth) - Math.min(...smooth), `terrain ${t}`).toBeLessThan(8); // the painted crowns gave 9 to 36
+      }
+    }
   });
 });
 
@@ -174,7 +194,10 @@ describe('pixel regression', () => {
   // re-baseline (art review, 2026-12-23): rock ground is irregular stones, and rock and ice dither into other land (the dark
   // seam stays against water). 864 of 3072 keys changed: every rock tile, and snow and glacier tiles with an edge
   // (docs/data/round11/art/review/task4-painter-keys.txt). The old value was 0b94a930d9e0907358b6c8ba1bd5c2679d30286ec4c1862cb64715219fdf4736
-  const GOLDEN = '8c30a389dfaf9d7ed359966f948df21c6667b2b0209d4fd638b0bd034e9d74a3';
+  // re-baseline (calm grass and house scale, owner 2026-12-23): the meadow greens, a quieter mottle on all open ground, and
+  // undergrowth instead of painted trees in the woods. 1520 of 3072 keys changed: open ground, woods, and corrupt land where it meets grass (docs/data/round11/art/review/task7-painter-keys.txt).
+  // The old value was 8c30a389dfaf9d7ed359966f948df21c6667b2b0209d4fd638b0bd034e9d74a3
+  const GOLDEN = 'e8b59166f7567a55832bcb7c223ca138fab917aa23c220cc4388660c66cd7a58';
   it('every tile is byte-identical to the recorded baseline', () => {
     const lines: string[] = [];
     for (let t = 0; t < TERRAIN_COUNT; t++)

@@ -8,11 +8,12 @@ import type { Atlas } from '../atlas';
 import { TILE } from '../camera';
 import { isDetailTile } from '../cityBlocks';
 import { HAZARD } from '../../world/tilemap';
-import { B } from '../../civilizations/buildingTypes';
+import { B, type BuildingKey } from '../../civilizations/buildingTypes';
 import type { Layer, View } from './types';
 import type { DrawSink } from './sink';
 import { frameIdx } from './util';
 import { tileEraGroup } from '../art/eraTheme';
+import { closeBuildingId } from '../art/closeArt';
 
 export class AnimatedLayer implements Layer<DrawSink> {
   private vents: number[] = [];
@@ -57,7 +58,8 @@ export class AnimatedLayer implements Layer<DrawSink> {
           out.sprite(b === B.SMITHY ? 'fx.smoke' : 'fx.smoke_dark', x * TILE + 5, y * TILE - 4 - (f % 4), f);
         } else if (b === B.MILL || b === B.WIND || b === B.OIL_WELL || b === B.CAMP || b === B.CONSTRUCTION || b === B.DATA_CENTER) {
           const tier = m.bldFlags[i] & 7;
-          const key = { [B.MILL]: 'MILL', [B.WIND]: 'WIND', [B.OIL_WELL]: 'OIL_WELL', [B.CAMP]: 'CAMP', [B.CONSTRUCTION]: 'CONSTRUCTION', [B.DATA_CENTER]: 'DATA_CENTER' }[b]!;
+          const key = { [B.MILL]: 'MILL', [B.WIND]: 'WIND', [B.OIL_WELL]: 'OIL_WELL', [B.CAMP]: 'CAMP', [B.CONSTRUCTION]: 'CONSTRUCTION', [B.DATA_CENTER]: 'DATA_CENTER' }[b] as BuildingKey;
+          if (view.closeAlpha > 0 && (isDetailTile(m, i) || closeBuildingId(this.atlas, key, tier, 'front'))) continue; // up close the block or the hand-drawn building is baked in
           const id = this.atlas.buildingId(key, tier);
           const spr = id ? this.atlas.get(id) : undefined;
           if (id && spr && spr.frames > 1) {

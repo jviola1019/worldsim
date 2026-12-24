@@ -1,0 +1,57 @@
+
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+···························································································(node:23556) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+············································································································································x··············································································································································································································································································x·······································································x····························
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/media/media.test.ts > names: unbounded, culture-specific, never real brands, never duplicated > no two nations or religions in a long run share a name
+TestTimeoutError: Test timed out in 120000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/media/media.test.ts:55:3
+     53|   });
+     54|
+     55|   it('no two nations or religions in a long run share a name', () => {
+       |   ^
+     56|     const sim = makeSim('names-world', 96, (c) => { c.settings.startEr…
+     57|     sim.runYears(80);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/population/explorers.test.ts > explorers > island sailors go exploring and meet other nations (most worlds)
+TestTimeoutError: Test timed out in 300000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/population/explorers.test.ts:21:3
+     19|   // 2-world rule). Raw per-world output: docs/data/round11/explorers-…
+     20|   // change that moves a world will trip this test and calls for a new…
+     21|   it('island sailors go exploring and meet other nations (most worlds)…
+       |   ^
+     22|     let ok = 0;
+     23|     for (let i = 0; i < 8; i++) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/world/fireStation.test.ts > fire stations > a protected city has fewer burned tiles and its fire ends sooner than the same city without one
+TestTimeoutError: Test timed out in 60000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/world/fireStation.test.ts:57:3
+     55|
+     56| describe('fire stations', () => {
+     57|   it('a protected city has fewer burned tiles and its fire ends sooner…
+       |   ^
+     58|     const control = burningCity(false);
+     59|     const protectedCity = burningCity(true);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  3 failed | 36 passed (39)
+      Tests  3 failed | 600 passed (603)
+   Start at  20:27:17
+   Duration  833.87s (tests 83%, import 16%, transform 1%)
+
+    Isolate  39 workers spawned · ~14.54s startup each (spawn + environment, per file)
+             at least ~23.27s faster with isolate: false — reuses workers across files instead of one per file
+

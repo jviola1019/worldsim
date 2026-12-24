@@ -20,11 +20,9 @@ import { FrameStats } from './frameStats';
 import { drawOps, networkOps, radiationOf, RADIATION_TINT, smogColor, smogOf, type NetOp } from './networks';
 import type { Quality } from './quality';
 import { markPainted } from './gl/canvasVersion';
-import { hillId } from './art/terrain';
-import { vegVariants } from './art/vegetation';
 import { closeBuildingId, tileFacing } from './art/closeArt';
 import { ERA_GROUPS, civEraStamp, tileEraGroup, type EraGroup } from './art/eraTheme';
-import { decorAnchor, natureScatter, nearTownMaskOf, noSpotBlocked, type Decor } from './natureScatter';
+import { decorAnchor, natureScatter, nearTownMaskOf, noSpotBlocked, treeStand, type Decor } from './natureScatter';
 import { BUILDING_KEY_BY_ID } from '../civilizations/buildingTypes';
 import { BUILDINGS } from '../civilizations/buildings';
 
@@ -47,11 +45,9 @@ export interface TileEntry {
   edge: Edge;
   variant: number;
   river: number;
-  /** A vegetation, mountain or hill sprite on a tile with no building. */
-  nature: string | undefined;
   /** The tile's era group (eraTheme.ts): the owner's, or wild. Enters the bake signature. */
   era: EraGroup;
-  /** The nature kit's decor on this tile (natureScatter.ts), drawn 1:1 in the 32 px tile after the nature sprite. */
+  /** The nature kit's pieces on this tile (natureScatter.ts), drawn 1:1: ground decor, then trees, peaks or a knoll. */
   decor: Decor[];
   bld: number;
   /** A city district: drawn as its close-up block. */
@@ -66,33 +62,20 @@ export interface TileEntry {
   rad: boolean;
 }
 
-/** The nature sprite of an empty land tile: the same rules as the mid layer's, minus the sprites it draws elsewhere. */
-function natureOf(m: TileMap, vegShown: Uint8Array, i: number, x: number, y: number): string | undefined {
-  const t = m.terrain[i] as TerrainId;
-  const def = TERRAIN[t];
-  if (def.water) return undefined;
-  const h = hash3(x, y, 11);
-  if (t === T.MOUNTAIN) return `mtn.${m.temp[i] < 2 ? 'snowpeak' : 'peak'}.${h % 3}`;
-  if (t === T.HILLS && h % 3 === 0) return hillId(h);
-  if (m.hazard[i] & HAZARD.VENT) return undefined; // the animated volcano is drawn per frame
-  const look = vegShown[i]; // the drawn look (vegShownLook), as the mid layer uses
-  if (def.trees.length && look >= 2 && !m.fire[i]) {
-    const kinds = m.temp[i] < -2 && def.trees.includes('pine') ? ['snowpine'] : def.trees;
-    const kind = kinds[h % kinds.length];
-    const variants = vegVariants(kind);
-    return `veg.${kind}.${hash3(x, y, 20) % variants}`;
-  }
-  if (look >= 1 && h % 7 === 0 && (t === T.GRASS || t === T.SAVANNA)) return 'veg.flowers.0';
-  return undefined;
-}
-
 /**
- * How far a tree stands off the middle of its tile, in px: up to 8 sideways and up to 8 up, so a forest does not grow in rows.
- * The outer columns of a chunk only lean inwards, because the chunk's canvas ends there.
+ * What stands on a tile without a building, by the mid layer's rules but small and many (house scale): two peaks on a
+ * mountain, a knoll on every third hill, else trees by the drawn look: four, six in thick growth, two beside a road or rail.
  */
-function treeNudge(x: number, y: number): { dx: number; dy: number } {
-  const h = hash3(x, y, 23), side = (h % 9) * 2 - 8, col = x % DCHUNK;
-  return { dx: col === 0 ? Math.abs(side) : col === DCHUNK - 1 ? -Math.abs(side) : side, dy: -2 * ((h >>> 8) % 5) };
+function standOf(m: TileMap, vegShown: Uint8Array, i: number, x: number, y: number): Decor[] {
+  const t = m.terrain[i] as TerrainId, h = hash3(x, y, 20), col = x % DCHUNK, row = y % DCHUNK;
+  const road = m.roadTier(i) > 0 || m.railTier(i) > 0;
+  if (isDetailTile(m, i) || m.hazard[i] & HAZARD.VENT) return [];
+  if (t === T.MOUNTAIN) return road ? [] : treeStand([m.temp[i] < 2 ? 'snowpeak' : 'peak'], 2, h, col, row); // a road goes through a pass
+  if (t === T.HILLS && hash3(x, y, 11) % 3 === 0) return road ? [] : treeStand(['hill'], 1, h, col, row);
+  const { water, trees } = TERRAIN[t];
+  if (water || !trees.length || vegShown[i] < 2 || m.fire[i]) return [];
+  const kinds = m.temp[i] < -2 && trees.includes('pine') ? ['snowpine'] : trees;
+  return treeStand(kinds, road ? 2 : vegShown[i] === 4 ? 6 : 4, h, col, row, road);
 }
 
 /** A tile the nature kit leaves bare: buildings and city lots, streets and rails, water, and volcano vents. */
@@ -123,14 +106,13 @@ export function planChunk(sim: Sim, k: number): TileEntry[] {
       const i = y * m.w + x;
       const city = isDetailTile(m, i);
       const c = city ? blockContext(sim, i) : null;
-      const nature = m.bld[i] ? undefined : natureOf(m, sim.vegShown, i, x, y);
-      // the sim shows trees here (the same look the tree sprites use): the nature kit adds crowns only on those tiles
-      const trees = sim.vegShown[i] >= 2 && !m.fire[i];
       // decorBlocked is per tile (every spot of a blocked tile is blocked), so a blocked tile skips the scatter
-      const decor = nature?.startsWith('mtn.') || decorBlocked(m, i) ? [] : [
-        ...natureScatter(m.terrain[i], m.fert[i], tileEraGroup(sim, i), near[i] === 1, hash3(x, y, 13), noSpotBlocked, trees),
+      const stand = m.bld[i] ? [] : standOf(m, sim.vegShown, i, x, y);
+      const decor = m.terrain[i] === T.MOUNTAIN || decorBlocked(m, i) ? [] : [
+        ...natureScatter(m.terrain[i], stand.length > 2 ? 0 : m.fert[i], tileEraGroup(sim, i), near[i] === 1, hash3(x, y, 13), noSpotBlocked),
         ...edgePlants(m.terrain[i], citySides(m, x, y), hash3(x, y, 67), noSpotBlocked), // the city's greenery spills over its border
       ];
+      decor.push(...stand); // under the trees the ground carries little (fertility 0), so the wood shows no pattern
       out.push({
         i,
         x,
@@ -139,7 +121,6 @@ export function planChunk(sim: Sim, k: number): TileEntry[] {
         edge: neighbourMask(m.terrain, m.w, m.h, x, y),
         variant: hash3(x, y, VARIANT_SEED) % VARIANTS,
         river: m.isLand(i) ? riverLevel(m.river[i]) : 0,
-        nature,
         era: tileEraGroup(sim, i),
         decor,
         bld: m.bld[i],
@@ -162,7 +143,6 @@ export function planSignature(es: readonly TileEntry[]): number {
   for (const e of es) {
     mix(e.terrain); mix(e.edge.mask); for (const u of e.edge.across) mix(u === null ? 0 : u + 1); mix(e.variant); mix(e.river); mix(e.bld); mix(e.blockSig); mix(e.edgeSig); mix(e.city ? 1 : 0);
     mix(e.road); mix(e.rail); mix(e.smog); mix(e.rad ? 1 : 0);
-    if (e.nature) for (let c = 0; c < e.nature.length; c++) mix(e.nature.charCodeAt(c));
     mix(ERA_GROUPS.indexOf(e.era));
     for (const d of e.decor) { for (let c = 0; c < d.id.length; c++) mix(d.id.charCodeAt(c)); mix(d.x); mix(d.y); }
     mix(0x100); // separates one tile's fields from the next
@@ -376,10 +356,7 @@ export class CloseLayer {
     for (const e of es) {
       const ox = (e.x - x0) * CLOSE_PX, oy = (e.y - y0) * CLOSE_PX + DPAD;
       for (const d of e.decor) { const a = decorAnchor(d); this.atlas.draw(ctx, d.id, ox + a.x, oy + a.y); } // the nature kit's scatter (layer 2)
-      if (e.nature) {
-        const { dx, dy } = e.nature.startsWith('veg.') ? treeNudge(e.x, e.y) : { dx: 0, dy: 0 };
-        this.stamp(ctx, e.nature, undefined, false, ox + dx, oy + dy);
-      } else if (e.bld && !e.city && !(m.bldFlags[e.i] & BLDF.PART)) {
+      if (e.bld && !e.city && !(m.bldFlags[e.i] & BLDF.PART)) {
         // a hand-drawn 32×32 (+16) grid at 1:1 when the atlas has one; the 2-tile types keep today's sprite
         const hand = BUILDINGS[e.bld].footprint === 1 ? closeBuildingId(this.atlas, BUILDING_KEY_BY_ID[e.bld], m.bldFlags[e.i] & BLDF.TIER_MASK, tileFacing(m, e.i)) : null;
         if (hand) this.atlas.draw(ctx, hand, ox + CLOSE_PX / 2, oy + CLOSE_PX - 1, 0, this.ownerColor(e.i), false, true, 1, e.era);

@@ -54,7 +54,7 @@ import { ALL_SPRITES } from '../../src/rendering/art/index';
 import { rasterizeSprite } from '../../src/rendering/art/raster';
 import { createHash } from 'crypto';
 
-const MATERIALS: Material[] = ['grass', 'dryGrass', 'sand', 'stone', 'iron', 'rock', 'snow', 'timber', 'thatch', 'terracotta', 'slate', 'brick', 'concrete', 'glass', 'waterDeep', 'waterShallow', 'foam', 'ice', 'soil', 'ash', 'alien', 'crystal', 'corrupt', 'darkTimber', 'leaf', 'barn', 'tundra', 'jungle', 'forest', 'taiga', 'volcanic', 'savanna', 'alienMeadow', 'beach', 'ocean', 'lake'];
+const MATERIALS: Material[] = ['grass', 'meadow', 'dryGrass', 'sand', 'stone', 'iron', 'rock', 'snow', 'timber', 'thatch', 'terracotta', 'slate', 'brick', 'concrete', 'glass', 'waterDeep', 'waterShallow', 'foam', 'ice', 'soil', 'ash', 'alien', 'crystal', 'corrupt', 'darkTimber', 'leaf', 'barn', 'tundra', 'jungle', 'forest', 'taiga', 'volcanic', 'savanna', 'alienMeadow', 'beach', 'ocean', 'lake'];
 const lin = (c: number) => (c /= 255) <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
 const lum = (hex: string) => { const [r, g, b] = hexToRgb(hex); return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b); };
 
@@ -252,14 +252,14 @@ describe('style pass layer 1: a brighter palette', () => {
   it('the deltaE helper matches the Sharma 2005 reference pair (2.0425)', () => {
     expect(deltaE2000([50, 2.6772, -79.7751], [50, 0, -82.7485])).toBeCloseTo(2.0425, 3);
   });
-  it('brighter: mean HSL lightness of grass, waterShallow, sand, terracotta and stone rises by at least 0.04', () => {
-    for (const m of ['grass', 'waterShallow', 'sand', 'terracotta', 'stone'] as const) {
+  it('brighter: mean HSL lightness of waterShallow, sand, terracotta and stone rises by at least 0.04 (grass: see calm grass)', () => {
+    for (const m of ['waterShallow', 'sand', 'terracotta', 'stone'] as const) {
       const rise = meanOf(RAMPS[m].map((h) => hslOf(h)[2])) - meanOf((OLD_RAMPS[m] as string[]).map((h) => hslOf(h)[2]));
       expect(rise, m).toBeGreaterThanOrEqual(0.04);
     }
   });
-  it('brighter: grass and waterShallow saturate by at least 0.05', () => {
-    for (const m of ['grass', 'waterShallow'] as const) {
+  it('brighter: waterShallow saturates by at least 0.05 (grass: see calm grass)', () => {
+    for (const m of ['waterShallow'] as const) {
       const rise = meanOf(RAMPS[m].map((h) => hslOf(h)[1])) - meanOf((OLD_RAMPS[m] as string[]).map((h) => hslOf(h)[1]));
       expect(rise, m).toBeGreaterThanOrEqual(0.05);
     }
@@ -271,8 +271,19 @@ describe('style pass layer 1: a brighter palette', () => {
       expect((x + 0.05) / (y + 0.05), m).toBeGreaterThanOrEqual(3);
     }
   });
-  it('nation distance: every CIV_COLORS colour is at least 15 CIEDE2000 from the mid shade of grass, sand, snow and ocean', () => {
-    for (const c of CIV_COLORS) for (const m of ['grass', 'sand', 'snow', 'ocean'] as const) {
+  it('calm grass (owner 2026-12-23): softer than the lime it replaces, and the shades next to the mid stay close to it', () => {
+    expect(hslOf(midOf('meadow'))[2]).toBeLessThan(hslOf('#b4f05c')[2]);
+    expect(hslOf(midOf('meadow'))[1]).toBeLessThan(hslOf('#b4f05c')[1] - 0.2);
+    expect(midOf('meadow')).toBe(midOf('grass')); // the ground and the plants share the mid shade
+    // the ground speckle uses these two: neighbours by eye, not light on dark
+    expect(deltaE2000(labOf(RAMPS.meadow[1]), labOf(midOf('meadow')))).toBeLessThan(10);
+    expect(deltaE2000(labOf(RAMPS.meadow[3]), labOf(midOf('meadow')))).toBeLessThan(10);
+  });
+  it('nation distance to grass: the owner chose the calm green over the 15 rule; one leaf-green nation sits close, all others stay 13.5 away', () => {
+    for (const c of CIV_COLORS) expect(deltaE2000(labOf(c), labOf(midOf('grass'))), c).toBeGreaterThanOrEqual(c === '#6bb84f' ? 8 : 13.5);
+  });
+  it('nation distance: every CIV_COLORS colour is at least 15 CIEDE2000 from the mid shade of sand, snow and ocean', () => {
+    for (const c of CIV_COLORS) for (const m of ['sand', 'snow', 'ocean'] as const) {
       expect(deltaE2000(labOf(c), labOf(midOf(m))), `${c} vs ${m} mid ${midOf(m)}`).toBeGreaterThanOrEqual(15);
     }
   });

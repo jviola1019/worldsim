@@ -2,15 +2,15 @@
  "generated": "2026-12-24",
  "totals": {
   "srcFiles": 205,
-  "srcLines": 53978,
-  "testFiles": 157,
-  "testCases": 1339
+  "srcLines": 54072,
+  "testFiles": 158,
+  "testCases": 1355
  },
  "folders": [
   {
    "name": "rendering",
    "files": 80,
-   "lines": 26935,
+   "lines": 27029,
    "deps": {
     "world": 25,
     "civilizations": 19,
@@ -865,13 +865,13 @@
   {
    "path": "src/rendering/art/nature.ts",
    "folder": "rendering",
-   "lines": 323,
+   "lines": 400,
    "about": "The nature kit (style pass layer 2): outlined decor sprites for close zoom (and the larger kinds at mid zoom)."
   },
   {
    "path": "src/rendering/art/palette.ts",
    "folder": "rendering",
-   "lines": 351,
+   "lines": 354,
    "about": "EPOCH master palette."
   },
   {
@@ -961,7 +961,7 @@
   {
    "path": "src/rendering/closeLayer.ts",
    "folder": "rendering",
-   "lines": 418,
+   "lines": 395,
    "about": "The close layer (round 11 Task 7): at close zoom every tile is drawn at 32 px (CLOSE_PX), not only the city districts."
   },
   {
@@ -1063,7 +1063,7 @@
   {
    "path": "src/rendering/layers/animated.ts",
    "folder": "rendering",
-   "lines": 71,
+   "lines": 73,
    "about": "Round 11 Foundations, the renderer split: animated tiles (volcanoes, fires, the smoke and sprites of working buildings)."
   },
   {
@@ -1123,7 +1123,7 @@
   {
    "path": "src/rendering/layers/util.ts",
    "folder": "rendering",
-   "lines": 28,
+   "lines": 32,
    "about": "Helpers shared by the layers (moved from renderer.ts unchanged)."
   },
   {
@@ -1135,7 +1135,7 @@
   {
    "path": "src/rendering/natureScatter.ts",
    "folder": "rendering",
-   "lines": 194,
+   "lines": 238,
    "about": "The nature kit's scatter (style pass layer 2): which round decor sprites a tile carries, and where, in 32 px close-tile offsets."
   },
   {
@@ -1147,7 +1147,7 @@
   {
    "path": "src/rendering/overlays.ts",
    "folder": "rendering",
-   "lines": 249,
+   "lines": 255,
    "about": "Map overlay modes. Every color is computed from live simulation state."
   },
   {
@@ -1177,7 +1177,7 @@
   {
    "path": "src/rendering/painters/terrain.ts",
    "folder": "rendering",
-   "lines": 253,
+   "lines": 234,
    "about": "Land painters at the close tier (32 px per tile)."
   },
   {
@@ -1953,6 +1953,11 @@
    "about": "Round 10 addendum: Realistic and Observer worlds contain only what could exist in the real world: no fantasy peoples or monsters, no god-only horrors, no alien land or wildlife, no exotic matter."
   },
   {
+   "path": "tests/rendering/animatedClose.test.ts",
+   "cases": 1,
+   "about": "The animated layer draws the old small sprites of working buildings (mill, wind turbine, oil well, data centre)."
+  },
+  {
    "path": "tests/rendering/artReview.test.ts",
    "cases": 6,
    "about": "The owner's art review of 2026-12-23 (docs/superpowers/plans/2026-12-23-art-review.md): what they asked to bring back or redraw."
@@ -1979,7 +1984,7 @@
   },
   {
    "path": "tests/rendering/canvasVersion.test.ts",
-   "cases": 8,
+   "cases": 9,
    "about": "Canvas versions and dirty rects (the WebGL composite re-uploads only what changed)."
   },
   {
@@ -2014,12 +2019,12 @@
   },
   {
    "path": "tests/rendering/closeLayer.test.ts",
-   "cases": 18,
+   "cases": 21,
    "about": "Round 11 Foundations, Task 7: the close layer draws every tile at 32 px."
   },
   {
    "path": "tests/rendering/closeup.test.ts",
-   "cases": 6,
+   "cases": 7,
    "about": "Round 9: WorldBox-style close zoom and the round-9 simulation changes (elder care, power urgency)."
   },
   {
@@ -2124,7 +2129,7 @@
   },
   {
    "path": "tests/rendering/natureScatter.test.ts",
-   "cases": 12,
+   "cases": 17,
    "about": "Style pass layer 2: the nature scatter is pure, hash-driven and era-aware (round nature kit)."
   },
   {
@@ -2144,12 +2149,12 @@
   },
   {
    "path": "tests/rendering/painters.test.ts",
-   "cases": 14,
+   "cases": 15,
    "about": "Round 11 Foundations, Task 6: the 32-px terrain and water painters, the edge masks and the LRU tile cache."
   },
   {
    "path": "tests/rendering/palette.test.ts",
-   "cases": 26,
+   "cases": 28,
    "about": "Round 6: nation colour on buildings becomes an accent (muted), so cities are not one flat hue."
   },
   {
@@ -2194,7 +2199,7 @@
   },
   {
    "path": "tests/rendering/tiers.test.ts",
-   "cases": 12,
+   "cases": 14,
    "about": "Round 11 Foundations, Task 4: zoom tiers with hysteresis, the timed close fade, and the far tier's reachability."
   },
   {

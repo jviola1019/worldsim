@@ -37,8 +37,8 @@ export const PALETTE: Readonly<Record<string, string>> = {
   g: '#15392a', // darkest green (forest shadow)
   h: '#23592f', // dark green
   i: '#4a9a2c', // green
-  j: '#b4f05c', // light green
-  k: '#d8f594', // pale green / grass highlight
+  j: '#9ccf5f', // light green (the calm meadow, owner 2026-12-23)
+  k: '#b3dc7c', // pale green / grass highlight
   l: '#f2fccf', // lime highlight
   K: '#2a4a3a', // muted teal (taiga, swamp)
   X: '#5c7a46', // olive (steppe, savanna)
@@ -236,13 +236,16 @@ export function mutedTeamShades(mainHex: string): { T: string; U: string; V: str
  * jump colour. Painters index a ramp directly, e.g. RAMPS.grass[2].
  */
 export type Material =
-  | 'grass' | 'dryGrass' | 'sand' | 'stone' | 'iron' | 'rock' | 'snow' | 'timber' | 'thatch' | 'terracotta' | 'slate'
+  | 'grass' | 'meadow' | 'dryGrass' | 'sand' | 'stone' | 'iron' | 'rock' | 'snow' | 'timber' | 'thatch' | 'terracotta' | 'slate'
   | 'brick' | 'concrete' | 'glass' | 'waterDeep' | 'waterShallow' | 'foam' | 'ice' | 'soil' | 'ash' | 'alien'
   | 'crystal' | 'corrupt' | 'barn' | 'darkTimber' | 'leaf'
   | 'tundra' | 'jungle' | 'forest' | 'taiga' | 'volcanic' | 'savanna' | 'alienMeadow' | 'beach' | 'ocean' | 'lake';
 
 export const RAMPS: Readonly<Record<Material, readonly string[]>> = {
-  grass: ['#23592f', '#4a9a2c', '#b4f05c', '#d8f594', '#f2fccf'],
+  // grass: plants and yards (owner 2026-12-23, "Calm meadow green"). meadow: the open ground, the same greens with a dark shade
+  // close to the mid, so the ground stays quiet. Grass is listed first: a shared colour resolves to the plants' steps.
+  grass: ['#23592f', '#4a9a2c', '#9ccf5f', '#b3dc7c', '#d6efab'],
+  meadow: ['#23592f', '#83b750', '#9ccf5f', '#b3dc7c', '#d6efab'],
   dryGrass: ['#3e5234', '#5c7a46', '#8a9a5a', '#b5b272', '#d6cf8c'],
   sand: ['#8a7140', '#c4aa6a', '#ecdfc0', '#f6eedb', '#fcf8ec'],
   stone: ['#4f4538', '#7d6f5d', '#ab9d88', '#d2c6b0', '#ebe3d4'],

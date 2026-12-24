@@ -1,0 +1,31 @@
+
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+·····································(node:27680) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+·················································································································································x·································································································································································································································································
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/population/development.test.ts > character development > notables accumulate life logs over a real run
+TestTimeoutError: Test timed out in 90000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/population/development.test.ts:76:3
+     74|   });
+     75|
+     76|   it('notables accumulate life logs over a real run', () => {
+       |   ^
+     77|     const sim = makeSim('dev-7', 96);
+     78|     sim.runYears(150);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 38 passed (39)
+      Tests  1 failed | 438 passed | 1 expected fail (440)
+   Start at  20:27:17
+   Duration  472.86s (tests 74%, import 25%)
+
+    Isolate  39 workers spawned · ~12.76s startup each (spawn + environment, per file)
+             at least ~20.41s faster with isolate: false — reuses workers across files instead of one per file
+

@@ -1,0 +1,15 @@
+1520 of 3072 keys changed
+GRASS (meadow): 128
+STEPPE (dryGrass): 128
+SAVANNA (savanna): 128
+FOREST (forest): 128
+TAIGA (taiga): 128
+JUNGLE (jungle): 128
+SWAMP (soil): 128
+TUNDRA (tundra): 128
+ASH (ash): 128
+ALIEN (alien): 128
+ALIEN_GRASS (alienMeadow): 128
+CORRUPT (corrupt): 112
+old hash 8c30a389dfaf9d7ed359966f948df21c6667b2b0209d4fd638b0bd034e9d74a3
+new hash e8b59166f7567a55832bcb7c223ca138fab917aa23c220cc4388660c66cd7a58

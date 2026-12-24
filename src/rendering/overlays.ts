@@ -97,6 +97,8 @@ export class OverlayLayer {
   private zones: ChunkSweep;
   private shownMode: OverlayMode | null = null;
   private shownFocus = -1;
+  /** The close view's lighter nation tint is on the canvas (or on its way there, zone by zone). */
+  private shownClose = false;
   /** Zones repainted so far (test and perf hook). */
   repaints = 0;
 
@@ -110,13 +112,17 @@ export class OverlayLayer {
    * for modes that follow live statistics, a rolling sweep (a quarter of the map per pass) and, for
    * tile-based modes, a slow safety sweep. A mode or focus change repaints everything once.
    */
-  update(force = false, quality: Quality = 'high', inView?: (k: number) => boolean, sweepDue = true, limit = Infinity): number {
+  update(force = false, quality: Quality = 'high', inView?: (k: number) => boolean, sweepDue = true, limit = Infinity, close = false): number {
     const sim = this.sim;
     if (force || this.mode !== this.shownMode || this.focusCiv !== this.shownFocus) {
       limit = Infinity; // a mode or focus change is the player's action: repaint everything at once
       this.zones.markAll();
       this.shownMode = this.mode;
       this.shownFocus = this.focusCiv;
+    }
+    if (close !== this.shownClose) { // zooming in or out: a few zones per frame, as for any change
+      this.shownClose = close;
+      if (this.mode === 'political') this.zones.markAll();
     }
     for (let k = 0; k < sim.overlayDirty.length; k++) if (sim.overlayDirty[k]) {
       this.zones.mark(k);
@@ -144,7 +150,7 @@ export class OverlayLayer {
     switch (this.mode) {
       case 'political':
         if (!civ) return null;
-        return [...hexToRgb(civ.color), 85] as [number, number, number, number];
+        return [...hexToRgb(civ.color), this.shownClose ? 34 : 85] as [number, number, number, number]; // 13 % up close, 33 % from afar
       case 'population':
         if (!s) return null;
         return [...ramp(Math.log10(s.pop + 1) / 7), 150] as any;

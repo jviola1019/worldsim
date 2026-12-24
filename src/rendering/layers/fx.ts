@@ -10,7 +10,7 @@ import { fxFrame, stillKind, pallShowsSymbol, LOOP_FPS } from '../fxMotion';
 import { fxLayout, fxShadow, fillsRing, spreadOffset, TALL_FX, type Rect } from '../fxLayout';
 import { grabPhase, GRAB_STILL, handAnchorX, handAnchorY } from '../handPose';
 import type { DataSink, Layer, View } from './types';
-import { unitScaleOf } from './util';
+import { handScaleOf, unitScaleOf } from './util';
 
 export class FxLayer implements Layer {
   /** The aurora playing this frame (its progress), set by draw. */
@@ -146,7 +146,7 @@ export class FxLayer implements Layer {
    */
   private drawHand(ctx: CanvasRenderingContext2D, view: View, tx: number, ty: number, p: number, sprite?: string): string {
     const { atlas } = this;
-    const k = unitScaleOf(view);
+    const k = handScaleOf(view), u = unitScaleOf(view); // the hand's scale, and that of what it drops
     const gx = tx * TILE + 4;
     const gy = ty * TILE + 6;
     const lerp = (a: number, b: number, t: number) => a + (b - a) * Math.max(0, Math.min(1, t));
@@ -155,7 +155,7 @@ export class FxLayer implements Layer {
       if (!id || alpha <= 0) return;
       ctx.save();
       ctx.globalAlpha = alpha;
-      for (const dx of [-4, 0, 4]) atlas.draw(ctx, id, gx + dx * k, gy + dy * k + (dx === 0 ? 1 : 0) * k, 0, undefined, dx < 0, false, k);
+      for (const dx of [-4, 0, 4]) atlas.draw(ctx, id, gx + dx * u, gy + dy * k + (dx === 0 ? 1 : 0) * u, 0, undefined, dx < 0, false, u);
       ctx.restore();
     };
     if (view.reduceMotion) {
@@ -170,7 +170,7 @@ export class FxLayer implements Layer {
     if (p >= 0.6 && p < 0.85) {
       const dust = atlas.get('fx.dust');
       const df = dust ? Math.min(dust.frames - 1, Math.floor(((p - 0.6) / 0.25) * dust.frames)) : 0;
-      atlas.draw(ctx, 'fx.dust', gx, gy + 1, df, undefined, false, false, k);
+      atlas.draw(ctx, 'fx.dust', gx, gy + 1, df, undefined, false, false, u);
     }
     ctx.save();
     ctx.globalAlpha = p > 0.65 ? Math.max(0, 1 - (p - 0.65) / 0.35) : 1;
@@ -187,7 +187,7 @@ export class FxLayer implements Layer {
    */
   private drawGrab(ctx: CanvasRenderingContext2D, view: View, tx: number, ty: number, p: number): string {
     const { atlas } = this;
-    const k = unitScaleOf(view);
+    const k = handScaleOf(view);
     const g = grabPhase(p, view.reduceMotion);
     ctx.save();
     ctx.globalAlpha = g.alpha;

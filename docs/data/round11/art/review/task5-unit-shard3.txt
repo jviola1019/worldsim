@@ -1,0 +1,83 @@
+
+ RUN  v5.1.2 C:/Users/jviol/Downloads/worldsim
+
+·················································································x·····································x······x·····················································x·································································································································································(node:46880) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+······························································x·················································································································································································
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/sim/determinism.test.ts > deterministic simulation > same seed and config give identical state after 60 years
+TestTimeoutError: Test timed out in 60000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/sim/determinism.test.ts:5:3
+      3|
+      4| describe('deterministic simulation', () => {
+      5|   it('same seed and config give identical state after 60 years', () =>…
+       |   ^
+      6|     const a = makeSim('det-1');
+      7|     const b = makeSim('det-1');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  tests/civilizations/ethos.test.ts > ethos > values reshape construction priorities directly (one planning pass, identical towns; 8 worlds summed)
+TestTimeoutError: Test timed out in 60000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/civilizations/ethos.test.ts:63:3
+     61|   // round 10 addendum: 8 worlds (was 3). After the new species and wa…
+     62|   // over 8 worlds theocratic rulers planned 14 temples to 6, and neve…
+     63|   it('values reshape construction priorities directly (one planning pa…
+       |   ^
+     64|     let templesA = 0, templesB = 0, reversed = 0;
+     65|     for (const seed of ['eth-plan', 'eth-plan-2', 'eth-plan-3', 'eth-p…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  tests/civilizations/condition.test.ts > building wear (condition.ts) > normal buildings wear 255/80 a year and rushed twice that at the default budget
+TestTimeoutError: Test timed out in 60000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/civilizations/condition.test.ts:50:3
+     48|
+     49| describe('building wear (condition.ts)', () => {
+     50|   it('normal buildings wear 255/80 a year and rushed twice that at the…
+       |   ^
+     51|     const { civ } = setup();
+     52|     civ.budget.infrastructure = 0.15;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  tests/civilizations/condition-effects.test.ts > condition effects > a city at zero condition makes condFloor times the output with the same workforce
+TestTimeoutError: Test timed out in 60000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/civilizations/condition-effects.test.ts:60:3
+     58|
+     59| describe('condition effects', () => {
+     60|   it('a city at zero condition makes condFloor times the output with t…
+       |   ^
+     61|     const fresh = workshopMonth(1);
+     62|     const worn = workshopMonth(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  tests/history/album.test.ts > photo album > survives a save exactly and differs between worlds
+TestTimeoutError: Test timed out in 60000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/history/album.test.ts:45:3
+     43|   });
+     44|
+     45|   it('survives a save exactly and differs between worlds', () => {
+       |   ^
+     46|     const B2 = clone(sim);
+     47|     expect(B2.w.album).toEqual(sim.w.album);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  5 failed | 34 passed (39)
+      Tests  5 failed | 577 passed (582)
+   Start at  20:27:17
+   Duration  565.38s (tests 86%, import 13%)
+
+    Isolate  39 workers spawned · ~11.93s startup each (spawn + environment, per file)
+             at least ~19.08s faster with isolate: false — reuses workers across files instead of one per file
+

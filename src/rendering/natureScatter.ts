@@ -6,12 +6,14 @@
 import { T, isWaterTerrain } from '../world/terrain';
 import type { EraGroup } from './art/eraTheme';
 import { NAT_DIMS } from './art/nature';
+import { VEGETATION_SPRITES, vegVariants } from './art/vegetation';
 
 /** Variants per nature kind: sprite id nat.<kind>.<variant>, variant 0 to count-1. */
 export const NATURE_VARIANTS: Readonly<Record<string, number>> = {
   tree_broad: 6, tree_conifer: 4, tree_palm: 2, tree_jungle: 3, tree_dead: 1, tree_snow: 1,
   bush: 5, rock: 2, flowers: 2, tallgrass: 2, reeds: 1, pond: 1, mushroom: 1, cactus: 1,
   orchard: 1, hedgerow: 1, field: 1, avenue_tree: 1, planter: 1, crystal: 1,
+  peak: 5, snowpeak: 5, hill: 4,
 };
 export const NATURE_KINDS: readonly string[] = Object.keys(NATURE_VARIANTS);
 
@@ -87,7 +89,7 @@ export function natureScatter(
   const slots = Math.min(SLOTS.length, 2 + Math.floor(fertility / 96));
   for (let k = 0; k < slots && ground.length; k++) {
     const r = mix(h, k);
-    const [sx, sy] = SLOTS[k];
+    const [sx, sy] = SLOTS[(k + (h >>> 5)) % SLOTS.length]; // a different corner first on each tile
     putDecor(out, blocked, ground[(r >>> 8) % ground.length], sx + (r % 13) - 6, sy + ((r >>> 4) % 9) - 4, r >>> 12);
   }
   if (trees && TREE[biome]) {
@@ -100,6 +102,48 @@ export function natureScatter(
     putDecor(out, blocked, era[(r >>> 8) % era.length], 16 + (r % 5) - 2, 24 + ((r >>> 4) % 3) - 1, r >>> 12);
   }
   return out;
+}
+
+/** The nature kit's drawing of the terrain table's plant kinds, and of peaks and hills; a kind not listed keeps its own veg.* sprite. */
+const KIT_OF: Readonly<Record<string, string>> = {
+  oak: 'tree_broad', birch: 'tree_broad', pine: 'tree_conifer', snowpine: 'tree_snow', palm: 'tree_palm', jungle: 'tree_jungle', deadtree: 'tree_dead',
+  bush: 'bush', reeds: 'reeds', cactus: 'cactus', crystal: 'crystal', peak: 'peak', snowpeak: 'snowpeak', hill: 'hill',
+};
+interface TreeSprite { id: string; ax: number; w: number; lift: number }
+const treeSprites = new Map<string, readonly TreeSprite[]>();
+/** The sprites of one plant kind with the room they need round their base point (built once per kind). */
+function treeSpritesOf(kind: string): readonly TreeSprite[] {
+  let list = treeSprites.get(kind);
+  if (!list) {
+    const kit = KIT_OF[kind];
+    list = kit
+      ? KIND_IDS[kit].map(({ id, dim }) => ({ id, ax: dim.ax, w: dim.w, lift: dim.lift }))
+      : Array.from({ length: vegVariants(kind) }, (_, v) => { const id = `veg.${kind}.${v}`, s = VEGETATION_SPRITES[id]; return { id, ax: s.ax ?? s.w >> 1, w: s.w, lift: s.h - 1 - (s.ay ?? s.h - 1) }; });
+    treeSprites.set(kind, list);
+  }
+  return list;
+}
+/**
+ * The trees (or peaks, or knolls) of one close tile at house scale: n small ones, each of its own kind, back to front. Each
+ * takes the freest of six random spots, so they keep their distance without rows. Beside a road they stand on the two back
+ * corners only. They may lean over the tile's border, but not where the chunk's canvas ends: its side columns and bottom row.
+ */
+export function treeStand(kinds: readonly string[], n: number, h: number, col: number, row: number, road = false): Decor[] {
+  const out: Decor[] = [];
+  for (let k = 0; k < n; k++) {
+    const r = mix(h, 21 + k), list = treeSpritesOf(kinds[(r >>> 6) % kinds.length]), s = list[(r >>> 12) % list.length];
+    let x = (k ? 23 : 8) + (r % 7) - 3, y = 11 + ((r >>> 3) % 7) - 3;
+    for (let c = 0, best = -1; c < 6 && !road; c++) {
+      const q = mix(h, 40 + k * 6 + c), cx = q & 31, cy = (q >>> 5) & 31;
+      const room = out.reduce((d, o) => Math.min(d, (o.x - cx) ** 2 + (o.y - cy) ** 2), 9999);
+      if (room > best) { best = room; x = cx; y = cy; }
+    }
+    if (col === 0) x = Math.max(x, s.ax);
+    if (col === 7) x = Math.min(x, 32 + s.ax - s.w);
+    if (row === 7) y = Math.min(y, 31 - s.lift);
+    out.push({ id: s.id, x, y });
+  }
+  return out.sort((p, q) => p.y - q.y);
 }
 
 /** The blocked test for a tile that is not blocked (decorBlocked is per tile, so the caller checks it once and passes this). */
@@ -189,5 +233,5 @@ export function nearTownMaskOf(sim: { w: { map: NearTownSource; settlements: { s
 
 /** Where a decor sprite is drawn: its body base is the point, so the sprite's bottom (its cast) sits `lift` px lower. */
 export function decorAnchor(d: Decor): { x: number; y: number } {
-  return { x: d.x, y: d.y + NAT_DIMS[d.id].lift };
+  return { x: d.x, y: d.y + (NAT_DIMS[d.id]?.lift ?? 0) }; // a veg.* sprite has its own anchor
 }
