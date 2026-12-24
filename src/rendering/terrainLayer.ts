@@ -54,9 +54,9 @@ export class TerrainLayer {
   midStampRenders = 0;
   /** Mid-tier coast borders per terrain, by edge code and variant (pixel lists, no canvas per key). */
   private readonly borders: Map<number, ReturnType<typeof midBorder>>[] = Array.from({ length: TERRAIN_COUNT }, () => new Map());
-  /** The chunk's border pixels, stamped once per bake (one putImageData, one drawImage). */
   /** Per settlement: the town stamp its chunks were last drawn for. */
   private towns = new Map<number, number>();
+  /** The chunk's border pixels, stamped once per bake (one putImageData, one drawImage). */
   private readonly borderCanvas: HTMLCanvasElement;
   private readonly borderCtx: CanvasRenderingContext2D;
   private readonly borderPx: ImageData;
