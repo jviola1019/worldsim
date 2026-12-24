@@ -761,6 +761,8 @@ async function closeLayerChecks() {
 
 /** Round 10 addendum: pick Humans, check the hover hand, then tap until dry land takes the band; the hand plays. */
 async function dropHand(page, label, reduced = false) {
+  // paused: a band walks up to a tile a second, and a slow runner tapped where it had been (CI 51677971354)
+  await page.getByLabel('Paused', { exact: true }).click();
   await page.locator('.tool', { hasText: 'Humans' }).first().click();
   const vp = page.viewportSize();
   await page.mouse.move(vp.width / 2, vp.height / 2);

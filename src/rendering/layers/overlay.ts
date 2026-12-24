@@ -7,6 +7,7 @@ import { TILE } from '../camera';
 import { CHUNK } from '../../sim/context';
 import type { OverlayLayer } from '../overlays';
 import { borderLines, type BorderLine } from '../borders';
+import { snapRect } from '../gl/quads';
 import { PALETTE } from '../art/palette';
 import type { View } from './types';
 import type { DrawSink } from './sink';
@@ -48,9 +49,14 @@ export class OverlayPass {
       const lines = borderLines(this.sim.w.map, ...view.vis).map((l) => ({ ...l, color: l.dark ? PALETTE['0'] : this.overlay.lineColor(l.tile) }));
       this.lines = [...lines.filter((l) => l.dark), ...lines.filter((l) => !l.dark)];
     }
-    const k = TILE / 32, prevAlpha = out.alpha;
+    const k = TILE / 32, prevAlpha = out.alpha, z = view.cam.zoom * view.dpr, [sx, sy] = view.cam.worldToScreen(0, 0);
+    const t = { z, tx: sx * view.dpr, ty: sy * view.dpr };
     out.alpha = view.closeAlpha;
-    for (const l of this.lines) if (l.color) out.rect(l.x * k, l.y * k, l.w * k, l.h * k, l.color);
+    for (const l of this.lines) {
+      if (!l.color) continue;
+      const [x, y, w, h] = snapRect(t, l.x * k, l.y * k, l.w * k, l.h * k); // whole screen pixels: a thin line would blur on Canvas
+      out.rect((x - t.tx) / z, (y - t.ty) / z, w / z, h / z, l.color);
+    }
     out.alpha = prevAlpha;
   }
 

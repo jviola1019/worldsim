@@ -2,15 +2,15 @@
  "generated": "2026-12-24",
  "totals": {
   "srcFiles": 210,
-  "srcLines": 55169,
+  "srcLines": 55175,
   "testFiles": 169,
-  "testCases": 1439
+  "testCases": 1440
  },
  "folders": [
   {
    "name": "rendering",
    "files": 85,
-   "lines": 28107,
+   "lines": 28113,
    "deps": {
     "world": 31,
     "civilizations": 23,
@@ -1111,7 +1111,7 @@
   {
    "path": "src/rendering/layers/overlay.ts",
    "folder": "rendering",
-   "lines": 94,
+   "lines": 100,
    "about": "Round 11 Foundations, the renderer split: the map overlay (its canvas refreshed every 0.4 s) and the trade routes."
   },
   {
@@ -2009,7 +2009,7 @@
   },
   {
    "path": "tests/rendering/borders.test.ts",
-   "cases": 5,
+   "cases": 6,
    "about": "Nation borders up close (owner, 2026-12-24: \"Thinner with dark edge\"): one house pixel of dark, three of the nation's colour, one of dark, inside the nation's own land."
   },
   {

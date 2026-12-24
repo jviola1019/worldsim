@@ -6,12 +6,19 @@ import { describe, expect, it } from 'vitest';
 import { hash3 } from '../../src/core/rng';
 import { borderLines } from '../../src/rendering/borders';
 import { OverlayPass } from '../../src/rendering/layers/overlay';
-import { TILE } from '../../src/rendering/camera';
+import { Camera, TILE } from '../../src/rendering/camera';
 import { T } from '../../src/world/terrain';
 import { makeSim } from '../helpers';
 
 const PX = 32, NONE = 0, DARK = 100; // a nation's own number marks its colour
 const W = 24;
+
+/** A camera on tile (12, 12) at `px` screen pixels per tile. */
+function camAt(px: number): Camera {
+  const cam = new Camera();
+  cam.resize(801, 599); cam.zoom = px / TILE; cam.x = 12.3 * TILE; cam.y = 12.7 * TILE;
+  return cam;
+}
 
 /** Grass with owners by `who`, and its borders laid down pixel by pixel. */
 function draw(who: (x: number, y: number) => number, sea: (x: number, y: number) => boolean = () => false) {
@@ -69,7 +76,7 @@ describe('nation borders up close', () => {
     const pass = new OverlayPass({ w: { map: m }, chunksX: 4, chunksY: 4 } as any, overlay as any);
     const count = (): number => {
       let n = 0;
-      pass.draw({ alpha: 1, image: () => {}, rect: () => { n++; } } as any, {} as any, { dt: 1, quality: 'high', cam: { visibleTiles: () => [0, 0, 9, 9] }, tier: 'close', closeAlpha: 1, vis: [0, 0, W - 1, W - 1] } as any);
+      pass.draw({ alpha: 1, image: () => {}, rect: () => { n++; } } as any, {} as any, { dt: 1, quality: 'high', cam: camAt(32), dpr: 1, tier: 'close', closeAlpha: 1, vis: [0, 0, W - 1, W - 1] } as any);
       return n;
     };
     const before = count();
@@ -85,8 +92,7 @@ describe('nation borders up close', () => {
       const out: { x: number; w: number; color: string; a: number }[] = [];
       const sink = { alpha: 1, image: () => {}, rect(x: number, _y: number, w: number, _h: number, color: string) { out.push({ x, w, color, a: this.alpha }); } };
       const overlay = { mode, canvas: {}, update: () => 0, hasBorders: mode === 'political', lineColor: (i: number) => (m.owner[i] === 1 ? '#111111' : '#222222') };
-      const cam = { visibleTiles: () => [0, 0, W - 1, W - 1] };
-      new OverlayPass({ w: { map: m }, chunksX: 4, chunksY: 4 } as any, overlay as any).draw(sink as any, {} as any, { dt: 1, quality: 'high', cam, tier: closeAlpha ? 'close' : 'mid', closeAlpha, vis: [0, 0, W - 1, W - 1] } as any);
+      new OverlayPass({ w: { map: m }, chunksX: 4, chunksY: 4 } as any, overlay as any).draw(sink as any, {} as any, { dt: 1, quality: 'high', cam: camAt(32), dpr: 1, tier: closeAlpha ? 'close' : 'mid', closeAlpha, vis: [0, 0, W - 1, W - 1] } as any);
       expect(sink.alpha).toBe(1);
       return out;
     };
@@ -95,6 +101,19 @@ describe('nation borders up close', () => {
     const shown = rects(0.5);
     expect(shown.every((r) => r.a === 0.5)).toBe(true);
     const west = shown.find((r) => r.color === '#111111')!;
-    expect([west.x, west.w]).toEqual([10 * TILE - (4 * TILE) / PX, (3 * TILE) / PX]);
+    expect(west.x).toBeCloseTo(10 * TILE - (4 * TILE) / PX, 0);
+    expect(west.w).toBeCloseTo((3 * TILE) / PX, 6);
+  });
+
+  it('lies on whole screen pixels at any zoom, so Canvas and WebGL draw the same crisp line', () => {
+    const { m } = draw((x) => (x < 10 ? 1 : 2));
+    const overlay = { mode: 'political', canvas: {}, update: () => 0, hasBorders: true, repaints: 1, lineColor: () => '#111111' };
+    for (const [px, dpr] of [[22.7, 1], [33.4, 1.25], [47.9, 3]]) {
+      const cam = camAt(px), off: number[] = [];
+      const sink = { alpha: 1, image: () => {}, rect(x: number, y: number, w: number, h: number) { for (const [a, b] of [[x, y], [x + w, y + h]]) for (const s of cam.worldToScreen(a, b)) off.push(Math.abs(s * dpr - Math.round(s * dpr))); } };
+      new OverlayPass({ w: { map: m }, chunksX: 4, chunksY: 4 } as any, overlay as any).draw(sink as any, {} as any, { dt: 1, quality: 'high', cam, dpr, tier: 'close', closeAlpha: 1, vis: [0, 0, W - 1, W - 1] } as any);
+      expect(off.length).toBeGreaterThan(0);
+      expect(Math.max(...off)).toBeLessThan(1e-6);
+    }
   });
 });
