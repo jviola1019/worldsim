@@ -1,6 +1,7 @@
 // Frame-time check for the close-up city layer (round 6): a modern capital at maximum zoom (close-up
 // on) and just below the close-up threshold (normal map), Chromium with CPU throttled ×4.
 // This is emulation on a desktop CPU, not a phone.   node tools/perf-closeup.mjs
+import { makeWorld } from './lib/newWorld.mjs';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 let pw;
@@ -10,11 +11,7 @@ const url = process.env.URL ?? 'http://localhost:4173/';
 const browser = await chromium.launch();
 const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
 await page.goto(url);
-await page.getByText('New world').first().click();
-await page.getByRole('slider', { name: 'Start in era' }).fill('10'); // the old Modern Geopolitics: God mode at era 10
-await page.getByText('Create world').click();
-await page.getByRole('dialog', { name: /^Start in the/ }).getByRole('button', { name: /^Start in / }).click();
-await page.waitForSelector('canvas.canvas', { timeout: 60000 });
+await makeWorld(page, { era: 10 }); // the old Modern Geopolitics
 const skip = page.getByText('Skip'); if (await skip.count()) await skip.click();
 await page.locator('.playback button').last().click(); await page.waitForTimeout(6000);
 await page.locator('.playback button').nth(1).click(); // normal speed while measuring

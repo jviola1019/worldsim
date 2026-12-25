@@ -244,7 +244,7 @@ export const MAP_SHAPES: readonly MapShapeDef[] = [
     key: 'natural',
     name: 'Natural',
     family: 'natural',
-    description: 'Plate tectonics alone decides where land rises. Uses the geography settings below as they are.',
+    description: 'Continents and islands wherever the plates of the planet push them up.',
     knobs: {},
   },
   // ---- shapes ----

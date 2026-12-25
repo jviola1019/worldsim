@@ -7,7 +7,19 @@ import { generateWorld, type WorldGenResult } from '../world/worldgen';
 import { createSimulation } from '../sim/bootstrap';
 import type { Simulation } from '../sim/simulation';
 
-function genInWorker(cfg: WorldConfig): Promise<WorldGenResult> {
+/** The config the world is really made from: a copy, clamped, and without fiction in the real-world starts. */
+export function readyConfig(input: WorldConfig): WorldConfig {
+  const cfg = structuredClone(input);
+  normalizeReal(cfg); // before the map is generated in the worker (fantasy and alien maps differ)
+  cfg.settings.startEra = clampStartEra(cfg.settings.startEra);
+  return cfg;
+}
+
+/** A map and the exact geography it was made from. */
+export interface MadeMap { key: string; gen: WorldGenResult }
+export const mapKey = (cfg: WorldConfig): string => JSON.stringify(readyConfig(cfg).gen);
+
+function genInWorker(cfg: WorldConfig, stop?: AbortSignal): Promise<WorldGenResult> {
   return new Promise((resolve, reject) => {
     let worker: Worker;
     try {
@@ -20,6 +32,11 @@ function genInWorker(cfg: WorldConfig): Promise<WorldGenResult> {
       worker.terminate();
       reject(new Error('worker timeout'));
     }, 30000);
+    stop?.addEventListener('abort', () => {
+      clearTimeout(timer);
+      worker.terminate();
+      reject(new Error('no longer needed'));
+    });
     worker.onmessage = (e) => {
       clearTimeout(timer);
       worker.terminate();
@@ -46,15 +63,19 @@ function genInWorker(cfg: WorldConfig): Promise<WorldGenResult> {
   });
 }
 
-export async function createWorldAsync(input: WorldConfig): Promise<Simulation> {
-  const cfg = structuredClone(input); // the caller's config is not changed (clamped and normalized here)
-  normalizeReal(cfg); // before the map is generated in the worker (fantasy and alien maps differ)
-  cfg.settings.startEra = clampStartEra(cfg.settings.startEra);
-  let gen: WorldGenResult;
+/** Make the map of a config. An aborted call rejects without falling back to the main thread. */
+export async function generateMap(input: WorldConfig, stop?: AbortSignal): Promise<MadeMap> {
+  const cfg = readyConfig(input), key = mapKey(input);
   try {
-    gen = await genInWorker(cfg);
-  } catch {
-    gen = generateWorld(cfg.gen); // fallback: main thread
+    return { key, gen: await genInWorker(cfg, stop) };
+  } catch (e) {
+    if (stop?.aborted) throw e;
+    return { key, gen: generateWorld(cfg.gen) }; // fallback: main thread
   }
-  return createSimulation(cfg, gen);
+}
+
+/** `made`: the map already on screen. It is used only when it is this very config's map; the world then owns it. */
+export async function createWorldAsync(input: WorldConfig, made?: MadeMap): Promise<Simulation> {
+  const map = made?.key === mapKey(input) ? made : await generateMap(input);
+  return createSimulation(readyConfig(input), map.gen);
 }

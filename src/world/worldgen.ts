@@ -49,6 +49,8 @@ export interface WorldGenParams {
   fragmentation: number;
   /** Mountain building strength 0..1. */
   mountains: number;
+  /** Bends the land's height curve: above 1 widens the lowlands, below 1 lifts them into hills. Missing means 1. */
+  relief?: number;
   /** River density 0..1. */
   rivers: number;
   /** Latitude span / climate contrast 0..1. */
@@ -316,7 +318,7 @@ export function generateWorld(p: WorldGenParams): WorldGenResult {
   // shifts that percentile.
   const peakQ = shape.peakQuantile ?? lerp(0.995, 0.955, p.mountains);
   const pk = landElev.length ? landElev[Math.floor((landElev.length - 1) * peakQ)] : 1;
-  const reliefCurve = shape.reliefCurve ?? 1.1;
+  const reliefCurve = (shape.reliefCurve ?? 1.1) * (p.relief ?? 1);
   for (let i = 0; i < n; i++) {
     if (e[i] > 0) e[i] = Math.min(1, Math.pow(e[i] / pk, reliefCurve));
     else e[i] = -Math.pow(e[i] / minWater, 0.8);

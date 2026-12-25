@@ -4,6 +4,7 @@
 // Fails (exit 1) on any serious or critical axe violation or a failed scripted check; moderate and minor
 // violations are written to tools/output/a11y-<browser>.json for the audit report (docs/DESIGN-REVIEW.md §R10).
 // axe runs in a test-only context with bypassCSP, so the shipped Content-Security-Policy is unchanged.
+import { makeWorld } from '../../tools/lib/newWorld.mjs';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
@@ -42,12 +43,7 @@ async function audit(page, label, selector = null) {
 // start: a start card (Realistic, God mode, Observer); era: the start era (above 1 confirms the dialog)
 async function newWorld(page, start, secs = 0, era = 1) {
   await page.goto(url);
-  await page.getByText('New world').first().click();
-  if (start) await page.locator('[data-testid=starts] button.preset', { hasText: start }).first().click();
-  if (era > 1) await page.getByRole('slider', { name: 'Start in era' }).fill(String(era));
-  await page.getByText('Create world').click();
-  if (era > 1) await page.getByRole('dialog', { name: /^Start in the/ }).getByRole('button', { name: /^Start in / }).click();
-  await page.waitForSelector('canvas.canvas:not(.gl)', { timeout: 30000 });
+  await makeWorld(page, { start, era });
   const skip = page.getByText('Skip');
   if (await skip.count()) await skip.click();
   if (secs) {
@@ -72,11 +68,19 @@ async function run(label, ctxOpts) {
   const load = page.getByText('Load world');
   if (await load.count()) { await load.first().click(); await audit(page, `${label}: load`); }
   await page.goto(url);
+  await page.getByText('Scenario worlds').first().click();
+  await page.waitForTimeout(700); // the picture has rolled in
+  await audit(page, `${label}: scenario worlds`);
+  await page.goto(url);
   await page.getByText('New world').first().click();
+  await page.waitForTimeout(700);
   await audit(page, `${label}: new world`);
+  await page.getByTestId('starts').getByRole('button', { name: 'God mode' }).click(); // the start with every choice
+  await page.getByText('More options').click();
+  await audit(page, `${label}: new world (all options)`);
   // the era confirmation: axe on the open dialog, and Escape closes it
-  await page.getByRole('slider', { name: 'Start in era' }).fill('7');
-  await page.getByText('Create world').click();
+  await page.locator('#wera').fill('7');
+  await page.getByRole('button', { name: 'Create world' }).click();
   // a failed open must fail the run: without this check the audit and Escape step below pass on an empty page
   const eraDialogOpened = await page.getByRole('dialog', { name: /^Start in the/ }).waitFor({ timeout: 5000 }).then(() => true, () => false);
   check(`${label}: era confirmation dialog opened`, eraDialogOpened);

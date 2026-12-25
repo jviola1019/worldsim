@@ -4,7 +4,10 @@
  * in the simulation (creation and load), not only on the New World screen.
  */
 import { describe, it, expect, vi } from 'vitest';
-import { defaultConfig, PRESETS, START_VARIANTS, randomizeConfig, type WorldConfig } from '../../src/config/laws';
+import { defaultConfig, PRESETS, START_VARIANTS, type WorldConfig } from '../../src/config/laws';
+import { DEFAULT_OPTIONS, OPTIONS, toConfig, type Step, type StepKey } from '../../src/config/options';
+import { Rng } from '../../src/core/rng';
+import { MAP_SHAPES, type MapShapeDef } from '../../src/world/mapShapes';
 import { SCENARIOS } from '../../src/scenarios/scenarios';
 import { createSimulation } from '../../src/sim/bootstrap';
 import { realWorld, normalizeReal } from '../../src/powers/powerSet';
@@ -117,28 +120,18 @@ describe('real-world lock', () => {
 
 // the 'Randomize settings' button rolls the fictional toggles too: a rolled Realistic world must still hold no fiction
 // (createWorldAsync applies normalizeReal before the map is made, so the roll is checked through that path)
-describe('real-world lock: randomized settings', () => {
-  for (let seed = 1; seed <= 6; seed++) {
-    it(`a random roll on Realistic (roll ${seed}) holds no fiction at creation or after 5 years`, () => {
-      let x = seed * 7919;
-      const spy = vi.spyOn(Math, 'random').mockImplementation(() => ((x = (x * 1664525 + 1013904223) >>> 0) / 4294967296));
-      try {
-        const c = defaultConfig();
-        c.name = 'Roll';
-        c.gen.seed = 'roll-' + seed;
-        c.gen.width = 64;
-        c.gen.height = 64;
-        PRESETS.find((p) => p.key === 'realistic')!.apply(c);
-        randomizeConfig(c);
-        normalizeReal(c);
-        expect(realWorld(c.settings)).toBe(true);
-        const sim = createSimulation(c);
-        expect(fiction(sim.w)).toEqual([]);
-        sim.runYears(5);
-        expect(fiction(sim.w)).toEqual([]);
-      } finally {
-        spy.mockRestore();
-      }
+describe('real-world lock: any choices', () => {
+  const rng = new Rng('any-choices'), step = () => rng.int(-1, 1) as Step;
+  for (let roll = 1; roll <= 6; roll++) {
+    it(`choices picked at random (roll ${roll}) hold no fiction at creation or after 5 years`, () => {
+      const steps = Object.fromEntries(OPTIONS.map((x) => [x.key, step()])) as Record<StepKey, Step>;
+      const c = toConfig({ ...DEFAULT_OPTIONS, ...steps, start: roll % 2 ? 'realistic' : 'observer', era: rng.int(1, 10), land: rng.pick(MAP_SHAPES as MapShapeDef[]).key, fantasy: true, alien: true, collapse: rng.chance(0.5), seed: 'roll-' + roll });
+      c.gen.width = c.gen.height = 64;
+      const sim = createSimulation(c);
+      expect(realWorld(sim.w.meta.settings)).toBe(true);
+      expect(fiction(sim.w)).toEqual([]);
+      sim.runYears(5);
+      expect(fiction(sim.w)).toEqual([]);
     }, 120000);
   }
 });

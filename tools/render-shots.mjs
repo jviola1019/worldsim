@@ -5,6 +5,7 @@
 // A fixed world (seed `shots`, era 7, Medium), run to year 30 at Fast, then paused, centred on the first nation's capital.
 // Determinism is made from the tool side only: a fake clock (performance.now and requestAnimationFrame) advances by
 // exactly one 60 Hz frame per step, so every frame gets the same dt; Reduce motion comes from the browser context.
+import { makeWorld } from './lib/newWorld.mjs';
 import { createHash } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -55,13 +56,7 @@ const step = (n = 1) => page.evaluate((n) => window.__step(n), n);
 const year = async () => Number((await page.locator('.year').first().textContent()).replace(/\D+/g, ''));
 
 await page.goto(URL_BASE);
-await page.getByText('New world').first().click();
-await page.getByRole('slider', { name: 'Start in era' }).fill('7');
-await page.locator('#wseed').fill('shots');
-await page.getByRole('button', { name: 'Medium', exact: true }).click();
-await page.getByText('Create world').click();
-await page.getByRole('dialog', { name: /^Start in the/ }).getByRole('button', { name: /^Start in / }).click();
-await page.waitForSelector('canvas.canvas', { timeout: 60000 });
+await makeWorld(page, { era: 7, seed: 'shots' });
 const skip = page.getByText('Skip');
 if (await skip.count()) await skip.click();
 await page.locator('.playback button').last().click(); // Fast

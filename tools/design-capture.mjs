@@ -3,6 +3,7 @@
 // Writes <outDir>/<device>/<screen>.png and <outDir>/metrics.json, and prints a summary:
 // text under 12 CSS px, touch targets under 44 px (touch devices), text below WCAG AA contrast,
 // and every CSS transition/animation duration in use.
+import { makeWorld } from './lib/newWorld.mjs';
 import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { measure } from './design-metrics.mjs';
@@ -41,12 +42,11 @@ for (const [name, ctxOpts] of DEVICES) {
   await snap('01-title');
   if (await tryClick(page.getByText('Settings'))) { await snap('02-settings'); await tryClick(page.getByText('Back')); }
   if (await tryClick(page.getByText(/^Load|Continue|Saved worlds/))) { await snap('03-load'); await tryClick(page.getByText('Back')); }
-  await tryClick(page.getByText('New world'));
+  await page.getByText('New world').first().click();
+  await page.waitForTimeout(1500);
   await snap('04-new-world');
-  await page.getByRole('slider', { name: 'Start in era' }).fill('4'); // the old Age of Kingdoms: God mode at era 4
-  await page.getByText('Create world').click();
-  await tryClick(page.getByRole('dialog', { name: /^Start in the/ }).getByRole('button', { name: /^Start in / }));
-  await page.waitForSelector('canvas.canvas', { timeout: 60000 });
+  await page.getByText('Back').click();
+  await makeWorld(page, { era: 4 }); // the old Age of Kingdoms
   await page.waitForTimeout(500);
   await snap('05-tutorial');
   await tryClick(page.getByText('Skip'));

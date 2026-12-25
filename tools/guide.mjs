@@ -1,5 +1,6 @@
 // Annotated "what's on the screen" guide images: numbered callouts drawn over the live game at the real
 // positions of each control (Chromium; desktop + iPhone 13 emulation).  → docs/images/guide-*.png
+import { makeWorld } from './lib/newWorld.mjs';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 let pw;
@@ -25,10 +26,10 @@ for (const [name, ctxOpts] of [['desktop', { viewport: { width: 1280, height: 80
   await page.waitForTimeout(800);
   await page.screenshot({ path: `docs/images/step1-${name}.png` });
   await page.getByText('New world').first().click();
-  await page.waitForTimeout(300);
+  await page.waitForTimeout(1500);
   await page.screenshot({ path: `docs/images/step2-${name}.png` });
-  await page.getByText('Create world').click();
-  await page.waitForSelector('canvas.canvas', { timeout: 30000 });
+  await page.getByText('Back').click();
+  await makeWorld(page);
   const skip = page.getByText('Skip');
   if (await skip.count()) await skip.click();
   await page.locator('.playback button').last().click();

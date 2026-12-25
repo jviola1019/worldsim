@@ -72,30 +72,69 @@ input[type=range] { width: 100%; accent-color: var(--brass); height: 28px; }
 .hand-colours img { max-width: 100%; height: auto; }
 .hand-colours button { display: grid; place-items: center; height: 68px; padding: 0; border: 2px solid var(--line); border-radius: 10px; background: var(--ink); }
 .hand-colours button[aria-pressed=true] { border-color: var(--brass); box-shadow: inset 0 0 0 1px var(--brass); }
-.presets { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
-.preset { text-align: left; padding: 12px; border: 2px solid var(--line); border-radius: 8px; background: var(--ink); display: grid; gap: 4px; }
-.preset[aria-pressed=true] { border-color: var(--brass); }
-.preset strong { font-size: 16px; }
-.preset span { color: var(--muted); font-size: 13px; line-height: 1.35; }
-/* starts, disease, predators: three start cards, the era setting and the era confirmation */
-.starts { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
-.start-card { padding: var(--s4); gap: var(--s2); align-content: start; position: relative; }
-.start-card strong { font-size: var(--t-xl); }
-.start-card[aria-pressed=true] { background: var(--slate); box-shadow: inset 4px 0 0 var(--brass); }
-.start-card[aria-pressed=true] strong { color: var(--brass); }
-.preset em.start-powers { font-style: normal; font-family: var(--font-body); font-size: var(--t-sm); color: var(--teal); }
-.era-field { gap: var(--s1); }
+/* new world: the picture first, then three starts, one time slider and one closed "More options" */
+.new-world { width: min(560px, 100%); gap: 14px; }
+.world-pic { position: relative; height: min(75vw, 420px, 36vh); min-height: 220px; overflow: hidden; border: 2px solid var(--brass-dim); border-radius: 12px; background: rgb(10,32,64); /* the deep sea every map ends in */ box-shadow: 0 10px 28px rgba(0,0,0,.45); }
+.world-map { position: absolute; inset: 0; }
+.world-map canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+.world-pic[aria-busy=true] .world-map { filter: saturate(.6) brightness(.8); }
+.world-name { position: absolute; left: 10px; top: 10px; margin: 0; max-width: calc(100% - 20px); padding: 2px 10px; overflow-wrap: anywhere; font-family: var(--font); font-size: 19px; border-radius: 8px; background: rgba(20,28,48,.8); }
+.btn.roll { position: absolute; right: 10px; bottom: 12px; padding: 6px 14px; font-size: 15px; border-color: var(--brass); border-radius: 999px; background: rgba(20,28,48,.9); }
+.roll-mark { color: var(--brass); margin-right: 4px; }
+.new-world .sticky-actions .btn { flex: 1; min-height: 52px; }
+@media (prefers-reduced-motion: no-preference) {
+  .world-map .roll-in { animation: roll-in .45s var(--ease-out); }
+  .world-map .roll-out { animation: roll-out .45s var(--ease-out) forwards; }
+  .world-map, .era-lane span { transition: filter .2s, left .35s linear; }
+}
+@keyframes roll-in { from { transform: translateX(100%); } }
+@keyframes roll-out { to { transform: translateX(-100%); } }
+.starts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.start-card { display: grid; justify-items: center; align-content: end; gap: 6px; min-height: 104px; padding: 10px 4px; border: 2px solid var(--line); border-radius: 12px; background: var(--ink-2); }
+.start-card strong { font-size: 16px; font-weight: 600; }
+.start-card[aria-pressed=true], .scenario[aria-pressed=true] { border-color: var(--brass); background: linear-gradient(rgba(216,165,72,.16), rgba(216,165,72,.05)), var(--ink-2); }
+.start-card[aria-pressed=true] strong, .scenario[aria-pressed=true] strong { color: var(--brass); }
+.start-line { margin: 0; min-height: 3em; font-size: var(--t-md); }
+.era-card, .more { padding: 12px 14px; border: 2px solid var(--line); border-radius: 12px; background: var(--ink-2); }
+.era-card input { display: block; margin: 0; }
 .era-now { color: var(--brass); font-size: var(--t-lg); }
+.era-lane { height: 36px; margin: 2px 8px 0; position: relative; }
+.era-lane span { position: absolute; bottom: 0; display: block; transform: translateX(-50%); }
+.era-lane span .walker { position: static; transform: none; }
 .era-ends { display: flex; justify-content: space-between; gap: var(--s3); color: var(--muted); font-size: var(--t-xs); font-family: var(--font-body); }
-.randomize-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); }
+.more { padding: 0; }
+.more summary { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 12px; min-height: 52px; padding: 10px 14px; cursor: pointer; list-style: none; border-radius: 10px; }
+.more summary::-webkit-details-marker { display: none; }
+.more summary::after { content: '▾'; color: var(--brass); }
+.more summary span { margin-left: auto; color: var(--muted); }
+.more[open] summary { color: var(--brass); }
+.more[open] summary::after { transform: scaleY(-1); }
+.more > .opt, .more > .footnote { margin: 0 14px; }
+.more > .footnote { padding-bottom: 6px; }
+.more > :last-child { padding-bottom: 14px; }
+.opt { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; min-height: 52px; }
+.opt select, .opt input[type=text] { width: min(240px, 100%); }
+.steps { display: flex; flex-wrap: wrap; padding: 3px; border-radius: 10px; background: var(--ink); }
+.steps button { min-height: var(--tap); padding: 6px 12px; border-radius: 8px; }
+.steps button[aria-pressed=true] { background: var(--brass); color: #2a1c06; font-weight: 600; }
+.switch input { appearance: none; position: relative; flex: none; width: 54px; height: 30px; margin: 7px 0; border: 2px solid var(--muted); border-radius: 999px; background: var(--ink); cursor: pointer; }
+.switch input::before { content: ''; position: absolute; top: 3px; left: 4px; width: 20px; height: 20px; border-radius: 50%; background: var(--muted); transition: transform var(--dur-fast) var(--ease-out); }
+.switch input:checked { border-color: var(--brass); background: var(--brass); }
+.switch input:checked::before { transform: translateX(22px); background: #2a1c06; }
+.scenarios { display: grid; gap: 10px; }
+.scenario { display: grid; grid-template-columns: 76px 1fr; gap: 2px 12px; text-align: left; padding: 12px; border: 2px solid var(--line); border-radius: 12px; background: var(--ink-2); }
+.scenario strong { font-size: 17px; font-weight: 600; }
+.scenario > span:not(.scenario-art), .scenario li { font-family: var(--font-body); font-size: 14px; line-height: 1.4; }
+.scenario-art { grid-row: 1 / 4; place-self: center; overflow: hidden; max-width: 76px; }
+.scenario ul { margin: 4px 0 0; padding: 0; list-style: none; color: var(--muted); }
+.scenario li { padding-left: 16px; position: relative; }
+.scenario li::before { content: ''; position: absolute; left: 0; top: .45em; width: 7px; height: 7px; border: 2px solid var(--brass); transform: rotate(45deg); }
 dialog.confirm { width: min(420px, calc(100% - 32px)); padding: var(--s5); background: var(--ink-2); color: var(--parchment); border: 2px solid var(--brass); border-radius: 8px; box-shadow: 0 6px 0 #0b1120, 0 24px 48px rgba(0,0,0,.6); }
 dialog.confirm::backdrop { background: rgba(8, 12, 24, .72); }
 dialog.confirm h2 { font-size: var(--t-xl); font-weight: 600; margin: 0 0 var(--s3); color: var(--brass); }
 dialog.confirm p { margin: 0 0 var(--s5); font-size: var(--t-md); }
 .confirm-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--s2) 10px; }
 .confirm-actions .btn { flex: 1 1 auto; }
-.toggle-field { gap: 0; }
-.toggle-field .toggle { color: inherit; font-size: inherit; }
 @media (prefers-reduced-motion: no-preference) { dialog.confirm[open] { animation: confirm-in var(--dur-sheet) var(--ease-out); } }
 @keyframes confirm-in { from { opacity: 0; transform: translateY(8px); } }
 .sticky-actions { position: sticky; bottom: calc(-24px - var(--safe-b)); margin: var(--s2) calc(-1 * var(--s4)) calc(-24px - var(--safe-b)); padding: var(--s3) var(--s4) calc(var(--s4) + var(--safe-b)); background: var(--ink); border-top: 2px solid var(--line); display: flex; gap: 10px; justify-content: flex-end; z-index: 2; }
@@ -152,7 +191,7 @@ dialog.confirm p { margin: 0 0 var(--s5); font-size: var(--t-md); }
 .placed { grid-column: 1 / -1; margin: 0; min-height: 18px; text-align: center; font-size: 13px; color: var(--parchment); }
 .walkers { display: flex; justify-content: center; }
 .walkers .walker + .walker { margin-left: -6px; }
-.walker { display: block; background-repeat: no-repeat; image-rendering: pixelated; animation: walk .7s steps(4) infinite; }
+.walker { display: block; background-repeat: no-repeat; image-rendering: pixelated; animation: walk infinite; }
 @keyframes walk { to { background-position-x: var(--walk); } }
 .active-tool { display: flex; align-items: center; gap: 8px; padding: 4px 10px; background: var(--brass); color: #2a1c06; border-radius: 999px; font-size: 13px; font-weight: 600; justify-self: center; }
 .active-tool button { width: var(--tap); height: var(--tap); display: grid; place-items: center; }
@@ -381,7 +420,7 @@ img.flag { image-rendering: pixelated; border: 1px solid rgba(0,0,0,.5); box-sha
 /* ------------------------------------------------ round 6 design review */
 /* D4: long text in a readable body face; the pixel face stays for headings, buttons and numbers
    (era feed frames keep their own type) */
-p, li, .footnote, .tutorial p, .hint, .desc, .preset span, .field .footnote, .history-item, .sheet-body .muted { font-family: var(--font-body); }
+p, li, .footnote, .tutorial p, .hint, .desc, .field .footnote, .history-item, .sheet-body .muted { font-family: var(--font-body); }
 p, li, .footnote { line-height: 1.45; }
 /* D2: every control is at least 44 px on touch screens (labels count as part of their checkbox) */
 @media (pointer: coarse) {

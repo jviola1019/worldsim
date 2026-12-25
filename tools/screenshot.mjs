@@ -1,4 +1,5 @@
 // Usage: node tools/screenshot.mjs [mode] ; serves dist via vite preview externally
+import { makeWorld } from './lib/newWorld.mjs';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { chromium, devices } = require('playwright');
@@ -14,10 +15,10 @@ await page.goto(url);
 await page.waitForTimeout(1200);
 await page.screenshot({ path: `tools/output/shot-${mode}-title.png` });
 await page.getByText('New world').first().click();
-await page.waitForTimeout(400);
+await page.waitForTimeout(1500);
 await page.screenshot({ path: `tools/output/shot-${mode}-new.png` });
-await page.getByText('Create world').click();
-await page.waitForSelector('canvas.canvas', { timeout: 30000 });
+await page.getByText('Back').click();
+await makeWorld(page);
 await page.waitForTimeout(1500);
 const skip = page.getByText('Skip');
 if (await skip.count()) await skip.click();

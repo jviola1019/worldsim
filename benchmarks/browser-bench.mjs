@@ -1,6 +1,7 @@
 // Browser frame-rate benchmark: creates a world, runs at max speed and measures
 // requestAnimationFrame rate and simulated years per real second.
 //   npm run build && npm run preview -- --port 4173 &  node benchmarks/browser-bench.mjs [phone|desktop]
+import { makeWorld } from '../tools/lib/newWorld.mjs';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const pw = require('playwright');
@@ -11,9 +12,7 @@ const browser = await chromium.launch();
 const ctx = await browser.newContext(mode === 'phone' ? { ...devices['iPhone 13'] } : { viewport: { width: 1280, height: 800 } });
 const page = await ctx.newPage();
 await page.goto(url);
-await page.getByText('New world').first().click();
-await page.getByText('Create world').click();
-await page.waitForSelector('canvas.canvas', { timeout: 30000 });
+await makeWorld(page);
 const skip = page.getByText('Skip');
 if (await skip.count()) await skip.click();
 const yearOf = async () => Number((await page.locator('.world-card .year').innerText()).replace(/\D/g, ''));

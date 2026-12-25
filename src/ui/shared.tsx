@@ -14,12 +14,12 @@ export function Icon({ id, size = 32, alt = '' }: { id: string; size?: number; a
   return <img class="px" src={url} width={size} height={size} alt={alt} draggable={false} />;
 }
 
-/** Somebody walking on the spot: the sprite's first four frames, played by CSS (still under Reduce motion). */
-export function Walker({ id, scale = 3 }: { id: string; scale?: number }) {
+/** A sprite's first frames, played by CSS (four are a person's stride); still under Reduce motion. */
+export function Walker({ id, scale = 3, frames = 4 }: { id: string; scale?: number; frames?: number }) {
   const s = getAtlas().get(id);
   if (!s) return null;
   const w = s.w * scale, h = s.h * scale;
-  return <span class="walker" style={{ width: `${w}px`, height: `${h}px`, '--walk': `${-4 * w}px`, backgroundImage: `url(${s.canvas.toDataURL()})`, backgroundSize: `${w * s.frames}px ${h}px` }} />;
+  return <span class="walker" style={{ width: `${w}px`, height: `${h}px`, '--walk': `${-frames * w}px`, animationDuration: `${frames * 0.175}s`, animationTimingFunction: `steps(${frames})`, backgroundImage: `url(${s.canvas.toDataURL()})`, backgroundSize: `${w * s.frames}px ${h}px` }} />;
 }
 
 export function Sprite({ id, scale = 3, color }: { id: string; scale?: number; color?: string }) {

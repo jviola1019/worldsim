@@ -7,6 +7,7 @@
 // prints one `shot=<name> tile=<px> sha256=<hash of the canvas RGBA> file=<path>` line per shot.
 // The night shot is NOT a game feature: the game has no time-of-day tint yet (TINTS.night has no consumer). The tool
 // composites TINTS.night over the canvas with the same alpha, so it shows what the tint does to this town.
+import { makeWorld } from './lib/newWorld.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -88,14 +89,7 @@ const nightPng = async () => {
 };
 
 await page.goto(URL_BASE);
-await page.getByText('New world').first().click();
-await page.getByRole('slider', { name: 'Start in era' }).fill(era);
-await page.locator('#wseed').fill(SEED);
-await page.getByRole('button', { name: 'Medium', exact: true }).click();
-await page.getByText('Create world').click();
-// starting after Prehistoric asks "Are you sure?" (round 10); era 1 has no such dialog
-if (Number(era) > 1) await page.getByRole('dialog', { name: /^Start in the/ }).getByRole('button', { name: /^Start in / }).click();
-await page.waitForSelector('canvas.canvas', { timeout: 60000 });
+await makeWorld(page, { era: Number(era), seed: SEED });
 const skip = page.getByText('Skip');
 if (await skip.count()) await skip.click();
 await page.locator('.playback button').last().click(); // Fast

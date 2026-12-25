@@ -1,5 +1,6 @@
 // Captures the round-5 README screenshots from the real built game (Chromium; iPhone 13 emulation + desktop).
 //   npm run build && npx vite preview --port 4173 &  node tools/gallery-r5.mjs   → docs/images/r5-*.png
+import { makeWorld } from './lib/newWorld.mjs';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 let pw;
@@ -13,16 +14,9 @@ const log = (...a) => console.log(...a);
 async function world(ctx, { preset, shape, seconds, seed }) {
   const page = await ctx.newPage();
   await page.goto(url);
-  await page.getByText('New world').first().click();
-  await page.waitForTimeout(300);
   // the old presets are God mode at an era stop (the three starts replaced them)
   const era = { 'Age of Kingdoms': 4, 'Industrializing World': 7, 'Modern Geopolitics': 10 }[preset] ?? 1;
-  if (era > 1) await page.getByRole('slider', { name: 'Start in era' }).fill(String(era));
-  if (shape) await page.locator('#wshape').selectOption(shape);
-  if (seed) await page.locator('#wseed').fill(seed);
-  await page.getByText('Create world').click();
-  if (era > 1) await page.getByRole('dialog', { name: /^Start in the/ }).getByRole('button', { name: /^Start in / }).click();
-  await page.waitForSelector('canvas.canvas', { timeout: 60000 });
+  await makeWorld(page, { era, seed, land: shape });
   const skip = page.getByText('Skip');
   if (await skip.count()) await skip.click();
   await page.locator('.playback button').last().click();

@@ -1,20 +1,20 @@
 {
  "generated": "2026-12-25",
  "totals": {
-  "srcFiles": 212,
-  "srcLines": 52953,
-  "testFiles": 173,
-  "testCases": 1462
+  "srcFiles": 215,
+  "srcLines": 52958,
+  "testFiles": 176,
+  "testCases": 1473
  },
  "folders": [
   {
    "name": "rendering",
-   "files": 86,
-   "lines": 25874,
+   "files": 87,
+   "lines": 25893,
    "deps": {
-    "world": 31,
+    "world": 32,
     "civilizations": 24,
-    "sim": 34,
+    "sim": 35,
     "core": 23,
     "population": 1,
     "powers": 1,
@@ -27,20 +27,20 @@
   },
   {
    "name": "ui",
-   "files": 31,
-   "lines": 3733,
+   "files": 32,
+   "lines": 3646,
    "deps": {
     "sim": 42,
     "persistence": 7,
-    "config": 6,
+    "config": 8,
     "core": 3,
-    "powers": 8,
+    "powers": 7,
     "population": 6,
-    "rendering": 24,
+    "rendering": 26,
     "history": 8,
     "scenarios": 3,
     "technology": 6,
-    "civilizations": 7,
+    "civilizations": 8,
     "world": 7,
     "politics": 2,
     "ecology": 1,
@@ -92,7 +92,7 @@
   {
    "name": "world",
    "files": 8,
-   "lines": 2544,
+   "lines": 2546,
    "deps": {
     "sim": 7,
     "core": 12,
@@ -250,6 +250,16 @@
    }
   },
   {
+   "name": "config",
+   "files": 3,
+   "lines": 804,
+   "deps": {
+    "sim": 1,
+    "world": 4,
+    "core": 2
+   }
+  },
+  {
    "name": "persistence",
    "files": 4,
    "lines": 772,
@@ -259,15 +269,6 @@
     "powers": 1,
     "world": 2,
     "civilizations": 2
-   }
-  },
-  {
-   "name": "config",
-   "files": 2,
-   "lines": 736,
-   "deps": {
-    "sim": 1,
-    "world": 3
    }
   },
   {
@@ -309,7 +310,7 @@
   {
    "name": "scenarios",
    "files": 1,
-   "lines": 117,
+   "lines": 120,
    "deps": {
     "config": 1,
     "sim": 1
@@ -415,8 +416,14 @@
   {
    "path": "src/config/laws.ts",
    "folder": "config",
-   "lines": 284,
+   "lines": 255,
    "about": ""
+  },
+  {
+   "path": "src/config/options.ts",
+   "folder": "config",
+   "lines": 97,
+   "about": "The New World choices (simple start, 2026-12-24): one small object the screen edits, one list that names every three-step choice, and one function that turns it into the WorldConfig the simulation takes."
   },
   {
    "path": "src/core/heap.ts",
@@ -1217,6 +1224,12 @@
    "about": "Round 7: WorldBox-style pixel caching."
   },
   {
+   "path": "src/rendering/preview.ts",
+   "folder": "rendering",
+   "lines": 19,
+   "about": "The picture on the New World screen: the real map, one pixel per tile, in the colours of the zoomed-out game."
+  },
+  {
    "path": "src/rendering/quality.ts",
    "folder": "rendering",
    "lines": 84,
@@ -1267,7 +1280,7 @@
   {
    "path": "src/scenarios/scenarios.ts",
    "folder": "scenarios",
-   "lines": 117,
+   "lines": 120,
    "about": "Scenario worlds: preset configurations with OPTIONAL objectives."
   },
   {
@@ -1375,7 +1388,7 @@
   {
    "path": "src/ui/App.tsx",
    "folder": "ui",
-   "lines": 73,
+   "lines": 74,
    "about": ""
   },
   {
@@ -1531,8 +1544,8 @@
   {
    "path": "src/ui/screens/NewWorldScreen.tsx",
    "folder": "ui",
-   "lines": 341,
-   "about": ""
+   "lines": 183,
+   "about": "New world (simple start, 2026-12-24): the picture of the world first, three starts, one time slider and one closed \"More options\"."
   },
   {
    "path": "src/ui/screens/SettingsScreen.tsx",
@@ -1547,6 +1560,12 @@
    "about": ""
   },
   {
+   "path": "src/ui/screens/WorldPreview.tsx",
+   "folder": "ui",
+   "lines": 49,
+   "about": "The picture on top of the New World screen: the real map of the world you will get."
+  },
+  {
    "path": "src/ui/shared.tsx",
    "folder": "ui",
    "lines": 63,
@@ -1555,7 +1574,7 @@
   {
    "path": "src/ui/worldFactory.ts",
    "folder": "ui",
-   "lines": 61,
+   "lines": 82,
    "about": "Create a simulation, generating geography in a Web Worker when available."
   },
   {
@@ -1609,7 +1628,7 @@
   {
    "path": "src/world/worldgen.ts",
    "folder": "world",
-   "lines": 918,
+   "lines": 920,
    "about": "Procedural world generation."
   }
  ],
@@ -1735,6 +1754,16 @@
    "about": ""
   },
   {
+   "path": "tests/config/future.test.ts",
+   "cases": 5,
+   "about": "Every start and every scenario reaches the whole future; a saved world keeps the rule it was made with."
+  },
+  {
+   "path": "tests/config/options.test.ts",
+   "cases": 10,
+   "about": "The New World choices (config/options.ts): what each start shows, what each choice changes, and what stays alone."
+  },
+  {
    "path": "tests/config/parameters.test.ts",
    "cases": 3,
    "about": "Round 10, Task 12: parameter provenance."
@@ -1746,7 +1775,7 @@
   },
   {
    "path": "tests/config/starts.test.ts",
-   "cases": 14,
+   "cases": 13,
    "about": "Round 10 second addendum: three starts, start era capped at Atomic & Space, old presets as variants."
   },
   {
@@ -2426,8 +2455,8 @@
   },
   {
    "path": "tests/ui/newWorld.test.ts",
-   "cases": 9,
-   "about": "Starts, disease and predators, Task 2: the New World screen's pure helpers."
+   "cases": 1,
+   "about": "The scenario worlds the screen starts: their own rules, a name from the seed, the same seed the same map."
   },
   {
    "path": "tests/ui/peoples.test.ts",
@@ -2448,6 +2477,11 @@
    "path": "tests/ui/tutorial.test.ts",
    "cases": 3,
    "about": ""
+  },
+  {
+   "path": "tests/ui/worldFactory.test.ts",
+   "cases": 5,
+   "about": "The map on the New World screen is the map of the world you get, and an older picture is never used."
   },
   {
    "path": "tests/world/catastrophes.test.ts",
@@ -2548,7 +2582,7 @@
   },
   {
    "path": "scripts/mode-audit.ts",
-   "lines": 238,
+   "lines": 237,
    "about": "Round 10: game-mode audit."
   },
   {
@@ -2603,7 +2637,7 @@
   },
   {
    "path": "tools/city-block-shots.mjs",
-   "lines": 103,
+   "lines": 97,
    "about": "Close-zoom city shots for the varied city blocks evidence (round 11 art, city-blocks task)."
   },
   {
@@ -2633,12 +2667,12 @@
   },
   {
    "path": "tools/fx-capture.mjs",
-   "lines": 183,
+   "lines": 179,
    "about": "Round 10 second addendum (Task 7): capture every disaster and disease effect for the design review, at 2x."
   },
   {
    "path": "tools/gallery-r5.mjs",
-   "lines": 76,
+   "lines": 70,
    "about": "Captures the round-5 README screenshots from the real built game (Chromium; iPhone 13 emulation + desktop)."
   },
   {
@@ -2653,18 +2687,23 @@
   },
   {
    "path": "tools/guide.mjs",
-   "lines": 61,
+   "lines": 62,
    "about": "Annotated \"what's on the screen\" guide images: numbered callouts drawn over the live game at the real positions of each control (Chromium; desktop + iPhone 13 emulation)."
   },
   {
    "path": "tools/hand-capture.mjs",
-   "lines": 185,
+   "lines": 180,
    "about": "God hand evidence shots (2026-12-23; replaces the round-10 drop capture)."
   },
   {
    "path": "tools/housing-sheets.ts",
    "lines": 88,
    "about": "Housing (slice 1) and civic (slice 2) sprite sheets for the hand-shading evidence (style pass layer 1b)."
+  },
+  {
+   "path": "tools/lib/newWorld.mjs",
+   "lines": 25,
+   "about": "One way through the New World screen for every tool, benchmark and browser test, so a change of that screen is one change here."
   },
   {
    "path": "tools/make-icons.ts",
@@ -2688,7 +2727,7 @@
   },
   {
    "path": "tools/perf-closeup.mjs",
-   "lines": 51,
+   "lines": 48,
    "about": "Frame-time check for the close-up city layer (round 6): a modern capital at maximum zoom (close-up on) and just below the close-up threshold (normal map), Chromium with CPU throttled ×4."
   },
   {
@@ -2713,7 +2752,7 @@
   },
   {
    "path": "tools/render-shots.mjs",
-   "lines": 122,
+   "lines": 117,
    "about": "Pixel-identity shots for the renderer split (round 11 Foundations, Task 3)."
   },
   {
@@ -2723,32 +2762,32 @@
   },
   {
    "path": "tools/screenshot.mjs",
-   "lines": 39,
+   "lines": 40,
    "about": "Usage: node tools/screenshot.mjs [mode] ; serves dist via vite preview externally"
   },
   {
    "path": "tools/style-palette-shots.mjs",
-   "lines": 157,
+   "lines": 151,
    "about": "Palette before/after shots for the style pass, layer 1 (2026-12-16)."
   },
   {
    "path": "tools/terrain-blend-shots.mjs",
-   "lines": 115,
+   "lines": 109,
    "about": "Terrain blending before/after shots (style pass 1b-T)."
   },
   {
    "path": "tools/viewports.mjs",
-   "lines": 78,
+   "lines": 77,
    "about": "Layout check across device profiles (Chromium emulation, not Safari/physical devices)."
   },
   {
    "path": "benchmarks/browser-bench.mjs",
-   "lines": 30,
+   "lines": 29,
    "about": "Browser frame-rate benchmark: creates a world, runs at max speed and measures requestAnimationFrame rate and simulated years per real second."
   },
   {
    "path": "benchmarks/gl-diff.mjs",
-   "lines": 278,
+   "lines": 273,
    "about": "Pixel diff, Canvas against WebGL: the same save, the same camera, the same renderer clock, at far (2 px a tile), mid (8) and close (24), and with the aurora on (a Solar storm: the world aurora)."
   },
   {
@@ -2758,7 +2797,7 @@
   },
   {
    "path": "benchmarks/lib/session.mjs",
-   "lines": 72,
+   "lines": 68,
    "about": "Shared setup for the tier bench and the soak: a new 256² world in era 10, Fast speed, the tutorial skipped."
   },
   {

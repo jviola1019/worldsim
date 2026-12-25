@@ -5,6 +5,7 @@
 // find the renderer (and through it the world and camera), then sets off each effect through the real code path
 // (a god power, a disaster, a logged event or a pandemic closing). Capture-only: nothing here ships in the game.
 // Each effect is shot at several moments of its life around the place it plays; the aurora is shot across the top.
+import { makeWorld } from './lib/newWorld.mjs';
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
 import { createServer } from 'vite';
@@ -37,12 +38,7 @@ await page.evaluate(async () => {
   const frame = R.Renderer.prototype.frame;
   R.Renderer.prototype.frame = function (dt) { window.__fxr = this; return frame.call(this, dt); };
 });
-await page.getByText('New world').first().click();
-await page.locator('#wseed').fill(SEED);
-await page.getByRole('slider', { name: 'Start in era' }).fill('6').catch(() => {});
-await page.getByRole('button', { name: 'Create world' }).click();
-await page.getByRole('dialog', { name: /^Start in the/ }).getByRole('button', { name: /^Start in/ }).click({ timeout: 5000 }).catch(() => {});
-await page.waitForSelector('canvas.canvas', { timeout: 60000 });
+await makeWorld(page, { era: 6, seed: SEED });
 if (await page.getByText('Skip').count()) await page.getByText('Skip').click();
 await page.getByLabel('Paused').click();
 await page.waitForFunction(() => !!window.__fxr);

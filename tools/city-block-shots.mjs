@@ -6,6 +6,7 @@
 // Writes docs/images/art/city-blocks/<LABEL>-era<ERA>-zoom<z>.png (the canvas at that tile size) and prints one line:
 // `zoom=<z> sha256=<hash of the canvas RGBA>`. Steps follow tools/render-shots.mjs (a fake frame clock, Reduce motion,
 // the world run to year 30 at Fast, paused, centred on the first nation's capital, then wheel-zoomed to the tile size).
+import { makeWorld } from './lib/newWorld.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -51,14 +52,7 @@ const step = (n = 1) => page.evaluate((n) => window.__step(n), n);
 const year = async () => Number((await page.locator('.year').first().textContent()).replace(/\D+/g, ''));
 
 await page.goto(URL_BASE);
-await page.getByText('New world').first().click();
-await page.getByRole('slider', { name: 'Start in era' }).fill(era);
-await page.locator('#wseed').fill(SEED);
-await page.getByRole('button', { name: 'Medium', exact: true }).click();
-await page.getByText('Create world').click();
-// The "Are you sure?" confirm only appears for starts after Prehistoric (ConfirmEra.tsx).
-if (Number(era) > 1) await page.getByRole('dialog', { name: /^Start in the/ }).getByRole('button', { name: /^Start in / }).click();
-await page.waitForSelector('canvas.canvas', { timeout: 60000 });
+await makeWorld(page, { era: Number(era), seed: SEED });
 const skip = page.getByText('Skip');
 if (await skip.count()) await skip.click();
 await page.locator('.playback button').last().click(); // Fast

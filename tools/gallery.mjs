@@ -1,5 +1,6 @@
 // Captures the README screenshot gallery from the real built game (Chromium; desktop + iPhone 13 emulation).
 //   npm run build && npm run preview &  node tools/gallery.mjs   → docs/images/*.png
+import { makeWorld } from './lib/newWorld.mjs';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 let pw;
@@ -14,16 +15,15 @@ async function world(ctx, preset, seconds, label) {
   await page.goto(url);
   await page.waitForTimeout(800);
   if (label === 'title') await page.screenshot({ path: out(label) });
-  await page.getByText('New world').first().click();
-  await page.waitForTimeout(300);
+  if (label === 'new-world') {
+    await page.getByText('New world').first().click();
+    await page.waitForTimeout(1500);
+    await page.screenshot({ path: out('new-world') });
+    await page.getByText('Back').click();
+  }
   // the old presets are God mode at an era stop (the three starts replaced them)
   const era = { 'Age of Kingdoms': 4, 'Industrializing World': 7, 'Modern Geopolitics': 10 }[preset] ?? 1;
-  if (preset && era === 1) await page.locator('button.preset', { hasText: preset }).first().click();
-  if (era > 1) await page.getByRole('slider', { name: 'Start in era' }).fill(String(era));
-  if (label === 'new-world') await page.screenshot({ path: out('new-world') });
-  await page.getByText('Create world').click();
-  if (era > 1) await page.getByRole('dialog', { name: /^Start in the/ }).getByRole('button', { name: /^Start in / }).click();
-  await page.waitForSelector('canvas.canvas', { timeout: 30000 });
+  await makeWorld(page, { era });
   const skip = page.getByText('Skip');
   if (await skip.count()) await skip.click();
   await page.locator('.playback button').last().click();

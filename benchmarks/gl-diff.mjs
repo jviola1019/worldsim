@@ -11,6 +11,7 @@
 // to match for the pixels to match. Reduce motion is on. The sim is paused before the shots: the far overview is painted
 // from the sim state, and a sub-tick difference in the sim between sessions moved its south-west land (the Canvas control
 // differed by 0.27 % at far before the pause, 0.000 % after). The aurora shot is taken paused too.
+import { makeWorld } from '../tools/lib/newWorld.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -198,13 +199,7 @@ async function untilMounted(page) {
 async function makeSave(page) {
   await page.goto(URL_BASE);
   await setRenderer(page, 'canvas');
-  await page.getByText('New world').first().click();
-  await page.locator('#wseed').fill(SEED);
-  await page.getByRole('slider', { name: 'Start in era' }).fill(ERA);
-  await page.getByText('Create world').click();
-  const start = page.getByRole('dialog', { name: /^Start in the/ }).getByRole('button', { name: /^Start in / });
-  await start.waitFor({ timeout: 30000 });
-  await start.click();
+  await makeWorld(page, { era: Number(ERA), seed: SEED });
   await untilMounted(page);
   if (await page.getByText('Skip').count()) await page.getByText('Skip').click();
   await page.getByLabel('Paused', { exact: true }).click();

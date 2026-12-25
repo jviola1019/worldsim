@@ -3,6 +3,7 @@
 //   node tests/e2e/run-e2e.mjs
 // Checks: no console errors; world creation; time advances; tool selection; tap-to-inspect;
 // layers sheet incl. past-borders slider; nations list with flags; news feed; manual save to IndexedDB.
+import { chooseWorld, makeWorld } from '../../tools/lib/newWorld.mjs';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 let pw;
@@ -36,9 +37,7 @@ async function run(label, ctxOpts) {
   await page.goto(url);
   const meta = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content').catch(() => null);
   check(`${label}: production CSP is in force`, !!meta && meta.includes("script-src 'self'") && !meta.includes('unsafe'), meta ? 'meta CSP present' : 'missing');
-  await page.getByText('New world').first().click();
-  await page.getByText('Create world').click();
-  await page.waitForSelector('canvas.canvas:not(.gl)', { timeout: 30000 });
+  await makeWorld(page);
   const skip = page.getByText('Skip');
   if (await skip.count()) await skip.click();
   // round 10: an honest count, wandering bands are tribes, not nations
@@ -302,10 +301,17 @@ async function narrow() {
   const ctx = await browser.newContext({ viewport: { width: 320, height: 640 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
   const page = await ctx.newPage();
   await page.goto(url);
-  await page.getByText('New world').first().click();
-  await page.locator('#wname').fill('The Exceedingly Long-Named World of Q');
-  await page.getByText('Create world').click();
-  await page.waitForSelector('canvas.canvas:not(.gl)', { timeout: 30000 });
+  // the New World screen with every option open: nothing scrolls sideways, nothing is cut off, and touch targets are 44 px
+  await chooseWorld(page, { name: 'The Exceedingly Long-Named World of Q' });
+  const form = await page.evaluate(() => {
+    const page = document.querySelector('.new-world'), right = page.getBoundingClientRect().right + 1;
+    const out = [...page.querySelectorAll('button, input, select, p, summary')].filter((e) => !e.matches('.sr-only') && e.getBoundingClientRect().right > right).length;
+    const small = [...page.querySelectorAll('button, summary, select, input[type=text]')].filter((e) => e.getBoundingClientRect().height < 43.5).map((e) => e.textContent?.trim() || e.id);
+    return { sw: document.documentElement.scrollWidth, screen: page.parentElement.scrollWidth - page.parentElement.clientWidth, out, small };
+  });
+  check('narrow 320: the New World screen with all options open fits', form.sw <= 320 && form.screen <= 0 && form.out === 0 && form.small.length === 0, JSON.stringify(form));
+  await page.goto(url);
+  await makeWorld(page, { name: 'The Exceedingly Long-Named World of Q' });
   const skip = page.getByText('Skip');
   if (await skip.count()) await skip.click();
   const m = await page.evaluate(() => {
@@ -326,14 +332,7 @@ async function realistic() {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const page = await ctx.newPage();
   await page.goto(url);
-  await page.getByText('New world').first().click();
-  await page.locator('button.preset', { hasText: /^Realistic/ }).click();
-  const slowPressed = await page.locator('[data-testid=pace] button', { hasText: 'Slow' }).getAttribute('aria-pressed');
-  check('realistic: Slow pace is chosen', slowPressed === 'true', String(slowPressed));
-  const stdDisabled = await page.locator('[data-testid=pace] button', { hasText: 'Standard' }).isDisabled();
-  check('realistic: Pace is locked to Slow (Standard disabled)', stdDisabled, String(stdDisabled));
-  await page.getByText('Create world').click();
-  await page.waitForSelector('canvas.canvas:not(.gl)', { timeout: 30000 });
+  await makeWorld(page, { start: 'Realistic' });
   const skip = page.getByText('Skip');
   if (await skip.count()) await skip.click();
   const hud = await page.locator('.world-card').innerText();
@@ -356,18 +355,15 @@ async function realistic() {
   const c2 = await b2.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
   const p2 = await c2.newPage();
   await p2.goto(url);
-  await p2.getByText('New world').first().click();
-  await p2.locator('button.preset', { hasText: /^Realistic/ }).click();
-  await p2.getByText('Create world').click();
-  await p2.waitForSelector('canvas.canvas:not(.gl)', { timeout: 30000 });
+  await makeWorld(p2, { start: 'Realistic' });
   if (await p2.getByText('Skip').count()) await p2.getByText('Skip').click();
   await p2.getByLabel('Peoples').click();
   await dropHand(p2, 'realistic (Reduce motion)', true);
   await b2.close();
 }
 
-// starts, disease, predators (Task 2): three start cards, an era setting capped at Atomic & Space that sets the
-// starting peoples, Alien planet in God mode only, and a confirmation dialog before a start after Prehistoric
+// New World (simple start): the picture of the real map, three starts, only the choices that apply, one time slider that
+// ends at Atomic & Space, and a confirmation dialog before a start after Prehistoric. Then the scenario cards.
 async function startScreen() {
   const browser = await engine.launch();
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
@@ -376,21 +372,58 @@ async function startScreen() {
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   await page.goto(url);
-  await page.getByText('New world').first().click();
-  const cards = await page.locator('[data-testid=starts] button.preset strong').allInnerTexts();
-  check('new world: exactly three starts (Realistic, God mode, Observer)', JSON.stringify(cards) === JSON.stringify(['Realistic', 'God mode', 'Observer']), cards.join(', '));
-  const era = page.getByRole('slider', { name: 'Start in era' });
-  const maxLabel = (await page.locator('[data-testid=era-max]').innerText().catch(() => '')).trim(); // a missing label fails the check below
-  check('new world: the era setting ends at Atomic & Space', maxLabel === 'Atomic & Space' && (await era.getAttribute('max').catch(() => null)) === '10', `"${maxLabel}"`);
-  // era 1: no dialog, the world starts at once
-  await page.getByText('Create world').click();
+  await page.getByRole('button', { name: 'New world' }).click();
+  const starts = page.getByTestId('starts');
+  // the picture stands still: one map, and no newer one on its way
+  const ready = () => page.waitForFunction(() => document.querySelector('[data-testid=world-pic]')?.getAttribute('aria-busy') === 'false' && document.querySelectorAll('.world-map canvas').length === 1);
+  await ready();
+  const drawn = () => page.evaluate(() => { const c = document.querySelector('.world-map canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let h = 0; const seen = new Set(); for (let i = 0; i < d.length; i += 4) { const v = (d[i] << 16) | (d[i + 1] << 8) | d[i + 2]; h = (h * 31 + v) | 0; seen.add(v); } return { size: c.width, h, colours: seen.size }; });
+  const pic1 = await drawn();
+  check('new world: the picture shows a real map', pic1.size === 192 && pic1.colours > 20, JSON.stringify(pic1));
+  const cards = await starts.getByRole('button').allInnerTexts();
+  check('new world: exactly three starts (Realistic, God mode, Observer)', JSON.stringify(cards.map((c) => c.trim())) === JSON.stringify(['Realistic', 'God mode', 'Observer']), cards.join(', '));
+  await page.getByText('More options').click();
+  for (let k = 0; k < 6; k++) await page.getByRole('button', { name: 'Roll a new world' }).click();
+  const seed = await page.locator('#wseed').inputValue();
+  // not a failure by itself: the check below reports a picture that never became the last roll
+  await page.waitForFunction((want) => { const c = document.querySelectorAll('.world-map canvas'); return c.length === 1 && JSON.parse(c[0].dataset.map).seed === want; }, seed).catch(() => {});
+  const pic2 = await drawn(), shownSeed = await page.locator('.world-map canvas').last().getAttribute('data-map').then((m) => JSON.parse(m).seed);
+  check('new world: after six fast rolls the picture is the last one', shownSeed === seed && pic2.h !== pic1.h, `picture ${shownSeed}, choices ${seed}`);
+  const era = page.getByRole('slider', { name: 'Begin in' });
+  await era.fill('10');
+  const last = await page.locator('.era-now').innerText();
+  check('new world: the time slider ends at Atomic & Space', last === 'Atomic & Space' && (await era.getAttribute('max')) === '10', last);
+  await era.fill('1');
+  const choices = () => page.locator('.more [role=group], .more label').evaluateAll((els) => els.map((e) => (e.getAttribute('aria-labelledby') ? document.getElementById(e.getAttribute('aria-labelledby')).textContent : e.textContent).trim()));
+  await starts.getByRole('button', { name: 'Realistic' }).click();
+  const real = await choices();
+  await starts.getByRole('button', { name: 'God mode' }).click();
+  const god = await choices();
+  const only = god.filter((c) => !real.includes(c));
+  check('new world: Realistic leaves out the choices that do not apply', JSON.stringify(only) === JSON.stringify(['Peoples', 'Progress', 'Fantasy peoples', 'Alien planet']) && real.every((c) => god.includes(c)), `only in God mode: ${only.join(', ')}`);
+  const fantasy = page.getByRole('switch', { name: 'Fantasy peoples' }), alien = page.getByRole('switch', { name: 'Alien planet' }), collapse = page.getByRole('switch', { name: 'After a collapse' });
+  for (const want of [true, false]) {
+    if ((await fantasy.isChecked()) !== want) await fantasy.click();
+    await alien.click();
+    const during = (await alien.isChecked()) && (await fantasy.isChecked());
+    await alien.click();
+    check(`new world: Alien planet off gives back fantasy ${want ? 'on' : 'off'}`, during && !(await alien.isChecked()) && (await fantasy.isChecked()) === want);
+  }
+  await collapse.click();
+  const after = await page.locator('.era-now').innerText();
+  check('new world: a collapse needs a past (Prehistoric moves to the Bronze age)', after === 'Bronze & Early Urban' && (await era.getAttribute('min')) === '2', after);
+  await collapse.click();
+  await era.fill('1');
+  // era 1: no dialog, the world starts at once, under the name on the picture
+  await page.locator('#wname').fill('Picture Isle');
+  await page.getByRole('button', { name: 'Create world' }).click();
   await page.waitForSelector('canvas.canvas:not(.gl)', { timeout: 30000 });
-  check('new world: a Prehistoric start opens no dialog', (await page.locator('canvas.canvas:not(.gl)').count()) === 1 && (await page.getByRole('dialog', { name: /^Start in the/ }).count()) === 0);
+  const card = await page.locator('.world-card').innerText();
+  check('new world: a Prehistoric start opens no dialog and keeps the name', (await page.getByRole('dialog', { name: /^Start in the/ }).count()) === 0 && /Picture Isle/.test(card), card.replace(/\n/g, ' | '));
   await page.goto(url);
-  await page.getByText('New world').first().click();
+  await page.getByRole('button', { name: 'New world' }).click();
+  await starts.getByRole('button', { name: 'God mode' }).click();
   await era.fill('4');
-  const peoples = await page.getByRole('slider', { name: 'Starting peoples' }).inputValue();
-  check('new world: moving the era to 4 sets 8 starting peoples', peoples === '8', `peoples ${peoples}`);
   const create = page.getByRole('button', { name: 'Create world' });
   await create.click();
   const dlg = page.getByRole('dialog', { name: /^Start in the/ }); // the tutorial is a dialog too
@@ -418,28 +451,18 @@ async function startScreen() {
   if (await skip.count()) await skip.click();
   const hud = await page.locator('.world-card').innerText().catch(() => ''); // a missing HUD fails the check below (the regex does not match)
   check('new world: confirming starts the world in the Iron & Classical era', /Iron & Classical/.test(hud), hud.replace(/\n/g, ' | '));
-  // Realistic: Alien planet is God mode only
+  // scenario worlds: five cards with their goals; the chosen one starts at once, whatever its era
   await page.goto(url);
-  await page.getByText('New world').first().click();
-  await page.locator('[data-testid=starts] button.preset', { hasText: /^Realistic/ }).click();
-  const alien = page.getByRole('checkbox', { name: /Alien planet/ });
-  const alienOff = (await alien.count()) === 1 && (await alien.isDisabled());
-  await page.locator('[data-testid=starts] button.preset', { hasText: /^God mode/ }).click();
-  const alienOn = (await alien.count()) === 1 && !(await alien.isDisabled());
-  check('new world: Alien planet is off in Realistic and open in God mode', alienOff && alienOn, `realistic disabled ${alienOff}, god enabled ${alienOn}`);
-  // Alien planet off restores the fantasy toggle the player had before it was turned on (Randomize first, then each value by hand)
-  const fantasy = page.locator('[data-testid=fantasy-toggle] input');
-  await page.getByRole('button', { name: 'Randomize settings' }).click();
-  if (await alien.isChecked()) await alien.click(); // a randomized alien world: start from a plain one
-  for (const want of [true, false]) {
-    if ((await fantasy.isChecked()) !== want) await fantasy.click(); // set the toggle by hand, then turn the alien planet on and off
-    const before = await fantasy.isChecked();
-    await alien.click();
-    const alienSet = await alien.isChecked();
-    await alien.click();
-    const after = await fantasy.isChecked();
-    check(`new world: Alien planet off restores fantasy ${want} set before it`, alienSet && before === want && after === want, `alien on ${alienSet}, fantasy before ${before}, after ${after}`);
-  }
+  await page.getByRole('button', { name: 'Scenario worlds' }).click();
+  await ready();
+  const scen = page.getByRole('group', { name: 'Choose a scenario' }).getByRole('button');
+  const goals = await scen.evaluateAll((els) => els.map((e) => e.querySelectorAll('li').length));
+  check('scenarios: five cards, each with a goal, and no time slider', goals.length === 5 && goals.every((n) => n > 0) && (await page.locator('#wera').count()) === 0, goals.join(', '));
+  await scen.nth(1).click();
+  await page.getByRole('button', { name: 'Create world' }).click();
+  await page.waitForSelector('canvas.canvas:not(.gl)', { timeout: 30000 });
+  const isl = await page.locator('.world-card').innerText();
+  check('scenarios: Island Realms starts in its own era without a question', /Bronze & Early Urban/.test(isl), isl.replace(/\n/g, ' | '));
   check('new world: no page errors', errors.length === 0, errors.slice(0, 2).join(' | '));
   await browser.close();
 }
@@ -525,11 +548,7 @@ async function cachePressure() {
   const browser = await engine.launch();
   const page = await (await browser.newContext({ viewport: { width: 1920, height: 1080 } })).newPage();
   await page.goto(url);
-  await page.getByText('New world').first().click();
-  await page.getByRole('slider', { name: 'Start in era' }).fill('6');
-  await page.getByRole('button', { name: 'Create world' }).click();
-  await page.getByRole('dialog', { name: /^Start in the/ }).getByRole('button', { name: /^Start in/ }).click();
-  await page.waitForSelector('canvas.canvas:not(.gl)', { timeout: 60000 });
+  await makeWorld(page, { era: 6 });
   if (await page.getByText('Skip').count()) await page.getByText('Skip').click();
   await page.getByLabel('Paused', { exact: true }).click();
   // centre the capital: open it from its nation and follow it once
@@ -578,11 +597,7 @@ async function tiersNoFlicker() {
   const browser = await engine.launch();
   const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
   await page.goto(url);
-  await page.getByText('New world').first().click();
-  await page.getByRole('slider', { name: 'Start in era' }).fill('6');
-  await page.getByRole('button', { name: 'Create world' }).click();
-  await page.getByRole('dialog', { name: /^Start in the/ }).getByRole('button', { name: /^Start in/ }).click();
-  await page.waitForSelector('canvas.canvas:not(.gl)', { timeout: 60000 });
+  await makeWorld(page, { era: 6 });
   if (await page.getByText('Skip').count()) await page.getByText('Skip').click();
   await page.getByLabel('Paused', { exact: true }).click();
   const canvas = page.locator('canvas.canvas:not(.gl)');
@@ -656,11 +671,7 @@ async function closeLayerChecks() {
   await page.locator('#graphics-renderer').selectOption('canvas');
   await page.getByRole('button', { name: 'Back' }).click();
   const startWorld = async () => {
-    await page.getByText('New world').first().click();
-    await page.getByRole('slider', { name: 'Start in era' }).fill('6');
-    await page.getByRole('button', { name: 'Create world' }).click();
-    await page.getByRole('dialog', { name: /^Start in the/ }).getByRole('button', { name: /^Start in/ }).click();
-    await page.waitForSelector('canvas.canvas:not(.gl)', { timeout: 60000 });
+    await makeWorld(page, { era: 6 });
     if (await page.getByText('Skip').count()) await page.getByText('Skip').click();
     await page.getByLabel('Paused', { exact: true }).click();
   };
@@ -825,10 +836,7 @@ async function founders() {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const page = await ctx.newPage();
   await page.goto(url);
-  await page.getByText('New world').first().click();
-  await page.locator('button.preset', { hasText: /^Realistic/ }).click();
-  await page.getByText('Create world').click();
-  await page.waitForSelector('canvas.canvas:not(.gl)', { timeout: 30000 });
+  await makeWorld(page, { start: 'Realistic' });
   const skip = page.getByText('Skip');
   if (await skip.count()) await skip.click();
   await page.getByLabel('Peoples').click();
@@ -935,11 +943,7 @@ async function glReducedBody(browser, label) {
   await page.locator('#graphics-renderer').selectOption('webgl');
   await page.getByRole('button', { name: 'Back' }).click();
   // the same start as the GL checks (era 6, a settled world): the default Realistic start is empty at year 0
-  await page.getByText('New world').first().click();
-  await page.getByRole('slider', { name: 'Start in era' }).fill('6');
-  await page.getByRole('button', { name: 'Create world' }).click();
-  await page.getByRole('dialog', { name: /^Start in the/ }).getByRole('button', { name: /^Start in/ }).click();
-  await page.waitForSelector('canvas.canvas:not(.gl)', { timeout: 60000 });
+  await makeWorld(page, { era: 6 });
   if (await page.getByText('Skip').count()) await page.getByText('Skip').click();
   await page.getByLabel('Paused', { exact: true }).click();
   // the capital, centred (as the Canvas expectation needs people in view), then zoomed in with the wheel
@@ -972,11 +976,7 @@ async function frameReadoutCheck() {
     await page.getByRole('button', { name: 'Settings' }).click();
     await page.getByLabel('Show frame rate').check();
     await page.getByRole('button', { name: 'Back' }).click();
-    await page.getByText('New world').first().click();
-    await page.getByRole('slider', { name: 'Start in era' }).fill('6');
-    await page.getByRole('button', { name: 'Create world' }).click();
-    await page.getByRole('dialog', { name: /^Start in the/ }).getByRole('button', { name: /^Start in/ }).click();
-    await page.waitForSelector('canvas.canvas:not(.gl)', { timeout: 60000 });
+    await makeWorld(page, { era: 6 });
     if (await page.getByText('Skip').count()) await page.getByText('Skip').click();
     await page.waitForFunction(() => /\S/.test(document.querySelector('.frame-readout')?.textContent ?? ''), null, { timeout: 15000 });
     const text = (await page.locator('.frame-readout').textContent()) ?? '';
@@ -1014,11 +1014,7 @@ async function glChecks() {
     await page.getByRole('button', { name: 'Back' }).click();
   };
   const startWorld = async () => {
-    await page.getByText('New world').first().click();
-    await page.getByRole('slider', { name: 'Start in era' }).fill('6');
-    await page.getByRole('button', { name: 'Create world' }).click();
-    await page.getByRole('dialog', { name: /^Start in the/ }).getByRole('button', { name: /^Start in/ }).click();
-    await page.waitForSelector('canvas.canvas:not(.gl)', { timeout: 60000 });
+    await makeWorld(page, { era: 6 });
     if (await page.getByText('Skip').count()) await page.getByText('Skip').click();
     await page.getByLabel('Paused', { exact: true }).click();
   };

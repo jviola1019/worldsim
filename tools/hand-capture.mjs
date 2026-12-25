@@ -3,6 +3,7 @@
 //   npm run build && npx vite preview --port 4197
 //   URL=http://localhost:4197/ node tools/hand-capture.mjs            (writes docs/images/art/hand/ingame-*.png)
 // Env: OUT=<folder>, TAG=<file prefix, default ingame>.
+import { makeWorld } from './lib/newWorld.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
@@ -30,13 +31,7 @@ async function world(reducedMotion) {
   const step = (n = 1, ms = 1000 / 60) => page.evaluate(([n, ms]) => window.__step(n, ms), [n, ms]);
   const attr = (n) => page.locator('canvas.canvas:not(.gl)').getAttribute(n);
   await page.goto(URL_BASE);
-  await page.getByText('New world').first().click();
-  await page.getByRole('slider', { name: 'Start in era' }).fill('3');
-  await page.locator('#wseed').fill('city-blocks');
-  await page.getByRole('button', { name: 'Medium', exact: true }).click();
-  await page.getByText('Create world').click();
-  await page.getByRole('dialog', { name: /^Start in the/ }).getByRole('button', { name: /^Start in / }).click();
-  await page.waitForSelector('canvas.canvas', { timeout: 60000 });
+  await makeWorld(page, { era: 3, seed: 'city-blocks' });
   const skip = page.getByText('Skip');
   if (await skip.count()) await skip.click();
   await page.locator('.playback button').last().click(); // Fast

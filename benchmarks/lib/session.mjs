@@ -1,5 +1,6 @@
 // Shared setup for the tier bench and the soak: a new 256² world in era 10, Fast speed, the tutorial skipped.
 // Mirrors tools/perf-closeup.mjs. Playwright resolves through the node_modules junction (see browser-bench.mjs).
+import { makeWorld } from '../../tools/lib/newWorld.mjs';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const pw = require('playwright');
@@ -23,12 +24,7 @@ export async function openPage(browser, profile) {
 
 export async function startWorld(page) {
   await page.goto(URL_BASE);
-  await page.getByText('New world').first().click();
-  await page.getByRole('slider', { name: 'Start in era' }).fill('10');
-  await page.getByRole('button', { name: 'Large', exact: true }).click();
-  await page.getByText('Create world').click();
-  await page.getByRole('dialog', { name: /^Start in the/ }).getByRole('button', { name: /^Start in / }).click();
-  await page.waitForSelector('canvas.canvas:not(.gl)', { timeout: 60000 });
+  await makeWorld(page, { era: 10, size: 'Large' });
   const skip = page.getByText('Skip');
   if (await skip.count()) await skip.click();
   await page.locator('.playback button').last().click(); // Fast

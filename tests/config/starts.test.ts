@@ -1,15 +1,13 @@
 /**
  * Round 10 second addendum: three starts, start era capped at Atomic & Space, old presets as variants.
  */
-import { describe, it, expect, vi, afterEach } from 'vitest';
-import { PRESETS, START_VARIANTS, MAX_START_ERA, clampStartEra, eraPeopleDefault, presetByKey, defaultConfig, randomizeConfig, alienOff, fantasyBeforeAlien } from '../../src/config/laws';
+import { describe, it, expect } from 'vitest';
+import { PRESETS, START_VARIANTS, MAX_START_ERA, clampStartEra, eraPeopleDefault, presetByKey, defaultConfig } from '../../src/config/laws';
 import { createWorldAsync } from '../../src/ui/worldFactory';
 import { SCENARIOS } from '../../src/scenarios/scenarios';
 import { makeSim } from '../helpers';
 import { TECH_BY_ID } from '../../src/technology/techData';
 import { createSimulation } from '../../src/sim/bootstrap';
-
-afterEach(() => vi.restoreAllMocks());
 
 describe('starts', () => {
   it('has exactly three presets in order', () => {
@@ -19,7 +17,7 @@ describe('starts', () => {
     expect(START_VARIANTS.map((v) => v.key)).toEqual(['kingdoms', 'industrial', 'modern', 'collapse', 'alien']);
   });
 
-  it('no preset, variant, scenario or random roll starts past the cap', () => {
+  it('no preset, variant or scenario starts past the cap', () => {
     for (const p of PRESETS) {
       const c = defaultConfig(); p.apply(c);
       expect(c.settings.startEra).toBeLessThanOrEqual(MAX_START_ERA);
@@ -31,13 +29,6 @@ describe('starts', () => {
     for (const s of SCENARIOS) {
       const c = defaultConfig(); s.apply(c);
       expect(c.settings.startEra, s.key).toBeLessThanOrEqual(MAX_START_ERA);
-    }
-    let x = 12345;
-    vi.spyOn(Math, 'random').mockImplementation(() => ((x = (x * 1664525 + 1013904223) >>> 0) / 4294967296));
-    for (let i = 0; i < 1000; i++) {
-      const c = defaultConfig(); randomizeConfig(c);
-      expect(c.settings.startEra).toBeLessThanOrEqual(MAX_START_ERA);
-      expect(c.settings.startEra).toBeGreaterThanOrEqual(1);
     }
   });
 
@@ -106,20 +97,7 @@ describe('starts', () => {
   });
 });
 
-describe('starts: the New World toggles and the caller config', () => {
-  it('turning the alien planet off restores the god-mode peoples and the fantasy toggles it found before', () => {
-    const c = defaultConfig(); presetByKey('god')!.apply(c);
-    c.settings.fantasy = true; c.gen.fantasy = true; c.laws.fantasyCreatures = true; // the player had fantasy on
-    const before = fantasyBeforeAlien(c);
-    START_VARIANTS.find((v) => v.key === 'alien')!.apply(c);
-    expect(c.settings.startCivs).toBe(6);
-    alienOff(c, 'god', before);
-    expect(c.settings.alien).toBe(false);
-    expect(c.settings.startCivs).toBe(5);
-    expect(c.settings.fantasy).toBe(true);
-    expect(c.laws.fantasyCreatures).toBe(true);
-  });
-
+describe('starts: the caller config', () => {
   it('createWorldAsync clamps and normalizes a copy: the caller config is left as it was', async () => {
     const c = defaultConfig(); c.gen.width = 64; c.gen.height = 64; c.gen.seed = 'copy-1';
     c.settings.startEra = 14; c.settings.startCivs = 10;

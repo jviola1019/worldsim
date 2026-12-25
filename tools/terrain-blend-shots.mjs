@@ -3,6 +3,7 @@
 //   LABEL=before URL=http://localhost:4198/ ERA=3 node tools/terrain-blend-shots.mjs
 //   LABEL=after  URL=http://localhost:4197/ ERA=3 node tools/terrain-blend-shots.mjs
 // Writes docs/images/art/style/terrain-blend/<LABEL>-era<ERA>-<mid|close>.png and prints one `shot=` line per shot.
+import { makeWorld } from './lib/newWorld.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -65,14 +66,7 @@ const grab = async (shot) => {
 };
 
 await page.goto(URL_BASE);
-await page.getByText('New world').first().click();
-await page.getByRole('slider', { name: 'Start in era' }).fill(era);
-await page.locator('#wseed').fill(SEED);
-await page.getByRole('button', { name: 'Medium', exact: true }).click();
-await page.getByText('Create world').click();
-// era 1 (Prehistoric) is the default start: no "Are you sure?" dialog appears, so the wait is skipped
-if (era !== '1') await page.getByRole('dialog', { name: /^Start in the/ }).getByRole('button', { name: /^Start in / }).click();
-await page.waitForSelector('canvas.canvas', { timeout: 60000 });
+await makeWorld(page, { era: Number(era), seed: SEED });
 const skip = page.getByText('Skip');
 if (await skip.count()) await skip.click();
 await page.locator('.playback button').last().click(); // Fast

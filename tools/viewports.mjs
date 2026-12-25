@@ -2,6 +2,7 @@
 // For each profile: create a world, run briefly, open the nations sheet and a person, and screenshot.
 // Reports elements that overflow the viewport, console errors, and the design floors (round 6):
 // text >= 12 px, touch targets >= 44 px, WCAG AA text contrast.  Usage: node tools/viewports.mjs
+import { makeWorld } from './lib/newWorld.mjs';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 let pw;
@@ -27,9 +28,7 @@ for (const name of profiles) {
     await page.getByText('Back').first().click(); await page.waitForTimeout(200);
     return m;
   })();
-  await page.getByText('New world').first().click();
-  await page.getByText('Create world').click();
-  await page.waitForSelector('canvas.canvas', { timeout: 30000 });
+  await makeWorld(page);
   const skip = page.getByText('Skip');
   if (await skip.count()) await skip.click();
   await page.locator('.playback button').last().click();
