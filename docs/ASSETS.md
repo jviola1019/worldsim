@@ -63,8 +63,7 @@ unlabelled grids to `tools/output/` (git-ignored; the folder is created when the
 | Terrain tiles (`ter.*`) | 72 | 8×8 | 1 | `art/terrain.ts` | 24 terrains with variants and coast/water transitions |
 | Mountains (`mtn.*`) | 10 | 8×6 – 8×14 | ≤3 | `art/terrain.ts` | Hills, mountain and volcano overhangs (volcano animated) |
 | Vegetation (`veg.*`) | 30 | 5×3 – 8×12 | 1 | `art/vegetation.ts` | Trees per biome, shrubs, crops, cacti, dead trees |
-| Units (`unit.*`) | 46 | 7×8 – 14×12 | ≤2 | `art/units.ts` | Citizens per era, soldiers for military tiers 0–12, specialists |
-| **Characters (`char.*`)** | 25 | 7×9 – 8×9 | 4 | `art/characters.ts` | Jobs, walkers, soldiers by era, athletes, astronaut, robot (4-frame walk) |
+| **People (`p.*`)** | made on demand | 13×16 | 11 | `art/people.ts` | Everybody up close: sex, age, skin, hair, 22 outfits and 13 tools put together (see section 5) |
 | Animals (`ani.*`) | 22 | 5×3 – 18×14 | ≤2 | `art/animals.ts` | Wild and domesticated species |
 | Creatures (`mon.*`) | 7 | 9×10 – 18×14 | ≤2 | `art/animals.ts` | Optional fantasy creatures (fantasy toggle only) |
 | Vehicles (`veh.*`) | 69 | 5×5 – 26×17 | ≤4 | `art/vehicles.ts`, **`art/vehicles_era.ts`** | Carts to drone ships; era transport on roads, rails, water and air |
@@ -176,32 +175,35 @@ early cars, lorries and trams → modern cars, buses and lorries → flying cars
 finned cruisers for an atomic-style civ from tier 6. Rail follows `railTier` (steam → electric, tram, diesel →
 high-speed → maglev), water `navalTier` (raft … clipper, paddle steamer … container ship; hover-ferries in tier 7)
 and air `airTier` (biplane → prop airliner and helicopter → jets; air taxis and spaceplanes in tier 7). It returns
-undefined when the mode is unavailable. The road list for tiers 0–2 can return a `char.walker_porter`; draw it like a
-vehicle. Animate with `frame = floor(time * def.fps + seed)`, as the renderer's `frameIdx` does. The existing
-`veh.*` and `unit.*` sprites are reused where they fit (cart, wagon, caravel, steamship, airliner, maglev).
+undefined when the mode is unavailable. The road list for tiers 0–2 can return `PORTER`: draw a person with a load
+(`agentLook('porter', …)`) in its place. Animate with `frame = floor(time * def.fps + seed)`, as the renderer's `frameIdx` does. The existing
+`veh.*` sprites are reused where they fit (cart, wagon, caravel, steamship, airliner, maglev).
 
-### 5. Characters and jobs (`char.*`, 4-frame walk)
+### 5. People (`p.*`, drawn from parts)
 
-Frames: 1 legs together (body raised 1 px), 2 mid-stride with the near leg lit, 3 legs together, 4 mid-stride with
-the far leg lit. 7 px wide (8 for power armour), body on columns 1–5 like `unit.*`, so they mix with existing units.
+Since 2026-12-25 one small skeleton replaces the separate citizen, job and soldier drawings (`unit.*` and `char.*` are
+gone). An id spells the person: `p.fa213h.3.basket` is a woman (`f`), adult (`a`), skin 2, hair colour 1, cut 3, human,
+in the clothes of building age 3, with a basket. `personDef(id)` draws it on first use, so the people are not in the
+exported sheets or the contact sheet.
 
-| Group | Keys |
+Frames: a stride of four, standing, blinking, resting, two of work, falling and landing (`FRAME`). 13×16 px, facing
+right; the caller flips.
+
+| Part | Choices |
 |---|---|
-| Jobs | `char.farmer`, `char.miner`, `char.smith`, `char.merchant`, `char.scholar`, `char.scientist`, `char.priest`, `char.sailor`, `char.pilot`, `char.astronaut`, `char.robot_worker` |
-| Walkers | `char.walker_porter` (tiers 0–4), `char.walker_commuter` (5–6), `char.walker_future` (7) |
-| Soldiers | `char.soldier_spear`, `char.soldier_musket`, `char.soldier_rifle`, `char.soldier_modern`, `char.soldier_power_armour` |
-| Athletes | `char.athlete_football`, `char.athlete_basketball`, `char.athlete_baseball`, `char.athlete_hockey`, `char.athlete_runner`, `char.athlete_grav` |
+| Body | woman or man; child, young, adult, elder; four skin tones and steel (robots); five hair colours, four cuts; human and the three fantasy peoples |
+| Outfit | one for each building age 0 to 7 (women's and men's), and 14 for rank and work: ruler, leader, priest, miner, smith, builder, scholar, scientist, warrior, legion, musket, soldier, guard, general |
+| Tool | spear, hoe, basket, cane, book, hammer, bag, tablet, pick, staff, sword, musket, rifle |
 
-Selection: `characterSprite(job, tier, hash)` (scholars become scientists from tier 5, merchants commuters from tier 6,
-and in tier 7 one in three farmers, miners and smiths is a robot, by hash); `soldierSprite(landTier)` maps military
-land tiers 0–4 / 5–6 / 7–8 / 9–10 / 11–12 to spear / musket / rifle / modern / power armour;
-`athleteSprite(sport)`. Clothes, kits and uniforms use the team slots, so pass `civ.color`.
+Selection (`src/rendering/looks.ts`): `personLook` for a real person (one look for life), `crowdLook` for townsfolk,
+`soldierLook(landTier, …)` for armies, `agentLook` for travellers and porters. The nation's colour is on every outfit
+(slots `T`, `U`, `V`), so pass `civ.color`.
 
 ## Animation
 
-Animated: water shimmer (terrain layer), fire, smoke, construction scaffolding, walking units and
-soldiers, ships, volcano, clash effects, weather and selection rings; in the round-5 pack, 4-frame character walks
-and horse gallop, 2-frame wheels, rotors, propellers, paddles, wakes and thrusters, and the games-stadium flame, the
+Animated: water shimmer (terrain layer), fire, smoke, construction scaffolding, people (walk, stand, blink, rest,
+work, fall, land), soldiers, ships, volcano, clash effects, weather and selection rings; in the round-5 pack, the 4-frame
+horse gallop, 2-frame wheels, rotors, propellers, paddles, wakes and thrusters, and the games-stadium flame, the
 grav dome, sea-launch, airport and vertiport lights. Frame rates are set per sprite (`fps`, default 4).
 
 ## Round 11 art sets (own work, CC0)
@@ -220,7 +222,8 @@ is copied from or traced over another game or franchise (`docs/superpowers/specs
 | Mid-zoom sprites for the seven round-11 buildings (fire and police stations, lighthouse, guild hall, stock exchange, mint, plaza) | `bld.*` | `src/rendering/art/buildings_civic.ts` |
 | Nature kit (era groups, scatter sprites) | `nat.*` | `src/rendering/art/nature.ts` |
 | Street dressing (12 small props: fences, paving, lamps, signs, planters, solar) | `dress.*` | `src/rendering/art/dressing.ts` |
-| God hand (open, closed, pointing and flat poses, with the opening frames) | `fx.hand`, `fx.hand.*` | `src/rendering/art/hand.ts` |
+| God hand (open, closed, pointing and flat poses, with the opening frames; five colours over the same frames) | `fx.hand`, `fx.hand.*` | `src/rendering/art/hand.ts` |
+| People from parts (2026-12-25) | `p.<body>.<outfit>.<tool>` | `src/rendering/art/people.ts` |
 | Era material swaps (the material ramp per era group) | existing ids | `src/rendering/art/eraTheme.ts` |
 | Hand shading of the existing housing, civic, industry, terrain and vegetation sets (style pass layer 1b) | existing ids | `src/rendering/art/palette.ts`, `terrain.ts`, `vegetation.ts` and the set files above |
 

@@ -76,6 +76,8 @@
 
 ### Task 4: The hand of light
 
+> Replaced on 2026-12-24: the owner rejected this hand. Built instead: a simple chunky hand of our own in five colours (`f65ff91`).
+
 **Files:** Rewrite `src/rendering/art/hand.ts`; modify `src/rendering/handPose.ts`, `src/rendering/layers/fx.ts`, `src/rendering/layers/screen.ts` or wherever `drawHoverHand` lives; tests `hand`, `handPose`, `hoverHand`.
 
 **Produces:** `HAND_SPRITES`: `fx.hand.open|carry|point|palm` with 8 breathing frames each, `fx.hand.opening` with 6 blended frames, `fx.hand` (closed, open: the still pictures); each 40 x 40 with a see-through glow; `HAND_FPS = 6`.

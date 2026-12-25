@@ -129,9 +129,9 @@ Every event is recorded with its causes. Charts show population, economy, techno
 
 **123 god powers** come in 9 groups: shape land, plant forests, place peoples and 24 kinds of animal, found faiths, grant knowledge, start or end wars, call down disasters and launch the space age. You can also change the **world laws** and edit any person's traits ("divine touch"). Every power and every major event shows its effect where it happens (a quake ring, a meteor that falls and explodes, fireworks for world games), as a still marker if Reduce motion is on.
 
-Three starts:
+Three starts, each on a map you see before you begin; tap the dice for another world:
 - **God mode:** every power, with fantasy peoples, monsters and alien worlds if you want them.
-- **Realistic:** an empty Earth-like world at year 0, with land, plants and wild animals. You drop in the first humans and any of 24 real animals (elephants, water buffalo, llamas and seals among them) with a pixel hand, as in WorldBox. Everything else happens on its own:
+- **Realistic:** an empty Earth-like world at year 0, with land, plants and wild animals. You drop in the first humans (one person or a whole tribe) and any of 24 real animals (elephants, water buffalo, llamas and seals among them) with a chunky pixel hand in the colour you pick. Everything else happens on its own:
   - natural disasters at natural rates;
   - every science-based technology, era 15 included (AI, holograms, future weapons);
   - wars, nuclear weapons, pandemics, AI takeover and the rest of the realistic endings. Disease works in two ways: medicine cuts deaths more than it slows spread, and each world draws one pandemic whose severity is scaled to its medicine.
@@ -141,9 +141,9 @@ Three starts:
   The pace is **Slow**: people take generations to settle and centuries to build cities. On five test worlds, a placed band founded its first village in years 49–126 and the first city of 10,000 stood in years 780–1,040 (round-11 re-measure; the round-10 table is in [VALIDATION.md](docs/VALIDATION.md) §R10 and §R11 Part 1.3).
 - **Observer:** history runs entirely on its own, with no powers. Natural disasters and epidemics still happen, and nothing fictional can appear.
 
-The **start era** can be any era from *Prehistoric* to *Atomic & Space* (the latest start is era 10; there is no start at Digital or later). Choosing any era after Prehistoric asks "Start in the … era?" first, because nations, towns and technology already exist from that era.
+The **start era** can be any era from *Prehistoric* to *Atomic & Space* (the latest start is era 10; there is no start at Digital or later). Every start can reach the whole future, from the Digital era to the speculative last one.
 
-The Pace setting (Standard or Slow) is also on the New World screen for any world.
+**More options** holds the rest: the shape of the land, mountains, climate, rain, how many peoples, how warlike they are, disasters, progress (Realistic keeps its own slow pace), and whether the world begins after a collapse. God mode adds fantasy peoples and an alien planet. Every one of them is measured to do what it says: [VALIDATION.md](docs/VALIDATION.md) §R11 Simple start.
 
 | God powers | Observer mode |
 |---|---|

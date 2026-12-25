@@ -66,11 +66,6 @@ export const PALETTE: Readonly<Record<string, string>> = {
   S: '#f2c7a0',
   D: '#c78f63',
   E: '#7d5236',
-  Ŝ: '#fbdcbf', // lit skin (the god hand's knuckles and fingertips, one step above S; its own key)
-  ŝ: '#fdf0e6', // fingernail (the god hand's pale nail cells; its own key)
-  'ɭ': '#9c8f7b', // god hand sleeve, dark step (linen, one material: its own keys; ruling d)
-  'ɮ': '#c7bba7', // god hand sleeve, mid step (linen)
-  'ɯ': '#e6dccb', // god hand sleeve, lit step (linen)
   // sand
   A: '#f6eedb',
   B: '#ecdfc0',

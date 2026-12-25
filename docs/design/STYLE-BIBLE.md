@@ -122,6 +122,13 @@ the size of a house pixel.
 - A mountain is two small peaks a tile, and every third hill carries one low olive knoll.
 - People, animals, armies and vehicles are at most half their old size (`HOUSE_SCALE`), and exactly one house pixel at the
   closest zoom. The god hand keeps its size: it is a pointer, not a thing in the world.
+- Up close, every person is drawn from parts (`art/people.ts`, 2026-12-25): one small skeleton, a skin tone, hair, an outfit and a tool.
+  Women and men, children and old people wear every outfit. Clothes follow the building age and the tool follows the work
+  (`looks.ts`). A new outfit or tool is one line in a table, never a new drawing. The nation's colour is on every outfit.
+- People move by frames, not by sliding: a stride of four, standing, blinking, resting, two of work, falling and landing
+  (`stroll.ts` picks). Under Reduce motion they stand.
+- The god hand is simple and chunky: three fat fingers, a thumb and a rolled cuff, flat shades and one dark outline. It comes in five
+  colours (gold, white, sky, violet, mint) and the player picks (owner, 2026-12-24). It is our own drawing.
 - Still at the old, larger pixel size: volcanoes, building sites outside towns, camps, ruins and craters.
 - The nation tint is 13 % in the close view and 33 % at mid and far; borders stay solid at every zoom, and up close they are thin (see Nation borders).
 
@@ -139,9 +146,10 @@ terrain across it, and never toward a generic target:
 - Corner-only land (land that touches the water only at a diagonal, with no N, E, S or W side) gets no shore band at
   either tier. At close the corner reach (2.5 px) never reaches the band distances; at mid `midBorder` requires a side
   bit. Only the foam corner dither applies.
-- Water beside water (2026-12-24, `fadeToLighter`): the darker of two waters fades into the lighter one over 12 of 32 px (3 of 8
-  at mid zoom), thinning out with distance: deep sea, open sea, lake, shallows, from dark to light. The outer half takes the
-  lighter water's darkest step, which lies between the two. The lighter water takes no blend.
+- Grounds of one family (2026-12-25, `fadeToKin`; for waters since 2026-12-24): two waters, or two living grounds such as dry grass and
+  meadow, fade into each other over 12 of 32 px (3 of 8 at mid zoom), thinning out with distance. Only one of the two tiles is
+  painted with the fade, so it is never drawn twice. The outer half takes the neighbour's step that lies between the two. Land fades in
+  small tufts, so the border has no straight line longer than 12 px (`tests/rendering/edges.test.ts`).
 - Corners are radial: inside a masked corner's 4 px square the pixel distance is Euclidean, and a pixel beyond 2.5 px
   (close) or 1.5 px (mid) is not blended. A convex coast reads as a curve, not a stair.
 - Rock ground is irregular stones about 8 px wide, lit on the top-left rim and shaded on the bottom-right rim. Rock and ice

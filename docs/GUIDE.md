@@ -109,26 +109,26 @@ Model folders call one another freely: a war changes the economy, and the econom
 
 | Folder | Files | Lines | What it is for |
 |---|---|---|---|
-| `rendering` | 34 | 19,469 | Everything you see on the map: chunk caches, close-up city blocks, effects, photos, and all the pixel art (as code). |
-| `ui` | 26 | 3,480 | Preact screens (title, new world, settings, load), the game frame, panels (inspector, statistics, history, feed, laws) and touch input. |
-| `civilizations` | 11 | 3,124 | Nations, settlements, the city planner (`urban.ts`), territory, values (ethos), missions, endings. |
-| `world` | 8 | 2,536 | The tile map, terrain types, world generation, climate and environment, catastrophes, pathfinding. |
-| `sim` | 11 | 2,805 | The heartbeat (`simulation.ts`), the world-state types, the yearly cycle of a nation, bootstrapping, the effects registry. |
-| `population` | 10 | 1,982 | Individuals and age cohorts, births and deaths, the population ledger, migration, nomadic bands, disease, traits. |
-| `economy` | 6 | 1,639 | Monthly production and jobs, national markets and finance, trade and roads, occupations, traffic, visitor accords. |
-| `politics` | 4 | 1,424 | Government (institutions, policies), government forms, diplomacy, leadership and succession. |
-| `military` | 3 | 1,182 | Armies and battles, weapons by era, nuclear weapons. |
-| `powers` | 4 | 1,289 | The 123 god powers, fictional horrors (god mode only), undo for terrain strokes. |
-| `technology` | 4 | 1,056 | The tech tree (207 techs, data), research, discovery, adoption, diffusion, loss, overtaking. |
-| `culture` | 5 | 997 | Religion, culture drift, languages and names, sport leagues and world games. |
-| `history` | 6 | 900 | Events with causes, statistics series, era-medium feed, headlines, the photo album. |
-| `ecology` | 2 | 908 | Animal species, herds, predators, vegetation regrowth, monsters. |
-| `core` | 5 | 570 | The seeded random generator (sfc32), noise, math helpers, a heap, time units. |
-| `persistence` | 4 | 764 | The binary save format, validation of imported files, IndexedDB slots, migrations. |
-| `config` | 2 | 678 | `balance.ts` (every tunable number in one place) and `laws.ts` (world settings and presets). |
-| `media` | 2 | 406 | News outlets, polarization and misinformation, artificial intelligence. |
-| `future` | 2 | 373 | Space programmes, colonies, and existential risks (lab-made plagues, rogue AI, grey goo). |
-| `scenarios`, `security`, `workers` | 4 | 205 | Optional scenario goals, the CSP and frame check, and the world-generation Web Worker. |
+| `rendering` | 87 | 25,820 | Everything you see on the map: chunk caches, close-up city blocks, effects, photos, and all the pixel art (as code). |
+| `ui` | 32 | 3,574 | Preact screens (title, new world, settings, load), the game frame, panels (inspector, statistics, history, feed, laws) and touch input. |
+| `civilizations` | 11 | 3,220 | Nations, settlements, the city planner (`urban.ts`), territory, values (ethos), missions, endings. |
+| `world` | 8 | 2,538 | The tile map, terrain types, world generation, climate and environment, catastrophes, pathfinding. |
+| `sim` | 11 | 2,865 | The heartbeat (`simulation.ts`), the world-state types, the yearly cycle of a nation, bootstrapping, the effects registry. |
+| `population` | 10 | 2,062 | Individuals and age cohorts, births and deaths, the population ledger, migration, nomadic bands, disease, traits. |
+| `economy` | 6 | 1,666 | Monthly production and jobs, national markets and finance, trade and roads, occupations, traffic, visitor accords. |
+| `politics` | 4 | 1,420 | Government (institutions, policies), government forms, diplomacy, leadership and succession. |
+| `military` | 3 | 1,179 | Armies and battles, weapons by era, nuclear weapons. |
+| `powers` | 4 | 1,285 | The 123 god powers, fictional horrors (god mode only), undo for terrain strokes. |
+| `technology` | 4 | 1,052 | The tech tree (207 techs, data), research, discovery, adoption, diffusion, loss, overtaking. |
+| `culture` | 5 | 993 | Religion, culture drift, languages and names, sport leagues and world games. |
+| `history` | 7 | 921 | Events with causes, statistics series, era-medium feed, headlines, the photo album. |
+| `ecology` | 2 | 906 | Animal species, herds, predators, vegetation regrowth, monsters. |
+| `core` | 5 | 565 | The seeded random generator (sfc32), noise, math helpers, a heap, time units. |
+| `persistence` | 4 | 768 | The binary save format, validation of imported files, IndexedDB slots, migrations. |
+| `config` | 3 | 774 | `balance.ts` (every tunable number in one place), `laws.ts` (world laws and starts) and `options.ts` (the choices on the New World screen). |
+| `media` | 2 | 404 | News outlets, polarization and misinformation, artificial intelligence. |
+| `future` | 2 | 438 | Space programmes, colonies, and existential risks (lab-made plagues, rogue AI, grey goo). |
+| `scenarios`, `security`, `workers` | 4 | 204 | Optional scenario goals, the CSP and frame check, and the world-generation Web Worker. |
 
 ---
 
@@ -490,7 +490,7 @@ A test, `cacheFreshness.test.ts`, runs every god power and 30-year histories fro
 <img src="images/r6-close-up-modern.png" alt="Close-up of a modern city" width="720" />
 
 **Close zoom, WorldBox-style** (round 9, `rendering/closeup.ts`): past 20 px per tile the map stops scaling its actors up with the camera. People, animals, armies and vehicles stay small beside the houses (`unitScaleOf` in `rendering/layers/util.ts`: at most half their mid-zoom scale, one house pixel at the closest zoom), and a wood is four to six small trees a tile (`treeStand` in `rendering/natureScatter.ts`).
-- **Real people:** small towns (individual mode) draw their actual living residents, at most 40 of them. The sprite comes from their role (ruler, general, priest…), then their age (children are smaller), then their job.
+- **Real people:** small towns (individual mode) draw their actual living residents, at most 40 of them. Each keeps one look for life: sex, age, skin and hair from the person, clothes from the building age, and an outfit and tool from their role or job (`rendering/looks.ts`).
 - **Big cities** (cohort mode) draw their notables, each marked with a small star, plus a crowd sampled from the city's real employment mix.
 - **Tapping a figure** opens that person in the inspector.
 - **Herds** show more animals, more spread out, up close. Wandering bands draw their real members.
@@ -508,14 +508,14 @@ A test, `cacheFreshness.test.ts`, runs every god power and 30-year histories fro
 
 **Concept effects** (`sim/conceptFx.ts`): one registry decides what every god power and every event type shows on the map (a quake ring, a meteor that falls and explodes, fireworks for world games). Every entry is either an effect or a written reason for having none, and a test checks the registry covers everything. Under **Reduce motion**, effects become still markers and the screen never flashes.
 
-**Pixel art** (`rendering/art/`): all sprites are defined in code as rows of palette letters. `atlas.ts` rasterizes them into canvases once at start-up, so the game needs no image files.
+**Pixel art** (`rendering/art/`): all sprites are defined in code as rows of palette letters. `atlas.ts` rasterizes them into canvases once at start-up, so the game needs no image files. People are put together from parts (`art/people.ts`) the first time each one is seen.
 
 ---
 
 ## 17. The interface
 
 `ui/` is a small Preact app:
-- **Screens:** title, new world, settings, load.
+- **Screens:** title, new world (the real map first, three starts, one time slider; everything else under "More options"), settings, load.
 - **Game frame:** top bar, playback controls, the god-power dock.
 - **Sheets:** inspector (tile, settlement, nation, person, religion), statistics, history, the feed, map layers, laws, menu.
 

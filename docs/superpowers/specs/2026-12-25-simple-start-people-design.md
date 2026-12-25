@@ -1,5 +1,10 @@
 # Simple start, new people, hand of light: design
 
+> **As built (2026-12-25), where it differs from this page.** The hand of light was drawn and the owner rejected it, asking for WorldBox's
+> hand in other colours. Another game's drawing is not copied here, so the hand is our own simple chunky one in five colours, picked by the
+> player in Settings (owner: "All five, player picks"). The options are not remembered between visits. There are no "God mode" tags on
+> single options and no hint line under the era slider. Results: VALIDATION §R11 Simple start.
+
 Owner request, 2026-12-25, with a picture from a real phone: "You need to fix all the settings/presets and human and hand sprites in the
 game. Use planning. Make sure every single preset and validation is useful." Then: "make it so human sex is randomized at choice, this is
 supposed to be a simplistic game with futuristic mechanics and outcomes and beauty of UI."
