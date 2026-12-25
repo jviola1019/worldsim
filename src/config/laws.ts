@@ -27,23 +27,24 @@ export function defaultLaws(): WorldLaws {
   };
 }
 
-export const LAW_LABELS: Record<keyof WorldLaws, string> = {
-  disasters: 'Natural disasters',
-  warfare: 'Warfare',
-  rebellions: 'Rebellions & revolutions',
-  migration: 'Migration',
-  religiousChange: 'Religious change',
-  pollution: 'Pollution',
-  climateChange: 'Climate change',
-  advancedWeapons: 'Advanced weapons',
-  speculativeTech: 'Speculative technology',
-  fantasyCreatures: 'Fantasy creatures',
-  evolution: 'Biological evolution',
-  resourceDepletion: 'Resource depletion',
-  diseases: 'Epidemics',
-  populationCap: 'Population cap',
-  researchSpeed: 'Research speed',
-  horrors: 'Fictional horrors (god mode)',
+/** Every world law: its name and, in at most 70 letters, what the world is like while it is on. */
+export const LAWS: Record<keyof WorldLaws, { label: string; line: string }> = {
+  disasters: { label: 'Natural disasters', line: 'Droughts, floods, quakes and eruptions strike by themselves.' },
+  warfare: { label: 'War', line: 'Nations can go to war with each other.' },
+  rebellions: { label: 'Rebellions', line: 'Unhappy regions can rise up and break away.' },
+  migration: { label: 'Migration', line: 'People move to places with more food, work and safety.' },
+  religiousChange: { label: 'Changing beliefs', line: 'Prophets found faiths, and faiths spread and fade.' },
+  pollution: { label: 'Pollution', line: 'Mines, factories and power plants dirty the land around them.' },
+  climateChange: { label: 'Climate change', line: 'Burning coal, oil and gas slowly warms the whole planet.' },
+  advancedWeapons: { label: 'Advanced weapons', line: 'Nations can invent, build and use nuclear weapons.' },
+  speculativeTech: { label: 'Speculative technology', line: 'The last era of inventions, beyond what science can promise.' },
+  fantasyCreatures: { label: 'Fantasy creatures', line: 'Dragons, giants and other monsters move and attack.' },
+  evolution: { label: 'Evolution', line: 'Wild animals adapt to the climate and new kinds appear.' },
+  resourceDepletion: { label: 'Mines run dry', line: 'Ore, coal, oil and gas get used up.' },
+  diseases: { label: 'Epidemics', line: 'Diseases break out, spread along trade routes and can go global.' },
+  populationCap: { label: 'Most people', line: 'Hardly any children are born once the world holds this many.' },
+  researchSpeed: { label: 'Research speed', line: 'How fast every nation learns.' },
+  horrors: { label: 'Horrors', line: 'Now and then the dead rise, ghouls crawl out or a blight spreads.' },
 };
 
 export function defaultSettings(): WorldSettings {

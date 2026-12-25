@@ -372,6 +372,14 @@ async function startScreen() {
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   await page.goto(url);
+  // settings: the everyday choices first, the rest in a closed "Advanced"
+  await page.getByRole('button', { name: 'Settings' }).click();
+  const seen = async () => (await page.locator('.page label, .page [role=group]').evaluateAll((els) => els.filter((e) => e.checkVisibility()).map((e) => (e.getAttribute('aria-labelledby') ? document.getElementById(e.getAttribute('aria-labelledby')).textContent : e.textContent).trim())));
+  const everyday = await seen();
+  await page.getByText('Advanced').click();
+  const more = (await seen()).filter((x) => !everyday.includes(x)).map((x) => x.replace(/Auto.*/, ''));
+  check('settings: six everyday choices, four more under Advanced', everyday.length === 6 && JSON.stringify(more) === JSON.stringify(['Show frame rate', 'Graphics quality', 'Renderer', "This device's name on saves"]), `${everyday.join(', ')} / ${more.join(', ')}`);
+  await page.getByRole('button', { name: 'Back' }).click();
   await page.getByRole('button', { name: 'New world' }).click();
   const starts = page.getByTestId('starts');
   // the picture stands still: one map, and no newer one on its way
@@ -668,6 +676,7 @@ async function closeLayerChecks() {
   // the pixel checks below read the 2D canvas, which holds the whole picture only on the Canvas backend (WebKit's Auto
   // picks WebGL, where the ground is on the GL canvas beneath): this block pins the Renderer pref to Canvas
   await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByText('Advanced').click();
   await page.locator('#graphics-renderer').selectOption('canvas');
   await page.getByRole('button', { name: 'Back' }).click();
   const startWorld = async () => {
@@ -940,6 +949,7 @@ async function glReducedBody(browser, label) {
     return;
   }
   await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByText('Advanced').click();
   await page.locator('#graphics-renderer').selectOption('webgl');
   await page.getByRole('button', { name: 'Back' }).click();
   // the same start as the GL checks (era 6, a settled world): the default Realistic start is empty at year 0
@@ -974,6 +984,7 @@ async function frameReadoutCheck() {
     page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
     await page.goto(url);
     await page.getByRole('button', { name: 'Settings' }).click();
+    await page.getByText('Advanced').click();
     await page.getByLabel('Show frame rate').check();
     await page.getByRole('button', { name: 'Back' }).click();
     await makeWorld(page, { era: 6 });
@@ -1010,6 +1021,7 @@ async function glChecks() {
   await page.goto(url);
   const setRenderer = async (v) => {
     await page.getByRole('button', { name: 'Settings' }).click();
+    await page.getByText('Advanced').click();
     await page.locator('#graphics-renderer').selectOption(v);
     await page.getByRole('button', { name: 'Back' }).click();
   };

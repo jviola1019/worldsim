@@ -63,6 +63,7 @@ async function run(label, ctxOpts) {
   await page.goto(url);
   await audit(page, `${label}: title`);
   await page.getByText('Settings').first().click();
+  await page.getByText('Advanced').click();
   await audit(page, `${label}: settings`);
   await page.goto(url);
   const load = page.getByText('Load world');

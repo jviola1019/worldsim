@@ -693,7 +693,7 @@ export const POWERS: PowerDef[] = [
   {
     id: 'war', cat: 'war', label: 'Declare war', icon: 'ico.war', kind: 'tap', destructive: true, desc: 'This nation declares war on the selected (or nearest) nation.',
     apply: (sim, x, y, _r, ctx) => {
-      if (!sim.w.laws.warfare) return 'Warfare is disabled in World laws';
+      if (!sim.w.laws.warfare) return 'Switch "War" on in World laws';
       const civ = civAt(sim, x, y);
       if (!civ) return 'Tap a nation';
       const other = targetCiv(sim, civ, ctx);

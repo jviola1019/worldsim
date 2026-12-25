@@ -35,6 +35,28 @@ export function Sprite({ id, scale = 3, color }: { id: string; scale?: number; c
   return <img class="px" src={c.toDataURL()} width={c.width} height={c.height} alt="" />;
 }
 
+/** A row of a few exclusive choices, all visible. */
+export function Seg<T extends string | number>({ label, value, of, onPick }: { label: string; value: T; of: [T, string][]; onPick: (v: T) => void }) {
+  const id = `opt-${label.toLowerCase()}`;
+  return (
+    <div class="opt">
+      <span id={id}>{label}</span>
+      <div class="steps" role="group" aria-labelledby={id}>
+        {of.map(([v, name]) => <button key={v} aria-pressed={v === value} onClick={() => onPick(v)}>{name}</button>)}
+      </div>
+    </div>
+  );
+}
+
+export function Switch({ label, on, set }: { label: string; on: boolean; set: (on: boolean) => void }) {
+  return (
+    <label class="opt switch">
+      {label}
+      <input type="checkbox" role="switch" checked={on} onChange={(e) => set((e.target as HTMLInputElement).checked)} />
+    </label>
+  );
+}
+
 export const fmt = (n: number, d = 1) => formatNumber(n, d);
 export const pct = (x: number) => `${Math.round(x * 100)}%`;
 

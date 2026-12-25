@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks';
 import { currentDevice, setDeviceName, DEVICE_NAME_MAX } from '../../persistence/device';
 import { QUALITY_PREFS, type QualityPref } from '../../rendering/quality';
 import { HAND_COLOURS, handSpriteId, type HandColour } from '../../rendering/art/hand';
-import { Sprite } from '../shared';
+import { Seg, Sprite, Switch } from '../shared';
 import { RENDERER_PREFS, type RendererPref } from '../../rendering/gl/pick';
 
 export interface Prefs {
@@ -82,10 +82,11 @@ export function SettingsScreen({ back, prefs, setPrefs }: { back: () => void; pr
           <h1>Settings</h1>
         </div>
         <section class="fieldset">
-          <label class="toggle">
-            Sound effects
-            <input type="checkbox" checked={prefs.sound} onChange={(e) => update({ sound: (e.target as HTMLInputElement).checked })} />
-          </label>
+          <Switch label="Sound" on={prefs.sound} set={(sound) => update({ sound })} />
+          <Switch label="Headlines for big events" on={prefs.newspaper} set={(newspaper) => update({ newspaper })} />
+          <Switch label="Names on the map" on={prefs.labels} set={(labels) => update({ labels })} />
+          <Switch label="Reduce motion" on={prefs.reduceMotion} set={(reduceMotion) => update({ reduceMotion })} />
+          <Seg label="Autosave" value={prefs.autosaveMinutes} of={AUTOSAVE_CHOICES.map((m) => [m, m === 0 ? 'Off' : `${m} min`] as [number, string])} onPick={(autosaveMinutes) => update({ autosaveMinutes })} />
           <div class="field">
             <span id="hand-colour">Your hand</span>
             <div class="hand-colours" role="group" aria-labelledby="hand-colour">
@@ -96,19 +97,12 @@ export function SettingsScreen({ back, prefs, setPrefs }: { back: () => void; pr
               ))}
             </div>
           </div>
-          <label class="toggle">
-            Settlement & nation names on the map
-            <input type="checkbox" checked={prefs.labels} onChange={(e) => update({ labels: (e.target as HTMLInputElement).checked })} />
-          </label>
-          <label class="toggle">
-            Reduce motion
-            <input type="checkbox" checked={prefs.reduceMotion} onChange={(e) => update({ reduceMotion: (e.target as HTMLInputElement).checked })} />
-          </label>
-          <label class="toggle">
-            Show frame rate
-            <input type="checkbox" checked={prefs.showFps} onChange={(e) => update({ showFps: (e.target as HTMLInputElement).checked })} />
-          </label>
-          <div class="field">
+          <button class="btn small" onClick={() => update({ tutorialSeen: false })}>Show the introduction again</button>
+        </section>
+        <details class="more" data-testid="advanced">
+          <summary>Advanced</summary>
+          <Switch label="Show frame rate" on={prefs.showFps} set={(showFps) => update({ showFps })} />
+          <div class="opt">
             <label for="graphics-quality">Graphics quality</label>
             <select id="graphics-quality" value={prefs.quality} onChange={(e) => update({ quality: (e.target as HTMLSelectElement).value as QualityPref })}>
               <option value="auto">Auto</option>
@@ -116,7 +110,7 @@ export function SettingsScreen({ back, prefs, setPrefs }: { back: () => void; pr
               <option value="low">Low</option>
             </select>
           </div>
-          <div class="field">
+          <div class="opt">
             <label for="graphics-renderer">Renderer</label>
             <select id="graphics-renderer" value={prefs.renderer} onChange={(e) => update({ renderer: (e.target as HTMLSelectElement).value as RendererPref })}>
               <option value="auto">Auto</option>
@@ -124,23 +118,8 @@ export function SettingsScreen({ back, prefs, setPrefs }: { back: () => void; pr
               <option value="canvas">Canvas</option>
             </select>
           </div>
-          <label class="toggle">
-            Headlines for major events
-            <input type="checkbox" checked={prefs.newspaper} onChange={(e) => update({ newspaper: (e.target as HTMLInputElement).checked })} />
-          </label>
-          <div class="field">
-            <label>Autosave every</label>
-            <div class="seg">
-              {AUTOSAVE_CHOICES.map((m) => (
-                <button key={m} aria-pressed={prefs.autosaveMinutes === m} onClick={() => update({ autosaveMinutes: m })}>
-                  {m === 0 ? 'Off' : `${m} min`}
-                </button>
-              ))}
-            </div>
-          </div>
-          <button class="btn small" onClick={() => update({ tutorialSeen: false })}>Show the introduction again</button>
-        </section>
-        <DeviceName />
+          <DeviceName />
+        </details>
         <p class="footnote">EPOCH stores worlds in this browser only. Each save notes the device it was made on. Use “Export” in the game menu to move a world to another device.</p>
       </div>
     </main>
@@ -151,11 +130,9 @@ export function SettingsScreen({ back, prefs, setPrefs }: { back: () => void; pr
 function DeviceName() {
   const [name, setName] = useState(currentDevice().name);
   return (
-    <section class="fieldset">
-      <div class="field">
-        <label for="device-name">This device's name on saves</label>
-        <input id="device-name" class="text" type="text" maxLength={DEVICE_NAME_MAX} value={name} onChange={(e) => setName(setDeviceName((e.target as HTMLInputElement).value).name)} />
-      </div>
-    </section>
+    <div class="opt">
+      <label for="device-name">This device's name on saves</label>
+      <input id="device-name" type="text" maxLength={DEVICE_NAME_MAX} value={name} onChange={(e) => setName(setDeviceName((e.target as HTMLInputElement).value).name)} />
+    </div>
   );
 }

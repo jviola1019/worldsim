@@ -2,9 +2,9 @@
  "generated": "2026-12-25",
  "totals": {
   "srcFiles": 215,
-  "srcLines": 52958,
-  "testFiles": 176,
-  "testCases": 1473
+  "srcLines": 52919,
+  "testFiles": 177,
+  "testCases": 1475
  },
  "folders": [
   {
@@ -28,11 +28,11 @@
   {
    "name": "ui",
    "files": 32,
-   "lines": 3646,
+   "lines": 3606,
    "deps": {
     "sim": 42,
     "persistence": 7,
-    "config": 8,
+    "config": 7,
     "core": 3,
     "powers": 7,
     "population": 6,
@@ -252,7 +252,7 @@
   {
    "name": "config",
    "files": 3,
-   "lines": 804,
+   "lines": 805,
    "deps": {
     "sim": 1,
     "world": 4,
@@ -416,7 +416,7 @@
   {
    "path": "src/config/laws.ts",
    "folder": "config",
-   "lines": 255,
+   "lines": 256,
    "about": ""
   },
   {
@@ -1508,7 +1508,7 @@
   {
    "path": "src/ui/panels/LawsPanel.tsx",
    "folder": "ui",
-   "lines": 66,
+   "lines": 47,
    "about": ""
   },
   {
@@ -1544,13 +1544,13 @@
   {
    "path": "src/ui/screens/NewWorldScreen.tsx",
    "folder": "ui",
-   "lines": 183,
+   "lines": 162,
    "about": "New world (simple start, 2026-12-24): the picture of the world first, three starts, one time slider and one closed \"More options\"."
   },
   {
    "path": "src/ui/screens/SettingsScreen.tsx",
    "folder": "ui",
-   "lines": 162,
+   "lines": 139,
    "about": ""
   },
   {
@@ -1562,13 +1562,13 @@
   {
    "path": "src/ui/screens/WorldPreview.tsx",
    "folder": "ui",
-   "lines": 49,
+   "lines": 50,
    "about": "The picture on top of the New World screen: the real map of the world you will get."
   },
   {
    "path": "src/ui/shared.tsx",
    "folder": "ui",
-   "lines": 63,
+   "lines": 85,
    "about": ""
   },
   {
@@ -2449,6 +2449,11 @@
    "about": "Round 11 (building condition): the inspector's Condition and Rushed rows, and the feed's condition posts."
   },
   {
+   "path": "tests/ui/laws.test.ts",
+   "cases": 2,
+   "about": "World laws: every law says in one short line what it does, and no control changes the shared balance numbers."
+  },
+  {
    "path": "tests/ui/mediumTheme.test.ts",
    "cases": 3,
    "about": "Round 10: each news medium themes the whole feed panel."
@@ -2787,7 +2792,7 @@
   },
   {
    "path": "benchmarks/gl-diff.mjs",
-   "lines": 273,
+   "lines": 274,
    "about": "Pixel diff, Canvas against WebGL: the same save, the same camera, the same renderer clock, at far (2 px a tile), mid (8) and close (24), and with the aurora on (a Solar storm: the world aurora)."
   },
   {

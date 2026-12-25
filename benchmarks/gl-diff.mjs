@@ -78,6 +78,7 @@ async function zoomTo(page, goal) {
 
 async function setRenderer(page, value) {
   await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByText('Advanced').click();
   await page.locator('#graphics-renderer').selectOption(value);
   await page.getByRole('button', { name: 'Back' }).click();
 }

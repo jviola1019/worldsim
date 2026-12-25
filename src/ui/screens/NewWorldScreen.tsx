@@ -11,7 +11,7 @@ import { handSpriteId } from '../../rendering/art/hand';
 import { SCENARIOS, type Scenario } from '../../scenarios/scenarios';
 import { ERA_NAMES } from '../../technology/techData';
 import { MAP_SHAPES, mapShape, SHAPE_FAMILY_LABELS, type MapShape, type MapShapeFamily } from '../../world/mapShapes';
-import { Walker } from '../shared';
+import { Seg, Switch, Walker } from '../shared';
 import type { MadeMap } from '../worldFactory';
 import { ConfirmEra } from './ConfirmEra';
 import { loadPrefs } from './SettingsScreen';
@@ -29,27 +29,6 @@ const TOOL_OF_TIER = ['spear', 'hoe', 'bag', 'hoe', 'book', 'hammer', 'bag', 'ta
 const walkerOf = (era: number) => `p.ma321h.${eraToTier(era)}.${TOOL_OF_TIER[eraToTier(era)]}`;
 
 const FAMILIES = Object.keys(SHAPE_FAMILY_LABELS) as MapShapeFamily[];
-
-function Seg<T extends string | number>({ label, value, of, onPick }: { label: string; value: T; of: [T, string][]; onPick: (v: T) => void }) {
-  const id = `opt-${label.toLowerCase()}`;
-  return (
-    <div class="opt">
-      <span id={id}>{label}</span>
-      <div class="steps" role="group" aria-labelledby={id}>
-        {of.map(([v, name]) => <button key={v} aria-pressed={v === value} onClick={() => onPick(v)}>{name}</button>)}
-      </div>
-    </div>
-  );
-}
-
-function Switch({ label, on, set }: { label: string; on: boolean; set: (on: boolean) => void }) {
-  return (
-    <label class="opt switch">
-      {label}
-      <input type="checkbox" role="switch" checked={on} onChange={(e) => set((e.target as HTMLInputElement).checked)} />
-    </label>
-  );
-}
 
 function MoreOptions({ o, set }: { o: Options; set: (p: Partial<Options>) => void }) {
   const shown = visibleOptions(o);
