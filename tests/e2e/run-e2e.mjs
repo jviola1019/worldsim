@@ -231,11 +231,11 @@ async function run(label, ctxOpts) {
   }
   // wait for its end, up to 10 s: a frame advances an effect 0.1 s at most, so a loaded machine plays it slowly (WebKit, 2026-12-23)
   let fxLater = fxNow;
-  for (let k = 0; k < 50 && fxLater.includes('fx.quake'); k++) {
+  for (let k = 0; k < 50 && fxLater.includes('dis.quake'); k++) {
     await page.waitForTimeout(200);
     fxLater = (await page.locator('canvas.canvas:not(.gl)').getAttribute('data-fx')) ?? '';
   }
-  check(`${label}: an earthquake shows its effect and ring, then it ends`, fxNow.includes('fx.quake') && !fxLater.includes('fx.quake'), `now "${fxNow}", later "${fxLater}"`);
+  check(`${label}: an earthquake shows its effect and ring, then it ends`, fxNow.includes('dis.quake') && !fxLater.includes('dis.quake'), `now "${fxNow}", later "${fxLater}"`);
   if (reduced) check(`${label}: under Reduce motion the effect is a still marker`, changes <= 1, `${changes} of 3 samples changed`);
   else check(`${label}: the effect animates`, changes >= 2, `${changes} of 3 samples changed (last: ${prev})`);
   await page.getByLabel('Stop using this power').click().catch(() => {}); // cleanup: the sheet or power may already be closed, and no later check depends on it
@@ -541,8 +541,8 @@ async function diseaseAndEruption(page, label, reduced) {
   const fxE = await attr('data-fx');
   const samples = [];
   for (let k = 0; k < 5; k++) { samples.push(await attr('data-fx-motion')); await page.waitForTimeout(300); }
-  const frames = new Set(samples.map((x) => (x.match(/f(\d+);/) ?? [])[1]));
-  check(`${label}: an eruption plays the ash column (not the generic explosion)`, fxE.includes('fx.eruption') && !fxE.includes('fx.explosion'), `fx "${fxE}"`);
+  const frames = new Set(samples.map((x) => (x.match(/p(\d+);/) ?? [])[1]));
+  check(`${label}: an eruption plays the ash column (not the generic explosion)`, fxE.includes('dis.eruption') && !fxE.includes('fx.explosion'), `fx "${fxE}"`);
   if (reduced) check(`${label}: under Reduce motion the eruption is one still`, still(samples), samples.join(' / '));
   else check(`${label}: the eruption animates (5 samples)`, new Set(samples).size >= 4 && frames.size >= 2, samples.join(' / '));
   await page.getByLabel('Stop using this power').click().catch(() => {}); // cleanup: the sheet or power may already be closed, and no later check depends on it

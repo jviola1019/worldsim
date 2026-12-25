@@ -15,6 +15,8 @@ export type { FxSpec };
 export type FxEntry = FxSpec | { none: string };
 
 const fx = (kind: string, dur: number, o: Partial<FxSpec> = {}): FxSpec => ({ kind: 'fx.' + kind, dur, ...o });
+/** A painted disaster (rendering/disasters/): drawn at its real radius, with its name over it for the first seconds. */
+const dis = (kind: string, dur: number, label?: string, o: Partial<FxSpec> = {}): FxSpec => ({ kind: 'dis.' + kind, dur, area: true, label, ...o });
 const none = (reason: string): FxEntry => ({ none: reason });
 export const isSpec = (e: FxEntry | undefined): e is FxSpec => !!e && 'kind' in e;
 
@@ -22,18 +24,21 @@ export const isSpec = (e: FxEntry | undefined): e is FxSpec => !!e && 'kind' in 
 
 /** Disasters draw themselves with their real radius (natural ones and the god powers alike). */
 export const DISASTER_FX: Record<string, FxSpec> = {
-  earthquake: fx('quake', 3, { area: true }),
-  // round 10 second addendum (Task 7): an eruption, a rain squall, a hurricane, a heat-cracked drought, a snow squall
-  volcano: fx('eruption', 4.5, { area: true, then: fx('smoke_dark', 2.5) }),
-  flood: fx('flood', 3, { area: true }),
-  tsunami: fx('wave', 2, { area: true, then: fx('flood', 2) }),
-  storm: fx('squall', 3, { area: true }),
-  hurricane: fx('hurricane', 4, { area: true }),
-  meteor: fx('meteor', 0.8, { then: fx('explosion', 1.2, { area: true, then: fx('smoke', 2) }) }),
-  // a stony meteoroid that bursts in the air: a fireball and shock ring in the sky, then smoke (no ground blast)
-  airburst: fx('meteor', 0.6, { then: fx('airburst', 2, { area: true, flash: 'white', then: fx('smoke', 2) }) }),
-  drought: fx('heat', 3, { area: true }),
-  blizzard: fx('blizzard', 3, { area: true }),
+  earthquake: dis('quake', 5, 'Earthquake'),
+  volcano: dis('eruption', 8, 'Eruption'),
+  great_eruption: dis('eruption', 9, 'Great eruption'),
+  supervolcano: dis('eruption', 10, 'Supervolcano'),
+  flood: dis('flood', 7, 'Flood'),
+  tsunami: dis('tsunami', 6, 'Tsunami'),
+  storm: dis('storm', 6, 'Storm'),
+  hurricane: dis('hurricane', 8, 'Hurricane'),
+  meteor: dis('impact', 4.5, 'Meteor'),
+  asteroid: dis('impact', 6, 'Asteroid', { flash: 'white' }),
+  // a stony meteoroid that bursts in the air: a fireball and its shock ring, no crater
+  airburst: dis('airburst', 4, 'Airburst', { flash: 'white' }),
+  drought: dis('drought', 6, 'Drought'),
+  blizzard: dis('blizzard', 6, 'Blizzard'),
+  gamma: dis('gamma', 5, 'Gamma-ray burst', { flash: 'white' }),
   lightning: fx('lightning', 0.6),
   fire: fx('fire_big', 2),
   plague: fx('pall', 3, { area: true }),
@@ -51,9 +56,12 @@ export const CYCLONE_SEA_TEMP = 26.5;
 
 /**
  * The effect a disaster plays. A storm of radius HURRICANE_RADIUS or more, over the sea or on the coast, where the water is warm enough
- * for a tropical cyclone (CYCLONE_SEA_TEMP), is a hurricane; any other storm is a rain squall. Reads the map only.
+ * for a tropical cyclone (CYCLONE_SEA_TEMP), is a hurricane; any other storm is a thunderstorm. A strike stronger than the
+ * plain disaster (`severity` above 1, set by catastrophes.ts) has its own name. Reads the map only.
  */
-export function disasterFx(sim: Sim, kind: string, x: number, y: number, r: number): FxSpec {
+export function disasterFx(sim: Sim, kind: string, x: number, y: number, r: number, severity = 1): FxSpec {
+  if (severity > 1 && kind === 'meteor') return DISASTER_FX.asteroid;
+  if (severity > 1 && kind === 'volcano') return severity > 2 ? DISASTER_FX.supervolcano : DISASTER_FX.great_eruption;
   if (kind === 'storm' && r >= HURRICANE_RADIUS) {
     const m = sim.w.map;
     const i = m.inBounds(x, y) ? m.idx(x, y) : -1;
@@ -70,7 +78,7 @@ export const STATE_FX = {
   horrorAttack: fx('fire', 1, { cap: 2 }),
   monsterAttack: fx('fire', 2, { cap: 2 }),
   gooSpread: fx('anomaly', 2, { cap: 2 }),
-  nuclearBlast: fx('nuke', 4, { area: true, radius: 5, flash: 'white', then: fx('radiation', 3) }),
+  nuclearBlast: dis('nuke', 6, 'Nuclear blast', { radius: 5, flash: 'white' }),
   orbitalStrike: fx('alien_beam', 1, { then: fx('explosion', 1.2) }),
   /** A world pandemic closing: the pall on each town it reached (the origin's pall comes with the event). */
   pandemicTown: fx('pall', 3, { cap: 1 }),
@@ -94,7 +102,7 @@ export const FX_BY_POWER: Record<string, FxEntry> = {
   res_remove: BRUSH_TERRAIN,
   // nature
   trees: fx('sparkle', 0.6, { cap: 1 }), clear: BRUSH_TERRAIN,
-  rain: fx('rain', 2.5, { area: true, radius: 4 }),
+  rain: dis('rain', 5, undefined, { radius: 4 }),
   ...Object.fromEntries(ANIMALS.map((a) => ['animal_' + a, fx('hand', 1.4, { cap: 3, sprite: 'ani.' + a })])),
   monster: fx('smoke_dark', 1, { then: fx('skull', 1.5) }),
   // civilizations
@@ -129,18 +137,17 @@ export const FX_BY_POWER: Record<string, FxEntry> = {
   // future
   nuke: none('drawn by each nuclear blast (state effect) at the struck city'),
   nuclear_war: none('drawn by each nuclear blast (state effect) at the struck cities'),
-  asteroid: fx('meteor', 0.8, { flash: 'white', then: fx('explosion', 1.5, { area: true, radius: 6, then: fx('smoke_dark', 3) }) }),
-  supervolcano: fx('eruption', 4.5, { area: true, radius: 8, then: fx('smoke_dark', 3) }),
+  asteroid: none(BY_DISASTER), supervolcano: none(BY_DISASTER),
   superflare: fx('star', 2, { area: true, radius: 6, flash: 'white' }),
-  gamma_burst: fx('star', 2, { area: true, radius: 8, flash: 'white' }),
+  gamma_burst: none(BY_DISASTER),
   engineered_plague: fx('plague', 2, { area: true, radius: 3, then: fx('skull', 1.5) }),
   infertility_plague: fx('plague', 2.5, { area: true, radius: 3 }),
   ai_uprising: fx('emp', 1.5, { area: true, radius: 3, then: fx('anomaly', 2) }),
   grey_goo: fx('anomaly', 3, { area: true, radius: 3 }),
   emp: fx('emp', 2, { area: true, radius: 5, flash: 'white', then: fx('aurora', 8, { world: true }) }), // a geomagnetic storm: auroras follow
   alien: fx('ufo', 3, { then: fx('alien_beam', 2.5) }),
-  climate_warm: fx('steam', 2, { area: true, radius: 5 }),
-  climate_cool: fx('snow', 2, { area: true, radius: 5 }),
+  climate_warm: dis('warm', 4, undefined, { radius: 5 }),
+  climate_cool: dis('cool', 4, undefined, { radius: 5 }),
   ai_awaken: fx('anomaly', 3),
 };
 
@@ -157,7 +164,6 @@ const NO_PLACE = 'no place: shown in the news feed';
 export const FX_BY_EVENT: Record<string, FxEntry> = {
   ai_incident: fx('anomaly', 2), ai_launched: fx('star', 2), ai_takeover: fx('emp', 1.5, { area: true, radius: 3, then: fx('anomaly', 2) }),
   alliance_broken: none(NO_PLACE), assimilation: none('gradual process'),
-  asteroid: fx('meteor', 0.8, { flash: 'white', then: fx('explosion', 1.5, { area: true, radius: 6, then: fx('smoke_dark', 3) }) }),
   battle: fx('clash', 1.2, { then: fx('smoke', 1.5) }), bioweapon: fx('plague', 2, { then: fx('skull', 1.5) }),
   bombing: fx('explosion', 1.2, { then: fx('smoke', 1.5) }), chemical_attack: fx('plague', 2, { area: true, radius: 2 }),
   chemical_ban: none('a law: shown in the news feed'), civ_fell: fx('skull', 2), civ_founded: fx('flag', 2, { then: fx('sparkle', 1) }),
@@ -165,20 +171,20 @@ export const FX_BY_EVENT: Record<string, FxEntry> = {
   building_collapse: fx('smoke_dark', 1.2, { area: true, radius: 2 }), rush_start: none('a building programme: shown in the news feed'), rush_end: none('a building programme: shown in the news feed'),
   colony_independence: fx('flag', 2), construction: none(FREQUENT), coup: fx('clash', 1.5),
   culture_blend: fx('ring', 1.5, { area: true, radius: 2 }), culture_diverged: fx('ring', 1.5, { area: true, radius: 2 }),
-  cyberattack: fx('emp', 1.5), debt_crisis: none(NO_PLACE), demographic_collapse: none('gradual process'),
+  cyberattack: fx('emp', 1.5), debt_crisis: none(NO_PLACE), demographic_absorption: none('gradual process'), demographic_collapse: none('gradual process'),
   deposit_exhausted: fx('dust', 1.5), disaster: none(BY_DISASTER), dispersal: fx('dust', 1.5), domestication: fx('sparkle', 1.5),
-  election: none(FREQUENT), emp_strike: fx('emp', 2, { area: true, radius: 4, flash: 'white' }), epidemic: fx('pall', 3, { area: true, radius: 2 }),
+  election: none(FREQUENT), engineered_outbreak: fx('pall', 2.5), emp_strike: fx('emp', 2, { area: true, radius: 4, flash: 'white' }), epidemic: fx('pall', 3, { area: true, radius: 2 }),
   ethos_change: none('national values: shown in the news feed'), exploration: fx('star', 1.5), famine: fx('skull', 2),
   federation: fx('flag', 1.5, { then: fx('ring', 1.5, { area: true, radius: 3 }) }), financial_crisis: none(NO_PLACE), first_contact: fx('ring', 1.5, { area: true, radius: 2 }),
-  gamma_ray_burst: fx('star', 2, { flash: 'white' }), generated_start: none('world setup'),
+  gamma_ray_burst: none(BY_DISASTER), generated_start: none('world setup'),
   geomagnetic_storm: fx('aurora', 10, { world: true }), superflare: fx('aurora', 10, { world: true, flash: 'white' }),
   god_alien: none(BY_POWER), god_culture: none(BY_POWER), god_horror: none(BY_POWER), god_nuke: none(BY_POWER), god_people: none(BY_POWER),
   god_plague: none(BY_POWER), god_rain: none(BY_POWER), god_solar: none(BY_POWER),
   goo_contained: fx('heal', 1.5), government_change: fx('banner', 1.5), grey_goo: fx('anomaly', 3, { area: true, radius: 3 }),
   'horror_*': fx('skull', 1.5, { then: fx('plague', 1.5) }), horror_contained: fx('heal', 1.5),
-  impact: fx('meteor', 0.8, { then: fx('explosion', 1.2, { area: true, radius: 4, then: fx('smoke', 2) }) }),
+  asteroid: none(BY_DISASTER), great_eruption: none(BY_DISASTER), supervolcano: none(BY_DISASTER), impact: none(BY_DISASTER),
   independence: fx('flag', 2), infertility_outbreak: fx('pall', 2.5), leader: none(FREQUENT), leapfrog: fx('book', 1.5),
-  league_founded: fx('coin', 1.5), mission_start: none('a national plan: shown in the news feed'), module: fx('steam', 1.5),
+  league_founded: fx('coin', 1.5), mission_start: none('a national plan: shown in the news feed'), mission_success: fx('flag', 2), mission_failed: none('a national plan: shown in the news feed'), module: fx('steam', 1.5),
   monster_attack: fx('skull', 1.5), monster_slain: fx('star', 1.5), notable_death: none(FREQUENT), nuclear_state: fx('radiation', 2),
   nuclear_strike: none('drawn by each nuclear blast (state effect) at the struck city'), online_protest: none('online: no place'),
   orbital_strike: none('drawn by the strike itself (state effect)'), org_founded: none('an international body: no place'), org_join: none('an international body: no place'),
@@ -191,7 +197,7 @@ export const FX_BY_EVENT: Record<string, FxEntry> = {
   settlement_founded: fx('banner', 1.5), settlement_lost: fx('smoke_dark', 2), settlement_transfer: fx('flag', 1.5), siege: fx('smoke', 1.5),
   'space_*': fx('steam', 2), species_extinct: fx('skull', 1.5), sports_champion: fx('firework', 2), sports_cup: fx('firework', 2),
   state_religion: fx('star', 1.5), subspecies: fx('sparkle', 1.5), succession_crisis: none('court politics: shown in the news feed'),
-  tech_lead: none(FREQUENT), tech_lost: fx('smoke', 1.5), trade_disrupted: none('route-level change: shown on the trade overlay'),
+  tech: none(FREQUENT), tech_first: fx('book', 1.5), tech_lead: none(FREQUENT), tech_lost: fx('smoke', 1.5), trade_disrupted: none('route-level change: shown on the trade overlay'),
   trade_route: fx('coin', 1.5), 'treaty_*': fx('ring', 1.5, { area: true, radius: 2 }), treaty_arms_control: fx('ring', 1.5, { area: true, radius: 2 }),
   ultimatum: none('a diplomatic note: no place'), union: fx('flag', 1.5, { then: fx('ring', 1.5, { area: true, radius: 3 }) }),
   uprising_crushed: fx('fire', 1.2, { then: fx('smoke', 1.5) }), war_declared: fx('banner', 1.2, { then: fx('clash', 1.2) }), war_joined: fx('banner', 1.5),
@@ -201,7 +207,8 @@ export const FX_BY_EVENT: Record<string, FxEntry> = {
 
 /** Effect sprites no concept uses, with the reason (the coverage test checks this list). */
 export const UNUSED_SPRITES: Record<string, string> = {
-  'fx.tornado': 'kept for tornado events (none yet): storms show the rain squall, large coastal ones the hurricane',
+  'fx.rain': 'the weather itself: the traffic layer draws it over wet land',
+  'fx.snow': 'the weather itself: the traffic layer draws it over cold land',
   'fx.sick': 'drawn by the renderer on every town with more than 1% infected (sickMarker), not by a concept',
 };
 
@@ -222,12 +229,12 @@ function nearby(sim: Sim, kind: string, x: number, y: number): number {
 }
 
 /** Push one spec at (x, y). `r` is the power or disaster radius for area rings. Throttled per place. */
-export function emitFx(sim: Sim, spec: FxSpec, x: number, y: number, r = 0, placed?: VisualFx['placed']): void {
+export function emitFx(sim: Sim, spec: FxSpec, x: number, y: number, r = 0, more?: Pick<VisualFx, 'placed' | 'tiles' | 'path'>): void {
   // inside a power that draws its own effect, the systems it sets off stay quiet (one tap, one effect)
   if ((sim.cache.fxPower as PowerScope | undefined)?.own) return;
   if (x >= 0 && nearby(sim, spec.kind, x, y) >= (spec.cap ?? 3)) return;
   const ring = spec.area ? Math.max(1, spec.radius ?? r) : 0;
-  addFx(sim, spec.kind, x, y, spec.dur, r || undefined, { ring: ring || undefined, then: spec.then, flash: spec.flash, sprite: spec.sprite, placed });
+  addFx(sim, spec.kind, x, y, spec.dur, r || undefined, { ring: ring || undefined, then: spec.then, flash: spec.flash, sprite: spec.sprite, label: spec.label, ...more });
 }
 
 interface PowerScope { placed: { x: number; y: number } | null; own: boolean }
@@ -250,7 +257,7 @@ export function withPowerFx<T>(sim: Sim, id: string, x: number, y: number, r: nu
   }
   if (applied(res)) {
     const e = FX_BY_POWER[id];
-    if (isSpec(e)) emitFx(sim, e, scope.placed?.x ?? x, scope.placed?.y ?? y, r, e.kind === 'fx.hand' ? { person: [person + 1, sim.w.ids.person ?? 0], herd: [herd + 1, sim.w.ids.herd ?? 0] } : undefined);
+    if (isSpec(e)) emitFx(sim, e, scope.placed?.x ?? x, scope.placed?.y ?? y, r, e.kind === 'fx.hand' ? { placed: { person: [person + 1, sim.w.ids.person ?? 0], herd: [herd + 1, sim.w.ids.herd ?? 0] } } : undefined);
   }
   return res;
 }

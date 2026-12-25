@@ -3,7 +3,7 @@
  *
  * Most effects play their frames once over their life (a blast, a wave). Weather and sickness loop while they
  * last (rain falls, a hurricane turns, a pall drifts). Under Reduce motion every effect shows one still frame:
- * the new ones pick the frame that reads best (the full ash column, the rain without the lightning flash).
+ * the listed ones pick the frame that reads best. (The painted disasters move and hold still in rendering/disasters/.)
  * Presentation only: nothing here touches the world or its random numbers.
  */
 import type { Settlement } from '../sim/types';
@@ -12,25 +12,19 @@ import { infectedShare } from '../population/disease';
 /** Effects that loop while they last, with their frame rate. */
 export const LOOP_FPS: Record<string, number> = {
   'fx.fire': 8, 'fx.clash': 8,
-  'fx.squall': 6, 'fx.hurricane': 5, 'fx.blizzard': 6, 'fx.heat': 4, 'fx.pall': 3, 'fx.aurora': 3,
+  'fx.pall': 3, 'fx.aurora': 3,
 };
 
 /** The still frame shown under Reduce motion (effects not listed show their middle frame). */
 export const STILL_FRAME: Record<string, number> = {
-  'fx.squall': 1, // rain falling, no lightning (a flash is not a still)
-  'fx.hurricane': 0,
-  'fx.eruption': 2, // the full ash column with lava at the vent
   'fx.pall': 0,
   'fx.aurora': 0,
-  'fx.airburst': 1, // the fireball inside its shock ring
   'fx.sick': 0,
-  'fx.heat': 0,
-  'fx.blizzard': 0,
 };
 
 /**
- * Reduce motion turns a sequence (meteor, then blast, then smoke) into one still. The still is the first step
- * that names its own still frame (the eruption's ash column, the airburst's fireball), else the last step.
+ * Reduce motion turns a sequence (an explosion, then smoke) into one still. The still is the first step
+ * that names its own still frame, else the last step.
  */
 export function stillKind(spec: { kind: string; then?: { kind: string; then?: unknown } }): string {
   let s: { kind: string; then?: unknown } | undefined = spec;

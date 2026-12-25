@@ -10,11 +10,10 @@ import { fxFrame, sickMarker, auroraAlpha, stillKind, pallShowsSymbol, STILL_FRA
 import { DISASTER_FX, FX_BY_EVENT, FX_BY_POWER, STATE_FX, UNUSED_SPRITES, isSpec, type FxEntry, type FxSpec } from '../../src/sim/conceptFx';
 import type { Settlement } from '../../src/sim/types';
 
-/** Every sprite this task adds, and every one it redraws. */
-const NEW = ['fx.squall', 'fx.hurricane', 'fx.eruption', 'fx.pall', 'fx.aurora', 'fx.airburst', 'fx.sick', 'fx.heat', 'fx.blizzard'];
+/** The sickness and northern-lights sprites (the big disasters are painted: disasterStage.test.ts). */
+const NEW = ['fx.pall', 'fx.aurora', 'fx.sick'];
 /** The effects among them (the sick-town marker is a one-frame badge the renderer pulses by opacity). */
 const EFFECTS = NEW.filter((k) => k !== 'fx.sick');
-const REDRAWN = ['fx.flood', 'fx.wave', 'fx.quake'];
 
 const used = (): Set<string> => {
   const out = new Set<string>();
@@ -26,9 +25,9 @@ const used = (): Set<string> => {
 const town = (i: number): Settlement => ({ epidemics: i > 0 ? [{ diseaseId: 1, s: 1 - i, i, r: 0, deaths: 0 }] : [] }) as unknown as Settlement;
 
 describe('Task 7 sprites', () => {
-  it('every new sprite exists and animates (more than one frame), and every redrawn one too', () => {
+  it('every new sprite exists and animates (more than one frame)', () => {
     expect(EFFECT_SPRITES['fx.sick']).toBeDefined();
-    for (const id of [...EFFECTS, ...REDRAWN]) {
+    for (const id of EFFECTS) {
       expect(EFFECT_SPRITES[id], id).toBeDefined();
       expect(EFFECT_SPRITES[id].frames.length, id).toBeGreaterThan(1);
     }
@@ -41,12 +40,6 @@ describe('Task 7 sprites', () => {
     const renderer = rendererSource();
     expect(renderer).toContain("'fx.sick'");
     expect(renderer).toContain('sickMarker(');
-  });
-
-  it('the drought and blizzard have their own sprites (the old ones were 2-6 px and could not be seen)', () => {
-    expect(DISASTER_FX.drought.kind).toBe('fx.heat');
-    expect(DISASTER_FX.blizzard.kind).toBe('fx.blizzard');
-    for (const id of ['fx.heat', 'fx.blizzard', 'fx.flood', 'fx.wave']) expect(EFFECT_SPRITES[id].w, id).toBeGreaterThanOrEqual(12);
   });
 });
 
@@ -92,10 +85,8 @@ describe('Reduce motion: each new effect returns its still frame', () => {
     }
   });
 
-  it('a sequence collapses to its characteristic still: the eruption and the airburst, not the smoke after them', () => {
-    expect(stillKind(DISASTER_FX.volcano)).toBe('fx.eruption');
-    expect(stillKind(DISASTER_FX.airburst)).toBe('fx.airburst');
-    expect(stillKind(DISASTER_FX.meteor)).toBe('fx.smoke'); // older sequences keep their final still
+  it('a sequence collapses to its last step', () => {
+    expect(stillKind(FX_BY_POWER.destroy_city as FxSpec)).toBe('fx.smoke_dark');
   });
 
   it('the aurora fades in and out, and holds one alpha under Reduce motion', () => {

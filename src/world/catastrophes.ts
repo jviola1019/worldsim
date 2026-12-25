@@ -24,6 +24,7 @@ import { Good } from './resources';
 import { HAZARD } from './tilemap';
 import { T } from './terrain';
 import { triggerDisaster } from './environment';
+import { DISASTER_FX, emitFx } from '../sim/conceptFx';
 import { removePeople } from '../population/demography';
 import { flow } from '../population/ledger';
 import { logEvent } from '../history/events';
@@ -187,6 +188,7 @@ export function gammaRayBurst(sim: Sim): void {
   w.climate.aerosol += 2; // nitrogen oxides dim the sun
   e.coolingSource = 'cosmic';
   logCatastrophe(sim, 'gamma_ray_burst', -1, -1);
+  emitFx(sim, DISASTER_FX.gamma, Math.round(half * (left ? 0.5 : 1.5)), w.map.h >> 1, half / 2);
   logEvent(sim, {
     type: 'gamma_ray_burst', cat: 'disaster', title: 'A gamma-ray burst from a dying star swept the world and stripped away the ozone layer',
     text: `About ${Math.round(dead).toLocaleString('en-US')} died of radiation.`, importance: 5,

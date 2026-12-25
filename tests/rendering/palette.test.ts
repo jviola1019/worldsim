@@ -54,7 +54,7 @@ import { ALL_SPRITES } from '../../src/rendering/art/index';
 import { rasterizeSprite } from '../../src/rendering/art/raster';
 import { createHash } from 'crypto';
 
-const MATERIALS: Material[] = ['grass', 'meadow', 'dryGrass', 'sand', 'stone', 'iron', 'rock', 'snow', 'timber', 'thatch', 'terracotta', 'slate', 'brick', 'concrete', 'glass', 'waterDeep', 'waterShallow', 'foam', 'ice', 'soil', 'ash', 'alien', 'crystal', 'corrupt', 'darkTimber', 'leaf', 'barn', 'tundra', 'jungle', 'forest', 'taiga', 'volcanic', 'savanna', 'alienMeadow', 'beach', 'ocean', 'lake'];
+const MATERIALS: Material[] = ['grass', 'meadow', 'dryGrass', 'sand', 'stone', 'iron', 'rock', 'snow', 'timber', 'thatch', 'terracotta', 'slate', 'brick', 'concrete', 'glass', 'waterDeep', 'waterShallow', 'foam', 'ice', 'soil', 'ash', 'alien', 'crystal', 'corrupt', 'darkTimber', 'leaf', 'barn', 'tundra', 'jungle', 'forest', 'taiga', 'volcanic', 'savanna', 'alienMeadow', 'beach', 'ocean', 'lake', 'floodwater'];
 const lin = (c: number) => (c /= 255) <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
 const lum = (hex: string) => { const [r, g, b] = hexToRgb(hex); return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b); };
 
@@ -105,34 +105,25 @@ describe('material ramps (style bible)', () => {
     // re-baseline fx sha256 (style pass layer 1, spec call 2): the palette retune recoloured the fx keys with the world.
     // Each hash is of rasterizeSprite(sprite).data at the layer-1 palette; the before/after sheet is docs/images/art/style/palette/.
     const base: Record<string, string> = {
-      'fx.airburst': '3142f877091507613390274e9492bcaec548861c377daa708ad003418256ec27',
       'fx.alien_beam': '5c93e89c7ac0096620d649b7ea4afa7da018102e5c292173454e5cabc93a6c9d',
       'fx.anomaly': '39ab59f422956e401ed32843c165a5869954280c14ec437d4dfd26660b4db0ea',
       'fx.aurora': '583f8bbf422dc3c172b52dcef919b0e24289112282921753a9d712a53fc42722',
       'fx.banner': '9589d0c50d12a06193cd1255f41c5e93c17581d106ffdc43ba7c3855febd5182',
-      'fx.blizzard': 'bd6f87421ba54dbd3ba2669ca2d822de872357e649fb2e6844bbd45eddfb64af',
       'fx.book': '9deefe5f249900941737ebb8041079ddde7a9f3057b055a03658e547cf424b1d',
       'fx.clash': '3b46c6bb91b7975c41eee492d3c743e564fc9eeabdc54e2936bbc9fc1730818c',
       'fx.coin': '3888dd09d1e2002e8b0dd03a487aaab55032bc62dc0cbf54d5941256c80e349e',
       'fx.dust': '75e5088adb16f7800511fa892c1f99d07d59d44414c3d402b5abf72101f60b37',
       'fx.emp': '7e9473f2467194e864c1244604486fa7e5d22992753a0e626bf5c643a7449d1a',
-      'fx.eruption': '3eb06d5718528b4cc1b2fdcd568d8060b9f54a4dbb897098cb01b8a4f384dc16',
       'fx.explosion': '8d315961c9aa1054aa951214890d998ff2410560355b1ddf60a1717171e05b67',
       'fx.fire': 'b378c469bd6a92ba603823f28c3739938fc741fd8f20129b7792408a56aeffa8',
       'fx.fire_big': 'ad039d43a5431da9895b0031056748d6eca6892ed509a15817633b214355aece',
       'fx.firework': '7682c0a111d39719222014e161c6e96bb55f68f7b2dec9f6985b8e3ac4af1e8e',
       'fx.flag': '468a387a0b7e761851ce2460345b5ad7b417fcce6b83dfb33b72f1cef54dc96c',
-      'fx.flood': 'f8da51746e12e9be8f74ee22c36957f6b7b768de21a1dacdcab4278bb9759f6e',
       'fx.foam': 'e2817ccbf7e1fba7b5c7dd59a0d01816428b7a43194956f9b68d0e55b5b1d0de',
       'fx.heal': '63031e96eb3e369419d314a39d37192a62ea87e53b8bde49fd79f0f282406e60',
-      'fx.heat': 'ac19f33909138c9587c4879f76bf1f3debea1b993ff05428603ff087c3df4dbd',
-      'fx.hurricane': '1adcc362326538a7a5ac87de0a5b914d88c3bef7b196b3b31324ccb6064b70c4',
       'fx.lightning': '7dedb8000aa12926cde6898074e65d9978cf2a007b2b94dd769c342b21cd69f4',
-      'fx.meteor': 'a422001c7b29db3bf5279cf1606f100ef5d36772ff37583822e7f9c60eb0e6bf',
-      'fx.nuke': '8d3ac836ffb1c8aa938ea29455d341b2d775dcd920c6cc002c9738d7578da034',
       'fx.pall': 'fd258a13efe7ffabd5c6a6ace8adc85f8d4cd81dfdb4227789e30e57dd72f467',
       'fx.plague': 'c9328fd4c331d70339a66e470a27800f38fe2e89fe4be68e5195f74b08dbd539',
-      'fx.quake': 'e5bca850a882dda9dd3122a286e0e5fbbe1b5828563c514eff19af2a57f5f3d6',
       'fx.radiation': 'ead66791de825221078aa617b056fa39d2c086ab47f437246452c918c60b3fb0',
       'fx.rain': 'd1b000b3caaf50bed31988b63dd17ce4e9638887735d36269114f1c59ca63003',
       'fx.ring': 'fa4e5b9ca4f1cd1539c2d8c74a947756a40cb991118dc485147ea4ba2e91d456',
@@ -143,12 +134,9 @@ describe('material ramps (style bible)', () => {
       'fx.snow': 'ba572898e2f64699c94fe94ecfb50caa6884665ae1f66a9e006138b5503c1abb',
       'fx.sparkle': '91671432f043e503db85154cab85b7385728a31eab5024c8b39b41e06d05aeaa',
       'fx.splash': '64550a0c5832fa6edf36f1358eb0b48eed3bc4974e2d116ff0ba25371a09fc7e',
-      'fx.squall': '92715e7069e585239e0018f85b86f103025599c1eb015518d02d0c0ff7c453b6',
       'fx.star': '47aa13e05afb9f066b9b27aee75cd3aadc735a1493ebf52a086a3acc88864171',
       'fx.steam': 'b3392f41830d6a21dd06019d037559c9de26b9a754570f7e1e5e3ec26c166e22',
-      'fx.tornado': '6e0c02950fd5e3bffed0e4b273f20c6c0c472573c09527f9d9f335cf0c560a94',
       'fx.ufo': '3a519026a604bd6d12c7aed68c7fc0016d3fc920f5c0d87ea2274caad127847e',
-      'fx.wave': '05b485a953f58117316fb8d2149a2b5360602406f33c665dc855902c2d4478ec',
     };
     const ids = Object.keys(ALL_SPRITES).filter((id) => id.startsWith('fx.') && !id.startsWith('fx.hand')); // the hand has its own tests (hand.test.ts)
     expect(ids.sort()).toEqual(Object.keys(base).sort());

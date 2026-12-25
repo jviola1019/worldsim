@@ -7,10 +7,12 @@ import type { Sim, VisualFx, FxSpec } from '../../sim/context';
 import type { Atlas } from '../atlas';
 import { TILE } from '../camera';
 import { fxFrame, stillKind, pallShowsSymbol, LOOP_FPS } from '../fxMotion';
-import { fxLayout, fxShadow, fillsRing, spreadOffset, TALL_FX, type Rect } from '../fxLayout';
+import { fxLayout, fxShadow, fillsRing, spreadOffset, type Rect } from '../fxLayout';
 import { breathAt, DROP, dropPhase, grabPhase, GRAB_STILL, handAnchorX, handAnchorY } from '../handPose';
 import { OPENING, handSpriteId } from '../art/hand';
 import { FRAME } from '../art/people';
+import { DISASTER_ART } from '../disasters/art';
+import { DisasterStage, isPainted } from '../disasters/stage';
 import type { DataSink, Layer, View } from './types';
 import { handScaleOf, personScaleOf, sickScaleOf } from './util';
 
@@ -23,6 +25,7 @@ export class FxLayer implements Layer {
   flashT = 0;
   flashColor = '';
   private lastFlash = -99;
+  private stage = new DisasterStage();
 
   constructor(public sim: Sim, public atlas: Atlas, private set: DataSink) {}
 
@@ -38,25 +41,26 @@ export class FxLayer implements Layer {
     const reduce = view.reduceMotion;
     this.aurora = null;
     this.covers = [];
+    this.stage.prepare(this.sim.w.map, fx, view); // the painted disasters: a few pictures a frame
     const drawn = new Map<string, number[]>(); // anchors already drawn this frame, per kind (duplicates spread apart)
     for (let k = fx.length - 1; k >= 0; k--) {
       const f = fx[k];
       if (reduce && f.then) collapseSequence(f); // Reduce motion: the sequence shows one still (its characteristic step)
       if (reduce && f.kind === 'fx.grab' && f.t > GRAB_STILL) f.t = f.dur = GRAB_STILL; // a grab under Reduce motion is held still for 0.5 s
-      const fresh = f.t >= f.dur;
+      const before = 1 - f.t / f.dur;
       f.t -= view.dt;
       if (f.t <= 0) {
         fx.splice(k, 1);
-        if (f.then) fx.push(followUp(f, f.then)); // meteor, then explosion, then smoke
+        if (f.then) fx.push(followUp(f, f.then)); // an explosion, then smoke
         continue;
       }
       // a brief screen tint for the biggest concepts: never under Reduce motion, at most every 2 s
-      if (f.flash && fresh && !reduce && view.t - this.lastFlash >= 2) {
+      const progress = 1 - f.t / f.dur, hit = DISASTER_ART[f.kind]?.hit ?? 0;
+      if (f.flash && before <= hit && progress > hit && !reduce && view.t - this.lastFlash >= 2) {
         this.lastFlash = view.t;
         this.flashT = 0.4;
         this.flashColor = f.flash;
       }
-      const progress = 1 - f.t / f.dur;
       if (f.kind === 'fx.aurora') {
         // drawn across the top of the view after the map (screen.drawAurora); one band however many storms
         if (!this.aurora || progress < this.aurora.p) this.aurora = { p: progress };
@@ -64,6 +68,13 @@ export class FxLayer implements Layer {
         continue;
       }
       if (f.x < 0) continue; // placeless: flash only
+      if (isPainted(f.kind)) {
+        const over = this.stage.draw(ctx, f);
+        if (over) this.covers.push(over);
+        motion += `p${this.stage.pictureOf(f)};`;
+        kinds.add(f.kind);
+        continue;
+      }
       const spr = atlas.get(f.kind);
       if (f.kind === 'fx.hand') {
         motion += this.drawHand(ctx, view, f, progress) + ';';
@@ -78,9 +89,9 @@ export class FxLayer implements Layer {
       if (f.ring) {
         // area ring: grows to the concept's radius and fades; a still ring under Reduce motion
         const grow = reduce ? 1 : 0.35 + 0.65 * progress;
-        const rgb = f.kind === 'fx.nuke' ? '255,255,255' : f.kind === 'fx.pall' ? '196,208,150' : '248,232,137'; // sickness: a pale green-grey ring, not gold
+        const rgb = f.kind === 'fx.pall' ? '196,208,150' : '248,232,137'; // sickness: a pale green-grey ring, not gold
         const faint = fillsRing(f.kind) ? 0.4 : 1; // the body fills the area: the ring only marks its edge
-        ctx.strokeStyle = `rgba(${rgb},${faint * (reduce ? 0.6 : (f.kind === 'fx.nuke' ? 0.85 : 0.8) * (1 - progress))})`;
+        ctx.strokeStyle = `rgba(${rgb},${faint * (reduce ? 0.6 : 0.8 * (1 - progress))})`;
         ctx.lineWidth = 2 / view.cam.zoom;
         ctx.beginPath();
         ctx.arc(f.x * TILE + 4, f.y * TILE + 4, f.ring * TILE * grow, 0, Math.PI * 2);
@@ -117,7 +128,7 @@ export class FxLayer implements Layer {
     const places = fxLayout(f.kind, fillsRing(f.kind) ? f.ring ?? f.data ?? 0 : 0, spr.w, spr.h);
     const x0 = f.x * TILE + 4 + ox, y0 = f.y * TILE + 6 + oy;
     for (const p of places) {
-      const sh = fxShadow(f.kind, p.scale, spr.w, spr.h);
+      const sh = fxShadow(f.kind, p.scale, spr.w);
       if (!sh) break;
       ctx.save();
       ctx.globalAlpha = sh.alpha;
@@ -134,7 +145,6 @@ export class FxLayer implements Layer {
     for (const p of places) {
       const x = x0 + p.dx, y = y0 + p.dy, k = p.scale;
       atlas.draw(ctx, f.kind, x, y, frame + (offset ? p.frame : 0), undefined, !!p.flip, false, k);
-      if (TALL_FX.has(f.kind)) this.covers.push({ x0: x - spr.ax * k, y0: y - spr.ay * k, x1: x + (spr.w - spr.ax) * k, y1: y + (spr.h - spr.ay) * k });
     }
     ctx.restore();
     if (pall && pallShowsSymbol(this.sim.w.settlements.values(), f.x, f.y)) atlas.draw(ctx, 'fx.sick', f.x * TILE + 4, f.y * TILE - 1, 0, undefined, false, false, sickScaleOf(view));
@@ -187,12 +197,12 @@ export class FxLayer implements Layer {
 /** The follow-up effect of a sequence, at the same place. */
 function followUp(f: VisualFx, spec: FxSpec): VisualFx {
   const ring = spec.area ? Math.max(1, spec.radius ?? f.data ?? f.ring ?? 0) : undefined;
-  return { kind: spec.kind, x: f.x, y: f.y, t: spec.dur, dur: spec.dur, data: f.data, ring, then: spec.then, flash: spec.flash };
+  return { kind: spec.kind, x: f.x, y: f.y, t: spec.dur, dur: spec.dur, data: f.data, ring, then: spec.then, flash: spec.flash, label: spec.label };
 }
 
 /**
  * Reduce motion: a sequence becomes one still, shown for the whole sequence's duration: its characteristic step
- * (the eruption, the airburst) when it names one, else its last effect (stillKind).
+ * when it names one, else its last effect (stillKind).
  */
 function collapseSequence(f: VisualFx): void {
   const kind = stillKind(f);

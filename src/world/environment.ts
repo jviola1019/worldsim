@@ -215,6 +215,7 @@ export function triggerDisaster(sim: Sim, kind: string, x: number, y: number, r:
   let destroyed = 0;
   // buildings standing before the strike (tile -> type, settlement): the cities that lose one get a rebuild window
   const standing = new Map<number, [number, number]>();
+  const wet = kind === 'flood' || kind === 'tsunami' ? new Set<number>() : undefined; // the tiles under water (the picture follows them)
   m.forRadius(x, y, r, (i) => { if (m.bld[i] && m.settle[i]) standing.set(i, [m.bld[i], m.settle[i]]); });
   const severity = (kind === 'meteor' || kind === 'airburst' ? 1 : kind === 'volcano' ? 0.8 : kind === 'earthquake' ? 0.6 : kind === 'tsunami' ? 0.7 : 0.4) * severityMult;
   m.forRadius(x, y, r, (i, tx, ty, d2) => {
@@ -243,6 +244,7 @@ export function triggerDisaster(sim: Sim, kind: string, x: number, y: number, r:
       case 'tsunami':
         if (m.isLand(i) && m.elev[i] < (kind === 'tsunami' ? 0.12 : 0.2)) {
           m.hazard[i] |= HAZARD.FLOODED;
+          wet!.add(i);
           if (m.bld[i] && rng.chance(0.18 * close * disasterMult(m, i))) {
             removeBuilding(sim, i, true);
             destroyed++;
@@ -317,7 +319,7 @@ export function triggerDisaster(sim: Sim, kind: string, x: number, y: number, r:
     deaths += dead;
     s.unrest = clamp01(s.unrest + share * 2);
   }
-  emitFx(sim, disasterFx(sim, kind, x, y, r), x, y, r);
+  emitFx(sim, disasterFx(sim, kind, x, y, r, severityMult), x, y, r, { tiles: wet });
   if (deaths > 10 || destroyed > 2 || !natural || kind === 'volcano')
     logEvent(sim, {
       type: 'disaster',

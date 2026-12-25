@@ -234,7 +234,7 @@ export type Material =
   | 'grass' | 'meadow' | 'dryGrass' | 'sand' | 'stone' | 'iron' | 'rock' | 'snow' | 'timber' | 'thatch' | 'terracotta' | 'slate'
   | 'brick' | 'concrete' | 'glass' | 'waterDeep' | 'waterShallow' | 'foam' | 'ice' | 'soil' | 'ash' | 'alien'
   | 'crystal' | 'corrupt' | 'barn' | 'darkTimber' | 'leaf'
-  | 'tundra' | 'jungle' | 'forest' | 'taiga' | 'volcanic' | 'savanna' | 'alienMeadow' | 'beach' | 'ocean' | 'lake';
+  | 'tundra' | 'jungle' | 'forest' | 'taiga' | 'volcanic' | 'savanna' | 'alienMeadow' | 'beach' | 'ocean' | 'lake' | 'floodwater';
 
 export const RAMPS: Readonly<Record<Material, readonly string[]>> = {
   // grass: plants and yards (owner 2026-12-23, "Calm meadow green"). meadow: the open ground, the same greens with a dark shade
@@ -280,6 +280,7 @@ export const RAMPS: Readonly<Record<Material, readonly string[]>> = {
   beach: ['#8a7347', '#cdb37f', '#e3cf8e', '#efe2b4', '#faf3d6'],
   lake: ['#2c6f9a', '#3d8cc2', '#5aa6d2', '#7fb8dc', '#a9d2ea'],
   ocean: ['#0a1d3e', '#0f2c58', '#143864', '#21568f', '#3584c4'],
+  floodwater: ['#3f6f7c', '#55868c', '#77a09a', '#e4f2ee'],
 };
 
 /** Alpha of a palette key (0-1). Keys not listed are opaque. Only SHADOW_SOFT_KEY is see-through. */

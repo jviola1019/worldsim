@@ -1,14 +1,11 @@
 /**
- * Round 10 second addendum, fix round 1 (owner: "depth, design, full size and spacing"): where and how big an
- * effect is drawn. Kept apart from the renderer so it can be tested. Presentation only.
+ * Where and how big an effect sprite is drawn. Kept apart from the renderer so it can be tested. Presentation only.
+ * (The big disasters are painted at their real radius: rendering/disasters/.)
  *
- * Full size: an area effect's body fills the ground it affects. A single big thing (a hurricane, an eruption
- * plume, an airburst) is drawn at a whole-number scale, so pixels stay crisp; spread-out weather and ground effects
- * (a squall line, floodwater, cracked ground, fissures, snow, a pall over a town) are tiled as copies at their own
- * pixel scale, so they keep the world's pixel density. The ring then only marks the edge.
- * Depth: things in the air cast a soft ground shadow down and to the right (the art is lit from the top-left).
- * Spacing: tall effects fade the name labels they cover; the sick-town marker sits below its label; duplicates of
- * one effect in one place spread apart.
+ * Full size: the sickness haze and smoke fill the ground they affect as copies at their own pixel scale, so they keep the
+ * world's pixel density. The ring then only marks the edge. Depth: smoke casts a soft ground shadow down and to the right
+ * (the art is lit from the top left). Spacing: tall effects fade the name labels they cover; the sick-town marker sits below
+ * its label; duplicates of one effect in one place spread apart.
  */
 import { TILE } from './camera';
 
@@ -24,32 +21,17 @@ export interface Placement {
   flip?: boolean;
 }
 
-/** One big body at a whole-number scale: `cover` is the share of the ring's diameter it spans; `max` caps the scale. */
-const SINGLE: Record<string, { cover: number; max: number }> = {
-  'fx.hurricane': { cover: 0.95, max: 6 },
-  'fx.airburst': { cover: 0.8, max: 4 },
-};
 /** Copies tiled over the ring: `gap` scales the spacing between copies (1 = just touching), `cap` limits the count. */
 const TILED: Record<string, { gap: number; cap: number }> = {
-  'fx.squall': { gap: 1, cap: 14 },
-  'fx.blizzard': { gap: 1, cap: 14 },
-  'fx.flood': { gap: 0.8, cap: 14 },
-  'fx.heat': { gap: 1.5, cap: 7 },
-  'fx.quake': { gap: 1.25, cap: 8 },
-  'fx.wave': { gap: 0.9, cap: 7 }, // one curved front (see fxLayout)
   'fx.pall': { gap: 0.8, cap: 7 },
   'fx.smoke': { gap: 1.4, cap: 6 },
   'fx.smoke_dark': { gap: 1.4, cap: 6 },
 };
 
-/** Wind-driven weather keeps one wind direction: never mirrored. */
-const NO_FLIP = new Set(['fx.squall', 'fx.blizzard', 'fx.wave']);
-
 /** Does this effect fill its ring with its own body (so the ring is drawn faint)? */
-export const fillsRing = (kind: string): boolean => kind in SINGLE || kind in TILED || kind === 'fx.eruption';
+export const fillsRing = (kind: string): boolean => kind in TILED;
 
 const ONE: Placement[] = [{ dx: 0, dy: 0, scale: 1, frame: 0 }];
-const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 
 /**
  * Where to draw an effect of `ringTiles` radius whose sprite is w x h: one placement per copy, back to front.
@@ -57,27 +39,10 @@ const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
  */
 export function fxLayout(kind: string, ringTiles: number, w: number, h: number): Placement[] {
   if (!(ringTiles > 0)) return ONE;
-  const D = 2 * ringTiles * TILE;
-  if (kind === 'fx.eruption') {
-    // a plume taller than the town: scale with the eruption's reach (VEI-7 and supervolcano plumes tower)
-    return [{ dx: 0, dy: 0, scale: clamp(Math.round(ringTiles / 2), 2, 4), frame: 0 }];
-  }
-  const single = SINGLE[kind];
-  if (single) return [{ dx: 0, dy: 0, scale: clamp(Math.round((D * single.cover) / w), 1, single.max), frame: 0 }];
   const tiled = TILED[kind];
   if (!tiled) return ONE;
   const s = ringTiles >= 8 ? 2 : 1;
   const bw = w * s, bh = h * s;
-  if (kind === 'fx.wave') {
-    // a tsunami is one front: crests side by side across the ring, its ends bending back
-    const R = Math.max(0, ringTiles * TILE - bw * 0.5);
-    const n = clamp(Math.floor((2 * R) / (bw * tiled.gap)) + 1, 1, tiled.cap);
-    const step = n > 1 ? (2 * R) / (n - 1) : 0;
-    return Array.from({ length: n }, (_, i) => {
-      const dx = n > 1 ? -R + i * step : 0;
-      return { dx: Math.round(dx), dy: Math.round((R ? (dx / R) ** 2 : 0) * bh), scale: s, frame: 0 };
-    }).sort((a, b) => a.dy - b.dy || a.dx - b.dx);
-  }
   // copy centres stay inside the ring, less a third of a body, so bodies end near the edge
   const R = Math.max(0, ringTiles * TILE - bw * 0.35);
   // a staggered grid; when it holds more copies than the cap, widen it (the copies spread out rather than bunch)
@@ -103,7 +68,7 @@ export function fxLayout(kind: string, ringTiles: number, w: number, h: number):
       p.dx += Math.round(((((k * 7919) % 11) - 5) / 5) * bw * 0.15);
       p.dy += Math.round(((((k * 104729) % 7) - 3) / 3) * bh * 0.12);
     }
-    if (!NO_FLIP.has(kind) && k % 2 === 1) p.flip = true;
+    if (k % 2 === 1) p.flip = true;
   });
   // back to front: higher on screen first, so lower copies overlap them
   return out.sort((a, b) => a.dy - b.dy || a.dx - b.dx);
@@ -119,32 +84,11 @@ export function coverage(ps: Placement[], w: number): number {
   return x1 - x0;
 }
 
-/** Tall effects: name labels they cover fade while they play. */
-export const TALL_FX = new Set(['fx.eruption', 'fx.airburst', 'fx.hurricane', 'fx.squall', 'fx.blizzard']);
-
-/** Effects in the air: they cast a ground shadow. */
-export const AIR_FX = new Set(['fx.squall', 'fx.hurricane', 'fx.eruption', 'fx.smoke', 'fx.smoke_dark', 'fx.airburst', 'fx.blizzard']);
-
 /**
- * The soft ground shadow of an effect in the air, relative to its anchor (world px): an ellipse offset down-right.
- * Clouds with rain or snow stand on the ground (their anchor), a hurricane is centred on its anchor and floats.
+ * The soft ground shadow of smoke, relative to its anchor (world px): an ellipse offset down-right. Null for what lies on the ground.
  */
-export function fxShadow(kind: string, scale: number, w: number, h: number): { dx: number; dy: number; rx: number; ry: number; alpha: number } | null {
-  if (!AIR_FX.has(kind)) return null;
-  const k = scale;
-  switch (kind) {
-    case 'fx.hurricane':
-      return { dx: 3 * k, dy: 4 * k, rx: w * 0.42 * k, ry: h * 0.34 * k, alpha: 0.16 };
-    case 'fx.eruption':
-      return { dx: 6 * k, dy: 1, rx: w * 0.45 * k, ry: 2.5 * k, alpha: 0.2 }; // the umbrella cloud's shadow
-    case 'fx.airburst':
-      return { dx: 3 * k, dy: 0, rx: 4 * k, ry: 1.5 * k, alpha: 0.22 }; // the fireball's, on the ground below it
-    case 'fx.squall':
-    case 'fx.blizzard':
-      return { dx: 3 * k, dy: 1, rx: w * 0.4 * k, ry: 2 * k, alpha: 0.18 };
-    default: // smoke
-      return { dx: 2 * k, dy: 1, rx: w * 0.4 * k, ry: 1.2 * k, alpha: 0.14 };
-  }
+export function fxShadow(kind: string, k: number, w: number): { dx: number; dy: number; rx: number; ry: number; alpha: number } | null {
+  return kind === 'fx.smoke' || kind === 'fx.smoke_dark' ? { dx: 2 * k, dy: 1, rx: w * 0.4 * k, ry: 1.2 * k, alpha: 0.14 } : null;
 }
 
 export interface Rect { x0: number; y0: number; x1: number; y1: number }

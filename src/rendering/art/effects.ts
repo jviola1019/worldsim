@@ -1,7 +1,6 @@
-/** Fire, smoke, explosions, weather, divine/disaster effects (fx.*) */
+/** Fire, smoke, explosions, weather, sickness and divine effects (fx.*). The big disasters are painted instead: rendering/disasters/. */
 import { S, type SpriteSheet } from './types';
 import { canvas, rowsOf, plot, fillEllipse, strokeEllipse, cloud, FIRE, BURN, EMBER, SMOKE, DUST, HAZE } from './pixelDraw';
-import { DISASTER_EFFECTS } from './effects_disaster';
 import { HAND_SPRITES } from './hand';
 
 const E: SpriteSheet = {};
@@ -169,174 +168,6 @@ function explosionFrame(step: number): string[] {
 }
 E['fx.explosion'] = S([0, 1, 2, 3, 4].map(explosionFrame), { fps: 10 });
 
-/** Stylized cartoon mushroom cloud, 24x24, standing on the ground (bottom rows). */
-function nukeFrame(step: number): string[] {
-  const c = canvas(24, 24);
-  const stem = (top: number, bottom: number, cols: string) => {
-    for (let y = top; y <= bottom; y++) for (let i = 0; i < 4; i++) plot(c, 10 + i, y, cols[i]);
-    plot(c, 9, bottom, cols[0]);
-    plot(c, 14, bottom, cols[3]);
-  };
-  const collar = (y: number, rx: number, top: string, bottom: string) => {
-    fillEllipse(c, 12, y, rx, 1.6, bottom);
-    fillEllipse(c, 12, y - 0.5, rx - 0.6, 1.0, top);
-  };
-  switch (step) {
-    case 0: // flash
-      fillEllipse(c, 12, 24, 7.5, 5.5, 'η');
-      fillEllipse(c, 12, 24, 5, 3.6, '7');
-      for (let y = 12; y <= 16; y++) {
-        plot(c, 11, y, 'η');
-        plot(c, 12, y, 'η');
-      }
-      for (const [x, y] of [
-        [5, 16],
-        [6, 17],
-        [18, 16],
-        [17, 17],
-        [1, 21],
-        [2, 21],
-        [22, 21],
-        [21, 21],
-      ])
-        plot(c, x, y, 'η');
-      break;
-    case 1: // fireball lifts off
-      cloud(
-        c,
-        [
-          [5.5, 22.5, 2],
-          [9, 22, 2.6],
-          [15, 22, 2.6],
-          [18.5, 22.5, 2],
-        ],
-        DUST,
-      );
-      stem(15, 21, 'νηδν');
-      cloud(c, [[12, 11.5, 4.6]], BURN);
-      fillEllipse(c, 10.6, 9.8, 1.3, 1.3, '7');
-      break;
-    case 2: // cap forms
-      cloud(
-        c,
-        [
-          [3.5, 22.5, 2.5],
-          [8, 21.5, 3],
-          [12, 21, 3],
-          [16, 21.5, 3],
-          [20.5, 22.5, 2.5],
-        ],
-        DUST,
-      );
-      stem(12, 20, 'δηδν');
-      collar(15.5, 4.5, '6', '5');
-      cloud(
-        c,
-        [
-          [12, 8.5, 4.5],
-          [7.8, 10.2, 3],
-          [16.2, 10.2, 3],
-        ],
-        BURN,
-      );
-      break;
-    case 3: // full mushroom
-      cloud(
-        c,
-        [
-          [3, 21.5, 2.5],
-          [7, 20.6, 3.4],
-          [12, 20, 3.8],
-          [17, 20.6, 3.4],
-          [21, 21.5, 2.5],
-        ],
-        DUST,
-      );
-      stem(9, 18, 'δηδν');
-      collar(13.5, 5.2, '6', '5');
-      cloud(
-        c,
-        [
-          [12, 5.5, 4.5],
-          [6.8, 7.4, 3.5],
-          [17.2, 7.4, 3.5],
-          [9.5, 4, 3],
-          [14.5, 4, 3],
-          [12, 8.5, 3.4],
-        ],
-        BURN,
-      );
-      break;
-    case 4: // cooling, smoke creeping in
-      cloud(
-        c,
-        [
-          [3, 21.5, 2.5],
-          [7, 21, 3],
-          [12, 20.5, 3.4],
-          [17, 21, 3],
-          [21, 21.5, 2.5],
-        ],
-        SMOKE,
-      );
-      stem(9, 19, 'ξνξm');
-      collar(13.5, 5, '5', '4');
-      cloud(
-        c,
-        [
-          [12, 5.3, 4.8],
-          [6.4, 7.4, 3.8],
-          [17.6, 7.4, 3.8],
-          [9.2, 3.8, 3],
-          [14.8, 3.8, 3],
-          [12, 8.8, 3.4],
-        ],
-        EMBER,
-      );
-      cloud(
-        c,
-        [
-          [3.4, 6.6, 2],
-          [20.6, 6.6, 2],
-          [12, 2.4, 1.8],
-          [7.5, 10.3, 1.6],
-          [16.5, 10.3, 1.6],
-        ],
-        SMOKE,
-      );
-      break;
-    default: // drifting apart
-      cloud(
-        c,
-        [
-          [3, 21.8, 2],
-          [8, 21.2, 2.4],
-          [13, 21, 2.6],
-          [18, 21.4, 2.2],
-        ],
-        HAZE,
-      );
-      for (let y = 10; y <= 19; y++) {
-        if (y % 3 === 0) continue;
-        plot(c, 11, y, '4');
-        plot(c, 12, y, '3');
-      }
-      cloud(
-        c,
-        [
-          [5, 6.5, 3],
-          [11.5, 4.5, 3.6],
-          [18, 5.5, 3],
-          [8.5, 9.5, 2.4],
-          [15.5, 9.5, 2.4],
-        ],
-        SMOKE,
-      );
-  }
-  return rowsOf(c);
-}
-E['fx.nuke'] = S([0, 1, 2, 3, 4, 5].map(nukeFrame), { fps: 4 });
-
 /** Expanding cyan shock ring. */
 function empFrame(step: number): string[] {
   const c = canvas(12, 12);
@@ -396,61 +227,8 @@ E['fx.lightning'] = S(
   { fps: 8 },
 );
 
-E['fx.meteor'] = S(
-  [
-    ['......m.', '.....ξνm', '....νδξ.', '...δηδξ.', '..ηηδν..', '.φυηδ...', 'φυ21ξ...', '.21.....'],
-    ['.....m.m', '....ξν..', '...ξδνξ.', '..νηδξ..', '..ηην...', '.φυηδ...', 'φυ21ν...', '.21.....'],
-  ],
-  { fps: 8 },
-);
-
 E['fx.rain'] = S(['Λ', 'σ', 'σ']);
 E['fx.snow'] = S(['76', '65']);
-
-function tornadoFrame(f: number): string[] {
-  const W = 8;
-  const H = 16;
-  const c = canvas(W, H);
-  for (let y = 0; y < H - 2; y++) {
-    const t = y / (H - 3);
-    const half = 4 - t * 3.1;
-    const cx = 4 + Math.sin(t * Math.PI * 1.4 + (f * Math.PI) / 2) * 1.2 * t;
-    for (let x = 0; x < W; x++) {
-      const u = (x + 0.5 - cx) / half;
-      if (Math.abs(u) > 1) continue;
-      const tones = ['5', '4', '3', '2'];
-      let k = u < -0.45 ? 0 : u > 0.45 ? 2 : 1;
-      if ((y + Math.floor((u + 1) * 2) + f) % 3 === 0) k += 1; // twisting bands drift down
-      plot(c, x, y, tones[Math.min(k, 3)]);
-    }
-  }
-  // dust skirt where the funnel touches down
-  const bx = Math.round(4 + Math.sin(Math.PI * 1.4 + (f * Math.PI) / 2) * 1.2);
-  const skirt = f % 2 === 0 ? ['.4φ4.', 'φ4.4φ'] : ['4φ.φ4', '.φ4φ.'];
-  skirt.forEach((r, i) => [...r].forEach((ch, j) => ch !== '.' && plot(c, bx - 2 + j, H - 2 + i, ch)));
-  // debris orbiting the funnel
-  const debris: [number, number][][] = [
-    [
-      [0, 3],
-      [7, 7],
-    ],
-    [
-      [7, 2],
-      [0, 8],
-    ],
-    [
-      [6, 5],
-      [1, 10],
-    ],
-    [
-      [1, 5],
-      [6, 10],
-    ],
-  ];
-  debris[f].forEach(([x, y], i) => plot(c, x, y, i ? 'κ' : 'λ'));
-  return rowsOf(c);
-}
-E['fx.tornado'] = S([0, 1, 2, 3].map(tornadoFrame), { fps: 8 });
 
 // ---------------------------------------------------------------- water
 E['fx.splash'] = S(
@@ -704,7 +482,72 @@ function firework(f: number): string[] {
 }
 E['fx.firework'] = S([0, 1, 2, 3].map(firework), { fps: 6, ax: 6, ay: 10 });
 
-// round 10 second addendum: realistic storms, eruptions, floods, sickness and auroras (effects_disaster.ts)
-Object.assign(E, DISASTER_EFFECTS);
+// ---------------------------------------------------------------- sickness
+/**
+ * The sickness symbol: a figure in a sickbed (face on a white pillow, a pale blue blanket, a brown bed), with a
+ * dark outline so it reads on any town. Not a cross: a red cross reads as aid or healing and is a protected emblem.
+ */
+const SICKBED = [
+  '0000.......',
+  '0λ600......',
+  '0λ6SS000000',
+  '0λ6SSLLLLL0',
+  '0λNLLLLLLL0',
+  '0λμμμμμμμλ0',
+  '0λ0000000λ0',
+  '000.....000',
+];
+/**
+ * A low veil of pale yellow-green haze over the town, solid and soft-edged: the renderer draws it see-through, so
+ * the town shows through a sickly tint. It drifts a pixel a frame. It carries no symbol itself: the renderer adds the
+ * sickbed only where the town does not already carry the sick-town marker (pallShowsSymbol).
+ */
+function pallFrame(f: number): string[] {
+  const c = canvas(24, 12);
+  const dx = [0, 1, 0][f];
+  cloud(c, [[5.5 + dx, 6.5, 3.8], [12 - dx, 5.2, 4.6], [18.5 + dx, 6.8, 3.8], [8.5 - dx, 8.6, 3.2], [15.5 + dx, 8.6, 3.2]], { s: '9', m: 'J', l: 'R' });
+  // a ragged, drifting edge: a few wisps off the veil's rim
+  for (const [x, y] of [[1 + dx, 7], [22 - dx, 6], [4 - dx, 3], [20 + dx, 3]]) plot(c, x, y, '9');
+  return rowsOf(c);
+}
+E['fx.pall'] = S([0, 1, 2].map(pallFrame), { fps: 3, ax: 12, ay: 8 });
+/** The sickness symbol (a one-frame badge: the renderer pulses its opacity on sick towns, and tops a pall with it). */
+E['fx.sick'] = S(SICKBED, { ax: 5, ay: 7 });
+
+// ---------------------------------------------------------------- aurora
+/**
+ * Curtains of light, 64 px wide and tileable (every wave has a whole number of periods across the width). Cyan-green
+ * light, off the grass greens on purpose: a soft, broken lower edge (bright only where the curtain is strong) and
+ * streaks rising from it on every other column, fading from cyan through pale blue into a sparse purple top. The
+ * renderer adds it to a night-sky wash ('lighter'), so it glows rather than paints. The folds ripple sideways.
+ */
+function auroraFrame(f: number): string[] {
+  const W = 64, H = 20;
+  const c = canvas(W, H);
+  const ph = (f * Math.PI) / 2;
+  for (let x = 0; x < W; x++) {
+    const a = (2 * Math.PI * x) / W;
+    const glow = 0.55 + 0.3 * Math.sin(3 * a - ph) + 0.15 * Math.sin(7 * a + ph);
+    if (glow < 0.2) continue; // a thin place in the curtain
+    const base = Math.round(15 + 2.4 * Math.sin(a + ph / 2) + 1.2 * Math.sin(3 * a - ph));
+    // the lower edge: bright glow only where the curtain is strong, every other pixel elsewhere
+    if (glow > 0.7) plot(c, x, base, 'ζ');
+    else if ((x + base) % 2 === 0) plot(c, x, base, 'ε');
+    const tall = x % 2 === 0;
+    const len = tall ? Math.round(6 + glow * 8 + ((x * 7) % 3)) : glow > 0.5 ? 4 : 2;
+    for (let k = 1; k < len; k++) {
+      const y = base - k;
+      if (y < 0) break;
+      const t = k / len;
+      // dithered by column pairs so the fading streaks do not line up in rows
+      const d = (y + (x >> 1)) % 2 === 0;
+      const ch = t < 0.3 ? 'ε' : t < 0.55 ? (d ? 'ε' : 'Λ') : t < 0.75 ? (d ? 'σ' : '.') : (y + (x >> 1)) % 3 === 0 ? (glow > 0.7 ? 'ι' : 'θ') : '.';
+      if (ch !== '.') plot(c, x, y, ch);
+    }
+  }
+  return rowsOf(c);
+}
+E['fx.aurora'] = S([0, 1, 2, 3].map(auroraFrame), { fps: 3, ax: 0, ay: 0 });
+
 
 export const EFFECT_SPRITES: SpriteSheet = E;

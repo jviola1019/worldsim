@@ -7,11 +7,11 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
 import { rendererSource } from './rendererSource';
 import { EFFECT_SPRITES } from '../../src/rendering/art/effects';
-import { fxLayout, fxShadow, labelFade, sickMarkerY, spreadOffset, AIR_FX, coverage } from '../../src/rendering/fxLayout';
+import { fxLayout, fxShadow, labelFade, sickMarkerY, spreadOffset, coverage } from '../../src/rendering/fxLayout';
 
 const TILE = 8;
 const dims = (id: string) => [EFFECT_SPRITES[id].w, EFFECT_SPRITES[id].h] as const;
-const AREA = ['fx.hurricane', 'fx.squall', 'fx.eruption', 'fx.flood', 'fx.heat', 'fx.blizzard', 'fx.quake', 'fx.wave', 'fx.pall'];
+const AREA = ['fx.pall', 'fx.smoke', 'fx.smoke_dark']; // the big disasters are painted (disasterStage.test.ts)
 
 describe('full size: the body fills the ring', () => {
   it('every area effect covers most of its ring (width at least 60% of the diameter) at radius 5', () => {
@@ -42,34 +42,14 @@ describe('full size: the body fills the ring', () => {
       }
   });
 
-  it('a hurricane is one large spiral; an eruption plume is taller than a town (3+ tiles) and taller for bigger eruptions', () => {
-    const [hw, hh] = dims('fx.hurricane');
-    expect(fxLayout('fx.hurricane', 5, hw, hh)).toHaveLength(1);
-    const [ew, eh] = dims('fx.eruption');
-    const plume = (r: number) => fxLayout('fx.eruption', r, ew, eh)[0].scale * eh;
-    expect(plume(3)).toBeGreaterThanOrEqual(3 * TILE);
-    expect(plume(8)).toBeGreaterThan(plume(3));
-  });
-
   it('tiled copies are not a wallpaper: positions are jittered and ground copies mirrored, deterministically', () => {
-    const [w, h] = dims('fx.flood');
-    const a = fxLayout('fx.flood', 5, w, h);
-    expect(a).toEqual(fxLayout('fx.flood', 5, w, h)); // no randomness: the same every frame
+    const [w, h] = dims('fx.pall');
+    const a = fxLayout('fx.pall', 5, w, h);
+    expect(a).toEqual(fxLayout('fx.pall', 5, w, h)); // no randomness: the same every frame
     const rows = new Map<number, number[]>();
     for (const p of a) rows.set(p.dy, [...(rows.get(p.dy) ?? []), p.dx]);
     expect(rows.size).toBeGreaterThan(3); // rows are broken up, not a few straight lines
     expect(a.some((p) => p.flip) && a.some((p) => !p.flip)).toBe(true);
-    // wind-driven weather keeps one wind direction
-    const [sw, sh] = dims('fx.squall');
-    expect(fxLayout('fx.squall', 6, sw, sh).every((p) => !p.flip)).toBe(true);
-  });
-
-  it('a tsunami is one curved wave front across its ring, not scattered crests', () => {
-    const [w, h] = dims('fx.wave');
-    const l = fxLayout('fx.wave', 6, w, h);
-    expect(l.length).toBeGreaterThan(2);
-    const ys = l.map((p) => p.dy);
-    expect(Math.max(...ys) - Math.min(...ys)).toBeLessThanOrEqual(h * 1.5); // one band, gently curved
   });
 
   it('effects without an area keep their one sprite at scale 1 (blasts, sparkles, the hand)', () => {
@@ -79,32 +59,15 @@ describe('full size: the body fills the ring', () => {
 });
 
 describe('depth: things in the air cast a ground shadow', () => {
-  it('cloud-type effects get a soft shadow offset down-right (light from the top-left); ground effects get none', () => {
-    for (const id of ['fx.squall', 'fx.hurricane', 'fx.eruption', 'fx.smoke', 'fx.smoke_dark', 'fx.airburst', 'fx.blizzard']) {
-      expect(AIR_FX.has(id), id).toBe(true);
-      const s = fxShadow(id, 2, ...dims(id))!;
-      expect(s, id).not.toBeNull();
+  it('smoke gets a soft shadow offset down-right (light from the top-left) that grows with it; the haze on the ground gets none', () => {
+    for (const id of ['fx.smoke', 'fx.smoke_dark']) {
+      const s = fxShadow(id, 2, dims(id)[0])!;
       expect(s.dx, id).toBeGreaterThan(0);
       expect(s.dy, id).toBeGreaterThanOrEqual(0);
-      expect(s.alpha, id).toBeGreaterThan(0);
       expect(s.alpha, id).toBeLessThanOrEqual(0.3);
+      expect(s.rx, id).toBeGreaterThan(fxShadow(id, 1, dims(id)[0])!.rx);
     }
-    for (const id of ['fx.quake', 'fx.flood', 'fx.heat', 'fx.pall', 'fx.wave']) expect(fxShadow(id, 1, ...dims(id)), id).toBeNull();
-  });
-
-  it('the shadow scales with the sprite', () => {
-    const a = fxShadow('fx.hurricane', 1, ...dims('fx.hurricane'))!;
-    const b = fxShadow('fx.hurricane', 3, ...dims('fx.hurricane'))!;
-    expect(b.rx).toBeGreaterThan(a.rx);
-  });
-
-  it('the airburst fireball sits in the sky, above its ground ring', () => {
-    const f = EFFECT_SPRITES['fx.airburst'].frames[1];
-    const rowsWith = (keys: string) => f.map((r, y) => ([...r].some((c) => keys.includes(c)) ? y : -1)).filter((y) => y >= 0);
-    const fire = rowsWith('fFO'); // the fireball
-    const ring = rowsWith('6'); // the shock ring on the ground
-    expect(Math.max(...fire)).toBeLessThan(Math.min(...ring.filter((y) => y > Math.max(...fire) - 1)));
-    expect(Math.max(...ring)).toBeGreaterThan(Math.max(...fire) + 6);
+    expect(fxShadow('fx.pall', 1, dims('fx.pall')[0])).toBeNull();
   });
 
   it('the renderer draws the shadows before the sprites and fades labels under tall effects', () => {

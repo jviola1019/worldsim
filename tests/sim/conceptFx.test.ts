@@ -9,12 +9,14 @@ import { makeSim } from '../helpers';
 import { POWERS, applyPower } from '../../src/powers/powers';
 import { FX_BY_POWER, FX_BY_EVENT, DISASTER_FX, STATE_FX, UNUSED_SPRITES, CYCLONE_SEA_TEMP, eventEntry, isSpec, emitFx, type FxEntry, type FxSpec } from '../../src/sim/conceptFx';
 import { EFFECT_SPRITES } from '../../src/rendering/art/effects';
+import { DISASTER_ART } from '../../src/rendering/disasters/art';
 import { logEvent } from '../../src/history/events';
 import { encodeWorld, decodeWorld } from '../../src/persistence/serialize';
 import { Simulation } from '../../src/sim/simulation';
 import type { Sim } from '../../src/sim/context';
 import { triggerDisaster, isStormSite, NATURAL_STORM_RADIUS } from '../../src/world/environment';
-import { asteroidImpact } from '../../src/world/catastrophes';
+import { asteroidImpact, eruption, gammaRayBurst } from '../../src/world/catastrophes';
+import { HAZARD } from '../../src/world/tilemap';
 import { closePandemics } from '../../src/population/pandemic';
 import type { Disease } from '../../src/sim/types';
 
@@ -30,6 +32,8 @@ function emittedTypes(): { exact: Set<string>; prefixes: Set<string> } {
   for (const f of SRC) {
     const text = readFileSync(f, 'utf8');
     for (const m of text.matchAll(/type: '([a-z_0-9]+)'(\s*\+)?/g)) (m[2] ? prefixes : exact).add(m[1]);
+    // types picked by a condition in a log call: type: big ? 'supervolcano' : 'great_eruption'
+    for (const m of text.matchAll(/logEvent\(sim, \{\s*type: [^,\n]*\? '([a-z_0-9]+)' : '([a-z_0-9]+)'/g)) exact.add(m[1]).add(m[2]);
   }
   return { exact, prefixes };
 }
@@ -51,16 +55,17 @@ describe('coverage: every concept has a decision', () => {
   it('every event type the source logs has an entry (exact or by prefix)', () => {
     const { exact, prefixes } = emittedTypes();
     expect(exact.size + prefixes.size).toBeGreaterThan(100);
+    for (const t of ['supervolcano', 'great_eruption', 'superflare', 'geomagnetic_storm']) expect(exact.has(t), t).toBe(true);
     for (const t of exact) expect(eventEntry(t), t).toBeDefined();
     for (const p of prefixes) expect(FX_BY_EVENT[p + '*'] ?? eventEntry(p + 'x'), `${p}*`).toBeDefined();
   });
 
-  it('every "none" says why, and every effect is a real sprite', () => {
+  it('every "none" says why, and every effect is a real sprite or a painted disaster', () => {
     const entries: FxEntry[] = [...Object.values(FX_BY_POWER), ...Object.values(FX_BY_EVENT), ...Object.values(DISASTER_FX), ...Object.values(STATE_FX)];
     for (const e of entries) {
       if (!isSpec(e)) { expect(e.none.length, 'reason').toBeGreaterThan(5); continue; }
       for (const s of allSpecs(e)) {
-        expect(EFFECT_SPRITES[s.kind], s.kind).toBeDefined();
+        expect(EFFECT_SPRITES[s.kind] ?? DISASTER_ART[s.kind], s.kind).toBeDefined();
         expect(s.dur).toBeGreaterThan(0);
       }
     }
@@ -74,6 +79,7 @@ describe('coverage: every concept has a decision', () => {
       expect(used.has(id) || !!UNUSED_SPRITES[id], `${id} never plays`).toBe(true);
     }
     expect(used.has('fx.firework')).toBe(true);
+    for (const id of Object.keys(DISASTER_ART)) if (id !== 'dis.tornado') expect(used.has(id), `${id} never plays`).toBe(true);
   });
 });
 
@@ -140,8 +146,8 @@ describe('the event hook', () => {
     logEvent(sim, { type: 'peace', cat: 'politics', title: 'Peace', importance: 3 });
     logEvent(sim, { type: 'construction', cat: 'economy', title: 'Built', x: 5, y: 5, importance: 3 });
     expect(sim.fx).toEqual([]);
-    logEvent(sim, { type: 'gamma_ray_burst', cat: 'disaster', title: 'Burst', importance: 4 });
-    expect(sim.fx.map((f) => [f.kind, f.x, f.flash])).toEqual([['flash', -1, 'white']]);
+    logEvent(sim, { type: 'pandemic', cat: 'disaster', title: 'Pandemic', importance: 4 });
+    expect(sim.fx.map((f) => [f.kind, f.x, f.flash])).toEqual([['flash', -1, 'sick']]);
   });
 
   it('prefix types resolve (treaty_trade, horror_zombie, space_moon)', () => {
@@ -201,13 +207,6 @@ function landSites(sim: Sim) {
 }
 
 describe('Task 7: realistic disaster and disease visuals', () => {
-  it('a storm is a rain squall; a large coastal storm is a hurricane; the tornado is kept for tornado events', () => {
-    expect(DISASTER_FX.storm.kind).toBe('fx.squall');
-    expect(DISASTER_FX.hurricane.kind).toBe('fx.hurricane');
-    expect(EFFECT_SPRITES['fx.tornado']).toBeDefined();
-    expect(UNUSED_SPRITES['fx.tornado']).toMatch(/tornado/);
-  });
-
   it('triggerDisaster draws a hurricane for a large storm on a warm coast, and a squall inland or small', () => {
     const sim = makeSim('fx-storm', 64, (c) => { c.settings.startCivs = 0; });
     const { inland } = landSites(sim);
@@ -216,15 +215,39 @@ describe('Task 7: realistic disaster and disease visuals', () => {
     for (let i = 0; i < m.n && !coast; i++) if (m.isLand(i) && m.isCoastal(i) && m.temp[i] >= CYCLONE_SEA_TEMP) coast = [m.xOf(i), m.yOf(i)];
     if (!coast) throw new Error('no warm coast');
     const play = (x: number, y: number, r: number) => { sim.fx.length = 0; triggerDisaster(sim, 'storm', x, y, r, true); return sim.fx.map((f) => f.kind); };
-    expect(play(coast[0], coast[1], 5)).toEqual(['fx.hurricane']);
-    expect(play(inland[0], inland[1], 6)).toEqual(['fx.squall']);
-    expect(play(coast[0], coast[1], 2)).toEqual(['fx.squall']);
+    expect(play(coast[0], coast[1], 5)).toEqual(['dis.hurricane']);
+    expect(play(inland[0], inland[1], 6)).toEqual(['dis.storm']);
+    expect(play(coast[0], coast[1], 2)).toEqual(['dis.storm']);
   });
 
-  it('a volcano erupts (ash column, then dark smoke), not the generic explosion; the supervolcano too', () => {
-    expect(kindsOf(DISASTER_FX.volcano)[0]).toBe('fx.eruption');
-    expect(kindsOf(DISASTER_FX.volcano)).not.toContain('fx.explosion');
-    expect(kindsOf(FX_BY_POWER.supervolcano)[0]).toBe('fx.eruption');
+  it('one picture per strike, named and sized by the strike: impacts, eruptions and a gamma-ray burst', () => {
+    const sim = makeSim('fx-strike', 64, (c) => { c.settings.startCivs = 0; });
+    const { inland } = landSites(sim);
+    const play = (run: () => void) => { sim.fx.length = 0; run(); return sim.fx.map((f) => [f.kind, f.label, f.ring]); };
+    expect(play(() => triggerDisaster(sim, 'meteor', ...inland, 2))).toEqual([['dis.impact', 'Meteor', 2]]);
+    expect(play(() => asteroidImpact(sim, ...inland, 'major'))).toEqual([['dis.impact', 'Asteroid', 7]]);
+    expect(play(() => asteroidImpact(sim, ...inland, 'extinction'))).toEqual([['dis.impact', 'Asteroid', 14]]);
+    expect(play(() => triggerDisaster(sim, 'volcano', ...inland, 4))).toEqual([['dis.eruption', 'Eruption', 4]]);
+    expect(play(() => eruption(sim, 7, inland))).toEqual([['dis.eruption', 'Great eruption', 5]]);
+    expect(play(() => eruption(sim, 8, inland))).toEqual([['dis.eruption', 'Supervolcano', 10]]);
+    expect(play(() => applyPower(sim, 'asteroid', ...inland, 2, { selectedCiv: 0 }))).toEqual([['dis.impact', 'Asteroid', 7]]);
+    expect(play(() => applyPower(sim, 'supervolcano', ...inland, 2, { selectedCiv: 0 }))).toEqual([['dis.eruption', 'Supervolcano', 10]]);
+    expect(play(() => gammaRayBurst(sim))).toEqual([['dis.gamma', 'Gamma-ray burst', 16]]);
+    expect([16, 48]).toContain(sim.fx[0].x); // the middle of the half that is hit
+  });
+
+  it('a flood and a tsunami carry the tiles that are under water', () => {
+    const sim = makeSim('fx-wet', 64, (c) => { c.settings.startCivs = 0; });
+    const m = sim.w.map;
+    let coast: [number, number] = [0, 0];
+    for (let i = 0; i < m.n; i++) if (m.isLand(i) && m.isCoastal(i) && m.elev[i] < 0.1) coast = [m.xOf(i), m.yOf(i)];
+    for (const kind of ['flood', 'tsunami']) {
+      sim.fx.length = 0;
+      triggerDisaster(sim, kind, ...coast, 5);
+      const wet = [...sim.fx[0].tiles!];
+      expect(wet.length, kind).toBeGreaterThan(0);
+      expect(wet.every((i) => m.isLand(i) && (m.hazard[i] & HAZARD.FLOODED) !== 0), kind).toBe(true);
+    }
   });
 
   it('natural disease shows the sickness pall, never a skull; skulls stay for fictional horrors', () => {
@@ -249,16 +272,12 @@ describe('Task 7: realistic disaster and disease visuals', () => {
     expect(sim.fx.map((f) => [f.kind, f.x])).toEqual([['fx.aurora', -1]]);
   });
 
-  it('an airburst is a fireball and shock ring in the sky, then smoke; a ground impact keeps the explosion', () => {
-    expect(kindsOf(DISASTER_FX.airburst)).toContain('fx.airburst');
-    expect(kindsOf(DISASTER_FX.airburst)).not.toContain('fx.explosion');
-    expect(kindsOf(DISASTER_FX.meteor)).toContain('fx.explosion');
+  it('an airburst bursts in the sky, with no ground impact', () => {
     const sim = makeSim('fx-airburst', 64, (c) => { c.settings.startCivs = 0; });
     const { inland } = landSites(sim);
     sim.fx.length = 0;
     asteroidImpact(sim, inland[0], inland[1], 'airburst');
-    expect(sim.fx.map((f) => f.kind)).toEqual(['fx.meteor']);
-    expect(kindsOf(sim.fx[0].then)).toContain('fx.airburst');
+    expect(sim.fx.map((f) => [f.kind, f.label])).toEqual([['dis.airburst', 'Airburst']]);
   });
 
   it('a pandemic lays the pall on each town it reached, with one world flash in its colour', () => {
@@ -322,16 +341,16 @@ describe('Task 7: realistic disaster and disease visuals', () => {
     }
     expect(warm >= 0 && mild >= 0).toBe(true);
     const play = (i: number) => { sim.fx.length = 0; triggerDisaster(sim, 'storm', m.xOf(i), m.yOf(i), NATURAL_STORM_RADIUS, true); return sim.fx.map((f) => f.kind); };
-    expect(play(warm)).toEqual(['fx.hurricane']);
-    expect(play(mild)).toEqual(['fx.squall']);
+    expect(play(warm)).toEqual(['dis.hurricane']);
+    expect(play(mild)).toEqual(['dis.storm']);
     // a warmer world warms the sea: the same mild site can host a hurricane once warming lifts it past the threshold
     sim.w.climate.anomaly = CYCLONE_SEA_TEMP - m.temp[mild] + 0.1;
-    expect(play(mild)).toEqual(['fx.hurricane']);
+    expect(play(mild)).toEqual(['dis.hurricane']);
   });
 
   it('fix round 1: gradual sea-level rise laps the coast gently; the breaking crest stays for tsunamis', () => {
-    expect(kindsOf(eventEntry('sea_level'))).not.toContain('fx.wave');
+    expect(kindsOf(eventEntry('sea_level'))).not.toContain('dis.tsunami');
     expect(kindsOf(eventEntry('sea_level'))[0]).toBe('fx.foam');
-    expect(kindsOf(DISASTER_FX.tsunami)[0]).toBe('fx.wave');
+    expect(DISASTER_FX.tsunami.kind).toBe('dis.tsunami');
   });
 });

@@ -22,10 +22,11 @@ const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null;
 const SEED = process.env.SEED ?? 'fx-capture-6'; // this seed's world has volcanic vents
 /** ZOOM=2 shoots the same effects twice as close (the player's close zoom); clips grow with it, up to the view. */
 const ZMUL = Number(process.env.ZOOM ?? 1);
-const TIMES = REDUCED ? [300, 1500] : [120, 450, 900, 1600, 2600, 3800];
+/** The moments shot, as shares of an effect's life (its clock is set to each one, so a long disaster needs no waiting). */
+const MOMENTS = REDUCED ? [0.1, 0.8] : (process.env.AT ?? '0.06,0.2,0.35,0.5,0.7,0.9').split(',').map(Number);
 mkdirSync(OUT, { recursive: true });
 
-const server = await createServer({ server: { port: 5199, strictPort: false }, logLevel: 'error' });
+const server = await createServer({ server: { port: Number(process.env.PORT ?? 5199), strictPort: false }, logLevel: 'error' });
 await server.listen();
 const url = server.resolvedUrls.local[0];
 const browser = await pw.chromium.launch();
@@ -100,16 +101,15 @@ async function shoot(name, site, fire, opts = {}) {
   await page.waitForTimeout(250); // let the chunks paint
   await page.evaluate(() => { window.__fxr.sim.fx.length = 0; });
   await page.evaluate(fire, site);
-  const t0 = Date.now();
   const w = Math.min(VW, (opts.w ?? 220) * ZMUL), h = Math.min(VH, (opts.h ?? 200) * ZMUL);
   const clip = opts.top ? { x: 0, y: 0, width: VW, height: Math.round(VH * 0.6) } : { x: Math.max(0, sx - w / 2), y: Math.max(0, sy - h * 0.7), width: w, height: h };
-  for (const ms of opts.times ?? TIMES) {
-    const wait = ms - (Date.now() - t0);
-    if (wait > 0) await page.waitForTimeout(wait);
-    const file = `${OUT}/${name}${REDUCED ? '-reduced' : ''}${ZMUL !== 1 ? `-z${ZMUL}` : ''}-${String(ms).padStart(4, '0')}.png`;
+  for (const p of MOMENTS) {
+    await page.evaluate((p) => { for (const f of window.__fxr.sim.fx) f.t = f.dur * (1 - p); }, p);
+    await page.waitForTimeout(180);
+    const file = `${OUT}/${name}${REDUCED ? '-reduced' : ''}${ZMUL !== 1 ? `-z${ZMUL}` : ''}-${String(Math.round(p * 100)).padStart(2, '0')}.png`;
     await page.screenshot({ path: file, clip });
     const c = page.locator('canvas.canvas');
-    console.log(`${name} ${ms}ms: fx="${await c.getAttribute('data-fx')}" motion="${await c.getAttribute('data-fx-motion')}" sick="${await c.getAttribute('data-sick')}" aurora="${await c.getAttribute('data-aurora')}"`);
+    console.log(`${name} at ${p}: fx="${await c.getAttribute('data-fx')}" motion="${await c.getAttribute('data-fx-motion')}" sick="${await c.getAttribute('data-sick')}" aurora="${await c.getAttribute('data-aurora')}"`);
   }
 }
 
@@ -171,8 +171,8 @@ await shoot('pandemic', town(0), async (site) => {
 await shoot('geomagnetic', town(0), async () => {
   const { logEvent } = await import('/src/history/events.ts');
   logEvent(window.__fxr.sim, { type: 'geomagnetic_storm', cat: 'disaster', title: 'A geomagnetic storm knocked out power grids', importance: 3 });
-}, { top: true, times: REDUCED ? [300, 1500] : [200, 900, 2000, 5000] });
-await viaPower('solar-storm-power', 'emp', town(0), 3, { top: true, times: REDUCED ? [300, 1500] : [200, 900, 2500, 5000] });
+}, { top: true });
+await viaPower('solar-storm-power', 'emp', town(0), 3, { top: true });
 // the great catastrophes and the sky powers (2026-12-25): wide clips, their rings reach 7 to 14 tiles
 const WIDE = { zoom: 1.6, w: 420, h: 380 };
 await viaPower('asteroid', 'asteroid', town(13), 3, WIDE);

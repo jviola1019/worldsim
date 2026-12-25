@@ -1,4 +1,4 @@
-/** Author-time raster helpers for the effect sprites (effects.ts, effects_disaster.ts). */
+/** Author-time raster helpers for the effect sprites (effects.ts). */
 // ---------------------------------------------------------------- author-time raster helpers
 // Small generators used to build the geometric effects (fireballs, clouds, rings). They run once
 // at module load and produce ordinary palette-key rows.
