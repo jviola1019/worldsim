@@ -372,7 +372,8 @@ export function Game({ sim, prefs, exit, replaceSim }: { sim: Simulation; prefs:
       <canvas key={backend} ref={canvasRef} class="canvas" aria-label="World map" />
       <TopBar sim={sim} speed={speed} setSpeed={setSpeed} openSheet={(s) => setSheet(sheet === s ? 'none' : s)} sheet={sheet} objectives={objectives} done={objectivesDone} />
       {prefs.showFps && <FrameReadout renderer={renderer} mode={prefs.quality} />}
-      {ticker && prefs.newspaper && sheet !== 'feed' && (
+      {/* no headline over the map while a power is in hand: a tap meant for the map opened the feed (it is all in the feed) */}
+      {ticker && prefs.newspaper && sheet !== 'feed' && tool === 'inspect' && (
         <div class="ticker feed-strip" role="status" onClick={() => { focusOn(ticker.x, ticker.y, false); setSheet('feed'); }}>
           <PostCard post={{ ...ticker, replies: ticker.replies.slice(0, 1) }} sim={sim} focus={(x, y) => focusOn(x, y)} />
         </div>

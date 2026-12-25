@@ -534,6 +534,8 @@ async function diseaseAndEruption(page, label, reduced) {
   // an eruption a little way off: the ash column rises (sprite frames and ring change), or one still under Reduce motion
   await openDisasters();
   await page.locator('.tool', { hasText: 'Eruption' }).first().click();
+  // a headline is a tall card: over the phone's map it took the tap and opened the feed (Simple start). The years at Max bring news
+  check(`${label}: no headline lies over the map while a power is chosen`, (await page.locator('.ticker').count()) === 0);
   await page.mouse.click(vp.width / 2 - Math.min(120, vp.width / 4), vp.height / 2 + 30);
   await page.waitForTimeout(200);
   const fxE = await attr('data-fx');
