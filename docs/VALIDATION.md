@@ -3301,3 +3301,8 @@ them. Since this round age and sex are random and time runs while the test searc
 `countPeoples` (`src/sim/peoples.ts`) counts a tribe only when a band of it has living members. It is used for display and for the label of a
 save, never by the simulation: the state hash is unchanged. New test in `tests/ui/peoples.test.ts`, seen failing first; 270 of the 540
 worlds run again (the three parts that had shown the fault), none left. The browser test now pauses before it places people.
+
+Live since 2026-12-25 as `8d8cf8b` (the owner: "Yes, once tests pass"). CI passed on the work branch (51821186878) and on all four branches
+(51822811494, 51822811124, 51822810195, 51822810989); Pages run 51824237463. 138 of 141 files are the same as the tested build; the source
+map differs, and the two sheets of the old people exist only on the local disk. On the public site the start, placing and hand checks pass,
+40 of 40 in each browser.
