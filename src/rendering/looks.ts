@@ -60,12 +60,14 @@ const robot = (work: Work, tier: number, h: number) => tier >= 7 && (h >>> 5) % 
 const ageOf = (years: number): Age => (years < 12 ? 'child' : years < 26 ? 'young' : years < 60 ? 'adult' : 'elder');
 
 /** A real person: rank first, then age, then their work. */
-export function personLook(p: Pick<Person, 'id' | 'female' | 'born' | 'species' | 'cultureId' | 'role' | 'job'>, year: number, a: Around): string {
+export function personLook(p: Pick<Person, 'id' | 'female' | 'born' | 'species' | 'cultureId' | 'role' | 'job' | 'reigns' | 'died'>, year: number, a: Around): string {
   const h = hash3(p.id, 7, 13), age = ageOf(year - p.born);
   const body: Body = { sex: p.female ? 'f' : 'm', age, kin: p.species, ...face(p.id, p.cultureId) };
   switch (p.role) {
-    case 'ruler': case 'chief': case 'heir': case 'consort':
-      return a.tier >= 5 ? personId(body, 'leader') : a.tier >= 1 ? personId(body, 'ruler', 'staff') : personId(body, 'warrior', 'staff');
+    case 'ruler': case 'chief': case 'heir': case 'consort': {
+      const rules = p.reigns.some((r) => r.end === undefined || r.end === p.died); // the family and former rulers go without a crown
+      return a.tier >= 5 ? personId(body, 'leader') : personId(body, a.tier < 1 ? 'warrior' : rules ? 'ruler' : 'noble', rules ? 'staff' : '');
+    }
     case 'general': return a.landTier >= 2 ? personId(body, 'general', a.landTier < 7 ? 'sword' : '') : personId(body, 'warrior', 'spear');
     case 'prophet': case 'religious_leader': return personId(body, ...dress('pray', a, h));
     case 'scholar': return personId(body, ...dress('learn', a, h));

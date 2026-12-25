@@ -4,7 +4,7 @@ import { agentLook, crowdLook, personLook, soldierLook, type Around } from '../.
 import { personDef } from '../../src/rendering/art/people';
 import type { Person } from '../../src/sim/types';
 
-const person = (o: Partial<Person>): Person => ({ id: 1, female: false, born: 0, species: 'human', cultureId: 1, role: 'commoner', job: 'laborer', ...o }) as Person;
+const person = (o: Partial<Person>): Person => ({ id: 1, female: false, born: 0, species: 'human', cultureId: 1, role: 'commoner', job: 'laborer', reigns: o.role === 'ruler' ? [{ civId: 1, start: 0, title: 'Queen' }] : [], ...o }) as Person;
 const STONE: Around = { tier: 0, landTier: 0, farming: false }, TOWN: Around = { tier: 3, landTier: 3, farming: true, emp: [50, 10, 10, 5, 20, 5, 0] };
 const read = (id: string) => { const [, b, outfit, tool] = id.split('.'); return { sex: b[0], age: b[1], skin: b[2], hair: b[3], face: b.slice(2, 5), kin: b[5], outfit, tool }; };
 const many = <T,>(n: number, f: (k: number) => T): T[] => Array.from({ length: n }, (_, k) => f(k + 1));
@@ -46,6 +46,17 @@ describe('who looks like what', () => {
     expect(look('scholar', { ...TOWN, tier: 6 }).outfit).toBe('scientist');
     expect(look('ruler', { ...TOWN, tier: 6 }).outfit).toBe('leader');
     expect([look('ruler', STONE).outfit, look('ruler', STONE).tool]).toEqual(['warrior', 'staff']);
+  });
+
+  it('only the one who rules now wears the crown: not the family, not a former ruler', () => {
+    const look = (o: Partial<Person>, a = TOWN) => read(personLook(person(o), 40, a));
+    const reign = (end?: number) => [{ civId: 1, start: 20, end, title: 'King' }];
+    for (const o of [{ role: 'heir' }, { role: 'consort' }, { role: 'ruler', reigns: reign(35) }] as Partial<Person>[]) {
+      expect(look(o)).toMatchObject({ outfit: 'noble', tool: '' });
+      expect(look(o, STONE)).toMatchObject({ outfit: 'warrior', tool: '' });
+    }
+    expect(look({ role: 'ruler', reigns: reign() }).outfit).toBe('ruler');
+    expect(look({ role: 'ruler', reigns: reign(38), died: 38 }).outfit, 'the portrait of one who died on the throne').toBe('ruler');
   });
 
   it('a town that only farms shows farmers and people out for a walk', () => {

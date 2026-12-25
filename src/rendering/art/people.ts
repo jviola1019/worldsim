@@ -62,6 +62,7 @@ const WARDROBE = {
   '7': { f: fit('#ffffff', '#dfeaf2', '#a4bccd', { sleeve: true, trim: '#3fd6e0', pattern: 'glow', leg: '#c5d6e2', shoe: '#3fd6e0', skirt: false }), m: fit('#5b6f8e', '#3c4c69', '#263148', { sleeve: true, trim: '#7ff4ff', pattern: 'glow', leg: '#2f3b54', shoe: '#7ff4ff', hat: 'visor', hatC: ['#b9fbff', '#3fd6e0'] }) },
   // rank and work
   ruler: fit('#c94f5e', '#9b2740', '#5e1630', { sleeve: true, pattern: 'sash', leg: '#5e1630', skirt: true, hat: 'crown' }),
+  noble: fit('#c94f5e', '#9b2740', '#5e1630', { sleeve: true, pattern: 'sash', leg: '#5e1630', skirt: true }),
   leader: fit('#5b6478', '#3a4154', '#232838', { sleeve: true, pattern: 'sash', leg: '#2b3142' }),
   priest: fit('#ffffff', '#edeaec', '#b9b4bd', { sleeve: true, pattern: 'vest', trim: '#e8c034', skirt: true, hat: 'mitre' }),
   miner: fit('#a89a86', '#7d6f5d', '#4f4538', { sleeve: true, hat: 'hard', hatC: ['#e8c034', '#b38a1e'] }),
