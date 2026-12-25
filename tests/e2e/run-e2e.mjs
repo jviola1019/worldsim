@@ -820,8 +820,9 @@ async function dropHand(page, label, reduced = false) {
   // several samples while the hand plays: a slow runner can skip frames between two samples (CI #83, WebKit)
   const samples = [];
   for (let k = 0; k < 5; k++) { samples.push((await canvas.getAttribute('data-fx-motion')) ?? ''); await page.waitForTimeout(120); }
-  await page.waitForTimeout(800);
-  const later = (await canvas.getAttribute('data-fx')) ?? '';
+  // wait for its end, up to 10 s: the hand plays 1.6 s, longer on a loaded machine (a frame advances an effect 0.1 s at most)
+  let later = (await canvas.getAttribute('data-fx')) ?? '';
+  for (let k = 0; k < 50 && later.includes('fx.hand'); k++) { await page.waitForTimeout(200); later = (await canvas.getAttribute('data-fx')) ?? ''; }
   const hud = await page.locator('.world-card').innerText();
   check(`${label}: dropping humans plays the hand, which then ends`, fx.includes('fx.hand') && !later.includes('fx.hand'), `now "${fx}", later "${later}"`);
   // judge the hand's own segment: the motion string joins every live effect (CI 4bf2e34: another effect's ring ended
