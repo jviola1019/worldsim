@@ -15,8 +15,8 @@ export const vehicleScaleOf = (v: View): number => (v.tier === 'close' ? 1 / 4 :
 export const unitScaleOf = (v: View): number => (v.tier === 'close' ? Math.min(HOUSE_SCALE, readableScale(v.cam.zoom)) : 1);
 /** People: up close one pixel of a person is one house pixel at every zoom, as with vehicles, so everybody fits the doors. */
 export const personScaleOf = (v: View): number => (v.tier === 'close' ? 1 / 4 : 0.6);
-/** The god hand is a pointer, not a thing in the world: it keeps the readable size in the close tier. */
-export const handScaleOf = (v: View): number => (v.tier === 'close' ? readableScale(v.cam.zoom) : 1);
+/** The god hand is a pointer, not a thing in the world: 2 screen px per hand pixel at every zoom. */
+export const handScaleOf = (v: View): number => 2 / v.cam.zoom;
 
 /** The sickbed symbol: about 11 screen px tall, never larger than the figures around it. */
 export const sickScaleOf = (v: View): number => Math.max(unitScaleOf(v), 11 / (7 * v.cam.zoom));

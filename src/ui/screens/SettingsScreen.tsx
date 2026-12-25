@@ -1,6 +1,8 @@
 import { useState } from 'preact/hooks';
 import { currentDevice, setDeviceName, DEVICE_NAME_MAX } from '../../persistence/device';
 import { QUALITY_PREFS, type QualityPref } from '../../rendering/quality';
+import { HAND_COLOURS, handSpriteId, type HandColour } from '../../rendering/art/hand';
+import { Sprite } from '../shared';
 import { RENDERER_PREFS, type RendererPref } from '../../rendering/gl/pick';
 
 export interface Prefs {
@@ -17,11 +19,14 @@ export interface Prefs {
   quality: QualityPref;
   /** Renderer backend: Auto uses WebGL on real GPUs (rendering/gl/pick.ts), WebGL and Canvas force one. */
   renderer: RendererPref;
+  /** The colour of the god hand. */
+  hand: HandColour;
 }
 
 const KEY = 'epoch-prefs';
+const HAND_NAMES: Record<HandColour, string> = { gold: 'Gold', white: 'White', sky: 'Sky blue', violet: 'Violet', mint: 'Mint' };
 
-export const DEFAULT_PREFS: Readonly<Prefs> = { sound: true, labels: true, autosaveMinutes: 3, tutorialSeen: false, newspaper: true, reduceMotion: false, showFps: false, quality: 'auto', renderer: 'auto' };
+export const DEFAULT_PREFS: Readonly<Prefs> = { sound: true, labels: true, autosaveMinutes: 3, tutorialSeen: false, newspaper: true, reduceMotion: false, showFps: false, quality: 'auto', renderer: 'auto', hand: 'gold' };
 export const AUTOSAVE_CHOICES = [0, 1, 3, 10] as const;
 
 /**
@@ -40,6 +45,7 @@ export function sanitizePrefs(raw: unknown): Prefs {
   if ((QUALITY_PREFS as readonly unknown[]).includes(q)) p.quality = q as QualityPref;
   const rd = r.renderer;
   if ((RENDERER_PREFS as readonly unknown[]).includes(rd)) p.renderer = rd as RendererPref;
+  if ((HAND_COLOURS as readonly unknown[]).includes(r.hand)) p.hand = r.hand as HandColour;
   const m = r.autosaveMinutes;
   if (Object.prototype.hasOwnProperty.call(r, 'autosaveMinutes') && (AUTOSAVE_CHOICES as readonly unknown[]).includes(m)) p.autosaveMinutes = m as number;
   return p;
@@ -80,6 +86,16 @@ export function SettingsScreen({ back, prefs, setPrefs }: { back: () => void; pr
             Sound effects
             <input type="checkbox" checked={prefs.sound} onChange={(e) => update({ sound: (e.target as HTMLInputElement).checked })} />
           </label>
+          <div class="field">
+            <span id="hand-colour">Your hand</span>
+            <div class="hand-colours" role="group" aria-labelledby="hand-colour">
+              {HAND_COLOURS.map((c) => (
+                <button key={c} aria-pressed={prefs.hand === c} aria-label={HAND_NAMES[c]} onClick={() => update({ hand: c })}>
+                  <Sprite id={handSpriteId('open', c)} scale={2} />
+                </button>
+              ))}
+            </div>
+          </div>
           <label class="toggle">
             Settlement & nation names on the map
             <input type="checkbox" checked={prefs.labels} onChange={(e) => update({ labels: (e.target as HTMLInputElement).checked })} />

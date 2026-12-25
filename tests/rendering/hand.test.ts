@@ -7,8 +7,8 @@ import { POWERS, applyPower, isPlacingPower } from '../../src/powers/powers';
 import { FX_BY_POWER, isSpec } from '../../src/sim/conceptFx';
 import { ALL_SPRITES } from '../../src/rendering/art/index';
 import { personDef } from '../../src/rendering/art/people';
-import { HAND_SPRITES, HAND_MATERIALS } from '../../src/rendering/art/hand';
-import { PALETTE, outlineKeys, hexToRgb } from '../../src/rendering/art/palette';
+import { BREATH, HAND_COLOURS, HAND_SPRITES, OPENING, handSpriteId } from '../../src/rendering/art/hand';
+import { hexToRgb } from '../../src/rendering/art/palette';
 import { TILE } from '../../src/rendering/camera';
 import { FxLayer } from '../../src/rendering/layers/fx';
 import { grabPhase, grabSpot, handAnchorX } from '../../src/rendering/handPose';
@@ -42,8 +42,7 @@ describe('placing hand', () => {
     expect((FX_BY_POWER.animal_deer as { sprite: string }).sprite).toBe('ani.deer');
   });
 
-  it('fx.hand is an alias of the open pose: two frames, rest and fingers flexed', () => {
-    expect(ALL_SPRITES['fx.hand'].frames.length).toBe(2);
+  it('fx.hand is an alias of the open pose', () => {
     expect(ALL_SPRITES['fx.hand']).toBe(ALL_SPRITES['fx.hand.open']);
   });
 
@@ -71,129 +70,103 @@ describe('placing hand', () => {
   });
 });
 
-// Fix round 1 (task 1 review, findings 3 to 6). Cells are compared by class, so the lit and dark steps do not matter.
-const cellsOf = (frame: string[]) => frame.map((r) => [...r]);
-const CLASS: Record<string, string> = { '.': '.', '¤': '.', a: 'O', E: 'C', 'ŝ': 'N' };
-const classesOf = (frame: string[]) => cellsOf(frame).map((r) => r.map((c) => CLASS[c] ?? 'F'));
-const HAND_KEYS_NEUTRAL = /[0-7]/;
+// The chunky hand (owner 2026-12-24): simple shapes, one outline, five colours, fingers that move.
+describe('the hand drawing', () => {
+  const POSES = ['open', 'carry', 'opening', 'point', 'palm'];
+  const body = (f: string[]) => f.map((r) => [...r].map((c) => c !== '.'));
+  /** Rows of the lowest drawn cell per column (-1: none), left to right. */
+  const profile = (f: string[]) => { const b = body(f); return b[0].map((_, x) => b.reduce((low, r, y) => (r[x] ? y : low), -1)); };
+  /** Separate runs of drawn cells per row, each [first column, last column]. */
+  const runs = (r: string) => [...r.matchAll(/[^.]+/g)].map((m) => [m.index, m.index + m[0].length - 1]);
 
-describe('god hand fix round 1 (task 1 review)', () => {
-  it('finding 3: point frame 1 is the press, the index finger moved 1 px down and nothing else', () => {
-    const [rest, press] = HAND_SPRITES['fx.hand.point'].frames.map(classesOf);
+  it('has every pose in five colours: the same drawing, other tones; gold is the plain name', () => {
+    expect(HAND_COLOURS).toEqual(['gold', 'white', 'sky', 'violet', 'mint']);
+    for (const pose of POSES) {
+      const tones = new Set<string>();
+      for (const c of HAND_COLOURS) {
+        const d = HAND_SPRITES[handSpriteId(pose, c)];
+        expect(d.frames, `${pose} ${c}`).toBe(HAND_SPRITES[`fx.hand.${pose}`].frames);
+        tones.add(JSON.stringify(d.palette));
+        expect(new Set(d.frames.flat().join('').replace(/\./g, '')).size).toBeLessThanOrEqual(8);
+        for (const k of new Set(d.frames.flat().join('').replace(/\./g, ''))) expect(d.palette![k], `${pose} ${c} '${k}'`).toBeTruthy();
+      }
+      expect(tones.size).toBe(5);
+    }
+  });
+
+  it('reads as a hand: the open one shows a thumb and three fingers, the pointing one a single long finger', () => {
+    const open = HAND_SPRITES['fx.hand.open'].frames[0], fingers = open.find((r) => runs(r).length === 3)!;
+    expect(fingers, 'three fingers apart').toBeTruthy();
+    expect(Math.min(...open.map((r) => runs(r)[0]?.[0] ?? 99)), 'the thumb, out to the side').toBeLessThanOrEqual(runs(fingers)[0][0] - 4);
+    for (const f of HAND_SPRITES['fx.hand.point'].frames) {
+      const low = profile(f), deepest = Math.max(...low);
+      expect(low.filter((y) => y >= deepest - 5).length).toBeLessThanOrEqual(6); // the finger and its outline
+    }
+    const width = (f: string[]) => { const xs = profile(f).flatMap((y, x) => (y >= 0 ? [x] : [])); return Math.max(...xs) - Math.min(...xs) + 1; };
+    expect(width(HAND_SPRITES['fx.hand.carry'].frames[0])).toBeLessThan(width(HAND_SPRITES['fx.hand.open'].frames[0]));
+  });
+
+  it('fingertips are round, never claws, and the dark outline closes around every frame', () => {
     const bad: string[] = [];
-    for (let y = 0; y < rest.length; y++) for (let x = 0; x < rest[y].length; x++) {
-      if (x >= 4 && x <= 6) continue; // the index: columns 4 to 6
-      if (press[y][x] !== rest[y][x]) bad.push(`(${x},${y}) ${rest[y][x]} -> ${press[y][x]}`);
-    }
-    for (let y = 10; y <= 15; y++) for (let x = 4; x <= 6; x++) {
-      // body, not class: the lit and edge steps can change where the index meets the curled fingers
-      if ((press[y + 1][x] === '.') !== (rest[y][x] === '.')) bad.push(`index (${x},${y}) not at ${y + 1}`);
-    }
-    for (let x = 4; x <= 6; x++) if (press[10][x] === '.') bad.push(`index top (${x},10) not refilled from the fist`);
+    for (const pose of POSES) HAND_SPRITES[`fx.hand.${pose}`].frames.forEach((f, i) => {
+      const at = (x: number, y: number) => f[y]?.[x] ?? '.';
+      f.forEach((row, y) => [...row].forEach((c, x) => {
+        if (c === '.' || c === '0') return;
+        if ([at(x + 1, y), at(x - 1, y), at(x, y + 1), at(x, y - 1)].includes('.')) bad.push(`${pose}[${i}] open edge at ${x},${y}`);
+        if (at(x, y + 1) === '0' && at(x - 1, y) === '0' && at(x + 1, y) === '0' && at(x, y + 2) === '.') bad.push(`${pose}[${i}] claw at ${x},${y}`);
+      }));
+    });
     expect(bad).toEqual([]);
   });
 
-  it('finding 4: no hand face uses the neutral keys 0 to 7 (ruling d)', () => {
-    const bad: string[] = [];
-    for (const [id, def] of Object.entries(HAND_SPRITES)) {
-      def.frames.forEach((f, i) => cellsOf(f).forEach((r, y) => r.forEach((c, x) => {
-        if (HAND_KEYS_NEUTRAL.test(c)) bad.push(`${id}[${i}] (${x},${y}) uses '${c}'`);
-      })));
-    }
-    expect(bad).toEqual([]);
-  });
-
-  it('finding 5: each hand material has its own keys, rising luminance, and lit, dark and mid cells in place', () => {
-    const lum = (k: string) => {
-      const [r, g, b] = hexToRgb(PALETTE[k]);
-      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-    };
-    const owner = new Map<string, string>();
-    const problems: string[] = [];
-    for (const [m, spec] of Object.entries(HAND_MATERIALS)) {
-      const keys = [...spec.ramp, ...spec.extra];
-      for (const k of keys) {
-        if (!(k in PALETTE)) problems.push(`${m}: key '${k}' is not in the palette`);
-        if (owner.has(k)) problems.push(`'${k}' is used by ${owner.get(k)} and ${m}`);
-        if (HAND_KEYS_NEUTRAL.test(k) || outlineKeys().has(k)) problems.push(`${m}: '${k}' is a neutral or outline key`);
-        owner.set(k, m);
-      }
-      for (let i = 1; i < spec.ramp.length; i++) {
-        if (!(lum(spec.ramp[i]) > lum(spec.ramp[i - 1]))) problems.push(`${m}: ramp step ${spec.ramp[i]} is not lighter than ${spec.ramp[i - 1]}`);
-      }
-    }
-    const face = new Set(owner.keys());
-    for (const [id, def] of Object.entries(HAND_SPRITES)) {
-      def.frames.forEach((f, i) => {
-        const g = cellsOf(f);
-        const at = (x: number, y: number) => (y >= 0 && y < g.length && x >= 0 && x < g[y].length ? g[y][x] : '.');
-        const isFace = (x: number, y: number) => face.has(at(x, y));
-        g.forEach((r, y) => r.forEach((c, x) => {
-          if (!face.has(c)) return;
-          const m = owner.get(c)!;
-          const spec = HAND_MATERIALS[m as keyof typeof HAND_MATERIALS];
-          const where = `${id}[${i}] (${x},${y}) '${c}'`;
-          if (c === spec.ramp[1]) {
-            if (!(isFace(x - 1, y) && isFace(x + 1, y) && isFace(x, y - 1) && isFace(x, y + 1))) problems.push(`${where}: mid cell on an edge`);
-          } else if (c === spec.ramp[2]) {
-            if (isFace(x - 1, y) && isFace(x, y - 1)) problems.push(`${where}: lit cell with no lit edge (top or left)`);
-          } else if (c === spec.ramp[0]) {
-            if (isFace(x + 1, y) && isFace(x, y + 1)) problems.push(`${where}: dark cell with no shaded edge (bottom or right)`);
-          }
-        }));
+  it('the fingers move: a breath changes a little from frame to frame and joins up again', () => {
+    for (const pose of ['open', 'carry', 'point', 'palm']) {
+      const f = HAND_SPRITES[`fx.hand.${pose}`].frames.slice(0, BREATH), size = f[0].join('').replace(/\./g, '').length;
+      expect(new Set(f.map((x) => x.join())).size, pose).toBeGreaterThanOrEqual(4);
+      f.forEach((a, i) => {
+        const b = f[(i + 1) % BREATH].join('');
+        expect([...a.join('')].filter((c, k) => c !== b[k]).length / size, `${pose} ${i}`).toBeLessThan(0.35);
       });
     }
-    expect(problems).toEqual([]);
   });
 
-  it('the closed fist reads as a fist: four curled fingers side by side, and no cloth below the sleeve (owner, 2026-12-23)', () => {
-    const f = cellsOf(HAND_SPRITES['fx.hand.carry'].frames[0]);
-    const cloth = new Set<string>(HAND_MATERIALS.linen.ramp);
-    const skin = new Set<string>([...HAND_MATERIALS.skin.ramp, ...HAND_MATERIALS.skin.extra]);
-    const firstSkin = f.findIndex((r) => r.some((c) => skin.has(c)));
-    expect(f.slice(firstSkin + 1).flat().filter((c) => cloth.has(c))).toEqual([]);
-    // a finger is a run of skin between outline cells; the thumb may add a fifth run on the same row
-    const runs = (r: string[]) => r.map((c) => (skin.has(c) ? 's' : ' ')).join('').trim().split(/ +/).length;
-    expect(f.filter((r) => runs(r) >= 4).length).toBeGreaterThanOrEqual(3);
+  it('the opening runs from the closed to the open hand', () => {
+    const f = HAND_SPRITES['fx.hand.opening'].frames;
+    expect(f.length).toBe(OPENING);
+    expect(f[0]).toEqual(HAND_SPRITES['fx.hand.carry'].frames[0]);
+    expect(f.at(-1)).toEqual(HAND_SPRITES['fx.hand.open'].frames[0]);
   });
 
-  it('finding 6: the drop draws the closed carry while descending, the opening frames as it opens, then the open hand', () => {
-    const drawn: string[] = [];
-    const atlas = {
-      has: () => true,
-      get: () => undefined,
-      draw: (_c: unknown, id: string) => { drawn.push(id); },
-    };
-    const layer = new FxLayer({} as never, atlas as never, () => {});
-    const view = { reduceMotion: false, cam: { zoom: 1 } } as never;
-    const hand = (p: number) => {
-      drawn.length = 0;
-      (layer as unknown as { drawHand: (c: unknown, v: unknown, x: number, y: number, p: number, s: string) => string })
-        .drawHand({ save() {}, restore() {} }, view, 3, 3, p, 'ani.deer');
-      return drawn.filter((id) => id.startsWith('fx.hand'));
-    };
-    expect(hand(0.1)).toEqual(['fx.hand.carry']);
-    expect(hand(0.5)).toEqual(['fx.hand.opening']);
-    expect(hand(0.8)).toEqual(['fx.hand.open']);
-    expect(hand(0.1).includes('fx.hand')).toBe(false);
+  it('every colour stands out: its lit and dark tones differ from its outline by at least 3 to 1 and 2 to 1', () => {
+    const lum = (hex: string) => { const [r, g, b] = hexToRgb(hex).map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+    const ratio = (a: string, b: string) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+    for (const c of HAND_COLOURS) {
+      const p = HAND_SPRITES[handSpriteId('open', c)].palette!;
+      expect(ratio(p['6'], p['0']), c).toBeGreaterThan(3);
+      expect(ratio(p['5'], p['0']), c).toBeGreaterThan(2);
+    }
   });
 });
 
 // God hand task 3: the drop timeline, the grab on select, and the reduced-motion grab.
 describe('god hand task 3: drop, grab on select', () => {
   const drop = (p: number) => {
-    const atlas = { has: () => true, get: () => undefined, draw: () => {} };
+    const drawn: string[] = [];
+    const atlas = { has: () => true, get: () => undefined, draw: (_c: unknown, id: string) => { drawn.push(id); } };
     const layer = new FxLayer({} as never, atlas as never, () => {});
-    return (layer as unknown as { drawHand: (c: unknown, v: unknown, x: number, y: number, p: number, s: string) => string })
-      .drawHand({ save() {}, restore() {} }, { reduceMotion: false, cam: { zoom: 1 }, tier: 'far' }, 3, 3, p, 'ani.deer');
+    const f = { kind: 'fx.hand', x: 3, y: 3, t: 1 - p, dur: 1, sprite: 'ani.deer', placed: { person: [1, 0], herd: [4, 4] } };
+    const motion = (layer as unknown as { drawHand: (c: unknown, v: unknown, f: unknown, p: number) => string })
+      .drawHand({ save() {}, restore() {} }, { reduceMotion: false, cam: { zoom: 1 }, tier: 'far', t: 0, handColour: 'sky' }, f, p);
+    return { motion, drawn };
   };
 
-  it('the drop signature runs carry (0), the three opening frames (1 to 3), then the open hand (4)', () => {
-    expect(drop(0.1)).toMatch(/^hand0y/);
-    expect(drop(0.4)).toMatch(/^hand1y/);
-    expect(drop(0.5)).toMatch(/^hand2y/);
-    expect(drop(0.55)).toMatch(/^hand3y/);
-    expect(drop(0.8)).toMatch(/^hand4y/);
+  it('the drop runs from the closed hand (0) through the opening frames (1 to 6) to the open hand (7), in the chosen colour', () => {
+    const stages: number[] = [];
+    for (let p = 0; p < 1; p += 0.01) { const s = Number(drop(p).motion.match(/^hand(\d)y/)![1]); if (stages.at(-1) !== s) stages.push(s); }
+    expect(stages).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+    expect(drop(0.1).drawn).toEqual(['fx.hand.carry.sky']);
+    expect(drop(0.3).drawn).toEqual(['fx.hand.opening.sky']);
+    expect(drop(0.9).drawn).toEqual(['fx.hand.open.sky']);
   });
 
   it('the grab on select: a person, herd, settlement, army or band grabs; a tile, a nation or a religion does not', () => {
@@ -241,13 +214,9 @@ describe('god hand task 3: drop, grab on select', () => {
   });
 
   it('the grab plays the opening sprite backward (fist last) and ends on the carry fist', () => {
-    const at = (p: number) => grabPhase(p, false);
-    expect([0.05, 0.2, 0.35].map((p) => [at(p).sprite, at(p).frame, at(p).stage])).toEqual([
-      ['fx.hand.opening', 2, 0],
-      ['fx.hand.opening', 1, 1],
-      ['fx.hand.opening', 0, 2],
-    ]);
-    expect(at(0.6)).toMatchObject({ sprite: 'fx.hand.carry', frame: 0, stage: 3 });
+    const seen: string[] = [];
+    for (let p = 0; p < 1; p += 0.01) { const g = grabPhase(p, false), k = `${g.pose} ${g.frame} ${g.stage}`; if (seen.at(-1) !== k) seen.push(k); }
+    expect(seen).toEqual(['opening 5 0', 'opening 4 1', 'opening 3 2', 'opening 2 3', 'opening 1 4', 'opening 0 5', 'carry 0 6']);
   });
 
   it('the grab dips onto the target while closing (lowest at the end of the closing frames) and then lifts and fades', () => {
@@ -266,7 +235,7 @@ describe('god hand task 3: drop, grab on select', () => {
   });
 
   it('under reduced motion the grab is one still: the carry fist on the top edge', () => {
-    expect(grabPhase(0.2, true)).toMatchObject({ sprite: 'fx.hand.carry', frame: 0, stage: 3, dy: 0, alpha: 1, pop: 1 });
+    expect(grabPhase(0.2, true)).toMatchObject({ pose: 'carry', frame: 0, stage: 6, dy: 0, alpha: 1, pop: 1 });
   });
 
   /** Runs the fx layer over a grab, one frame per step; returns each frame's motion signature. */
@@ -286,11 +255,11 @@ describe('god hand task 3: drop, grab on select', () => {
     return { motions, left: sim.fx.length };
   }
 
-  it('the grab draws the three closing frames, then the carry fist, and then ends', () => {
-    const { motions, left } = runGrab(14, 0.1, false);
+  it('the grab draws the closing frames, then the carry fist, and then ends', () => {
+    const { motions, left } = runGrab(30, 0.04, false);
     const stages = motions.map((m) => (m.match(/grab(\d)y/) ?? [])[1]).filter(Boolean).map(Number);
     const seen = stages.filter((s, i) => i === 0 || s !== stages[i - 1]);
-    expect(seen).toEqual([0, 1, 2, 3]);
+    expect(seen).toEqual([0, 1, 2, 3, 4, 5, 6]);
     expect(left).toBe(0);
   });
 

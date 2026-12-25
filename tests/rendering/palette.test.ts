@@ -124,12 +124,6 @@ describe('material ramps (style bible)', () => {
       'fx.flag': '468a387a0b7e761851ce2460345b5ad7b417fcce6b83dfb33b72f1cef54dc96c',
       'fx.flood': 'f8da51746e12e9be8f74ee22c36957f6b7b768de21a1dacdcab4278bb9759f6e',
       'fx.foam': 'e2817ccbf7e1fba7b5c7dd59a0d01816428b7a43194956f9b68d0e55b5b1d0de',
-      'fx.hand': 'a0ce4e1bb6b1db4ec9ce83c2b572fdb9a7d05d8c206ac7a716f0fa53e7ea277e', // alias of fx.hand.open (god hand, 2026-12-18; re-baselined fix round 1: linen sleeve)
-      'fx.hand.carry': '036ba657578c39e80f337bf3aa2e6fd807263a8be90af2312ab831bf56704814', // re-baselined 2026-12-23: the fist redrawn (owner)
-      'fx.hand.open': 'a0ce4e1bb6b1db4ec9ce83c2b572fdb9a7d05d8c206ac7a716f0fa53e7ea277e',
-      'fx.hand.opening': '7515a7b175c0764a8255ba2e151eab8721379c771b53954d43030900e337fdb4', // re-baselined 2026-12-23: the fist redrawn (owner)
-      'fx.hand.palm': '2c3fdb767364f4ae7c9e738da09f0a377e8736afa799f262337eb88152846eec',
-      'fx.hand.point': '2dcb6baec57ac105394fadead19974f30f4efb16aa47cf05ea2245425d63b830',
       'fx.heal': '63031e96eb3e369419d314a39d37192a62ea87e53b8bde49fd79f0f282406e60',
       'fx.heat': 'ac19f33909138c9587c4879f76bf1f3debea1b993ff05428603ff087c3df4dbd',
       'fx.hurricane': '1adcc362326538a7a5ac87de0a5b914d88c3bef7b196b3b31324ccb6064b70c4',
@@ -156,7 +150,7 @@ describe('material ramps (style bible)', () => {
       'fx.ufo': '3a519026a604bd6d12c7aed68c7fc0016d3fc920f5c0d87ea2274caad127847e',
       'fx.wave': '05b485a953f58117316fb8d2149a2b5360602406f33c665dc855902c2d4478ec',
     };
-    const ids = Object.keys(ALL_SPRITES).filter((id) => id.startsWith('fx.'));
+    const ids = Object.keys(ALL_SPRITES).filter((id) => id.startsWith('fx.') && !id.startsWith('fx.hand')); // the hand has its own tests (hand.test.ts)
     expect(ids.sort()).toEqual(Object.keys(base).sort());
     for (const id of ids) {
       const img = rasterizeSprite(ALL_SPRITES[id]);

@@ -13,7 +13,6 @@ import { ALL_SPRITES } from '../../src/rendering/art/index';
 import { BUILDING_KEYS, B, type BuildingKey } from '../../src/civilizations/buildingTypes';
 import { BUILDINGS } from '../../src/civilizations/buildings';
 import { outlineKeys, PALETTE, SHADOW_SOFT_KEY } from '../../src/rendering/art/palette';
-import { HAND_SPRITES } from '../../src/rendering/art/hand';
 import { BLOCK, HOME_KINDS, composeBlock, type BlockContext, type BlockPlan, type Lot, type NeighbourKind, type StreetSeg } from '../../src/rendering/cityBlocks';
 import { TileMap } from '../../src/world/tilemap';
 import { CITY_LOT_SPRITES } from '../../src/rendering/art/city_lots';
@@ -881,32 +880,6 @@ describe('rounder roofs (style pass layer 3b)', () => {
       if (!roof) { bad.push(`${id}: no roof edge row`); continue; }
       const lead = roof.search(/[^.]/), trail = roof.length - 1 - [...roof].reverse().join('').search(/[^.]/);
       if (lead < 2 || trail > roof.length - 3) bad.push(`${id}: roof ${roof}`);
-    }
-    expect(bad).toEqual([]);
-  });
-});
-
-describe('god hand sprites (owner request 2026-12-18): the close-art lint and shading', () => {
-  it('every fx.hand sprite passes lintCloseSprite, is about 20 x 20 px, and keeps one size across its frames', () => {
-    const problems: string[] = [];
-    for (const [id, def] of Object.entries(HAND_SPRITES)) {
-      problems.push(...lintCloseSprite(id, def, { maxW: 20, maxH: 20 }));
-      const sizes = new Set(def.frames.map((f) => `${f.length}x${f[0].length}`));
-      if (sizes.size !== 1) problems.push(`${id}: frames differ in size ${[...sizes].join(' ')}`);
-      if (def.w !== 20 || def.h !== 20) problems.push(`${id}: size ${def.w}x${def.h}, want 20x20`);
-    }
-    expect(Object.keys(HAND_SPRITES).length).toBe(5);
-    expect(problems).toEqual([]);
-  });
-
-  it('every hand frame has its lit and dark steps, a sleeve and a soft cast', () => {
-    const bad: string[] = [];
-    for (const [id, def] of Object.entries(HAND_SPRITES)) {
-      def.frames.forEach((f, i) => {
-        const cells = f.join('');
-        for (const k of ['Ŝ', 'D', 'ɯ']) if (!cells.includes(k)) bad.push(`${id}[${i}] has no '${k}'`);
-        if (!cells.includes(SHADOW_SOFT_KEY)) bad.push(`${id}[${i}] has no cast`);
-      });
     }
     expect(bad).toEqual([]);
   });

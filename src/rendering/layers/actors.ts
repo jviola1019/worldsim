@@ -3,7 +3,7 @@
  * the close-up, herds, bands, agents (caravans, settlers, migrants), armies and monsters. Moved from renderer.ts
  * unchanged. Ambient walkers and vehicles are VISUAL representations of real state, not simulated individuals.
  */
-import type { Sim } from '../../sim/context';
+import type { Sim, VisualFx } from '../../sim/context';
 import type { Civ, Person } from '../../sim/types';
 import { hash3 } from '../../core/rng';
 import type { Atlas } from '../atlas';
@@ -12,19 +12,20 @@ import { BlockPlans, DETAIL } from '../cityLayer';
 import { streetPoint } from '../cityBlocks';
 import { peopleOf, crowdSize, herdShown, notablesBySettlement, readableScale } from '../closeup';
 import { agentLook, aroundOf, crowdLook, personLook, soldierLook } from '../looks';
+import { dropPhase, handAnchorX, handAnchorY } from '../handPose';
 import { campSpots, streetFrame, streetPace, strideAt, stroll, takePlaces } from '../stroll';
 import { FRAME } from '../art/people';
 import { flagCanvas } from '../flag';
 import { SPECIES_BY_KEY, MONSTERS } from '../../ecology/species';
 import { eraToTier } from '../../civilizations/buildingTypes';
 import type { View } from './types';
-import { frameIdx, personScaleOf, unitScaleOf, vehicleScaleOf } from './util';
+import { frameIdx, handScaleOf, personScaleOf, unitScaleOf, vehicleScaleOf } from './util';
 import type { DrawSink } from './sink';
 import { lowSkips } from '../quality';
 
 const SOLDIER_MAX = 12;
 /** Most members of a tribe drawn up close, and farther out. */
-const CAMP_CLOSE = 24, CAMP_FAR = 6;
+const CAMP_CLOSE = 30, CAMP_FAR = 6;
 /** New looks drawn per frame at most: a crowd seen for the first time appears over a few frames instead of in one long one. */
 const NEW_LOOKS = 10;
 
@@ -38,6 +39,8 @@ export class ActorsLayer {
   /** Where each real person was drawn this frame (world px), for tapping. */
   peopleHits: { x: number; y: number; id: number }[] = [];
   private newLooks = 0;
+  /** Placing hands at work this frame: what they brought is still in the hand or in the air. */
+  private drops: VisualFx[] = [];
 
   constructor(public sim: Sim, public atlas: Atlas, private plans: BlockPlans, private set: (key: string, value: string) => void) {}
 
@@ -51,6 +54,7 @@ export class ActorsLayer {
    */
   drawWalkers(out: DrawSink, view: View): void {
     this.newLooks = 0;
+    this.drops = view.reduceMotion ? [] : this.sim.fx.filter((f) => f.kind === 'fx.hand' && f.placed);
     if (view.tilePx < 4.5) return;
     // up close people are always drawn (standing still under Reduce motion); farther out, walkers stop under Reduce motion
     if (!view.reduceMotion || view.tier === 'close') this.drawAmbient(out, view);
@@ -85,10 +89,31 @@ export class ActorsLayer {
     }
   }
 
+  /**
+   * Where somebody (a person or a herd's animal, the `n`-th of `of` in the hand) is drawn while a hand lets go of them, given
+   * their place on the ground. Null: still in the hand. `air`: falling; `dust`: just landed, its frame.
+   */
+  private dropped(view: View, kind: 'person' | 'herd', id: number, x: number, y: number, n = -1, of = 0): { x: number; y: number; air: boolean; dust: number } | null {
+    for (const f of this.drops) {
+      const [lo, hi] = f.placed![kind];
+      if (id < lo || id > hi) continue;
+      const d = dropPhase(1 - f.t / f.dur, n < 0 ? id - lo : n, of || hi - lo + 1);
+      if (!d) break;
+      if (d.fall < 0) return null;
+      if (d.fall >= 1) return { x, y, air: false, dust: Math.floor((d.fall - 1) * 3) };
+      const hx = handAnchorX(f.x), hy = handAnchorY('open', f.y, handScaleOf(view), 0.6);
+      return { x: hx + (x - hx) * d.fall, y: hy + (y - hy) * d.fall ** 2, air: true, dust: -1 };
+    }
+    return { x, y, air: false, dust: -1 };
+  }
+
   /** Draws one person; a look nobody has worn yet waits for its turn (NEW_LOOKS). */
-  private figure(out: DrawSink, f: Figure, k: number): void {
+  private figure(out: DrawSink, f: Figure, k: number, view?: View): void {
     if (!this.atlas.holds(f.id, f.team) && ++this.newLooks > NEW_LOOKS) return;
-    out.spriteScaled(f.id, f.x, f.y, f.frame, f.team, f.flip, k);
+    const at = view && f.person && this.drops.length ? this.dropped(view, 'person', f.person.id, f.x, f.y) : { x: f.x, y: f.y, air: false, dust: -1 };
+    if (!at) return;
+    out.spriteScaled(f.id, at.x, at.y, at.air ? FRAME.fall : at.dust >= 0 ? FRAME.land : f.frame, f.team, f.flip, k);
+    if (at.dust >= 0) out.sprite('fx.dust', at.x, at.y + k, at.dust, undefined, false, false, k);
   }
 
   /**
@@ -120,7 +145,7 @@ export class ActorsLayer {
     }
     figures.sort((a, b) => a.y - b.y);
     for (const f of figures) {
-      this.figure(out, f, k);
+      this.figure(out, f, k, view);
       if (!f.person) continue;
       this.peopleHits.push({ x: f.x, y: f.y, id: f.person.id });
       if (f.person.role !== 'commoner') out.sprite('fx.star', f.x, f.y - 16 * k, 0, undefined, false, false, k * 0.8); // a notable person
@@ -179,7 +204,10 @@ export class ActorsLayer {
         if (view.quality === 'low' && lowSkips(hash3(h.id, k, 1))) continue;
         const ox = ((hash3(h.id, k, 1) % 7) - 3) * 1.5 * spread;
         const oy = ((hash3(h.id, k, 2) % 5) - 2) * 1.2 * spread;
-        out.sprite(sp.sprite, h.x * TILE + ox, h.y * TILE + oy, frameIdx(view, 4, k + h.id), undefined, h.tx < h.x, false, unitScaleOf(view));
+        const at = this.dropped(view, 'herd', h.id, h.x * TILE + ox, h.y * TILE + oy, k, shown), u = unitScaleOf(view);
+        if (!at) continue;
+        out.sprite(sp.sprite, at.x, at.y, frameIdx(view, at.air ? 10 : 4, k + h.id), undefined, h.tx < h.x, false, u);
+        if (at.dust >= 0) out.sprite('fx.dust', at.x, at.y + u, at.dust, undefined, false, false, u);
       }
     }
   }
@@ -205,7 +233,7 @@ export class ActorsLayer {
       });
       figures.sort((a, c) => a.y - c.y);
       for (const f of figures) {
-        this.figure(out, f, k);
+        this.figure(out, f, k, view);
         if (close) this.peopleHits.push({ x: f.x, y: f.y, id: f.person!.id });
       }
     }

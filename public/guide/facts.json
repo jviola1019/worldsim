@@ -1,21 +1,21 @@
 {
- "generated": "2026-12-24",
+ "generated": "2026-12-25",
  "totals": {
-  "srcFiles": 210,
-  "srcLines": 55175,
-  "testFiles": 169,
-  "testCases": 1440
+  "srcFiles": 211,
+  "srcLines": 52984,
+  "testFiles": 173,
+  "testCases": 1465
  },
  "folders": [
   {
    "name": "rendering",
-   "files": 85,
-   "lines": 28113,
+   "files": 86,
+   "lines": 25892,
    "deps": {
     "world": 31,
-    "civilizations": 23,
-    "sim": 32,
-    "core": 22,
+    "civilizations": 24,
+    "sim": 34,
+    "core": 23,
     "population": 1,
     "powers": 1,
     "ecology": 2,
@@ -28,7 +28,7 @@
   {
    "name": "ui",
    "files": 30,
-   "lines": 3728,
+   "lines": 3755,
    "deps": {
     "sim": 41,
     "persistence": 7,
@@ -36,7 +36,7 @@
     "core": 3,
     "powers": 8,
     "population": 6,
-    "rendering": 22,
+    "rendering": 24,
     "history": 8,
     "scenarios": 3,
     "technology": 6,
@@ -70,7 +70,7 @@
   {
    "name": "sim",
    "files": 11,
-   "lines": 2873,
+   "lines": 2876,
    "deps": {
     "powers": 3,
     "culture": 5,
@@ -785,12 +785,6 @@
    "about": "The see-through cast of a close sprite (style pass layer 1b), shared by every family."
   },
   {
-   "path": "src/rendering/art/characters.ts",
-   "folder": "rendering",
-   "lines": 1273,
-   "about": "Characters and jobs (char.*): small people with a 4-frame walk cycle."
-  },
-  {
    "path": "src/rendering/art/city_lots.ts",
    "folder": "rendering",
    "lines": 275,
@@ -853,8 +847,8 @@
   {
    "path": "src/rendering/art/hand.ts",
    "folder": "rendering",
-   "lines": 266,
-   "about": "The god hand's pixel sprites (owner request 2026-12-18): one set per pose, drawn in our own style."
+   "lines": 105,
+   "about": "The god hand (owner 2026-12-24: simple and chunky, in colours the player picks)."
   },
   {
    "path": "src/rendering/art/icons.ts",
@@ -865,7 +859,7 @@
   {
    "path": "src/rendering/art/index.ts",
    "folder": "rendering",
-   "lines": 59,
+   "lines": 56,
    "about": "Sprite registry: merges every sheet into one id -> SpriteDef map."
   },
   {
@@ -879,6 +873,12 @@
    "folder": "rendering",
    "lines": 354,
    "about": "EPOCH master palette."
+  },
+  {
+   "path": "src/rendering/art/people.ts",
+   "folder": "rendering",
+   "lines": 271,
+   "about": "People drawn from parts (simple start, 2026-12-25)."
   },
   {
    "path": "src/rendering/art/pixelDraw.ts",
@@ -895,8 +895,8 @@
   {
    "path": "src/rendering/art/select.ts",
    "folder": "rendering",
-   "lines": 336,
-   "about": "Sprite selection rules: which sprite key the renderer should draw for a building, venue, port, airport, vehicle or person, given its era, tier, ethos style and a deterministic per-tile/per-agent hash."
+   "lines": 273,
+   "about": "Sprite selection rules: which sprite key the renderer should draw for a building, venue, port, airport or vehicle, given its era, tier, ethos style and a deterministic per-tile/per-agent hash."
   },
   {
    "path": "src/rendering/art/terrain.ts",
@@ -909,12 +909,6 @@
    "folder": "rendering",
    "lines": 70,
    "about": "Pixel-art sprite definition format."
-  },
-  {
-   "path": "src/rendering/art/units.ts",
-   "folder": "rendering",
-   "lines": 1206,
-   "about": "People, workers, soldiers per era and fantasy races (unit.*) Conventions (all sprites face RIGHT; the renderer mirrors for leftward motion): - Standard figure: 7 px wide canvas, body on columns 1..5 (center column 3), 3 px head with hair at the back (left) and"
   },
   {
    "path": "src/rendering/art/vegetation.ts",
@@ -937,7 +931,7 @@
   {
    "path": "src/rendering/atlas.ts",
    "folder": "rendering",
-   "lines": 180,
+   "lines": 214,
    "about": "Sprite atlas: rasterizes every palette-keyed sprite into canvases once at startup, with lazily created team-colored variants (T/U/V keys replaced by a civilization's colors)."
   },
   {
@@ -979,7 +973,7 @@
   {
    "path": "src/rendering/closeup.ts",
    "folder": "rendering",
-   "lines": 107,
+   "lines": 63,
    "about": "Round 9: WorldBox-style close zoom."
   },
   {
@@ -1015,7 +1009,7 @@
   {
    "path": "src/rendering/gl/backend.ts",
    "folder": "rendering",
-   "lines": 140,
+   "lines": 141,
    "about": "Round 11 WebGL phase 1 (Task 6): the WebGL2 backend for the ground, the close chunks and the overlay."
   },
   {
@@ -1057,7 +1051,7 @@
   {
    "path": "src/rendering/gl/spriteAtlas.ts",
    "folder": "rendering",
-   "lines": 101,
+   "lines": 110,
    "about": "Packed sprite atlas on the GPU: each sprite sheet (the canvas Atlas.get returns, frames side by side) is packed on first use into a page texture; tinted variants are separate canvases and pack on their own first use."
   },
   {
@@ -1069,13 +1063,13 @@
   {
    "path": "src/rendering/handPose.ts",
    "folder": "rendering",
-   "lines": 124,
+   "lines": 116,
    "about": "Which god-hand pose a tool shows (owner request 2026-12-18)."
   },
   {
    "path": "src/rendering/layers/actors.ts",
    "folder": "rendering",
-   "lines": 269,
+   "lines": 314,
    "about": "Round 11 Foundations, the renderer split: the living things and the agents."
   },
   {
@@ -1093,7 +1087,7 @@
   {
    "path": "src/rendering/layers/fx.ts",
    "folder": "rendering",
-   "lines": 226,
+   "lines": 213,
    "about": "Round 11 Foundations, the renderer split: the simulation's effects (blasts, fires, weather bodies, the placing hand, rings and the sickness pall)."
   },
   {
@@ -1105,7 +1099,7 @@
   {
    "path": "src/rendering/layers/marks.ts",
    "folder": "rendering",
-   "lines": 206,
+   "lines": 203,
    "about": "Round 11 Foundations, the renderer split: the marks the game and the player put on the map: the highlight ring, the sick-town markers, the selection outline, the tool brush and the hover hand."
   },
   {
@@ -1129,20 +1123,26 @@
   {
    "path": "src/rendering/layers/traffic.ts",
    "folder": "rendering",
-   "lines": 126,
+   "lines": 130,
    "about": "Round 11 Foundations, the renderer split: the traffic derived from real infrastructure and trade (ships on sea routes, trains, street traffic, aircraft, rockets) and the weather (rain and snow where the climate is wet)."
   },
   {
    "path": "src/rendering/layers/types.ts",
    "folder": "rendering",
-   "lines": 34,
+   "lines": 37,
    "about": "Round 11 Foundations: the frame view every layer draws from, and the layer contract."
   },
   {
    "path": "src/rendering/layers/util.ts",
    "folder": "rendering",
-   "lines": 37,
+   "lines": 42,
    "about": "Helpers shared by the layers (moved from renderer.ts unchanged)."
+  },
+  {
+   "path": "src/rendering/looks.ts",
+   "folder": "rendering",
+   "lines": 99,
+   "about": "Who looks like what (simple start, 2026-12-25): turns the simulation's people into looks (art/people.ts)."
   },
   {
    "path": "src/rendering/midDecor.ts",
@@ -1225,7 +1225,7 @@
   {
    "path": "src/rendering/renderer.ts",
    "folder": "rendering",
-   "lines": 301,
+   "lines": 305,
    "about": "Frame renderer: the frame loop and the public API."
   },
   {
@@ -1239,6 +1239,12 @@
    "folder": "rendering",
    "lines": 55,
    "about": "Round 11 Foundations, Task 8: city silhouettes at the far tier."
+  },
+  {
+   "path": "src/rendering/stroll.ts",
+   "folder": "rendering",
+   "lines": 78,
+   "about": "How people move (simple start, 2026-12-25)."
   },
   {
    "path": "src/rendering/terrainLayer.ts",
@@ -1291,13 +1297,13 @@
   {
    "path": "src/sim/conceptFx.ts",
    "folder": "sim",
-   "lines": 270,
+   "lines": 271,
    "about": "Round 7: the one place that decides what every concept shows on the map."
   },
   {
    "path": "src/sim/context.ts",
    "folder": "sim",
-   "lines": 161,
+   "lines": 163,
    "about": "Sim: the runtime context passed to every system function."
   },
   {
@@ -1417,7 +1423,7 @@
   {
    "path": "src/ui/game/Game.tsx",
    "folder": "ui",
-   "lines": 464,
+   "lines": 467,
    "about": ""
   },
   {
@@ -1477,7 +1483,7 @@
   {
    "path": "src/ui/panels/Inspector.tsx",
    "folder": "ui",
-   "lines": 827,
+   "lines": 835,
    "about": ""
   },
   {
@@ -1525,7 +1531,7 @@
   {
    "path": "src/ui/screens/SettingsScreen.tsx",
    "folder": "ui",
-   "lines": 146,
+   "lines": 162,
    "about": ""
   },
   {
@@ -2049,7 +2055,7 @@
   },
   {
    "path": "tests/rendering/closeArt.test.ts",
-   "cases": 80,
+   "cases": 78,
    "about": "Art part 1, Task 1: close-art plumbing."
   },
   {
@@ -2069,7 +2075,7 @@
   },
   {
    "path": "tests/rendering/closeup.test.ts",
-   "cases": 7,
+   "cases": 5,
    "about": "Round 9: WorldBox-style close zoom and the round-9 simulation changes (elder care, power urgency)."
   },
   {
@@ -2086,6 +2092,11 @@
    "path": "tests/rendering/dressing.test.ts",
    "cases": 6,
    "about": "Style pass layer 3b: the street dressing sprites (dress.<kind>.<group>) are registered, hand-shaded like the nature kit, and use no neutral (0-7) or Greek effect alias as a material face."
+  },
+  {
+   "path": "tests/rendering/drop.test.ts",
+   "cases": 7,
+   "about": "The hand lets go of the very people and animals the tap placed (owner 2026-12-25): the effect only says who is in the air."
   },
   {
    "path": "tests/rendering/edges.test.ts",
@@ -2119,7 +2130,7 @@
   },
   {
    "path": "tests/rendering/glAtlas.test.ts",
-   "cases": 23,
+   "cases": 24,
    "about": "Round 11 WebGL, Task 5: GL textures and the sprite atlas."
   },
   {
@@ -2144,18 +2155,23 @@
   },
   {
    "path": "tests/rendering/hand.test.ts",
-   "cases": 22,
+   "cases": 23,
    "about": "Round 10 addendum: a pixel hand drops placed people and animals onto the map."
   },
   {
    "path": "tests/rendering/handPose.test.ts",
-   "cases": 7,
+   "cases": 6,
    "about": "God hand (owner request 2026-12-18): which pose the hand takes for each tool, and the sprites each pose names."
   },
   {
    "path": "tests/rendering/hoverHand.test.ts",
-   "cases": 21,
+   "cases": 20,
    "about": "God hand, task 2: the hover hand for every tool."
+  },
+  {
+   "path": "tests/rendering/looks.test.ts",
+   "cases": 7,
+   "about": "Simple start (2026-12-25), task 2: who looks like what."
   },
   {
    "path": "tests/rendering/midDecorStamp.test.ts",
@@ -2218,6 +2234,11 @@
    "about": "Round 11 Task 12: the pinned behaviour of the per-pass cuts."
   },
   {
+   "path": "tests/rendering/people.test.ts",
+   "cases": 7,
+   "about": "Simple start (2026-12-25), task 1: people drawn from parts, made on first use from an id that spells out the look."
+  },
+  {
    "path": "tests/rendering/pits.test.ts",
    "cases": 9,
    "about": "Owner 2026-12-16 and 2026-12-24: \"should not all be square and exactly the same size/spacing for each building\"."
@@ -2249,8 +2270,13 @@
   },
   {
    "path": "tests/rendering/sprites.test.ts",
-   "cases": 50,
+   "cases": 49,
    "about": ""
+  },
+  {
+   "path": "tests/rendering/stroll.test.ts",
+   "cases": 9,
+   "about": "Simple start (2026-12-25), task 3: people walk, stop, work and look around; nobody jumps, nobody shares a place."
   },
   {
    "path": "tests/rendering/terrainEra.test.ts",
@@ -2576,7 +2602,7 @@
   },
   {
    "path": "tools/contact-sheet.ts",
-   "lines": 352,
+   "lines": 350,
    "about": "Labelled contact sheet of EVERY registered sprite (all frames), grouped by family, for visual review of the pixel art."
   },
   {
@@ -2648,6 +2674,11 @@
    "path": "tools/param-registry.mjs",
    "lines": 73,
    "about": "Round 10: the parameter registry."
+  },
+  {
+   "path": "tools/people-sheet.ts",
+   "lines": 57,
+   "about": "Contact sheet of the people drawn from parts (art/people.ts), for review by eye."
   },
   {
    "path": "tools/perf-closeup.mjs",

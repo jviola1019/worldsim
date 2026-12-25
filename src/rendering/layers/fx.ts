@@ -8,9 +8,11 @@ import type { Atlas } from '../atlas';
 import { TILE } from '../camera';
 import { fxFrame, stillKind, pallShowsSymbol, LOOP_FPS } from '../fxMotion';
 import { fxLayout, fxShadow, fillsRing, spreadOffset, TALL_FX, type Rect } from '../fxLayout';
-import { grabPhase, GRAB_STILL, handAnchorX, handAnchorY } from '../handPose';
+import { breathAt, DROP, dropPhase, grabPhase, GRAB_STILL, handAnchorX, handAnchorY } from '../handPose';
+import { OPENING, handSpriteId } from '../art/hand';
+import { FRAME } from '../art/people';
 import type { DataSink, Layer, View } from './types';
-import { handScaleOf, sickScaleOf, unitScaleOf } from './util';
+import { handScaleOf, personScaleOf, sickScaleOf } from './util';
 
 export class FxLayer implements Layer {
   /** The aurora playing this frame (its progress), set by draw. */
@@ -64,7 +66,7 @@ export class FxLayer implements Layer {
       if (f.x < 0) continue; // placeless: flash only
       const spr = atlas.get(f.kind);
       if (f.kind === 'fx.hand') {
-        motion += this.drawHand(ctx, view, f.x, f.y, progress, f.sprite) + ';';
+        motion += this.drawHand(ctx, view, f, progress) + ';';
         kinds.add(f.kind);
         continue;
       }
@@ -139,45 +141,30 @@ export class FxLayer implements Layer {
   }
 
   /**
-   * Round 10 addendum: the placing hand. Feedback only: the people or animals already exist on the tap. Timeline
-   * (progress p): the closed hand descends with an ease-out (0-0.35); it opens and three copies of the placed sprite
-   * fall with an ease-in (0.35-0.6) and land in a puff of dust (0.6-0.85); the hand lifts and fades (0.65-1). Under
-   * Reduce motion: one still, the open hand above the landed sprites. Returns a motion signature for tests.
+   * The placing hand. Feedback only: the people or animals already exist on the tap, and the actors layer draws them falling
+   * (dropPhase). The closed hand comes down, opens finger by finger, waits with moving fingers and lifts off. Somebody who
+   * joined a big city (a number there, not a figure) falls here as the carried sprite. Reduce motion: one still, the open hand.
+   * Returns a motion signature for tests.
    */
-  private drawHand(ctx: CanvasRenderingContext2D, view: View, tx: number, ty: number, p: number, sprite?: string): string {
+  private drawHand(ctx: CanvasRenderingContext2D, view: View, f: VisualFx, p: number): string {
     const { atlas } = this;
-    const k = handScaleOf(view), u = unitScaleOf(view); // the hand's scale, and that of what it drops
-    const gx = tx * TILE + 4;
-    const gy = ty * TILE + 6;
-    const lerp = (a: number, b: number, t: number) => a + (b - a) * Math.max(0, Math.min(1, t));
-    const id = sprite && atlas.has(sprite) ? sprite : undefined;
-    const copies = (dy: number, alpha: number) => {
-      if (!id || alpha <= 0) return;
-      ctx.save();
-      ctx.globalAlpha = alpha;
-      for (const dx of [-4, 0, 4]) atlas.draw(ctx, id, gx + dx * u, gy + dy * k + (dx === 0 ? 1 : 0) * u, 0, undefined, dx < 0, false, u);
-      ctx.restore();
-    };
+    const k = handScaleOf(view), x = handAnchorX(f.x), y = handAnchorY('open', f.y, k, 0.6);
+    const put = (pose: string, frame: number, dy = 0) => atlas.draw(ctx, handSpriteId(pose, view.handColour), x, y + dy * k, frame, undefined, false, false, k);
     if (view.reduceMotion) {
-      copies(0, 1);
-      atlas.draw(ctx, 'fx.hand', gx, gy - 10 * k, 1, undefined, false, false, k);
+      put('open', 0);
       return 'hand-still';
     }
-    const handY = p < 0.35 ? lerp(-28, -10, 1 - (1 - p / 0.35) ** 2) : p < 0.65 ? -10 : lerp(-10, -30, ((p - 0.65) / 0.35) ** 2);
-    // closed while it descends, the three opening frames as it opens, then the open hand as it lifts
-    const [pose, frame]: [string, number] = p < 0.35 ? ['fx.hand.carry', 0] : p < 0.65 ? ['fx.hand.opening', Math.min(2, Math.floor(((p - 0.35) / 0.3) * 3))] : ['fx.hand.open', 0];
-    if (p >= 0.35) copies(lerp(-9, 0, ((p - 0.35) / 0.25) ** 2), p > 0.85 ? 1 - (p - 0.85) / 0.15 : 1);
-    if (p >= 0.6 && p < 0.85) {
-      const dust = atlas.get('fx.dust');
-      const df = dust ? Math.min(dust.frames - 1, Math.floor(((p - 0.6) / 0.25) * dust.frames)) : 0;
-      atlas.draw(ctx, 'fx.dust', gx, gy + 1, df, undefined, false, false, u);
-    }
+    const lone = f.sprite?.startsWith('p.') && f.placed && f.placed.person[1] < f.placed.person[0] ? dropPhase(p, 0, 1) : null;
+    if (lone && lone.fall >= 0) atlas.draw(ctx, f.sprite!, x, y + (f.y * TILE + 6 - y) * Math.min(1, lone.fall) ** 2, lone.fall < 1 ? FRAME.fall : FRAME.land, undefined, false, false, personScaleOf(view));
+    const opened = Math.floor(((p - DROP.down) / (DROP.open - DROP.down)) * OPENING);
+    const dy = p < DROP.down ? -26 * (1 - p / DROP.down) ** 2 : p < DROP.lift ? 0 : -30 * ((p - DROP.lift) / (1 - DROP.lift)) ** 2;
     ctx.save();
-    ctx.globalAlpha = p > 0.65 ? Math.max(0, 1 - (p - 0.65) / 0.35) : 1;
-    atlas.draw(ctx, pose, gx, gy + handY * k, frame, undefined, false, false, k);
+    ctx.globalAlpha = p < DROP.lift ? 1 : Math.max(0, 1 - (p - DROP.lift) / (1 - DROP.lift));
+    if (opened < 0) put('carry', 0, dy);
+    else if (opened < OPENING) put('opening', opened, dy);
+    else put('open', breathAt(view.t, false), dy);
     ctx.restore();
-    const stage = p < 0.35 ? 0 : p < 0.65 ? 1 + frame : 4; // carry, the three opening frames, then open
-    return `hand${stage}y${Math.round(handY)}`;
+    return `hand${opened < 0 ? 0 : 1 + Math.min(opened, OPENING)}y${Math.round(dy)}`; // closed, the opening frames, then open
   }
 
   /**
@@ -191,7 +178,7 @@ export class FxLayer implements Layer {
     const g = grabPhase(p, view.reduceMotion);
     ctx.save();
     ctx.globalAlpha = g.alpha;
-    atlas.draw(ctx, g.sprite, handAnchorX(tx), handAnchorY('open', ty, k, 0.6) + g.dy * k, g.frame, undefined, false, false, k);
+    atlas.draw(ctx, handSpriteId(g.pose, view.handColour), handAnchorX(tx), handAnchorY('open', ty, k, 0.6) + g.dy * k, g.frame, undefined, false, false, k);
     ctx.restore();
     return view.reduceMotion ? 'grab-still' : `grab${g.stage}y${Math.round(g.dy)}`;
   }

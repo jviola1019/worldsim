@@ -5,9 +5,10 @@
  */
 import { describe, it, expect } from 'vitest';
 import { TILE } from '../../src/rendering/camera';
-import { brushRingFor, grabPhase, handAnchorX, handAnchorY, handFor, hoverHand, HAND_SPRITE, PRESS_SECONDS, type HandPose } from '../../src/rendering/handPose';
+import { brushRingFor, grabPhase, handAnchorX, handAnchorY, handFor, hoverHand, PRESS_SECONDS, type HandPose } from '../../src/rendering/handPose';
 import type { VisualFx } from '../../src/sim/context';
-import { HAND_SPRITES } from '../../src/rendering/art/hand';
+import { HAND_SPRITES, PRESS_FRAME } from '../../src/rendering/art/hand';
+import { handScaleOf } from '../../src/rendering/layers/util';
 import { MarksLayer } from '../../src/rendering/layers/marks';
 import { POWERS, isPlacingPower } from '../../src/powers/powers';
 
@@ -17,11 +18,11 @@ const SCALES = [1, 0.5, 0.2];
 const TEAL = '#5fd0c4';
 const DESTRUCTIVE = '#e2654e';
 const RINGS = [0.6, 1, 3];
-const TRANSPARENT = new Set(['.']); // '¤' is the see-through cast (drawn at KEY_ALPHA): it counts
+const TRANSPARENT = new Set(['.']);
 
-/** Every opaque cell of a pose, over all its frames (the soft cast counts), as sprite pixels [x, y]. */
+/** Every opaque cell of a pose, over all its frames, as sprite pixels [x, y]. */
 function opaqueCells(pose: HandPose): [number, number][] {
-  return opaqueIn(HAND_SPRITES[HAND_SPRITE[pose]].frames);
+  return opaqueIn(HAND_SPRITES[`fx.hand.${pose}`].frames);
 }
 
 /** The opaque cells of the given frames (task 3: the grab sprites). */
@@ -37,10 +38,10 @@ function opaqueIn(frames: string[][]): [number, number][] {
   return out;
 }
 
-/** The world rectangle of one sprite pixel: the sprite is anchored at its bottom centre (x 10, y 19 of 20). */
-function cellRect(X: number, Y: number, k: number, [x, y]: [number, number]) {
-  const x0 = X + (x - 10) * k;
-  const y0 = Y + (y - 19) * k;
+/** The world rectangle of one sprite pixel: the anchor pixel's column is centred on X and its row stands on Y (atlas.ts). */
+function cellRect(X: number, Y: number, k: number, [x, y]: [number, number], { ax = 0, ay = 0 }: { ax?: number; ay?: number }) {
+  const x0 = X + (x - ax) * k;
+  const y0 = Y + (y - ay) * k;
   return { x0, y0, x1: x0 + k, y1: y0 + k };
 }
 
@@ -52,7 +53,7 @@ describe('hover hand geometry (rasterised cells, bob -k, 0, +k)', () => {
       const cx = tx * TILE + TILE / 2;
       const cy = ty * TILE + TILE / 2;
       for (const cell of opaqueCells(pose)) {
-        const c = cellRect(X, Y, k, cell);
+        const c = cellRect(X, Y, k, cell, HAND_SPRITES[`fx.hand.${pose}`]);
         const covers = cx > c.x0 && cx < c.x1 && cy > c.y0 && cy < c.y1;
         expect(covers, `${pose} cell ${cell} at ${tx},${ty} k${k} r${r} bob${b}`).toBe(false);
       }
@@ -67,7 +68,7 @@ describe('hover hand geometry (rasterised cells, bob -k, 0, +k)', () => {
       const cy = ty * TILE + TILE / 2;
       const R = Math.max(0.5, r) * TILE;
       for (const cell of opaqueCells('palm')) {
-        const c = cellRect(X, Y, k, cell);
+        const c = cellRect(X, Y, k, cell, HAND_SPRITES['fx.hand.palm']);
         // the rectangle point nearest the ring centre must lie on or outside the ring's edge
         const nx = Math.min(Math.max(cx, c.x0), c.x1);
         const ny = Math.min(Math.max(cy, c.y0), c.y1);
@@ -158,21 +159,14 @@ describe('hover hand drawing', () => {
     }
   });
 
-  it('the finger flex plays frame 1 for 0.3 s in every 4 s', () => {
-    const h = harness();
-    h.layer.hand = { x: 4, y: 4, visible: true, label: '', pose: 'open', ring: 0.6 };
-    const frameAt = (t: number) => { h.draws.length = 0; h.drawHand(h.view(t)); return h.draws[0][3]; };
-    expect(frameAt(0.1)).toBe(1);
-    expect(frameAt(1)).toBe(0);
-    expect(frameAt(4.1)).toBe(1);
-  });
-
-  it('an idle pointing finger only bobs: its frame 1 is the press, so the flex never shows it (owner, 2026-12-23)', () => {
-    const h = harness();
-    h.layer.hand = { x: 4, y: 4, visible: true, label: '', pose: 'point', ring: 0.6 };
-    for (let t = 0; t < 8; t += 0.05) h.drawHand(h.view(t));
-    expect(new Set(h.draws.map((d) => d[3]))).toEqual(new Set([0]));
-    expect(new Set(h.draws.map((d) => d[2])).size).toBeGreaterThan(1); // it still bobs
+  it('every idle hand breathes through its 8 frames and floats, and never shows the press by itself', () => {
+    for (const pose of POSES) {
+      const h = harness();
+      h.layer.hand = { x: 4, y: 4, visible: true, label: '', pose, ring: 0.6 };
+      for (let t = 0; t < 4; t += 0.05) h.drawHand(h.view(t));
+      expect([...new Set(h.draws.map((d) => d[3]))].sort(), pose).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+      expect(new Set(h.draws.map((d) => d[2])).size, pose).toBe(3); // up, middle, down
+    }
   });
 
   it('reduced motion holds frame 0 and no bob', () => {
@@ -186,12 +180,13 @@ describe('hover hand drawing', () => {
     expect(a[2]).toBe(b[2]);
   });
 
-  it('the bob moves the hand about 2 Hz when motion is allowed', () => {
+  it('the hand floats once in 2 s and keeps its screen size at every zoom', () => {
     const h = harness();
     h.layer.hand = { x: 4, y: 4, visible: true, label: '', pose: 'open', ring: 0.6 };
-    h.drawHand(h.view(0.125));
-    h.drawHand(h.view(0.375));
-    expect(h.draws[0][2]).not.toBe(h.draws[1][2]);
+    for (const t of [0.5, 1.5, 2.5]) h.drawHand(h.view(t));
+    expect(h.draws[0][2]).toBeGreaterThan(h.draws[1][2]);
+    expect(h.draws[2][2]).toBe(h.draws[0][2]);
+    for (const zoom of [0.5, 2, 9]) expect(handScaleOf({ cam: { zoom } } as never) * zoom).toBe(2);
   });
 
   it('the brush ring is drawn after the hover hand, so it stays on top', () => {
@@ -222,7 +217,7 @@ describe('god hand task 3: the brush colour, the grab, the press', () => {
         const cx = tx * TILE + TILE / 2;
         const cy = ty * TILE + TILE / 2;
         for (const cell of cells) {
-          const c = cellRect(X, Y, k, cell);
+          const c = cellRect(X, Y, k, cell, HAND_SPRITES[sprite]);
           const covers = cx > c.x0 && cx < c.x1 && cy > c.y0 && cy < c.y1;
           expect(covers, `${sprite} cell ${cell} at ${tx},${ty} k${k} bob${b}`).toBe(false);
         }
@@ -251,7 +246,7 @@ describe('god hand task 3: the brush colour, the grab, the press', () => {
     expect(far.draws.length).toBe(1);
   });
 
-  it('a tap with a tap tool presses the finger for 150 ms (point frame 1, one row lower), then rests', () => {
+  it('a tap with a tap tool presses the finger for 150 ms (its own frame, one row lower), then rests', () => {
     expect(PRESS_SECONDS).toBe(0.15);
     const hand = { x: 4, y: 4, visible: true, label: '', pose: 'point' as HandPose, ring: 0.6 };
     const h = marks([]);
@@ -266,9 +261,9 @@ describe('god hand task 3: the brush colour, the grab, the press', () => {
       r.layer.hand = hand;
       r.drawHand(r.view(t));
       frames.push(h.draws[0][3]);
-      expect(h.draws[0][2] - r.draws[0][2]).toBe(frames.at(-1) === 1 ? 1 : 0); // one row lower while pressed
+      expect(h.draws[0][2] - r.draws[0][2]).toBe(frames.at(-1) === PRESS_FRAME ? 2 : 0); // one hand pixel lower while pressed
     }
-    expect(frames).toEqual([1, 1, 1, 0, 0]); // 3 frames of 50 ms: 150 ms
+    expect(frames.map((f) => f === PRESS_FRAME)).toEqual([true, true, true, false, false]); // 3 frames of 50 ms: 150 ms
   });
 
   it('only the pointing hand presses: a refused placement leaves the open hand at rest', () => {
@@ -276,7 +271,7 @@ describe('god hand task 3: the brush colour, the grab, the press', () => {
     h.layer.hand = { x: 4, y: 4, visible: true, label: '', pose: 'open', ring: 0.6 };
     h.layer.press = PRESS_SECONDS;
     h.drawHand(h.view(1.0));
-    expect(h.draws[0][3]).toBe(0);
+    expect(h.draws[0][3]).toBeLessThan(PRESS_FRAME);
   });
 
   it('no finger press under reduced motion', () => {

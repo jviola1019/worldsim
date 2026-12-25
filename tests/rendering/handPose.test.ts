@@ -3,10 +3,8 @@
  */
 import { describe, it, expect } from 'vitest';
 import { POWERS, isPlacingPower } from '../../src/powers/powers';
-import { handPoseFor, HAND_SPRITE, type HandPose } from '../../src/rendering/handPose';
+import { handPoseFor } from '../../src/rendering/handPose';
 import { ALL_SPRITES } from '../../src/rendering/art/index';
-
-const FRAMES: Record<HandPose, number> = { open: 2, carry: 1, point: 2, palm: 2 };
 
 describe('handPoseFor', () => {
   it('no tool gives the open hand (select and inspect; the owner amendment dropped the pinch pose)', () => {
@@ -40,19 +38,8 @@ describe('handPoseFor', () => {
   });
 });
 
-describe('HAND_SPRITE', () => {
-  it('names one sprite per pose, each in the atlas with the frame count the spec gives', () => {
-    expect(Object.keys(HAND_SPRITE).sort()).toEqual(Object.keys(FRAMES).sort());
-    for (const pose of Object.keys(FRAMES) as HandPose[]) {
-      const id = HAND_SPRITE[pose];
-      expect(id, pose).toBe(`fx.hand.${pose}`);
-      expect(ALL_SPRITES[id], id).toBeTruthy();
-      expect(ALL_SPRITES[id].frames.length, id).toBe(FRAMES[pose]);
-    }
-  });
-
-  it('the drop opening (closed to open) has three frames and the carry is one closed frame', () => {
-    expect(ALL_SPRITES['fx.hand.opening'].frames.length).toBe(3);
-    expect(ALL_SPRITES['fx.hand.carry'].frames.length).toBe(1);
+describe('hand sprites', () => {
+  it('the atlas has every pose: a breath of 8 frames, the point one more for the press, the opening 6', () => {
+    for (const [pose, n] of [['open', 8], ['carry', 8], ['palm', 8], ['point', 9], ['opening', 6]] as const) expect(ALL_SPRITES[`fx.hand.${pose}`].frames.length, pose).toBe(n);
   });
 });

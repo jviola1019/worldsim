@@ -11,7 +11,8 @@ import { sickMarkerY } from '../fxLayout';
 import type { DataSink, Layer, View } from './types';
 import { handScaleOf, sickScaleOf } from './util';
 import { drawSilhouette, silhouetteBand, SILHOUETTE_OUTLINE } from '../silhouette';
-import { HAND_SPRITE, grabPhase, handAnchorX, handAnchorY, type HandPose } from '../handPose';
+import { breathAt, grabPhase, handAnchorX, handAnchorY, type HandPose } from '../handPose';
+import { PRESS_FRAME, handSpriteId } from '../art/hand';
 
 export interface Brush {
   x: number;
@@ -160,8 +161,8 @@ export class MarksLayer implements Layer {
 
   /**
    * Round 10 addendum, god hand task 2: the hover hand under the pointer for every tool (the game clears `visible` for touch).
-   * It bobs about 2 Hz and flexes its fingers for 0.3 s every 4 s (a pointing finger only bobs), both from the render clock;
-   * reduced motion holds frame 0 with no bob. A drop playing near the pointer is drawn instead of a second hand.
+   * It floats up and down once in 2 s and its fingers breathe, both from the render clock; reduced motion holds frame 0 with
+   * no bob. A drop playing near the pointer is drawn instead of a second hand.
    */
   private drawHoverHand(ctx: CanvasRenderingContext2D, view: View): void {
     const h = this.hand;
@@ -174,15 +175,11 @@ export class MarksLayer implements Layer {
     if (!h.visible || dropping) return;
     const k = handScaleOf(view);
     const still = view.reduceMotion;
-    const bob = still ? 0 : Math.round(Math.sin(4 * Math.PI * view.t)) * k; // 1 px at about 2 Hz, scaled with the hand
-    const flex = !still && h.pose !== 'point' && view.t % 4 < 0.3 ? 1 : 0; // the finger flex: frame 1 for 0.3 s every 4 s; the point's frame 1 is the press
+    const bob = still ? 0 : Math.round(Math.sin(Math.PI * view.t)) * k; // 1 hand pixel, once in 2 s
     const X = handAnchorX(h.x);
-    // a press is the point's frame 1, one row lower: at the worst bob it reaches 3 px into the tile, short of the centre (4)
+    // a press is its own frame, one row lower
     const Y = handAnchorY(h.pose, h.y, k, h.ring) + bob + (pressing ? k : 0);
-    ctx.save();
-    ctx.globalAlpha = 0.8;
-    this.atlas.draw(ctx, HAND_SPRITE[h.pose], X, Y, pressing ? 1 : flex, undefined, false, false, k);
-    ctx.restore();
+    this.atlas.draw(ctx, handSpriteId(h.pose, view.handColour), X, Y, pressing ? PRESS_FRAME : breathAt(view.t, still), undefined, false, false, k);
     if (h.label) this.drawHandLabel(ctx, k, X, Y, h.label);
   }
 

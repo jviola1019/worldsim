@@ -4,6 +4,7 @@
  */
 import type { Camera } from '../camera';
 import type { Quality } from '../quality';
+import type { HandColour } from '../art/hand';
 
 /** Zoom tier by screen px per tile: far (overview), mid (sprites and people as dots), close (the city blocks and actors). */
 export type Tier = 'far' | 'mid' | 'close';
@@ -21,6 +22,8 @@ export interface View {
   /** Graphics quality (quality.ts): Low halves the ambient walkers, herds, vehicles and smoke. Rendering only. */
   quality: Quality;
   dpr: number;
+  /** The god hand's colour (Settings; gold when absent). */
+  handColour?: HandColour;
 }
 
 /** A layer draws into a target: a DrawSink for the sink layers, the raw 2D context for the rest (T defaults to the ctx). */

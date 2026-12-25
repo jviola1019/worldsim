@@ -5,18 +5,13 @@
  */
 import { POWER_BY_ID, isPlacingPower } from '../powers/powers';
 import type { Simulation } from '../sim/simulation';
-import { HAND_SPRITES } from './art/hand';
+import { BREATH, HAND_FPS, OPENING } from './art/hand';
 import { TILE } from './camera';
 
 export type HandPose = 'open' | 'carry' | 'point' | 'palm';
 
-/** The atlas sprite each pose draws with. */
-export const HAND_SPRITE: Record<HandPose, string> = {
-  open: 'fx.hand.open',
-  carry: 'fx.hand.carry',
-  point: 'fx.hand.point',
-  palm: 'fx.hand.palm',
-};
+/** The frame of an idle hand's slow breath at time t (s); a still hand holds frame 0. */
+export const breathAt = (t: number, still: boolean): number => (still ? 0 : Math.floor(t * HAND_FPS) % BREATH);
 
 /** The pose for the active tool. `null` is no tool; an unknown id is treated the same way. */
 export function handPoseFor(powerId: string | null): HandPose {
@@ -52,35 +47,32 @@ export function hoverHand(powerId: string | null, brushSize: number, hovering: b
   return { visible: hovering && fine, ...handFor(powerId, brushSize) };
 }
 
-/**
- * The lowest drawn row of each pose's sprite over all its frames (the soft cast counts). Sprites are 20 px tall and
- * anchored at y 19, so row r's bottom edge sits at anchor + (r - 18) * k.
- */
-const LOWEST_ROW: Record<HandPose, number> = (() => {
-  const low = {} as Record<HandPose, number>;
-  for (const pose of Object.keys(HAND_SPRITE) as HandPose[]) {
-    let row = -1;
-    for (const frame of HAND_SPRITES[HAND_SPRITE[pose]].frames) {
-      frame.forEach((r, y) => { if (/[^.]/.test(r)) row = Math.max(row, y); });
-    }
-    low[pose] = row;
-  }
-  return low;
-})();
-
 export function handAnchorX(tx: number): number {
   return tx * TILE + TILE / 2;
 }
 
 /**
- * Where the hover hand's sprite anchor sits (world px). The lowest drawn cell, with the worst bob (+k), must stay clear:
- * a palm's lowest cell rests on the ring's top edge (outside the ring); every other pose's lowest cell stays on the tile's
- * top quarter, so the tile centre (TILE / 2) is never covered.
+ * Where the hover hand's sprite anchor (its lowest drawn row, art/hand.ts) sits, in world px. With the worst bob (+k)
+ * a palm rests on the ring's top edge (outside the ring); every other pose stays on the tile's top quarter, so the tile
+ * centre (TILE / 2) is never covered.
  */
 export function handAnchorY(pose: HandPose, ty: number, k: number, ring: number): number {
-  const bottomOffset = (LOWEST_ROW[pose] - 17) * k; // anchor -> the lowest drawn edge at bob +k
+  const bottomOffset = 2 * k; // anchor -> the lowest drawn edge at bob +k
   if (pose === 'palm') return ty * TILE + TILE / 2 - Math.max(0.5, ring) * TILE - bottomOffset;
   return ty * TILE + 2 - bottomOffset;
+}
+
+/** The drop, as shares of its time: the closed hand is down, it has opened, it lifts off again. */
+export const DROP = { down: 0.2, open: 0.34, lift: 0.76 };
+
+/**
+ * One of the `of` people or animals the hand drops, `p` of the way through (0 to 1): below 0 still in the hand, 0 to 1 falling,
+ * above 1 landing (2 is the end of it). Null: standing on the ground. They leave the hand one after another.
+ */
+export function dropPhase(p: number, n: number, of: number): { fall: number } | null {
+  const release = DROP.down + 0.05 + (of > 1 ? (n / (of - 1)) * 0.36 : 0.05);
+  const fall = (p - release) / 0.2;
+  return fall < 0 ? { fall: -1 } : fall < 1.5 ? { fall: fall < 1 ? fall : 1 + (fall - 1) * 2 } : null;
 }
 
 /** Seconds a grab is held as one still under Reduce motion (its full length is HAND_GRAB in sim/conceptFx.ts). */
@@ -107,17 +99,17 @@ export function grabSpot(sim: Simulation, tool: string, sel: { kind: string; id:
 }
 
 /**
- * One frame of the grab at progress p (0 to 1). Closing (0 to 0.4): the opening sprite's frames played backward, fist last
- * (stage 0 to 2), dipping from above onto the top edge; the selection pops 1 to 1.15 to 1. Then (0.4 to 1): the carry fist
- * (stage 3) lifts and fades. dy is in px above (negative) the anchor. Reduce motion: the carry fist on the anchor, held still.
+ * One frame of the grab at progress p (0 to 1). Closing (0 to 0.4): the opening frames played backward, fist last (stage 0
+ * to OPENING - 1), dipping from above onto the top edge; the selection pops 1 to 1.15 to 1. Then (0.4 to 1): the closed hand
+ * (stage OPENING) lifts and fades. dy is in px above (negative) the anchor. Reduce motion: the closed hand on the anchor, held still.
  */
-export function grabPhase(p: number, reduce: boolean): { sprite: string; frame: number; stage: number; dy: number; alpha: number; pop: number } {
-  if (reduce) return { sprite: 'fx.hand.carry', frame: 0, stage: 3, dy: 0, alpha: 1, pop: 1 };
+export function grabPhase(p: number, reduce: boolean): { pose: 'opening' | 'carry'; frame: number; stage: number; dy: number; alpha: number; pop: number } {
+  if (reduce) return { pose: 'carry', frame: 0, stage: OPENING, dy: 0, alpha: 1, pop: 1 };
   if (p < 0.4) {
     const q = p / 0.4;
-    const stage = Math.min(2, Math.floor(q * 3));
-    return { sprite: 'fx.hand.opening', frame: 2 - stage, stage, dy: -14 * (1 - q) ** 2, alpha: 1, pop: 1 + 0.15 * Math.sin(Math.PI * q) };
+    const stage = Math.min(OPENING - 1, Math.floor(q * OPENING));
+    return { pose: 'opening', frame: OPENING - 1 - stage, stage, dy: -14 * (1 - q) ** 2, alpha: 1, pop: 1 + 0.15 * Math.sin(Math.PI * q) };
   }
   const q = Math.min(1, (p - 0.4) / 0.6);
-  return { sprite: 'fx.hand.carry', frame: 0, stage: 3, dy: -12 * q * q, alpha: p > 0.7 ? Math.max(0, 1 - (p - 0.7) / 0.3) : 1, pop: 1 };
+  return { pose: 'carry', frame: 0, stage: OPENING, dy: -12 * q * q, alpha: p > 0.7 ? Math.max(0, 1 - (p - 0.7) / 0.3) : 1, pop: 1 };
 }

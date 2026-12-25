@@ -7,7 +7,7 @@
  * through `emitFx` with a spec from STATE_FX or DISASTER_FX. Effects are visual only: they live in
  * `sim.fx`, which is never saved or digested and never touches `sim.rng`.
  */
-import type { Sim, FxSpec } from './context';
+import type { Sim, FxSpec, VisualFx } from './context';
 import { addFx } from './context';
 import type { HistoryEvent } from './types';
 
@@ -95,11 +95,11 @@ export const FX_BY_POWER: Record<string, FxEntry> = {
   // nature
   trees: fx('sparkle', 0.6, { cap: 1 }), clear: BRUSH_TERRAIN,
   rain: fx('rain', 2.5, { area: true, radius: 4 }),
-  ...Object.fromEntries(ANIMALS.map((a) => ['animal_' + a, fx('hand', 0.9, { cap: 3, sprite: 'ani.' + a })])),
+  ...Object.fromEntries(ANIMALS.map((a) => ['animal_' + a, fx('hand', 1.4, { cap: 3, sprite: 'ani.' + a })])),
   monster: fx('smoke_dark', 1, { then: fx('skull', 1.5) }),
   // civilizations
   // round 10 addendum: a pixel hand drops the placed people (about 0.9 s; at most 3 in one place)
-  ...Object.fromEntries(['human', 'sylvan', 'delver', 'grakk'].map((k) => ['spawn_' + k, fx('hand', 0.9, { cap: 3, sprite: `p.fa110${k[0]}.0.basket` })])),
+  ...Object.fromEntries(['human', 'sylvan', 'delver', 'grakk'].map((k) => ['spawn_' + k, fx('hand', 1.6, { cap: 3, sprite: `p.fa110${k[0]}.0.basket` })])),
   found_city: fx('banner', 1.5, { then: fx('sparkle', 1) }),
   grow: fx('heal', 1.5),
   new_nation: fx('flag', 2, { then: fx('sparkle', 1) }),
@@ -222,12 +222,12 @@ function nearby(sim: Sim, kind: string, x: number, y: number): number {
 }
 
 /** Push one spec at (x, y). `r` is the power or disaster radius for area rings. Throttled per place. */
-export function emitFx(sim: Sim, spec: FxSpec, x: number, y: number, r = 0): void {
+export function emitFx(sim: Sim, spec: FxSpec, x: number, y: number, r = 0, placed?: VisualFx['placed']): void {
   // inside a power that draws its own effect, the systems it sets off stay quiet (one tap, one effect)
   if ((sim.cache.fxPower as PowerScope | undefined)?.own) return;
   if (x >= 0 && nearby(sim, spec.kind, x, y) >= (spec.cap ?? 3)) return;
   const ring = spec.area ? Math.max(1, spec.radius ?? r) : 0;
-  addFx(sim, spec.kind, x, y, spec.dur, r || undefined, { ring: ring || undefined, then: spec.then, flash: spec.flash, sprite: spec.sprite });
+  addFx(sim, spec.kind, x, y, spec.dur, r || undefined, { ring: ring || undefined, then: spec.then, flash: spec.flash, sprite: spec.sprite, placed });
 }
 
 interface PowerScope { placed: { x: number; y: number } | null; own: boolean }
@@ -241,6 +241,7 @@ export function withPowerFx<T>(sim: Sim, id: string, x: number, y: number, r: nu
   const own = isSpec(FX_BY_POWER[id]);
   const scope: PowerScope = { placed: null, own };
   sim.cache.fxPower = scope;
+  const { person = 0, herd = 0 } = sim.w.ids;
   let res: T;
   try {
     res = run();
@@ -249,7 +250,7 @@ export function withPowerFx<T>(sim: Sim, id: string, x: number, y: number, r: nu
   }
   if (applied(res)) {
     const e = FX_BY_POWER[id];
-    if (isSpec(e)) emitFx(sim, e, scope.placed?.x ?? x, scope.placed?.y ?? y, r);
+    if (isSpec(e)) emitFx(sim, e, scope.placed?.x ?? x, scope.placed?.y ?? y, r, e.kind === 'fx.hand' ? { person: [person + 1, sim.w.ids.person ?? 0], herd: [herd + 1, sim.w.ids.herd ?? 0] } : undefined);
   }
   return res;
 }

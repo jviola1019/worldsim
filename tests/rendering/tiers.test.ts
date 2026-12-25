@@ -121,10 +121,8 @@ describe('close decisions follow the tier, not a 20 px rule', () => {
     for (const px of [64, 96]) expect(unitScaleOf(viewAt('close', px)) * (px / TILE), `${px} px a tile`).toBeCloseTo(READABLE_PX, 9);
     expect(unitScaleOf(viewAt('close', 96)) / TILE).toBeCloseTo(1 / 32, 9); // a house pixel is 1/32 tile, a figure's art pixel 1/8 tile at scale 1
   });
-  it('the god hand keeps its size: 1 in the mid tier, the readable size up close', () => {
-    expect(handScaleOf(viewAt('mid', 19))).toBe(1);
-    expect(handScaleOf(viewAt('close', 24))).toBe(1);
-    expect(handScaleOf(viewAt('close', 96)) * (96 / TILE)).toBeCloseTo(READABLE_PX, 9);
+  it('the god hand is a pointer: 2 screen px per hand pixel in every tier', () => {
+    for (const [tier, px] of [['far', 3], ['mid', 19], ['close', 24], ['close', 96]] as const) expect(handScaleOf(viewAt(tier, px)) * (px / TILE)).toBeCloseTo(2, 9);
   });
   it('no close cut-off is hard-coded at 20 px in the draw layers or the renderer', () => {
     const hits = rendererSource().match(/tilePx\s*(>=|<|>|<=)\s*20\b/g) ?? [];

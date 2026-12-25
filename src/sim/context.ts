@@ -53,6 +53,8 @@ export interface VisualFx {
   flash?: FxFlash;
   /** Round 10 addendum: the sprite an effect carries (the placing hand drops it). */
   sprite?: string;
+  /** The people and herds this effect brought into the world: first and last id of each (last < first: none). */
+  placed?: { person: [number, number]; herd: [number, number] };
 }
 
 /** Screen tints: 'sick' is the pale green-grey of the sickness pall (a world pandemic). */
@@ -154,7 +156,7 @@ export function markAllDirty(sim: Sim): void {
 }
 
 /** Low-level effect push. Systems call emitFx (sim/conceptFx.ts) instead, so the registry stays the one source. */
-export function addFx(sim: Sim, kind: string, x: number, y: number, dur = 1, data?: number, extra?: Pick<VisualFx, 'ring' | 'then' | 'flash' | 'sprite'>): void {
+export function addFx(sim: Sim, kind: string, x: number, y: number, dur = 1, data?: number, extra?: Pick<VisualFx, 'ring' | 'then' | 'flash' | 'sprite' | 'placed'>): void {
   if (sim.fx.length > 400) return;
   sim.fx.push({ kind, x, y, t: dur, dur, data, ...extra });
 }

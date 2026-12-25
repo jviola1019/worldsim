@@ -74,7 +74,7 @@ describe('the mid palette override is ter.*-only (Task 8 fix round 1)', () => {
     return def;
   };
   it('every non-ter sprite has no palette override', () => {
-    for (const [id, def] of Object.entries(ALL_SPRITES)) if (!id.startsWith('ter.')) expect(def.palette, id).toBeUndefined();
+    for (const [id, def] of Object.entries(ALL_SPRITES)) if (!id.startsWith('ter.') && !id.startsWith('fx.hand')) expect(def.palette, id).toBeUndefined();
   });
   it('a bld.* sprite and an animal rasterize byte-equal to PALETTE alone', () => {
     for (const id of ['bld.HUT.0', 'ani.wolf']) {

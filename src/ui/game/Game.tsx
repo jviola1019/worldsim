@@ -312,6 +312,9 @@ export function Game({ sim, prefs, exit, replaceSim }: { sim: Simulation; prefs:
   useEffect(() => {
     if (renderer.current) renderer.current.showLabels = prefs.labels;
   }, [prefs.labels]);
+  useEffect(() => {
+    if (renderer.current) renderer.current.handColour = prefs.hand;
+  }, [prefs.hand, sim]);
 
   // reduce motion (setting or OS): the map's ambient animation slows to a crawl, people and traffic stop
   useEffect(() => {
