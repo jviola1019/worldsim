@@ -15,6 +15,7 @@ pw = require('playwright');
 
 const OUT = process.env.OUT ?? 'tools/output/fx';
 const SCALE = Number(process.env.SCALE ?? 2);
+const [VW, VH] = (process.env.VIEW ?? '900x700').split('x').map(Number); // VIEW=402x700: a phone's width
 const REDUCED = process.env.REDUCED === '1';
 const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null;
 /** A pinned seed: before and after captures show the same world and the same sites (override with SEED=). */
@@ -28,7 +29,7 @@ const server = await createServer({ server: { port: 5199, strictPort: false }, l
 await server.listen();
 const url = server.resolvedUrls.local[0];
 const browser = await pw.chromium.launch();
-const ctx = await browser.newContext({ viewport: { width: 900, height: 700 }, deviceScaleFactor: SCALE, reducedMotion: REDUCED ? 'reduce' : 'no-preference' });
+const ctx = await browser.newContext({ viewport: { width: VW, height: VH }, deviceScaleFactor: SCALE, reducedMotion: REDUCED ? 'reduce' : 'no-preference' });
 const page = await ctx.newPage();
 page.on('pageerror', (e) => console.log('page error:', String(e)));
 await page.goto(url);
@@ -100,8 +101,8 @@ async function shoot(name, site, fire, opts = {}) {
   await page.evaluate(() => { window.__fxr.sim.fx.length = 0; });
   await page.evaluate(fire, site);
   const t0 = Date.now();
-  const w = Math.min(900, (opts.w ?? 220) * ZMUL), h = Math.min(700, (opts.h ?? 200) * ZMUL);
-  const clip = opts.top ? { x: 0, y: 0, width: 900, height: 240 } : { x: Math.max(0, sx - w / 2), y: Math.max(0, sy - h * 0.7), width: w, height: h };
+  const w = Math.min(VW, (opts.w ?? 220) * ZMUL), h = Math.min(VH, (opts.h ?? 200) * ZMUL);
+  const clip = opts.top ? { x: 0, y: 0, width: VW, height: Math.round(VH * 0.6) } : { x: Math.max(0, sx - w / 2), y: Math.max(0, sy - h * 0.7), width: w, height: h };
   for (const ms of opts.times ?? TIMES) {
     const wait = ms - (Date.now() - t0);
     if (wait > 0) await page.waitForTimeout(wait);
@@ -172,6 +173,17 @@ await shoot('geomagnetic', town(0), async () => {
   logEvent(window.__fxr.sim, { type: 'geomagnetic_storm', cat: 'disaster', title: 'A geomagnetic storm knocked out power grids', importance: 3 });
 }, { top: true, times: REDUCED ? [300, 1500] : [200, 900, 2000, 5000] });
 await viaPower('solar-storm-power', 'emp', town(0), 3, { top: true, times: REDUCED ? [300, 1500] : [200, 900, 2500, 5000] });
+// the great catastrophes and the sky powers (2026-12-25): wide clips, their rings reach 7 to 14 tiles
+const WIDE = { zoom: 1.6, w: 420, h: 380 };
+await viaPower('asteroid', 'asteroid', town(13), 3, WIDE);
+await viaPower('supervolcano', 'supervolcano', town(14), 3, WIDE);
+await page.evaluate(() => { window.__fxr.sim.w.laws.advancedWeapons = true; });
+await viaPower('nuke', 'nuke', town(15), 3, WIDE);
+await viaPower('superflare', 'superflare', town(16), 3, WIDE);
+await viaPower('gamma-burst', 'gamma_burst', town(16), 3, WIDE);
+await viaPower('rain', 'rain', town(17));
+await viaPower('climate-warm', 'climate_warm', town(18));
+await viaPower('climate-cool', 'climate_cool', town(18));
 
 await browser.close();
 await server.close();
