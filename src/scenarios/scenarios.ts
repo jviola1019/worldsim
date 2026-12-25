@@ -3,7 +3,7 @@
  * are checked against real simulation state; they never change the rules and
  * the sandbox continues after they are met.
  */
-import type { WorldConfig } from '../config/laws';
+import { fullFuture, type WorldConfig } from '../config/laws';
 import type { Sim } from '../sim/context';
 
 export interface Objective {
@@ -28,6 +28,7 @@ export const SCENARIOS: Scenario[] = [
     name: 'Cradles of Civilization',
     description: 'A dry world where life clings to great rivers. Will farming and writing arise in the valleys?',
     apply: (c) => {
+      fullFuture(c);
       c.gen.moisture = -0.6;
       c.gen.rivers = 0.95;
       c.gen.landmass = 'pangaea';
@@ -47,6 +48,7 @@ export const SCENARIOS: Scenario[] = [
     name: 'Island Realms',
     description: 'Scattered islands. Seafaring decides who thrives.',
     apply: (c) => {
+      fullFuture(c);
       c.gen.landmass = 'archipelago';
       c.gen.oceanCoverage = 0.72;
       // round 10 (mode audit): era 3, Bronze-age sailors with currency; from era 2 no trade treaty (so no sea
@@ -65,6 +67,7 @@ export const SCENARIOS: Scenario[] = [
     name: 'The Long Standoff',
     description: 'Rival industrial powers on the brink of the atomic age. Can the world avoid catastrophe?',
     apply: (c) => {
+      fullFuture(c);
       c.settings.startEra = 10;
       c.settings.startCivs = 6;
       c.settings.aggressiveness = 1.4;
@@ -80,11 +83,10 @@ export const SCENARIOS: Scenario[] = [
     name: 'Space Race',
     description: 'Atomic-age rivals race to orbit. Who gets there first, and who one day settles another world?',
     apply: (c) => {
+      fullFuture(c);
       // round 10 second addendum: no start past Atomic & Space (era 10); the space age is reached by playing
       c.settings.startEra = 10;
       c.settings.startCivs = 5;
-      c.settings.realism = 'unrestricted';
-      c.laws.speculativeTech = true;
       c.scenario = 'space_race';
     },
     objectives: [
@@ -100,6 +102,7 @@ export const SCENARIOS: Scenario[] = [
     name: 'Realms of Legend',
     description: 'Humans, Sylvans, Delvers and Grakk share a land of monsters and crystal fields.',
     apply: (c) => {
+      fullFuture(c);
       c.settings.fantasy = true;
       c.gen.fantasy = true;
       c.laws.fantasyCreatures = true;

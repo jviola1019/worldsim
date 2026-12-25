@@ -38,7 +38,7 @@ describe('Realistic and Observer presets', () => {
     expect(sim.w.civs.size).toBe(0);
   });
 
-  it('observer preset equals the old (round-9) Realistic, with no powers and standard pace', () => {
+  it('observer preset equals the old (round-9) Realistic plus the whole future, with no powers and standard pace', () => {
     const c = applied('observer');
     expect({
       startEra: c.settings.startEra, startCivs: c.settings.startCivs, realism: c.settings.realism, fantasy: c.settings.fantasy,
@@ -46,8 +46,8 @@ describe('Realistic and Observer presets', () => {
       fantasyCreatures: c.laws.fantasyCreatures, speculativeTech: c.laws.speculativeTech, disasters: c.laws.disasters,
       diseases: c.laws.diseases, horrors: c.laws.horrors, powerSet: c.settings.powerSet, pace: c.settings.pace ?? 'standard',
     }).toEqual({
-      startEra: 1, startCivs: 5, realism: 'grounded', fantasy: false, alien: false, disasterFrequency: 1, observer: true,
-      fantasyCreatures: false, speculativeTech: false, disasters: true, diseases: true, horrors: false, powerSet: 'none', pace: 'standard',
+      startEra: 1, startCivs: 5, realism: 'unrestricted', fantasy: false, alien: false, disasterFrequency: 1, observer: true,
+      fantasyCreatures: false, speculativeTech: true, disasters: true, diseases: true, horrors: false, powerSet: 'none', pace: 'standard',
     });
   });
 });

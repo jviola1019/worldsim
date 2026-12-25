@@ -25,13 +25,9 @@ function keepStartRules(c: WorldConfig, start: StartKey): void {
     c.settings.powerSet = 'grounded';
     c.settings.pace = 'slow';
     c.settings.observer = false;
-    c.settings.realism = 'unrestricted';
-    c.laws.speculativeTech = true;
   } else if (start === 'observer') {
     c.settings.powerSet = 'none';
     c.settings.observer = true;
-    c.settings.realism = 'grounded';
-    c.laws.speculativeTech = false;
   }
   normalizeReal(c); // Realistic and Observer: no fantasy, no alien planet, no horrors
 }

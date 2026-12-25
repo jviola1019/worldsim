@@ -76,6 +76,12 @@ export const WORLD_SIZES = [
   { key: 'huge', label: 'Huge (desktop)', w: 320, h: 320 },
 ] as const;
 
+/** Owner 2026-12-24: every start and scenario reaches the whole future, the speculative last era included. */
+export function fullFuture(c: WorldConfig): void {
+  c.settings.realism = 'unrestricted';
+  c.laws.speculativeTech = true;
+}
+
 export interface Preset {
   key: string;
   name: string;
@@ -91,7 +97,7 @@ export const PRESETS: Preset[] = [
     apply: (c) => {
       c.settings.startEra = 1;
       c.settings.startCivs = 0; // you place the first humans
-      c.settings.realism = 'unrestricted'; // round 10 addendum (owner): every science-based technology
+      fullFuture(c);
       c.settings.fantasy = false;
       c.settings.alien = false;
       c.settings.disasterFrequency = 1;
@@ -99,7 +105,6 @@ export const PRESETS: Preset[] = [
       c.settings.powerSet = 'grounded';
       c.settings.pace = 'slow';
       c.laws.fantasyCreatures = false;
-      c.laws.speculativeTech = true;
       c.laws.advancedWeapons = true;
       c.laws.disasters = true;
       c.laws.diseases = true;
@@ -113,23 +118,23 @@ export const PRESETS: Preset[] = [
     apply: (c) => {
       c.settings.startEra = 1;
       c.settings.startCivs = 5;
+      fullFuture(c);
     },
   },
   {
     key: 'observer',
     name: 'Observer',
-    description: 'An Earth-like world left to itself, with real-world rules and grounded technology. History happens on its own.',
+    description: 'An Earth-like world left to itself, with real-world rules. History happens on its own.',
     apply: (c) => {
       c.settings.powerSet = 'none';
       c.settings.startEra = 1;
       c.settings.startCivs = 5;
-      c.settings.realism = 'grounded';
+      fullFuture(c);
       c.settings.fantasy = false;
       c.settings.alien = false;
       c.settings.disasterFrequency = 1;
       c.settings.observer = true;
       c.laws.fantasyCreatures = false;
-      c.laws.speculativeTech = false;
       c.laws.disasters = true;
       c.laws.diseases = true;
       c.laws.horrors = false; // fictional threats never appear in observer worlds

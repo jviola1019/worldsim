@@ -165,7 +165,7 @@ export function civFeatures(sim: Sim, civ: Civ): Set<GeoFeature> {
 /** Does the world's technology setting permit `t` at all (realism mode and the speculative law)? */
 export function techPermitted(sim: Sim, t: TechDef): boolean {
   const mode = sim.w.meta.settings.realism;
-  if (t.realism === 'speculative') return sim.w.laws.speculativeTech && mode === 'unrestricted';
+  if (t.realism === 'speculative') return sim.w.laws.speculativeTech && mode !== 'grounded'; // the law alone decides; it did nothing in 'plausible' worlds
   if (t.realism === 'plausible' && mode === 'grounded' && t.era >= 13) return false;
   return true;
 }
