@@ -1,7 +1,7 @@
 # What the owner asked for, and where it stands
 
-Checked on 2026-12-24 against the code, the tests and pictures of the running game, not against older notes. "Live" means on
-the public site (`a828c99`, 2026-12-24).
+Checked on 2026-12-24 and 12-25 against the code, the tests and pictures of the running game, not against older notes. "Live" means on
+the public site (`a828c99`, 2026-12-24). "Built" means ready on the branch `r11-simple-start`, not live before the owner's yes.
 
 | Asked | State | Evidence |
 |---|---|---|
@@ -13,7 +13,7 @@ the public site (`a828c99`, 2026-12-24).
 | "shade and shadow them with theming and attention to detail" | Live | VALIDATION §R11 Style pass |
 | "fix the oceans, grass and mountains to blend each other more gracefully" | Grass, mountains and shores: live. **Oceans were half done:** deep sea met open sea in a straight line. Live now: every darker water fades into the lighter one | `src/rendering/painters/edges.ts`; `tests/rendering/edges.test.ts` |
 | "make sure the mountains, grass, water and nature blend in with cities" | Live. The nation's border was a solid band along the sea, over houses; now there is no line along the open sea | `src/rendering/pixelCache.ts`; `tests/rendering/pixelCache.test.ts` |
-| Hand "more realistic ... along with animations", then "Fix both" | Live | STATUS 24 |
+| Hand "more realistic ... along with animations", then "Fix both" | Live, but the owner does not like it: a new one is built (below) | STATUS 24 |
 | "Should trees/grass be that lively and large, as well as sprites" | Live: house scale, calm meadow green, lighter nation colour | VALIDATION §R11 Art review |
 | "C. House scale", for the last drawings that still had the old big pixels | Live: airport, air base, spaceport, building sites, ruins, craters and the volcano | `tests/rendering/closeCoverage.test.ts`; picture `docs/images/art/town/house-scale-rest.png` |
 | Police stations redrawn | Live | STATUS 18 |
@@ -24,6 +24,12 @@ the public site (`a828c99`, 2026-12-24).
 | "Why did the streets go back to being square" | Live: quarters with long blocks, winding streets in early eras | `13fb812` |
 | "Fix rivers first" | Live: every river is one winding line from its spring to the sea, wider with the water it carries, with banks, open mouths and bridges; houses stand beside it, not in it | `src/rendering/rivers.ts`; `tests/rendering/rivers.test.ts`; picture `docs/images/art/town/rivers.png` |
 | Nation borders up close: "Thinner with dark edge" | Live: half as wide, solid, with a dark edge; zoomed out as before | `src/rendering/borders.ts`; `tests/rendering/borders.test.ts`; picture `docs/images/art/borders.png` |
+| "fix all the settings/presets ... Make sure every single preset and validation is useful" | Built. 24 choices and laws, 39 promises and goals and 16 land shapes were each tested on 12 worlds against rules written before. "Rebellions" and four land shapes failed and were repaired; everything passes now. Settings that did too little are gone | VALIDATION §R11 Simple start; `docs/data/round11/presets/` |
+| "human ... sprites" | Built: women and men, four ages of life, skin and hair, clothes for every age, work and rank; everybody walks, rests and works | `src/rendering/looks.ts`; picture `docs/images/art/people/people.png` |
+| "make it so human sex is randomized at choice" | Built: one person or a tribe; woman or man is a fair coin | `src/population/bands.ts`; `src/ui/game/founders.ts` |
+| "hand sprites", then "use the exact Worldbox hand with differing colors", then "All five, player picks" | Built: a simple chunky hand of our own in five colours, picked in Settings. The other game's drawing itself is not used: it belongs to its makers | `src/rendering/art/hand.ts` |
+| "futuristic mechanics and outcomes" ("Yes, every start") | Built: every start and scenario can reach every technology | VALIDATION §R11 Simple start, "Does the future arrive?" |
+| "actual moving animations" | Built: a four-step walk, rest, work, the fall from the hand and the landing; the map picture rolls, a person walks beside the time slider | `src/rendering/stroll.ts`; plan `docs/superpowers/plans/2026-12-25-simple-start-people.md` |
 
 ## Open, and why
 

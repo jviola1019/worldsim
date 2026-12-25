@@ -56,6 +56,9 @@ A calibrated value is fitted to **the simulation's own behaviour**, not to real-
 ### 2.5 Promise audits (product claims)
 `scripts/mode-audit.ts` turns each game mode's description and objectives into measurable promises and runs **3 worlds per mode** to its horizon. A failure triggers root-cause analysis (instrumented probes, recorded in the ledger) before any fix. `tests/modes/promises.test.ts` keeps the start-of-world promises under test.
 
+### 2.5a Preset audit (round 11: every choice proves itself)
+`scripts/preset-audit.ts` tests every New World choice, every world law, every start and every scenario on 12 worlds each. Its header holds the table (what each promises to change, and in which direction) and the pass rules, committed before the first scored run. Both ends of a choice use the same seeds, so the count of worlds in the named direction is a paired sign count: for a choice that does nothing, 10 or more of 12 comes up by luck in about 2 % of cases. Land shapes: `SHAPE_SEEDS=12 SHAPE_SIZE=192 npx vitest run tests/world/presets.test.ts -t geometry`.
+
 ### 2.6 Life audit (round 10 addendum: placed life reproduces where it could live)
 `npx tsx scripts/life-audit.ts 3 100 96` places, by hand:
 - one band of 24 humans in every land biome on the map;

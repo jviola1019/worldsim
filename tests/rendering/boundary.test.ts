@@ -1,6 +1,6 @@
 /**
  * Round 11 Foundations: the rendering layer reads the simulation, it does not drive it. Rendering may take types from
- * the sim and the constants CHUNK and pollutionLook (sim/context) and hash3 (core/rng); any other sim value or any
+ * the sim, the constant CHUNK, the pure looks pollutionLook and vegLook (a number in, a number out; sim/context) and hash3 (core/rng); any other sim value or any
  * random-number generator is a stateful dependency and fails here.
  *
  * This test checks imports only. It cannot see writes: a render-side write to sim state (such as sim.fx, which the
@@ -11,7 +11,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 const RENDERING = join(__dirname, '..', '..', 'src', 'rendering');
-const SIM_ALLOWED = new Set(['CHUNK', 'pollutionLook']);
+const SIM_ALLOWED = new Set(['CHUNK', 'pollutionLook', 'vegLook']);
 const RNG_ALLOWED = new Set(['hash3']);
 
 function tsFiles(dir: string): string[] {
