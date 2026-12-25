@@ -279,7 +279,8 @@ export function generateWorld(p: WorldGenParams): WorldGenResult {
         const c = bConv[i];
         if (c > 0) {
           const ridge = nRidge.ridged(x * ridgeF, y * ridgeF, 5);
-          v += fall * c * mStrength * (0.35 + 0.9 * ridge) * (bOcean[i] ? 0.75 : 1);
+          const wanted = field ? clamp((field[i] + 1) / 2, 0, 1) : 1; // a shape keeps its sea open: no ridge joins what it holds apart
+          v += fall * c * mStrength * (0.35 + 0.9 * ridge) * (bOcean[i] ? 0.75 : 1) * wanted;
         } else if (continental[plate[i]]) {
           v += fall * c * 0.18;
         }

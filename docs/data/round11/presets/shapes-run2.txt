@@ -1,0 +1,19 @@
+The same worlds after the repair: no plate ridge rises where a shape wants open sea, the spiral's arms stand higher
+10/12  arid: dry basins become flats, but small deep spring-fed pools (oases) remain  (fails: audit-0 audit-9)
+12/12  arid: little water, more desert, yet habitable land beside fresh water
+12/12  arid: river banks and lake shores stay green (groundwater-fed floodplains)
+12/12  checkerboard: a grid of separate square islands
+10/12  circle: one round island, no land in the corners  (fails: audit-7 audit-8)
+12/12  crescent: a curved land open on one side (a bay, not a ring)
+12/12  donut: an inner sea enclosed by a continuous ring of land
+12/12  frozen: cold biomes dominate; habitable land lies near the equator
+12/12  highlands: far more mountains than the natural generator
+12/12  many: several mid-sized continents
+12/12  mirrored: east mirrors west
+12/12  pangaea: nearly all land in one continent
+12/12  rift: a sunken, water-filled valley through the continent
+12/12  shards: many separate fragments, none dominant
+11/12  spiral: a central hub with arms crossing every ring  (fails: audit-4)
+11/12  square: land fills the square, corners included  (fails: audit-7)
+12/12  twin: two continents of similar size across an open strait
+11/12  waterworld: mostly ocean with many separate islands  (fails: audit-11)

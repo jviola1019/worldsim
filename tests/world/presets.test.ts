@@ -275,6 +275,18 @@ describe.each(SIZES.flatMap((size) => SEEDS.map((seed) => ({ size, seed }))))('m
   });
 });
 
+/** Found by the preset audit (2026-12-25) at the size players get: ridges rose out at sea and joined lands that should be apart. */
+describe('a shape keeps its sea open and its land whole at 192 tiles', () => {
+  it('many continents stay apart, and the ocean between the twins stays open', () => {
+    expect(landComponents(world('many', 192, 'tune-11'))[0]).toBeLessThan(0.25);
+    expect(landShareIn(world('twin', 192, 'tune-6'), (p) => Math.abs(p.u) < 0.05)).toBeLessThan(0.02);
+  });
+
+  it('the arms of the spiral hang together', () => {
+    expect(landComponents(world('spiral', 192, 'tune-17'))[0]).toBeGreaterThan(0.9);
+  });
+});
+
 describe('start sites (round 10 addendum)', () => {
   it('every starting people begins beside fresh water or the sea when the map has such land', () => {
     for (const seed of ['m2', 'sites-1', 'sites-2']) {

@@ -1,0 +1,19 @@
+Land shapes at 192 tiles, seeds audit-0 to audit-11, before the repair (rule: at least 10 of 12)
+10/12  arid: dry basins become flats, but small deep spring-fed pools (oases) remain  (fails: audit-0 audit-9)
+12/12  arid: little water, more desert, yet habitable land beside fresh water
+12/12  arid: river banks and lake shores stay green (groundwater-fed floodplains)
+12/12  checkerboard: a grid of separate square islands
+ 8/12  circle: one round island, no land in the corners  (fails: audit-2 audit-4 audit-7 audit-8)
+12/12  crescent: a curved land open on one side (a bay, not a ring)
+10/12  donut: an inner sea enclosed by a continuous ring of land  (fails: audit-4 audit-9)
+12/12  frozen: cold biomes dominate; habitable land lies near the equator
+12/12  highlands: far more mountains than the natural generator
+ 6/12  many: several mid-sized continents  (fails: audit-4 audit-5 audit-6 audit-7 audit-9 audit-10)
+12/12  mirrored: east mirrors west
+12/12  pangaea: nearly all land in one continent
+12/12  rift: a sunken, water-filled valley through the continent
+11/12  shards: many separate fragments, none dominant  (fails: audit-4)
+ 7/12  spiral: a central hub with arms crossing every ring  (fails: audit-2 audit-3 audit-4 audit-7 audit-8)
+11/12  square: land fills the square, corners included  (fails: audit-7)
+ 8/12  twin: two continents of similar size across an open strait  (fails: audit-0 audit-6 audit-8 audit-9)
+11/12  waterworld: mostly ocean with many separate islands  (fails: audit-11)

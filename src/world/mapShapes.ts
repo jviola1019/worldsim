@@ -162,7 +162,8 @@ function spiralMask(rng: Rng): MaskFn {
     const arm = Math.cos(arms * (th - twist * Math.log(r + 0.05)) + rot);
     const armLand = clamp((arm - 0.15) * 3, -1, 1);
     const hub = inside(r, 0.2, 0.05);
-    return Math.min(Math.max(hub, armLand), inside(r, 0.88, 0.06));
+    const land = Math.min(Math.max(hub, armLand), inside(r, 0.88, 0.06));
+    return land > 0 ? 2 * land : land; // the narrow arms stand higher, or the noise floods them through
   };
 }
 
