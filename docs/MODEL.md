@@ -75,7 +75,7 @@ when literacy and institutions collapse. *Stylized; the direction of the populat
 | System | Implementation | Tag |
 |---|---|---|
 | Government | An institution vector (participation, centralization, rule of law, religious authority, and so on) drifts under faction pressure. The label (chiefdom, monarchy, republic, …) is *derived* from the vector. State formation needs administrative capacity ≥ 0.5. | Stylized |
-| Instability | Low legitimacy and stability plus unrest lead to coups, revolutions, secession or collapse. A counterfactual test confirms the link. | Evidence-informed (direction) |
+| Instability | Low legitimacy and stability plus unrest lead to coups, revolutions, secession or collapse. A counterfactual test confirms the link. A coup is a yearly chance, `coupRate` × (1 − legitimacy)² × (0.5 − army satisfaction, held between 0 and 1), in nations with two or more settlements. | Evidence-informed (direction); the rate is calibrated to 0.5 to 1 revolts per 100 nation-years |
 | War decisions | Considered yearly, with recorded causes (grievances, opportunity, ideology, resources) and propensity scaled by leader personality. Nuclear deterrence lowers war utility. | Stylized |
 | Battles | Lanchester laws: linear before tier 5, square after. Modified by equipment, training, morale, supply, generalship, terrain and fortifications. | Evidence-informed (Lanchester); magnitudes stylized |
 | Sieges | Progress rate is attack over defense. A siege is lifted when attack is below 20% of defense or after 3 years. | Stylized |

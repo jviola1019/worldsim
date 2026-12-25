@@ -208,8 +208,8 @@ export function politicsYearly(sim: Sim, civ: Civ): void {
   if (i.participation >= 0.3 && i.hereditary < 0.5 && sim.year - civ.lastElection >= BALANCE.electionInterval) election(sim, civ);
   // --- crises
   if (w.laws.rebellions) {
-    const mil = civ.factions.find((f) => f.key === 'military');
-    if (mil && mil.power > 0.25 && mil.satisfaction < -0.25 && civ.legitimacy < 0.4 && rng.chance(0.25)) coup(sim, civ);
+    const army = civ.factions.find((f) => f.key === 'military');
+    if (army && rng.chance(coupChance(civ, army))) coup(sim, civ, army);
     else if (civ.unrest > BALANCE.revolutionThreshold && rng.chance(0.3)) revolution(sim, civ);
     else secessionCheck(sim, civ);
     if (civ.alive && civ.stability < 0.1 && civ.legitimacy < 0.15 && civ.settlements.length >= 4 && rng.chance(0.2)) collapse(sim, civ);
@@ -269,8 +269,15 @@ function election(sim: Sim, civ: Civ): void {
   });
 }
 
-function coup(sim: Sim, civ: Civ): void {
+/** The chance this year that the army takes power: the less people accept the rulers and the less content the army is, the higher. */
+export function coupChance(civ: { legitimacy: number; settlements: number[] }, army: { satisfaction: number } | undefined): number {
+  if (!army || civ.settlements.length < 2) return 0;
+  return BALANCE.coupRate * (1 - civ.legitimacy) ** 2 * clamp01(0.5 - army.satisfaction);
+}
+
+function coup(sim: Sim, civ: Civ, army: Faction): void {
   const i = civ.inst;
+  const legitimacy = civ.legitimacy; // before the new ruler's crown lowers it
   i.militaryInfluence = clamp01(i.militaryInfluence + 0.4);
   i.participation = clamp01(i.participation * 0.4);
   i.competition = clamp01(i.competition * 0.3);
@@ -290,8 +297,8 @@ function coup(sim: Sim, civ: Civ): void {
     persons: [gen.id],
     importance: 3,
     causes: [
-      { label: 'Discontented, powerful military', weight: 0.5 },
-      { label: `Low legitimacy (${Math.round(civ.legitimacy * 100)}%)`, weight: 0.3 },
+      { label: army.satisfaction < 0 ? 'A discontented army' : 'An army with little loyalty to the rulers', weight: 0.5 - army.satisfaction },
+      { label: `Legitimacy at ${Math.round(legitimacy * 100)}%`, weight: 1 - legitimacy },
       ...(civ.warExhaustion > 0.3 ? [{ label: 'War exhaustion', weight: civ.warExhaustion }] : []),
     ],
   });

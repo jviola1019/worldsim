@@ -320,8 +320,8 @@ export const BALANCE = {
   electionInterval: 5,
   /** [S] Unrest above which a revolution can start. */
   revolutionThreshold: 0.78,
-  /** [S] Military discontent above which a coup can start. */
-  coupThreshold: 0.7,
+  /** [C] Yearly chance of a coup where nobody accepts the rulers and the army is discontented; it falls with the square of the legitimacy (politics/government.ts, coupChance). Set on tuning worlds so that coups, revolutions, secessions and collapses together come about once in 100 to 200 nation-years (VALIDATION §R11 Simple start). */
+  coupRate: 0.3,
   /** [S] Regional grievance above which a province can secede. */
   secessionThreshold: 0.72,
 

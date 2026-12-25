@@ -3,7 +3,7 @@ import type { WorldGenParams } from '../world/worldgen';
 import { DEFAULT_GEN } from '../world/worldgen';
 import { mapShape, type MapShape } from '../world/mapShapes';
 
-export const ENGINE_VERSION = '0.5.0'; // 0.5.0: factories at the edge of towns, fields out of the centre (owner 2026-12-23) change histories; 0.4.0: new buildings, floor repair and builder reserve change histories; 0.3.0: owner decisions 2026-12-14 (rush lean ethos-only, Slow research fade, colony fates, repair order change histories); 0.2.0: round 11 Foundations
+export const ENGINE_VERSION = '0.6.0'; // 0.6.0: coups are a yearly chance, and three world laws that did little now work (religions, technology beyond today, horrors) change histories; 0.5.0: factories at the edge of towns, fields out of the centre (owner 2026-12-23) change histories; 0.4.0: new buildings, floor repair and builder reserve change histories; 0.3.0: owner decisions 2026-12-14 (rush lean ethos-only, Slow research fade, colony fates, repair order change histories); 0.2.0: round 11 Foundations
 export const SAVE_VERSION = 2;
 
 export function defaultLaws(): WorldLaws {
@@ -31,7 +31,7 @@ export function defaultLaws(): WorldLaws {
 export const LAWS: Record<keyof WorldLaws, { label: string; line: string }> = {
   disasters: { label: 'Natural disasters', line: 'Droughts, floods, quakes and eruptions strike by themselves.' },
   warfare: { label: 'War', line: 'Nations can go to war with each other.' },
-  rebellions: { label: 'Rebellions', line: 'Unhappy regions can rise up and break away.' },
+  rebellions: { label: 'Rebellions', line: 'Armies can seize power, and unhappy regions can break away.' },
   migration: { label: 'Migration', line: 'People move to places with more food, work and safety.' },
   religiousChange: { label: 'Changing beliefs', line: 'Prophets found faiths, and faiths spread and fade.' },
   pollution: { label: 'Pollution', line: 'Mines, factories and power plants dirty the land around them.' },
