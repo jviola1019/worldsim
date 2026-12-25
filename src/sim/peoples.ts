@@ -24,7 +24,7 @@ export function countPeoples(w: WorldState): PeoplesCount {
   for (const c of w.civs.values()) {
     if (!c.alive) continue;
     if (c.settlements.length > 0 || offworldBody(w, c)) nations++;
-    else tribes++;
+    else if (c.bands.some((id) => w.bands.get(id)?.members.length)) tribes++; // nobody left: such a people ends at the turn of the year
     // counted from the members, not civ.population: that census (civYearly) already includes the bands, and it refreshes once a year
     for (const id of c.settlements) people += w.settlements.get(id)?.pop ?? 0;
     for (const id of c.space.colonies) people += w.colonies.get(id)?.pop ?? 0;

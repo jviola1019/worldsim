@@ -5,13 +5,16 @@
 import { describe, it, expect } from 'vitest';
 import { countPeoples, offworldBody, peoplesLine } from '../../src/sim/peoples';
 import { applyPower } from '../../src/powers/powers';
+import { removeBand, spawnBand } from '../../src/population/bands';
 import { makeSim } from '../helpers';
 
 describe('off-world nations (round 11 Task 13)', () => {
   const landless = () => {
     const sim = makeSim('pc-4', 64, (c) => { c.settings.startEra = 4; c.settings.startCivs = 2; });
     const civ = [...sim.w.civs.values()][0];
-    civ.settlements.length = 0; // a landless civ: its people live only in colonies
+    civ.settlements.length = 0; // a landless civ: its people live in colonies or wander in one band
+    const home = [...sim.w.settlements.values()].find((t) => t.civId === civ.id)!;
+    spawnBand(sim, home.x, home.y, civ.species, 5, civ, true);
     return { sim, civ };
   };
   const addColony = (sim: ReturnType<typeof makeSim>, civ: { id: number; space: { colonies: number[] } }, body: 'Mars' | 'Moon', pop: number) => {
@@ -56,6 +59,19 @@ describe('off-world nations (round 11 Task 13)', () => {
 });
 
 describe('nation and tribe count', () => {
+  it('a tribe whose last member died is not counted, before and after its empty band is removed (CI 51815917640)', () => {
+    const sim = makeSim('pc-5', 64, (c) => { c.settings.startEra = 1; c.settings.startCivs = 0; c.settings.empty = true; });
+    const m = sim.w.map;
+    const land = [...m.terrain.keys()].find((i) => !m.isWater(i) && i % m.w > 4 && i % m.w < m.w - 4)!;
+    const band = spawnBand(sim, land % m.w, Math.floor(land / m.w), 'human', 1)!;
+    expect(countPeoples(sim.w)).toEqual({ nations: 0, tribes: 1, people: 1 });
+    band.members = [];
+    expect(countPeoples(sim.w)).toEqual({ nations: 0, tribes: 0, people: 0 });
+    removeBand(sim, band);
+    expect(sim.w.civs.get(band.civId)!.alive).toBe(true); // the people itself ends at the turn of the year
+    expect(countPeoples(sim.w)).toEqual({ nations: 0, tribes: 0, people: 0 });
+  });
+
   it('a band is counted once, before and after the yearly census (round 11 founders)', () => {
     const sim = makeSim('pc-3', 64, (c) => { c.settings.startEra = 1; c.settings.startCivs = 0; c.settings.empty = true; });
     const m = sim.w.map;

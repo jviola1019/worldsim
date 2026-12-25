@@ -3290,3 +3290,14 @@ table is the third, complete run after both repairs.
 - Pages deployed it (51813833941). Of 141 files of the tested build 136 are the same on the public site. The five others: the source map
   (line ends only) and four preview sheets in `sprites/`, which the game does not load; the local copies were older.
 - On the public site itself the start, placing and hand checks pass, 40 of 40 in each browser (`presets/gate/live/`).
+
+### After the release: a tribe with nobody in it
+
+The CI run of the merge record on `round11` (51815917640, WebKit) failed two checks: "1 people · 2 tribes" after one person was placed. The same
+commit passed on the four other branches. It was a fault of the game, not of the runner: when the only person of a new tribe dies, the top bar
+kept counting the empty tribe until the turn of the year. Repeating the test's own taps in 540 fresh worlds showed such a tribe in 5 of
+them. Since this round age and sex are random and time runs while the test searches for land, so it could now happen there.
+
+`countPeoples` (`src/sim/peoples.ts`) counts a tribe only when a band of it has living members. It is used for display and for the label of a
+save, never by the simulation: the state hash is unchanged. New test in `tests/ui/peoples.test.ts`, seen failing first; 270 of the 540
+worlds run again (the three parts that had shown the fault), none left. The browser test now pauses before it places people.

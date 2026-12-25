@@ -858,6 +858,7 @@ async function founders() {
   await makeWorld(page, { start: 'Realistic' });
   const skip = page.getByText('Skip');
   if (await skip.count()) await skip.click();
+  await page.getByLabel('Paused', { exact: true }).click(); // a lone person can die within weeks (CI 51815917640)
   await page.getByLabel('Peoples').click();
   await page.locator('.tool', { hasText: 'Humans' }).first().click();
   const who = page.getByRole('group', { name: 'Who to place' });
