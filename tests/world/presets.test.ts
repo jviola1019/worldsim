@@ -28,8 +28,9 @@ import {
   terrainShareOfLand,
 } from './shapeMetrics';
 
-const SIZES = [96, 128];
-const SEEDS = ['m1', 'm2'];
+// the preset audit runs the same checks at the size players get, on more seeds
+const SIZES = process.env.SHAPE_SIZE ? [Number(process.env.SHAPE_SIZE)] : [96, 128];
+const SEEDS = process.env.SHAPE_SEEDS ? Array.from({ length: Number(process.env.SHAPE_SEEDS) }, (_, k) => `audit-${k}`) : ['m1', 'm2'];
 const SHAPES = MAP_SHAPES.filter((s) => s.key !== 'natural').map((s) => s.key);
 const CASES = SHAPES.flatMap((shape) => SIZES.flatMap((size) => SEEDS.map((seed) => ({ shape, size, seed }))));
 

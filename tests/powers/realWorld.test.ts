@@ -4,7 +4,7 @@
  * in the simulation (creation and load), not only on the New World screen.
  */
 import { describe, it, expect, vi } from 'vitest';
-import { defaultConfig, PRESETS, START_VARIANTS, type WorldConfig } from '../../src/config/laws';
+import { defaultConfig, eraPeopleDefault, PRESETS, START_VARIANTS, type WorldConfig } from '../../src/config/laws';
 import { DEFAULT_OPTIONS, OPTIONS, toConfig, type Step, type StepKey } from '../../src/config/options';
 import { Rng } from '../../src/core/rng';
 import { MAP_SHAPES, type MapShapeDef } from '../../src/world/mapShapes';
@@ -36,7 +36,11 @@ function fiction(w: WorldState): string[] {
   return out;
 }
 
-const godVariants = START_VARIANTS.map((v) => ({ key: 'god + ' + v.key, apply: (c: WorldConfig) => { PRESETS.find((p) => p.key === 'god')!.apply(c); v.apply(c); } }));
+const god = (apply: (c: WorldConfig) => void) => (c: WorldConfig) => { PRESETS.find((p) => p.key === 'god')!.apply(c); apply(c); };
+const godVariants = [
+  ...START_VARIANTS.map((v) => ({ key: 'god + ' + v.key, apply: god(v.apply) })),
+  ...[4, 7, 10].map((era) => ({ key: 'god at era ' + era, apply: god((c) => Object.assign(c.settings, { startEra: era, startCivs: eraPeopleDefault('god', era) })) })),
+];
 const SOURCES = [...PRESETS.map((p) => ({ key: p.key, apply: p.apply })), ...godVariants, ...SCENARIOS.map((s) => ({ key: 'scenario ' + s.key, apply: s.apply }))];
 
 describe('real-world lock', () => {

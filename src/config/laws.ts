@@ -168,42 +168,14 @@ export function eraPeopleDefault(startKey: StartKey, era: number): number {
 }
 
 export interface StartVariant {
-  key: 'kingdoms' | 'industrial' | 'modern' | 'collapse' | 'alien';
+  key: 'collapse' | 'alien';
   name: string;
   description: string;
   apply(c: WorldConfig): void;
 }
 
-/** The old era and theme presets, now applied on top of a start (they were presets before the three starts). */
+/** The two themes a start can be combined with. (The era presets became the time slider.) */
 export const START_VARIANTS: StartVariant[] = [
-  {
-    key: 'kingdoms',
-    name: 'Age of Kingdoms',
-    description: 'Bronze- and iron-age kingdoms with towns, temples and rivalries already in place.',
-    apply: (c) => {
-      c.settings.startEra = 4;
-      c.settings.startCivs = 8;
-    },
-  },
-  {
-    key: 'industrial',
-    name: 'Industrializing World',
-    description: 'Steam-age nations at the dawn of industry. Coal decides who pulls ahead.',
-    apply: (c) => {
-      c.settings.startEra = 7;
-      c.settings.startCivs = 8;
-      c.gen.resources = 1.1;
-    },
-  },
-  {
-    key: 'modern',
-    name: 'Modern Geopolitics',
-    description: 'Nation-states with industry, alliances and tense borders in the atomic age.',
-    apply: (c) => {
-      c.settings.startEra = 10;
-      c.settings.startCivs = 10;
-    },
-  },
   {
     key: 'collapse',
     name: 'After the Collapse',

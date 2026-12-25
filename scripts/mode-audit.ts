@@ -10,7 +10,8 @@ import { powerAllowed } from '../src/powers/powerSet';
 import { TECHS } from '../src/technology/techData';
 import { techPermitted } from '../src/technology/research';
 import { SPECIES_BY_KEY } from '../src/ecology/species';
-import { defaultConfig, presetByKey, START_VARIANTS, type WorldConfig } from '../src/config/laws';
+import { defaultConfig, type WorldConfig } from '../src/config/laws';
+import { DEFAULT_OPTIONS, toConfig, type Options } from '../src/config/options';
 import { SCENARIOS } from '../src/scenarios/scenarios';
 import { createSimulation } from '../src/sim/bootstrap';
 import type { Simulation } from '../src/sim/simulation';
@@ -153,9 +154,6 @@ export const MODES: ModeSpec[] = [
     { id: 'beasts', text: 'alien wildlife', at: 'start', check: (s) => [...s.w.herds.values()].some((h) => /alien/.test(h.species)) },
     { id: 'species', text: 'several intelligent species', at: 'start', check: (s) => new Set([...s.w.civs.values(), ...[]].map((c) => c.species)).size > 1 || new Set([...s.w.bands.values()].map((b) => b.species)).size > 1 },
   ] },
-  { key: 'random', kind: 'preset', horizon: 150, promises: [
-    { id: 'runs', text: 'a randomised world runs to its horizon', at: 'horizon', check: (s) => s.year >= 150 },
-  ] },
   { key: 'cradles', kind: 'scenario', horizon: 400, promises: [
     { id: 'rivers', text: 'a dry world: people start near rivers', at: 'start', check: (s) => [...s.w.bands.values(), ...s.w.settlements.values()].filter((b) => s.w.map.hasFreshWater(s.w.map.idx(Math.floor(b.x), Math.floor(b.y)))).length >= 1 },
     { id: 'agri', text: 'objective: agriculture', at: 'any', check: (s) => objective('cradles', 'agri')(s) },
@@ -188,36 +186,39 @@ export const MODES: ModeSpec[] = [
   ] },
 ];
 
+/** The New World choices behind each mode that is no scenario (the era modes are stops of the time slider). */
+const CHOICES: Record<string, Partial<Options>> = {
+  realistic: { start: 'realistic' }, observer: { start: 'observer' }, primitive: { start: 'god' },
+  kingdoms: { start: 'god', era: 4 }, industrial: { start: 'god', era: 7 }, modern: { start: 'god', era: 10 },
+  collapse: { start: 'god', collapse: true }, alien: { start: 'god', alien: true },
+};
+
 export function configFor(key: string, seed: string): WorldConfig {
+  if (CHOICES[key]) return toConfig({ ...DEFAULT_OPTIONS, ...CHOICES[key], size: 'small', seed });
   const c = defaultConfig();
+  SCENARIOS.find((x) => x.key === (key === 'islands4' ? 'islands' : key))!.apply(c);
+  if (key === 'islands4') c.settings.startEra = 4; // probe variant
   c.name = 'Audit'; c.gen.seed = seed; c.gen.width = 128; c.gen.height = 128;
-  const p = presetByKey(key);
-  const variant = START_VARIANTS.find((x) => x.key === key); // the old era/theme presets: God mode plus the variant
-  const sc = SCENARIOS.find((x) => x.key === key);
-  if (key === 'islands4') { SCENARIOS.find((x) => x.key === 'islands')!.apply(c); c.settings.startEra = 4; c.gen.width = 128; c.gen.height = 128; return c; } // probe variant
-  if (variant) { presetByKey('god')!.apply(c); variant.apply(c); }
-  else if (p) p.apply(c);
-  else if (sc) sc.apply(c);
-  c.gen.width = 128; c.gen.height = 128;
   return c;
 }
 
-export function auditMode(spec: ModeSpec, seed: string) {
+/** Runs one world of a mode. `when`: the first year each promise and each scenario goal was met (null: never in `years`). */
+export function auditMode(spec: ModeSpec, seed: string, years = spec.horizon) {
   const sim = createSimulation(configFor(spec.key, seed));
   const st = snapshot(sim);
-  const startMet: Record<string, boolean> = {};
-  for (const p of spec.promises) if (p.at === 'start') startMet[p.id] = p.check(sim, st);
+  const goals = SCENARIOS.find((s) => s.key === spec.key)?.objectives ?? [];
+  const when: Record<string, number | null> = {};
+  for (const p of spec.promises) when[p.id] = p.at === 'start' && p.check(sim, st) ? 0 : null;
+  for (const g of goals) when['goal:' + g.id] = null;
   spec.setup?.(sim);
-  const met: Record<string, boolean> = { ...startMet };
-  for (let y = 1; y <= spec.horizon; y++) {
+  for (let y = 1; y <= years; y++) {
     sim.runYears(1);
-    for (const p of spec.promises) if (p.at === 'any' && !met[p.id] && p.check(sim, st)) met[p.id] = true;
+    for (const p of spec.promises) if ((p.at === 'any' ? y <= spec.horizon : p.at === 'horizon' && y === spec.horizon) && when[p.id] === null && p.check(sim, st)) when[p.id] = y;
+    for (const g of goals) if (when['goal:' + g.id] === null && g.check(sim)) when['goal:' + g.id] = y;
   }
-  for (const p of spec.promises) if (p.at === 'horizon') met[p.id] = p.check(sim, st);
-  for (const p of spec.promises) met[p.id] ??= false;
   const c = countPeoples(sim.w);
   const metrics = { era: maxEra(sim), nations: c.nations, tribes: c.tribes, wars: sim.w.wars.size, settlements: sim.w.settlements.size, pop: Math.round(c.people), year: sim.year, ...spec.report?.(sim) };
-  return { met, metrics };
+  return { met: Object.fromEntries(spec.promises.map((p) => [p.id, when[p.id] !== null])) as Record<string, boolean>, when, metrics };
 }
 
 // CLI

@@ -48,7 +48,7 @@ export interface WorldLaws {
 /** World-creation settings that shape the simulation (beyond geography). */
 export interface WorldSettings {
   biodiversity: number; // 0..2
-  disasterFrequency: number; // 0..2
+  disasterFrequency: number; // 0..4
   aggressiveness: number; // 0..2
   techSpeed: number; // 0.25..4
   startEra: number; // 1..12

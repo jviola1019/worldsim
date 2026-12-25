@@ -1,5 +1,5 @@
 /**
- * Round 10 second addendum: three starts, start era capped at Atomic & Space, old presets as variants.
+ * Round 10 second addendum: three starts, start era capped at Atomic & Space, two themes.
  */
 import { describe, it, expect } from 'vitest';
 import { PRESETS, START_VARIANTS, MAX_START_ERA, clampStartEra, eraPeopleDefault, presetByKey, defaultConfig } from '../../src/config/laws';
@@ -14,7 +14,7 @@ describe('starts', () => {
     expect(PRESETS.map((p) => p.key)).toEqual(['realistic', 'god', 'observer']);
     expect(PRESETS[1].name).toBe('God mode');
     expect(presetByKey('primitive')!.key).toBe('god');
-    expect(START_VARIANTS.map((v) => v.key)).toEqual(['kingdoms', 'industrial', 'modern', 'collapse', 'alien']);
+    expect(START_VARIANTS.map((v) => v.key)).toEqual(['collapse', 'alien']);
   });
 
   it('no preset, variant or scenario starts past the cap', () => {
@@ -54,14 +54,6 @@ describe('starts', () => {
     expect(Math.max(...eras)).toBeLessThanOrEqual(10);
     // the clamped era-10 start really holds developed nations (era 9 or later), not just a capped number
     expect(eras.filter((e) => e >= 9).length).toBeGreaterThanOrEqual(9);
-  });
-
-  it('the era people defaults are the peoples of the variant stops (Age of Kingdoms 4, Industrializing 7, Modern 10)', () => {
-    for (const key of ['kingdoms', 'industrial', 'modern'] as const) {
-      const v = START_VARIANTS.find((x) => x.key === key)!;
-      const c = defaultConfig(); presetByKey('god')!.apply(c); v.apply(c);
-      expect(eraPeopleDefault('god', c.settings.startEra), key).toBe(c.settings.startCivs);
-    }
   });
 
   it('era people defaults', () => {

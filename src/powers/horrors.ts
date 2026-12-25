@@ -153,7 +153,7 @@ export function horrorsYearly(sim: Sim): void {
       if (e.cure[cid] >= 1) logEvent(sim, { type: 'zombie_cure', cat: 'technology', title: `Physicians in ${c.name} found a cure that stops the dead from rising`, civs: [cid], importance: 4, causes: [{ label: 'Medical research during the outbreak', weight: 1 }] });
     }
   }
-  if (w.laws.horrors && sim.rng.chance(1 / 150)) {
+  if (w.laws.horrors && sim.rng.chance(1 / 25)) { // about four in a century: who switches them on wants to meet them
     const towns = [...w.settlements.values()].filter((s) => s.pop > 200 && !s.horror);
     if (!towns.length) return;
     const s = sim.rng.pick(towns);

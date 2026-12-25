@@ -223,7 +223,7 @@ export function religionYearly(sim: Sim): void {
       continue;
     }
     // schism / reform
-    if (span >= 3 && r.cohesion < 0.35 && r.adherents > 50000 && rng.chance(0.08)) {
+    if (w.laws.religiousChange && span >= 3 && r.cohesion < 0.35 && r.adherents > 50000 && rng.chance(0.08)) {
       const candidates = [...w.settlements.values()].filter((s) => s.religions[0]?.id === r.id && s.civId !== r.originCiv);
       if (candidates.length) {
         const s = rng.pick(candidates);
@@ -238,6 +238,7 @@ export function religionYearly(sim: Sim): void {
       }
     }
   }
+  if (!w.laws.religiousChange) return;
   // civs adopt/abandon a state religion
   for (const civ of w.civs.values()) {
     if (!civ.alive) continue;

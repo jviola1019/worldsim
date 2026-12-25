@@ -41,7 +41,7 @@ export const OPTIONS: { key: StepKey; label: string; steps: [string, string, str
   { key: 'rain', label: 'Rain', steps: ['Dry', 'Normal', 'Wet'], set: (c, e) => { c.gen.moisture = clamp(c.gen.moisture + 0.8 * e, -2, 2); } },
   { key: 'peoples', label: 'Peoples', steps: ['Few', 'Normal', 'Many'], set: (c, e) => { c.settings.startCivs = clamp(Math.round(c.settings.startCivs * (e < 0 ? 0.4 : 1.8)), 2, 20); } },
   { key: 'conflict', label: 'Conflict', steps: ['Peaceful', 'Normal', 'Warlike'], set: (c, e) => { c.settings.aggressiveness = e < 0 ? 0.3 : 1.9; } },
-  { key: 'disasters', label: 'Disasters', steps: ['Off', 'Normal', 'Often'], set: (c, e) => { c.settings.disasterFrequency = e < 0 ? 0 : 2; } },
+  { key: 'disasters', label: 'Disasters', steps: ['Off', 'Normal', 'Often'], set: (c, e) => { c.settings.disasterFrequency = e < 0 ? 0 : 4; } },
   { key: 'progress', label: 'Progress', steps: ['Slow', 'Normal', 'Fast'], set: (c, e) => { if (e < 0) c.settings.pace = 'slow'; else c.settings.techSpeed = 2.5; } },
 ];
 
