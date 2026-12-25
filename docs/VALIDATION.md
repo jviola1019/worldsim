@@ -3277,3 +3277,16 @@ table is the third, complete run after both repairs.
 
 - No real phone was used: the pictures and checks are emulation (STATUS 21).
 - The mid budget was not re-measured on a quiet machine (STATUS 19).
+
+### Merge record (2026-12-25)
+
+- The owner saw films and pictures of the real game and answered "Yes, once tests pass (Recommended)".
+- The first CI run (51808562812, `deca791`) failed one check in each browser, with and without Reduce motion: the hand that places people
+  "then ends". The test looked about 1.5 s after the tap; the hand plays 1.6 s since this round. The local machine was slow enough to hide
+  it. The test now waits for the real end (`cac3f7f`); the game was not changed.
+- The second run (51810368410, `cac3f7f`) passed: unit tests, 192 of 192 browser checks and 92 of 92 accessibility checks in each browser.
+  `main`, `round11`, `claude/epoch-civilizations-unbound-dap8pc` and `r11-webgl-art` were fast-forwarded from `6629679`; CI passed on all
+  four (51812011757, 51812012288, 51812011745, 51812011911).
+- Pages deployed it (51813833941). Of 141 files of the tested build 136 are the same on the public site. The five others: the source map
+  (line ends only) and four preview sheets in `sprites/`, which the game does not load; the local copies were older.
+- On the public site itself the start, placing and hand checks pass, 40 of 40 in each browser (`presets/gate/live/`).

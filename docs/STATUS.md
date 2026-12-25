@@ -7,7 +7,7 @@ This report tracks completion against the requirements (R-IDs from [REQUIREMENTS
 - **Experimental:** works, but balance or behavior is not yet validated.
 - **Missing:** not implemented.
 
-Last verified 2026-12-25 (round 11, Simple start, not live yet; files in `docs/data/round11/presets/gate/`; VALIDATION §R11 Simple start). The live version was verified 2026-12-24 (`docs/data/round11/art/borders/vite-8.4.6/`). Each row names the round whose gate it comes from; the round-10 figures are kept where no later gate ran.
+Last verified 2026-12-25 (round 11, Simple start, live as `cac3f7f`; files in `docs/data/round11/presets/gate/`; VALIDATION §R11 Simple start). Each row names the round whose gate it comes from; the round-10 figures are kept where no later gate ran.
 
 | Check | Result |
 |---|---|
@@ -251,7 +251,7 @@ Each fix has a regression test. "Mutation" means the test was confirmed to fail 
 26. **Town structure (live, 2026-12-24, `0e4821c`).** Every town has its own street plan, farms and quarries are drawn as fields and pits, and factories stand at the edge (ENGINE_VERSION 0.5.0, changes histories). Balance: no population loss shown; output at start era 10 is 5.3 % lower [0.2, 10.1] and the living standard at start era 1 is 1.8 % lower [0.1, 3.5]; fourteen other comparisons show no change. Two lines of the street check do not pass in every world: 93.4 and 94.0 % of the streets are connected in two era-10 worlds (line 95), and 12 of 243 larger towns have less street in the centre than outside. Rivers are redrawn as winding lines ("Fix rivers first"); the full gate passed again on that build. VALIDATION §R11 Town plan; the owner's points one by one: `docs/handoff/OWNER-REQUESTS.md`.
 27. **Clean power saves little (open, found 2026-12-24).** Clean power and electric steel lower a warmed world's emissions by about 2 % over three years (32 worlds per version), not by the 5 to 38 % of round 10. True on the live 0.4.0 as well as on 0.5.0. Fossil plants do give way to sun and wind in every world. The cause of the difference is not known. VALIDATION §R11 Town plan.
 28. **A town's loyalty matters only after a conquest (open, found 2026-12-25).** Every year loyalty rises by 0.03 and falls by a twentieth of the unrest, so it is back at full within about twenty years and then stays there (1.00 in at least 95 % of the town-years of nine tuning worlds). A breakaway therefore comes from distance, culture and unrest, hardly from loyalty, and the loyalty a plaza adds is felt only while a taken town recovers. A repair was tried in a copy (loyalty follows the nation's legitimacy; `docs/data/round11/presets/revolts/probe.txt`, "loyal"): revolts rose a little at start eras 4 and 7. It was left out because no choice or law depends on it.
-29. **Simple start (built 2026-12-25, waiting for the owner's look).** New people, hand, start screen, placing and settings; every choice, law, land shape, start and scenario tested on 12 worlds; coups can happen again and land shapes keep their sea open (ENGINE_VERSION 0.6.0, changes histories). VALIDATION §R11 Simple start.
+29. **Simple start (live since 2026-12-25, `cac3f7f`).** New people, hand, start screen, placing and settings; every choice, law, land shape, start and scenario tested on 12 worlds; coups can happen again and land shapes keep their sea open (ENGINE_VERSION 0.6.0, changes histories). VALIDATION §R11 Simple start.
 
 ## History
 

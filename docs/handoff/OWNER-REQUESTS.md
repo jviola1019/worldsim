@@ -1,7 +1,7 @@
 # What the owner asked for, and where it stands
 
 Checked on 2026-12-24 and 12-25 against the code, the tests and pictures of the running game, not against older notes. "Live" means on
-the public site (`a828c99`, 2026-12-24). "Built" means ready on the branch `r11-simple-start`, not live before the owner's yes.
+the public site (`cac3f7f`, 2026-12-25).
 
 | Asked | State | Evidence |
 |---|---|---|
@@ -24,12 +24,12 @@ the public site (`a828c99`, 2026-12-24). "Built" means ready on the branch `r11-
 | "Why did the streets go back to being square" | Live: quarters with long blocks, winding streets in early eras | `13fb812` |
 | "Fix rivers first" | Live: every river is one winding line from its spring to the sea, wider with the water it carries, with banks, open mouths and bridges; houses stand beside it, not in it | `src/rendering/rivers.ts`; `tests/rendering/rivers.test.ts`; picture `docs/images/art/town/rivers.png` |
 | Nation borders up close: "Thinner with dark edge" | Live: half as wide, solid, with a dark edge; zoomed out as before | `src/rendering/borders.ts`; `tests/rendering/borders.test.ts`; picture `docs/images/art/borders.png` |
-| "fix all the settings/presets ... Make sure every single preset and validation is useful" | Built. 24 choices and laws, 39 promises and goals and 16 land shapes were each tested on 12 worlds against rules written before. "Rebellions" and four land shapes failed and were repaired; everything passes now. Settings that did too little are gone | VALIDATION §R11 Simple start; `docs/data/round11/presets/` |
-| "human ... sprites" | Built: women and men, four ages of life, skin and hair, clothes for every age, work and rank; everybody walks, rests and works | `src/rendering/looks.ts`; picture `docs/images/art/people/people.png` |
-| "make it so human sex is randomized at choice" | Built: one person or a tribe; woman or man is a fair coin | `src/population/bands.ts`; `src/ui/game/founders.ts` |
-| "hand sprites", then "use the exact Worldbox hand with differing colors", then "All five, player picks" | Built: a simple chunky hand of our own in five colours, picked in Settings. The other game's drawing itself is not used: it belongs to its makers | `src/rendering/art/hand.ts` |
-| "futuristic mechanics and outcomes" ("Yes, every start") | Built: every start and scenario can reach every technology | VALIDATION §R11 Simple start, "Does the future arrive?" |
-| "actual moving animations" | Built: a four-step walk, rest, work, the fall from the hand and the landing; the map picture rolls, a person walks beside the time slider | `src/rendering/stroll.ts`; plan `docs/superpowers/plans/2026-12-25-simple-start-people.md` |
+| "fix all the settings/presets ... Make sure every single preset and validation is useful" | Live. 24 choices and laws, 39 promises and goals and 16 land shapes were each tested on 12 worlds against rules written before. "Rebellions" and four land shapes failed and were repaired; everything passes now. Settings that did too little are gone | VALIDATION §R11 Simple start; `docs/data/round11/presets/` |
+| "human ... sprites" | Live: women and men, four ages of life, skin and hair, clothes for every age, work and rank; everybody walks, rests and works | `src/rendering/looks.ts`; picture `docs/images/art/people/people.png` |
+| "make it so human sex is randomized at choice" | Live: one person or a tribe; woman or man is a fair coin | `src/population/bands.ts`; `src/ui/game/founders.ts` |
+| "hand sprites", then "use the exact Worldbox hand with differing colors", then "All five, player picks" | Live: a simple chunky hand of our own in five colours, picked in Settings. The other game's drawing itself is not used: it belongs to its makers | `src/rendering/art/hand.ts` |
+| "futuristic mechanics and outcomes" ("Yes, every start") | Live: every start and scenario can reach every technology | VALIDATION §R11 Simple start, "Does the future arrive?" |
+| "actual moving animations" | Live: a four-step walk, rest, work, the fall from the hand and the landing; the map picture rolls, a person walks beside the time slider | `src/rendering/stroll.ts`; plan `docs/superpowers/plans/2026-12-25-simple-start-people.md` |
 
 ## Open, and why
 

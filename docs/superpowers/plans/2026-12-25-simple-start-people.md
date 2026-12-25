@@ -148,4 +148,4 @@
 
 - [x] `tsc`, four unit shards, build, e2e and a11y on Chromium and WebKit, viewports, GL difference at most 0.5 %, state hash, frame time close and mid against the live build.
 - [x] VALIDATION, STATUS, STYLE-BIBLE, ARCHITECTURE, OWNER-REQUESTS, GUIDE facts, CHANGELOG, CLAUDE.md, HANDOFF.
-- [ ] Read the whole diff once as a reviewer. Send pictures of the real game and ask before going live.
+- [x] Read the whole diff once as a reviewer. Send pictures of the real game and ask before going live.
