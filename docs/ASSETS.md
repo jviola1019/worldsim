@@ -184,7 +184,9 @@ undefined when the mode is unavailable. The road list for tiers 0–2 can return
 Since 2026-12-25 one small skeleton replaces the separate citizen, job and soldier drawings (`unit.*` and `char.*` are
 gone). An id spells the person: `p.fa213h.3.basket` is a woman (`f`), adult (`a`), skin 2, hair colour 1, cut 3, human,
 in the clothes of building age 3, with a basket. `personDef(id)` draws it on first use, so the people are not in the
-exported sheets or the contact sheet.
+exported sheets or the contact sheet. They have a sheet of their own (`npx tsx tools/people-sheet.ts <out.png> [frames|ages|bodies]`):
+
+![People in every building age, rank and work](images/art/people/people.png)
 
 Frames: a stride of four, standing, blinking, resting, two of work, falling and landing (`FRAME`). 13×16 px, facing
 right; the caller flips.
