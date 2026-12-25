@@ -4,6 +4,9 @@ Owner request, 2026-12-25, with a picture from a real phone: "You need to fix al
 game. Use planning. Make sure every single preset and validation is useful." Then: "make it so human sex is randomized at choice, this is
 supposed to be a simplistic game with futuristic mechanics and outcomes and beauty of UI."
 
+**Approved by the owner on 2026-12-24** with one addition, "Yes, but with actual moving animations": see section 9. The owner also chose
+"Build it all, then show me": pictures of the real game first, and nothing goes live before a yes.
+
 Pictures (sketches, not the game yet), in `docs/images/art/people/`: `sketch-screens.png`, `sketch-people.png`, `sketch-hand.png`.
 
 ## Why
@@ -85,6 +88,20 @@ A new audit covers 3 starts, 5 scenarios, every land shape, every option and eve
 
 ### 8. Also seen on the way
 Dry grass meets green grass in straight squares up close. Grass was meant to blend since the style pass, so this is repaired too.
+
+### 9. Movement (the owner's addition)
+Movement is real drawing frames and real positions, not a picture that slides.
+- **People walk** with a four-step stride (legs and arms swing, the body rises and sinks), stop, look around, blink and go on. In a stop they do
+  their work: the hoe, pick or hammer swings, a gatherer bends to the ground.
+- **A tribe at rest** strolls: each member has a small place of their own and walks between two spots inside it, so nobody walks through anybody.
+  A tribe on the move walks.
+- **The hand** breathes: fingers sway a little, the glow swells and fades, and it opens finger by finger through blended poses.
+- **Placed people** fall from the open hand to their own spots with arms up, squash on landing with sparks and dust, stand up, look around and
+  walk off. They are the same people you can tap afterwards.
+- **Screens:** the map picture rolls over to the next world; a small person walks beside the time slider and changes clothes with the era; the
+  start cards move.
+- Movement is worked out from the clock and the person's number only. It never touches the world's random numbers or its state.
+- **Reduce motion:** all of it stands still, in one clear picture.
 
 ## Not in this work
 New game rules, animals, vehicles, buildings, sound, saving format. No change to how a world plays out, apart from the wider future in new worlds.
