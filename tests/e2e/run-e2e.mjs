@@ -833,18 +833,20 @@ async function founders() {
   if (await skip.count()) await skip.click();
   await page.getByLabel('Peoples').click();
   await page.locator('.tool', { hasText: 'Humans' }).first().click();
-  const sexRadios = await page.getByRole('radiogroup', { name: 'Sex' }).getByRole('radio').count();
-  check('founders: the picker shows two labelled radio groups', sexRadios === 2 && (await page.getByRole('radiogroup', { name: 'Age' }).getByRole('radio').count()) === 4);
-  await page.getByLabel('Woman', { exact: true }).focus();
-  await page.keyboard.press('ArrowRight');
-  const manChosen = await page.getByLabel('Man', { exact: true }).isChecked();
-  check('founders: the arrow key chooses Man in the sex group', manChosen);
+  const who = page.getByRole('group', { name: 'Who to place' });
+  const [one, tribe] = [who.getByRole('button', { name: /^One person/ }), who.getByRole('button', { name: /^A tribe/ })];
+  check('placing: two choices, one person first', (await who.locator('.place').count()) === 2 && (await one.getAttribute('aria-pressed')) === 'true');
+  await one.focus();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  check('placing: the keyboard chooses the tribe', (await tribe.getAttribute('aria-pressed')) === 'true');
+  await one.click();
   const vp = page.viewportSize();
   const hud = () => page.locator('.world-card').innerText();
   // the people count in the HUD ("No people yet" is 0); a tap counts only when that number changes
   const count = (t) => { const m = t.match(/(\d+)\s+people/); return m ? Number(m[1]) : 0; };
-  const live = () => page.locator('[aria-live=polite]', { hasText: 'Next:' }).innerText();
-  check('founders: the live text names the next person (a man, after the arrow key)', (await live()) === 'Next: a man, young adult', await live());
+  const live = () => who.locator('[aria-live=polite]').innerText();
+  check('placing: the line says what to do before the first tap', (await live()) === 'Tap dry land on the map', await live());
   // stop at the first tap that changes the count: at most one person per search (a lagging HUD must not add more)
   let at = null;
   outer: for (const fy of [0.5, 0.4, 0.6, 0.3, 0.7]) for (const fxp of [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8]) {
@@ -855,16 +857,13 @@ async function founders() {
   }
   const h1 = (await hud()).replace(/\n/g, ' | ');
   check('founders: one tap places exactly one person (1 people, 1 tribe)', at !== null && count(h1) === 1 && /\b1\s+tribe\b/.test(h1), h1);
-  check('founders: after the placed man, the live text names a woman', (await live()) === 'Next: a woman, young adult', await live());
+  check('placing: the line says who came', / starts a new tribe$/.test(await live()), await live());
   // the second click lands on the same tile, within the join radius: it joins the band
   if (at) await page.mouse.click(at[0], at[1]);
   await page.waitForTimeout(300);
   const h2 = (await hud()).replace(/\n/g, ' | ');
   check('founders: the join tap adds exactly one person to the band (2 people, 1 tribe)', at !== null && count(h2) === 2 && /\b1\s+tribe\b/.test(h2), h2);
-  // hand label: the hover hand names who is next (text, not colour alone)
-  await page.mouse.move(vp.width / 2, vp.height / 2);
-  await page.waitForTimeout(150);
-  check('founders: the hover hand shows the next person', (await page.locator('canvas.canvas:not(.gl)').getAttribute('data-hand')) === 'on');
+  check('placing: the line says that somebody joined', / joined the tribe$/.test(await live()), await live());
   await page.getByLabel('Stop using this power').click().catch(() => {});
   await browser.close();
 }

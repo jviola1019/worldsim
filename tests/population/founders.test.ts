@@ -123,7 +123,7 @@ describe('placePerson', () => {
   it('the band option still places 18 to 28 people', () => {
     const sim = realistic('founders-band');
     const { x, y } = dryRun(sim);
-    applyPower(sim, 'spawn_human', x, y, 0, { selectedCiv: 0, person: 'band' });
+    applyPower(sim, 'spawn_human', x, y, 0, { selectedCiv: 0, person: 'tribe' });
     const band = [...sim.w.bands.values()][0];
     expect(band.members.length).toBeGreaterThanOrEqual(18);
     expect(band.members.length).toBeLessThanOrEqual(28);

@@ -89,10 +89,10 @@ async function run(label, ctxOpts) {
   await audit(page, `${label}: game HUD (god mode)`);
   await page.locator('.cat').first().click();
   await audit(page, `${label}: dock tools open`);
-  // founders: the Humans picker (two labelled radio groups, the band button, the live text) audited on its own
+  // the placing panel (two picture buttons, the live line) audited on its own
   await page.getByLabel('Peoples').click();
   await page.locator('.tool', { hasText: 'Humans' }).first().click();
-  await audit(page, `${label}: founders picker`, '.founder-picker');
+  await audit(page, `${label}: placing panel`, '.placing');
   await page.locator('.tool', { hasText: 'Inspect' }).first().click();
   await page.keyboard.press('Escape');
   for (const [name, sheet] of [['Map layers', 'layers'], ['Nations', 'nations'], ['History', 'history'], ['News feed', 'feed (carving)'], ['Statistics', 'statistics'], ['Menu', 'menu']]) {

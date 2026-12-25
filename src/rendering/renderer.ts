@@ -298,7 +298,7 @@ export class Renderer {
   get brush(): Brush { return this.marks.brush; }
   set brush(v: Brush) { this.marks.brush = v; }
   get hand() { return this.marks.hand; }
-  set hand(v: { x: number; y: number; visible: boolean; label: string; pose: HandPose; ring: number }) { this.marks.hand = v; }
+  set hand(v: { x: number; y: number; visible: boolean; pose: HandPose; ring: number }) { this.marks.hand = v; }
   /** Starts the hover hand's finger press (seconds): a tap with a tap tool. */
   set handPress(v: number) { this.marks.press = v; }
 }

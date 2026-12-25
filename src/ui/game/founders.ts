@@ -1,40 +1,24 @@
-/** Founders (round 11): the copy, alternation and hover label of the Humans picker. Pure, so the tests need no DOM. */
-import type { AgeBand, PersonChoice } from '../../population/bands';
+/** Placing people: the two choices of the Humans tool and the line that says who came. Pure, so the tests need no DOM. */
+import type { Simulation } from '../../sim/simulation';
+import type { Placing } from '../../population/bands';
 
-export const PICKER = {
-  sex: [
-    { female: true, label: 'Woman' },
-    { female: false, label: 'Man' },
-  ],
-  age: [
-    { age: 'child', label: 'Child' },
-    { age: 'young', label: 'Young adult' },
-    { age: 'adult', label: 'Adult' },
-    { age: 'elder', label: 'Elder' },
-  ] as { age: AgeBand; label: string }[],
-  band: 'Band of about 20',
-};
+/** The choices, each with the looks (art/people.ts) of the people walking on its button. */
+export const PLACE: { key: Placing; label: string; line: string; looks: string[] }[] = [
+  { key: 'one', label: 'One person', line: 'a woman or a man', looks: ['p.fa213h.0.basket'] },
+  { key: 'tribe', label: 'A tribe', line: 'about 20 people', looks: ['p.ma321h.0.spear', 'p.fa110h.0.', 'p.mc210h.0.'] },
+];
 
-export const DEFAULT_PERSON: PersonChoice = { female: true, age: 'young' };
-
-/** The picker is shown while the Humans power is the active tool. */
+/** The choices are shown while the Humans power is the active tool. */
 export const showsPersonPicker = (tool: string): boolean => tool === 'spawn_human';
 
-/** After a successful one-person tap the next person has the other sex (the age is kept). */
-export const afterPlacement = (p: PersonChoice): PersonChoice => ({ ...p, female: !p.female });
-
-/** The hover hand's text: who the next tap places. */
-export const handLabel = (p: PersonChoice | 'band'): string =>
-  p === 'band'
-    ? `next: ${PICKER.band.toLowerCase()}`
-    : `next: ${p.female ? 'woman' : 'man'}, ${PICKER.age.find((a) => a.age === p.age)!.label.toLowerCase()}`;
-
-/** The one-person choice after a tap: only a successful tap with the Humans tool flips the sex (a band or a failed tap keeps it). */
-export const nextOneAfterTap = (one: PersonChoice, band: boolean, msg: string | null, person: boolean): PersonChoice =>
-  person && !band && msg === null ? afterPlacement(one) : one;
-
-/** The text a screen reader hears for the next person (the hover hand's canvas label is not in the DOM). */
-export const nextSpoken = (p: PersonChoice | 'band'): string =>
-  p === 'band'
-    ? `Next: a ${PICKER.band.toLowerCase()}`
-    : `Next: a ${p.female ? 'woman' : 'man'}, ${PICKER.age.find((a) => a.age === p.age)!.label.toLowerCase()}`;
+/** Who the last tap brought: the people with an id above `before` (sim.w.ids.person when the tap came). */
+export function placedLine(sim: Simulation, before: number): string {
+  const w = sim.w, n = (w.ids.person ?? 0) - before;
+  if (n > 1) return `A tribe of ${n} people`;
+  const p = w.persons.get(before + 1);
+  if (!p) return 'Somebody joined the city'; // a big city counts its people, it does not name each one
+  const age = sim.year - p.born;
+  const who = age < 16 ? (p.female ? 'a girl' : 'a boy') : age < 26 ? (p.female ? 'a young woman' : 'a young man') : age < 55 ? (p.female ? 'a woman' : 'a man') : p.female ? 'an old woman' : 'an old man';
+  const town = p.settlementId ? w.settlements.get(p.settlementId)?.name : undefined;
+  return `${p.name}, ${who}, ${town ? `joined ${town}` : (w.bands.get(p.bandId)?.members.length ?? 1) > 1 ? 'joined the tribe' : 'starts a new tribe'}`;
+}

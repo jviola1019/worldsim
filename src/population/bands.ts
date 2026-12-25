@@ -21,6 +21,7 @@ import { createCiv, killCiv } from '../civilizations/civ';
 import { foundSettlement } from '../civilizations/settlement';
 import { revealAround } from '../civilizations/knowledge';
 import { logEvent } from '../history/events';
+import type { Rng } from '../core/rng';
 import { TERRAIN, isWaterTerrain } from '../world/terrain';
 import { createLeader, crown, handleVacancy, pickHeir } from '../politics/succession';
 import { createCulture } from '../civilizations/civ';
@@ -28,8 +29,16 @@ import { TICKS_PER_MONTH, TICKS_PER_YEAR } from '../core/time';
 
 export type AgeBand = 'child' | 'young' | 'adult' | 'elder';
 export interface PersonChoice { female: boolean; age: AgeBand }
+/** What a tap with the Humans tool places: one person, by chance, or a tribe of about 20. */
+export type Placing = 'one' | 'tribe';
 /** Founders: the ages a placed person can be drawn at (inclusive). */
 const AGE_RANGE: Record<AgeBand, [number, number]> = { child: [5, 12], young: [16, 25], adult: [26, 45], elder: [55, 70] };
+
+/** Somebody by chance: woman or man is a fair coin, most are young adults (45 % young, 35 % adult, 12 % child, 8 % elder). */
+export function rollPerson(rng: Rng): PersonChoice {
+  const female = rng.chance(0.5), r = rng.float();
+  return { female, age: r < 0.45 ? 'young' : r < 0.8 ? 'adult' : r < 0.92 ? 'child' : 'elder' };
+}
 
 /** `fixed` makes a band of one person with that sex and age (placePerson founding a tribe). */
 export function spawnBand(sim: Sim, x: number, y: number, species: SpeciesKey, size: number, civ?: Civ, quiet = false, fixed?: { female: boolean; age: number }): Band | null {
@@ -78,14 +87,15 @@ export function spawnBand(sim: Sim, x: number, y: number, species: SpeciesKey, s
 }
 
 /**
- * Places one person (a woman or a man in an age band) on dry land. They join the nearest same-species band or
+ * Places one person on dry land: the chosen one, or somebody by chance (rollPerson). They join the nearest same-species band or
  * settlement whose centre is within founderJoinRadius (on a tie, a band before a settlement, then the lowest id),
  * or else found a new tribe. Draws only from sim.rng.
  */
-export function placePerson(sim: Sim, x: number, y: number, species: SpeciesKey, choice: PersonChoice): { joined: 'band' | 'settlement' | 'new'; groupId: number } | null {
+export function placePerson(sim: Sim, x: number, y: number, species: SpeciesKey, chosen?: PersonChoice): { joined: 'band' | 'settlement' | 'new'; groupId: number } | null {
   const w = sim.w;
   const m = w.map;
   if (!m.inBounds(x, y) || m.isWater(m.idx(x, y))) return null;
+  const choice = chosen ?? rollPerson(sim.rng);
   const [lo, hi] = AGE_RANGE[choice.age];
   const age = sim.rng.int(lo, hi);
   const groups: { joined: 'band' | 'settlement'; id: number; gx: number; gy: number }[] = [];

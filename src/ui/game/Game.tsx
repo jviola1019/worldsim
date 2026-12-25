@@ -35,18 +35,13 @@ import { Tutorial } from './Tutorial';
 import { scenarioObjectives } from '../../scenarios/scenarios';
 import { savePrefs } from '../screens/SettingsScreen';
 import { BUDGET_MS, QualityGuard, deviceClass, shouldTick } from '../../rendering/quality';
-import { DEFAULT_PERSON, handLabel, nextOneAfterTap, showsPersonPicker } from './founders';
-import type { PersonChoice } from '../../population/bands';
+import { placedLine, showsPersonPicker } from './founders';
+import { TOAST_MS, pushToast, type Toast } from './toasts';
+import type { Placing } from '../../population/bands';
 import { brushRingFor, handFor, hoverHand, PRESS_SECONDS } from '../../rendering/handPose';
 import { playGrab } from './grab';
 
 export type Sheet = 'none' | 'inspect' | 'history' | 'stats' | 'laws' | 'menu' | 'overlays' | 'civs' | 'feed';
-
-interface Toast {
-  id: number;
-  text: string;
-  warn?: boolean;
-}
 
 export function Game({ sim, prefs, exit, replaceSim }: { sim: Simulation; prefs: Prefs; exit: () => void; replaceSim: (s: Simulation) => void }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -57,9 +52,9 @@ export function Game({ sim, prefs, exit, replaceSim }: { sim: Simulation; prefs:
   const [speed, setSpeed] = useState(1);
   const [tool, setTool] = useState('inspect');
   const [brushSize, setBrushSize] = useState(2);
-  // founders: the Humans picker. `one` is the next single person (its sex alternates per tap); `band` is the band of about 20
-  const [one, setOne] = useState<PersonChoice>(DEFAULT_PERSON);
-  const [band, setBand] = useState(false);
+  // the Humans tool: what a tap places, and who the last tap brought
+  const [placing, setPlacing] = useState<Placing>('one');
+  const [placed, setPlaced] = useState('');
   const [sheet, setSheet] = useState<Sheet>('none');
   const [selection, setSelection] = useState<Selection | null>(null);
   const [following, setFollowing] = useState<Selection | null>(null);
@@ -81,24 +76,16 @@ export function Game({ sim, prefs, exit, replaceSim }: { sim: Simulation; prefs:
   const [ticker, setTicker] = useState<FeedPost | null>(null);
   const [tutorial, setTutorial] = useState(!prefs.tutorialSeen);
   const [objectivesDone, setObjectivesDone] = useState<string[]>([]);
-  const stateRef = useRef({ speed, tool, brushSize, selection, lastPaint: -1, sheet, one, band });
+  const stateRef = useRef({ speed, tool, brushSize, selection, lastPaint: -1, sheet, placing });
   const qualityRef = useRef(prefs.quality);
   qualityRef.current = prefs.quality;
-  stateRef.current = { ...stateRef.current, speed, tool, brushSize, selection, sheet, one, band };
-  const onPerson = (c: Partial<PersonChoice> | 'band') => {
-    if (c === 'band') return setBand(true);
-    setOne({ ...one, ...c });
-    setBand(false);
-  };
-  // founders: the hover hand says who the next tap places (text on the canvas, not colour alone)
-  const personLabel = showsPersonPicker(tool) ? handLabel(band ? 'band' : one) : '';
+  stateRef.current = { ...stateRef.current, speed, tool, brushSize, selection, sheet, placing };
   const objectives = useMemo(() => scenarioObjectives(sim.w.meta.scenario), [sim]);
   sound.enabled = prefs.sound;
 
   const toast = (text: string, warn = false) => {
-    const id = Math.random();
-    setToasts((t) => [...t.slice(-2), { id, text, warn }]);
-    setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 3200);
+    setToasts((t) => pushToast(t, text, warn, performance.now()));
+    setTimeout(() => setToasts((t) => t.filter((x) => x.until > performance.now())), TOAST_MS + 50);
   };
 
   // renderer + loop + input
@@ -131,6 +118,10 @@ export function Game({ sim, prefs, exit, replaceSim }: { sim: Simulation; prefs:
     const hudObserver = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(hudTop) : null;
     const hudEl = document.querySelector('.hud-top');
     if (hudObserver && hudEl) hudObserver.observe(hudEl);
+    // messages, hints and the news strip sit just above the dock, however tall it is now (styles.css --dock-h)
+    const dockEl = document.querySelector('.dock');
+    const dockObserver = dockEl && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => document.documentElement.style.setProperty('--dock-h', `${Math.round(dockEl.getBoundingClientRect().height)}px`)) : null;
+    if (dockEl) dockObserver?.observe(dockEl);
     r.cam.fitWorld(sim.w.map.w, sim.w.map.h);
     // a renderer switch of the same world (Settings between two mounts) keeps the view; anything else opens the whole world
     const carry = takeCarriedView(worldKey(sim.w.meta), backend);
@@ -162,16 +153,11 @@ export function Game({ sim, prefs, exit, replaceSim }: { sim: Simulation; prefs:
       if (!p) return;
       const [tx, ty] = r.cam.screenToTile(sx, sy);
       const civSel = st.selection?.kind === 'civ' ? st.selection.id : st.selection?.kind === 'settlement' ? sim.w.settlements.get(st.selection.id)?.civId ?? 0 : 0;
-      const person = showsPersonPicker(st.tool) ? (st.band ? 'band' : st.one) : undefined;
+      const person = showsPersonPicker(st.tool) ? st.placing : undefined, before = sim.w.ids.person ?? 0;
       const msg = applyPower(sim, p.id, tx, ty, p.kind === 'brush' ? st.brushSize : 1, { selectedCiv: civSel, person });
       if (msg) toast(msg, true);
       else sound.play(p.destructive ? 'boom' : 'power');
-      // founders: only a successful one-person tap hands the next person the other sex
-      const next = nextOneAfterTap(st.one, st.band, msg, showsPersonPicker(st.tool));
-      if (next !== st.one) {
-        stateRef.current.one = next;
-        setOne(next);
-      }
+      if (person && !msg) setPlaced(placedLine(sim, before));
     };
     const input = new InputHandler(canvas, r.cam, {
       toolKind: () => {
@@ -212,7 +198,7 @@ export function Game({ sim, prefs, exit, replaceSim }: { sim: Simulation; prefs:
         r.brush = { x: tx, y: ty, r: ring.r, color: ring.color, visible: ring.visible };
         // god hand task 2: every tool shows the hand on a mouse (touch never does); the pose and ring are the tool's
         const hh = hoverHand(stateRef.current.tool, stateRef.current.brushSize, visible, fine);
-        r.hand = { x: tx, y: ty, visible: hh.visible, label: r.hand.label, pose: hh.pose, ring: hh.ring };
+        r.hand = { x: tx, y: ty, visible: hh.visible, pose: hh.pose, ring: hh.ring };
       },
       onCamera: (panned) => { if (panned) setFollowing(null); }, // dragging the map stops following; zooming does not
     });
@@ -297,6 +283,8 @@ export function Game({ sim, prefs, exit, replaceSim }: { sim: Simulation; prefs:
       unsub();
       window.removeEventListener('resize', resize);
       hudObserver?.disconnect();
+      dockObserver?.disconnect();
+      document.documentElement.style.removeProperty('--dock-h');
       window.removeEventListener('orientationchange', resize);
       setCarriedView({ world: worldKey(sim.w.meta), x: r.cam.x, y: r.cam.y, zoom: r.cam.zoom, backend });
       gl?.dispose();
@@ -351,9 +339,6 @@ export function Game({ sim, prefs, exit, replaceSim }: { sim: Simulation; prefs:
     if (s?.kind === 'civ') r.overlay.focusCiv = s.id;
   };
 
-  // declared after the renderer effect, so the renderer exists when this runs
-  useEffect(() => { if (renderer.current) renderer.current.hand.label = personLabel; }, [personLabel, sim]);
-
   const focusOn = (x: number, y: number, zoomIn = true) => {
     const r = renderer.current;
     if (!r || x < 0) return;
@@ -404,9 +389,9 @@ export function Game({ sim, prefs, exit, replaceSim }: { sim: Simulation; prefs:
         setBrushSize={setBrushSize}
         openLaws={() => setSheet('laws')}
         canUndo={undo.canUndo}
-        one={one}
-        band={band}
-        onPerson={onPerson}
+        placing={placing}
+        setPlacing={setPlacing}
+        placed={placed}
         onUndo={() => {
           if (undo.undo(sim)) {
             toast('Undid the last terrain edit');
@@ -439,9 +424,9 @@ export function Game({ sim, prefs, exit, replaceSim }: { sim: Simulation; prefs:
           }}
         />
       )}
-      {/* the founder picker is taller than the hint's slot and says what the next tap places: no hint under it */}
+      {/* the placing panel has its own line */}
       {tool !== 'inspect' && POWER_BY_ID[tool] && !showsPersonPicker(tool) && (
-        <div class="hint" style={{ position: 'absolute', left: '50%', transform: 'translateX(-50%)', bottom: 'calc(150px + var(--safe-b))', zIndex: 11 }}>
+        <div class="hint" style={{ position: 'absolute', left: '50%', transform: 'translateX(-50%)', bottom: 'calc(var(--dock-h, 142px) + 8px)', zIndex: 11 }}>
           {POWER_BY_ID[tool].kind === 'brush' ? 'Drag with one finger to paint · two fingers move the map' : 'Tap the map to use · drag to move'}
         </div>
       )}

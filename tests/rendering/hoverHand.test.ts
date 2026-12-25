@@ -136,14 +136,14 @@ function harness() {
 describe('hover hand drawing', () => {
   it('an edge tile is still drawn', () => {
     const h = harness();
-    h.layer.hand = { x: 0, y: 0, visible: true, label: '', pose: 'open', ring: 0.6 };
+    h.layer.hand = { x: 0, y: 0, visible: true, pose: 'open', ring: 0.6 };
     h.drawHand(h.view(0.1));
     expect(h.draws.map((d) => d[0])).toEqual(['fx.hand.open']);
   });
 
   it('a hidden hand draws nothing and reports off', () => {
     const h = harness();
-    h.layer.hand = { x: 3, y: 3, visible: false, label: '', pose: 'palm', ring: 1 };
+    h.layer.hand = { x: 3, y: 3, visible: false, pose: 'palm', ring: 1 };
     h.drawHand(h.view(0.1));
     expect(h.draws).toEqual([]);
     expect(h.sets).toContainEqual(['hand', 'off']);
@@ -152,7 +152,7 @@ describe('hover hand drawing', () => {
   it('the set hook reports the pose of the hand it draws (every pose)', () => {
     const h = harness();
     for (const pose of POSES) {
-      h.layer.hand = { x: 4, y: 4, visible: true, label: '', pose, ring: 1 };
+      h.layer.hand = { x: 4, y: 4, visible: true, pose, ring: 1 };
       h.drawHand(h.view(0.1));
       expect(h.draws.at(-1)?.[0], pose).toBe(`fx.hand.${pose}`);
       expect(h.sets).toContainEqual(['handPose', pose]);
@@ -162,7 +162,7 @@ describe('hover hand drawing', () => {
   it('every idle hand breathes through its 8 frames and floats, and never shows the press by itself', () => {
     for (const pose of POSES) {
       const h = harness();
-      h.layer.hand = { x: 4, y: 4, visible: true, label: '', pose, ring: 0.6 };
+      h.layer.hand = { x: 4, y: 4, visible: true, pose, ring: 0.6 };
       for (let t = 0; t < 4; t += 0.05) h.drawHand(h.view(t));
       expect([...new Set(h.draws.map((d) => d[3]))].sort(), pose).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
       expect(new Set(h.draws.map((d) => d[2])).size, pose).toBe(3); // up, middle, down
@@ -171,7 +171,7 @@ describe('hover hand drawing', () => {
 
   it('reduced motion holds frame 0 and no bob', () => {
     const h = harness();
-    h.layer.hand = { x: 4, y: 4, visible: true, label: '', pose: 'open', ring: 0.6 };
+    h.layer.hand = { x: 4, y: 4, visible: true, pose: 'open', ring: 0.6 };
     h.drawHand(h.view(0.125, true));
     h.drawHand(h.view(0.375, true));
     const [a, b] = [h.draws[0], h.draws[1]];
@@ -182,7 +182,7 @@ describe('hover hand drawing', () => {
 
   it('the hand floats once in 2 s and keeps its screen size at every zoom', () => {
     const h = harness();
-    h.layer.hand = { x: 4, y: 4, visible: true, label: '', pose: 'open', ring: 0.6 };
+    h.layer.hand = { x: 4, y: 4, visible: true, pose: 'open', ring: 0.6 };
     for (const t of [0.5, 1.5, 2.5]) h.drawHand(h.view(t));
     expect(h.draws[0][2]).toBeGreaterThan(h.draws[1][2]);
     expect(h.draws[2][2]).toBe(h.draws[0][2]);
@@ -237,18 +237,18 @@ describe('god hand task 3: the brush colour, the grab, the press', () => {
 
   it('while a grab plays within 2 tiles of the pointer, the hover hand is not drawn; farther away it is', () => {
     const near = marks([{ kind: 'fx.grab', x: 5, y: 5, t: 0.5, dur: 0.9 }]);
-    near.layer.hand = { x: 4, y: 4, visible: true, label: '', pose: 'open', ring: 0.6 };
+    near.layer.hand = { x: 4, y: 4, visible: true, pose: 'open', ring: 0.6 };
     near.drawHand(near.view(0.1));
     expect(near.draws).toEqual([]);
     const far = marks([{ kind: 'fx.grab', x: 9, y: 9, t: 0.5, dur: 0.9 }]);
-    far.layer.hand = { x: 4, y: 4, visible: true, label: '', pose: 'open', ring: 0.6 };
+    far.layer.hand = { x: 4, y: 4, visible: true, pose: 'open', ring: 0.6 };
     far.drawHand(far.view(0.1));
     expect(far.draws.length).toBe(1);
   });
 
   it('a tap with a tap tool presses the finger for 150 ms (its own frame, one row lower), then rests', () => {
     expect(PRESS_SECONDS).toBe(0.15);
-    const hand = { x: 4, y: 4, visible: true, label: '', pose: 'point' as HandPose, ring: 0.6 };
+    const hand = { x: 4, y: 4, visible: true, pose: 'point' as HandPose, ring: 0.6 };
     const h = marks([]);
     h.layer.hand = hand;
     h.layer.press = PRESS_SECONDS;
@@ -268,7 +268,7 @@ describe('god hand task 3: the brush colour, the grab, the press', () => {
 
   it('only the pointing hand presses: a refused placement leaves the open hand at rest', () => {
     const h = marks([]);
-    h.layer.hand = { x: 4, y: 4, visible: true, label: '', pose: 'open', ring: 0.6 };
+    h.layer.hand = { x: 4, y: 4, visible: true, pose: 'open', ring: 0.6 };
     h.layer.press = PRESS_SECONDS;
     h.drawHand(h.view(1.0));
     expect(h.draws[0][3]).toBeLessThan(PRESS_FRAME);
@@ -276,7 +276,7 @@ describe('god hand task 3: the brush colour, the grab, the press', () => {
 
   it('no finger press under reduced motion', () => {
     const h = marks([]);
-    h.layer.hand = { x: 4, y: 4, visible: true, label: '', pose: 'point', ring: 0.6 };
+    h.layer.hand = { x: 4, y: 4, visible: true, pose: 'point', ring: 0.6 };
     h.layer.press = PRESS_SECONDS;
     h.drawHand(h.view(1.0, true));
     expect(h.draws[0][3]).toBe(0);

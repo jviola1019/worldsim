@@ -160,7 +160,7 @@ async function actions(w, suffix, every) {
   const kind = () => w.page.locator('aside.sheet').first().getAttribute('data-kind');
   await w.zoomTo(24, ...G);
   await w.pick('Peoples', 'Humans');
-  await w.page.getByRole('button', { name: /^Band of about/ }).click(); await w.step(1);
+  await w.page.getByRole('button', { name: /^A tribe/ }).click(); await w.step(1);
   const drop = await strip(w, ...G, 'fx.hand', every);
   await w.step(40);
   await w.pick('Peoples', 'Inspect');

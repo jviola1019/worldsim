@@ -1,12 +1,12 @@
 import { useState } from 'preact/hooks';
 import { CATEGORIES, POWERS, POWER_BY_ID, type PowerCategory } from '../../powers/powers';
-import { Icon } from '../shared';
+import { Icon, Walker } from '../shared';
 import type { WorldSettings } from '../../sim/types';
 import { powerAllowed, powerSetOf } from '../../powers/powerSet';
-import type { PersonChoice } from '../../population/bands';
-import { PICKER, nextSpoken, showsPersonPicker } from './founders';
+import type { Placing } from '../../population/bands';
+import { PLACE, showsPersonPicker } from './founders';
 
-export function Dock({ settings, noPeople = false, tool, setTool, brushSize, setBrushSize, openLaws, canUndo, onUndo, one, band, onPerson }: { settings: WorldSettings; noPeople?: boolean; tool: string; setTool: (t: string) => void; brushSize: number; setBrushSize: (n: number) => void; openLaws: () => void; canUndo: boolean; onUndo: () => void; one: PersonChoice; band: boolean; onPerson: (c: Partial<PersonChoice> | 'band') => void }) {
+export function Dock({ settings, noPeople = false, tool, setTool, brushSize, setBrushSize, openLaws, canUndo, onUndo, placing, setPlacing, placed }: { settings: WorldSettings; noPeople?: boolean; tool: string; setTool: (t: string) => void; brushSize: number; setBrushSize: (n: number) => void; openLaws: () => void; canUndo: boolean; onUndo: () => void; placing: Placing; setPlacing: (p: Placing) => void; placed: string }) {
   const [cat, setCat] = useState<PowerCategory | null>(null);
   const active = POWER_BY_ID[tool];
   // round 10: only the powers this world allows (Realistic: grounded; god mode: all)
@@ -21,7 +21,7 @@ export function Dock({ settings, noPeople = false, tool, setTool, brushSize, set
           {noPeople ? 'No people yet: pick Humans in the Peoples tools and tap dry land near water to place a person.' : 'Realistic: drop in people and animals. Nature does the rest.'}
         </div>
       )}
-      {active && (
+      {active && !showsPersonPicker(tool) && (
         <div class="active-tool" role="status">
           <Icon id={active.icon} size={20} />
           {active.label}
@@ -31,27 +31,18 @@ export function Dock({ settings, noPeople = false, tool, setTool, brushSize, set
         </div>
       )}
       {showsPersonPicker(tool) && (
-        <div class="tool-row founder-picker" role="group" aria-label="Who to place">
-          <div class="founder-group" role="radiogroup" aria-labelledby="founder-sex-head">
-            <span id="founder-sex-head" class="founder-head">Sex</span>
-            {PICKER.sex.map((o) => (
-              <label key={o.label} class="founder-opt">
-                <input type="radio" name="founder-sex" checked={!band && one.female === o.female} onChange={() => onPerson({ female: o.female })} />
-                {o.label}
-              </label>
-            ))}
-          </div>
-          <div class="founder-group" role="radiogroup" aria-labelledby="founder-age-head">
-            <span id="founder-age-head" class="founder-head">Age</span>
-            {PICKER.age.map((o) => (
-              <label key={o.age} class="founder-opt">
-                <input type="radio" name="founder-age" checked={!band && one.age === o.age} onChange={() => onPerson({ age: o.age })} />
-                {o.label}
-              </label>
-            ))}
-          </div>
-          <button class="founder-band" aria-pressed={band} onClick={() => onPerson(band ? {} : 'band')}>{PICKER.band}</button>
-          <div class="sr-only" aria-live="polite">{nextSpoken(band ? 'band' : one)}</div>
+        <div class="tool-row placing" role="group" aria-label="Who to place">
+          {PLACE.map((p) => (
+            <button key={p.key} class="place" aria-pressed={placing === p.key} onClick={() => setPlacing(p.key)}>
+              <span class="walkers">{p.looks.map((id) => <Walker key={id} id={id} />)}</span>
+              <span class="place-name">{p.label}</span>
+              <span class="place-line">{p.line}</span>
+            </button>
+          ))}
+          <button class="place-stop" aria-label="Stop using this power" onClick={() => setTool('inspect')}>
+            <Icon id="ico.close" size={20} />
+          </button>
+          <p class="placed" aria-live="polite">{placed || 'Tap dry land on the map'}</p>
         </div>
       )}
       {cat && (

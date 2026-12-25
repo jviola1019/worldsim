@@ -18,7 +18,7 @@ import { biomeFor, computeHydrology, vegCapacity } from '../world/worldgen';
 import { clamp, clamp01 } from '../core/math';
 import { spawnHerd, spawnMonster } from '../ecology/ecology';
 import { MONSTERS, SPECIES_BY_KEY } from '../ecology/species';
-import { placePerson, spawnBand, type PersonChoice } from '../population/bands';
+import { placePerson, spawnBand, type PersonChoice, type Placing } from '../population/bands';
 import { triggerDisaster, ignite, extinguish } from '../world/environment';
 import { godFoundReligion, godSpreadReligion } from '../culture/religion';
 import { grantTech, forgetTech, techAvailable, effCost, techState } from '../technology/research';
@@ -47,8 +47,8 @@ export type PowerCategory = 'terrain' | 'nature' | 'civ' | 'religion' | 'tech' |
 export interface PowerCtx {
   /** Civ currently selected in the inspector (some powers target it). */
   selectedCiv: number;
-  /** Human placing: one woman or man in an age band (placePerson); 'band' or absent places a band. */
-  person?: PersonChoice | 'band';
+  /** Human placing: 'one' (or a chosen woman or man) places one person (placePerson); 'tribe' or absent places a band. */
+  person?: PersonChoice | Placing;
 }
 
 export interface PowerDef {
@@ -199,12 +199,11 @@ const people = (species: SpeciesKey, label: string): PowerDef => ({
   icon: species === 'human' ? 'ico.spawn_human' : `ico.spawn_${species}`,
   kind: 'tap',
   desc: species === 'human'
-    ? 'Tap dry land to place one person (choose a woman or man and an age), or a band of about 20 hunter-gatherers. They forage, grow, wander and may settle and found a civilization.'
+    ? 'Tap dry land to place one person or a tribe of about 20 hunter-gatherers. They forage, grow, wander and may settle and found a civilization.'
     : 'Place a band of hunter-gatherers. They forage, grow, wander and may settle and found a civilization.',
   apply: (sim, x, y, _r, ctx) => {
-    const choice = species === 'human' && ctx.person && ctx.person !== 'band' ? ctx.person : undefined;
-    if (choice) {
-      const placed = placePerson(sim, x, y, species, choice);
+    if (species === 'human' && ctx.person && ctx.person !== 'tribe') {
+      const placed = placePerson(sim, x, y, species, ctx.person === 'one' ? undefined : ctx.person);
       if (!placed) return 'They need dry land';
       const civId = (placed.joined === 'settlement' ? sim.w.settlements.get(placed.groupId)! : sim.w.bands.get(placed.groupId)!).civId;
       record(sim, civId, 'divine', 1);

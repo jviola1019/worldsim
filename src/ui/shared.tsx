@@ -14,6 +14,14 @@ export function Icon({ id, size = 32, alt = '' }: { id: string; size?: number; a
   return <img class="px" src={url} width={size} height={size} alt={alt} draggable={false} />;
 }
 
+/** Somebody walking on the spot: the sprite's first four frames, played by CSS (still under Reduce motion). */
+export function Walker({ id, scale = 3 }: { id: string; scale?: number }) {
+  const s = getAtlas().get(id);
+  if (!s) return null;
+  const w = s.w * scale, h = s.h * scale;
+  return <span class="walker" style={{ width: `${w}px`, height: `${h}px`, '--walk': `${-4 * w}px`, backgroundImage: `url(${s.canvas.toDataURL()})`, backgroundSize: `${w * s.frames}px ${h}px` }} />;
+}
+
 export function Sprite({ id, scale = 3, color }: { id: string; scale?: number; color?: string }) {
   const a = getAtlas();
   const s = a.get(id, color);

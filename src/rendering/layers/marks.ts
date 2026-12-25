@@ -26,8 +26,8 @@ export class MarksLayer implements Layer {
   highlight: { x: number; y: number; t: number } | null = null;
   selection: { kind: string; id: number } | null = null;
   brush: Brush = { x: 0, y: 0, r: 1, color: '#5fd0c4', visible: false };
-  /** label: founders, the text beside the hand ("next: woman, young adult"); '' draws none. pose: the tool's hand (handPose.ts). */
-  hand: { x: number; y: number; visible: boolean; label: string; pose: HandPose; ring: number } = { x: 0, y: 0, visible: false, label: '', pose: 'open', ring: 0.6 };
+  /** The hover hand: the tile under the pointer and the tool's pose and ring (handPose.ts). */
+  hand: { x: number; y: number; visible: boolean; pose: HandPose; ring: number } = { x: 0, y: 0, visible: false, pose: 'open', ring: 0.6 };
   /** Seconds left of the finger press on the hover hand (set by a tap with a tap tool; render clock). */
   press = 0;
 
@@ -180,23 +180,5 @@ export class MarksLayer implements Layer {
     // a press is its own frame, one row lower
     const Y = handAnchorY(h.pose, h.y, k, h.ring) + bob + (pressing ? k : 0);
     this.atlas.draw(ctx, handSpriteId(h.pose, view.handColour), X, Y, pressing ? PRESS_FRAME : breathAt(view.t, still), undefined, false, false, k);
-    if (h.label) this.drawHandLabel(ctx, k, X, Y, h.label);
-  }
-
-  /** Founders: a dark tag beside the hand; the text carries the meaning, so colour is not the only cue. */
-  private drawHandLabel(ctx: CanvasRenderingContext2D, k: number, x: number, y: number, text: string): void {
-    ctx.save();
-    ctx.font = `${Math.round(12 * k)}px "Pixelify Sans", ui-monospace, monospace`;
-    const pad = 4 * k;
-    const w = ctx.measureText(text).width + pad * 2;
-    const h = 16 * k;
-    const left = x + 22 * k;
-    const top = y - h / 2 + 6 * k;
-    ctx.fillStyle = 'rgba(20,28,48,.92)';
-    ctx.fillRect(left, top, w, h);
-    ctx.fillStyle = '#ece2c8';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(text, left + pad, top + h / 2);
-    ctx.restore();
   }
 }

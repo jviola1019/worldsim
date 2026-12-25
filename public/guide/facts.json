@@ -1,16 +1,16 @@
 {
  "generated": "2026-12-25",
  "totals": {
-  "srcFiles": 211,
-  "srcLines": 52984,
+  "srcFiles": 212,
+  "srcLines": 52953,
   "testFiles": 173,
-  "testCases": 1465
+  "testCases": 1462
  },
  "folders": [
   {
    "name": "rendering",
    "files": 86,
-   "lines": 25892,
+   "lines": 25874,
    "deps": {
     "world": 31,
     "civilizations": 24,
@@ -27,10 +27,10 @@
   },
   {
    "name": "ui",
-   "files": 30,
-   "lines": 3755,
+   "files": 31,
+   "lines": 3733,
    "deps": {
-    "sim": 41,
+    "sim": 42,
     "persistence": 7,
     "config": 6,
     "core": 3,
@@ -105,7 +105,7 @@
   {
    "name": "population",
    "files": 10,
-   "lines": 2062,
+   "lines": 2072,
    "deps": {
     "sim": 20,
     "world": 3,
@@ -113,7 +113,7 @@
     "civilizations": 12,
     "history": 4,
     "culture": 3,
-    "core": 9,
+    "core": 10,
     "economy": 1,
     "ecology": 1,
     "politics": 2,
@@ -157,7 +157,7 @@
   {
    "name": "powers",
    "files": 4,
-   "lines": 1290,
+   "lines": 1289,
    "deps": {
     "sim": 11,
     "core": 2,
@@ -673,7 +673,7 @@
   {
    "path": "src/population/bands.ts",
    "folder": "population",
-   "lines": 442,
+   "lines": 452,
    "about": "Nomadic bands (individual-level hunter-gatherer groups)."
   },
   {
@@ -733,7 +733,7 @@
   {
    "path": "src/powers/powers.ts",
    "folder": "powers",
-   "lines": 954,
+   "lines": 953,
    "about": "God powers. Every power mutates simulation state (terrain, climate, people, institutions, technology, relations...) — never just a label — and is recorded in WorldState.interventions so a timeline can be reproduced."
   },
   {
@@ -1099,7 +1099,7 @@
   {
    "path": "src/rendering/layers/marks.ts",
    "folder": "rendering",
-   "lines": 203,
+   "lines": 185,
    "about": "Round 11 Foundations, the renderer split: the marks the game and the player put on the map: the highlight ring, the sick-town markers, the selection outline, the tool brush and the hover hand."
   },
   {
@@ -1399,14 +1399,14 @@
   {
    "path": "src/ui/game/Dock.tsx",
    "folder": "ui",
-   "lines": 106,
+   "lines": 97,
    "about": ""
   },
   {
    "path": "src/ui/game/founders.ts",
    "folder": "ui",
-   "lines": 41,
-   "about": "Founders (round 11): the copy, alternation and hover label of the Humans picker."
+   "lines": 25,
+   "about": "Placing people: the two choices of the Humans tool and the line that says who came."
   },
   {
    "path": "src/ui/game/frameGuard.ts",
@@ -1423,7 +1423,7 @@
   {
    "path": "src/ui/game/Game.tsx",
    "folder": "ui",
-   "lines": 467,
+   "lines": 452,
    "about": ""
   },
   {
@@ -1431,6 +1431,12 @@
    "folder": "ui",
    "lines": 14,
    "about": "God hand: starts the grab animation."
+  },
+  {
+   "path": "src/ui/game/toasts.ts",
+   "folder": "ui",
+   "lines": 10,
+   "about": "Messages over the map: one at a time, and a message that comes again while it is showing only stays longer."
   },
   {
    "path": "src/ui/game/TopBar.tsx",
@@ -1543,7 +1549,7 @@
   {
    "path": "src/ui/shared.tsx",
    "folder": "ui",
-   "lines": 55,
+   "lines": 63,
    "about": ""
   },
   {
@@ -2395,8 +2401,8 @@
   },
   {
    "path": "tests/ui/founderPicker.test.ts",
-   "cases": 9,
-   "about": "Founders (round 11, task 3): the Humans picker and the hover hand's label."
+   "cases": 6,
+   "about": "Placing people (owner 2026-12-25: \"One person or a tribe\", woman or man by chance)."
   },
   {
    "path": "tests/ui/frameGuard.test.ts",
