@@ -158,6 +158,7 @@ export class Renderer {
     const { ctx, cam, sink } = this;
     const m = this.sim.w.map;
     cam.clamp(m.w, m.h);
+    this.atlas.trimPeople();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.imageSmoothingEnabled = false;
     // WebGL draws the background itself; a lost context leaves the GL canvas blank, so the 2D canvas paints it instead

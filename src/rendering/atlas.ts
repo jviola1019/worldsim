@@ -5,6 +5,7 @@
  */
 import { ALL_SPRITES } from './art/index';
 import type { SpriteDef } from './art/types';
+import { isPersonId, personDef } from './art/people';
 import { teamShades, mutedTeamShades } from './art/palette';
 import { ERA_SWAPS, isBuildingSprite, type EraGroup } from './art/eraTheme';
 import { rasterizeSprite, type RgbaImage } from './art/raster';
@@ -24,6 +25,9 @@ export interface SpriteImg {
   fh: number;
   team: boolean;
 }
+
+/** Drawn people kept at once (about 9 KB each); past it they are dropped together at the start of a frame. */
+export const MAX_LOOKS = 2048;
 
 function toCanvas(img: RgbaImage): HTMLCanvasElement {
   const c = document.createElement('canvas');
@@ -54,9 +58,28 @@ async function loadOverridePng(file: string): Promise<RgbaImage> {
   return { width: px.width, height: px.height, data: px.data };
 }
 
+function spriteImg(def: SpriteDef, team: boolean, canvas: HTMLCanvasElement): SpriteImg {
+  return {
+    canvas,
+    w: def.w,
+    h: def.h,
+    frames: def.frames.length,
+    ax: def.ax ?? Math.floor(def.w / 2),
+    ay: def.ay ?? def.h - 1,
+    fps: def.fps ?? 4,
+    fw: def.fw ?? 1,
+    fh: def.fh ?? 1,
+    team,
+  };
+}
+
 export class Atlas {
   private base = new Map<string, SpriteImg>();
   private tinted = new Map<string, SpriteImg>();
+  /** People, made on first use from their id (art/people.ts), by id and nation colour. */
+  private people = new Map<string, SpriteImg | undefined>();
+  /** Counts the times the people were dropped: the GPU copy of the atlas starts again when it changes. */
+  generation = 0;
   /** District sprites by key, tier, variant letter and ethos style. */
   readonly buildings = new BuildingSpriteIndex(Object.keys(ALL_SPRITES));
   /** Resolves (with the count applied) once the overrides have loaded; it never rejects. */
@@ -65,18 +88,7 @@ export class Atlas {
   constructor() {
     for (const [id, def] of Object.entries(ALL_SPRITES)) {
       const team = def.frames.some((fr) => fr.some((r) => /[TUV]/.test(r)));
-      this.base.set(id, {
-        canvas: rasterize(def),
-        w: def.w,
-        h: def.h,
-        frames: def.frames.length,
-        ax: def.ax ?? Math.floor(def.w / 2),
-        ay: def.ay ?? def.h - 1,
-        fps: def.fps ?? 4,
-        fw: def.fw ?? 1,
-        fh: def.fh ?? 1,
-        team,
-      });
+      this.base.set(id, spriteImg(def, team, rasterize(def)));
     }
     this.overridesReady = this.applyOverrides();
   }
@@ -101,7 +113,28 @@ export class Atlas {
   }
 
   has(id: string): boolean {
-    return this.base.has(id);
+    return this.base.has(id) || (isPersonId(id) && !!this.person(id));
+  }
+
+  /** Whether a person is already drawn, so a busy view can spread the first drawings over a few frames. */
+  holds(id: string, teamColor?: string): boolean {
+    return this.people.has(id + '|' + (teamColor ?? ''));
+  }
+
+  /** Call between frames only: past MAX_LOOKS the people are dropped and drawn again when next seen. */
+  trimPeople(): void {
+    if (this.people.size <= MAX_LOOKS) return;
+    this.people.clear();
+    this.generation++;
+  }
+
+  private person(id: string, teamColor?: string): SpriteImg | undefined {
+    const key = id + '|' + (teamColor ?? '');
+    if (!this.people.has(key)) {
+      const def = personDef(id);
+      this.people.set(key, def && spriteImg(def, true, rasterize(def, teamColor ? teamShades(teamColor) : undefined)));
+    }
+    return this.people.get(key);
   }
 
   /**
@@ -109,6 +142,7 @@ export class Atlas {
    * is also keyed by its era group (layer 3a): at most 8 group variants per sprite and colour; wild and non-buildings add none.
    */
   get(id: string, teamColor?: string, muted = false, group?: EraGroup): SpriteImg | undefined {
+    if (isPersonId(id)) return this.person(id, teamColor);
     const b = this.base.get(id);
     if (!b) return undefined;
     const team = teamColor && b.team ? teamColor : undefined;
@@ -163,7 +197,7 @@ export class Atlas {
     const key = `url:${id}:${scale}`;
     const cached = this.urls.get(key);
     if (cached) return cached;
-    const s = this.base.get(id);
+    const s = this.get(id);
     if (!s) return '';
     const c = document.createElement('canvas');
     c.width = s.w * scale;

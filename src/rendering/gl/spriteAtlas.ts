@@ -17,6 +17,7 @@ export class GLSpriteAtlas {
   private packer!: ShelfPacker;
   private pageTex: WebGLTexture[] = [];
   private placed = new Map<HTMLCanvasElement, Slot>();
+  private generation = 0;
   private whiteTex!: { tex: WebGLTexture; uv: [number, number, number, number] };
 
   constructor(gl: WebGL2RenderingContext, private readonly atlas: Atlas, pageSize = 2048) {
@@ -58,6 +59,13 @@ export class GLSpriteAtlas {
     };
   }
 
+  /** Between frames: when the atlas has dropped its people (Atlas.trimPeople), the pages start again too. */
+  newFrame(): void {
+    if (this.atlas.generation === this.generation) return;
+    this.dispose();
+    this.init();
+  }
+
   /** After a context loss: the old objects are forgotten (not deleted); sheets re-pack on next use. */
   reset(gl: WebGL2RenderingContext): void {
     this.gl = gl;
@@ -72,6 +80,7 @@ export class GLSpriteAtlas {
   }
 
   private init(): void {
+    this.generation = this.atlas.generation;
     this.packer = new ShelfPacker(this.size);
     this.pageTex = [];
     this.placed = new Map();

@@ -87,6 +87,7 @@ export class GLBackend {
   beginFrame(deviceW: number, deviceH: number, clear: string, t: DeviceTransform): GLSink {
     const gl = this.gl;
     this.frame++;
+    this.sprites.newFrame();
     const [r, g, b] = rgbOf(clear);
     gl.clearColor(r, g, b, 1);
     gl.clear(gl.COLOR_BUFFER_BIT);

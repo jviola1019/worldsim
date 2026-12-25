@@ -292,6 +292,22 @@ describe('GLSpriteAtlas (call recording)', () => {
     expect(ga.frameOf('nope', 0)).toBeNull();
   });
 
+  it('starts its pages again, between frames only, when the atlas has dropped its people', () => {
+    const r = recordingGl();
+    const atlas = fakeAtlas({ a: sheet(8, 8, 1) });
+    (atlas as any).generation = 0;
+    const ga = new GLSpriteAtlas(r.gl, atlas, 64);
+    ga.frameOf('a', 0);
+    ga.newFrame();
+    ga.frameOf('a', 0);
+    expect(r.named('texSubImage2D')).toHaveLength(2); // white and the sheet: nothing changed
+    (atlas as any).generation = 1;
+    ga.newFrame();
+    expect(r.named('deleteTexture')).toHaveLength(1);
+    ga.frameOf('a', 0);
+    expect(r.named('texSubImage2D')).toHaveLength(4); // both packed again
+  });
+
   it('packs a tinted variant on first use and repacks when the base canvas is swapped', () => {
     const r = recordingGl();
     const base = { a: sheet(8, 8, 1) };
