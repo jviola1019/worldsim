@@ -14,7 +14,7 @@ The blue band is the northern lights, shown for 10 seconds when a solar storm hi
 
 - **Start worlds:** one for each starting era (1 to 10), 30 years each. All grew normally.
 - **From the first tribes:** three worlds. The eras came in the right order in each. The last era was reached in years 1012,
-  about 1500 and 2752. The slowest world lost about half its people between eras 10 and 15.
+  about 1500 and 2752. The slowest world lost more than half its people between eras 10 and 15.
 - **From Atomic & Space:** three worlds reached the last era within 311 to 556 years.
 - **Late eras look alike.** Digital still uses the brick-and-slate home drawings (sprite band c). In a nation at Advanced Future, all
   75 home tiles had been built in an earlier style, so none showed the future drawings.
