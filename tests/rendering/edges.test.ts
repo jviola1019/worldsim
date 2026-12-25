@@ -142,6 +142,29 @@ describe('neighbour-aware blend (close tier)', () => {
     expect(count(img, shallow, 0, CLOSE_PX - 12)).toBe(0);
   });
 
+  // simple start 2026-12-25: dry grass met green grass in straight squares, because one group never blended with itself
+  const KIN = [[T.STEPPE, T.GRASS], [T.SAVANNA, T.GRASS], [T.SAVANNA, T.STEPPE], [T.TUNDRA, T.GRASS], [T.DESERT, T.BEACH], [T.TAIGA, T.FOREST], [T.JUNGLE, T.FOREST], [T.SWAMP, T.FOREST]] as const;
+  it('two grounds of one family: one of them thins out into the other, and no border runs straight for more than 12 px', () => {
+    for (const [t, u] of KIN) {
+      expect(neighbourMask(new Uint8Array([t, u]), 2, 1, 0, 0).mask, `${t} beside ${u}`).toBe(E);
+      expect(neighbourMask(new Uint8Array([t, u]), 2, 1, 1, 0).mask).toBe(0);
+      const own = rampKeys(materialOf(t)), theirs = new Set([...rampKeys(materialOf(u))].filter((k) => !own.has(k)));
+      for (let v = 0; v < 4; v++) {
+        const img = paintTile(t, edgeTo(E, u), v);
+        expect(count(img, theirs, 0, CLOSE_PX - 14), 'the blend stays near the border').toBe(0);
+        let run = 0, longest = 0, before = -1;
+        for (let y = 0; y < CLOSE_PX; y++) {
+          let d = 0;
+          while (d < CLOSE_PX && theirs.has(pixelKey(img, CLOSE_PX - 1 - d, y))) d++;
+          run = d === before ? run + 1 : 1;
+          before = d;
+          longest = Math.max(longest, run);
+        }
+        expect(longest, `${t} beside ${u}, variant ${v}`).toBeLessThanOrEqual(12);
+      }
+    }
+  });
+
   it('a land tile beside deep water takes no deep-water colour', () => {
     const landEdge = paintTile(T.GRASS, edgeTo(W, T.DEEP), 0);
     expect(count(landEdge, rampKeys('waterDeep'))).toBe(0);

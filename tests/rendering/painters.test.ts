@@ -180,7 +180,9 @@ describe('pixel regression', () => {
   // re-baseline (rivers, owner 2026-12-24): the tiles have no river band any more (rivers.ts paints over them). The 768 tiles without a
   // river are the same bytes as before: 0.5.0 gives this digest for its river level 0. The old value (3072 tiles) was
   // e8b59166f7567a55832bcb7c223ca138fab917aa23c220cc4388660c66cd7a58
-  const GOLDEN = 'e320359cd4f29724c4a1f05898906e4f318ce369e2d01447bde8de86e544d625';
+  // re-baseline (simple start, 2026-12-25): grounds of one family fade into each other, as two waters do. 84 of 768 keys changed: steppe
+  // beside tundra, tundra beside alien ground, hills beside crystal. The old value was e320359cd4f29724c4a1f05898906e4f318ce369e2d01447bde8de86e544d625
+  const GOLDEN = 'dbcbab3391e9be7637b3b4605734a9ea36cb951c3557efb9e0bfa76351680797';
   it('every tile is byte-identical to the recorded baseline', () => {
     const lines: string[] = [];
     for (let t = 0; t < TERRAIN_COUNT; t++)
