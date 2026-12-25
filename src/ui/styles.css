@@ -199,6 +199,7 @@ dialog.confirm p { margin: 0 0 var(--s5); font-size: var(--t-md); }
 .active-tool { display: flex; align-items: center; gap: 8px; padding: 4px 10px; background: var(--brass); color: #2a1c06; border-radius: 999px; font-size: 13px; font-weight: 600; justify-self: center; }
 .active-tool button { width: var(--tap); height: var(--tap); display: grid; place-items: center; }
 .hint { justify-self: center; background: rgba(20,28,48,.92); border: 2px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 13px; color: var(--parchment); }
+.hint, .toast { pointer-events: none; } /* they lie over the map: a tap on them is a tap on the map */
 
 /* sheet / side panel */
 .sheet { position: absolute; z-index: 20; background: #141c30; border: 2px solid var(--line); display: flex; flex-direction: column; }
@@ -245,7 +246,7 @@ button.chip { min-height: 24px; }
 .overlay-grid button { display: grid; justify-items: center; gap: 4px; padding: 8px 4px; border: 2px solid var(--line); border-radius: 8px; font-size: 12px; }
 .overlay-grid button[aria-pressed=true] { border-color: var(--brass); color: var(--brass); }
 .toast-stack { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(var(--dock-h, 142px) + 8px); display: grid; gap: 6px; z-index: 30; width: min(440px, 92vw); pointer-events: none; }
-.toast { background: rgba(20,28,48,.96); border: 2px solid var(--line); border-radius: 8px; padding: 8px 12px; font-size: 14px; pointer-events: auto; }
+.toast { background: rgba(20,28,48,.96); border: 2px solid var(--line); border-radius: 8px; padding: 8px 12px; font-size: 14px; }
 .toast.warn { border-color: var(--ember); }
 .tutorial { position: absolute; z-index: 40; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(420px, 92vw); background: var(--ink-2); border: 2px solid var(--brass); border-radius: 12px; padding: 18px; display: grid; gap: 12px; }
 .tutorial h2 { margin: 0; font-size: 20px; color: var(--brass); }

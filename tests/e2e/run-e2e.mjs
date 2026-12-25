@@ -207,6 +207,13 @@ async function run(label, ctxOpts) {
   // (under Reduce motion it is a still marker)
   await page.getByLabel('Disasters').click();
   await page.locator('.tool', { hasText: 'Earthquake' }).first().click();
+  await page.waitForTimeout(300); // the hint moves up once the dock has grown
+  // hints and messages lie over the map: a tap on them must reach it (Simple start: on the phone the hint swallowed the quake)
+  const underHint = await page.evaluate(() => {
+    const r = document.querySelector('.hint')?.getBoundingClientRect();
+    return r ? document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2)?.className ?? '' : 'no hint';
+  });
+  check(`${label}: a tap on the hint reaches the map`, /\bcanvas\b/.test(underHint), `the tap lands on "${underHint}"`);
   await page.mouse.click(vp.width / 2, vp.height / 2 + 40);
   // let the map redraw what the quake destroyed (cached chunks repaint over a few frames), then sample the effect
   await page.waitForTimeout(700);
