@@ -3155,6 +3155,13 @@ differently, so the whole gate ran again on that build (`docs/data/round11/art/b
 fail, browser tests 182/182 on both browsers, accessibility 88/88 on both, WebGL against Canvas at most 0.320 %, six devices 6/6, all on the
 first try. `npm audit`: 0 vulnerabilities. The state hash does not go through Vite and was not run again.
 
+**Live (2026-12-24, `a828c99`; the owner: "Yes, once tests pass").** CI passed on `r11-packages` (51694715406) and on the four main branches
+(51696546858, 51696547206, 51696547213, 51696547590). Pages deployed it (51698135421). All 140 files of the tested build were compared with the
+public site: 127 are byte for byte the same, among them the page, the scripts and the styles. The other 13 do not change the game:
+- 12 are sprite sheets and their index, templates for hand-drawn art that the game never loads. The local build ran `vite build` alone and
+  so had older sheets. After `npm run sprites:export` all of them equal the public ones.
+- 1 is a source map (for debugging). It holds the same mappings; only folder names and line endings differ.
+
 ### Not done
 
 - The two street lines that do not pass everywhere (above).

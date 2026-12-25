@@ -1,7 +1,7 @@
 # What the owner asked for, and where it stands
 
 Checked on 2026-12-24 against the code, the tests and pictures of the running game, not against older notes. "Live" means on
-the public site (`59d02d1`, 2026-12-24).
+the public site (`a828c99`, 2026-12-24).
 
 | Asked | State | Evidence |
 |---|---|---|
@@ -35,4 +35,4 @@ the public site (`59d02d1`, 2026-12-24).
 - **A real phone:** nothing here has been measured on one (STATUS 21). Settings → Show frame rate on the live site.
 - **Mint and stock exchange** did not appear in the grown world that was checked (STATUS 20).
 - **Building condition, rule B1 at era 1** stands as a recorded failure; the owner chose "Accept, redesign B1 later".
-- **Last step of the round** (CLAUDE.md): the GitHub Actions audit is done; the one package update (Vite 8.4.6) is checked on the branch `r11-packages`.
+- **Last step of the round** (CLAUDE.md): the GitHub Actions audit is done; the one package update (Vite 8.4.6) is live (`a828c99`, 2026-12-24).
