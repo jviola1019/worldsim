@@ -1,6 +1,6 @@
 # Disasters, northern lights and late eras: design
 
-Date: 2026-12-25. Status: waiting for the owner's approval.
+Date: 2026-12-25. Status: approved by the owner 2026-12-25 ("Yes, build it all").
 
 ## Why
 
