@@ -3,14 +3,14 @@
  "totals": {
   "srcFiles": 215,
   "srcLines": 52919,
-  "testFiles": 177,
-  "testCases": 1475
+  "testFiles": 179,
+  "testCases": 1483
  },
  "folders": [
   {
    "name": "rendering",
    "files": 87,
-   "lines": 25893,
+   "lines": 25910,
    "deps": {
     "world": 32,
     "civilizations": 24,
@@ -28,7 +28,7 @@
   {
    "name": "ui",
    "files": 32,
-   "lines": 3606,
+   "lines": 3607,
    "deps": {
     "sim": 42,
     "persistence": 7,
@@ -92,7 +92,7 @@
   {
    "name": "world",
    "files": 8,
-   "lines": 2546,
+   "lines": 2548,
    "deps": {
     "sim": 7,
     "core": 12,
@@ -140,7 +140,7 @@
   {
    "name": "politics",
    "files": 4,
-   "lines": 1424,
+   "lines": 1431,
    "deps": {
     "population": 8,
     "sim": 7,
@@ -209,7 +209,7 @@
   {
    "name": "culture",
    "files": 5,
-   "lines": 997,
+   "lines": 998,
    "deps": {
     "sim": 10,
     "civilizations": 6,
@@ -252,7 +252,7 @@
   {
    "name": "config",
    "files": 3,
-   "lines": 805,
+   "lines": 777,
    "deps": {
     "sim": 1,
     "world": 4,
@@ -416,7 +416,7 @@
   {
    "path": "src/config/laws.ts",
    "folder": "config",
-   "lines": 256,
+   "lines": 228,
    "about": ""
   },
   {
@@ -476,7 +476,7 @@
   {
    "path": "src/culture/religion.ts",
    "folder": "culture",
-   "lines": 285,
+   "lines": 286,
    "about": "Religion as a dynamic social institution."
   },
   {
@@ -656,7 +656,7 @@
   {
    "path": "src/politics/government.ts",
    "folder": "politics",
-   "lines": 484,
+   "lines": 491,
    "about": "Government & internal politics (yearly)."
   },
   {
@@ -878,13 +878,13 @@
   {
    "path": "src/rendering/art/palette.ts",
    "folder": "rendering",
-   "lines": 354,
+   "lines": 349,
    "about": "EPOCH master palette."
   },
   {
    "path": "src/rendering/art/people.ts",
    "folder": "rendering",
-   "lines": 271,
+   "lines": 272,
    "about": "People drawn from parts (simple start, 2026-12-25)."
   },
   {
@@ -1148,7 +1148,7 @@
   {
    "path": "src/rendering/looks.ts",
    "folder": "rendering",
-   "lines": 99,
+   "lines": 101,
    "about": "Who looks like what (simple start, 2026-12-25): turns the simulation's people into looks (art/people.ts)."
   },
   {
@@ -1190,7 +1190,7 @@
   {
    "path": "src/rendering/painters/edges.ts",
    "folder": "rendering",
-   "lines": 246,
+   "lines": 265,
    "about": "Edge masks and the neighbour-aware blend (style pass 1b-T)."
   },
   {
@@ -1436,7 +1436,7 @@
   {
    "path": "src/ui/game/Game.tsx",
    "folder": "ui",
-   "lines": 452,
+   "lines": 453,
    "about": ""
   },
   {
@@ -1598,7 +1598,7 @@
   {
    "path": "src/world/mapShapes.ts",
    "folder": "world",
-   "lines": 415,
+   "lines": 416,
    "about": "Map shapes: world-generation presets that steer where land forms."
   },
   {
@@ -1628,7 +1628,7 @@
   {
    "path": "src/world/worldgen.ts",
    "folder": "world",
-   "lines": 920,
+   "lines": 921,
    "about": "Procedural world generation."
   }
  ],
@@ -1775,8 +1775,13 @@
   },
   {
    "path": "tests/config/starts.test.ts",
-   "cases": 13,
-   "about": "Round 10 second addendum: three starts, start era capped at Atomic & Space, old presets as variants."
+   "cases": 12,
+   "about": "Round 10 second addendum: three starts, start era capped at Atomic & Space, two themes."
+  },
+  {
+   "path": "tests/culture/beliefsLaw.test.ts",
+   "cases": 2,
+   "about": "Preset audit, 2026-12-25: with \"Changing beliefs\" off, states still adopted faiths and faiths still split."
   },
   {
    "path": "tests/culture/sports.test.ts",
@@ -1974,6 +1979,11 @@
    "about": "Hostile and broken save files (security audit V1–V5, S1) and storage failures (V6, plan: unavailableStorage, migrationFromV0, quota exhaustion / interrupted writes)."
   },
   {
+   "path": "tests/politics/coups.test.ts",
+   "cases": 3,
+   "about": "The world law \"Rebellions\" did almost nothing: the old rule for a coup asked for an army stronger, angrier and a crown weaker than any of 1,606 measured nation-years had (docs/data/round11/presets/revolts/)."
+  },
+  {
    "path": "tests/politics/startDiplomacy.test.ts",
    "cases": 8,
    "about": "Round 10 (mode audit): developed worlds start with a diplomatic past."
@@ -2135,7 +2145,7 @@
   },
   {
    "path": "tests/rendering/edges.test.ts",
-   "cases": 15,
+   "cases": 16,
    "about": "Style pass 1b-T: neighbour-aware terrain blending at close (32 px) and mid (8 px) zoom."
   },
   {
@@ -2205,7 +2215,7 @@
   },
   {
    "path": "tests/rendering/looks.test.ts",
-   "cases": 7,
+   "cases": 8,
    "about": "Simple start (2026-12-25), task 2: who looks like what."
   },
   {
@@ -2510,7 +2520,7 @@
   },
   {
    "path": "tests/world/presets.test.ts",
-   "cases": 19,
+   "cases": 21,
    "about": "Map shape presets (src/world/mapShapes.ts): every shape at two sizes and two seeds must generate, hit its land range, show its signature geometry and let civilizations start."
   },
   {
@@ -2587,7 +2597,7 @@
   },
   {
    "path": "scripts/mode-audit.ts",
-   "lines": 237,
+   "lines": 238,
    "about": "Round 10: game-mode audit."
   },
   {
@@ -2609,6 +2619,11 @@
    "path": "scripts/pandemic-asymmetry.ts",
    "lines": 95,
    "about": "Round 10 second addendum (Task 8f): one modern nation beside one pre-industrial nation."
+  },
+  {
+   "path": "scripts/preset-audit.ts",
+   "lines": 222,
+   "about": "Every preset proves itself (simple start, 2026-12-25)."
   },
   {
    "path": "scripts/run-sim.ts",
@@ -2692,7 +2707,7 @@
   },
   {
    "path": "tools/guide.mjs",
-   "lines": 62,
+   "lines": 76,
    "about": "Annotated \"what's on the screen\" guide images: numbered callouts drawn over the live game at the real positions of each control (Chromium; desktop + iPhone 13 emulation)."
   },
   {

@@ -1,0 +1,38 @@
+
+ RUN  v5.1.2 .
+
+(node:3284) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ tests/rendering/boundary.test.ts (1 test | 1 failed) 173ms
+   ❯ rendering boundary (1)
+     × rendering never imports stateful sim APIs 164ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rendering/boundary.test.ts > rendering boundary > rendering never imports stateful sim APIs
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "preview.ts: import { vegLook } from '../sim/context'",
++ ]
+
+ ❯ tests/rendering/boundary.test.ts:68:19
+     66|     expect(files.length).toBeGreaterThan(10);
+     67|     const found = files.flatMap((f) => violations(f).map((v) => `${rel…
+     68|     expect(found).toEqual([]);
+       |                   ^
+     69|   });
+     70| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 43 passed (44)
+      Tests  1 failed | 648 passed (649)
+   Start at  04:25:40
+   Duration  664.50s (tests 96%, import 4%)
+

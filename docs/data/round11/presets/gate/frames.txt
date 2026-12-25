@@ -1,0 +1,55 @@
+tier-bench.mjs desktop --gpu (emulated desktop 1920x1080), live build a828c99 and work build e58a100, order: live new new live live new
+== live-1
+tier=far p50=16.7 p95=16.8 max=66.6 fps=59.6 frames=596
+tier=far work p95=3.2 bake p95=19.50 quality=low rendererTier=far
+tier=mid p50=16.7 p95=16.8 max=100.0 fps=58.6 frames=586
+tier=mid work p95=15.0 bake p95=19.50 quality=low rendererTier=mid
+tier=close p50=16.7 p95=16.8 max=100.0 fps=59.4 frames=594
+tier=close work p95=12.3 bake p95=13.30 quality=low rendererTier=close
+machine=AMD Ryzen 9 5900HX with Radeon Graphics         cores=16
+renderer=ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Laptop GPU (0x000024DD) Direct3D11 vs_5_0 ps_5_0, D3D11) launch=gpu (d3d11 flags) requested=default selected=webgl
+== live-2
+tier=far p50=16.7 p95=16.8 max=83.4 fps=59.7 frames=597
+tier=far work p95=3.4 bake p95=6.40 quality=low rendererTier=far
+tier=mid p50=16.7 p95=16.8 max=116.7 fps=59.0 frames=590
+tier=mid work p95=15.4 bake p95=6.40 quality=low rendererTier=mid
+tier=close p50=16.7 p95=16.7 max=133.4 fps=58.4 frames=584
+tier=close work p95=11.8 bake p95=11.60 quality=low rendererTier=close
+machine=AMD Ryzen 9 5900HX with Radeon Graphics         cores=16
+renderer=ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Laptop GPU (0x000024DD) Direct3D11 vs_5_0 ps_5_0, D3D11) launch=gpu (d3d11 flags) requested=default selected=webgl
+== live-3
+tier=far p50=16.7 p95=16.8 max=83.4 fps=59.1 frames=591
+tier=far work p95=3.2 bake p95=n/a quality=low rendererTier=far
+tier=mid p50=16.7 p95=16.7 max=100.0 fps=59.3 frames=593
+tier=mid work p95=14.2 bake p95=n/a quality=low rendererTier=mid
+tier=close p50=16.7 p95=16.7 max=116.7 fps=58.9 frames=589
+tier=close work p95=12.2 bake p95=13.80 quality=low rendererTier=close
+machine=AMD Ryzen 9 5900HX with Radeon Graphics         cores=16
+renderer=ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Laptop GPU (0x000024DD) Direct3D11 vs_5_0 ps_5_0, D3D11) launch=gpu (d3d11 flags) requested=default selected=webgl
+== new-1
+tier=far p50=16.7 p95=16.8 max=66.6 fps=59.6 frames=596
+tier=far work p95=3.1 bake p95=42.00 quality=low rendererTier=far
+tier=mid p50=16.7 p95=16.8 max=100.1 fps=58.4 frames=584
+tier=mid work p95=15.5 bake p95=42.00 quality=low rendererTier=mid
+tier=close p50=16.7 p95=16.7 max=83.3 fps=59.5 frames=595
+tier=close work p95=13.4 bake p95=16.90 quality=low rendererTier=close
+machine=AMD Ryzen 9 5900HX with Radeon Graphics         cores=16
+renderer=ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Laptop GPU (0x000024DD) Direct3D11 vs_5_0 ps_5_0, D3D11) launch=gpu (d3d11 flags) requested=default selected=webgl
+== new-2
+tier=far p50=16.7 p95=16.8 max=116.6 fps=58.9 frames=589
+tier=far work p95=3.6 bake p95=31.30 quality=low rendererTier=far
+tier=mid p50=16.7 p95=16.8 max=183.4 fps=57.4 frames=574
+tier=mid work p95=14.3 bake p95=31.30 quality=low rendererTier=mid
+tier=close p50=16.7 p95=16.7 max=116.6 fps=59.5 frames=595
+tier=close work p95=11.2 bake p95=17.40 quality=low rendererTier=close
+machine=AMD Ryzen 9 5900HX with Radeon Graphics         cores=16
+renderer=ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Laptop GPU (0x000024DD) Direct3D11 vs_5_0 ps_5_0, D3D11) launch=gpu (d3d11 flags) requested=default selected=webgl
+== new-3
+tier=far p50=16.7 p95=16.8 max=100.1 fps=59.1 frames=591
+tier=far work p95=3.5 bake p95=19.40 quality=low rendererTier=far
+tier=mid p50=16.7 p95=16.8 max=116.7 fps=57.5 frames=575
+tier=mid work p95=17.6 bake p95=19.40 quality=low rendererTier=mid
+tier=close p50=16.7 p95=16.7 max=133.4 fps=59.3 frames=593
+tier=close work p95=9.1 bake p95=19.60 quality=low rendererTier=close
+machine=AMD Ryzen 9 5900HX with Radeon Graphics         cores=16
+renderer=ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Laptop GPU (0x000024DD) Direct3D11 vs_5_0 ps_5_0, D3D11) launch=gpu (d3d11 flags) requested=default selected=webgl

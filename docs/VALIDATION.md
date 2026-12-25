@@ -3166,3 +3166,114 @@ public site: 127 are byte for byte the same, among them the page, the scripts an
 
 - The two street lines that do not pass everywhere (above).
 - The mid budget was not re-measured on a quiet machine (STATUS 19), and no real phone was used (STATUS 21).
+
+
+## §R11 Simple start (2026-12-24 to 12-25)
+
+Spec `docs/superpowers/specs/2026-12-25-simple-start-people-design.md` (approved by the owner with one addition, "Yes, but with actual
+moving animations"), plan `docs/superpowers/plans/2026-12-25-simple-start-people.md`. Branch `r11-simple-start`, from `6629679`. Data:
+`docs/data/round11/presets/`.
+
+**The request**, with a picture from the owner's phone: "You need to fix all the settings/presets and human and hand sprites in the game.
+Use planning. Make sure every single preset and validation is useful." Then: "make it so human sex is randomized at choice, this is supposed
+to be a simplistic game with futuristic mechanics and outcomes and beauty of UI".
+
+### What changed
+
+| Part | Before | Now | Commit |
+|---|---|---|---|
+| People | 71 fixed drawings, not one woman; every adult of a tribe was the same farmer in a straw hat | One body from parts: woman or man, four ages of life, four skin tones, five hair colours, clothes for eight building ages, work and rank. A face lasts for life; a culture looks related | `f920796`, `2e8e7c8` |
+| Movement | Two frames, standing on a grid, often on top of each other | Eleven frames: a four-step walk, rest, blink, work, a fall and a landing. A tribe strolls in places of its own; walkers in a street stop and look around | `2e8e7c8` |
+| Hand | A realistic hand the owner rejected; it dropped three copies of one fixed drawing | A simple chunky hand of our own in five colours, picked in Settings. It drops the very people and animals you placed | `f65ff91` |
+| Placing people | A choice of woman or man, age and number | Two picture buttons, one person or a tribe; sex and age come from the world's own random numbers. One message at a time | `3ed9fd5` |
+| New World | About 30 controls | The real map first, "Roll a new world", three starts, one time slider, one closed "More options" | `9685d87` |
+| Future | Only Realistic could reach the last era | Every start and every scenario allows every technology; saved worlds keep the rules they were made with | `2e65d83` |
+| Settings and laws | Sliders for the balance numbers, which changed every world until the page was reloaded | Six everyday choices, the rest under "Advanced"; every law says in one line what it does; the sliders are gone | `ddfbf5a` |
+| Ground | Dry grass met green grass in straight squares | Grounds of one family fade into each other in tufts | `f8aa93a` |
+
+Another game's hand drawing was asked for and declined: nothing here is copied from another game (style bible §11).
+
+### Every choice proves itself
+
+The table of measures and the rules are in the head of `scripts/preset-audit.ts` and were committed (`f1dd852`) before the first scored
+run. A choice or law passes when one end beats the other in the thing it is named after, in at least 10 of 12 worlds, with an end called
+"off" at exactly 0; a promise needs 10 of 12 worlds, a goal 6 of 12, a goal called "Long-term" 1 of 12; a land shape 10 of 12.
+
+| Run | Worlds | Result |
+|---|---|---|
+| Trial runs on two other seeds, before the table was committed | – | Found that the law on beliefs did not stop schisms and state faiths, that horrors came once in 150 years, and that "Often" disasters were hardly more than "Normal". Repaired in `f1dd852` |
+| 1, `presets/run1/report.md` | 936 | 62 of 63 pass. **"Rebellions" fails:** revolts in 8 of 12 worlds |
+| 1, land shapes, `presets/shapes-run1.txt` | 16 shapes × 12 | **Four fail:** many continents 6, spiral 7, twin continents 8, circle 8 |
+| 2, land shapes, `presets/shapes-run2.txt` | 16 shapes × 12 | All pass, 10 to 12 of 12 |
+| 2, `presets/run2/report.md` | 936 | **All 63 pass.** "Rebellions": 12 of 12 worlds, median 7 revolts in 100 years, 0 with the law off |
+
+- **Rebellions** (`68b7853`). The rule for a coup asked for an army with over 25 % of the influence, unhappier than −0.25, under rulers
+  below 40 % legitimacy. In 1,606 nation-years this happened 0 times. A coup is now a yearly chance: 0.3 × (1 − legitimacy)² × (0.5 − the
+  army's satisfaction), in nations of two settlements or more. Set on 36 other worlds (`presets/revolts/probe.txt`). Coups, revolutions and
+  breakaways together, per 100 nation-years: 0.24 → 0.53 from start era 4, 0.17 → 0.74 from era 7, 0.04 → 0.44 from era 10. Real history had
+  more: 457 coup attempts from 1950 to 2010, of which 227 succeeded ([Powell and Thyne](https://www.uky.edu/~clthyn2/coup_data/home.htm)). The game stays calmer on purpose; the shape of the
+  rule is ours, not fitted to that data.
+- **Land shapes** (`6cdcac7`). Where two plates collide the generator raises a ridge. It did so out at sea too, and those ridges joined
+  continents that should be apart. In a shaped world no such ridge rises where the shape wants open sea, and the arms of the spiral stand higher.
+- **Found and not repaired:** a town's loyalty returns to full within about twenty years and then stays there, so it matters only after a
+  conquest (STATUS 28). No choice or law depends on it.
+
+### Balance of ENGINE_VERSION 0.6.0
+
+Rules written before the runs: `presets/balance/README.md`. 24 worlds per start era on 0.6.0 against the committed worlds of 0.5.0; one world
+run again on the code before the repair gave the same line. Change per world with a 95 % interval (`presets/balance/compare.txt`):
+
+| Start era, years | Population | Output (GDP) | Food deaths per 1,000 person-years | Living standard |
+|---|---|---|---|---|
+| 1, 300 | +2.5 % [−10.6, +17.5] | +2.1 % [−11.0, +17.2] | −0.20 [−0.57, +0.18] | −0.1 % [−1.0, +0.8] |
+| 3, 150 | +3.1 % [−2.1, +8.7] | +4.4 % [−1.1, +10.3] | +0.00 [−0.56, +0.56] | +0.0 % [−1.2, +1.3] |
+| 6, 100 | −1.2 % [−4.8, +2.5] | +3.0 % [−6.9, +14.1] | +0.19 [−0.38, +0.76] | +1.2 % [−3.4, +5.9] |
+| 10, 50 | +1.0 % [−1.0, +3.1] | +1.8 % [−1.9, +5.6] | +0.03 [−0.24, +0.31] | +0.2 % [−1.4, +1.8] |
+
+None of the sixteen shows a change. That is not proof of none; start era 1 has wide intervals. No nation fell below half of its people by
+year 20 (0 worlds before and after). State hash of 0.6.0: `151d3d85676a8053 / e976b5b839b3bed5 / 58463d432e2f92ec`.
+
+### Does the future arrive?
+
+A start at Atomic & Space (era 10), 600 years, 12 worlds per start, nobody playing (`presets/run2-future/report.md`):
+
+| Start | Era 11 | Era 12 | Era 13 | Era 14 | Era 15, the last |
+|---|---|---|---|---|---|
+| Realistic | 12/12, year 86.5 | 12/12, year 193 | 12/12, year 243.5 | 11/12, year 337 | 10/12, year 401.5 |
+| God mode | 12/12, year 83.5 | 12/12, year 173 | 12/12, year 227 | 12/12, year 305.5 | 11/12, year 403 |
+| Observer | the same worlds as God mode | | | | |
+
+Years are medians over the worlds that got there. God mode and Observer differ only in what the player may do, so with nobody playing they
+are the same 12 worlds and count once. This says nothing about how long a world from Prehistoric takes.
+
+### Gate
+
+On the build of `818177e`; logs in `docs/data/round11/presets/gate/`.
+
+| Check | Result |
+|---|---|
+| `tsc` | clean |
+| Unit tests, 179 files in four parts | 2,161 pass, 1 expected fail. One failed at first: the list of allowed imports did not know the pure function `vegLook`; the list was corrected and the file run again. The two repairs below touch only the screen; after them the 68 interface tests were run again |
+| Browser tests, Chromium and WebKit | 192 of 192 checks in each |
+| Accessibility (axe-core), both browsers | 92 of 92 checks in each, no moderate or minor findings |
+| Layout on 6 screen sizes | all pass: nothing off screen, no target under 44 px, no text under 12 px, no contrast below AA |
+| WebGL against Canvas, at most 0.5 % of pixels differ | far 0.283, mid 0.320, close 0.262, aurora 0.133 %: pass |
+| Frame time against the live build, three runs each in turn, emulated desktop on the GPU | 95 % of frames within 16.8 ms at every zoom on both; 57.4 to 59.6 frames a second new, 58.4 to 59.7 live. Measured before the two repairs below (`frames.txt`) |
+
+**The gate found two faults of this round, both on the phone.** Messages, the hint and the headlines had been moved so that they sit above the
+dock however tall it is. With the tools open that is the middle of a phone's map:
+
+1. The hint "Tap the map to use" took the taps that landed on it: an earthquake placed there did not happen. Taps now pass through hints and
+   messages (`8818450`).
+2. A headline is a tall card, and a tap on it opened the feed. No headline is shown while a power is in hand; everything is in the feed
+   (`818177e`).
+
+Each has a check in the browser test. The first failed in both browsers before the repair. For the second a probe that waits for a headline
+showed the fault on the phone, and its absence after the repair. Both depend on
+what is on screen at that moment, so WebKit passed the old test twice. The first two runs are kept in `gate/first/` and `gate/second/`; the
+table is the third, complete run after both repairs.
+
+### Not done
+
+- No real phone was used: the pictures and checks are emulation (STATUS 21).
+- The mid budget was not re-measured on a quiet machine (STATUS 19).
