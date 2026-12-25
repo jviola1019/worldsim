@@ -2,7 +2,7 @@
  * Round 9: WorldBox-style close zoom and the round-9 simulation changes (elder care, power urgency).
  */
 import { describe, it, expect } from 'vitest';
-import { readableScale, personSprite, personSize, peopleOf, crowdSize, herdShown, notablesBySettlement, workSprite, MAX_PEOPLE, READABLE_PX } from '../../src/rendering/closeup';
+import { readableScale, peopleOf, crowdSize, herdShown, notablesBySettlement, MAX_PEOPLE, READABLE_PX } from '../../src/rendering/closeup';
 import { ActorsLayer } from '../../src/rendering/layers/actors';
 import { unitScaleOf } from '../../src/rendering/layers/util';
 import type { Camera } from '../../src/rendering/camera';
@@ -38,21 +38,6 @@ describe('readable sprites up close', () => {
       expect(at(reach - 0.5), `zoom ${zoom}`).toBe(7);
       expect(at(reach + 1), `zoom ${zoom}`).toBeNull();
     }
-  });
-
-  it('a real person is drawn by role, then age, then work; children smaller', () => {
-    const work = () => 'char.farmer';
-    expect(personSprite(person({ role: 'ruler' }), 300, 3, 3, work)).toBe('unit.ruler');
-    expect(personSprite(person({ role: 'general' }), 300, 3, 3, work)).toBe('unit.general');
-    expect(personSprite(person({ born: 295 }), 300, 3, 3, work)).toBe('unit.citizen.3');
-    expect(personSprite(person({ born: 270 }), 300, 3, 3, work)).toBe('char.farmer');
-    expect(personSize(person({ born: 295 }), 300)).toBeLessThan(1);
-    expect(personSize(person({ born: 200 }), 300)).toBeLessThan(1);
-    expect(personSize(person({ born: 270 }), 300)).toBe(1);
-  });
-
-  it('workers come from the real employment mix: an all-farming town shows farmers or townsfolk only', () => {
-    for (let h = 0; h < 200; h++) expect(['char.farmer', 'unit.citizen.2']).toContain(workSprite([100, 0, 0, 0, 0, 0, 0], 2, 0, h));
   });
 
   it('small towns show their real members; big cities their notables plus a crowd', () => {

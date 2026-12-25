@@ -9,7 +9,7 @@ import { TILE } from '../camera';
 import { sickMarker } from '../fxMotion';
 import { sickMarkerY } from '../fxLayout';
 import type { DataSink, Layer, View } from './types';
-import { handScaleOf, unitScaleOf } from './util';
+import { handScaleOf, sickScaleOf } from './util';
 import { drawSilhouette, silhouetteBand, SILHOUETTE_OUTLINE } from '../silhouette';
 import { HAND_SPRITE, grabPhase, handAnchorX, handAnchorY, type HandPose } from '../handPose';
 
@@ -92,7 +92,7 @@ export class MarksLayer implements Layer {
     const { cam } = view;
     const m = this.sim.w.map;
     const [x0, y0, x1, y1] = cam.visibleTiles(m.w, m.h, 2);
-    const k = Math.max(unitScaleOf(view), 11 / (7 * cam.zoom)); // about 11 screen px tall
+    const k = sickScaleOf(view);
     let n = 0;
     let pulse = '';
     const ids: number[] = []; // every sick town in the world, on screen or not, so the e2e cannot mistake "scrolled away" for "recovered"

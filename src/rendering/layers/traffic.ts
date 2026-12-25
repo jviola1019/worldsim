@@ -9,12 +9,14 @@ import { lowSkips } from '../quality';
 import type { Atlas } from '../atlas';
 import { TILE } from '../camera';
 import { trafficOf, roadBonusOf } from '../../economy/traffic';
-import { vehicleSprite, housingStyleForEthos } from '../art/select';
+import { vehicleSprite, housingStyleForEthos, PORTER } from '../art/select';
+import { agentLook } from '../looks';
+import { strideAt } from '../stroll';
 import { BlockPlans, motionTime, DETAIL } from '../cityLayer';
 import { streetPoint } from '../cityBlocks';
 import { B, eraToTier } from '../../civilizations/buildingTypes';
 import type { Layer, View } from './types';
-import { frameIdx, unitScaleOf, vehicleScaleOf } from './util';
+import { frameIdx, personScaleOf, vehicleScaleOf } from './util';
 import type { DrawSink } from './sink';
 
 export class TrafficLayer implements Layer<DrawSink> {
@@ -75,10 +77,12 @@ export class TrafficLayer implements Layer<DrawSink> {
           const x = s.x + Math.cos(t) * (1 + (k % 3));
           const y = s.y + Math.sin(t * 0.7) * (1 + (k % 2));
           const i = m.idx(Math.max(0, Math.min(m.w - 1, Math.round(x))), Math.max(0, Math.min(m.h - 1, Math.round(y))));
-          const veh = vehicleSprite('road', civ.caps, tier, s.id * 7 + k, style);
+          const kind = vehicleSprite('road', civ.caps, tier, s.id * 7 + k, style), porter = kind === PORTER;
+          const veh = porter ? agentLook('porter', s.id * 7 + k, civ.cultureId, tier, civ.species) : kind;
+          const frame = porter ? strideAt(view.t, k) : frameIdx(view, 4, k);
           if (!veh || !(m.roadTier(i) || m.bld[i])) continue;
           if (view.tier !== 'close') {
-            out.spriteScaled(veh, x * TILE, y * TILE, frameIdx(view, 4, k), civ.color, Math.sin(t) > 0, 0.5);
+            out.spriteScaled(veh, x * TILE, y * TILE, frame, civ.color, Math.sin(t) > 0, porter ? 0.36 : 0.5);
             continue;
           }
           // close-up: in the lanes of the city's streets, at street scale
@@ -88,7 +92,7 @@ export class TrafficLayer implements Layer<DrawSink> {
             const p = plan && streetPoint(plan, hh, time * 0.05 * (1 + (hh % 2)) + (hh % 89) / 89, true);
             if (!p) continue;
             const tx = m.xOf(i), ty = m.yOf(i);
-            out.spriteScaled(veh, tx * TILE + p.x / DETAIL, ty * TILE + (p.y + 1) / DETAIL, frameIdx(view, 4, k), civ.color, p.horiz ? (hh & 1) === 1 : false, veh.startsWith('char.') ? unitScaleOf(view) * 0.9 : k1); // a porter is a person
+            out.spriteScaled(veh, tx * TILE + p.x / DETAIL, ty * TILE + (p.y + 1) / DETAIL, frame, civ.color, p.horiz ? (hh & 1) === 1 : false, porter ? personScaleOf(view) : k1);
           }
         }
       }

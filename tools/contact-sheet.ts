@@ -66,8 +66,6 @@ const GROUP_TITLES: Record<string, string> = {
   ter: 'Terrain tiles (ter.*)',
   mtn: 'Mountains (mtn.*)',
   veg: 'Vegetation (veg.*)',
-  unit: 'Units (unit.*)',
-  char: 'Characters and jobs (char.*)',
   ani: 'Animals (ani.*)',
   mon: 'Creatures (mon.*)',
   veh: 'Vehicles (veh.*)',
@@ -80,7 +78,7 @@ const GROUP_TITLES: Record<string, string> = {
   'bld.port': 'Ports by era (bld.port.*)',
   'bld.air': 'Airports by era (bld.air.*)',
 };
-const GROUP_ORDER = ['bld.res', 'bld.style', 'bld.dist', 'bld.sport', 'bld.port', 'bld.air', 'veh', 'char', 'unit', 'ani', 'mon', 'fx', 'ter', 'mtn', 'veg', 'ico'];
+const GROUP_ORDER = ['bld.res', 'bld.style', 'bld.dist', 'bld.sport', 'bld.port', 'bld.air', 'veh', 'ani', 'mon', 'fx', 'ter', 'mtn', 'veg', 'ico'];
 
 function groupOf(id: string): string {
   const parts = id.split('.');

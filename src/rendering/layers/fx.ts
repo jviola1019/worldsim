@@ -10,7 +10,7 @@ import { fxFrame, stillKind, pallShowsSymbol, LOOP_FPS } from '../fxMotion';
 import { fxLayout, fxShadow, fillsRing, spreadOffset, TALL_FX, type Rect } from '../fxLayout';
 import { grabPhase, GRAB_STILL, handAnchorX, handAnchorY } from '../handPose';
 import type { DataSink, Layer, View } from './types';
-import { handScaleOf, unitScaleOf } from './util';
+import { handScaleOf, sickScaleOf, unitScaleOf } from './util';
 
 export class FxLayer implements Layer {
   /** The aurora playing this frame (its progress), set by draw. */
@@ -135,7 +135,7 @@ export class FxLayer implements Layer {
       if (TALL_FX.has(f.kind)) this.covers.push({ x0: x - spr.ax * k, y0: y - spr.ay * k, x1: x + (spr.w - spr.ax) * k, y1: y + (spr.h - spr.ay) * k });
     }
     ctx.restore();
-    if (pall && pallShowsSymbol(this.sim.w.settlements.values(), f.x, f.y)) atlas.draw(ctx, 'fx.sick', f.x * TILE + 4, f.y * TILE - 1, 0);
+    if (pall && pallShowsSymbol(this.sim.w.settlements.values(), f.x, f.y)) atlas.draw(ctx, 'fx.sick', f.x * TILE + 4, f.y * TILE - 1, 0, undefined, false, false, sickScaleOf(view));
   }
 
   /**

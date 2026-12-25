@@ -13,8 +13,13 @@ export const HOUSE_SCALE = 0.5;
 export const vehicleScaleOf = (v: View): number => (v.tier === 'close' ? 1 / 4 : 1);
 /** Units, walkers and animals. At the closest zoom (96 px a tile) READABLE_PX makes one figure pixel exactly one house pixel, 1/32 tile. */
 export const unitScaleOf = (v: View): number => (v.tier === 'close' ? Math.min(HOUSE_SCALE, readableScale(v.cam.zoom)) : 1);
+/** People: up close one pixel of a person is one house pixel at every zoom, as with vehicles, so everybody fits the doors. */
+export const personScaleOf = (v: View): number => (v.tier === 'close' ? 1 / 4 : 0.6);
 /** The god hand is a pointer, not a thing in the world: it keeps the readable size in the close tier. */
 export const handScaleOf = (v: View): number => (v.tier === 'close' ? readableScale(v.cam.zoom) : 1);
+
+/** The sickbed symbol: about 11 screen px tall, never larger than the figures around it. */
+export const sickScaleOf = (v: View): number => Math.max(unitScaleOf(v), 11 / (7 * v.cam.zoom));
 
 /** A looping sprite's frame. Reduce motion: at most one step a second. */
 export function frameIdx(v: View, fps = 4, seed = 0): number {

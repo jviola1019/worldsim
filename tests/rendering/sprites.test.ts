@@ -7,24 +7,20 @@ import {
   BuildingSpriteIndex,
   HOUSING_STYLES,
   HOUSING_STYLE_MIN_TIER,
+  PORTER,
   SPORTS_VENUES,
   airportSprite,
-  athleteSprite,
-  characterSprite,
   eraVenueSprite,
   housingStyleForEthos,
   portSprite,
-  soldierSprite,
   sportsVenueSprite,
   vehicleSprite,
-  type Job,
   type TransportMode,
 } from '../../src/rendering/art/select';
 import { BUILDING_SPRITES } from '../../src/rendering/art/buildings';
 import { HOUSING_VARIANT_SPRITES } from '../../src/rendering/art/buildings_housing';
 import { BUILDING_VENUE_SPRITES } from '../../src/rendering/art/buildings_venues';
 import { ERA_VEHICLE_SPRITES } from '../../src/rendering/art/vehicles_era';
-import { CHARACTER_SPRITES } from '../../src/rendering/art/characters';
 
 const ids = Object.keys(ALL_SPRITES);
 
@@ -82,14 +78,6 @@ describe('sprite atlas registry', () => {
     for (const [id, def] of Object.entries(ERA_VEHICLE_SPRITES)) {
       expect(def.frames.length, id).toBeGreaterThanOrEqual(2);
       expect(def.frames.length, id).toBeLessThanOrEqual(4);
-    }
-    for (const [id, def] of Object.entries(CHARACTER_SPRITES)) {
-      expect(def.frames.length, id).toBe(4);
-      expect(def.w, id).toBeLessThanOrEqual(8);
-      expect(def.h, id).toBe(9);
-      // the walk cycle really moves: stride frames differ from the standing frames
-      expect(def.frames[1].join(''), id).not.toBe(def.frames[0].join(''));
-      expect(def.frames[3].join(''), id).not.toBe(def.frames[1].join(''));
     }
   });
 
@@ -167,13 +155,11 @@ describe('building sprite index (variants and ethos styles)', () => {
 describe('selection helpers return registered sprites', () => {
   const has = (id: string | undefined) => id === undefined || id in ALL_SPRITES;
 
-  it('venues, athletes, ports and airports', () => {
+  it('venues, ports and airports', () => {
     for (const v of SPORTS_VENUES) {
       expect(ALL_SPRITES[v.id], v.id).toBeDefined();
       expect(ALL_SPRITES[v.id].fw, v.id).toBe(2);
-      expect(ALL_SPRITES[v.athlete], v.athlete).toBeDefined();
       expect(sportsVenueSprite(v.sport)).toBe(v.id);
-      expect(has(athleteSprite(v.sport))).toBe(true);
     }
     for (let t = 0; t <= 7; t++)
       for (let h = 0; h < 6; h++) {
@@ -204,27 +190,15 @@ describe('selection helpers return registered sprites', () => {
         for (let c = 0; c <= 7; c++)
           for (let h = 0; h < 8; h++) {
             const caps = { roadTier: c, railTier: c, navalTier: c, airTier: Math.min(3, c), spaceTier: c };
-            expect(has(vehicleSprite(mode, caps, t, h)), `${mode} t${t} c${c}`).toBe(true);
-            expect(has(vehicleSprite(mode, caps, t, h, 'atomic'))).toBe(true);
+            const v = vehicleSprite(mode, caps, t, h);
+            expect(v === PORTER || has(v), `${mode} t${t} c${c}`).toBe(true); // a porter is a person (looks.ts)
+            const a = vehicleSprite(mode, caps, t, h, 'atomic');
+            expect(a === PORTER || has(a)).toBe(true);
           }
     const none = { roadTier: 0, railTier: 0, navalTier: 0, airTier: 0, spaceTier: 0 };
     expect(vehicleSprite('rail', none, 5)).toBeUndefined();
     expect(vehicleSprite('air', none, 5)).toBeUndefined();
     expect(vehicleSprite('road', none, 6, 0, 'atomic')).toBe('veh.car_atomic');
-  });
-
-  it('people for every job and tier, soldiers for every land tier', () => {
-    const jobs: Job[] = ['farmer', 'miner', 'smith', 'merchant', 'scholar', 'priest', 'sailor', 'pilot', 'astronaut', 'robot', 'walker'];
-    for (const j of jobs) for (let t = 0; t <= 7; t++) for (let h = 0; h < 6; h++) expect(has(characterSprite(j, t, h)), `${j} ${t}`).toBe(true);
-    const seen = new Set<string>();
-    for (let lt = 0; lt <= 12; lt++) {
-      const id = soldierSprite(lt);
-      expect(has(id)).toBe(true);
-      seen.add(id);
-    }
-    expect(seen.size).toBe(5);
-    expect(soldierSprite(0)).toBe('char.soldier_spear');
-    expect(soldierSprite(12)).toBe('char.soldier_power_armour');
   });
 });
 

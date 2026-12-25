@@ -99,7 +99,7 @@ export const FX_BY_POWER: Record<string, FxEntry> = {
   monster: fx('smoke_dark', 1, { then: fx('skull', 1.5) }),
   // civilizations
   // round 10 addendum: a pixel hand drops the placed people (about 0.9 s; at most 3 in one place)
-  ...Object.fromEntries(['human', 'sylvan', 'delver', 'grakk'].map((k) => ['spawn_' + k, fx('hand', 0.9, { cap: 3, sprite: 'unit.citizen.0' })])),
+  ...Object.fromEntries(['human', 'sylvan', 'delver', 'grakk'].map((k) => ['spawn_' + k, fx('hand', 0.9, { cap: 3, sprite: `p.fa110${k[0]}.0.basket` })])),
   found_city: fx('banner', 1.5, { then: fx('sparkle', 1) }),
   grow: fx('heal', 1.5),
   new_nation: fx('flag', 2, { then: fx('sparkle', 1) }),

@@ -6,6 +6,7 @@ import { describe, it, expect } from 'vitest';
 import { POWERS, applyPower, isPlacingPower } from '../../src/powers/powers';
 import { FX_BY_POWER, isSpec } from '../../src/sim/conceptFx';
 import { ALL_SPRITES } from '../../src/rendering/art/index';
+import { personDef } from '../../src/rendering/art/people';
 import { HAND_SPRITES, HAND_MATERIALS } from '../../src/rendering/art/hand';
 import { PALETTE, outlineKeys, hexToRgb } from '../../src/rendering/art/palette';
 import { TILE } from '../../src/rendering/camera';
@@ -34,7 +35,7 @@ describe('placing hand', () => {
       const e = FX_BY_POWER[p.id];
       expect(isSpec(e) && e.kind, p.id).toBe('fx.hand');
       const sprite = isSpec(e) ? e.sprite : undefined;
-      expect(sprite && ALL_SPRITES[sprite], `${p.id} sprite ${sprite}`).toBeTruthy();
+      expect(sprite && (ALL_SPRITES[sprite] ?? personDef(sprite)), `${p.id} sprite ${sprite}`).toBeTruthy();
     }
     expect(isPlacingPower('spawn_army')).toBe(false);
     expect(isPlacingPower('raise')).toBe(false);

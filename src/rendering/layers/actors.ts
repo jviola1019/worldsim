@@ -4,27 +4,40 @@
  * unchanged. Ambient walkers and vehicles are VISUAL representations of real state, not simulated individuals.
  */
 import type { Sim } from '../../sim/context';
+import type { Civ, Person } from '../../sim/types';
 import { hash3 } from '../../core/rng';
 import type { Atlas } from '../atlas';
 import { TILE, type Camera } from '../camera';
 import { BlockPlans, DETAIL } from '../cityLayer';
 import { streetPoint } from '../cityBlocks';
-import { personSprite, personSize, workSprite, peopleOf, crowdSize, herdShown, notablesBySettlement, readableScale } from '../closeup';
+import { peopleOf, crowdSize, herdShown, notablesBySettlement, readableScale } from '../closeup';
+import { agentLook, aroundOf, crowdLook, personLook, soldierLook } from '../looks';
+import { campSpots, streetFrame, streetPace, strideAt, stroll, takePlaces } from '../stroll';
+import { FRAME } from '../art/people';
 import { flagCanvas } from '../flag';
 import { SPECIES_BY_KEY, MONSTERS } from '../../ecology/species';
 import { eraToTier } from '../../civilizations/buildingTypes';
 import type { View } from './types';
-import { frameIdx, unitScaleOf, vehicleScaleOf } from './util';
+import { frameIdx, personScaleOf, unitScaleOf, vehicleScaleOf } from './util';
 import type { DrawSink } from './sink';
 import { lowSkips } from '../quality';
 
 const SOLDIER_MAX = 12;
+/** Most members of a tribe drawn up close, and farther out. */
+const CAMP_CLOSE = 24, CAMP_FAR = 6;
+/** New looks drawn per frame at most: a crowd seen for the first time appears over a few frames instead of in one long one. */
+const NEW_LOOKS = 10;
+
+/** Somebody to draw: people of a view are collected, then drawn from back to front. */
+interface Figure { id: string; x: number; y: number; frame: number; flip: boolean; team?: string; person?: Person }
+const hasTool = (look: string): boolean => !look.endsWith('.');
 
 export class ActorsLayer {
   /** Notable residents per settlement, rebuilt once a simulated year. */
   private notables: { year: number; map: Map<number, number[]> } = { year: -1, map: new Map() };
   /** Where each real person was drawn this frame (world px), for tapping. */
   peopleHits: { x: number; y: number; id: number }[] = [];
+  private newLooks = 0;
 
   constructor(public sim: Sim, public atlas: Atlas, private plans: BlockPlans, private set: (key: string, value: string) => void) {}
 
@@ -37,6 +50,7 @@ export class ActorsLayer {
    * are always drawn).
    */
   drawWalkers(out: DrawSink, view: View): void {
+    this.newLooks = 0;
     if (view.tilePx < 4.5) return;
     // up close people are always drawn (standing still under Reduce motion); farther out, walkers stop under Reduce motion
     if (!view.reduceMotion || view.tier === 'close') this.drawAmbient(out, view);
@@ -57,7 +71,7 @@ export class ActorsLayer {
     for (const s of w.settlements.values()) {
       if (s.x < x0 - 3 || s.x > x1 + 3 || s.y < y0 - 3 || s.y > y1 + 3) continue;
       const civ = w.civs.get(s.civId);
-      const tier = civ ? eraToTier(civ.era) : 0;
+      const around = aroundOf(civ, s.employment);
       const n = Math.min(10, Math.round(Math.log2(s.pop + 2)));
       for (let k = 0; k < n; k++) {
         const h = hash3(s.id, k, 9);
@@ -66,10 +80,15 @@ export class ActorsLayer {
         const rad = 0.6 + ((h >> 4) % 100) / 100 * Math.max(1, s.radius * 0.6);
         const wx = (s.x + 0.5 + Math.cos(ang) * rad) * TILE;
         const wy = (s.y + 0.5 + Math.sin(ang) * rad * 0.8) * TILE;
-        const job = workSprite(s.employment, tier, civ?.caps.landTier ?? 0, h);
-        out.spriteScaled(atlas.has(job) ? job : 'unit.citizen.0', wx, wy, frameIdx(view, 4, k), civ?.color, Math.sin(ang) > 0, 0.5);
+        this.figure(out, { id: crowdLook(h, cultureOf(s, civ), around, civ?.species), x: wx, y: wy, frame: strideAt(view.t, k), flip: Math.sin(ang) > 0 === !!((h >> 10) % 2), team: civ?.color }, 0.36);
       }
     }
+  }
+
+  /** Draws one person; a look nobody has worn yet waits for its turn (NEW_LOOKS). */
+  private figure(out: DrawSink, f: Figure, k: number): void {
+    if (!this.atlas.holds(f.id, f.team) && ++this.newLooks > NEW_LOOKS) return;
+    out.spriteScaled(f.id, f.x, f.y, f.frame, f.team, f.flip, k);
   }
 
   /**
@@ -78,39 +97,35 @@ export class ActorsLayer {
    * employment around them, all at a readable size. Reduce motion: they stand still.
    */
   private drawPeople(out: DrawSink, view: View): void {
-    const { atlas } = this;
     const w = this.sim.w;
-    const m = w.map;
     if (this.notables.year !== this.sim.year) this.notables = { year: this.sim.year, map: notablesBySettlement(w.persons) };
     const [x0, y0, x1, y1] = view.vis;
-    const k = unitScaleOf(view);
-    const t = view.reduceMotion ? 0 : view.t;
-    let drawn = 0;
+    const k = personScaleOf(view), still = view.reduceMotion;
+    const figures: Figure[] = [];
     for (const s of w.settlements.values()) {
       if (s.x < x0 - 3 || s.x > x1 + 3 || s.y < y0 - 3 || s.y > y1 + 3) continue;
-      const civ = w.civs.get(s.civId);
-      const tier = civ ? eraToTier(civ.era) : 0;
-      const land = civ?.caps.landTier ?? 0;
+      const civ = w.civs.get(s.civId), around = aroundOf(civ, s.employment);
       const real = peopleOf(s, w.persons, this.notables.map.get(s.id) ?? []);
       const crowd = s.mode === 'individual' ? 0 : crowdSize(s.pop);
-      const total = real.length + crowd;
-      for (let n = 0; n < total; n++) {
+      for (let n = 0; n < real.length + crowd; n++) {
         const p = n < real.length ? real[n] : undefined;
         const h = p ? hash3(p.id, 7, 13) : hash3(s.id, n, 9);
-        const pos = this.streetSpot(s, h, t);
+        const pace = streetPace(h, still ? 0 : view.t);
+        const pos = this.streetSpot(s, h, pace.along);
         if (!pos) continue;
-        const id = p ? personSprite(p, this.sim.year, tier, land, (hh) => workSprite(s.employment, tier, land, hh)) : workSprite(s.employment, tier, land, h);
-        const size = p ? personSize(p, this.sim.year) : 1;
-        out.spriteScaled(atlas.has(id) ? id : 'unit.citizen.0', pos.x, pos.y, view.reduceMotion ? 0 : frameIdx(view, 4, n), civ?.color, pos.flip, k * size);
-        if (p) {
-          this.peopleHits.push({ x: pos.x, y: pos.y, id: p.id });
-          if (p.role !== 'commoner') out.sprite('fx.star', pos.x, pos.y - 13 * k, 0, undefined, false, false, k * 0.8); // a notable person
-        }
-        drawn++;
+        const id = p ? personLook(p, this.sim.year, around) : crowdLook(h, cultureOf(s, civ), around, civ?.species);
+        const act = still ? { frame: FRAME.stand, back: false } : streetFrame(h, view.t, pace.rest, hasTool(id));
+        figures.push({ id, x: pos.x, y: pos.y, frame: act.frame, flip: pos.flip !== act.back, team: civ?.color, person: p });
       }
     }
-    void m;
-    this.set('people', String(drawn));
+    figures.sort((a, b) => a.y - b.y);
+    for (const f of figures) {
+      this.figure(out, f, k);
+      if (!f.person) continue;
+      this.peopleHits.push({ x: f.x, y: f.y, id: f.person.id });
+      if (f.person.role !== 'commoner') out.sprite('fx.star', f.x, f.y - 16 * k, 0, undefined, false, false, k * 0.8); // a notable person
+    }
+    this.set('people', String(figures.length));
     // test hook: where on screen (CSS px) one real person stands, clear of the top bar and the dock, and who it is
     const at = this.peopleHits.map((p) => [...view.cam.worldToScreen(p.x, p.y - 4 * k), p.id]).find(([sx, sy]) => sx > 40 && sx < view.cam.viewW - 40 && sy > 140 && sy < view.cam.viewH - 180);
     this.set('personAt', at ? `${Math.round(at[0])},${Math.round(at[1])},${at[2]}` : '');
@@ -169,48 +184,44 @@ export class ActorsLayer {
     }
   }
 
+  /** Tribes: the real members, each in a place of their own, strolling and working in it, or walking when the tribe moves on. */
   private drawBands(out: DrawSink, view: View): void {
-    const { atlas } = this;
-    const w = this.sim.w;
+    const w = this.sim.w, m = w.map;
     const [x0, y0, x1, y1] = view.vis;
+    const close = view.tier === 'close', k = personScaleOf(view);
     for (const b of w.bands.values()) {
       if (b.x < x0 || b.x > x1 || b.y < y0 || b.y > y1) continue;
-      const civ = w.civs.get(b.civId);
-      const sprite = b.species === 'human' ? 'unit.citizen.0' : `unit.${b.species}`;
-      // round 9: up close, the band's real members (up to 12), each drawn by role and age
-      if (view.tier === 'close' && b.species === 'human') {
-        const members = b.members.slice(0, 12).map((id) => w.persons.get(id)).filter((p): p is NonNullable<typeof p> => !!p && p.died === undefined);
-        const k = unitScaleOf(view);
-        members.forEach((p, n) => {
-          const ox = ((hash3(p.id, 1, 1) % 11) - 5) * 1.6, oy = ((hash3(p.id, 2, 2) % 9) - 4) * 1.3;
-          const id = personSprite(p, this.sim.year, 0, 0, () => 'unit.farmer');
-          const x = b.x * TILE + ox, y = b.y * TILE + oy;
-          out.spriteScaled(atlas.has(id) ? id : sprite, x, y, frameIdx(view, 4, n), civ?.color, b.tx < b.x, k * personSize(p, this.sim.year));
-          this.peopleHits.push({ x, y, id: p.id });
-        });
-        continue;
-      }
-      const n = Math.min(6, Math.ceil(b.members.length / 6));
-      for (let k = 0; k < n; k++) {
-        const ox = ((hash3(b.id, k, 1) % 9) - 4) * 1.6;
-        const oy = ((hash3(b.id, k, 2) % 7) - 3) * 1.2;
-        out.sprite(sprite, b.x * TILE + ox, b.y * TILE + oy, frameIdx(view, 4, k), civ?.color, b.tx < b.x, false, unitScaleOf(view));
+      const civ = w.civs.get(b.civId), around = aroundOf(civ);
+      const members = b.members.map((id) => w.persons.get(id)).filter((p): p is Person => !!p && p.died === undefined).slice(0, close ? CAMP_CLOSE : CAMP_FAR);
+      const { places, size } = takePlaces(members.map((p) => p.id));
+      const wide = close ? 1 : 1.7; // the figures of the medium zoom are larger than their camp
+      const { spots, room } = campSpots(size, (dx, dy) => { const x = Math.floor(b.x + dx * wide), y = Math.floor(b.y + dy * wide); return m.inBounds(x, y) && m.isLand(m.idx(x, y)); });
+      const onTheWay = Math.hypot(b.tx - b.x, b.ty - b.y) >= 0.2, left = b.tx < b.x;
+      const figures = members.map((p, n): Figure => {
+        const id = personLook(p, this.sim.year, around), spot = spots[places[n]];
+        const at = view.reduceMotion ? { dx: 0, dy: 0, flip: p.id % 2 === 1, frame: FRAME.stand }
+          : onTheWay ? { dx: 0, dy: 0, flip: left, frame: strideAt(view.t, p.id) } : stroll(p.id, view.t, hasTool(id));
+        return { id, x: (b.x + (spot.x + at.dx * room) * wide) * TILE, y: (b.y + (spot.y + at.dy * room) * wide) * TILE, frame: at.frame, flip: at.flip, team: civ?.color, person: p };
+      });
+      figures.sort((a, c) => a.y - c.y);
+      for (const f of figures) {
+        this.figure(out, f, k);
+        if (close) this.peopleHits.push({ x: f.x, y: f.y, id: f.person!.id });
       }
     }
   }
 
   drawAgents(out: DrawSink, view: View): void {
-    const { atlas } = this;
     const w = this.sim.w;
     const [x0, y0, x1, y1] = view.vis;
     for (const a of w.agents.values()) {
       if (a.x < x0 || a.x > x1 || a.y < y0 || a.y > y1) continue;
       const civ = w.civs.get(a.civId);
       const onWater = w.map.isWater(w.map.idx(Math.floor(a.x), Math.floor(a.y)));
-      const id = onWater ? (civ && civ.caps.navalTier >= 5 ? 'veh.steamship' : 'veh.caravel') : a.kind === 'refugee' || a.kind === 'migrant' ? 'unit.refugee' : a.kind === 'colonist' ? 'unit.settler' : `unit.${a.kind}`;
       const next = a.path[Math.min(a.path.length - 1, a.pathPos + 1)];
       const flip = next !== undefined && w.map.xOf(next) + 0.5 < a.x;
-      out.sprite(atlas.has(id) ? id : 'unit.settler', a.x * TILE, a.y * TILE, frameIdx(view, 5, a.id), civ?.color, flip, false, onWater ? vehicleScaleOf(view) : unitScaleOf(view));
+      if (onWater) out.sprite(civ && civ.caps.navalTier >= 5 ? 'veh.steamship' : 'veh.caravel', a.x * TILE, a.y * TILE, frameIdx(view, 5, a.id), civ?.color, flip, false, vehicleScaleOf(view));
+      else this.figure(out, { id: agentLook(a.kind, a.id, a.cultureId, civ ? eraToTier(civ.era) : 0, a.speciesKey), x: a.x * TILE, y: a.y * TILE, frame: view.reduceMotion ? FRAME.stand : strideAt(view.t, a.id), flip, team: civ?.color }, personScaleOf(view));
     }
   }
 
@@ -234,15 +245,19 @@ export class ActorsLayer {
         continue;
       }
       const tier = Math.min(12, a.tier);
-      const unit = tier >= 9 && a.comp[3] > 0 ? 'veh.tank' : `unit.soldier.${tier}`;
+      const tanks = tier >= 9 && a.comp[3] > 0;
       // up close a tank is as small as the houses: a column of two files, at most as many as fit the army's tile
-      const tanks = unit === 'veh.tank' && view.tier === 'close', u = tanks ? vehicleScaleOf(view) : unitScaleOf(view);
-      const [files, dx, dy, most] = tanks ? [2, 15, 8, 8] : [4, 4, 3, SOLDIER_MAX];
+      const u = tanks ? vehicleScaleOf(view) : personScaleOf(view);
+      const [files, dx, dy, most] = !tanks ? [4, 11, 9, SOLDIER_MAX] : view.tier === 'close' ? [2, 15, 8, 8] : [4, 4, 3, SOLDIER_MAX];
       const n = Math.min(most, Math.max(1, Math.round(Math.log10(a.manpower + 1) * 2)));
       for (let k = 0; k < n; k++) {
         const col = k % files;
         const row = Math.floor(k / files);
-        out.sprite(unit, a.x * TILE + ((col - (files - 1) / 2) * dx + (row % 2)) * u, a.y * TILE + (row - 1) * dy * u, frameIdx(view, a.state === 'battle' ? 8 : 5, k), civ?.color, flip, false, u);
+        const x = a.x * TILE + ((col - (files - 1) / 2) * dx + (row % 2)) * u, y = a.y * TILE + (row - 1) * dy * u;
+        if (tanks) { out.sprite('veh.tank', x, y, frameIdx(view, a.state === 'battle' ? 8 : 5, k), civ?.color, flip, false, u); continue; }
+        // soldiers march on the road, strike in battle and stand watch otherwise
+        const frame = view.reduceMotion ? FRAME.stand : a.state === 'battle' ? FRAME.work[frameIdx(view, 4, k) % 2] : a.path.length > a.pathPos + 1 ? strideAt(view.t, k) : FRAME.stand;
+        this.figure(out, { id: soldierLook(tier, a.id * 31 + k, civ?.cultureId ?? 0, civ?.species), x, y, frame, flip, team: civ?.color }, u);
       }
       if (civ) {
         // banner pole + the nation's own flag (6×4 art px at world scale)
@@ -266,3 +281,5 @@ export class ActorsLayer {
     }
   }
 }
+
+const cultureOf = (s: { cultures: { id: number }[] }, civ: Civ | undefined): number => s.cultures?.[0]?.id ?? civ?.cultureId ?? 0;

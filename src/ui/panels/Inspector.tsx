@@ -4,6 +4,7 @@ import { createContext } from 'preact';
 import type { Simulation } from '../../sim/simulation';
 import type { Civ, HistoryEvent, Person, Settlement, SeriesStore } from '../../sim/types';
 import { Icon, Kv, Bar, fmt, pct, Sprite, Flag } from '../shared';
+import { aroundOf, personLook, soldierLook } from '../../rendering/looks';
 import { PostList, feedMedium } from './FeedPanel';
 import type { Medium } from '../../sim/types';
 import { CityPictures, Album } from './CivPhotos';
@@ -192,7 +193,7 @@ export function Inspector(p: P) {
       const civ = a ? w.civs.get(a.civId) : undefined;
       body = a ? (
         <>
-          <Head title={`Army of ${civ?.name ?? '?'}`} sub={a.state} icon={<Sprite id={`unit.soldier.${Math.min(12, a.tier)}`} color={civ?.color} />} close={close} />
+          <Head title={`Army of ${civ?.name ?? '?'}`} sub={a.state} icon={<Sprite id={soldierLook(a.tier, a.id * 31, civ?.cultureId ?? 0, civ?.species)} color={civ?.color} />} close={close} />
           <div class="sheet-body" tabIndex={0}>
             <Kv rows={[['Soldiers', fmt(a.manpower)], ['Weapons era', String(a.tier)], ['Equipment', pct(a.equipment)], ['Training', pct(a.training)], ['Morale', pct(a.morale)], ['Supply', pct(a.supply)], ['General', w.persons.get(a.generalId)?.name ?? 'none'], ['War', a.warId ? w.wars.get(a.warId)?.name ?? '—' : 'none']]} />
           </div>
@@ -219,7 +220,7 @@ export function Inspector(p: P) {
       const b = w.bands.get(sel.id);
       body = b ? (
         <>
-          <Head title={`${w.civs.get(b.civId)?.adjective ?? ''} band`} sub="Nomadic foragers" icon={<Sprite id="unit.citizen.0" color={w.civs.get(b.civId)?.color} />} close={close} />
+          <Head title={`${w.civs.get(b.civId)?.adjective ?? ''} band`} sub="Nomadic foragers" icon={<Portrait sim={sim} person={w.persons.get(b.members[0])} />} close={close} />
           <div class="sheet-body" tabIndex={0}>
             <Kv rows={[['People', String(b.members.length)], ['Food stored', fmt(b.food)], ['Since', String(b.founded)]]} />
             <div class="section">
@@ -395,6 +396,13 @@ function TraitEditor({ sim, person }: { sim: Simulation; person: Person }) {
   );
 }
 
+/** A person as they are drawn on the map. */
+function Portrait({ sim, person }: { sim: P['sim']; person: Person | undefined }) {
+  if (!person) return null;
+  const civ = sim.w.civs.get(person.civId);
+  return <Sprite id={personLook(person, person.died ?? sim.year, aroundOf(civ, sim.w.settlements.get(person.settlementId)?.employment))} color={civ?.color} />;
+}
+
 function PersonView({ sim, person, setSel, close, focus }: P & { person: Person }) {
   const w = sim.w;
   const age = (person.died ?? sim.year) - person.born;
@@ -406,7 +414,7 @@ function PersonView({ sim, person, setSel, close, focus }: P & { person: Person 
   const link = (q: Person | undefined) => (q ? <button class="chip" onClick={() => setSel({ kind: 'person', id: q.id })}>{q.name}</button> : <span class="muted">unknown</span>);
   return (
     <>
-      <Head title={`${person.titles.length ? person.titles[person.titles.length - 1] + ' ' : ''}${person.name}${person.family ? ' ' + person.family : ''}`} sub={`${person.role.replace('_', ' ')} · ${person.died !== undefined ? `${person.born}–${person.died}` : `born ${person.born}, age ${age}`}`} close={close} />
+      <Head title={`${person.titles.length ? person.titles[person.titles.length - 1] + ' ' : ''}${person.name}${person.family ? ' ' + person.family : ''}`} sub={`${person.role.replace('_', ' ')} · ${person.died !== undefined ? `${person.born}–${person.died}` : `born ${person.born}, age ${age}`}`} icon={<Portrait sim={sim} person={person} />} close={close} />
       <div class="sheet-body" tabIndex={0}>
         <Kv rows={[
           ['Species', person.species],

@@ -1,7 +1,7 @@
 /**
  * Sprite selection rules: which sprite key the renderer should draw for a
- * building, venue, port, airport, vehicle or person, given its era, tier,
- * ethos style and a deterministic per-tile/per-agent hash.
+ * building, venue, port, airport or vehicle, given its era, tier, ethos
+ * style and a deterministic per-tile/per-agent hash. People: rendering/looks.ts.
  *
  * Pure functions with no DOM access, so they can be unit tested and used by
  * tools. Tiers are the architectural tiers of civilizations/buildingTypes.ts
@@ -143,22 +143,20 @@ export interface VenueSprite {
   sport: Sport;
   /** Earliest architectural tier at which the venue looks right. */
   minTier: number;
-  /** Athlete sprite for people at this venue. */
-  athlete: string;
 }
 
 /** Sports venues in era order. All 2x2 footprints (fw = fh = 2). */
 export const SPORTS_VENUES: readonly VenueSprite[] = [
-  { id: 'bld.sport.ball_court', sport: 'ballgame', minTier: 1, athlete: 'char.athlete_runner' },
-  { id: 'bld.sport.amphitheatre', sport: 'arena', minTier: 2, athlete: 'char.soldier_spear' },
-  { id: 'bld.sport.hippodrome', sport: 'chariot', minTier: 2, athlete: 'veh.horse_rider' },
-  { id: 'bld.sport.tourney', sport: 'joust', minTier: 3, athlete: 'unit.cavalry.4' },
-  { id: 'bld.sport.stadium_football', sport: 'football', minTier: 5, athlete: 'char.athlete_football' },
-  { id: 'bld.sport.ballpark', sport: 'baseball', minTier: 5, athlete: 'char.athlete_baseball' },
-  { id: 'bld.sport.arena_basketball', sport: 'basketball', minTier: 6, athlete: 'char.athlete_basketball' },
-  { id: 'bld.sport.ice_rink', sport: 'hockey', minTier: 6, athlete: 'char.athlete_hockey' },
-  { id: 'bld.sport.games_stadium', sport: 'athletics', minTier: 6, athlete: 'char.athlete_runner' },
-  { id: 'bld.sport.grav_dome', sport: 'grav', minTier: 7, athlete: 'char.athlete_grav' },
+  { id: 'bld.sport.ball_court', sport: 'ballgame', minTier: 1 },
+  { id: 'bld.sport.amphitheatre', sport: 'arena', minTier: 2 },
+  { id: 'bld.sport.hippodrome', sport: 'chariot', minTier: 2 },
+  { id: 'bld.sport.tourney', sport: 'joust', minTier: 3 },
+  { id: 'bld.sport.stadium_football', sport: 'football', minTier: 5 },
+  { id: 'bld.sport.ballpark', sport: 'baseball', minTier: 5 },
+  { id: 'bld.sport.arena_basketball', sport: 'basketball', minTier: 6 },
+  { id: 'bld.sport.ice_rink', sport: 'hockey', minTier: 6 },
+  { id: 'bld.sport.games_stadium', sport: 'athletics', minTier: 6 },
+  { id: 'bld.sport.grav_dome', sport: 'grav', minTier: 7 },
 ];
 
 /** Venue sprite for a sport (the sport's own venue, whatever the tier). */
@@ -172,11 +170,6 @@ export function eraVenueSprite(tier: number, hash = 0): string {
   if (!ok.length) return SPORTS_VENUES[0].id;
   const newest = Math.max(...ok.map((v) => v.minTier));
   return pick(ok.filter((v) => v.minTier === newest), hash).id;
-}
-
-/** Athlete sprite for a sport. */
-export function athleteSprite(sport: Sport): string {
-  return (SPORTS_VENUES.find((v) => v.sport === sport) ?? SPORTS_VENUES[0]).athlete;
 }
 
 // ───────────────────────────── ports and airports ─────────────────────────────
@@ -215,10 +208,13 @@ export interface TransportCaps {
 
 export type TransportMode = 'road' | 'rail' | 'water' | 'air';
 
+/** Not a vehicle: somebody carrying goods on foot (the traffic layer draws a person, looks.ts). */
+export const PORTER = 'porter';
+
 const ROAD_BY_TIER: readonly (readonly string[])[] = [
-  ['char.walker_porter'],
-  ['veh.cart', 'char.walker_porter'],
-  ['veh.cart', 'veh.horse_rider', 'char.walker_porter'],
+  [PORTER],
+  ['veh.cart', PORTER],
+  ['veh.cart', 'veh.horse_rider', PORTER],
   ['veh.wagon', 'veh.horse_rider', 'veh.cart'],
   ['veh.carriage', 'veh.buggy', 'veh.horse_rider', 'veh.wagon'],
   ['veh.buggy', 'veh.carriage', 'veh.bicycle', 'veh.car_early', 'veh.lorry', 'veh.tram'],
@@ -272,64 +268,5 @@ export function vehicleSprite(mode: TransportMode, caps: TransportCaps, tier: nu
       if (caps.airTier >= 2) return pick(['veh.prop_airliner', 'veh.prop_airliner', 'veh.helicopter'], hash);
       if (caps.airTier >= 1) return 'veh.biplane';
       return undefined;
-  }
-}
-
-// ───────────────────────────── people ─────────────────────────────
-
-/** Soldier on foot by military land tier (0-12, as unit.soldier.<n>). */
-export function soldierSprite(landTier: number): string {
-  if (landTier >= 11) return 'char.soldier_power_armour';
-  if (landTier >= 9) return 'char.soldier_modern';
-  if (landTier >= 7) return 'char.soldier_rifle';
-  if (landTier >= 5) return 'char.soldier_musket';
-  return 'char.soldier_spear';
-}
-
-export type Job =
-  | 'farmer'
-  | 'miner'
-  | 'smith'
-  | 'merchant'
-  | 'scholar'
-  | 'priest'
-  | 'sailor'
-  | 'pilot'
-  | 'astronaut'
-  | 'robot'
-  | 'walker';
-
-/**
- * Person sprite for a job at an architectural tier. Scholars become
- * scientists from tier 5; walkers are porters (tiers 0-4), commuters (5-6)
- * or future citizens (7); pilots need tier 5+ and astronauts tier 6+ (earlier
- * tiers fall back to a sailor and a scholar). In tier 7 a share of farmers,
- * miners and smiths are robots (by hash).
- */
-export function characterSprite(job: Job, tier: number, hash = 0): string {
-  const robotShare = tier >= 7 && pick([true, false, false], hash);
-  switch (job) {
-    case 'farmer':
-      return robotShare ? 'char.robot_worker' : 'char.farmer';
-    case 'miner':
-      return robotShare ? 'char.robot_worker' : 'char.miner';
-    case 'smith':
-      return robotShare ? 'char.robot_worker' : 'char.smith';
-    case 'merchant':
-      return tier >= 6 ? 'char.walker_commuter' : 'char.merchant';
-    case 'scholar':
-      return tier >= 5 ? 'char.scientist' : 'char.scholar';
-    case 'priest':
-      return 'char.priest';
-    case 'sailor':
-      return 'char.sailor';
-    case 'pilot':
-      return tier >= 5 ? 'char.pilot' : 'char.sailor';
-    case 'astronaut':
-      return tier >= 6 ? 'char.astronaut' : 'char.scholar';
-    case 'robot':
-      return 'char.robot_worker';
-    case 'walker':
-      return tier >= 7 ? 'char.walker_future' : tier >= 5 ? 'char.walker_commuter' : 'char.walker_porter';
   }
 }

@@ -39,6 +39,16 @@ interface Fit {
   trim?: string; hat?: Hat; hatC?: Tone;
 }
 const fit = (lit: string, mid: string, dark: string, o: Partial<Fit> = {}): Fit => ({ lit, mid, dark, leg: '#51301e', shoe: '#2f1c13', ...o });
+/** Other cloth colours people of an age wear (light, middle, dark), so a crowd is not in uniform. */
+const DYES: Readonly<Record<string, readonly (readonly [string, string, string])[]>> = {
+  '0': [['#dcbb92', '#b48f66', '#7f6040'], ['#9a8f86', '#756a62', '#4b423c']],
+  '1': [['#d98c6a', '#b8674a', '#7f4230'], ['#a9c2a8', '#83a086', '#5a755f']],
+  '3': [['#7f96c4', '#586f9f', '#384b70'], ['#cfa35c', '#a77f3c', '#705224']],
+  '4': [['#c9626c', '#9f3f4b', '#6a2530'], ['#5a9d93', '#3b776e', '#234f49']],
+  '5': [['#96765c', '#735540', '#4a3628'], ['#7c8c64', '#5b6a47', '#3b462d']],
+  '6': [['#f4d470', '#dcb23e', '#9c7820'], ['#93d29e', '#62b076', '#3f7c50'], ['#f4f1f4', '#d5d1db', '#97919f']],
+  '7': [['#e4e4f6', '#bcbce2', '#8282b4'], ['#d6f0ea', '#9fd2c8', '#639a90']],
+};
 /** One outfit for everybody, or one for women and one for men. */
 const WARDROBE = {
   // the clothes of the eight building ages
@@ -88,7 +98,9 @@ export function personDef(id: string): SpriteDef | undefined {
   if (!m || !OUTFITS.includes(m[7] as Outfit) || !TOOLS.includes(m[8] as Tool)) return undefined;
   const body: Body = { sex: m[1] as Sex, age: byKey(AGE_KEY, m[2]), skin: +m[3], hair: +m[4], style: +m[5], kin: byKey(KIN_KEY, m[6]) };
   const worn: Fit | { f: Fit; m: Fit } = WARDROBE[m[7] as Outfit];
-  const f = 'f' in worn ? worn[body.sex] : worn;
+  const base = 'f' in worn ? worn[body.sex] : worn;
+  const dyes = DYES[m[7]] ?? [], dye = dyes[(body.skin + body.hair * 2 + body.style) % (dyes.length + 1) - 1];
+  const f = dye ? { ...base, lit: dye[0], mid: dye[1], dark: dye[2] } : base;
   // colours become one-letter keys of this drawing's own palette; the nation colours keep T, U and V
   const palette: Record<string, string> = {}, keys = new Map<string, string>();
   const key = (c: string) => {

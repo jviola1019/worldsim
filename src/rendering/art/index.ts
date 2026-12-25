@@ -1,6 +1,7 @@
 /**
  * Sprite registry: merges every sheet into one id -> SpriteDef map.
- * Sheets live in separate files so they can be authored independently.
+ * Sheets live in separate files so they can be authored independently. People are not here: they are drawn from
+ * parts on first use (people.ts).
  */
 import type { SpriteSheet } from './types';
 import { terrainSpritePalette } from '../painters/terrain';
@@ -8,7 +9,6 @@ import { TERRAIN_SPRITES } from './terrain';
 import { VEGETATION_SPRITES } from './vegetation';
 import { NATURE_SPRITES } from './nature';
 import { DRESSING_SPRITES } from './dressing';
-import { UNIT_SPRITES } from './units';
 import { ANIMAL_SPRITES } from './animals';
 import { VEHICLE_SPRITES } from './vehicles';
 import { EFFECT_SPRITES } from './effects';
@@ -18,7 +18,6 @@ import { ICON_SPRITES } from './icons';
 import { BUILDING_VENUE_SPRITES } from './buildings_venues';
 import { HOUSING_VARIANT_SPRITES } from './buildings_housing';
 import { ERA_VEHICLE_SPRITES } from './vehicles_era';
-import { CHARACTER_SPRITES } from './characters';
 import { CITY_LOT_SPRITES } from './city_lots';
 import { CLOSE_HOUSING_SPRITES } from './close_housing';
 import { CLOSE_CIVIC_SPRITES } from './close_civic';
@@ -31,8 +30,6 @@ export const SPRITE_SHEETS: Readonly<Record<string, SpriteSheet>> = {
   vegetation: VEGETATION_SPRITES,
   nature: NATURE_SPRITES,
   dressing: DRESSING_SPRITES,
-  units: UNIT_SPRITES,
-  characters: CHARACTER_SPRITES,
   animals: ANIMAL_SPRITES,
   vehicles: VEHICLE_SPRITES,
   vehiclesEra: ERA_VEHICLE_SPRITES,
