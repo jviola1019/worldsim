@@ -7,17 +7,17 @@ This report tracks completion against the requirements (R-IDs from [REQUIREMENTS
 - **Experimental:** works, but balance or behavior is not yet validated.
 - **Missing:** not implemented.
 
-Last verified 2026-12-23 (round 11, art review gate; files in `docs/data/round11/art/review/gate/`; VALIDATION §R11 Art review). Each row names the round whose gate it comes from; the round-10 figures are kept where no later gate ran.
+Last verified 2026-12-24 (round 11, thin borders and vite 8.4.6; files in `docs/data/round11/art/borders/vite-8.4.6/`; VALIDATION §R11 Town plan, the last sections). Each row names the round whose gate it comes from; the round-10 figures are kept where no later gate ran.
 
 | Check | Result |
 |---|---|
 | Typecheck | `tsc` (TypeScript 7.1.2): exit 0, as part of the build (`build.txt`). |
-| Unit tests | `npx vitest run` in four shards: 158 files, **2,016 passed, 1 expected fail** (`unit-1.txt` to `unit-4.txt`). |
-| Build | `vite build` (vite 8.4.5): exit 0 (`build.txt`). |
-| E2E | **182/182 on Chromium and 182/182 on WebKit**, WebKit after two repeats (causes in VALIDATION §R11 Art review). Emulation only, not a physical device. |
-| Accessibility | `npm run a11y` (axe-core): **88/88 in Chromium and WebKit**, 0 moderate/minor findings (`a11y-*-fixed.txt`). Automated and scripted checks only: no screen reader, no physical device. |
-| Design floors | 6/6 emulated device profiles (`viewports.txt`, 2026-12-23); 121 captures with 0 violations (an earlier round, not rerun) |
-| Dependencies | Round 11 (2026-12-14): `npm audit` 0 vulnerabilities; preact 11.3.0, the fonts 5.3.1, vite 8.4.2, tsx 4.23.16 and @types/node 26.6.12 upgraded (2026-12-04: vitest 5.1.2, fake-indexeddb 6.2.9); all direct dependencies on their latest releases (SECURITY, outdated packages). 2026-12-23: TypeScript 7.1.2, vite 8.4.5, CI Playwright 1.66.1, `upload-pages-artifact` v5.0.1; `npm audit` 0 vulnerabilities. |
+| Unit tests | `npx vitest run` in four shards: 169 files, **2,106 passed, 1 expected fail** (`unit-1.txt` to `unit-4.txt`). |
+| Build | `vite build` (vite 8.4.6): exit 0 (`build.txt`). |
+| E2E | **182/182 on Chromium and 182/182 on WebKit**, first try. Emulation only, not a physical device. |
+| Accessibility | `npm run a11y` (axe-core): **88/88 in Chromium and WebKit**, 0 moderate/minor findings (`a11y-*.txt`). Automated and scripted checks only: no screen reader, no physical device. |
+| Design floors | 6/6 emulated device profiles (`viewports.txt`, 2026-12-24); 121 captures with 0 violations (an earlier round, not rerun) |
+| Dependencies | Round 11 (2026-12-14): `npm audit` 0 vulnerabilities; preact 11.3.0, the fonts 5.3.1, vite 8.4.2, tsx 4.23.16 and @types/node 26.6.12 upgraded (2026-12-04: vitest 5.1.2, fake-indexeddb 6.2.9); all direct dependencies on their latest releases (SECURITY, outdated packages). 2026-12-23: TypeScript 7.1.2, vite 8.4.5, CI Playwright 1.66.1, `upload-pages-artifact` v5.0.1; `npm audit` 0 vulnerabilities. 2026-12-24: vite 8.4.6; everything else already newest; `npm audit` 0 vulnerabilities. |
 | GitHub Actions | CI (now with a WebKit e2e step), then Pages after a green CI (`workflow_run`); weekly long run (VALIDATION §R7–§R9) |
 | Multi-seed invariants | 20 seeds × 600 years: **20/20** (round-10 code) |
 | Game modes | 17 modes audited in round 11 Part 1.3 (`scripts/mode-audit.ts`, 6 seeds each): 38 of 44 promise lines all-pass at HEAD; six lines moved, not all traced (VALIDATION §R11 Part 1.3). |

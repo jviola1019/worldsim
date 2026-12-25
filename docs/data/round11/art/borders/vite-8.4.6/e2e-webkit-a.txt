@@ -1,0 +1,44 @@
+engine: webkit
+PASS  new world: exactly three starts (Realistic, God mode, Observer) — Realistic, God mode, Observer
+PASS  new world: the era setting ends at Atomic & Space — "Atomic & Space"
+PASS  new world: a Prehistoric start opens no dialog
+PASS  new world: moving the era to 4 sets 8 starting peoples — peoples 8
+PASS  new world: Create world at era 4 asks first (dialog, title, focus on Cancel, focus stays inside) — shown true, title "Start in the Iron & Classical era?", focus "Cancel", trapped true
+PASS  new world: the era dialog runs its own Tab trap
+PASS  new world: Escape cancels: no world, focus back on Create world — closed true, focus "Create world"
+PASS  new world: confirming starts the world in the Iron & Classical era — New World | Year 0 | Thaw | Iron & Classical · 122k people · 8 nations
+PASS  new world: Alien planet is off in Realistic and open in God mode — realistic disabled true, god enabled true
+PASS  new world: Alien planet off restores fantasy true set before it — alien on true, fantasy before true, after true
+PASS  new world: Alien planet off restores fantasy false set before it — alien on true, fantasy before false, after false
+PASS  new world: no page errors
+PASS  realistic: Slow pace is chosen — true
+PASS  realistic: Pace is locked to Slow (Standard disabled) — true
+PASS  realistic: empty at year 0 with a hint to place the first humans — New World | Year 0 | Thaw | No people yet / No people yet: pick Humans in the Peoples tools and tap dry land near water to place a person.
+PASS  realistic: only grounded tools — Nature,Peoples / Inspect,Humans
+PASS  realistic: the dock offers only Peoples and Nature — Nature,Peoples
+PASS  realistic: every real animal can be placed (24), elephants and seals included — 24 animals
+PASS  realistic: an open hand hovers under the pointer while placing — on
+PASS  realistic: switching to Inspect by keyboard keeps the open hand — on open
+PASS  realistic: dropping humans plays the hand, which then ends — now "fx.hand", later ""
+PASS  realistic: the hand moves (descends, opens, lifts) — hand0y-16; / hand0y-10; / hand2y-10; / hand3y-10; / hand4y-14;
+PASS  realistic: the dropped band is on the map (1 tribe) — New World | Year 0 | Rains | Prehistoric · 1 people · 1 tribe
+PASS  realistic: selecting the band plays the grab, which then ends — grab0y-9 / grab0y-7 / grab1y-5 / grab1y-4 / grab1y-3 / grab1y-2 / grab2y-1 / grab2y0 / grab3y0 / grab3y-1 / grab3y-2 / grab3y-3 / grab3y-4 / grab3y-5 / grab3y-6 / grab3y-8 / grab3y-9 / grab3y-10 / grab3y-11 / 
+PASS  realistic (Reduce motion): an open hand hovers under the pointer while placing — on
+PASS  realistic (Reduce motion): switching to Inspect by keyboard keeps the open hand — on open
+PASS  realistic (Reduce motion): dropping humans plays the hand, which then ends — now "fx.hand", later ""
+PASS  realistic (Reduce motion): the hand is one still frame — hand-still; / hand-still; / hand-still; / hand-still; / hand-still;
+PASS  realistic (Reduce motion): the dropped band is on the map (1 tribe) — New World | Year 0 | Bloom | Prehistoric · 1 people · 1 tribe
+PASS  realistic (Reduce motion): selecting the band plays the grab as one still, which then ends — grab-still / 
+PASS  founders: the picker shows two labelled radio groups
+PASS  founders: the arrow key chooses Man in the sex group
+PASS  founders: the live text names the next person (a man, after the arrow key) — Next: a man, young adult
+PASS  founders: one tap places exactly one person (1 people, 1 tribe) — New World | Year 0 | Sowing | Prehistoric · 1 people · 1 tribe
+PASS  founders: after the placed man, the live text names a woman — Next: a woman, young adult
+PASS  founders: the join tap adds exactly one person to the band (2 people, 1 tribe) — New World | Year 0 | Highsun | Prehistoric · 2 people · 1 tribe
+PASS  founders: the hover hand shows the next person
+PASS  narrow 320: HUD card clear of the speed controls, whole, no sideways scroll — {"overlap":false,"sw":320,"cut":false}
+PASS  frame readout: the readout shows fps, draw p50 and p95, the renderer and the quality — 9.7 fps · draw p50 38.0 ms, p95 219.0 ms · WebGL · quality High (auto)
+PASS  frame readout: the renderer word agrees with data-renderer — readout webgl, data-renderer webgl
+PASS  frame readout: no console errors
+
+41/41 checks passed

@@ -1,7 +1,7 @@
 # What the owner asked for, and where it stands
 
 Checked on 2026-12-24 against the code, the tests and pictures of the running game, not against older notes. "Live" means on
-the public site (`0e4821c`, 2026-12-24).
+the public site (`59d02d1`, 2026-12-24).
 
 | Asked | State | Evidence |
 |---|---|---|
@@ -23,7 +23,7 @@ the public site (`0e4821c`, 2026-12-24).
 | "vehicles are incorrectly sized" | Live | `a9c5302`; `tests/rendering/vehicleSizes.test.ts` |
 | "Why did the streets go back to being square" | Live: quarters with long blocks, winding streets in early eras | `13fb812` |
 | "Fix rivers first" | Live: every river is one winding line from its spring to the sea, wider with the water it carries, with banks, open mouths and bridges; houses stand beside it, not in it | `src/rendering/rivers.ts`; `tests/rendering/rivers.test.ts`; picture `docs/images/art/town/rivers.png` |
-| Nation borders up close: "Thinner with dark edge" | Built and checked; you answered "Yes, once checks pass" | `src/rendering/borders.ts`; `tests/rendering/borders.test.ts`; picture `docs/images/art/borders.png` |
+| Nation borders up close: "Thinner with dark edge" | Live: half as wide, solid, with a dark edge; zoomed out as before | `src/rendering/borders.ts`; `tests/rendering/borders.test.ts`; picture `docs/images/art/borders.png` |
 
 ## Open, and why
 
@@ -35,4 +35,4 @@ the public site (`0e4821c`, 2026-12-24).
 - **A real phone:** nothing here has been measured on one (STATUS 21). Settings → Show frame rate on the live site.
 - **Mint and stock exchange** did not appear in the grown world that was checked (STATUS 20).
 - **Building condition, rule B1 at era 1** stands as a recorded failure; the owner chose "Accept, redesign B1 later".
-- **Last step of the round** (CLAUDE.md): the GitHub Actions audit and the package upgrades.
+- **Last step of the round** (CLAUDE.md): the GitHub Actions audit is done; the one package update (Vite 8.4.6) is checked on the branch `r11-packages`.

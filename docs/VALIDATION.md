@@ -3146,6 +3146,15 @@ Full gate on the fixed version (`890d8cb`), files in `docs/data/round11/art/bord
 - Every action, Playwright and every package is at its newest stable version except Vite (8.4.5, newest 8.4.6 of this same day).
   `npm audit`: 0 vulnerabilities.
 
+**Live (2026-12-24).** CI passed on `r11-borders` (51689088896), then `main`, `round11`, `claude/epoch-civilizations-unbound-dap8pc` and
+`r11-webgl-art` moved forward from `0e4821c` to `59d02d1`. Pages deployed it (51692337358). The page and its three script and style files are
+byte for byte the tested build.
+
+**Vite 8.4.5 to 8.4.6** (`bbdfe16`, branch `r11-packages`). Its bundler moved to rolldown 1.6.0 and packs the same source a little
+differently, so the whole gate ran again on that build (`docs/data/round11/art/borders/vite-8.4.6/`): unit tests 2,106 passed and 1 expected
+fail, browser tests 182/182 on both browsers, accessibility 88/88 on both, WebGL against Canvas at most 0.320 %, six devices 6/6, all on the
+first try. `npm audit`: 0 vulnerabilities. The state hash does not go through Vite and was not run again.
+
 ### Not done
 
 - The two street lines that do not pass everywhere (above).
