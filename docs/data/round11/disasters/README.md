@@ -25,3 +25,10 @@ Known before the runs: on six probe worlds of 200 years at 128 tiles floods and 
 found that a tornado broke nothing on the end of a long diagonal path (11.5 % of 1,830 measured paths). Repaired before any result was
 known; the rules above are unchanged. State hash after the repair (`npx tsx scripts/state-hash.ts 120`):
 `91a1d54ac36c0cda / b3e69ba0df756c56 / 45a4d8f7bad987da`.
+
+**Third start (2026-12-26).** `eras-run1/` is the second start: the ten start worlds and two of the three grown worlds had finished. **Rule 2
+failed there:** no eruption in the 898 years of unfold-1 (34 earthquakes) and 3 in the 2,266 years of unfold-3 (84 earthquakes). Cause: an
+eruption was drawn as often as an earthquake, but had to find a volcano in 40 random tiles, which works in 0.4 % of the draws on
+128-tile worlds. This is old, not of 0.7.0. Each volcano now erupts by itself about once in 100 years (`eruptionYears`), all together at
+most as often as the earth quakes; a world without a volcano has none. The rules are unchanged and everything runs again on the
+repaired code. State hash: `b5aa0fe47c0b1b99 / 3fed65f36cb59c4e / 6e6eb32fb4807d19`.

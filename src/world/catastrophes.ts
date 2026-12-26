@@ -23,7 +23,7 @@ import { clamp01 } from '../core/math';
 import { Good } from './resources';
 import { HAZARD } from './tilemap';
 import { T } from './terrain';
-import { triggerDisaster } from './environment';
+import { triggerDisaster, ventsOf } from './environment';
 import { DISASTER_FX, emitFx } from '../sim/conceptFx';
 import { removePeople } from '../population/demography';
 import { flow } from '../population/ledger';
@@ -123,8 +123,7 @@ export function eruption(sim: Sim, vei: 7 | 8, at?: [number, number]): void {
   let x = at?.[0] ?? -1;
   let y = at?.[1] ?? -1;
   if (x < 0) {
-    const vents: number[] = [];
-    for (let i = 0; i < m.n; i++) if (m.hazard[i] & HAZARD.VENT) vents.push(i);
+    const vents = ventsOf(m);
     const i = vents.length ? sim.rng.pick(vents) : sim.rng.int(0, m.n - 1);
     x = m.xOf(i);
     y = m.yOf(i);

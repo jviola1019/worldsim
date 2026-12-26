@@ -245,7 +245,8 @@ Measurements are in VALIDATION §R11 and §10; methods in [METHODS.md](METHODS.m
   - **Tsunamis:** from the sea only, at most `waveReach` 3 tiles inland and `waveHeight` 0.06 above the lowest shore they strike. Real waves reach a few km and a tile is about 10 km, so this is larger than life.
   - **Tornadoes:** a path of 6 to 10 joined tiles east and towards the pole, over flat land with a yearly mean of 5 to 24 °C to begin with; the sea, hills and mountains stop it.
   - **Deaths** follow the share of a town's own land that is under water or on the path, so a dry town loses nobody. Buildings break only on struck tiles.
-  - **Rates:** five natural kinds (earthquake, eruption, flood, storm, tornado), each drawn with a chance of 0.003 a month times the disaster setting; a kind without a fitting place in the world does not happen.
+  - **Eruptions:** by nature only at volcanoes, each about once in `eruptionYears` 100 years at the usual setting. Before 0.7.0 they practically never came.
+  - **Rates:** five natural kinds (earthquake, eruption, flood, storm, tornado), each drawn with a chance of 0.003 a month times the disaster setting; a kind without a fitting place in the world does not happen, storms are as rare as warm coasts, and eruptions come less often where volcanoes are few.
   - **A god's drought** holds its region for `droughtMonths` 18 unless rain is sent.
   - **Limit:** a flood and a tornado act at once in the simulation; only the picture takes its time. What each disaster does to one town is measured by `scripts/harm-audit.ts`.
 - **Founders** [S] (`population/bands.ts`, `config/balance.ts`).

@@ -439,6 +439,8 @@ export const BALANCE = {
   /** [S] How many tiles inland a tsunami runs over low land. Real waves reach a few km (one tile is about 10 km); drawn larger to be seen. */
   waveReach: 3,
 
+  /** [S] Mean years between two natural eruptions of one volcano, at the usual disaster setting. Active volcanoes rest for decades to centuries; all of them together erupt at most as often as the earth quakes. */
+  eruptionYears: 100,
   /** [S] Months a drought sent by a god holds its region (rain anomaly -0.8 or drier). Severe droughts commonly last one to three years. */
   droughtMonths: 18,
 

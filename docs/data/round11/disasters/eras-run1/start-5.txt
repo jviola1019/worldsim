@@ -1,0 +1,4 @@
+engine 0.7.0, start:5
+end | year 30, era 5 Medieval: 409915 people, 7 nations, 0 tribes, 70 towns
+natural disasters in 30 years | An earthquake 2 (66.7 per 1,000 years), A tornado 1 (33.3 per 1,000 years), A great flood 1 (33.3 per 1,000 years)
+13 s

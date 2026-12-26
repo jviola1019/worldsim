@@ -3,7 +3,7 @@ import type { WorldGenParams } from '../world/worldgen';
 import { DEFAULT_GEN } from '../world/worldgen';
 import { mapShape, type MapShape } from '../world/mapShapes';
 
-export const ENGINE_VERSION = '0.7.0'; // 0.7.0: floods and tsunamis follow the land, and kill by the share of a town under water; tornadoes are new; these change histories; 0.6.0: coups are a yearly chance, three world laws that did little now work (religions, technology beyond today, horrors), and shaped worlds keep their sea open; these change histories; 0.5.0: factories at the edge of towns, fields out of the centre (owner 2026-12-23) change histories; 0.4.0: new buildings, floor repair and builder reserve change histories; 0.3.0: owner decisions 2026-12-14 (rush lean ethos-only, Slow research fade, colony fates, repair order change histories); 0.2.0: round 11 Foundations
+export const ENGINE_VERSION = '0.7.0'; // 0.7.0: floods and tsunamis follow the land, and kill by the share of a town under water; tornadoes are new, and volcanoes erupt by themselves; these change histories; 0.6.0: coups are a yearly chance, three world laws that did little now work (religions, technology beyond today, horrors), and shaped worlds keep their sea open; these change histories; 0.5.0: factories at the edge of towns, fields out of the centre (owner 2026-12-23) change histories; 0.4.0: new buildings, floor repair and builder reserve change histories; 0.3.0: owner decisions 2026-12-14 (rush lean ethos-only, Slow research fade, colony fates, repair order change histories); 0.2.0: round 11 Foundations
 export const SAVE_VERSION = 2;
 
 export function defaultLaws(): WorldLaws {

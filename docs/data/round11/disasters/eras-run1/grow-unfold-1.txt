@@ -1,0 +1,19 @@
+engine 0.7.0, grow:unfold-1
+reached era 1 | year 1, era 1 Prehistoric: 121 people, 1 nations, 4 tribes, 1 towns
+reached era 2 | year 164, era 2 Agricultural: 3631 people, 5 nations, 0 tribes, 24 towns
+reached era 3 | year 251, era 3 Bronze & Early Urban: 26192 people, 5 nations, 0 tribes, 36 towns
+reached era 4 | year 335, era 4 Iron & Classical: 175344 people, 5 nations, 0 tribes, 43 towns
+reached era 5 | year 409, era 5 Medieval: 603849 people, 5 nations, 0 tribes, 68 towns
+reached era 6 | year 456, era 6 Renaissance & Exploration: 1188209 people, 5 nations, 0 tribes, 73 towns
+reached era 7 | year 507, era 7 Early Industrial: 1824441 people, 7 nations, 0 tribes, 85 towns
+reached era 8 | year 556, era 8 Late Industrial: 2535371 people, 7 nations, 0 tribes, 88 towns
+reached era 9 | year 612, era 9 Modern: 3720670 people, 7 nations, 0 tribes, 91 towns
+reached era 10 | year 664, era 10 Atomic & Space: 4390653 people, 7 nations, 0 tribes, 91 towns
+reached era 11 | year 693, era 11 Digital: 4876472 people, 8 nations, 0 tribes, 91 towns
+reached era 12 | year 744, era 12 Near Future: 5616336 people, 8 nations, 0 tribes, 91 towns
+reached era 13 | year 766, era 13 Advanced Future: 5691743 people, 8 nations, 0 tribes, 91 towns
+reached era 14 | year 867, era 14 Spacefaring: 5496873 people, 6 nations, 0 tribes, 89 towns
+reached era 15 | year 886, era 15 Speculative: 5676612 people, 5 nations, 0 tribes, 89 towns
+end | year 898, era 15 Speculative: 5379945 people, 5 nations, 0 tribes, 89 towns
+natural disasters in 898 years | building_collapse 88 (98.0 per 1,000 years), An earthquake 34 (37.9 per 1,000 years), A tornado 32 (35.6 per 1,000 years), A great flood 30 (33.4 per 1,000 years), A storm 17 (18.9 per 1,000 years), sea_level 16 (17.8 per 1,000 years), geomagnetic_storm 4 (4.5 per 1,000 years), A meteor airburst 3 (3.3 per 1,000 years), climate_tipping 1 (1.1 per 1,000 years)
+499 s

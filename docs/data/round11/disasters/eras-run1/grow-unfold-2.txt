@@ -1,0 +1,16 @@
+engine 0.7.0, grow:unfold-2
+reached era 1 | year 1, era 1 Prehistoric: 141 people, 0 nations, 5 tribes, 0 towns
+reached era 2 | year 160, era 2 Agricultural: 3989 people, 5 nations, 0 tribes, 25 towns
+reached era 3 | year 270, era 3 Bronze & Early Urban: 46130 people, 5 nations, 0 tribes, 37 towns
+reached era 4 | year 327, era 4 Iron & Classical: 157555 people, 5 nations, 0 tribes, 49 towns
+reached era 5 | year 382, era 5 Medieval: 500343 people, 5 nations, 0 tribes, 59 towns
+reached era 6 | year 451, era 6 Renaissance & Exploration: 1116784 people, 5 nations, 0 tribes, 74 towns
+reached era 7 | year 526, era 7 Early Industrial: 2158128 people, 5 nations, 0 tribes, 87 towns
+reached era 8 | year 581, era 8 Late Industrial: 3162335 people, 7 nations, 0 tribes, 94 towns
+reached era 9 | year 616, era 9 Modern: 4305485 people, 7 nations, 0 tribes, 103 towns
+reached era 10 | year 678, era 10 Atomic & Space: 5269514 people, 6 nations, 0 tribes, 105 towns
+reached era 11 | year 727, era 11 Digital: 6278343 people, 6 nations, 0 tribes, 105 towns
+reached era 12 | year 836, era 12 Near Future: 5652976 people, 6 nations, 0 tribes, 105 towns
+reached era 13 | year 924, era 13 Advanced Future: 4986566 people, 6 nations, 0 tribes, 104 towns
+reached era 14 | year 1197, era 14 Spacefaring: 1075263 people, 9 nations, 0 tribes, 96 towns
+stopped here: the run was ended by hand at the third start (see ../README.md)

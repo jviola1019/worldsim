@@ -1,0 +1,4 @@
+engine 0.7.0, start:2
+end | year 30, era 2 Agricultural: 9891 people, 7 nations, 0 tribes, 42 towns
+natural disasters in 30 years | A tornado 2 (66.7 per 1,000 years), A great flood 1 (33.3 per 1,000 years), An earthquake 1 (33.3 per 1,000 years)
+12 s

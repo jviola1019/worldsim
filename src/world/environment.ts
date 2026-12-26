@@ -165,7 +165,7 @@ export function climateMonthly(sim: Sim): void {
     if (c.rain[cell] < -0.3 && rng.chance(0.15 * freq)) ignite(sim, i, 200);
   }
   const kinds = ['earthquake', 'volcano', 'flood', 'storm', 'tornado'];
-  if (rng.chance(0.003 * kinds.length * freq)) {
+  if (rng.chance(KIND_CHANCE * kinds.length * freq)) {
     const kind = rng.pick(kinds);
     const site = pickHazardSite(sim, kind);
     if (site >= 0) triggerDisaster(sim, kind, site % m.w, (site / m.w) | 0, kind === 'storm' ? NATURAL_STORM_RADIUS : kind === 'tornado' ? rng.int(6, 10) : 3, true);
@@ -180,14 +180,27 @@ export function isStormSite(m: Sim['w']['map'], i: number): boolean {
   return m.isLand(i) && m.isCoastal(i) && m.temp[i] > 20;
 }
 
+/** The monthly chance of each natural kind, at the usual disaster setting. */
+const KIND_CHANCE = 0.003;
+
+/** The world's volcanoes. */
+export function ventsOf(m: Sim['w']['map']): number[] {
+  const vents: number[] = [];
+  for (let i = 0; i < m.n; i++) if (m.hazard[i] & HAZARD.VENT) vents.push(i);
+  return vents;
+}
+
 function pickHazardSite(sim: Sim, kind: string): number {
   const m = sim.w.map;
   const rng = sim.rng;
+  if (kind === 'volcano') { // each volcano keeps its own pace
+    const vents = ventsOf(m);
+    return rng.chance(vents.length / (BALANCE.eruptionYears * 12 * KIND_CHANCE)) ? rng.pick(vents) : -1;
+  }
   if (kind === 'flood') return floodSite(sim);
   for (let tries = 0; tries < 40; tries++) {
     const i = rng.int(0, m.n - 1);
     const t = m.terrain[i];
-    if (kind === 'volcano' && m.hazard[i] & HAZARD.VENT) return i;
     if (kind === 'earthquake' && (t === T.MOUNTAIN || t === T.HILLS || t === T.VOLCANIC)) return i;
     if (kind === 'storm' && isStormSite(m, i)) return i;
     if (kind === 'tornado' && isTornadoSite(m, i)) return i;

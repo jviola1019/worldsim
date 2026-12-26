@@ -2,9 +2,9 @@
  "generated": "2026-12-26",
  "totals": {
   "srcFiles": 231,
-  "srcLines": 54097,
-  "testFiles": 189,
-  "testCases": 1556
+  "srcLines": 54112,
+  "testFiles": 190,
+  "testCases": 1559
  },
  "folders": [
   {
@@ -70,7 +70,7 @@
   {
    "name": "sim",
    "files": 11,
-   "lines": 2899,
+   "lines": 2900,
    "deps": {
     "powers": 3,
     "culture": 5,
@@ -92,7 +92,7 @@
   {
    "name": "world",
    "files": 10,
-   "lines": 2632,
+   "lines": 2644,
    "deps": {
     "sim": 10,
     "core": 13,
@@ -252,7 +252,7 @@
   {
    "name": "config",
    "files": 3,
-   "lines": 790,
+   "lines": 792,
    "deps": {
     "sim": 1,
     "world": 4,
@@ -410,7 +410,7 @@
   {
    "path": "src/config/balance.ts",
    "folder": "config",
-   "lines": 465,
+   "lines": 467,
    "about": "Balance parameters. Every gameplay coefficient lives here (not scattered as magic numbers) so it can be tuned, tested for sensitivity and adjusted at runtime from the developer panel."
   },
   {
@@ -1394,7 +1394,7 @@
   {
    "path": "src/sim/conceptFx.ts",
    "folder": "sim",
-   "lines": 284,
+   "lines": 285,
    "about": "Round 7: the one place that decides what every concept shows on the map."
   },
   {
@@ -1670,13 +1670,13 @@
   {
    "path": "src/world/catastrophes.ts",
    "folder": "world",
-   "lines": 211,
+   "lines": 210,
    "about": "Rare natural catastrophes (yearly, world level), with base rates of the real order of magnitude so that rare things stay rare (rates are per world-year, scaled by the disaster-frequency setting): regional airburst (~50-100 m impactor) 1 / 800 (Tunguska-class: "
   },
   {
    "path": "src/world/environment.ts",
    "folder": "world",
-   "lines": 411,
+   "lines": 424,
    "about": "Environment & climate."
   },
   {
@@ -2645,6 +2645,11 @@
    "about": "Owner 2026-12-25: every disaster does something, says what it did, and reaches the news."
   },
   {
+   "path": "tests/world/eruptions.test.ts",
+   "cases": 3,
+   "about": "Round 11 disasters: natural eruptions."
+  },
+  {
    "path": "tests/world/fire-determinism.test.ts",
    "cases": 2,
    "about": "Regression (round 6): fires set outside ignite() were missing from the cached fire set, so a save made while they burned resumed differently (the reloaded world burned them, the running one did not)."
@@ -2998,7 +3003,7 @@
   },
   {
    "path": "benchmarks/tier-bench.mjs",
-   "lines": 136,
+   "lines": 156,
    "about": "Frame-time bench per zoom tier (far, mid, close) on a Large (256²) world in era 10, Fast speed then normal."
   }
  ],
