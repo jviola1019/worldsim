@@ -30,7 +30,7 @@ export type Place = Pick<Scene, 'cx' | 'cy' | 'r' | 'path'>;
 export const placesOf = (f: Pick<VisualFx, 'kind' | 'x' | 'y' | 'ring' | 'data' | 'path'>, m: TileMap): Place[] =>
   DISASTER_ART[f.kind].bands
     ? coldBands(m).map(([a, b]) => ({ cx: (m.w * TILE) / 2, cy: b * TILE, r: (b - a) * TILE }))
-    : [{ cx: f.x * TILE + TILE / 2, cy: f.y * TILE + TILE / 2, r: Math.max(1, f.ring ?? f.data ?? 1) * TILE, path: f.path }];
+    : [{ cx: f.x * TILE + TILE / 2, cy: f.y * TILE + TILE / 2, r: Math.max(1, f.ring ?? f.data ?? 1) * TILE, path: f.path?.map((v) => v * TILE + TILE / 2) }];
 
 /** The box a disaster can draw in, world px. Only a tall one may rise above the top of the map. */
 export function boxOf(art: DisasterArt, s: Place, m: { w: number; h: number }): Rect {

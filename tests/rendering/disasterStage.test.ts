@@ -19,7 +19,7 @@ const coast = (size = 48): TileMap => {
   return m;
 };
 const strike = (kind: string, x: number, y: number, r: number, more: Partial<VisualFx> = {}): VisualFx =>
-  ({ kind, x, y, t: 5, dur: 5, data: r, ring: r, ...(kind === 'dis.tornado' ? { path: [-3, 0, 3].flatMap((k) => [(x + k) * TILE, (y + k * 0.3) * TILE]) } : {}), ...more });
+  ({ kind, x, y, t: 5, dur: 5, data: r, ring: r, ...(kind === 'dis.tornado' ? { path: [-3, 0, 3].flatMap((k) => [x + k, y + Math.round(k * 0.3)]) } : {}), ...more });
 const all = { x0: -1e6, y0: -1e6, x1: 1e6, y1: 1e6 };
 function picture(m: TileMap, f: VisualFx, p: number, tier: 'far' | 'mid' | 'close' = 'mid', zoom = 2): { win: Win; out: Uint32Array } {
   const art = DISASTER_ART[f.kind], box = boxOf(art, sceneOf(f, 0, m), m), win = windowOf(box, all, tier, zoom)!;

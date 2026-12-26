@@ -21,6 +21,7 @@ import { MONSTERS, SPECIES_BY_KEY } from '../ecology/species';
 import { placePerson, spawnBand, type PersonChoice, type Placing } from '../population/bands';
 import { triggerDisaster, ignite, extinguish } from '../world/environment';
 import { floodTiles, waveTiles } from '../world/floods';
+import { isFlat } from '../world/tornado';
 import { godFoundReligion, godSpreadReligion } from '../culture/religion';
 import { grantTech, forgetTech, techAvailable, effCost, techState } from '../technology/research';
 import { TECHS } from '../technology/techData';
@@ -240,7 +241,8 @@ const disaster = (kind: string, label: string, icon: string, r: number): PowerDe
     const reach = Math.max(r, br), m = sim.w.map, sea = m.isOcean(m.idx(x, y));
     if (kind === 'flood' && !floodTiles(m, x, y, reach).size) return sea ? 'Tap land or a shore' : 'This ground is too high to flood';
     if (kind === 'tsunami' && !waveTiles(m, x, y, reach).size) return sea ? 'No coast is close enough for the wave' : 'Tap the sea or a coast';
-    triggerDisaster(sim, kind, x, y, reach);
+    if (kind === 'tornado' && !isFlat(m, m.idx(x, y))) return 'A tornado needs open, flat land';
+    triggerDisaster(sim, kind, x, y, kind === 'tornado' ? r : reach);
     return null;
   },
 });
@@ -748,7 +750,7 @@ export const POWERS: PowerDef[] = [
     },
   },
   disaster('meteor', 'Meteor', 'ico.meteor', 2), disaster('earthquake', 'Earthquake', 'ico.earthquake', 5), disaster('volcano', 'Eruption', 'ico.volcano', 4),
-  disaster('flood', 'Flood', 'ico.flood', 5), disaster('storm', 'Storm', 'ico.storm', 6), disaster('drought', 'Drought', 'ico.drought', 8),
+  disaster('flood', 'Flood', 'ico.flood', 5), disaster('storm', 'Storm', 'ico.storm', 6), disaster('tornado', 'Tornado', 'ico.tornado', 8), disaster('drought', 'Drought', 'ico.drought', 8),
   disaster('plague', 'Plague', 'ico.plague', 1), disaster('tsunami', 'Tsunami', 'ico.tsunami', 6), disaster('blizzard', 'Blizzard', 'ico.blizzard', 6),
   // fictional horrors: god mode only (refused in observer worlds)
   horror('zombie', 'Zombie outbreak', 'ico.plague', 'The dead rise and turn the living. Hordes spread along roads; garrisons fight them and physicians race for a cure.'),

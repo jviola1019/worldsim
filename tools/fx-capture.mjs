@@ -129,6 +129,7 @@ await viaPower('volcano', 'dis_volcano', sites.vent ?? sites.inland ?? town(2));
 await viaPower('flood', 'dis_flood', town(3));
 await viaPower('tsunami', 'dis_tsunami', sites.coast ?? town(4));
 await viaPower('storm-inland', 'dis_storm', sites.inland ?? town(5));
+await viaPower('tornado', 'dis_tornado', sites.inland ?? town(5));
 // natural storms (radius 5 on warm coastal land): a hurricane over sea >= 26.5 C, else a squall
 const naturalStorm = async (site) => {
   const { triggerDisaster, NATURAL_STORM_RADIUS } = await import('/src/world/environment.ts');

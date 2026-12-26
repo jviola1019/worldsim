@@ -34,6 +34,7 @@ export const DISASTER_FX: Record<string, FxSpec> = {
   tsunami: dis('tsunami', 6, 'Tsunami'),
   storm: dis('storm', 6, 'Storm'),
   hurricane: dis('hurricane', 8, 'Hurricane'),
+  tornado: dis('tornado', 8, 'Tornado'),
   meteor: dis('impact', 4.5, 'Meteor'),
   asteroid: dis('impact', 6, 'Asteroid', { flash: 'white' }),
   // a stony meteoroid that bursts in the air: a fireball and its shock ring, no crater
@@ -130,7 +131,7 @@ export const FX_BY_POWER: Record<string, FxEntry> = {
   war: fx('banner', 1.2, { then: fx('clash', 1.2) }), spawn_army: fx('banner', 1.5), inspire_troops: fx('flag', 0.6, { cap: 1 }),
   // disasters
   dis_lightning: fx('lightning', 0.6, { label: 'Lightning' }), dis_meteor: none(BY_DISASTER), dis_earthquake: none(BY_DISASTER), dis_volcano: none(BY_DISASTER),
-  dis_flood: none(BY_DISASTER), dis_storm: none(BY_DISASTER), dis_drought: none(BY_DISASTER), dis_tsunami: none(BY_DISASTER),
+  dis_flood: none(BY_DISASTER), dis_storm: none(BY_DISASTER), dis_tornado: none(BY_DISASTER), dis_drought: none(BY_DISASTER), dis_tsunami: none(BY_DISASTER),
   dis_blizzard: none(BY_DISASTER), dis_fire: fx('fire', 0.6, { cap: 2, label: 'Wildfire' }),
   dis_plague: fx('pall', 3, { area: true, radius: 3, label: 'Plague' }), // a natural disease, sent by a god: the pall, not a skull
   horror_zombie: fx('skull', 1.5, { then: fx('fire', 1.5) }),

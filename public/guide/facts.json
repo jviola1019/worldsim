@@ -1,20 +1,20 @@
 {
- "generated": "2026-12-25",
+ "generated": "2026-12-26",
  "totals": {
-  "srcFiles": 215,
-  "srcLines": 52919,
-  "testFiles": 179,
-  "testCases": 1483
+  "srcFiles": 227,
+  "srcLines": 53356,
+  "testFiles": 184,
+  "testCases": 1513
  },
  "folders": [
   {
    "name": "rendering",
-   "files": 87,
-   "lines": 25910,
+   "files": 97,
+   "lines": 26218,
    "deps": {
-    "world": 32,
-    "civilizations": 24,
-    "sim": 35,
+    "world": 36,
+    "civilizations": 25,
+    "sim": 37,
     "core": 23,
     "population": 1,
     "powers": 1,
@@ -70,7 +70,7 @@
   {
    "name": "sim",
    "files": 11,
-   "lines": 2876,
+   "lines": 2895,
    "deps": {
     "powers": 3,
     "culture": 5,
@@ -91,15 +91,15 @@
   },
   {
    "name": "world",
-   "files": 8,
-   "lines": 2548,
+   "files": 10,
+   "lines": 2642,
    "deps": {
-    "sim": 7,
-    "core": 12,
+    "sim": 10,
+    "core": 13,
     "population": 5,
     "history": 2,
-    "civilizations": 5,
-    "config": 1
+    "civilizations": 6,
+    "config": 2
    }
   },
   {
@@ -157,14 +157,14 @@
   {
    "name": "powers",
    "files": 4,
-   "lines": 1289,
+   "lines": 1295,
    "deps": {
     "sim": 11,
     "core": 2,
     "population": 6,
     "history": 2,
     "civilizations": 6,
-    "world": 12,
+    "world": 14,
     "config": 1,
     "ecology": 3,
     "culture": 1,
@@ -252,7 +252,7 @@
   {
    "name": "config",
    "files": 3,
-   "lines": 777,
+   "lines": 787,
    "deps": {
     "sim": 1,
     "world": 4,
@@ -410,7 +410,7 @@
   {
    "path": "src/config/balance.ts",
    "folder": "config",
-   "lines": 452,
+   "lines": 462,
    "about": "Balance parameters. Every gameplay coefficient lives here (not scattered as magic numbers) so it can be tuned, tested for sensitivity and adjusted at runtime from the developer panel."
   },
   {
@@ -740,7 +740,7 @@
   {
    "path": "src/powers/powers.ts",
    "folder": "powers",
-   "lines": 953,
+   "lines": 959,
    "about": "God powers. Every power mutates simulation state (terrain, climate, people, institutions, technology, relations...) — never just a label — and is recorded in WorldState.interventions so a timeline can be reproduced."
   },
   {
@@ -834,16 +834,10 @@
    "about": "Street dressing sprites (style pass layer 3b): small outlined props that sit down the centre of a city street, one id per kind and era group (dress.<kind>.<group>, see DRESS_BY_GROUP in cityBlocks.ts)."
   },
   {
-   "path": "src/rendering/art/effects_disaster.ts",
-   "folder": "rendering",
-   "lines": 340,
-   "about": "Round 10 second addendum (Task 7): realistic disaster and disease effects, on the master palette and the 8-art-pixels-per-tile scale."
-  },
-  {
    "path": "src/rendering/art/effects.ts",
    "folder": "rendering",
-   "lines": 711,
-   "about": "Fire, smoke, explosions, weather, divine/disaster effects (fx.*)"
+   "lines": 518,
+   "about": "Fire, smoke, explosions, weather, sickness and divine effects (fx.*)."
   },
   {
    "path": "src/rendering/art/eraTheme.ts",
@@ -860,7 +854,7 @@
   {
    "path": "src/rendering/art/icons.ts",
    "folder": "rendering",
-   "lines": 3802,
+   "lines": 3803,
    "about": "16x16 UI icons (ico.*)."
   },
   {
@@ -878,7 +872,7 @@
   {
    "path": "src/rendering/art/palette.ts",
    "folder": "rendering",
-   "lines": 349,
+   "lines": 351,
    "about": "EPOCH master palette."
   },
   {
@@ -891,7 +885,7 @@
    "path": "src/rendering/art/pixelDraw.ts",
    "folder": "rendering",
    "lines": 64,
-   "about": "Author-time raster helpers for the effect sprites (effects.ts, effects_disaster.ts)."
+   "about": "Author-time raster helpers for the effect sprites (effects.ts)."
   },
   {
    "path": "src/rendering/art/raster.ts",
@@ -984,6 +978,72 @@
    "about": "Round 9: WorldBox-style close zoom."
   },
   {
+   "path": "src/rendering/disasterNames.ts",
+   "folder": "rendering",
+   "lines": 44,
+   "about": "The name of a disaster, shown on the map for a few seconds (\"Flood\", \"Solar storm\")."
+  },
+  {
+   "path": "src/rendering/disasters/art.ts",
+   "folder": "rendering",
+   "lines": 44,
+   "about": "The painted disasters by effect kind: their painter, how far they reach and the moment that shows them best."
+  },
+  {
+   "path": "src/rendering/disasters/aurora.ts",
+   "folder": "rendering",
+   "lines": 73,
+   "about": "The northern and southern lights of a solar storm: curtains over the cold ends of the map, part of the map like any other disaster."
+  },
+  {
+   "path": "src/rendering/disasters/blasts.ts",
+   "folder": "rendering",
+   "lines": 176,
+   "about": "Blasts: impacts, airbursts, eruptions, nuclear explosions and a gamma-ray burst, built from the shared puffs (puffs.ts) at their real radius."
+  },
+  {
+   "path": "src/rendering/disasters/ground.ts",
+   "folder": "rendering",
+   "lines": 137,
+   "about": "Disasters of the ground and the water: floods, tsunamis, droughts and earthquakes, painted cell by cell on the land they strike."
+  },
+  {
+   "path": "src/rendering/disasters/land.ts",
+   "folder": "rendering",
+   "lines": 53,
+   "about": "The map as the disaster painters see it: tile facts, the struck ground with soft edges, and the distance to the shore."
+  },
+  {
+   "path": "src/rendering/disasters/noise.ts",
+   "folder": "rendering",
+   "lines": 50,
+   "about": "Noise for the disaster painters, read from tables: a picture has up to 60,000 cells and each asks for noise several times, so a value is one array read."
+  },
+  {
+   "path": "src/rendering/disasters/puffs.ts",
+   "folder": "rendering",
+   "lines": 94,
+   "about": "The one look of smoke, fire, dust and cloud: round puffs with a dark outline, lit from the top left in four flat tones, like the trees and houses of the world."
+  },
+  {
+   "path": "src/rendering/disasters/scene.ts",
+   "folder": "rendering",
+   "lines": 73,
+   "about": "What a disaster painter works from: the scene, the land under it, and packed colours."
+  },
+  {
+   "path": "src/rendering/disasters/stage.ts",
+   "folder": "rendering",
+   "lines": 153,
+   "about": "The stage of the painted disasters: each running disaster has one small canvas in world space."
+  },
+  {
+   "path": "src/rendering/disasters/weather.ts",
+   "folder": "rendering",
+   "lines": 100,
+   "about": "Disasters of the air: storms, rain, blizzards, hurricanes and tornadoes, painted cell by cell."
+  },
+  {
    "path": "src/rendering/fields.ts",
    "folder": "rendering",
    "lines": 186,
@@ -1004,19 +1064,19 @@
   {
    "path": "src/rendering/fxLayout.ts",
    "folder": "rendering",
-   "lines": 173,
-   "about": "Round 10 second addendum, fix round 1 (owner: \"depth, design, full size and spacing\"): where and how big an effect is drawn."
+   "lines": 116,
+   "about": "Where and how big an effect sprite is drawn."
   },
   {
    "path": "src/rendering/fxMotion.ts",
    "folder": "rendering",
-   "lines": 81,
+   "lines": 67,
    "about": "Round 10 second addendum (Task 7): how effects move, kept apart from the renderer so it can be tested."
   },
   {
    "path": "src/rendering/gl/backend.ts",
    "folder": "rendering",
-   "lines": 141,
+   "lines": 131,
    "about": "Round 11 WebGL phase 1 (Task 6): the WebGL2 backend for the ground, the close chunks and the overlay."
   },
   {
@@ -1046,7 +1106,7 @@
   {
    "path": "src/rendering/gl/quads.ts",
    "folder": "rendering",
-   "lines": 145,
+   "lines": 139,
    "about": "Round 11 WebGL: one instanced, textured-quad program for baked chunk images and sprites."
   },
   {
@@ -1094,7 +1154,7 @@
   {
    "path": "src/rendering/layers/fx.ts",
    "folder": "rendering",
-   "lines": 213,
+   "lines": 216,
    "about": "Round 11 Foundations, the renderer split: the simulation's effects (blasts, fires, weather bodies, the placing hand, rings and the sickness pall)."
   },
   {
@@ -1118,8 +1178,8 @@
   {
    "path": "src/rendering/layers/screen.ts",
    "folder": "rendering",
-   "lines": 204,
-   "about": "Round 11 Foundations, the renderer split: the screen-space layer, drawn last in CSS px: the aurora band, the town and nation labels (fading under tall effects) and the full-screen flash tint."
+   "lines": 132,
+   "about": "Round 11 Foundations, the renderer split: the screen-space layer, drawn last in CSS px: the town and nation labels (fading under tall effects), the names of disasters and the full-screen flash tint."
   },
   {
    "path": "src/rendering/layers/sink.ts",
@@ -1238,7 +1298,7 @@
   {
    "path": "src/rendering/renderer.ts",
    "folder": "rendering",
-   "lines": 305,
+   "lines": 302,
    "about": "Frame renderer: the frame loop and the public API."
   },
   {
@@ -1310,13 +1370,13 @@
   {
    "path": "src/sim/conceptFx.ts",
    "folder": "sim",
-   "lines": 271,
+   "lines": 282,
    "about": "Round 7: the one place that decides what every concept shows on the map."
   },
   {
    "path": "src/sim/context.ts",
    "folder": "sim",
-   "lines": 163,
+   "lines": 171,
    "about": "Sim: the runtime context passed to every system function."
   },
   {
@@ -1586,14 +1646,20 @@
   {
    "path": "src/world/catastrophes.ts",
    "folder": "world",
-   "lines": 209,
+   "lines": 211,
    "about": "Rare natural catastrophes (yearly, world level), with base rates of the real order of magnitude so that rare things stay rare (rates are per world-year, scaled by the disaster-frequency setting): regional airburst (~50-100 m impactor) 1 / 800 (Tunguska-class: "
   },
   {
    "path": "src/world/environment.ts",
    "folder": "world",
-   "lines": 407,
+   "lines": 421,
    "about": "Environment & climate."
+  },
+  {
+   "path": "src/world/floods.ts",
+   "folder": "world",
+   "lines": 53,
+   "about": "Which land goes under water: a flood fills the joined low ground around it, a tsunami runs in from the sea."
   },
   {
    "path": "src/world/mapShapes.ts",
@@ -1624,6 +1690,12 @@
    "folder": "world",
    "lines": 214,
    "about": "TileMap: the geographic state of the world in data-oriented typed arrays (one array per attribute, index = y * w + x)."
+  },
+  {
+   "path": "src/world/tornado.ts",
+   "folder": "world",
+   "lines": 25,
+   "about": "Where a tornado can start, and the tiles it passes over."
   },
   {
    "path": "src/world/worldgen.ts",
@@ -2054,6 +2126,11 @@
    "about": "Style pass layer 3a: the atlas keys a building variant by (sprite, owner colour, era group)."
   },
   {
+   "path": "tests/rendering/aurora.test.ts",
+   "cases": 5,
+   "about": "Round 11 disasters: the northern and southern lights hang over the cold ends of the map and move with it."
+  },
+  {
    "path": "tests/rendering/backend.test.ts",
    "cases": 4,
    "about": ""
@@ -2130,8 +2207,18 @@
   },
   {
    "path": "tests/rendering/disasterFx.test.ts",
-   "cases": 14,
+   "cases": 11,
    "about": "Round 10 second addendum (Task 7): realistic disaster and disease visuals."
+  },
+  {
+   "path": "tests/rendering/disasterLabel.test.ts",
+   "cases": 8,
+   "about": "Round 11 disasters: a disaster says its name on the map for a few seconds."
+  },
+  {
+   "path": "tests/rendering/disasterStage.test.ts",
+   "cases": 9,
+   "about": "Round 11 disasters: the painters follow the land, repeat exactly and stay within the frame's time."
   },
   {
    "path": "tests/rendering/dressing.test.ts",
@@ -2170,7 +2257,7 @@
   },
   {
    "path": "tests/rendering/fxLayout.test.ts",
-   "cases": 14,
+   "cases": 10,
    "about": "Round 10 second addendum, fix round 1 (owner: full size, depth, spacing)."
   },
   {
@@ -2475,7 +2562,7 @@
   },
   {
    "path": "tests/ui/peoples.test.ts",
-   "cases": 8,
+   "cases": 9,
    "about": "Round 10: the HUD's nation count is honest."
   },
   {
@@ -2519,9 +2606,19 @@
    "about": "Fire stations (round 11 art plan, task 4): a tile owned by a settlement with a fire station takes a weaker spread (fireStationSpread) and burns down faster (fireStationBurnout)."
   },
   {
+   "path": "tests/world/floods.test.ts",
+   "cases": 7,
+   "about": "Round 11 disasters: water follows the land."
+  },
+  {
    "path": "tests/world/presets.test.ts",
    "cases": 21,
    "about": "Map shape presets (src/world/mapShapes.ts): every shape at two sizes and two seeds must generate, hit its land range, show its signature geometry and let civilizations start."
+  },
+  {
+   "path": "tests/world/tornado.test.ts",
+   "cases": 7,
+   "about": "Round 11 disasters: a tornado strikes the tiles it passes over, and nothing else."
   },
   {
    "path": "tests/world/worldgen.test.ts",
@@ -2687,7 +2784,7 @@
   },
   {
    "path": "tools/fx-capture.mjs",
-   "lines": 179,
+   "lines": 192,
    "about": "Round 10 second addendum (Task 7): capture every disaster and disease effect for the design review, at 2x."
   },
   {
@@ -2806,9 +2903,14 @@
    "about": "Browser frame-rate benchmark: creates a world, runs at max speed and measures requestAnimationFrame rate and simulated years per real second."
   },
   {
+   "path": "benchmarks/disaster-paint.ts",
+   "lines": 33,
+   "about": "How long one picture of each painted disaster takes (rendering/disasters/)."
+  },
+  {
    "path": "benchmarks/gl-diff.mjs",
-   "lines": 274,
-   "about": "Pixel diff, Canvas against WebGL: the same save, the same camera, the same renderer clock, at far (2 px a tile), mid (8) and close (24), and with the aurora on (a Solar storm: the world aurora)."
+   "lines": 275,
+   "about": "Pixel diff, Canvas against WebGL: the same save, the same camera, the same renderer clock, at far (2 px a tile), mid (8) and close (24), and with the northern lights on (a Solar storm; at far, where the cold ends of the map show)."
   },
   {
    "path": "benchmarks/lib/profiles.mjs",

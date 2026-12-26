@@ -126,8 +126,18 @@ export function drainFloods(sim: Sim): void;                                    
 
 **Produces:** `tornadoPath(sim: Sim, x: number, y: number, length: number): number[]` (6 to 10 joined tiles, towards the pole and east, stops at sea and mountains); `isTornadoSite(m, i)` (flat land, 5 to 24 C, not hills or mountains).
 
-- [ ] Failing tests: the path is joined, on land, 3 tiles or longer on an open plain; only path tiles lose buildings and trees; deaths only in towns on the path; a year's rates of the other four natural disasters are unchanged within noise (chance per month `0.012 * 5 / 4`, five kinds); the power is offered wherever the storm power is; the picture's funnel is on the path at every moment.
-- [ ] Implement, pictures, commit.
+- [x] Failing tests: the path is joined, on land, 3 tiles or longer on an open plain; only path tiles lose buildings and trees; deaths only in towns on the path; a year's rates of the other four natural disasters are unchanged within noise (chance per month `0.012 * 5 / 4`, five kinds); the power is offered wherever the storm power is; the picture's funnel is on the path at every moment.
+- [x] Implement, pictures, commit.
+
+### Task 6b: Every disaster does something, and the news tells it at reading speed (owner, 2026-12-25)
+
+Owner: "make sure all the disasters actually complete something (damages, etc.) ... Make sure posting and news is available and not too fast."
+
+**Files:** `environment.ts`, `catastrophes.ts`, `media/media.ts`, the news strip and feed in `src/ui/`; tests `tests/world/disasterHarm.test.ts`, `tests/media/disasterNews.test.ts`; measuring with `scripts/feed-rate.ts`.
+
+- [ ] Failing tests: each of the disaster powers and natural catastrophes, cast on or beside a town, changes the world against a twin without it (people, buildings, trees, food, power, health: the harm that fits the disaster) and says so in an event with its toll; a disaster that kills or destroys in a nation with a press is followed by a post about it.
+- [ ] Measure how fast news items and posts replace each other at each game speed; no item is replaced before it can be read (at least 3 words a second plus one second; the newest disaster is never dropped).
+- [ ] Implement what is missing, pictures of the feed and the strip on a phone, commit.
 
 ### Task 7: Drought shows while it lasts, and small sprite repairs
 

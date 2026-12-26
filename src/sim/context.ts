@@ -59,7 +59,7 @@ export interface VisualFx {
   label?: string;
   /** The struck tiles, for a disaster that follows the land (floods, tsunamis). */
   tiles?: ReadonlySet<number>;
-  /** A tornado's path: x, y pairs in world px. */
+  /** A tornado's path: x, y pairs of tiles. */
   path?: number[];
 }
 

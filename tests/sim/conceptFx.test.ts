@@ -48,7 +48,7 @@ describe('coverage: every concept has a decision', () => {
     const ids = new Set(POWERS.map((p) => p.id));
     for (const id of ids) expect(FX_BY_POWER[id], id).toBeDefined();
     for (const k of Object.keys(FX_BY_POWER)) expect(ids.has(k), `stale entry ${k}`).toBe(true);
-    expect(ids.size).toBe(123); // round 10 addendum: +15 animals placeable by hand
+    expect(ids.size).toBe(124); // round 10 addendum: +15 animals placeable by hand; round 11: +1 tornado
   });
 
   it('every event type the source logs has an entry (exact or by prefix)', () => {
@@ -78,7 +78,7 @@ describe('coverage: every concept has a decision', () => {
       expect(used.has(id) || !!UNUSED_SPRITES[id], `${id} never plays`).toBe(true);
     }
     expect(used.has('fx.firework')).toBe(true);
-    for (const id of Object.keys(DISASTER_ART)) if (id !== 'dis.tornado') expect(used.has(id), `${id} never plays`).toBe(true);
+    for (const id of Object.keys(DISASTER_ART)) expect(used.has(id), `${id} never plays`).toBe(true);
   });
 });
 
