@@ -3438,6 +3438,7 @@ No nation fell below half of its people by year 20 in either version.
 - One world alone moves by 10 to 25 % either way, because histories part after the first difference. The table has 16 intervals, and about one
   in twenty misses by chance (stated in the head of the script before any run). This is the likely reading; it is not proof, and a loss
   of up to 3.8 % is not excluded.
+- **The owner accepted the result on 2026-12-26** ("Accept it (Recommended)"), with these numbers in the question.
 
 ### Every choice proves itself, again
 
