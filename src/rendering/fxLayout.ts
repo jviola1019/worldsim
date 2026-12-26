@@ -93,10 +93,9 @@ export function fxShadow(kind: string, k: number, w: number): { dx: number; dy: 
 
 export interface Rect { x0: number; y0: number; x1: number; y1: number }
 
-/** A name label's opacity: faded while a tall effect covers it (so an ash column or a fireball stays visible). */
-export function labelFade(label: Rect, covers: Rect[]): number {
-  for (const c of covers) if (label.x0 < c.x1 && label.x1 > c.x0 && label.y0 < c.y1 && label.y1 > c.y0) return 0.3;
-  return 1;
+/** Whether a tall effect stands over a name label: the label waits until it is gone (half-hidden it would leave a grey box on the cloud). */
+export function covered(label: Rect, covers: Rect[]): boolean {
+  return covers.some((c) => label.x0 < c.x1 && label.x1 > c.x0 && label.y0 < c.y1 && label.y1 > c.y0);
 }
 
 /**

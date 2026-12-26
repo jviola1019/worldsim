@@ -1,161 +1,161 @@
-/** Blasts: impacts, airbursts, eruptions, nuclear explosions and a gamma-ray burst, painted cell by cell at their real radius. */
+/** Blasts: impacts, airbursts, eruptions, nuclear explosions and a gamma-ray burst, built from the shared puffs (puffs.ts) at their real radius. */
 import { fbm, hash01, smooth } from './noise';
+import { ASH, EMBER, FLAME, SOOT, WHITE_HOT, cooling, dustRing, puffs, stream, type Puff } from './puffs';
 import { BUILT, OUTSIDE, WATER, clamp, ditherOf, env, fadeInk, ink, inks, norm, type Land, type Painter, type Scene } from './scene';
 
-/** White heat to cold smoke. */
-const HEAT = ['#ffffff', '#f8e889', '#f6a945', '#e8762b', '#d34a3b', '#9b2730', '#5e1620'];
-const SMOKE = ['#2b2534', '#3d3646', '#4b4455', '#716a7a', '#9d96a3'];
-
-/** The shock wave running out over the ground (a flattened ring), the dust it lifts and the scorched earth behind it. */
-function shock(s: Scene, land: Land, q: number, crater: number, scorch: number) {
-  const { cx, cy, r } = s, dith = ditherOf(s), ring = 0.15 + q * 2.2, power = clamp(1.3 - q * 1.7), left = clamp((1 - q) / 0.25), thick = Math.max(0.03, 1.4 / r);
-  const white = ink('#ffffff'), dust = inks(['#d2c6b0', '#ab9d88'], 235), burnt = inks(['#120d17', '#2f1c13'], 205), hot = ink('#e8762b'), warm = ink('#9b2730'), rim = ink('#120d17');
+/** Burnt earth: a dark patch with a hard, ragged edge that grows and shrinks (`show` 0..1). */
+function burnt(s: Scene, land: Land, R: number, show: number) {
+  const outer = ink('#51301e', 205), inner = ink('#2f1c13', 220), grain = Math.max(5, R * 0.2);
   return (x: number, y: number): number => {
-    const dx = x - cx, dy = y - cy, g = norm(dx, dy * 1.6) / r;
-    if (g > 1.25) return 0;
-    if (power > 0 && Math.abs(g - ring) < thick * (0.5 + smooth(x / 5, y / 5, 63) * 0.9) && dith(x, y) < power * 1.6) return fadeInk(white, power * 1.4);
-    if (power > 0 && g < ring && g > ring - 0.22 && fbm(x / 6, y / 6, 61) > 0.42 + (ring - g) * 1.2) return fadeInk(dust[dith(x, y) > 0.5 ? 0 : 1], power * 1.6);
-    if (g > Math.min(ring, 1) || land.at(x, y) & (WATER | OUTSIDE)) return 0;
-    if (g < crater) return g < crater * 0.62 ? (q < 0.75 ? hot : warm) : rim;
-    const k = (1 - g) * 1.3 * scorch + (fbm(x / 9, y / 9, 62) - 0.5) * 0.9;
-    return k > dith(x, y) ? fadeInk(burnt[k > 1.1 ? 0 : 1], left) : 0;
+    const g = norm(x - s.cx, (y - s.cy) * 1.6) / R;
+    if (g > 1.3 || show <= 0 || land.at(x, y) & (WATER | OUTSIDE)) return 0;
+    const k = 1 - g + (fbm(x / grain, y / grain, 62) - 0.5) * 0.9 - (1 - show) * 1.5;
+    return k > 0.45 ? inner : k > 0.1 ? outer : 0;
   };
 }
 
-/** A billowing ball or cloud: `heat` 0 is white fire, 1 and more is smoke lit from the top left. */
-function billow(s: Scene, grain: number, seed: number, rise: number) {
-  const dith = ditherOf(s), hot = inks(HEAT), cold = inks(SMOKE, 245), step = Math.max(1, grain * 0.22);
-  const n = (x: number, y: number) => fbm(x / grain, (y + rise) / grain, seed);
-  return {
-    n,
-    colour(x: number, y: number, here: number, heat: number, tilt = 0): number {
-      const lit = here - n(x - step, y - step * 1.3), h = heat - lit * 1.1 + (dith(x, y) - 0.5) * 0.1;
-      if (h < 1) return hot[Math.max(0, Math.floor(h * 6.99))];
-      return cold[Math.min(4, Math.max(0, Math.floor((0.46 + lit * 2.6 + tilt + (dith(x, y) - 0.5) * 0.16) * 4.99)))];
-    },
+/** The hole a rock leaves: a dark rim, and embers inside until it cools. */
+function crater(s: Scene, R: number, q: number) {
+  const rim = ink('#120d17'), lip = ink('#794a2b'), hot = ink('#e8762b'), warm = ink('#9b2730'), cold = ink('#2f1c13');
+  return (x: number, y: number): number => {
+    const g = norm(x - s.cx, (y - s.cy) * 1.7) / R;
+    return g > 1 ? 0 : g > 0.82 ? (y < s.cy ? rim : lip) : g > 0.6 ? rim : q < 0.35 ? hot : q < 0.7 ? warm : cold;
   };
 }
 
-/** A burning rock comes in from the upper right, then the blast, the shock ring, a rising smoke ball and scorched ground. */
+/** Clods thrown up in arcs from (x, y): small dark puffs, `k` 0..1 from the blast until they land. */
+const clods = (x: number, y: number, r: number, k: number, count: number, kind = SOOT): Puff[] =>
+  k <= 0 || k >= 1 ? [] : Array.from({ length: count }, (_, i) => {
+    const side = (hash01(i, 21) - 0.5) * 2.1, high = 0.7 + hash01(i, 22) * 0.8;
+    return { x: x + side * r * k, y: y - r * high * (k * 2.6 - k * k * 2.6) + hash01(i, 23) * r * 0.2 * k, r: Math.max(1.3, r * 0.035) * (1.2 - k * 0.5), tones: kind };
+  });
+
+/** A ball of fire that swells, rises and cools to smoke. `q` 0..1 from the burst to the last wisp. */
+function fireball(x: number, y: number, R: number, q: number, rise: number): Puff[] {
+  const grow = Math.min(1, 0.3 + q * 4), out: Puff[] = [];
+  for (let k = 0; k < 11; k++) {
+    const a = k * 2.4, d = k ? 0.62 : 0, late = hash01(k, 31) * 0.25;
+    const size = R * (k ? 0.44 : 0.62) * grow * clamp((1 - q - late * 0.6) / 0.28);
+    out.push({ x: x + Math.cos(a) * R * d * grow * (1 + q * 0.35), y: y - rise * q + Math.sin(a) * R * d * 0.8 * grow, r: size, tones: cooling(q * 1.35 + (k ? 0.05 + late * 0.5 : -0.06) - (Math.sin(a) > 0.2 ? 0.08 : 0)) });
+  }
+  return out.sort((a, b) => a.y - b.y); // the lower ones in front
+}
+
+/** A rock on its way in: the stone, and fire that turns to smoke along its trail. */
+function meteor(x: number, y: number, dx: number, dy: number, size: number, tail: number, t: number): Puff[] {
+  const out: Puff[] = [];
+  for (let k = 9; k >= 1; k--) out.push({ x: x + dx * tail * (k / 9), y: y + dy * tail * (k / 9), r: size * (1.25 - k * 0.1) * (0.85 + 0.3 * hash01(k, Math.floor(t * 8))), tones: cooling(k / 9.5) });
+  out.push({ x, y, r: size * 1.25, tones: FLAME }, { x, y, r: size * 0.85, tones: SOOT });
+  return out;
+}
+
+/** A burning rock comes in from the upper right; then the fireball, dust running out over the ground, a crater and burnt earth. */
 export const impact: Painter = (s, land) => {
-  const { cx, cy, r, p, t } = s, dith = ditherOf(s);
+  const { cx, cy, r, p, t } = s;
   if (p < 0.13) {
-    const k = p / 0.13, hx = cx + r * 1.15 * (1 - k), hy = cy - r * 1.5 * (1 - k), size = r * 0.09 + 1.5, tail = r * 0.95 + 6;
-    const rock = ink('#2b2534'), stone = ink('#716a7a'), fire = inks(HEAT);
-    return (x, y) => {
-      const a = x - hx, b = y - hy, d = norm(a, b);
-      if (d < size * 0.8) return a + b < -size * 0.35 ? stone : rock;
-      if (d < size * 1.25) return fire[d < size ? 1 : 2];
-      const along = a * 0.61 - b * 0.79, side = Math.abs(a * 0.79 + b * 0.61);
-      if (along <= 0 || along > tail) return 0;
-      const w = size * 1.3 * (1 - along / tail) * (0.7 + 0.6 * smooth(along / 3, t * 9, 3));
-      return side < w ? fire[Math.min(5, Math.floor((along / tail) * 4.5 + (side / w) * 1.6))] : 0;
-    };
+    const k = p / 0.13, far = 1 - k;
+    return puffs(s, meteor(cx + r * 1.15 * far, cy - r * 1.5 * far, 0.61, -0.79, r * 0.1 + 1.5, r * 0.7 + 6, t)).at;
   }
-  const q = (p - 0.13) / 0.87, ground = shock(s, land, q, 0.13, 1), ball = billow(s, Math.max(8, r * 0.18), 60, q * r * 0.9);
-  const R = r * 0.62 * Math.min(1, 0.35 + q * 2.6), by = cy - r * 0.62 * q - R * 0.25, fade = clamp((1 - q) / 0.3) * 1.3, stem = r * 0.16;
-  return (x, y) => {
-    const dx = x - cx, dy = y - by;
-    if (Math.abs(dx) < R * 1.4 && Math.abs(dy) < R * 1.4) {
-      const n = ball.n(x, y), d = norm(dx, dy * 1.12) / R + (n - 0.5) * 0.85;
-      if (d < 1 && dith(x, y) < fade) return ball.colour(x, y, n, d * 0.55 + q * 2.1 - 0.05, -(dy / R) * 0.18);
-    }
-    if (q > 0.08 && q < 0.8 && y > by && y < cy + 2 && Math.abs(dx) < stem * (0.75 + 0.5 * smooth(y / 5, t * 2, 4)) && dith(x, y) < fade) return ball.colour(x, y, ball.n(x, y), q * 1.7 + 0.15 + (Math.abs(dx) / stem) * 0.3);
-    return ground(x, y);
-  };
+  const q = (p - 0.13) / 0.87, soil = burnt(s, land, r, env(q, 0.12, 0.75)), hole = crater(s, Math.max(3, r * 0.2), q), holed = q < 0.94;
+  const smoke = puffs(s, [...dustRing(cx, cy, r, q * 1.7), ...clods(cx, cy, r * 1.25, q * 2, 12), ...fireball(cx, cy - r * 0.22, r * 0.6, q, r * 0.75)]);
+  return (x, y) => smoke.at(x, y) || (holed && hole(x, y)) || soil(x, y);
 };
 
-/** A stony meteoroid explodes high in the air: a fireball in the sky, its shock ring on the ground, trees thrown flat. No crater. */
+/** A stony meteoroid explodes high in the air: a fireball in the sky, dust on the ground, trees thrown flat. No crater. */
 export const airburst: Painter = (s, land) => {
-  const { cx, cy, r, p, t } = s, dith = ditherOf(s), sx = cx + r * 0.1, sy = cy - r * 1.15;
+  const { cx, cy, r, p, t } = s, sx = cx + r * 0.1, sy = cy - r * 1.05;
   if (p < 0.12) {
-    const k = p / 0.12, hx = sx + r * 1.3 * (1 - k), hy = sy - r * 0.55 * (1 - k), fire = inks(HEAT), white = ink('#ffffff');
-    return (x, y) => {
-      const a = x - hx, b = y - hy, along = a * 0.92 - b * 0.39, side = Math.abs(a * 0.39 + b * 0.92);
-      if (norm(a, b) < 2) return white;
-      const w = 2.2 * (1 - along / (r * 1.2)) * (0.7 + 0.6 * smooth(along / 3, t * 9, 3));
-      return along > 0 && along < r * 1.2 && side < w ? fire[Math.min(5, Math.floor((along / r) * 4 + side))] : 0;
-    };
+    const far = 1 - p / 0.12;
+    return puffs(s, meteor(sx + r * 1.3 * far, sy - r * 0.55 * far, 0.92, -0.39, r * 0.07 + 1.3, r * 0.8 + 6, t)).at;
   }
-  const q = (p - 0.12) / 0.88, ball = billow(s, Math.max(8, r * 0.2), 64, q * 6), R = r * (0.32 + 0.2 * Math.min(1, q * 2)), fade = clamp((1 - q) / 0.3) * 1.3;
-  const ring = Math.min(1.1, q * 2), power = clamp(1.2 - q * 1.7), left = clamp((1 - q) / 0.2), white = ink('#ffffff'), trunk = ink('#794a2b', 225), shadow = ink('#120d17', 90), glow = ink('#f8e889', 150);
+  const q = (p - 0.12) / 0.88, ring = Math.min(1.1, q * 2), left = clamp((1 - q) / 0.2), trunk = ink('#794a2b'), bark = ink('#2f1c13');
+  const smoke = puffs(s, [...dustRing(cx, cy, r, q * 1.5), ...fireball(sx, sy, r * 0.55, q, r * 0.18)]);
   return (x, y) => {
-    const dx = x - sx, dy = y - sy;
-    if (Math.abs(dx) < R * 1.4 && Math.abs(dy) < R * 1.4) {
-      const n = ball.n(x, y), d = norm(dx, dy) / R + (n - 0.5) * 0.7;
-      if (d < 1 && dith(x, y) < fade) return ball.colour(x, y, n, d * 0.6 + q * 1.9 - 0.15, -(dy / R) * 0.15);
-      if (q < 0.25 && d < 1.35 && dith(x, y) < 0.5) return glow;
-    }
+    const c = smoke.at(x, y);
+    if (c) return c;
     const gx = x - cx, gy = (y - cy) * 1.5, g = norm(gx, gy) / r;
-    if (g > 1.12) return 0;
-    if (power > 0 && Math.abs(g - ring) < Math.max(0.035, 1.2 / r) * (0.5 + smooth(x / 5, y / 5, 63) * 0.9) && dith(x, y) < power * 1.6) return fadeInk(white, power * 1.4);
-    if (g > ring || land.at(x, y) & (WATER | OUTSIDE | BUILT)) return 0;
+    if (g > Math.min(1, ring) * left || g < 0.12 || land.at(x, y) & (WATER | OUTSIDE | BUILT)) return 0;
     // fallen trunks point away from the blast
-    const a = Math.atan2(gy, gx) / 6.2832 * 46, lane = Math.floor(a), across = Math.abs(a - lane - 0.5) * g;
-    if (g > 0.12 && across < 0.13 && (g * r + hash01(lane, 1) * 9) % 9 < 5.5) return fadeInk(trunk, left);
-    return g < 0.35 && dith(x, y) < 0.35 ? shadow : 0;
+    const a = (Math.atan2(gy, gx) / 6.2832) * 28, lane = Math.floor(a), across = (a - lane - 0.5) * g;
+    return Math.abs(across) < 0.17 && (g * r + hash01(lane, 1) * 11) % 11 < 7 ? (across > 0.05 ? bark : trunk) : 0;
   };
 };
 
-/** An ash column with a spreading top, lava fountains and flows, and ash settling downwind. */
+/** The mountain's flanks from the lit side to the shaded one. */
+const FLANK = ['#6b6378', '#524a5a', '#3d3542', '#2e2836'];
+
+/** A volcano rises out of the ground, throws fire and ash, and lava runs down its flanks; in the end it sinks away again. */
 export const eruption: Painter = (s, land) => {
-  const { cx, cy, r, p, t } = s, dith = ditherOf(s), end = clamp((1 - p) / 0.2) * 1.2;
-  const H = r * 1.5 * Math.min(1, p / 0.32), drift = clamp((p - 0.3) / 0.7) * r * 0.45, U = r * 0.95 * clamp((p - 0.16) / 0.35);
-  const ash = billow(s, Math.max(7, r * 0.17), 70, t * r * 0.3), fire = inks(HEAT), rock = ink('#2b2534', 235), fall = ink('#716a7a', 205), vent = ink('#5e1620');
-  const bombs = Array.from({ length: 14 }, (_, k) => { const life = (t * 0.9 + hash01(k, 1)) % 1, vx = (hash01(k, 2) - 0.5) * r * 1.1, vy = r * (0.75 + hash01(k, 3) * 0.6); return [cx + vx * life, cy - vy * life + r * 1.5 * life * life, life] as const; });
-  const bombTop = Math.min(...bombs.map((b) => b[1])) - 1, bombSide = r * 0.56 + 1;
-  const flows = ([[0.5, 0.7], [1.5, 0.95], [2.5, 0.62], [3.6, 0.4], [5.7, 0.45]] as const).map(([a, len], k) => ({ c: Math.cos(a), s: Math.sin(a), len: r * len * clamp((p - 0.1) / 0.5), k }));
-  const cool = clamp((p - 0.75) / 0.25);
+  const { cx, cy, r, p, t } = s, dur = p > 0 ? t / p : 8, up = Math.sin(clamp(p / 0.09) * 1.5708) * Math.sin(clamp((1 - p) / 0.08) * 1.5708);
+  const foot = cy + r * 0.3, high = r * 0.85 * up, top = foot - high, base = r * 0.74, lip = r * 0.17, line = s.cell;
+  const edge = ink('#1c1820'), flank = inks(FLANK), hot = inks(['#ffffff', '#f8e889', '#f6a945', '#e8762b', '#9b2730']), dead = inks(['#9b2730', '#5e1620', '#5e1620', '#2c1018', '#1c1820']);
+  const half = (k: number, y: number): number => lip + (base - lip) * (1 - k) ** 1.45 + (smooth(y / 4, 0.5, 8) - 0.5) * 2.2;
+  // streams of lava: where on the flank they run (-1 left foot .. 1 right foot), how far (1 is the foot), and when they start
+  const streams = ([[-0.52, 1.12, 0.16], [0.06, 1.42, 0.1], [0.58, 1.2, 0.24]] as const).map(([u, far, from], n) => ({ u, n, reach: far * clamp((p - from) / 0.28) }));
+  const lavaAt = (dx: number, y: number, k: number, side: number): number => {
+    const down = 1 - k; // 0 at the crater, 1 at the foot, more on the ground
+    for (const { u, n, reach } of streams) {
+      if (down >= reach) continue;
+      const mid = u * side * Math.min(1, 0.35 + down) + (smooth(y / 7, 0.5, n + 3) - 0.5) * r * 0.12, w = r * (0.035 + 0.05 * down) * Math.min(1, (reach - down) * 7) + 0.7, off = Math.abs(dx - mid) / w;
+      if (off < 1) { const c = p > 0.74 + n * 0.03 ? dead : hot; return off > 0.66 ? c[4] : smooth(y / 4 - t * 2.4, 0.5, n) > 0.55 ? (off < 0.4 ? c[1] : c[2]) : c[3]; }
+    }
+    return 0;
+  };
+  const plume = stream(t, 0.35, dur * 0.72, 0.17, 2.2, (age, n) => {
+    const wide = r * (0.07 + 0.31 * age ** 0.7);
+    return { x: cx + r * 0.5 * age * age + (hash01(n, 11) - 0.5) * r * (0.12 + 0.5 * age), y: top - r * 0.04 - r * 1.12 * (1 - (1 - age) ** 1.7), r: wide * Math.min(1, clamp((1 - age) / 0.3)), tones: age < 0.035 ? WHITE_HOT : age < 0.1 ? FLAME : age < 0.18 ? EMBER : age < 0.66 ? SOOT : ASH };
+  });
+  const bombs = stream(t, 0.4, dur * 0.76, 0.14, 1.1, (age, n) => {
+    const side = (hash01(n, 12) - 0.5) * r * 1.5;
+    return { x: cx + side * age, y: top - r * (0.5 + hash01(n, 13) * 0.5) * 3 * age * (1 - age) + (foot - top) * age * age, r: Math.max(1.4, r * 0.04), tones: age < 0.5 ? FLAME : EMBER };
+  });
+  const quaking = p < 0.16 ? p / 0.16 : p > 0.86 ? (p - 0.86) / 0.14 : 0; // dust where the mountain breaks through and where it sinks
+  const air = puffs(s, [...plume, ...bombs]), skirt = puffs(s, dustRing(cx, foot - r * 0.05, r * 0.72, quaking, 14)), soil = burnt(s, land, r * 1.05, env(p, 0.4, 0.72));
   return (x, y) => {
-    const dx = x - cx, dy = y - cy;
-    if (p > 0.05 && p < 0.85 && y > bombTop && dx < bombSide && -dx < bombSide) for (const [bx, by, life] of bombs) if (by < cy + 1 && Math.abs(x - bx) < 0.9 && Math.abs(y - by) < 0.9) return fire[Math.min(5, 1 + Math.floor(life * 4))];
-    const k = clamp(-dy / Math.max(1, H)), lean = drift * k * k, half = r * (0.1 + 0.12 * k);
-    const inCol = dy < 0 && dy > -H * 1.02 && Math.abs(dx - lean) < half * 1.7, inTop = U > 2 && Math.abs(dx - lean) < U * 1.5 && Math.abs(dy + H) < U * 0.8;
-    if (inCol || inTop) {
-      const n = ash.n(x - drift, y);
-      const col = inCol ? 1 - Math.abs(dx - lean) / (half * (0.75 + 0.7 * n)) : -1;
-      const a = (dx - lean) / U, b = (dy + H) / (U * (dy + H > 0 ? 0.3 : 0.46)), top = inTop ? 1 - Math.sqrt(a * a + b * b) + (n - 0.5) * 1.1 : -1;
-      if (Math.max(col, top) > 0 && dith(x, y) < end) {
-        const jet = top <= 0 && k < 0.42 ? k * 2.4 + Math.abs(dx - lean) / half * 0.55 + (smooth(x / 3, y / 5 + t * 6, 74) - 0.5) * 0.8 + cool : 2;
-        return ash.colour(x - drift, y, n, Math.max(0.12, jet), top > 0 ? -((dy + H) / U) * 0.45 - 0.05 : -((dx - lean) / half) * 0.16);
+    const c = skirt.at(x, y) || air.at(x, y);
+    if (c) return c;
+    const dx = x - cx, k = high > 1 ? (foot - y) / high : -9;
+    if (k <= 1.08 && k > -0.5) {
+      // the crater: a glowing mouth with a dark rim
+      const mouth = norm(dx / lip, (y - top) / (lip * 0.42));
+      if (mouth < 1) return mouth > 0.72 ? edge : p > 0.8 ? dead[1] : hot[smooth(x / 4, t * 2, 5) > 0.5 ? 1 : 3];
+      const w = k >= 0 ? half(Math.min(1, k), y) : base * Math.sqrt(Math.max(0, 1 - ((y - foot) / (r * 0.16)) ** 2)), on = k <= 1 && Math.abs(dx) < w && y < foot + r * 0.16;
+      const lava = k <= 1 ? lavaAt(dx, y, k, Math.max(w, base * 0.9 * Number(k < 0))) : 0;
+      if (lava && (on || k < 0) && !(land.at(x, y) & (WATER | OUTSIDE))) return lava;
+      if (on) {
+        if (Math.abs(dx) > w - line * 1.2 || (k < 0 && y > foot + r * 0.16 * Math.sqrt(Math.max(0, 1 - (dx / base) ** 2)) - line * 1.2)) return edge;
+        const v = dx / w + (smooth((dx / w) * 7 + 9, y / 9, 6) - 0.5) * 0.9; // ridges running down from the crater
+        return flank[v < -0.42 ? 0 : v < 0.05 ? 1 : v < 0.52 ? 2 : 3];
       }
     }
-    for (const f of flows) {
-      const al = dx * f.c + dy * f.s;
-      if (al <= 0 || al >= f.len) continue;
-      const off = -dx * f.s + dy * f.c;
-      if (off > 9 || off < -9) continue;
-      const ac = Math.abs(off + (smooth(al / 6, 0.5, f.k) - 0.5) * 11), w = 2.4 * (1.15 - al / f.len) + 0.5;
-      if (ac < w) return cool > dith(x, y) ? rock : fire[ac < w * 0.4 ? (smooth(al / 3 - t * 2, 0.5, f.k) > 0.5 ? 1 : 2) : ac < w * 0.75 ? 3 : 5];
-    }
-    if (norm(dx, dy * 1.3) < Math.max(2.5, r * 0.08)) return vent;
-    if (land.at(x, y) & (WATER | OUTSIDE)) return 0;
-    const g = norm(dx - drift, dy * 1.2) / r;
-    return g < 1.1 && dith(x, y) + (fbm(x / 8, y / 8, 71) - 0.5) * 0.5 < clamp((p - 0.25) / 0.5) * (1.05 - g) * 0.95 * end ? fall : 0;
+    return soil(x, y);
   };
 };
 
-/** A white flash, then a mushroom cloud over its shock ring. */
+/** A white flash, then the mushroom cloud: a stem of fire and smoke under a cap that rolls outwards, and dust racing over the ground. */
 export const nuke: Painter = (s, land) => {
-  const { cx, cy, r, p, t } = s, dith = ditherOf(s), white = ink('#ffffff'), glare = ink('#f8e889', 200);
-  if (p < 0.07) {
-    const R = r * (0.5 + p * 9);
-    return (x, y) => { const d = norm(x - cx, (y - cy) * 1.2) / R; return d < 0.72 ? white : d < 1 && dith(x, y) > (d - 0.72) * 3.5 ? glare : 0; };
+  const { cx, cy, r, p, t } = s;
+  if (p < 0.06) {
+    const R = r * (0.35 + p * 10), rings = inks(['#ffffff', '#f8e889', '#f6a945', '#e8762b']);
+    return (x, y) => { const d = norm(x - cx, (y - cy) * 1.15) / R; return d < 0.8 ? rings[0] : d < 0.9 ? rings[1] : d < 0.97 ? rings[2] : d < 1 ? rings[3] : 0; };
   }
-  const q = (p - 0.07) / 0.93, grow = Math.min(1, q * 2.4), ground = shock(s, land, q, 0.1, 1.2), cloud = billow(s, Math.max(8, r * 0.18), 90, t * r * 0.22);
-  const H = r * 1.35 * Math.sqrt(grow), W = r * 0.82 * (0.45 + 0.55 * grow), fade = clamp((1 - q) / 0.25) * 1.25, top = cy - H;
-  return (x, y) => {
-    const dx = x - cx, dy = y - top;
-    if (Math.abs(dx) < W * 1.4 && Math.abs(dy) < W) {
-      const n = cloud.n(x, y), under = dy > 0 ? 0.4 : 0.7, d = Math.sqrt((dx / W) ** 2 + (dy / (W * under)) ** 2) + (n - 0.5) * 0.7;
-      if (d < 1 && dith(x, y) < fade) return cloud.colour(x, y, n, q * 1.9 + d * 0.25 + (dy > 0 ? -0.35 : 0.1), -(dy / W) * 0.4);
-    }
-    if (y > top && y < cy + 2) { // the stem, flaring where it meets the ground, and the skirt of dust round it
-      const k = (cy - y) / Math.max(1, H), n = cloud.n(x, y), w = r * (0.1 + 0.05 * k + 0.2 * (1 - k) ** 6) * (0.75 + 0.6 * n);
-      if (Math.abs(dx) < w && dith(x, y) < fade) return cloud.colour(x, y, n, q * 1.7 + 0.2 + (1 - k) * 0.35, -(dx / w) * 0.2);
-    }
-    return ground(x, y);
+  const q = (p - 0.06) / 0.94, grow = Math.sqrt(Math.min(1, 0.06 + q * 2.6)), H = r * 1.25 * grow, W = r * 0.72 * (0.35 + 0.65 * grow), capY = cy - H;
+  const gone = (late: number): number => clamp((1 - q - late * 0.16) / 0.2), list: Puff[] = [];
+  // the far side of the cap, the stem (its puffs climb), the near side, and the crown
+  const rim = (k: number): Puff => {
+    const a = (k / 12) * 2 * Math.PI + 0.26, roll = 1 + 0.07 * Math.sin(t * 3 + k * 1.9), front = Math.sin(a);
+    return { x: cx + Math.cos(a) * W * 0.72, y: capY + r * 0.12 * grow + front * W * 0.2, r: W * 0.31 * roll * gone(0.6 + 0.4 * hash01(k, 41)), tones: cooling(q * 1.5 + (front > 0 ? -0.12 : 0.06) + (hash01(k, 42) - 0.5) * 0.12) };
   };
+  for (let k = 0; k < 12; k++) if (Math.sin((k / 12) * 2 * Math.PI + 0.26) <= 0) list.push(rim(k));
+  const steps = 9, climb = (t * 1.1) % 1;
+  for (let k = steps; k >= 0; k--) {
+    const u = clamp((k + climb) / steps), wide = r * (0.15 + 0.17 * (1 - u) ** 5 + 0.05 * u ** 4) * (0.6 + 0.4 * grow);
+    list.push({ x: cx + Math.sin(k * 2.2 - Math.floor(t * 1.1) * 2.2) * wide * 0.22, y: cy - H * u, r: wide * gone(1 - u), tones: cooling(q * 1.45 + 0.1 * u - 0.06) });
+  }
+  for (let k = 0; k < 12; k++) if (Math.sin((k / 12) * 2 * Math.PI + 0.26) > 0) list.push(rim(k));
+  for (const [a, b, c] of [[-0.42, -0.2, 0.36], [0.44, -0.2, 0.36], [0, -0.36, 0.44], [-0.2, -0.05, 0.36], [0.24, -0.04, 0.36]] as const) list.push({ x: cx + a * W, y: capY + b * W, r: c * W * (1 + 0.03 * Math.sin(t * 2.6 + a * 9)) * gone(0.8), tones: cooling(q * 1.5 + 0.02) });
+  const smoke = puffs(s, [...dustRing(cx, cy, r * 1.05, q * 1.35, 30), ...list]), soil = burnt(s, land, r, env(q, 0.1, 0.78));
+  return (x, y) => smoke.at(x, y) || soil(x, y);
 };
 
 /** Half the world is lit by a dying star: a hard point of light and a violet wash of rays that fades. */

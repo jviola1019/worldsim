@@ -6,7 +6,7 @@ import type { Sim } from '../../sim/context';
 import type { Atlas } from '../atlas';
 import { TILE } from '../camera';
 import { DisasterNames, EDGE, PLATE, PLATE_ALPHA, WORDS, type NameLabel } from '../disasterNames';
-import { labelFade } from '../fxLayout';
+import { covered } from '../fxLayout';
 import { flagCanvas } from '../flag';
 import type { DataSink, Layer, View } from './types';
 import type { FxLayer } from './fx';
@@ -62,24 +62,18 @@ export class ScreenLayer implements Layer {
     const cam = view.cam;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'bottom';
-    // labels are placed largest-first; one that would overlap an already placed label is skipped
+    // labels are placed largest-first; one that would overlap a placed label, or stand under a tall effect (an ash column, a storm), is skipped
     const placed: number[][] = names.map((n) => [n.x - n.w / 2, n.y - n.h, n.x + n.w / 2, n.y]);
-    const free = (x0: number, y0: number, x1: number, y1: number) => {
-      for (const r of placed) if (x0 < r[2] && x1 > r[0] && y0 < r[3] && y1 > r[1]) return false;
-      placed.push([x0, y0, x1, y1]);
-      return true;
-    };
-    // fix round 1: a label under a tall effect (an ash column, a fireball, a storm) fades so the effect shows
     const covers = this.fx.covers.map((c) => {
       const [x0, y0] = cam.worldToScreen(c.x0, c.y0);
       const [x1, y1] = cam.worldToScreen(c.x1, c.y1);
       return { x0, y0, x1, y1 };
     });
-    let faded = 0;
-    const fade = (x0: number, y0: number, x1: number, y1: number) => {
-      const a = covers.length ? labelFade({ x0, y0, x1, y1 }, covers) : 1;
-      if (a < 1) faded++;
-      ctx.globalAlpha = a;
+    const free = (x0: number, y0: number, x1: number, y1: number) => {
+      if (covered({ x0, y0, x1, y1 }, covers)) return false;
+      for (const r of placed) if (x0 < r[2] && x1 > r[0] && y0 < r[3] && y1 > r[1]) return false;
+      placed.push([x0, y0, x1, y1]);
+      return true;
     };
     if (tilePx >= 5) {
       ctx.font = `${tilePx >= 12 ? 13 : 11}px "Pixelify Sans", ui-monospace, monospace`;
@@ -92,7 +86,6 @@ export class ScreenLayer implements Layer {
         ctx.fillStyle = 'rgba(13,20,36,0.75)';
         const tw = ctx.measureText(text).width;
         if (!free(sx - tw / 2 - (s.capital ? 20 : 4), sy - 15, sx + tw / 2 + 4, sy)) continue;
-        fade(sx - tw / 2 - (s.capital ? 20 : 4), sy - 15, sx + tw / 2 + 4, sy);
         ctx.fillRect(sx - tw / 2 - 4, sy - 15, tw + 8, 15);
         if (s.capital && civ) {
           ctx.imageSmoothingEnabled = false;
@@ -112,7 +105,6 @@ export class ScreenLayer implements Layer {
         ctx.fillStyle = 'rgba(13,20,36,0.7)';
         const tw = ctx.measureText(civ.name).width;
         if (!free(sx - tw / 2 - 22, sy - 16, sx + tw / 2 + 4, sy)) continue;
-        fade(sx - tw / 2 - 22, sy - 16, sx + tw / 2 + 4, sy);
         ctx.fillRect(sx - tw / 2 - 22, sy - 16, tw + 26, 15);
         ctx.imageSmoothingEnabled = false;
         ctx.drawImage(flagCanvas(civ), Math.round(sx - tw / 2 - 19), Math.round(sy - 14), 15, 10);
@@ -122,8 +114,6 @@ export class ScreenLayer implements Layer {
         ctx.fillText(civ.name, sx + 2, sy - 3);
       }
     }
-    ctx.globalAlpha = 1;
-    this.set('labelsFaded', String(faded));
   }
 
   /** The full-screen tint of a flash (0.25 opacity, fading over 400 ms). */

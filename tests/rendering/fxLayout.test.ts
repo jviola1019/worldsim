@@ -7,7 +7,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
 import { rendererSource } from './rendererSource';
 import { EFFECT_SPRITES } from '../../src/rendering/art/effects';
-import { fxLayout, fxShadow, labelFade, sickMarkerY, spreadOffset, coverage } from '../../src/rendering/fxLayout';
+import { fxLayout, fxShadow, covered, sickMarkerY, spreadOffset, coverage } from '../../src/rendering/fxLayout';
 
 const TILE = 8;
 const dims = (id: string) => [EFFECT_SPRITES[id].w, EFFECT_SPRITES[id].h] as const;
@@ -70,19 +70,19 @@ describe('depth: things in the air cast a ground shadow', () => {
     expect(fxShadow('fx.pall', 1, dims('fx.pall')[0])).toBeNull();
   });
 
-  it('the renderer draws the shadows before the sprites and fades labels under tall effects', () => {
+  it('the renderer draws the shadows before the sprites and hides labels under tall effects', () => {
     const r = rendererSource();
     expect(r).toContain('fxShadow(');
     expect(r).toContain('fxLayout(');
-    expect(r).toContain('labelFade(');
+    expect(r).toContain('covered(');
   });
 });
 
 describe('spacing', () => {
-  it('a label covered by a tall effect fades; one clear of it does not', () => {
+  it('a label under a tall effect is hidden; one clear of it is not', () => {
     const covers = [{ x0: 100, y0: 50, x1: 160, y1: 140 }];
-    expect(labelFade({ x0: 110, y0: 60, x1: 200, y1: 75 }, covers)).toBeLessThan(0.5);
-    expect(labelFade({ x0: 300, y0: 60, x1: 380, y1: 75 }, covers)).toBe(1);
+    expect(covered({ x0: 110, y0: 60, x1: 200, y1: 75 }, covers)).toBe(true);
+    expect(covered({ x0: 300, y0: 60, x1: 380, y1: 75 }, covers)).toBe(false);
   });
 
   it('the sick-town marker sits below the name label at every zoom', () => {

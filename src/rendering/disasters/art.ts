@@ -13,7 +13,7 @@ export interface DisasterArt {
   down: number;
   /** The progress shown under Reduce motion. */
   still: number;
-  /** Stands above the ground: name labels under it fade. */
+  /** Stands above the ground: town names under it are hidden. */
   tall?: true;
   /** Hangs over the cold ends of the map instead of at a place. */
   bands?: true;
@@ -35,7 +35,7 @@ export const DISASTER_ART: Readonly<Record<string, DisasterArt>> = {
   'dis.tornado': { paint: tornado, side: 1, up: 1, down: 1, still: 0.5, tall: true },
   'dis.impact': { paint: impact, side: 1.35, up: 1.75, down: 0.95, still: 0.34, tall: true, hit: 0.13 },
   'dis.airburst': { paint: airburst, side: 1.5, up: 2, down: 0.95, still: 0.3, tall: true, hit: 0.12 },
-  'dis.eruption': { paint: eruption, side: 1.6, up: 2.05, down: 1.05, still: 0.6, tall: true },
+  'dis.eruption': { paint: eruption, side: 1.6, up: 2.15, down: 1.05, still: 0.6, tall: true },
   'dis.nuke': { paint: nuke, side: 1.25, up: 2.05, down: 0.95, still: 0.45, tall: true },
   'dis.gamma': { paint: gamma, side: 1, up: 1, down: 1, still: 0.15 },
   'dis.aurora': { paint: aurora(1), side: Infinity, up: 1, down: 0, still: 0.5, bands: true },

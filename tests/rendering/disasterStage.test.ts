@@ -80,6 +80,22 @@ describe('disaster painters', () => {
     expect(windowOf(box, { x0: 100, y0: 0, x1: 200, y1: 200 }, 'mid', 2)).toBeNull();
   });
 
+  it.each(KEYS.filter((k) => !DISASTER_ART[k].bands && k !== 'dis.gamma'))('%s is drawn in solid shapes: no checkerboard, like the rest of the world (light in the sky may shimmer)', (kind) => {
+    const m = coast();
+    for (const p of [0.1, 0.3, 0.5, 0.7, 0.92]) {
+      const { win, out } = picture(m, strike(kind, 14, 20, 6), p);
+      let chequered = 0;
+      for (let j = 0; j + 1 < win.h; j++) for (let i = 0; i + 1 < win.w; i++) { const k = j * win.w + i; if (out[k] !== out[k + 1] && out[k] === out[k + win.w + 1] && out[k + 1] === out[k + win.w]) chequered++; }
+      expect(chequered / Math.max(400, inked(out)), `${kind} at ${p}`).toBeLessThan(0.03);
+    }
+  });
+
+  it.each(['dis.eruption', 'dis.nuke', 'dis.impact', 'dis.airburst', 'dis.storm', 'dis.rain', 'dis.blizzard', 'dis.hurricane'])('%s goes as it came: it shrinks away', (kind) => {
+    const m = coast(), size = [0.6, 0.9, 0.98].map((p) => inked(picture(m, strike(kind, 24, 24, 6), p).out));
+    expect(size[1]).toBeLessThan(size[0]);
+    expect(size[2]).toBeLessThan(size[0] * 0.45);
+  });
+
   it('uses only colours of the palette', () => {
     const m = coast();
     for (const kind of KEYS) for (const p of [0.05, 0.3, 0.6, 0.9]) picture(m, strike(kind, 16, 20, 5), p);

@@ -26,6 +26,14 @@ describe('the name of a disaster', () => {
     }
   });
 
+  it('of a blast stands under it, so the cloud keeps its top', () => {
+    for (const kind of ['dis.nuke', 'dis.eruption', 'dis.impact', 'dis.airburst']) {
+      const [l] = at([strike('Nuclear blast', 30, 30, { kind })]);
+      expect(l.y - l.h, kind).toBeGreaterThan(350 + 4 * TILE * 2 * 0.8);
+      expect(l.y, kind).toBeLessThan(500);
+    }
+  });
+
   it('is absent for a disaster outside the view, and for an effect without a name', () => {
     expect(at([strike('Flood', 90, 30), strike(undefined, 30, 30)])).toEqual([]);
   });
