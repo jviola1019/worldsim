@@ -214,6 +214,7 @@ export const FX_BY_EVENT: Record<string, FxEntry> = {
 export const UNUSED_SPRITES: Record<string, string> = {
   'fx.rain': 'the weather itself: the traffic layer draws it over wet land',
   'fx.snow': 'the weather itself: the traffic layer draws it over cold land',
+  'fx.wisp': 'the smoke of working chimneys: the town layers draw it, not a concept',
   'fx.sick': 'drawn by the renderer on every town with more than 1% infected (sickMarker), not by a concept',
 };
 

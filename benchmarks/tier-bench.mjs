@@ -3,6 +3,7 @@
 //   npm run build && npx vite preview --port 4196 --strictPort &   node benchmarks/tier-bench.mjs [desktop|phone] [--gpu] [--close-floor]
 // --close-floor samples the close tier at the floor (~18.5 px per tile, the worst case: most chunks visible) instead of 40 px.
 // --hand samples mid and close with the hover hand on and off in turn (3 pairs, one world): the pointer is on the map or on the HUD.
+// --storm samples mid with a storm raging in the middle of the view and without one, in turn (3 pairs, one world).
 // BENCH_QUALITY=low forces the Graphics quality Low (a stored pref, the same one the Settings select writes).
 // BENCH_RENDERER=webgl|canvas forces the renderer pref and fails the run if another backend drew the frames.
 // --gpu launches Chromium with the D3D11 ANGLE flags so the page uses the GPU. Without it, headless Chromium
@@ -19,9 +20,10 @@ const { chromium } = pw;
 const gpu = process.argv.includes('--gpu');
 const closeFloor = process.argv.includes('--close-floor');
 const handAB = process.argv.includes('--hand');
+const stormAB = process.argv.includes('--storm');
 const CLOSE_FLOOR_PX = 18.5; // close holds down to CLOSE_LEAVE (18, tiers.ts); the sample sits just above it
 const profileName = process.argv.slice(2).find((a) => !a.startsWith('--')) ?? 'desktop';
-if (!['desktop', 'phone'].includes(profileName)) { console.error('usage: tier-bench.mjs [desktop|phone] [--gpu] [--close-floor] [--hand]'); process.exit(2); }
+if (!['desktop', 'phone'].includes(profileName)) { console.error('usage: tier-bench.mjs [desktop|phone] [--gpu] [--close-floor] [--hand] [--storm]'); process.exit(2); }
 const profile = profileName === 'phone' ? phone : desktop;
 const MS = 10000;
 
@@ -96,8 +98,24 @@ async function measureHand(tier) {
   }
 }
 
+/** The same tier with a storm in the middle of the view and without, 3 times each. A storm is cast again when its picture ends (6 s). */
+async function measureStorm(tier) {
+  await page.getByLabel('Disasters').click();
+  await page.locator('.tool', { hasText: 'Storm' }).first().click();
+  const cast = async () => { await page.mouse.click(vp.width / 2, vp.height / 2); await page.waitForTimeout(400); };
+  for (let k = 1; k <= 3; k++) for (const on of k % 2 ? [true, false] : [false, true]) {
+    await page.waitForTimeout(6500); // the last storm is over
+    let raging = on;
+    const storms = (async () => { while (raging) { await cast(); await page.waitForTimeout(5300); } })();
+    if (on) { await page.waitForTimeout(1000); console.log(`effects: ${await page.locator('canvas.canvas:not(.gl)').getAttribute('data-fx')}`); }
+    await measure(`${tier}-storm-${on ? 'on' : 'off'}-${k}`);
+    raging = false;
+    await storms;
+  }
+}
+
 // far: zoom out fully
-if (!handAB) {
+if (!handAB && !stormAB) {
   await zoomTo(page, 0, 'out', 60);
   await measure('far');
 }
@@ -106,9 +124,10 @@ if (!handAB) {
 await zoomTo(page, 8, 'in', 80);
 const midPx = await tilePx(page);
 if (midPx < 6 || midPx > 10) throw new Error(`mid tier missed: data-tile-px=${midPx}`);
-await (handAB ? measureHand : measure)('mid');
+await (stormAB ? measureStorm : handAB ? measureHand : measure)('mid');
 
 // close: the capital, then zoom in past 40 px per tile
+if (!stormAB) {
 await page.getByLabel('Nations').click();
 await page.waitForTimeout(300);
 await page.locator('.sheet-body ul.list li button').first().click();
@@ -122,6 +141,7 @@ if (closeFloor) await zoomToFloor(CLOSE_FLOOR_PX);
 const closePx = await tilePx(page);
 if (closeFloor ? closePx < 18 || closePx > 19.5 : closePx < 40) throw new Error(`close tier missed: data-tile-px=${closePx}`);
 await (handAB ? measureHand : measure)(closeFloor ? 'close-floor' : 'close');
+}
 
 const bake = await page.locator('canvas.canvas:not(.gl)').getAttribute('data-bake-p95'); // Task 7 hook; absent before it
 const cpus = os.cpus();
