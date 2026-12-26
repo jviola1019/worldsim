@@ -106,12 +106,6 @@ export class QuadBatcher {
     this.count++;
   }
 
-  /** Switches the blend for what follows: additive (ONE, ONE, the 'lighter' of the 2D canvas) or premultiplied source-over. */
-  blend(additive: boolean): void {
-    this.flush();
-    this.gl.blendFunc(this.gl.ONE, additive ? this.gl.ONE : this.gl.ONE_MINUS_SRC_ALPHA);
-  }
-
   /** Draw everything queued with the current texture. */
   flush(): void {
     if (this.count === 0 || !this.tex) return;

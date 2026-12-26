@@ -52,6 +52,14 @@ export const fadeInk = (c: number, k: number): number => {
   return a <= 0 ? 0 : ((c & 0xffffff) | (a << 24)) >>> 0;
 };
 
+/** One see-through colour laid over another. */
+export const over = (top: number, under: number): number => {
+  const a = top >>> 24, b = ((under >>> 24) * (255 - a)) / 255, n = a + b;
+  if (!b || !n) return top || under;
+  const u = a / n, v = 1 - u;
+  return ((((n + 0.5) | 0) << 24) | (((((top >>> 16) & 255) * u + ((under >>> 16) & 255) * v) | 0) << 16) | (((((top >>> 8) & 255) * u + ((under >>> 8) & 255) * v) | 0) << 8) | (((top & 255) * u + (under & 255) * v) | 0)) >>> 0;
+};
+
 /** The length of a vector (Math.hypot is many times slower, and the painters ask for every cell). */
 export const norm = (a: number, b: number): number => Math.sqrt(a * a + b * b);
 export const clamp = (v: number, a = 0, b = 1): number => (v < a ? a : v > b ? b : v);

@@ -1,6 +1,6 @@
 /**
  * Round 11 Foundations, the renderer split: the simulation's effects (blasts, fires, weather bodies, the placing hand,
- * rings and the sickness pall). Moved from renderer.ts unchanged. The aurora, the tall-effect covers and the screen
+ * rings and the sickness pall). Moved from renderer.ts unchanged. The tall-effect covers and the screen
  * flash are state the effects set for the screen layer to draw (screen.ts).
  */
 import type { Sim, VisualFx, FxSpec } from '../../sim/context';
@@ -17,8 +17,6 @@ import type { DataSink, Layer, View } from './types';
 import { handScaleOf, personScaleOf, sickScaleOf } from './util';
 
 export class FxLayer implements Layer {
-  /** The aurora playing this frame (its progress), set by draw. */
-  aurora: { p: number } | null = null;
   /** Bodies of tall effects drawn this frame (world px): the name labels they cover fade (screen.ts). */
   covers: Rect[] = [];
   /** The screen tint: seconds left, and its colour name (white, red, green, sick). */
@@ -39,7 +37,6 @@ export class FxLayer implements Layer {
     const kinds = new Set<string>();
     let motion = ''; // what each effect looks like this frame (ring size, sprite frame): a test hook for movement
     const reduce = view.reduceMotion;
-    this.aurora = null;
     this.covers = [];
     this.stage.prepare(this.sim.w.map, fx, view); // the painted disasters: a few pictures a frame
     const drawn = new Map<string, number[]>(); // anchors already drawn this frame, per kind (duplicates spread apart)
@@ -61,13 +58,6 @@ export class FxLayer implements Layer {
         this.flashT = 0.4;
         this.flashColor = f.flash;
       }
-      if (f.kind === 'fx.aurora') {
-        // drawn across the top of the view after the map (screen.drawAurora); one band however many storms
-        if (!this.aurora || progress < this.aurora.p) this.aurora = { p: progress };
-        kinds.add(f.kind);
-        continue;
-      }
-      if (f.x < 0) continue; // placeless: flash only
       if (isPainted(f.kind)) {
         const over = this.stage.draw(ctx, f);
         if (over) this.covers.push(over);
@@ -75,6 +65,7 @@ export class FxLayer implements Layer {
         kinds.add(f.kind);
         continue;
       }
+      if (f.x < 0) continue; // placeless: flash only
       const spr = atlas.get(f.kind);
       if (f.kind === 'fx.hand') {
         motion += this.drawHand(ctx, view, f, progress) + ';';
@@ -197,7 +188,7 @@ export class FxLayer implements Layer {
 /** The follow-up effect of a sequence, at the same place. */
 function followUp(f: VisualFx, spec: FxSpec): VisualFx {
   const ring = spec.area ? Math.max(1, spec.radius ?? f.data ?? f.ring ?? 0) : undefined;
-  return { kind: spec.kind, x: f.x, y: f.y, t: spec.dur, dur: spec.dur, data: f.data, ring, then: spec.then, flash: spec.flash, label: spec.label };
+  return { kind: spec.kind, x: spec.world ? -1 : f.x, y: spec.world ? -1 : f.y, t: spec.dur, dur: spec.dur, data: f.data, ring, then: spec.then, flash: spec.flash, label: spec.label };
 }
 
 /**

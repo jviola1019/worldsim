@@ -71,10 +71,10 @@ export class DisasterStage { begin(): void; draw(ctx: CanvasRenderingContext2D, 
 ```
 `FxSpec` and `VisualFx` gain `label?: string`, `path?: number[]`, `tiles?: ReadonlySet<number>` (the struck tiles).
 
-- [ ] Write failing tests: a flood picture has no colour on water, hill or unstruck tiles; the same scene gives the same bytes twice; a scene in a map corner stays inside the map; `windowOf` never exceeds `MAX_CELLS` for radius 14; ten disasters in one frame paint 2 pictures and all ten are drawn within 5 frames; Reduce motion paints once and never again.
-- [ ] Run them, see them fail. Implement. Run `disasterStage`, `fxLayout`, `disasterFx`: pass.
-- [ ] Measure: `benchmarks/disaster-paint.mjs` prints the median ms per picture for every key at radius 3, 5, 10; at most 4 ms.
-- [ ] Commit.
+- [x] Write failing tests: a flood picture has no colour on water, hill or unstruck tiles; the same scene gives the same bytes twice; a scene in a map corner stays inside the map; `windowOf` never exceeds `MAX_CELLS` for radius 14; ten disasters in one frame paint 2 pictures and all ten are drawn within 5 frames; Reduce motion paints once and never again.
+- [x] Run them, see them fail. Implement. Run `disasterStage`, `fxLayout`, `disasterFx`: pass.
+- [x] Measure: `benchmarks/disaster-paint.mjs` prints the median ms per picture for every key at radius 3, 5, 10; at most 4 ms.
+- [x] Commit.
 
 ### Task 2: All the painters
 
@@ -82,9 +82,9 @@ export class DisasterStage { begin(): void; draw(ctx: CanvasRenderingContext2D, 
 
 Keys: `dis.flood`, `dis.tsunami`, `dis.drought`, `dis.quake`, `dis.eruption`, `dis.storm`, `dis.rain`, `dis.blizzard`, `dis.hurricane`, `dis.tornado`, `dis.impact`, `dis.airburst`, `dis.nuke`, `dis.gamma`, `dis.warm`, `dis.cool`.
 
-- [ ] Failing tests: every `kind` in the power, event, state and disaster tables is a sprite or a `DISASTER_ART` key; every `DISASTER_ART` key is used; each art paints something at its still moment and at 10, 50 and 90 % (the gamma burst at 10 and 50 %); an impact of radius 14 is at least 3 times as wide as one of radius 4; every colour used is in the palette; the event coverage test also reads types chosen by a condition (`x ? 'a' : 'b'`), so `great_eruption` and `supervolcano` must have entries; `impact`, `great_eruption`, `supervolcano` and the `asteroid` and `supervolcano` powers draw only the disaster's own picture.
-- [ ] Implement from the approved trials with these repairs: storm = 3 to 5 separate clouds; drought cracks thin and pale, edges faded, never cut at a town tile; flood and wave without stripes on building tiles; eruption jet flickering, not straight; impact smoke shaded.
-- [ ] Look at every picture on a real map at far, medium and close zoom and on the phone size (`tools/fx-capture.mjs`); fix what is wrong. Commit.
+- [x] Failing tests: every `kind` in the power, event, state and disaster tables is a sprite or a `DISASTER_ART` key; every `DISASTER_ART` key is used; each art paints something at its still moment and at 10, 50 and 90 % (the gamma burst at 10 and 50 %); an impact of radius 14 is at least 3 times as wide as one of radius 4; every colour used is in the palette; the event coverage test also reads types chosen by a condition (`x ? 'a' : 'b'`), so `great_eruption` and `supervolcano` must have entries; `impact`, `great_eruption`, `supervolcano` and the `asteroid` and `supervolcano` powers draw only the disaster's own picture.
+- [x] Implement from the approved trials with these repairs: storm = 3 to 5 separate clouds; drought cracks thin and pale, edges faded, never cut at a town tile; flood and wave without stripes on building tiles; eruption jet flickering, not straight; impact smoke shaded.
+- [x] Look at every picture on a real map at far, medium and close zoom and on the phone size (`tools/fx-capture.mjs`); fix what is wrong. Commit.
 
 ### Task 3: Northern lights
 
@@ -92,8 +92,8 @@ Keys: `dis.flood`, `dis.tsunami`, `dis.drought`, `dis.quake`, `dis.eruption`, `d
 
 **Produces:** `coldBands(m: TileMap): [number, number][]` (rows, from the mean row temperature, at least 8 rows each, none on a map without rows below 5 C); `auroraPicture(x, y, t, strength): number`; `strength` 1 for a solar storm, 1.6 and redder for a superflare.
 
-- [ ] Failing tests: bands of a default map lie in its coldest quarter; a warm map has none; the curtain is mostly green, pink only at the hem, violet only above 60 % of its height; Reduce motion gives one still.
-- [ ] Implement; delete the old band, the sprite `fx.aurora` and its tests; `gl-diff` compares the new drawing. Pictures at phone size. Commit.
+- [x] Failing tests: bands of a default map lie in its coldest quarter; a warm map has none; the curtain is mostly green, pink only at the hem, violet only above 60 % of its height; Reduce motion gives one still.
+- [x] Implement; delete the old band, the sprite `fx.aurora` and its tests; `gl-diff` compares the new drawing. Pictures at phone size. Commit.
 
 ### Task 4: Name labels
 
@@ -156,8 +156,8 @@ export function drainFloods(sim: Sim): void;                                    
 
 ### Task 10: Proof, documents, gate
 
-- [ ] Grow three worlds again from the first tribes (`grow:unfold-1..3`) and one start world per era; the eras in order, the last one reached; list natural disasters per 1,000 years: every kind at least once.
-- [ ] `scripts/events-audit.ts empty` and `era10`, `scripts/preset-audit.ts`, balance runs at eras 1 and 7 against 0.6.0; record results, good or bad.
-- [ ] Full gate: `tsc`, unit suite, build, e2e and a11y in Chromium and WebKit, `gl-diff`, viewports, frame times with a hurricane at medium zoom (at most 1 ms above today's).
-- [ ] VALIDATION, STATUS, CLAUDE.md, OWNER-REQUESTS, STYLE-BIBLE (painters), GUIDE facts, one contact sheet for disasters and one for the late eras.
-- [ ] Show the owner; ask before anything goes live.
+- [x] Grow three worlds again from the first tribes (`grow:unfold-1..3`) and one start world per era; the eras in order, the last one reached; list natural disasters per 1,000 years: every kind at least once.
+- [x] `scripts/events-audit.ts empty` and `era10`, `scripts/preset-audit.ts`, balance runs at eras 1 and 7 against 0.6.0; record results, good or bad.
+- [x] Full gate: `tsc`, unit suite, build, e2e and a11y in Chromium and WebKit, `gl-diff`, viewports, frame times with a hurricane at medium zoom (at most 1 ms above today's).
+- [x] VALIDATION, STATUS, CLAUDE.md, OWNER-REQUESTS, STYLE-BIBLE (painters), GUIDE facts, one contact sheet for disasters and one for the late eras.
+- [x] Show the owner; ask before anything goes live.

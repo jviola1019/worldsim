@@ -18,6 +18,8 @@ const fx = (kind: string, dur: number, o: Partial<FxSpec> = {}): FxSpec => ({ ki
 /** A painted disaster (rendering/disasters/): drawn at its real radius, with its name over it for the first seconds. */
 const dis = (kind: string, dur: number, label?: string, o: Partial<FxSpec> = {}): FxSpec => ({ kind: 'dis.' + kind, dur, area: true, label, ...o });
 const none = (reason: string): FxEntry => ({ none: reason });
+/** The lights of a solar storm over the cold ends of the map; a superflare's reach higher and turn red. */
+const SOLAR_STORM = dis('aurora', 12, 'Solar storm', { area: false, world: true }), SUPERFLARE = dis('superflare', 12, 'Superflare', { area: false, world: true, flash: 'white' });
 export const isSpec = (e: FxEntry | undefined): e is FxSpec => !!e && 'kind' in e;
 
 // ------------------------------------------------------------------------------- ongoing states
@@ -138,13 +140,13 @@ export const FX_BY_POWER: Record<string, FxEntry> = {
   nuke: none('drawn by each nuclear blast (state effect) at the struck city'),
   nuclear_war: none('drawn by each nuclear blast (state effect) at the struck cities'),
   asteroid: none(BY_DISASTER), supervolcano: none(BY_DISASTER),
-  superflare: fx('star', 2, { area: true, radius: 6, flash: 'white' }),
+  superflare: SUPERFLARE,
   gamma_burst: none(BY_DISASTER),
   engineered_plague: fx('plague', 2, { area: true, radius: 3, then: fx('skull', 1.5) }),
   infertility_plague: fx('plague', 2.5, { area: true, radius: 3 }),
   ai_uprising: fx('emp', 1.5, { area: true, radius: 3, then: fx('anomaly', 2) }),
   grey_goo: fx('anomaly', 3, { area: true, radius: 3 }),
-  emp: fx('emp', 2, { area: true, radius: 5, flash: 'white', then: fx('aurora', 8, { world: true }) }), // a geomagnetic storm: auroras follow
+  emp: fx('emp', 2, { area: true, radius: 5, flash: 'white', then: SOLAR_STORM }),
   alien: fx('ufo', 3, { then: fx('alien_beam', 2.5) }),
   climate_warm: dis('warm', 4, undefined, { radius: 5 }),
   climate_cool: dis('cool', 4, undefined, { radius: 5 }),
@@ -177,7 +179,7 @@ export const FX_BY_EVENT: Record<string, FxEntry> = {
   ethos_change: none('national values: shown in the news feed'), exploration: fx('star', 1.5), famine: fx('skull', 2),
   federation: fx('flag', 1.5, { then: fx('ring', 1.5, { area: true, radius: 3 }) }), financial_crisis: none(NO_PLACE), first_contact: fx('ring', 1.5, { area: true, radius: 2 }),
   gamma_ray_burst: none(BY_DISASTER), generated_start: none('world setup'),
-  geomagnetic_storm: fx('aurora', 10, { world: true }), superflare: fx('aurora', 10, { world: true, flash: 'white' }),
+  geomagnetic_storm: SOLAR_STORM, superflare: SUPERFLARE,
   god_alien: none(BY_POWER), god_culture: none(BY_POWER), god_horror: none(BY_POWER), god_nuke: none(BY_POWER), god_people: none(BY_POWER),
   god_plague: none(BY_POWER), god_rain: none(BY_POWER), god_solar: none(BY_POWER),
   goo_contained: fx('heal', 1.5), government_change: fx('banner', 1.5), grey_goo: fx('anomaly', 3, { area: true, radius: 3 }),
@@ -232,7 +234,8 @@ function nearby(sim: Sim, kind: string, x: number, y: number): number {
 export function emitFx(sim: Sim, spec: FxSpec, x: number, y: number, r = 0, more?: Pick<VisualFx, 'placed' | 'tiles' | 'path'>): void {
   // inside a power that draws its own effect, the systems it sets off stay quiet (one tap, one effect)
   if ((sim.cache.fxPower as PowerScope | undefined)?.own) return;
-  if (x >= 0 && nearby(sim, spec.kind, x, y) >= (spec.cap ?? 3)) return;
+  if (spec.world) x = y = -1; // over the cold ends of the map, wherever the tap was
+  if (x >= 0 ? nearby(sim, spec.kind, x, y) >= (spec.cap ?? 3) : sim.fx.some((f) => f.kind === spec.kind)) return;
   const ring = spec.area ? Math.max(1, spec.radius ?? r) : 0;
   addFx(sim, spec.kind, x, y, spec.dur, r || undefined, { ring: ring || undefined, then: spec.then, flash: spec.flash, sprite: spec.sprite, label: spec.label, ...more });
 }
@@ -272,6 +275,6 @@ export function eventFx(sim: Sim, ev: HistoryEvent): void {
   const e = eventEntry(ev.type);
   if (!isSpec(e) || ev.importance < (e.minImportance ?? 2)) return;
   if (ev.x >= 0 && ev.y >= 0) emitFx(sim, e, ev.x, ev.y);
-  else if (e.world) addFx(sim, e.kind, -1, -1, e.dur, undefined, { flash: e.flash }); // the aurora: across the view
+  else if (e.world) emitFx(sim, e, -1, -1);
   else if (e.flash) addFx(sim, 'flash', -1, -1, 0.4, undefined, { flash: e.flash });
 }

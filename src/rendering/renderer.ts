@@ -2,7 +2,7 @@
  * Frame renderer: the frame loop and the public API. The draw code lives in the layers (layers/): back to front, the
  * ground (cached world chunks, or the far-zoom overview), the close layer (32-px chunks) and details, the overlay and trade
  * routes, animated tiles, the walkers, herds and bands, the traffic, agents, armies, monsters and weather, the effects,
- * the sick-town marks, selection, brush and hover hand, then the screen-space aurora, labels and flash.
+ * the sick-town marks, selection, brush and hover hand, then the screen-space labels and flash.
  *
  * Level of detail: individual sprites only at close zoom; at distance the overview texture and settlement markers
  * summarize the world. Ambient walkers and vehicles are VISUAL representations derived from real state (population,
@@ -223,8 +223,6 @@ export class Renderer {
     if (gl) {
       // draw calls issued by the sprite layers this frame (animated, details, walkers, traffic, agents, armies, monsters)
       const spriteDraws = gl.issuedDraws - spriteBase;
-      // the aurora is the last GL pass: its sky wash and additive curtains (screen layer), drawn in screen px
-      this.screen.drawAuroraGL(gl.screenSink(this.dpr), gl, view);
       gl.endFrame();
       this.setData('glDrawCalls', String(gl.drawCalls));
       this.setData('glSpriteDraws', String(spriteDraws));
@@ -234,7 +232,6 @@ export class Renderer {
     this.pass('marks', () => this.marks.draw(ctx, view));
     // labels and the flash are in screen space
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    this.screen.glAurora = !!gl;
     this.pass('screen', () => this.screen.draw(ctx, view));
     this.frameMs = performance.now() - t0;
     this.stats.push(this.frameMs);
@@ -287,7 +284,7 @@ export class Renderer {
   // The game's marks and settings live in the layers; these accessors keep the public fields the game writes.
   get showLabels(): boolean { return this.screen.showLabels; }
   set showLabels(v: boolean) { this.screen.showLabels = v; }
-  /** CSS px of the view hidden under the top HUD (set by the game); the aurora hangs just below it. */
+  /** CSS px of the view hidden under the top HUD (set by the game); names without a place stand just below it. */
   get topInset(): number { return this.screen.topInset; }
   set topInset(v: number) { this.screen.topInset = v; }
   /** A ring the game flashes on a place: the ring fades over its time. */

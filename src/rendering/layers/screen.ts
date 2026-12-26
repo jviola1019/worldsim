@@ -1,30 +1,22 @@
 /**
- * Round 11 Foundations, the renderer split: the screen-space layer, drawn last in CSS px: the aurora band, the town and
+ * Round 11 Foundations, the renderer split: the screen-space layer, drawn last in CSS px: the town and
  * nation labels (fading under tall effects) and the full-screen flash tint. Moved from renderer.ts unchanged.
  */
 import type { Sim } from '../../sim/context';
 import type { Atlas } from '../atlas';
 import { TILE } from '../camera';
-import { fxFrame, auroraAlpha } from '../fxMotion';
 import { labelFade } from '../fxLayout';
 import { flagCanvas } from '../flag';
 import type { DataSink, Layer, View } from './types';
 import type { FxLayer } from './fx';
-import type { GLSink } from '../gl/glSink';
-import { markPainted } from '../gl/canvasVersion';
 
 /** Full-screen tints for the biggest concepts ('sick': the pale green-grey of the sickness pall). */
 const FLASH_RGB: Record<string, string> = { white: '255,255,255', red: '230,60,40', green: '90,220,120', sick: '170,186,128' };
 
 export class ScreenLayer implements Layer {
-  /** CSS px of the view hidden under the top HUD (set by the game); the aurora hangs just below it. */
+  /** CSS px of the view hidden under the top HUD (set by the game); the name of a disaster without a place stands just below it. */
   topInset = 0;
   showLabels = true;
-  /** WebGL: the aurora is drawn by drawAuroraGL in the GL pass, so draw() leaves the 2D aurora out. */
-  glAurora = false;
-  /** The 1 px wide sky wash, baked when its inputs change (skyKey); the GL pass uploads it as an image. */
-  private sky?: HTMLCanvasElement;
-  private skyKey = '';
 
   constructor(public sim: Sim, public atlas: Atlas, private fx: FxLayer, private set: DataSink) {}
 
@@ -33,88 +25,8 @@ export class ScreenLayer implements Layer {
   }
 
   draw(ctx: CanvasRenderingContext2D, view: View): void {
-    if (!this.glAurora) this.drawAurora(ctx, view);
     if (this.showLabels) this.drawLabels(ctx, view);
     this.drawFlash(ctx, view);
-  }
-
-  /**
-   * Round 10 second addendum: a geomagnetic storm's aurora, a band of light across the top of the view for the
-   * storm's duration, over a dark night-sky wash so it reads on any land. Screen space, 4 px per art pixel. Fades in and
-   * out; one still frame at a fixed opacity under Reduce motion.
-   */
-  private drawAurora(ctx: CanvasRenderingContext2D, view: View): void {
-    const a = this.fx.aurora;
-    if (!a) { this.set('aurora', ''); return; }
-    const { atlas } = this;
-    const spr = atlas.get('fx.aurora');
-    if (!spr) return;
-    const alpha = auroraAlpha(a.p, view.reduceMotion);
-    const k = 4;
-    const h = spr.h * k;
-    const top = Math.min(this.topInset, view.cam.viewH / 3);
-    ctx.save();
-    // the sky darkens from the top of the view down past the curtains (under the HUD too: it hangs from above)
-    const bottom = top + h + 24;
-    const sky = ctx.createLinearGradient(0, 0, 0, bottom);
-    sky.addColorStop(0, `rgba(8,12,26,${0.95 * alpha})`);
-    sky.addColorStop((top + h * 0.8) / bottom, `rgba(8,12,26,${0.9 * alpha})`);
-    sky.addColorStop(1, 'rgba(8,12,26,0)');
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, view.cam.viewW, bottom);
-    // light adds to the night sky: the curtains glow instead of painting over it
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = alpha;
-    ctx.imageSmoothingEnabled = false;
-    const frame = fxFrame('fx.aurora', spr.frames, a.p, view.t, view.reduceMotion);
-    for (let x = 0; x < view.cam.viewW; x += spr.w * k) atlas.draw(ctx, 'fx.aurora', x, top + 2, frame, undefined, false, false, k);
-    ctx.restore();
-    this.set('aurora', `${frame}:${alpha.toFixed(2)}`);
-  }
-
-  /**
-   * The aurora in the GL pass (WebGL mode): the sky wash as a source-over image, then the curtains added (ONE, ONE), the
-   * same two steps as drawAurora. `gl` switches the blend; the sink is screen-space.
-   */
-  drawAuroraGL(sink: GLSink, gl: { setAdditive(on: boolean): void }, view: View): void {
-    const a = this.fx.aurora;
-    if (!a) { this.set('aurora', ''); return; }
-    const spr = this.atlas.get('fx.aurora');
-    if (!spr) return;
-    const alpha = auroraAlpha(a.p, view.reduceMotion);
-    const k = 4;
-    const h = spr.h * k;
-    const top = Math.min(this.topInset, view.cam.viewH / 3);
-    const bottom = top + h + 24;
-    this.paintSky(alpha, top, h, bottom, view.dpr);
-    sink.alpha = 1;
-    sink.image(this.sky!, 0, 0, 1, this.sky!.height, 0, 0, view.cam.viewW, bottom);
-    gl.setAdditive(true);
-    sink.alpha = alpha;
-    const frame = fxFrame('fx.aurora', spr.frames, a.p, view.t, view.reduceMotion);
-    for (let x = 0; x < view.cam.viewW; x += spr.w * k) sink.sprite('fx.aurora', x, top + 2, frame, undefined, false, false, k);
-    sink.alpha = 1;
-    gl.setAdditive(false);
-    this.set('aurora', `${frame}:${alpha.toFixed(2)}`);
-  }
-
-  /** Bakes the sky wash (the drawAurora gradient) into the 1 px canvas, in CSS px scaled by dpr; repaints only on change. */
-  private paintSky(alpha: number, top: number, h: number, bottom: number, dpr: number): void {
-    const key = `${alpha}:${top}:${bottom}:${dpr}`;
-    if (key === this.skyKey) return;
-    this.skyKey = key;
-    const c = (this.sky ??= document.createElement('canvas'));
-    c.width = 1;
-    c.height = Math.ceil(bottom * dpr);
-    const g = c.getContext('2d')!;
-    g.setTransform(1, 0, 0, dpr, 0, 0);
-    const sky = g.createLinearGradient(0, 0, 0, bottom);
-    sky.addColorStop(0, `rgba(8,12,26,${0.95 * alpha})`);
-    sky.addColorStop((top + h * 0.8) / bottom, `rgba(8,12,26,${0.9 * alpha})`);
-    sky.addColorStop(1, 'rgba(8,12,26,0)');
-    g.fillStyle = sky;
-    g.fillRect(0, 0, 1, bottom);
-    markPainted(c);
   }
 
   /** Town labels (large or capital) and nation labels (far): one that would overlap a placed label is skipped. */

@@ -514,40 +514,4 @@ E['fx.pall'] = S([0, 1, 2].map(pallFrame), { fps: 3, ax: 12, ay: 8 });
 /** The sickness symbol (a one-frame badge: the renderer pulses its opacity on sick towns, and tops a pall with it). */
 E['fx.sick'] = S(SICKBED, { ax: 5, ay: 7 });
 
-// ---------------------------------------------------------------- aurora
-/**
- * Curtains of light, 64 px wide and tileable (every wave has a whole number of periods across the width). Cyan-green
- * light, off the grass greens on purpose: a soft, broken lower edge (bright only where the curtain is strong) and
- * streaks rising from it on every other column, fading from cyan through pale blue into a sparse purple top. The
- * renderer adds it to a night-sky wash ('lighter'), so it glows rather than paints. The folds ripple sideways.
- */
-function auroraFrame(f: number): string[] {
-  const W = 64, H = 20;
-  const c = canvas(W, H);
-  const ph = (f * Math.PI) / 2;
-  for (let x = 0; x < W; x++) {
-    const a = (2 * Math.PI * x) / W;
-    const glow = 0.55 + 0.3 * Math.sin(3 * a - ph) + 0.15 * Math.sin(7 * a + ph);
-    if (glow < 0.2) continue; // a thin place in the curtain
-    const base = Math.round(15 + 2.4 * Math.sin(a + ph / 2) + 1.2 * Math.sin(3 * a - ph));
-    // the lower edge: bright glow only where the curtain is strong, every other pixel elsewhere
-    if (glow > 0.7) plot(c, x, base, 'ζ');
-    else if ((x + base) % 2 === 0) plot(c, x, base, 'ε');
-    const tall = x % 2 === 0;
-    const len = tall ? Math.round(6 + glow * 8 + ((x * 7) % 3)) : glow > 0.5 ? 4 : 2;
-    for (let k = 1; k < len; k++) {
-      const y = base - k;
-      if (y < 0) break;
-      const t = k / len;
-      // dithered by column pairs so the fading streaks do not line up in rows
-      const d = (y + (x >> 1)) % 2 === 0;
-      const ch = t < 0.3 ? 'ε' : t < 0.55 ? (d ? 'ε' : 'Λ') : t < 0.75 ? (d ? 'σ' : '.') : (y + (x >> 1)) % 3 === 0 ? (glow > 0.7 ? 'ι' : 'θ') : '.';
-      if (ch !== '.') plot(c, x, y, ch);
-    }
-  }
-  return rowsOf(c);
-}
-E['fx.aurora'] = S([0, 1, 2, 3].map(auroraFrame), { fps: 3, ax: 0, ay: 0 });
-
-
 export const EFFECT_SPRITES: SpriteSheet = E;

@@ -6,12 +6,12 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
 import { rendererSource } from './rendererSource';
 import { EFFECT_SPRITES } from '../../src/rendering/art/effects';
-import { fxFrame, sickMarker, auroraAlpha, stillKind, pallShowsSymbol, STILL_FRAME, SICK_SHARE } from '../../src/rendering/fxMotion';
+import { fxFrame, sickMarker, stillKind, pallShowsSymbol, STILL_FRAME, SICK_SHARE } from '../../src/rendering/fxMotion';
 import { DISASTER_FX, FX_BY_EVENT, FX_BY_POWER, STATE_FX, UNUSED_SPRITES, isSpec, type FxEntry, type FxSpec } from '../../src/sim/conceptFx';
 import type { Settlement } from '../../src/sim/types';
 
-/** The sickness and northern-lights sprites (the big disasters are painted: disasterStage.test.ts). */
-const NEW = ['fx.pall', 'fx.aurora', 'fx.sick'];
+/** The sickness sprites (the big disasters and the northern lights are painted: disasterStage.test.ts, aurora.test.ts). */
+const NEW = ['fx.pall', 'fx.sick'];
 /** The effects among them (the sick-town marker is a one-frame badge the renderer pulses by opacity). */
 const EFFECTS = NEW.filter((k) => k !== 'fx.sick');
 
@@ -89,12 +89,6 @@ describe('Reduce motion: each new effect returns its still frame', () => {
     expect(stillKind(FX_BY_POWER.destroy_city as FxSpec)).toBe('fx.smoke_dark');
   });
 
-  it('the aurora fades in and out, and holds one alpha under Reduce motion', () => {
-    expect(auroraAlpha(0, false)).toBeLessThan(auroraAlpha(0.5, false));
-    expect(auroraAlpha(1, false)).toBeLessThan(auroraAlpha(0.5, false));
-    expect(new Set([0, 0.2, 0.5, 0.9, 1].map((p) => auroraAlpha(p, true))).size).toBe(1);
-  });
-
   it('existing effects keep their behaviour (fire loops at 8 fps; others play once over their life)', () => {
     expect(fxFrame('fx.fire', 4, 0.5, 1.0, false)).toBe(8);
     expect(fxFrame('fx.explosion', 5, 0.5, 0, false)).toBe(2);
@@ -102,7 +96,7 @@ describe('Reduce motion: each new effect returns its still frame', () => {
   });
 });
 
-describe('fix round 1: sickness symbol, pall haze, aurora light', () => {
+describe('fix round 1: sickness symbol, pall haze', () => {
   const keys = (id: string) => new Set(EFFECT_SPRITES[id].frames.flat().join(''));
   const RED = ['n', 'm', 'r'];
   it('the sick-town marker is a figure in bed, not a red cross (no red keys; skin and pillow present)', () => {
@@ -126,13 +120,5 @@ describe('fix round 1: sickness symbol, pall haze, aurora light', () => {
     expect(pallShowsSymbol([at(30, 30, 0.05)], 10, 10)).toBe(true); // a sick town elsewhere does not count
     const renderer = rendererSource();
     expect(renderer).toContain('pallShowsSymbol(');
-  });
-
-  it('the aurora is light, not grass: no grass palette keys, and it is composited additively', () => {
-    const k = keys('fx.aurora');
-    for (const g of ['l', 'k', 'j', 'i']) expect(k.has(g), g).toBe(false);
-    expect(k.has('ε') || k.has('ζ')).toBe(true); // cyan glow: was G and H (renamed, same hex)
-    const renderer = rendererSource();
-    expect(renderer).toMatch(/globalCompositeOperation = 'lighter'/);
   });
 });

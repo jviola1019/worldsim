@@ -261,15 +261,17 @@ describe('Task 7: realistic disaster and disease visuals', () => {
     expect(kindsOf(eventEntry('horror_ghoul'))).toContain('fx.skull');
   });
 
-  it('a geomagnetic storm shows the aurora across the map (placeless), as does the solar storm power', () => {
+  it('a geomagnetic storm shows the northern lights (placeless), as does the solar storm power', () => {
     const e = eventEntry('geomagnetic_storm');
-    expect(isSpec(e) && e.kind).toBe('fx.aurora');
+    expect(isSpec(e) && e.kind).toBe('dis.aurora');
     expect(isSpec(e) && e.world).toBe(true);
-    expect(kindsOf(FX_BY_POWER.emp)).toContain('fx.aurora');
+    expect(kindsOf(FX_BY_POWER.emp)).toContain('dis.aurora');
     const sim = makeSim('fx-aurora', 48);
     sim.fx.length = 0;
     logEvent(sim, { type: 'geomagnetic_storm', cat: 'disaster', title: 'Storm', importance: 3 });
-    expect(sim.fx.map((f) => [f.kind, f.x])).toEqual([['fx.aurora', -1]]);
+    expect(sim.fx.map((f) => [f.kind, f.x, f.label])).toEqual([['dis.aurora', -1, 'Solar storm']]);
+    logEvent(sim, { type: 'geomagnetic_storm', cat: 'disaster', title: 'Storm', importance: 3 }); // the sky is lit already
+    expect(sim.fx.length).toBe(1);
   });
 
   it('an airburst bursts in the sky, with no ground impact', () => {

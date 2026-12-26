@@ -12,13 +12,12 @@ import { infectedShare } from '../population/disease';
 /** Effects that loop while they last, with their frame rate. */
 export const LOOP_FPS: Record<string, number> = {
   'fx.fire': 8, 'fx.clash': 8,
-  'fx.pall': 3, 'fx.aurora': 3,
+  'fx.pall': 3,
 };
 
 /** The still frame shown under Reduce motion (effects not listed show their middle frame). */
 export const STILL_FRAME: Record<string, number> = {
   'fx.pall': 0,
-  'fx.aurora': 0,
   'fx.sick': 0,
 };
 
@@ -64,11 +63,4 @@ export function sickMarker(s: Settlement, time: number, reduce: boolean): { alph
 export function pallShowsSymbol(settlements: Iterable<Settlement>, x: number, y: number): boolean {
   for (const s of settlements) if ((s.x - x) ** 2 + (s.y - y) ** 2 <= 4 && infectedShare(s) > SICK_SHARE) return false;
   return true;
-}
-
-/** The aurora band's opacity: fades in over the first 15% of its life and out over the last 25%; fixed (at full) under Reduce motion. */
-export function auroraAlpha(progress: number, reduce: boolean): number {
-  if (reduce) return 0.9;
-  const p = Math.max(0, Math.min(1, progress));
-  return 0.9 * Math.min(1, p / 0.15, (1 - p) / 0.25);
 }

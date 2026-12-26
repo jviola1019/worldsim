@@ -97,7 +97,7 @@ export function Game({ sim, prefs, exit, replaceSim }: { sim: Simulation; prefs:
     const r = new Renderer(canvas, sim, getAtlas(), { gl });
     renderer.current = r;
     r.showLabels = prefs.labels;
-    // round 10 second addendum: effects drawn across the top of the view (the aurora) start below the top HUD
+    // round 10 second addendum: the name of a disaster without a place stands below the top HUD
     const hudTop = () => {
       r.topInset = Math.max(0, document.querySelector('.hud-top')?.getBoundingClientRect().bottom ?? 0);
       // the frame-rate readout sits just below the HUD (styles.css .frame-readout)

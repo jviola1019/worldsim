@@ -1,5 +1,5 @@
 // Pixel diff, Canvas against WebGL: the same save, the same camera, the same renderer clock, at far (2 px a tile),
-// mid (8) and close (24), and with the aurora on (a Solar storm: the world aurora). Counted per screenshot: the share of
+// mid (8) and close (24), and with the northern lights on (a Solar storm; at far, where the cold ends of the map show). Counted per screenshot: the share of
 // pixels whose largest channel difference is above 8/255. The gate is 0.5 % per shot.
 //   URL=http://localhost:4197/ node benchmarks/gl-diff.mjs
 // Emulation: headless Chromium (SwiftShader). It is not a device.
@@ -117,7 +117,7 @@ async function mapShot(page) {
   }
 }
 
-/** One session's shots: far, mid, close (settled), then the aurora at close. */
+/** One session's shots: far, mid, close (settled), then the northern lights at far. */
 async function shoot(page, label) {
   const shots = {};
   await frames(page, 2); // the first frame after a mount writes the camera hooks (data-tile-px)
@@ -131,14 +131,15 @@ async function shoot(page, label) {
     writeFileSync(path.join(OUT, `${TAG}gl-shot-${label}-${tier}.png`), shots[tier]);
     log(`  ${label} ${tier}: steps ${steps}, tilePx ${await attr(page, 'data-tile-px')}, tier ${await attr(page, 'data-tier')}, renderer ${await attr(page, 'data-renderer')}, overview repaints ${await attr(page, 'data-overview-repaints')}, dial "${(await page.locator('.hud-top .dial').first().textContent().catch(() => '')).trim()}"`);
   }
-  // the aurora: the Solar storm (the emp, whose world aurora follows it), tapped at the view centre at close zoom
+  // the northern lights: the Solar storm (the emp, which the lights follow), tapped at the view centre with the whole map in view
+  await zoomTo(page, TIERS[0][1]);
   await page.getByRole('button', { name: 'Modern & future' }).click();
   await page.locator('.tool', { hasText: 'Solar storm' }).first().click();
   await page.mouse.click(cx, cy);
   let aurora = false;
   for (let k = 0; k < 400 && !aurora; k++) {
     await page.clock.runFor(FRAME_MS);
-    aurora = (await attr(page, 'data-fx')).includes('fx.aurora');
+    aurora = (await attr(page, 'data-fx')).includes('dis.aurora');
   }
   if (!aurora) throw new Error(`${label}: no aurora (data-fx "${await attr(page, 'data-fx')}")`);
   await settle(page);

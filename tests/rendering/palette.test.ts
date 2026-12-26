@@ -54,7 +54,7 @@ import { ALL_SPRITES } from '../../src/rendering/art/index';
 import { rasterizeSprite } from '../../src/rendering/art/raster';
 import { createHash } from 'crypto';
 
-const MATERIALS: Material[] = ['grass', 'meadow', 'dryGrass', 'sand', 'stone', 'iron', 'rock', 'snow', 'timber', 'thatch', 'terracotta', 'slate', 'brick', 'concrete', 'glass', 'waterDeep', 'waterShallow', 'foam', 'ice', 'soil', 'ash', 'alien', 'crystal', 'corrupt', 'darkTimber', 'leaf', 'barn', 'tundra', 'jungle', 'forest', 'taiga', 'volcanic', 'savanna', 'alienMeadow', 'beach', 'ocean', 'lake', 'floodwater'];
+const MATERIALS: Material[] = ['grass', 'meadow', 'dryGrass', 'sand', 'stone', 'iron', 'rock', 'snow', 'timber', 'thatch', 'terracotta', 'slate', 'brick', 'concrete', 'glass', 'waterDeep', 'waterShallow', 'foam', 'ice', 'soil', 'ash', 'alien', 'crystal', 'corrupt', 'darkTimber', 'leaf', 'barn', 'tundra', 'jungle', 'forest', 'taiga', 'volcanic', 'savanna', 'alienMeadow', 'beach', 'ocean', 'lake', 'floodwater', 'aurora'];
 const lin = (c: number) => (c /= 255) <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
 const lum = (hex: string) => { const [r, g, b] = hexToRgb(hex); return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b); };
 
@@ -107,7 +107,6 @@ describe('material ramps (style bible)', () => {
     const base: Record<string, string> = {
       'fx.alien_beam': '5c93e89c7ac0096620d649b7ea4afa7da018102e5c292173454e5cabc93a6c9d',
       'fx.anomaly': '39ab59f422956e401ed32843c165a5869954280c14ec437d4dfd26660b4db0ea',
-      'fx.aurora': '583f8bbf422dc3c172b52dcef919b0e24289112282921753a9d712a53fc42722',
       'fx.banner': '9589d0c50d12a06193cd1255f41c5e93c17581d106ffdc43ba7c3855febd5182',
       'fx.book': '9deefe5f249900941737ebb8041079ddde7a9f3057b055a03658e547cf424b1d',
       'fx.clash': '3b46c6bb91b7975c41eee492d3c743e564fc9eeabdc54e2936bbc9fc1730818c',

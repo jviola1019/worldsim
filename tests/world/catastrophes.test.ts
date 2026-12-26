@@ -60,7 +60,7 @@ describe('a geomagnetic storm shows its aurora whether or not anyone has electri
     const logged = sim.w.events.slice(events).filter((e) => e.type === 'geomagnetic_storm');
     expect(logged.length).toBe(1);
     expect(logged[0].title).toMatch(/aurora/i);
-    expect(sim.fx.map((f) => [f.kind, f.x])).toEqual([['fx.aurora', -1]]);
+    expect(sim.fx.map((f) => [f.kind, f.x])).toEqual([['dis.aurora', -1]]);
     expect(alive.map((c) => [c.crisis, c.stock[Good.ENERGY], c.stock[Good.ELECTRONICS]])).toEqual(before);
   });
 

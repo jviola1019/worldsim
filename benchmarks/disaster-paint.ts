@@ -18,8 +18,8 @@ let worst = 0;
 console.log('kind            ' + ['r3 mid', 'r5 mid', 'r10 mid', 'r5 close', 'r10 close'].map((h) => h.padStart(12)).join(''));
 for (const [kind, art] of Object.entries(DISASTER_ART)) {
   const row = ([[3, 'mid'], [5, 'mid'], [10, 'mid'], [5, 'close'], [10, 'close']] as const).map(([r, tier]) => {
-    const f = { x: 64, y: 64, ring: r, data: r, dur: 5, path: kind === 'dis.tornado' ? [470, 520, 490, 518, 515, 512, 540, 505] : undefined };
-    const box = boxOf(art, sceneOf(f, 0, m), m), win = windowOf(box, tier === 'close' ? view : all, tier, tier === 'close' ? 6.6 : 2.2)!;
+    const f = { kind, x: 64, y: 64, ring: r, data: r, t: 5, dur: 5, path: kind === 'dis.tornado' ? [470, 520, 490, 518, 515, 512, 540, 505] : undefined };
+    const box = boxOf(art, sceneOf(f, 0, m), m), win = windowOf(box, art.bands ? { ...view, y0: 0, y1: 120, ...(tier === 'close' ? {} : { x0: 0, x1: 1024 }) } : tier === 'close' ? view : all, tier, tier === 'close' ? 6.6 : 2.2)!;
     const land = landOf(m, box.x0, Math.max(0, box.y0), box.x1, box.y1), out = new Uint32Array(win.w * win.h), ms: number[] = [];
     land.shore(520, 520);
     for (let k = 0; k < 15; k++) { const a = performance.now(); paintWindow(art, sceneOf(f, 0.3 + k * 0.03, m, win.cell), land, win, out); ms.push(performance.now() - a); }

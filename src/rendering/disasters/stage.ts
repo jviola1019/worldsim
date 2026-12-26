@@ -9,6 +9,7 @@ import { TILE, type Camera } from '../camera';
 import type { Tier, View } from '../layers/types';
 import type { Rect } from '../fxLayout';
 import { DISASTER_ART, type DisasterArt } from './art';
+import { coldBands } from './aurora';
 import { landOf } from './land';
 import type { Land, Scene } from './scene';
 
@@ -22,8 +23,17 @@ export interface Win { x0: number; y0: number; w: number; h: number; cell: numbe
 
 export const isPainted = (kind: string): boolean => kind in DISASTER_ART;
 
+/** Where a disaster is painted: its centre and radius in world px (for a band of lights: its lower end and its height). */
+export type Place = Pick<Scene, 'cx' | 'cy' | 'r' | 'path'>;
+
+/** The places of a disaster: one, or for the northern lights the cold ends of the map. */
+export const placesOf = (f: Pick<VisualFx, 'kind' | 'x' | 'y' | 'ring' | 'data' | 'path'>, m: TileMap): Place[] =>
+  DISASTER_ART[f.kind].bands
+    ? coldBands(m).map(([a, b]) => ({ cx: (m.w * TILE) / 2, cy: b * TILE, r: (b - a) * TILE }))
+    : [{ cx: f.x * TILE + TILE / 2, cy: f.y * TILE + TILE / 2, r: Math.max(1, f.ring ?? f.data ?? 1) * TILE, path: f.path }];
+
 /** The box a disaster can draw in, world px. Only a tall one may rise above the top of the map. */
-export function boxOf(art: DisasterArt, s: Pick<Scene, 'cx' | 'cy' | 'r' | 'path'>, m: { w: number; h: number }): Rect {
+export function boxOf(art: DisasterArt, s: Place, m: { w: number; h: number }): Rect {
   let x0 = s.cx - s.r * art.side, x1 = s.cx + s.r * art.side, y0 = s.cy - s.r * art.up, y1 = s.cy + s.r * art.down;
   if (s.path?.length) { // a tornado: its whole path, with room for the funnel
     const xs = s.path.filter((_, i) => i % 2 === 0), ys = s.path.filter((_, i) => i % 2 === 1);
@@ -61,20 +71,17 @@ function paintRows(colour: ReturnType<DisasterArt['paint']>, { x0, y0, w, h, cel
 /** A whole picture at once. */
 export const paintWindow = (art: DisasterArt, s: Scene, land: Land, win: Win, out: Uint32Array): number => paintRows(art.paint(s, land), win, out, 0);
 
-/** The scene of a running disaster at progress p. */
-export function sceneOf(f: Pick<VisualFx, 'x' | 'y' | 'ring' | 'data' | 'path' | 'dur'>, p: number, m: { h: number }, cell = 1): Scene {
-  const cy = f.y * TILE + TILE / 2;
-  return { cx: f.x * TILE + TILE / 2, cy, r: Math.max(1, f.ring ?? f.data ?? 1) * TILE, p, t: p * f.dur, cell, south: cy > (m.h * TILE) / 2, path: f.path };
-}
+/** The scene of a running disaster at progress p, at one of its places. */
+export const sceneOf = (f: VisualFx, p: number, m: TileMap, cell = 1, place = placesOf(f, m)[0]): Scene => ({ ...place, p, t: p * f.dur, cell, south: place.cy > (m.h * TILE) / 2 });
 
 /** A picture being painted: its next row and the moment it shows. */
 interface Job { win: Win; img: ImageData; out: Uint32Array; colour: ReturnType<DisasterArt['paint']>; row: number; index: number }
-interface Slot { land: Land; box: Rect; canvas?: HTMLCanvasElement; win?: Win; index: number; painted: number; want?: Win; wantIndex: number; p: number; job?: Job }
+interface Slot { place: Place; land: Land; box: Rect; canvas?: HTMLCanvasElement; win?: Win; index: number; painted: number; want?: Win; wantIndex: number; p: number; job?: Job }
 
 const viewRect = (cam: Camera): Rect => { const [x0, y0] = cam.screenToWorld(0, 0), [x1, y1] = cam.screenToWorld(cam.viewW, cam.viewH); return { x0, y0, x1, y1 }; };
 
 export class DisasterStage {
-  private slots = new WeakMap<VisualFx, Slot>();
+  private slots = new WeakMap<VisualFx, Slot[]>();
   /** Pictures painted so far (a test hook). */
   pictures = 0;
 
@@ -82,23 +89,28 @@ export class DisasterStage {
 
   /** Before the effects are drawn: paints for at most PAINT_MS, the disaster that has waited longest first (a new one before all). */
   prepare(m: TileMap, all: readonly VisualFx[], view: View): void {
-    const fx = all.filter((f) => f.x >= 0 && isPainted(f.kind));
+    const fx = all.filter((f) => isPainted(f.kind));
     if (!fx.length) return;
     const seen = viewRect(view.cam), due: { f: VisualFx; slot: Slot }[] = [];
     for (const f of fx) {
       const art = DISASTER_ART[f.kind];
       const p = view.reduceMotion ? art.still : Math.max(0, 1 - f.t / f.dur);
-      let slot = this.slots.get(f);
-      if (!slot) {
-        const box = boxOf(art, sceneOf(f, 0, m), m);
-        this.slots.set(f, (slot = { box, land: landOf(m, box.x0, Math.max(0, box.y0), box.x1, box.y1, f.tiles), index: -1, painted: -1, wantIndex: 0, p }));
+      let slots = this.slots.get(f);
+      if (!slots) {
+        slots = placesOf(f, m).map((place) => {
+          const box = boxOf(art, place, m);
+          return { place, box, land: landOf(m, box.x0, Math.max(0, box.y0), box.x1, box.y1, f.tiles), index: -1, painted: -1, wantIndex: 0, p };
+        });
+        this.slots.set(f, slots);
       }
-      slot.p = p;
-      slot.want = windowOf(slot.box, seen, view.tier, view.cam.zoom) ?? undefined;
-      if (!slot.want) { slot.job = undefined; continue; }
-      slot.wantIndex = view.reduceMotion ? -2 : Math.floor(p * f.dur * PICTURES_PER_SECOND);
-      if (slot.job && !covers(slot.job.win, slot.want, slot.box, seen)) slot.job = undefined; // the view moved on: start again
-      if (slot.job || slot.index !== slot.wantIndex || !slot.win || !covers(slot.win, slot.want, slot.box, seen)) due.push({ f, slot });
+      for (const slot of slots) {
+        slot.p = p;
+        slot.want = windowOf(slot.box, seen, view.tier, view.cam.zoom) ?? undefined;
+        if (!slot.want) { slot.job = undefined; continue; }
+        slot.wantIndex = view.reduceMotion ? -2 : Math.floor(p * f.dur * PICTURES_PER_SECOND);
+        if (slot.job && !covers(slot.job.win, slot.want, slot.box, seen)) slot.job = undefined; // the view moved on: start again
+        if (slot.job || slot.index !== slot.wantIndex || !slot.win || !covers(slot.win, slot.want, slot.box, seen)) due.push({ f, slot });
+      }
     }
     if (!due.length) return;
     due.sort((a, b) => a.slot.painted - b.slot.painted);
@@ -113,7 +125,7 @@ export class DisasterStage {
 
   private begin(m: TileMap, f: VisualFx, slot: Slot): Job {
     const win = slot.want!, img = new ImageData(win.w, win.h);
-    return { win, img, out: new Uint32Array(img.data.buffer), colour: DISASTER_ART[f.kind].paint(sceneOf(f, slot.p, m, win.cell), slot.land), row: 0, index: slot.wantIndex };
+    return { win, img, out: new Uint32Array(img.data.buffer), colour: DISASTER_ART[f.kind].paint(sceneOf(f, slot.p, m, win.cell, slot.place), slot.land), row: 0, index: slot.wantIndex };
   }
 
   private finish(slot: Slot, { win, img, index }: Job, at: number): void {
@@ -126,12 +138,15 @@ export class DisasterStage {
 
   /** Draws the latest picture (world transform set). Returns the box of a tall one, whose name labels fade. */
   draw(ctx: CanvasRenderingContext2D, f: VisualFx): Rect | null {
-    const s = this.slots.get(f);
-    if (!s?.canvas || !s.win || !s.want) return null;
-    ctx.drawImage(s.canvas, s.win.x0, s.win.y0, s.win.w * s.win.cell, s.win.h * s.win.cell);
-    return DISASTER_ART[f.kind].tall ? s.box : null;
+    let shown: Rect | null = null;
+    for (const s of this.slots.get(f) ?? []) {
+      if (!s.canvas || !s.win || !s.want) continue;
+      ctx.drawImage(s.canvas, s.win.x0, s.win.y0, s.win.w * s.win.cell, s.win.h * s.win.cell);
+      shown = s.box;
+    }
+    return DISASTER_ART[f.kind].tall ? shown : null;
   }
 
   /** The picture a disaster shows (a test hook: it changes while it moves). */
-  pictureOf(f: VisualFx): number { return this.slots.get(f)?.index ?? -1; }
+  pictureOf(f: VisualFx): number { return this.slots.get(f)?.find((s) => s.win)?.index ?? -1; }
 }

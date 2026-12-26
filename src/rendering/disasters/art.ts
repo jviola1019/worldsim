@@ -2,6 +2,7 @@
 import { storm, rain, blizzard, hurricane, tornado } from './weather';
 import { flood, tsunami, drought, quake, warm, cool } from './ground';
 import { impact, airburst, eruption, nuke, gamma } from './blasts';
+import { aurora } from './aurora';
 import type { Painter } from './scene';
 
 export interface DisasterArt {
@@ -14,6 +15,8 @@ export interface DisasterArt {
   still: number;
   /** Stands above the ground: name labels under it fade. */
   tall?: true;
+  /** Hangs over the cold ends of the map instead of at a place. */
+  bands?: true;
   /** When the screen flashes (progress), for a blast that comes after its rock is seen falling. */
   hit?: number;
 }
@@ -35,4 +38,6 @@ export const DISASTER_ART: Readonly<Record<string, DisasterArt>> = {
   'dis.eruption': { paint: eruption, side: 1.6, up: 2.05, down: 1.05, still: 0.6, tall: true },
   'dis.nuke': { paint: nuke, side: 1.25, up: 2.05, down: 0.95, still: 0.45, tall: true },
   'dis.gamma': { paint: gamma, side: 1, up: 1, down: 1, still: 0.15 },
+  'dis.aurora': { paint: aurora(1), side: Infinity, up: 1, down: 0, still: 0.5, bands: true },
+  'dis.superflare': { paint: aurora(1.6), side: Infinity, up: 1, down: 0, still: 0.5, bands: true },
 };

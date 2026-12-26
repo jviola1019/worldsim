@@ -76,7 +76,7 @@ export interface FxSpec {
   /** Events only: skip below this importance (default 2). */
   minImportance?: number;
   flash?: FxFlash;
-  /** Round 10 second addendum: drawn across the whole view, not at a place (the aurora). Placeless events play it too. */
+  /** Round 10 second addendum: belongs to the whole world, not to a place (the northern lights). Placeless events play it too. */
   world?: boolean;
   /** Fixed ring radius in tiles (events carry no radius). */
   radius?: number;

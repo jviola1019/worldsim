@@ -105,16 +105,6 @@ export class GLBackend {
     return this.textures.of(c, this.frame);
   }
 
-  /** The sink for screen-space passes: device px = CSS px * dpr, no camera transform (the aurora). */
-  screenSink(dpr: number): GLSink {
-    return new GLSink(this, this.sprites, { z: dpr, tx: 0, ty: 0 });
-  }
-
-  /** Additive blend (ONE, ONE) for the quads that follow, or back to source-over. Flushes what is queued first. */
-  setAdditive(on: boolean): void {
-    this.batcher.blend(on);
-  }
-
   /** Issues the queued quads now (the same draws in the same order; a split point for the sprite count). */
   flush(): void {
     this.batcher.flush();

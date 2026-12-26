@@ -4,7 +4,7 @@
 // The dev server serves the source modules, so the tool can reach the running world: it wraps Renderer.frame to
 // find the renderer (and through it the world and camera), then sets off each effect through the real code path
 // (a god power, a disaster, a logged event or a pandemic closing). Capture-only: nothing here ships in the game.
-// Each effect is shot at several moments of its life around the place it plays; the aurora is shot across the top.
+// Each effect is shot at several moments of its life around the place it plays; the northern lights are shot at the top of the map.
 import { makeWorld } from './lib/newWorld.mjs';
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
@@ -97,19 +97,19 @@ const town = (k) => sites.towns[k % sites.towns.length];
 /** Clear effects, run `fire` in the page (with the world, its modules and the site), then shoot over time. */
 async function shoot(name, site, fire, opts = {}) {
   if (ONLY && !ONLY.has(name)) return;
-  const [sx, sy] = await look(site.x, site.y, opts.zoom);
+  const [sx, sy] = await look(site.x, opts.top ? 14 : site.y, opts.zoom);
   await page.waitForTimeout(250); // let the chunks paint
   await page.evaluate(() => { window.__fxr.sim.fx.length = 0; });
   await page.evaluate(fire, site);
   const w = Math.min(VW, (opts.w ?? 220) * ZMUL), h = Math.min(VH, (opts.h ?? 200) * ZMUL);
-  const clip = opts.top ? { x: 0, y: 0, width: VW, height: Math.round(VH * 0.6) } : { x: Math.max(0, sx - w / 2), y: Math.max(0, sy - h * 0.7), width: w, height: h };
+  const clip = opts.top ? { x: 0, y: 0, width: VW, height: VH } : { x: Math.max(0, sx - w / 2), y: Math.max(0, sy - h * 0.7), width: w, height: h };
   for (const p of MOMENTS) {
     await page.evaluate((p) => { for (const f of window.__fxr.sim.fx) f.t = f.dur * (1 - p); }, p);
     await page.waitForTimeout(180);
     const file = `${OUT}/${name}${REDUCED ? '-reduced' : ''}${ZMUL !== 1 ? `-z${ZMUL}` : ''}-${String(Math.round(p * 100)).padStart(2, '0')}.png`;
     await page.screenshot({ path: file, clip });
     const c = page.locator('canvas.canvas');
-    console.log(`${name} at ${p}: fx="${await c.getAttribute('data-fx')}" motion="${await c.getAttribute('data-fx-motion')}" sick="${await c.getAttribute('data-sick')}" aurora="${await c.getAttribute('data-aurora')}"`);
+    console.log(`${name} at ${p}: fx="${await c.getAttribute('data-fx')}" motion="${await c.getAttribute('data-fx-motion')}" sick="${await c.getAttribute('data-sick')}"`);
   }
 }
 
@@ -179,7 +179,7 @@ await viaPower('asteroid', 'asteroid', town(13), 3, WIDE);
 await viaPower('supervolcano', 'supervolcano', town(14), 3, WIDE);
 await page.evaluate(() => { window.__fxr.sim.w.laws.advancedWeapons = true; });
 await viaPower('nuke', 'nuke', town(15), 3, WIDE);
-await viaPower('superflare', 'superflare', town(16), 3, WIDE);
+await viaPower('superflare', 'superflare', town(16), 3, { top: true });
 await viaPower('gamma-burst', 'gamma_burst', town(16), 3, WIDE);
 await viaPower('rain', 'rain', town(17));
 await viaPower('climate-warm', 'climate_warm', town(18));
