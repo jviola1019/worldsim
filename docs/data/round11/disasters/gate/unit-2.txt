@@ -1,14 +1,14 @@
 
- RUN  v5.1.2 <copy>
+ RUN  v5.1.2 
 
-(node:54540) Warning: `--localstorage-file` was provided without a valid path
+(node:31900) Warning: `--localstorage-file` was provided without a valid path
 (Use `node --trace-warnings ...` to show where the warning was created)
 
  Test Files  48 passed (48)
       Tests  551 passed | 1 expected fail (552)
-   Start at  07:50:08
-   Duration  361.15s (tests 94%, import 5%, transform 1%)
+   Start at  09:09:51
+   Duration  376.81s (tests 94%, import 5%, transform 1%)
 
-    Isolate  48 workers spawned · ~451ms startup each (spawn + environment, per file)
-             at least ~10.37s faster with isolate: false — reuses workers across files instead of one per file
+    Isolate  48 workers spawned · ~456ms startup each (spawn + environment, per file)
+             at least ~10.49s faster with isolate: false — reuses workers across files instead of one per file
 

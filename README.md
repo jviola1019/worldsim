@@ -32,7 +32,7 @@ Runs in the browser on **iPhone, iPad, Android and PC**, with nothing to install
 
 Every world is generated from a seed: continents, mountains, rivers, climates, animals and mineral deposits. A few bands of foragers start out; with time they settle, farm, found cities and nations, and advance through **15 eras**, from *Prehistoric* to *Spacefaring*. Each nation advances at its own pace.
 
-| Iron age to medieval | Early modern |
+| Iron age to medieval | Modern |
 |---|---|
 | <img src="docs/images/kingdoms-city.png" alt="Medieval towns with farms, houses and walls" /> | <img src="docs/images/modern-city.png" alt="A dense modern city with armies on the move" /> |
 
@@ -284,8 +284,8 @@ TypeScript 7, Vite 8, Preact 11, Canvas2D, Vitest 5. Runtime dependencies: Preac
 | `npm run dev` / `npm run dev:lan` | Dev server on localhost / also on your LAN (for phones) |
 | `npm run build` | Type-check and build the static site into `dist/` |
 | `npm run preview` / `npm run preview:lan` | Serve the built site on port 4173 |
-| `npm test` | 2,161 unit, integration, counterfactual, round-trip, map-preset and security tests in 179 files (about 17 minutes in the round-11 gate, two parts of four at a time) |
-| `npm run e2e` | Browser test on the production build (iPhone 13 emulation and desktop), 192 checks; `BROWSER=webkit npm run e2e` runs them on WebKit (Safari's engine) on phone, desktop and Reduce motion, including the close-up city, people up close, follow and favourites, saves by device, jobs, map effects, the code guide, feed, city pictures, album, CSP and framing; needs `npm run preview` running |
+| `npm test` | 2,368 unit, integration, counterfactual, round-trip, map-preset and security tests in 191 files (about 17 minutes in the round-11 gate, two parts of four at a time) |
+| `npm run e2e` | Browser test on the production build (iPhone 13 emulation and desktop), 198 checks; `BROWSER=webkit npm run e2e` runs them on WebKit (Safari's engine) on phone, desktop and Reduce motion, including the close-up city, people up close, follow and favourites, saves by device, jobs, map effects, the code guide, feed, city pictures, album, CSP and framing; needs `npm run preview` running |
 | `node tools/viewports.mjs` | Layout check on 6 device sizes, failing on text under 12 px, touch targets under 44 px or contrast below WCAG AA |
 | `node tools/design-capture.mjs` | Design-review captures of every screen on 5 devices, with measurements |
 | `node tools/perf-closeup.mjs` | Close-up frame times (CPU throttled ×4) |

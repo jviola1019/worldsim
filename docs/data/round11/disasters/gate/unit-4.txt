@@ -1,11 +1,11 @@
 
- RUN  v5.1.2 <copy>
+ RUN  v5.1.2 
 
-(node:3116) Warning: `--localstorage-file` was provided without a valid path
+(node:23836) Warning: `--localstorage-file` was provided without a valid path
 (Use `node --trace-warnings ...` to show where the warning was created)
 
  Test Files  47 passed (47)
       Tests  718 passed (718)
-   Start at  07:38:39
-   Duration  684.23s (tests 97%, import 3%, transform 1%)
+   Start at  08:58:05
+   Duration  701.33s (tests 97%, import 3%, transform 1%)
 

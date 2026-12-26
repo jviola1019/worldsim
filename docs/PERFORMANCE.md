@@ -467,5 +467,22 @@ measurement.
 
 - Only desktop mid is a target, and it is met on this one machine with one GPU. Other GPUs are not measured.
 - The desktop run is the default Auto path after the guard drops to Low; High quality is not in the table.
-- The aurora is drawn in the GL pass (see ARCHITECTURE, Rendering). It shows only during a geomagnetic storm; the bench does not check whether a storm was on screen, so the aurora's cost is not separately measured.
+- At the time of this table the aurora was drawn in the GL pass; since 2026-12-25 it is a painted disaster (next section).
 - The pixel-diff gate (VALIDATION §R11 WebGL) compares paused frames only. Frame times here are sim-running runs.
+
+## R11 Disasters: painted pictures (2026-12-26, branch `r11-disasters`)
+
+Files: `docs/data/round11/disasters/gate/frames.txt` and `painters.txt`. The machine and the method are those of the WebGL section, live build `8d8cf8b`
+against `5b52e3f`, one browser at a time, three runs of each in turn. Emulated desktop, not a device.
+
+| | live | new |
+|---|---|---|
+| Shown frames, 95th percentile, far / mid / close | 16.7 to 16.8 ms at each | 16.7 to 16.8 ms at each |
+| Frames a second, far / mid / close | 58.9–59.3 / 57.1–58.6 / 58.5–58.9 | 59.2–59.3 / 58.4–58.9 / 59.1–59.6 |
+| Work of a frame at mid with a storm, 95th percentile, mean of six samples | 17.7 ms (13.5 to 21.2) | 18.6 ms (15.2 to 22.0) |
+| The same without a storm | 17.4 ms (15.3 to 20.3) | 17.3 ms (15.4 to 19.8) |
+
+- The storm costs about 1 ms more than the old sprites (+0.9; limit 1 ms). The samples of one build differ by much more than that.
+- One whole picture takes 0.4 to 14.2 ms (`npx tsx benchmarks/disaster-paint.ts`), more than the 4 ms of the design for large disasters. The stage paints
+  about 3 ms in a frame and goes on in the next one; below 30 frames a second the share grows with the length of the frame, so that a slow device sees movement.
+- Not measured: a real phone.

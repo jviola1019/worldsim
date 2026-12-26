@@ -7,16 +7,16 @@ This report tracks completion against the requirements (R-IDs from [REQUIREMENTS
 - **Experimental:** works, but balance or behavior is not yet validated.
 - **Missing:** not implemented.
 
-Last verified 2026-12-25 (round 11, Simple start, live as `cac3f7f`; files in `docs/data/round11/presets/gate/`; VALIDATION §R11 Simple start). Each row names the round whose gate it comes from; the round-10 figures are kept where no later gate ran.
+Last verified 2026-12-26 (round 11, Disasters, on the branch `r11-disasters`, not live yet; files in `docs/data/round11/disasters/gate/`; VALIDATION §R11 Disasters). The live version is `8d8cf8b` (VALIDATION §R11 Simple start). Each row names the round whose gate it comes from; the round-10 figures are kept where no later gate ran.
 
 | Check | Result |
 |---|---|
-| Typecheck | `tsc` (TypeScript 7.1.2): exit 0, as part of the build (`build.txt`). |
-| Unit tests | `npx vitest run` in four shards: 179 files, **2,161 passed, 1 expected fail** (`unit-1.txt` to `unit-4.txt`; one failed first, was corrected and passed when run again). |
-| Build | `vite build` (vite 8.4.6): exit 0 (`build.txt`). |
-| E2E | **192/192 on Chromium and 192/192 on WebKit**, on the third run: the first two found two faults on the phone, both repaired. Emulation only, not a physical device. |
+| Typecheck | `tsc` (TypeScript 7.1.2): exit 0. |
+| Unit tests | `npx vitest run` in four shards: 191 files, **2,368 passed, 1 expected fail** (`unit-1.txt` to `unit-4.txt`). |
+| Build | `vite build` (vite 8.4.6): exit 0. |
+| E2E | **198/198 on Chromium and 198/198 on WebKit**, on the second run: the first found that disasters stood still at 1 to 2 frames a second, repaired. Emulation only, not a physical device. |
 | Accessibility | `npm run a11y` (axe-core): **92/92 in Chromium and WebKit**, 0 moderate/minor findings (`a11y-*.txt`). Automated and scripted checks only: no screen reader, no physical device. |
-| Design floors | 6/6 emulated device profiles (`viewports.txt`, 2026-12-25); 121 captures with 0 violations (an earlier round, not rerun) |
+| Design floors | 6/6 emulated device profiles (`viewports.txt`, 2026-12-26); 121 captures with 0 violations (an earlier round, not rerun) |
 | Dependencies | Round 11 (2026-12-14): `npm audit` 0 vulnerabilities; preact 11.3.0, the fonts 5.3.1, vite 8.4.2, tsx 4.23.16 and @types/node 26.6.12 upgraded (2026-12-04: vitest 5.1.2, fake-indexeddb 6.2.9); all direct dependencies on their latest releases (SECURITY, outdated packages). 2026-12-23: TypeScript 7.1.2, vite 8.4.5, CI Playwright 1.66.1, `upload-pages-artifact` v5.0.1; `npm audit` 0 vulnerabilities. 2026-12-24: vite 8.4.6; everything else already newest; `npm audit` 0 vulnerabilities. |
 | GitHub Actions | CI (now with a WebKit e2e step), then Pages after a green CI (`workflow_run`); weekly long run (VALIDATION §R7–§R9) |
 | Multi-seed invariants | 20 seeds × 600 years: **20/20** (round-10 code) |
@@ -48,7 +48,7 @@ Evidence for every figure is in [VALIDATION.md](VALIDATION.md); performance is i
 | R14 | Art and asset manifest | Complete | Sprite pack (venues, ports, airports, ethos housing, era vehicles, job characters); [contact sheet](images/sprites/contact-sheet.png). |
 | R15 | Architecture, determinism, performance | Partial | Determinism complete (the round-trip and digest tests include every round-5 entity). Multi-seed cost: median 32 ms per simulated year on 96². **Physical iPhone performance is unverified.** |
 | R16 | Persistence and security | Complete | Validating decoder, now including the round-5 fields. 92-threat audit with CSP, frame check, validated preferences and pinned CI (SECURITY.md). |
-| R17 | Tests, benchmarks, docs, CI | Partial | 2,161 tests in 179 files and 192 e2e checks at round 11 (see the table above); CI on every push; weekly long run; ERD and data dictionary. Missing: Firefox and physical-device runs. |
+| R17 | Tests, benchmarks, docs, CI | Partial | 2,368 tests in 191 files and 198 e2e checks at round 11 (see the table above); CI on every push; weekly long run; ERD and data dictionary. Missing: Firefox and physical-device runs. |
 
 ## Round 6 (close-up cities, planning rule, design review)
 

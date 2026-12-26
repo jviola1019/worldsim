@@ -3306,3 +3306,215 @@ Live since 2026-12-25 as `8d8cf8b` (the owner: "Yes, once tests pass"). CI passe
 (51822811494, 51822811124, 51822810195, 51822810989); Pages run 51824237463. 138 of 141 files are the same as the tested build; the source
 map differs, and the two sheets of the old people exist only on the local disk. On the public site the start, placing and hand checks pass,
 40 of 40 in each browser.
+
+## §R11 Disasters, northern lights and late eras (2026-12-25 to 12-26)
+
+Spec `docs/superpowers/specs/2026-12-25-disasters-late-eras-design.md` (approved by the owner: "Yes, build it all"), plan
+`docs/superpowers/plans/2026-12-25-disasters-late-eras.md`. Branch `r11-disasters`, from `de22c88`. Data: `docs/data/round11/disasters/`.
+
+**The request**, with a picture from the owner's phone: "What is this blue waving light supposed to stand for? Can you make it a more
+realistic, themed sprite? Add anything else to make this fully professional and planned with complete correct outputs and disasters with
+correct sprites." Then: "Verify all completed worlds and see how each era outfolds." Later: "make sure all the disasters actually complete
+something (damages, etc.) ... Make sure posting and news is available and not too fast."
+
+The blue light was the aurora of a solar storm: a band across the screen, wherever the player looked, with no word about what it was.
+
+### What changed
+
+| Part | Before | Now | Commit |
+|---|---|---|---|
+| Northern lights | A blue band over the screen for 10 s | Green curtains over the cold ends of the map, part of the map, with the name "Solar storm" | `0d1af18` |
+| Disaster pictures | Small sprites, repeated to fill an area: hats on dry land for a tsunami, one 12-pixel spark for a great asteroid | Painted on the land they strike, at their real size, in one look and one rhythm; the volcano and the mushroom cloud drawn anew after the owner rejected the first ones | `a0a81f2`, `b06c5c2`, `ff878b2` |
+| Names | None | "Flood", "Tornado" ... over the disaster for four seconds | `1fd8fc6` |
+| Floods and tsunamis | A circle, hills included; natural floods hardly happened (1 against 170 earthquakes in about 6,200 years) | Floods fill joined low ground beside rivers, tsunamis run in from the sea; people die by the share of their town under water | `20611a8` |
+| Eruptions | A natural one was drawn but found a volcano in 0.4 % of the draws: about one in 7,000 years | Each volcano erupts by itself about once a century | `e1808bf` |
+| Late towns | Most towns of the last eras had no home; famine took 37 to 45 % of the dead | The last homes stay, full towns can build homes and vertical farms | `e27ff25` |
+| Tornadoes | None | By nature and as a god power: a path of 6 to 10 tiles over flat land | `46591cf`, `43db5af` |
+| Harm and news | Some disasters did little and said nothing; a drought sent by a god was over in weeks | Each does its harm and is told with its toll; a god's drought lasts 18 months and shows on the ground as long as it lasts | `54ec5a0`, `ff878b2` |
+| Reading speed | Messages left after 3.2 s, headlines after 7 s; an open feed moved while it was read | Both stay as long as they take to read; an open feed takes in new posts only at its top and every 10 s at most, else behind a button | `54ec5a0` |
+| Late eras | Digital to Speculative looked like the brick towns before them | Five styles for homes, terraces, flats, towers, shops and offices, and one set of colours for each era | `2c376fb` |
+| Land and animals | Six mountain drawings in columns; animals as tall as houses; people walking on the sea; a lighter block of sea; black smoke | 18 peaks in three sizes; animals at the scale of people; nobody in the sea; one sea colour; light wisps | `763c23e` |
+| Era 9 | "Early Modern" | "Modern" | `763c23e` |
+
+The pictures change no history: the state hash is the same before and after each picture commit. Floods, tornadoes, harm and news do:
+ENGINE_VERSION 0.7.0.
+
+### What each disaster does
+
+`scripts/harm-audit.ts`: each disaster strikes the largest town of one world and is compared with a twin world that was spared
+(`harm-era4.txt`, `harm-era8.txt`).
+
+| Strikes the largest town | Dead at once | Buildings lost | Food near it, half a year on | Output of the world, a year on |
+|---|---|---|---|---|
+| Meteor | 11,885 (1.16 %) | 4 | −12.2 % | −0.7 % |
+| Airburst (natural only) | 12,053 (1.18 %) | 2 | −10.8 % | −0.7 % |
+| Volcanic eruption | 10,490 (1.02 %) | 5 | −10.3 % | −0.5 % |
+| Earthquake | 8,179 (0.80 %) | 2 | −10.8 % | −0.7 % |
+| Blizzard | 2,115 (0.21 %) | 0 | −0.3 % | −0.1 % |
+| Storm | 1,410 (0.14 %) | 2 | −5.6 % | −0.3 % |
+| Tsunami (at the nearest coast) | 344 (0.03 %) | 4 | −8.1 % | −0.8 % |
+| Flood | 189 (0.02 %) | 3 | −3.3 % | −0.1 % |
+| Tornado | 63 (0.01 %) | 4 | −6.9 % | −0.6 % |
+| Drought | 0 | 0 | −37.0 % | −2.7 % |
+| Plague | 0; 1.5 % fewer people a year on | 0 | −5.5 % | −0.4 % |
+| Fire | 0 | 0; 1 fewer half a year on | −7.5 % | −0.6 % |
+| Lightning | 0 | 0 | −3.6 % | −0.1 % |
+| Solar storm | 0 | 0 | 0.0 % | −9.4 % |
+| Superflare | 0 | 0 | −7.6 % | −21.6 % |
+
+This is start era 8, 1,025,729 people, 1,132 buildings; the town has 137,579 people. It is one world, so small differences are chance and
+not effect. In the classical world of `harm-era4.txt` a stroke of lightning and one small fire made no measurable difference, and a solar
+storm does nothing before there is electricity: it is told as lights in the sky. The three horrors and the two climate powers are in the files.
+Measured again on the final code: the same tables.
+
+### Three worlds from the first tribes, and one start for each era
+
+`scripts/eras-audit.ts`, files in `eras/`; homes and famine in the saves: `scripts/homes-audit.ts`, `eras/homes.txt`. The rules were written
+before the runs (`README.md`).
+
+| Year in which a nation reached | unfold-1 | unfold-2 | unfold-3 |
+|---|---|---|---|
+| 2 Agricultural | 177 | 156 | 183 |
+| 3 Bronze & Early Urban | 286 | 249 | 292 |
+| 4 Iron & Classical | 333 | 342 | 367 |
+| 5 Medieval | 427 | 406 | 420 |
+| 6 Renaissance & Exploration | 471 | 457 | 508 |
+| 7 Early Industrial | 526 | 510 | 589 |
+| 8 Late Industrial | 578 | 574 | 718 |
+| 9 Modern | 631 | 612 | 778 |
+| 10 Atomic & Space | 706 | 672 | 874 |
+| 11 Digital | 764 | 726 | 938 |
+| 12 Near Future | 865 | 774 | 1025 |
+| 13 Advanced Future | 926 | 812 | 1099 |
+| 14 Spacefaring | 1037 | 878 | 1488 |
+| 15 Speculative | 1121 | 914 | 1610 |
+| People when era 11 was reached | 5.52 million | 6.49 million | 3.44 million |
+| People when era 15 was reached | 3.59 million | 5.88 million | 1.94 million |
+
+**Rule 1: met.** All fifteen eras, in order, in all three worlds. The ten start worlds are alive after 30 years, with 5 to 8 nations each.
+
+**Rule 2: met.** Natural disasters over the three worlds together (3,681 years): floods 131, tornadoes 125, earthquakes 114, eruptions 62,
+storms 62. The most frequent is 2.1 times the rarest (limit: 5). One world alone can differ: unfold-1 has no volcano and so no
+eruption, unfold-2 has four volcanoes and had 46.
+
+**Rule 6 (homes): met.** At the saves of eras 8 to 15 at most 4.7 % of the people live in a town without a single home (unfold-1, era 14;
+limit 5 %). Before the repair it was up to 67.6 %.
+
+**Rule 7 (famine): met in two worlds, missed in the third by 0.6 points.** Share of famine in all deaths from era 12 to era 15 (limit 25 %):
+
+| | unfold-1 | unfold-2 | unfold-3 |
+|---|---|---|---|
+| Before the repair (`eras-run2/homes.txt`) | 37.0 % | 44.5 % | 37.7 % |
+| Now | 24.0 % | 21.2 % | **25.6 %, missed** |
+
+**What these worlds still do wrong or harshly.** None of it is new in 0.7.0, and it was not in the approved design:
+
+- **People get fewer in the last eras.** From era 11 to era 15 the worlds lose 9 to 44 % of their people. The climate warms, the sea
+  takes land, and farms fail.
+- **Famine is high in eras 8 to 10:** 28 to 56 % of all deaths from one saved era to the next, when towns outgrow their fields.
+- **Electricity is short in the late eras,** so vertical farms stand mostly in the nations that can run them.
+
+Disasters themselves are at most 2 % of all deaths from one saved era to the next.
+
+### Balance of ENGINE_VERSION 0.7.0
+
+Paired with the committed 0.6.0 worlds, seeds 101 to 124 (`balance/compare.txt`). Change in the mean, with its 95 % interval:
+
+| Start era, years | People | Output | Food deaths per 1,000 person-years | Living standard |
+|---|---|---|---|---|
+| 1, 300 | +5.7 % [−2.8, +15.1] | +8.7 % [−2.0, +20.5] | +0.35 [−0.03, +0.74] | +1.5 % [−0.0, +3.1] |
+| 3, 150 | **−6.8 % [−11.3, −2.2]** | **−7.3 % [−11.9, −2.4]** | +0.21 [−0.19, +0.61] | −0.2 % [−1.4, +0.9] |
+| 6, 100 | +1.9 % [−1.1, +5.0] | +5.5 % [−3.4, +15.2] | +0.03 [−0.42, +0.49] | +2.4 % [−1.5, +6.4] |
+| 10, 50 | −0.6 % [−1.9, +0.6] | −0.1 % [−3.4, +3.3] | +0.16 [−0.17, +0.49] | +0.1 % [−1.7, +2.0] |
+
+No nation fell below half of its people by year 20 in either version.
+
+**Rule 3 stops at start era 3: a shown loss of more than 5 %. The owner decides.** What was done to find the cause:
+
+- 48 new worlds (seeds 125 to 172) ran on four versions of the code (`balance/era3-more/`). The loss does not come back: this version has
+  **+2.0 % [−1.3, +5.4]** people against the live 0.6.0. The new disasters alone give +0.7 % [−2.1, +3.5], the housing repair on top of them
+  +1.3 % [−1.8, +4.5]. A milder housing repair, tried against the first suspicion, changes nothing (−0.3 % [−1.1, +0.5]) and was not taken.
+- All 72 worlds together: −1.1 % [−3.8, +1.8] people, −1.8 % [−4.9, +1.4] output, no change shown in any of the four measures.
+- One world alone moves by 10 to 25 % either way, because histories part after the first difference. The table has 16 intervals, and about one
+  in twenty misses by chance (stated in the head of the script before any run). This is the likely reading; it is not proof, and a loss
+  of up to 3.8 % is not excluded.
+
+### Every choice proves itself, again
+
+**Rule 4: met.** `scripts/preset-audit.ts` in full, 12 worlds an end, 972 worlds (`presets/report.md`): all 63 pass, as on 0.6.0. The closest are
+"a monster is slain by a settlement" (9 of 12 worlds; a goal needs 6) and "mines run dry" (10 of 12; a law needs 10).
+"Often" disasters give 52 in 100 years, "Normal" 15 and "Off" none.
+
+Started at Atomic & Space, 12 of 12 worlds reach the Near Future and the Advanced Future within 600 years, 11 of 12 reach Spacefaring and 10 to 11 of 12
+Speculative, at a median year of 423 to 481. This is a measurement, not a rule.
+
+### Realistic worlds stay real
+
+**Rule 5: met.** `scripts/events-audit.ts`, files in `events/`. No fictional ending, no monster and no horror in any of the 12 worlds.
+
+| Natural disasters | 6 worlds of 1,000 years from one placed band | 6 worlds of 300 years from era 10 |
+|---|---|---|
+| Tornadoes | 234 | 62 |
+| Earthquakes | 206 | 57 |
+| Storms | 128 | 40 |
+| Floods | 117 | 48 |
+| Eruptions | 108 | 31 |
+
+### Gate
+
+On the build of `5b52e3f`; logs in `docs/data/round11/disasters/gate/`.
+
+| Check | Result |
+|---|---|
+| `tsc` | clean |
+| Unit tests, 191 files in four parts | 2,368 pass, 1 expected fail (run on `0fb5021`, the same game code) |
+| Browser tests, Chromium and WebKit | 198 of 198 checks in each |
+| Accessibility (axe-core), both browsers | 92 of 92 checks in each, no moderate or minor findings |
+| Layout on 6 screen sizes | all pass: nothing off screen, no target under 44 px, no text under 12 px, no contrast below AA |
+| WebGL against Canvas, at most 0.5 % of pixels differ | far 0.283, mid 0.320, close 0.255, aurora 0.299 %: pass |
+| Frame time against the live build, three runs each in turn, emulated desktop on the GPU (`frames.txt`) | 95 % of frames within 16.8 ms at every zoom on both; 58.4 to 59.6 frames a second new, 57.1 to 59.3 live |
+| Medium zoom with a storm, at most 1 ms above the live build | **met, narrowly: +0.9 ms** (below) |
+| One disaster picture in at most 4 ms | **missed for large disasters** (below) |
+
+**The storm.** Six samples with a storm on each build, 95th percentile of the work of a frame: 18.6 ms on average new (15.2 to 22.0), 17.7 ms live
+(13.5 to 21.2). Without a storm it is 17.3 new and 17.4 live. The samples of one build differ by up to 7.7 ms, much more than the 0.9 ms in question, so
+this says "about 1 ms" and no more. With a storm the new build shows 56.3 frames a second and the live one 57.7; the 95th percentile of the shown
+frames was one refresh late (33 ms) in 2 of 6 samples new and in 1 of 6 live.
+
+**One picture.** `painters.txt`, medians of 15 pictures. A disaster of radius 3 at medium zoom takes 0.4 to 2.7 ms, the northern lights 5.8 to 7.2 ms.
+At radius 10 most take 4 to 7 ms, a drought 9.9, a flood 13.0 and an eruption 14.2 ms. The design asked for 4 ms. The game therefore never paints a large
+picture in one frame: it stops after about 3 ms and goes on in the next frame, and the old picture stays until the new one is done. Large disasters move
+less often for it, but no frame gives them more than that share.
+
+**The first round of browser tests failed four checks** (`gate/first/`); the table is the second, complete round.
+
+1. Three in WebKit: a disaster did not move while the test looked. Two groups of tests ran at once and left the browser 1 to 2 frames a second. The
+   painting time of 3 ms a frame is then next to nothing, so a device that slow would see disasters stand still too. Below 30 frames a second
+   the painting time now grows with the length of the frame. The tests wait for pictures instead of a fixed time.
+2. WebGL against Canvas at medium zoom: 0.612 %. The two sessions had taken their pictures two steps of the game clock apart. All sessions now start
+   from the same step; the limit of 0.5 % is unchanged.
+
+### Faults found on the way
+
+Each was repaired with a test that failed first, and after each of the first five all runs were started again from nothing. Numbers 3 to 5 are old: the
+live 0.6.0 has them too.
+
+1. **The tornado's reach** (final code review). A tornado broke nothing on the end of a long diagonal path: harm reached as many tiles from its start as the path has tiles, and a diagonal
+   path runs farther (11.5 % of 1,830 measured paths). `43db5af`.
+2. **Eruptions** (first grown worlds, which failed rule 2, `eras-run1/`). None in 898 years in one world, 3 in 2,266 years in the
+   other, against 34 and 84 earthquakes. The game tried 40 random tiles to find a volcano. `e1808bf`.
+3. **Towns without homes** (saves of the grown worlds, `eras-run2/`). At era 14 in unfold-2, 88 of 100 towns, with 3.4 of 5.6 million people, had no home at
+   all; the same seed on 0.6.0 had 92 of 100 at era 15. One residential tower holds a whole city; the planner pulled it down for a solar plant,
+   and a full town had no site for a new one. A home is now given up only when the others hold the people, and a full town builds on its ruins
+   and, for a dense home, on its outermost field. `e27ff25`.
+4. **Famine in the space age** (same saves): 37 to 45 % of all deaths between eras 12 and 15. Vertical farms, made for this age, were never built. Their wish did not
+   rise with hunger, and a full town had no site for them. They now answer hunger, where the nation serves at least a fifth of the electricity asked for. `e27ff25`.
+5. **Roads in the sea** (pictures of the late eras). The rising sea took the land but left roads, rails and the nation's claim on the water, and swallowed
+   town centres whose town lived on. It now takes all of them, and a town keeps its centre dry. `e27ff25`.
+6. **Disasters stood still on slow devices** (first browser round of the gate). See Gate, above. `5b52e3f`; drawing only, the state hash is the same.
+
+### Not done
+
+- No real phone was used: the pictures and checks are emulation (STATUS 21).
+- The mid budget was not re-measured on a quiet machine (STATUS 19).
+- Storms do not travel, and there are no new sounds: not in the approved design.
