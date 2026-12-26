@@ -168,8 +168,8 @@ Built: every disaster is told with its toll (`(189 dead, 3 buildings lost)`), th
 
 ### Task 10: Proof, documents, gate
 
-- [ ] Grow three worlds again from the first tribes (`grow:unfold-1..3`) and one start world per era; the eras in order, the last one reached; list natural disasters per 1,000 years: every kind at least once.
-- [ ] `scripts/events-audit.ts empty` and `era10`, `scripts/preset-audit.ts`, balance runs at eras 1 and 7 against 0.6.0; record results, good or bad.
+- [x] Grow three worlds again from the first tribes (`grow:unfold-1..3`) and one start world per era; the eras in order, the last one reached; list natural disasters per 1,000 years: every kind at least once.
+- [x] `scripts/events-audit.ts empty` and `era10`, `scripts/preset-audit.ts`, balance runs at eras 1 and 7 against 0.6.0; record results, good or bad.
 - [ ] Full gate: `tsc`, unit suite, build, e2e and a11y in Chromium and WebKit, `gl-diff`, viewports, frame times with a hurricane at medium zoom (at most 1 ms above today's).
 - [ ] VALIDATION, STATUS, CLAUDE.md, OWNER-REQUESTS, STYLE-BIBLE (painters), GUIDE facts, one contact sheet for disasters and one for the late eras.
 - [ ] Show the owner; ask before anything goes live.

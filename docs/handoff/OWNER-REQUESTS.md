@@ -51,6 +51,8 @@ the public site (`cac3f7f`, 2026-12-25).
 ## Open, and why
 
 - **Speed at medium zoom** ("Accept on the average, re-measure later"): needs a quiet computer or a real device (STATUS 19).
+- **The last eras are hard on their people:** in three grown worlds 9 to 44 % of the people are lost between Digital and Speculative, by warming and hunger
+  (STATUS 31). Older than this round; found while watching how each era unfolds.
 - **Clean power saves little**: about 2 % of a warmed world's emissions over three years, on the live version too, not the 5 to 38 % written in
   round 10 (STATUS 27). Found while checking the tests; the cause is not known.
 - **Medium zoom has less room:** 14.6 to 15.2 ms of work a frame where the version before it needed 12.1 to 12.7 (the limit for 60 frames a second is
