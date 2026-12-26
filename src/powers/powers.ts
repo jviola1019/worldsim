@@ -223,7 +223,7 @@ const people = (species: SpeciesKey, label: string): PowerDef => ({
 /** A fire sent into a town is news, once a year for each town (the fire brush strikes many times in one stroke). */
 function tellFire(sim: Sim, x: number, y: number, what: string): void {
   const s = settlementAt(sim, x, y);
-  if (!s || sim.w.events.slice(-40).some((e) => e.year === sim.year && e.settlements[0] === s.id && e.title.startsWith(what))) return;
+  if (!s || !sim.w.map.fire[sim.w.map.idx(x, y)] || sim.w.events.slice(-40).some((e) => e.year === sim.year && e.settlements[0] === s.id && e.title.startsWith(what))) return;
   logEvent(sim, { type: 'disaster', cat: 'disaster', title: `${what} ${s.name}`, civs: [s.civId], settlements: [s.id], x: s.x, y: s.y, importance: 2, causes: [{ label: 'Divine intervention', weight: 1 }] });
 }
 

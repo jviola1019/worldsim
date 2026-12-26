@@ -218,6 +218,7 @@ export function triggerDisaster(sim: Sim, kind: string, x: number, y: number, r:
   // buildings standing before the strike (tile -> type, settlement, whether it counts as a lost building: not a field, a ruin or a second tile): the cities that lose one get a rebuild window
   const standing = new Map<number, [number, number, boolean]>();
   const path = kind === 'tornado' ? tornadoPath(sim, x, y, r) : undefined;
+  if (path) r *= Math.SQRT2; // a path of r tiles can run diagonally
   const tiles = kind === 'flood' ? floodTiles(m, x, y, r) : kind === 'tsunami' ? waveTiles(m, x, y, r) : path && new Set(path); // the only tiles struck (the picture follows them)
   m.forRadius(x, y, r, (i) => { if (m.bld[i] && m.settle[i]) standing.set(i, [m.bld[i], m.settle[i], !(m.bldFlags[i] & BLDF.PART) && !isPlaceholder(m.bld[i]) && BUILDINGS[m.bld[i]]?.category !== 'food']); });
   const severity = (kind === 'meteor' || kind === 'airburst' ? 1 : kind === 'volcano' ? 0.8 : kind === 'earthquake' ? 0.6 : kind === 'tsunami' ? 0.7 : 0.4) * severityMult;

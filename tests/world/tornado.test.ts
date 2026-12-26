@@ -75,6 +75,21 @@ describe('what a tornado does', () => {
     }
   });
 
+  it('strikes its whole path, however far a diagonal one runs', () => {
+    const { sim, m } = plain('twist-5');
+    let farthest = 0;
+    for (let n = 0; n < 40; n++) {
+      m.veg.fill(100); sim.fx.length = 0;
+      triggerDisaster(sim, 'tornado', 20, 40, 10);
+      const p = sim.fx[0].path!;
+      for (let k = 0; k < p.length; k += 2) {
+        farthest = Math.max(farthest, Math.hypot(p[k] - 20, p[k + 1] - 40));
+        expect(m.veg[m.idx(p[k], p[k + 1])], `tile ${k / 2} of strike ${n}`).toBeLessThan(100);
+      }
+    }
+    expect(farthest).toBeGreaterThan(10); // some of them did run farther than their number of tiles
+  });
+
   it('people die only in towns it passes through', () => {
     const run = (dx: number) => {
       const sim = makeSim('twist-town', 64, (c) => { c.settings.startEra = 4; }), m = sim.w.map, s = [...sim.w.settlements.values()].filter((o) => o.mode === 'cohort').sort((a, b) => b.pop - a.pop)[0];

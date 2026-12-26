@@ -20,3 +20,8 @@ mountains, the animals' size and the smoke are pictures only: the state hash did
    and horrors all 0), and floods, tornadoes and storms among the natural disasters.
 
 Known before the runs: on six probe worlds of 200 years at 128 tiles floods and earthquakes came about equally often (200 and 205).
+
+**Second start (2026-12-26).** The first start of rule 1 was stopped at about year 500 and its unfinished logs were not kept: the final code review
+found that a tornado broke nothing on the end of a long diagonal path (11.5 % of 1,830 measured paths). Repaired before any result was
+known; the rules above are unchanged. State hash after the repair (`npx tsx scripts/state-hash.ts 120`):
+`91a1d54ac36c0cda / b3e69ba0df756c56 / 45a4d8f7bad987da`.
