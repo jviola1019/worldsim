@@ -25,6 +25,9 @@ export interface EventInput {
   causes?: Cause[];
 }
 
+/** Who tells a story that belongs to the whole world: every living nation, the most advanced first (its medium tells it), then the largest. */
+export const witnesses = (w: Sim['w']): number[] => [...w.civs.values()].filter((c) => c.alive).sort((a, b) => b.era - a.era || b.population - a.population || a.id - b.id).map((c) => c.id);
+
 const MAX_EVENTS = 20000;
 
 export function logEvent(sim: Sim, e: EventInput): HistoryEvent {

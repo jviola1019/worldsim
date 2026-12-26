@@ -115,6 +115,17 @@ async function run(label, ctxOpts) {
   const posts = await page.locator('article.post').count();
   const medium = posts ? await page.locator('article.post').first().getAttribute('class') : '';
   check(`${label}: news feed shows posts`, posts > 0, `${posts} posts (${medium})`);
+  // owner 2026-12-25 ("not too fast"): at the fastest speed an open feed keeps its posts while they are read, and new ones wait behind a button
+  const speedNow = page.locator('.playback button[aria-pressed=true]'), speedWas = await speedNow.getAttribute('aria-label');
+  await page.locator('.playback button').last().click();
+  const chipWorld = page.locator('aside.sheet[aria-label="News feed"] .filters button').first(), readPosts = () => page.evaluate(() => [...document.querySelectorAll('article.post .post-text')].slice(0, 5).map((e) => e.textContent).join('|'));
+  await chipWorld.click(); // the world's news, taken in now
+  await page.waitForTimeout(200);
+  const read0 = await readPosts();
+  await page.waitForTimeout(6000);
+  const read1 = await readPosts(), waiting = await page.locator('.feed-new').textContent({ timeout: 100 }).catch(() => 'none yet');
+  check(`${label}: an open feed holds still at the fastest speed`, read0.length > 0 && read0 === read1, `new posts after 6 s: ${waiting}`);
+  await page.getByLabel(speedWas, { exact: true }).click();
   // round 10: the whole sheet wears the medium, and the posts scroll as one list
   const sheetSel = 'aside.sheet[aria-label="News feed"]';
   const worn = await page.evaluate((sel) => {

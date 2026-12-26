@@ -182,7 +182,7 @@ export const FX_BY_EVENT: Record<string, FxEntry> = {
   gamma_ray_burst: none(BY_DISASTER), generated_start: none('world setup'),
   geomagnetic_storm: SOLAR_STORM, superflare: SUPERFLARE,
   god_alien: none(BY_POWER), god_culture: none(BY_POWER), god_horror: none(BY_POWER), god_nuke: none(BY_POWER), god_people: none(BY_POWER),
-  god_plague: none(BY_POWER), god_rain: none(BY_POWER), god_solar: none(BY_POWER),
+  god_plague: none(BY_POWER), god_rain: none(BY_POWER), god_climate: none(BY_POWER),
   goo_contained: fx('heal', 1.5), government_change: fx('banner', 1.5), grey_goo: fx('anomaly', 3, { area: true, radius: 3 }),
   'horror_*': fx('skull', 1.5, { then: fx('plague', 1.5) }), horror_contained: fx('heal', 1.5),
   asteroid: none(BY_DISASTER), great_eruption: none(BY_DISASTER), supervolcano: none(BY_DISASTER), impact: none(BY_DISASTER),

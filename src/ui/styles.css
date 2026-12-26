@@ -340,6 +340,8 @@ img.flag { image-rendering: pixelated; border: 1px solid rgba(0,0,0,.5); box-sha
   /* phones: one line of news, so the map stays visible (tap opens the feed) */
   .feed-strip .post { padding: 6px 10px; }
   .feed-strip .post-by, .feed-strip .post-replies, .feed-strip .post-headline, .feed-strip .tag-state, .feed-strip .tag-ai, .feed-strip .post-outlet { display: none; }
+  .feed-strip .medium-newspaper .post-headline { display: block; font-size: var(--t-sm); margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* a newspaper's news is its headline; its text only names the place */
+  .feed-strip .medium-newspaper .post-text { display: none; }
   .feed-strip .post-head { margin-bottom: 2px; }
   .feed-strip .post-text { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; font-size: var(--t-sm); }
 }
@@ -364,6 +366,8 @@ img.flag { image-rendering: pixelated; border: 1px solid rgba(0,0,0,.5); box-sha
 .frame-ticker { overflow: hidden; white-space: nowrap; background: #b81d1d; color: #fff; font-size: 13px; padding: 5px 0; }
 .frame-ticker span { display: inline-block; padding-left: 100%; }
 @media (prefers-reduced-motion: no-preference) { .frame-ticker span { animation: ticker 40s linear infinite; } }
+/* new posts wait here, over the foot of the feed, so that nothing moves while it is read */
+.feed-new { position: sticky; bottom: 0; display: block; margin: 8px 8px 0 auto; z-index: 2; }
 @keyframes ticker { to { transform: translateX(-100%); } }
 /* cave wall */
 .frame-carving { background: radial-gradient(circle at 18% 30%, rgba(176,80,40,.35) 0 7%, transparent 8%), radial-gradient(circle at 82% 70%, rgba(176,80,40,.3) 0 6%, transparent 7%), repeating-radial-gradient(circle at 50% 120%, #4b4237 0 14px, #554a3e 14px 30px); color: #f2e6d0; border-color: #2e2820; }
@@ -483,6 +487,7 @@ p, li, .footnote { line-height: 1.45; }
 .sheet[data-medium] .post-tags { color: var(--m-accent); }
 .sheet[data-medium] .post-reply { border-left-color: var(--m-line); }
 .sheet[data-medium] .btn { background: var(--m-chip); color: var(--m-chipInk); border-color: var(--m-line); }
+.sheet[aria-label="News feed"] .frame-logo { display: none; } /* its header already shows the medium's picture */
 .feed-end { height: 1px; }
 /* surface textures (kept within a few percent of the base colour, so the tested contrast holds) */
 .sheet[data-medium="carving"] { background-image: radial-gradient(circle at 20% 30%, #463a2f 0 2px, transparent 3px), radial-gradient(circle at 70% 80%, #3a3027 0 2px, transparent 3px); background-size: 38px 31px, 47px 43px; }

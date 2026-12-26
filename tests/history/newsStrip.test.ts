@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAJOR_GAP_MS, STRIP_GAP_MS, STRIP_SHOW_MS, stripAccepts } from '../../src/history/newsStrip';
+import { FEED_HOLD_MS, MAJOR_GAP_MS, STRIP_GAP_MS, STRIP_SHOW_MS, feedTakesNew, readingMs, stripAccepts, stripMs } from '../../src/history/newsStrip';
 import type { HistoryEvent } from '../../src/sim/types';
 
 const ev = (type: string, importance: number, cat: HistoryEvent['cat'] = 'politics'): HistoryEvent =>
@@ -28,6 +28,20 @@ describe('world news strip pacing (owner 2026-12-14: no constant news)', () => {
   });
   it('minor events never reach the world strip', () => {
     expect(stripAccepts(ev('war_declared', 2, 'war'), 1e9, -Infinity)).toBe(false);
+  });
+  it('a story stays as long as it takes to read, and never past the next major one (owner 2026-12-25: not too fast)', () => {
+    const words = (n: number) => Array(n).fill('word').join(' ');
+    expect(readingMs(words(3), 3200)).toBe(3200);
+    expect(readingMs(words(30), 3200)).toBe(11_000); // a second to notice it, then three words a second
+    expect(stripMs(words(5))).toBe(STRIP_SHOW_MS);
+    expect(stripMs(words(30))).toBe(11_000);
+    expect(stripMs(words(300))).toBeLessThan(MAJOR_GAP_MS);
+  });
+  it('an open feed holds still: it takes in new posts only at its top, and only once the first post can have been read', () => {
+    expect(feedTakesNew('short', FEED_HOLD_MS, 0)).toBe(true);
+    expect(feedTakesNew('short', FEED_HOLD_MS - 1, 0)).toBe(false);
+    expect(feedTakesNew('short', 1e9, 300)).toBe(false); // the reader has scrolled down
+    expect(feedTakesNew(Array(60).fill('word').join(' '), FEED_HOLD_MS, 0)).toBe(false);
   });
   it('the gap leaves the strip empty most of the time', () => {
     expect(STRIP_GAP_MS).toBeGreaterThanOrEqual(30_000);

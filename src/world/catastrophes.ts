@@ -27,7 +27,7 @@ import { triggerDisaster } from './environment';
 import { DISASTER_FX, emitFx } from '../sim/conceptFx';
 import { removePeople } from '../population/demography';
 import { flow } from '../population/ledger';
-import { logEvent } from '../history/events';
+import { logEvent, witnesses } from '../history/events';
 import { addPressure, logCatastrophe, worldEndings } from '../civilizations/endings';
 import { infect } from '../population/disease';
 import { markTileUrgent, setVeg } from '../sim/context';
@@ -109,7 +109,7 @@ export function asteroidImpact(sim: Sim, x: number, y: number, size: 'airburst' 
   e.coolingSource = 'asteroid';
   logCatastrophe(sim, size === 'major' ? 'major_impact' : 'extinction_impact', x, y);
   logEvent(sim, {
-    type: 'impact', cat: 'disaster', title: size === 'major' ? 'A great asteroid struck the world: firestorms and an impact winter followed' : 'A planet-killing asteroid struck the world',
+    type: 'impact', cat: 'disaster', civs: witnesses(w), title: size === 'major' ? 'A great asteroid struck the world: firestorms and an impact winter followed' : 'A planet-killing asteroid struck the world',
     text: `About ${Math.round(dead).toLocaleString('en-US')} died far from the impact in the first year.`,
     x, y, importance: 5, causes: [...c, { label: 'Dust and soot in the stratosphere', weight: 0.5 }],
   });
@@ -145,7 +145,7 @@ export function eruption(sim: Sim, vei: 7 | 8, at?: [number, number]): void {
   e.coolingSource = 'supervolcano';
   logCatastrophe(sim, vei === 8 ? 'supervolcano' : 'vei7', x, y);
   logEvent(sim, {
-    type: vei === 8 ? 'supervolcano' : 'great_eruption', cat: 'disaster',
+    type: vei === 8 ? 'supervolcano' : 'great_eruption', cat: 'disaster', civs: witnesses(w),
     title: vei === 8 ? 'A supervolcano erupted: ash buried the land and a volcanic winter began' : 'A colossal eruption darkened the skies: a year without a summer followed',
     x, y, importance: vei === 8 ? 5 : 4, causes: [...causes, { label: 'Sulfate aerosols in the stratosphere', weight: 0.5 }],
   });
@@ -169,7 +169,7 @@ export function solarStorm(sim: Sim, superflare: boolean): void {
   // Caribbean); only the damage needs grids, so the storm is always logged (its event draws the aurora)
   const grids = `${hit} ${hit === 1 ? 'nation' : 'nations'}`;
   logEvent(sim, {
-    type: superflare ? 'superflare' : 'geomagnetic_storm', cat: 'disaster',
+    type: superflare ? 'superflare' : 'geomagnetic_storm', cat: 'disaster', civs: witnesses(w),
     title: superflare
       ? hit ? `A solar superflare burned out power grids in ${grids} and thinned the ozone layer` : 'A solar superflare thinned the ozone layer and filled the skies with auroras'
       : hit ? `A geomagnetic storm knocked out power grids in ${grids}; auroras lit the skies far from the poles` : 'A geomagnetic storm lit the skies with auroras far from the poles',
@@ -190,7 +190,7 @@ export function gammaRayBurst(sim: Sim): void {
   logCatastrophe(sim, 'gamma_ray_burst', -1, -1);
   emitFx(sim, DISASTER_FX.gamma, Math.round(half * (left ? 0.5 : 1.5)), w.map.h >> 1, half / 2);
   logEvent(sim, {
-    type: 'gamma_ray_burst', cat: 'disaster', title: 'A gamma-ray burst from a dying star swept the world and stripped away the ozone layer',
+    type: 'gamma_ray_burst', cat: 'disaster', civs: witnesses(w), title: 'A gamma-ray burst from a dying star swept the world and stripped away the ozone layer',
     text: `About ${Math.round(dead).toLocaleString('en-US')} died of radiation.`, importance: 5,
     causes: [{ label: 'A collapsing massive star within a few thousand light years', weight: 1 }],
   });

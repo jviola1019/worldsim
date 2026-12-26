@@ -55,7 +55,7 @@ export function onlineShare(sim: Sim, civ: Civ | undefined): number {
   return pop > 0 ? online / pop : 0;
 }
 
-export function feedFrame(sim: Sim, civ: Civ | undefined): FeedFrame {
+export function feedFrame(sim: Sim, civ: Civ | undefined, upTo = Infinity): FeedFrame {
   const medium = civ ? mediumOf(civ) : worldMedium(sim);
   const capital = civ ? sim.w.settlements.get(civ.capital)?.name ?? civ.baseName : 'the world';
   const outlets: FeedFrame['outlets'] = [];
@@ -65,13 +65,13 @@ export function feedFrame(sim: Sim, civ: Civ | undefined): FeedFrame {
   }
   outlets.sort((a, b) => b.reach - a.reach);
   const lead = outlets[0]?.name;
-  // trending: recorded event topics of the last 15 years
+  // trending: recorded event topics of the last 15 years (up to event `upTo`, like the posts beside them)
   const counts = new Map<string, number>();
   const evs = sim.w.events;
   for (let k = evs.length - 1; k >= 0; k--) {
     const e = evs[k];
     if (sim.year - e.year > 15) break;
-    if (civ && !e.civs.includes(civ.id)) continue;
+    if (e.id > upTo || (civ && !e.civs.includes(civ.id))) continue;
     const t = TOPIC[e.type] ?? TOPIC[e.cat];
     if (t) counts.set(t, (counts.get(t) ?? 0) + e.importance);
   }

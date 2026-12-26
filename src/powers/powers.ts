@@ -32,7 +32,7 @@ import { createLeader, crown } from '../politics/succession';
 import { createCiv } from '../civilizations/civ';
 import { foundSettlement, destroySettlement, transferSettlement } from '../civilizations/settlement';
 import { addPeople } from '../population/demography';
-import { logEvent } from '../history/events';
+import { logEvent, witnesses } from '../history/events';
 import { nuclearStrike } from '../military/war';
 import { forceExchange } from '../military/nuclear';
 import { asteroidImpact, eruption, solarStorm, gammaRayBurst } from '../world/catastrophes';
@@ -219,6 +219,13 @@ const people = (species: SpeciesKey, label: string): PowerDef => ({
     return null;
   },
 });
+
+/** A fire sent into a town is news, once a year for each town (the fire brush strikes many times in one stroke). */
+function tellFire(sim: Sim, x: number, y: number, what: string): void {
+  const s = settlementAt(sim, x, y);
+  if (!s || sim.w.events.slice(-40).some((e) => e.year === sim.year && e.settlements[0] === s.id && e.title.startsWith(what))) return;
+  logEvent(sim, { type: 'disaster', cat: 'disaster', title: `${what} ${s.name}`, civs: [s.civId], settlements: [s.id], x: s.x, y: s.y, importance: 2, causes: [{ label: 'Divine intervention', weight: 1 }] });
+}
 
 const disaster = (kind: string, label: string, icon: string, r: number): PowerDef => ({
   id: 'dis_' + kind,
@@ -417,7 +424,7 @@ export const POWERS: PowerDef[] = [
     apply: (sim, x, y) => {
       const c = sim.w.climate;
       const cell = ((y / c.cellSize) | 0) * c.cellsX + ((x / c.cellSize) | 0);
-      for (const k of [cell, cell - 1, cell + 1, cell - c.cellsX, cell + c.cellsX]) if (k >= 0 && k < c.rain.length) c.rain[k] = 0.6;
+      for (const k of [cell, cell - 1, cell + 1, cell - c.cellsX, cell + c.cellsX]) if (k >= 0 && k < c.rain.length) { c.rain[k] = 0.6; if (c.dry) c.dry[k] = 0; }
       sim.w.map.forRadius(x, y, 8, (i) => extinguish(sim, i));
       logEvent(sim, { type: 'god_rain', cat: 'god', title: 'Rains came at a divine command', x, y, importance: 1 });
       return null;
@@ -739,6 +746,7 @@ export const POWERS: PowerDef[] = [
     id: 'dis_lightning', cat: 'disaster', label: 'Lightning', icon: 'ico.lightning', kind: 'tap', destructive: true, desc: 'Strike with lightning; dry land may catch fire.',
     apply: (sim, x, y) => {
       ignite(sim, sim.w.map.idx(x, y), 220);
+      tellFire(sim, x, y, 'Lightning set fire to');
       return null;
     },
   },
@@ -746,6 +754,7 @@ export const POWERS: PowerDef[] = [
     id: 'dis_fire', cat: 'disaster', label: 'Fire', icon: 'ico.fire', kind: 'brush', destructive: true, desc: 'Set the land ablaze.',
     apply: (sim, x, y, r) => {
       sim.w.map.forRadius(x, y, Math.max(0.5, r * 0.5), (i) => ignite(sim, i, 200));
+      tellFire(sim, x, y, 'A fire broke out in');
       return null;
     },
   },
@@ -851,14 +860,7 @@ export const POWERS: PowerDef[] = [
   {
     id: 'emp', cat: 'future', label: 'Solar storm', icon: 'ico.solar_flare', kind: 'tap', destructive: true, desc: 'A geomagnetic storm knocks out power grids and electronics worldwide for a while.',
     apply: (sim) => {
-      let hit = 0;
-      for (const c of sim.w.civs.values()) if (c.alive && c.caps.electrification > 0) {
-        c.stock[Good.ENERGY] = 0;
-        c.stock[Good.ELECTRONICS] *= 0.5;
-        c.crisis = Math.max(c.crisis, 1);
-        hit++;
-      }
-      logEvent(sim, { type: 'god_solar', cat: 'god', title: `A solar storm crippled power grids in ${hit} nations`, importance: 3 });
+      solarStorm(sim, false);
       return null;
     },
   },
@@ -881,6 +883,7 @@ export const POWERS: PowerDef[] = [
     apply: (sim) => {
       sim.w.climate.anomaly += 1;
       sim.w.climate.co2 *= 1.25;
+      logEvent(sim, { type: 'god_climate', cat: 'god', title: 'The whole world grew 1 °C warmer', civs: witnesses(sim.w), importance: 3 });
       return null;
     },
   },
@@ -889,6 +892,7 @@ export const POWERS: PowerDef[] = [
     apply: (sim) => {
       sim.w.climate.anomaly -= 1;
       sim.w.climate.co2 = Math.max(sim.w.climate.baseCo2, sim.w.climate.co2 * 0.8);
+      logEvent(sim, { type: 'god_climate', cat: 'god', title: 'The whole world grew 1 °C cooler', civs: witnesses(sim.w), importance: 3 });
       return null;
     },
   },

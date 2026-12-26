@@ -1103,6 +1103,8 @@ export interface ClimateState {
   cellsY: number;
   /** Regional precipitation anomaly per climate cell (-1..1). */
   rain: number[];
+  /** Months a god's drought still holds each cell (absent = none). */
+  dry?: number[];
   /** Regional temperature anomaly per cell (deg C). */
   heat: number[];
   /** Global cooling from volcanic/impact/nuclear aerosols (deg C, decays). */

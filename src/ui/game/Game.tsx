@@ -26,7 +26,7 @@ import { OverlayPanel } from '../panels/OverlayPanel';
 import { CivListPanel } from '../panels/CivListPanel';
 import { FeedPanel, PostCard } from '../panels/FeedPanel';
 import { postFor, type FeedPost } from '../../history/feed';
-import { STRIP_SHOW_MS, stripAccepts } from '../../history/newsStrip';
+import { stripAccepts, stripMs } from '../../history/newsStrip';
 import type { HistoryEvent } from '../../sim/types';
 import { TILE } from '../../rendering/camera';
 import { within } from '../../rendering/overrides';
@@ -36,7 +36,7 @@ import { scenarioObjectives } from '../../scenarios/scenarios';
 import { savePrefs } from '../screens/SettingsScreen';
 import { BUDGET_MS, QualityGuard, deviceClass, shouldTick } from '../../rendering/quality';
 import { placedLine, showsPersonPicker } from './founders';
-import { TOAST_MS, pushToast, type Toast } from './toasts';
+import { pushToast, toastMs, type Toast } from './toasts';
 import type { Placing } from '../../population/bands';
 import { brushRingFor, handFor, hoverHand, PRESS_SECONDS } from '../../rendering/handPose';
 import { playGrab } from './grab';
@@ -85,7 +85,7 @@ export function Game({ sim, prefs, exit, replaceSim }: { sim: Simulation; prefs:
 
   const toast = (text: string, warn = false) => {
     setToasts((t) => pushToast(t, text, warn, performance.now()));
-    setTimeout(() => setToasts((t) => t.filter((x) => x.until > performance.now())), TOAST_MS + 50);
+    setTimeout(() => setToasts((t) => t.filter((x) => x.until > performance.now())), toastMs(text) + 50);
   };
 
   // renderer + loop + input
@@ -153,11 +153,14 @@ export function Game({ sim, prefs, exit, replaceSim }: { sim: Simulation; prefs:
       if (!p) return;
       const [tx, ty] = r.cam.screenToTile(sx, sy);
       const civSel = st.selection?.kind === 'civ' ? st.selection.id : st.selection?.kind === 'settlement' ? sim.w.settlements.get(st.selection.id)?.civId ?? 0 : 0;
-      const person = showsPersonPicker(st.tool) ? st.placing : undefined, before = sim.w.ids.person ?? 0;
+      const person = showsPersonPicker(st.tool) ? st.placing : undefined, before = sim.w.ids.person ?? 0, lastEvent = sim.w.ids.event;
       const msg = applyPower(sim, p.id, tx, ty, p.kind === 'brush' ? st.brushSize : 1, { selectedCiv: civSel, person });
       if (msg) toast(msg, true);
       else sound.play(p.destructive ? 'boom' : 'power');
       if (person && !msg) setPlaced(placedLine(sim, before));
+      // what the power did, in the words of the event it caused (the strip is hidden while a power is in hand)
+      const told = person ? undefined : sim.w.events.filter((e) => e.id > lastEvent).sort((a, b) => b.importance - a.importance)[0];
+      if (told) toast(told.title);
     };
     const input = new InputHandler(canvas, r.cam, {
       toolKind: () => {
@@ -316,7 +319,7 @@ export function Game({ sim, prefs, exit, replaceSim }: { sim: Simulation; prefs:
   // ticker auto-hide
   useEffect(() => {
     if (!ticker) return;
-    const t = setTimeout(() => setTicker(null), STRIP_SHOW_MS);
+    const t = setTimeout(() => setTicker(null), stripMs(`${ticker.headline ?? ''} ${ticker.text}`));
     return () => clearTimeout(t);
   }, [ticker]);
 

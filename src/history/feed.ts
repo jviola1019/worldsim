@@ -65,7 +65,7 @@ export function seriesAt(store: SeriesStore | undefined, key: string, year: numb
   return vs[best] ?? 0;
 }
 
-const lcFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+const lcFirst = (s: string) => (/^[A-Z][A-Z]/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1)); // 'AI regulation' keeps its capitals
 const clean = (s: string) => s.replace(/[.!]+$/, '');
 const SMALL = new Set(['a', 'an', 'and', 'as', 'at', 'by', 'for', 'from', 'in', 'into', 'of', 'on', 'or', 'the', 'to', 'with']);
 const titleCase = (s: string) => s.split(' ').map((w, k) => (k > 0 && SMALL.has(w.toLowerCase()) ? w.toLowerCase() : w.charAt(0).toUpperCase() + w.slice(1))).join(' ');
@@ -236,21 +236,29 @@ const NOISY = new Set(['battle', 'siege', 'deposit_exhausted', 'construction', '
 
 export function isPostable(ev: HistoryEvent, civId: number): boolean {
   if (civId) return ev.civs.includes(civId) && (CONDITION_EVENTS.has(ev.type) || ev.importance >= (NOISY.has(ev.type) ? 3 : 2));
-  return ev.civs.length > 0 && ev.importance >= 3;
+  return ev.civs.length > 0 && ev.importance >= (ev.cat === 'disaster' ? 2 : 3); // disasters are rare, so even a small one is told
 }
 
 /**
- * The newest `limit` posts (newest first) for one nation, or for the whole world when civId is 0.
+ * The newest `limit` posts (newest first) for one nation, or for the whole world when civId is 0; `upTo`: only events up to this id.
  */
-export function buildFeed(sim: Sim, civId: number, limit = 30): FeedPost[] {
+export function buildFeed(sim: Sim, civId: number, limit = 30, upTo = Infinity): FeedPost[] {
   const out: FeedPost[] = [];
   const evs = sim.w.events;
   for (let k = evs.length - 1; k >= 0 && out.length < limit; k--) {
     const ev = evs[k];
-    if (!isPostable(ev, civId)) continue;
+    if (ev.id > upTo || !isPostable(ev, civId)) continue;
     out.push(postFor(sim, ev, civId));
   }
   return out;
+}
+
+/** How many posts a feed that stops at event `upTo` does not show yet. */
+export function newPosts(sim: Sim, civId: number, upTo: number): number {
+  let n = 0;
+  const evs = sim.w.events;
+  for (let k = evs.length - 1; k >= 0 && evs[k].id > upTo; k--) if (isPostable(evs[k], civId)) n++;
+  return n;
 }
 
 /** The post (with its voices) for one event, as told by `civId` (or the event's own teller). */

@@ -133,11 +133,13 @@ export function drainFloods(sim: Sim): void;                                    
 
 Owner: "make sure all the disasters actually complete something (damages, etc.) ... Make sure posting and news is available and not too fast."
 
-**Files:** `environment.ts`, `catastrophes.ts`, `media/media.ts`, the news strip and feed in `src/ui/`; tests `tests/world/disasterHarm.test.ts`, `tests/media/disasterNews.test.ts`; measuring with `scripts/feed-rate.ts`.
+**Files:** `environment.ts`, `catastrophes.ts`, `media/media.ts`, the news strip and feed in `src/ui/`; tests `tests/world/disasterHarm.test.ts`, `tests/history/newsStrip.test.ts`, `tests/media/feed.test.ts`; measuring with `scripts/feed-rate.ts`.
 
-- [ ] Failing tests: each of the disaster powers and natural catastrophes, cast on or beside a town, changes the world against a twin without it (people, buildings, trees, food, power, health: the harm that fits the disaster) and says so in an event with its toll; a disaster that kills or destroys in a nation with a press is followed by a post about it.
-- [ ] Measure how fast news items and posts replace each other at each game speed; no item is replaced before it can be read (at least 3 words a second plus one second; the newest disaster is never dropped).
-- [ ] Implement what is missing, pictures of the feed and the strip on a phone, commit.
+- [x] Failing tests: each of the disaster powers and natural catastrophes, cast on or beside a town, changes the world against a twin without it (people, buildings, trees, food, power, health: the harm that fits the disaster) and says so in an event with its toll; a disaster that kills or destroys in a nation with a press is followed by a post about it.
+- [x] Measure how fast news items and posts replace each other at each game speed; no item is replaced before it can be read (at least 3 words a second plus one second; the newest disaster is never dropped).
+- [x] Implement what is missing, pictures of the feed and the strip on a phone, commit.
+
+Built: every disaster is told with its toll (`(189 dead, 3 buildings lost)`), the natural ones too; a drought sent by a god holds for 18 months; floods and tsunamis break buildings; blizzards kill less (0.03, was 0.08); world-wide catastrophes are told by every nation, the most advanced first. A message and the strip stay as long as they take to read; an open feed takes in new posts only at its top and every 10 s at most, otherwise they wait behind a button. The owner asked whether the feed still fits its age: it does (eight looks), and each medium now has its own pixel icon.
 
 ### Task 7: Drought shows while it lasts, and small sprite repairs
 
@@ -166,8 +168,8 @@ Owner: "make sure all the disasters actually complete something (damages, etc.) 
 
 ### Task 10: Proof, documents, gate
 
-- [x] Grow three worlds again from the first tribes (`grow:unfold-1..3`) and one start world per era; the eras in order, the last one reached; list natural disasters per 1,000 years: every kind at least once.
-- [x] `scripts/events-audit.ts empty` and `era10`, `scripts/preset-audit.ts`, balance runs at eras 1 and 7 against 0.6.0; record results, good or bad.
-- [x] Full gate: `tsc`, unit suite, build, e2e and a11y in Chromium and WebKit, `gl-diff`, viewports, frame times with a hurricane at medium zoom (at most 1 ms above today's).
-- [x] VALIDATION, STATUS, CLAUDE.md, OWNER-REQUESTS, STYLE-BIBLE (painters), GUIDE facts, one contact sheet for disasters and one for the late eras.
-- [x] Show the owner; ask before anything goes live.
+- [ ] Grow three worlds again from the first tribes (`grow:unfold-1..3`) and one start world per era; the eras in order, the last one reached; list natural disasters per 1,000 years: every kind at least once.
+- [ ] `scripts/events-audit.ts empty` and `era10`, `scripts/preset-audit.ts`, balance runs at eras 1 and 7 against 0.6.0; record results, good or bad.
+- [ ] Full gate: `tsc`, unit suite, build, e2e and a11y in Chromium and WebKit, `gl-diff`, viewports, frame times with a hurricane at medium zoom (at most 1 ms above today's).
+- [ ] VALIDATION, STATUS, CLAUDE.md, OWNER-REQUESTS, STYLE-BIBLE (painters), GUIDE facts, one contact sheet for disasters and one for the late eras.
+- [ ] Show the owner; ask before anything goes live.

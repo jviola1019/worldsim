@@ -5,6 +5,8 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { MEDIUM_THEME, MEDIUM_TOKENS } from '../../src/ui/mediumTheme';
+import { newsIcon } from '../../src/ui/shared';
+import { ALL_SPRITES } from '../../src/rendering/art';
 
 const lum = (hex: string) => {
   const n = parseInt(hex.slice(1), 16);
@@ -34,6 +36,12 @@ describe('medium themes', () => {
       expect(ratio(t.focus, t.card), 'focus/card').toBeGreaterThanOrEqual(3);
     });
   }
+
+  it('each medium has a picture of its own (no newspaper on the cave wall)', () => {
+    const ids = MEDIUMS.map(newsIcon);
+    expect(new Set(ids).size).toBe(MEDIUMS.length);
+    for (const id of ids) expect(ALL_SPRITES[id], id).toBeTruthy();
+  });
 
   it('the CSS tokens equal the table', () => {
     const css = readFileSync('src/ui/styles.css', 'utf8');

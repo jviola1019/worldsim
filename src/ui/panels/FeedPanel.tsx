@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Simulation } from '../../sim/simulation';
 import type { Medium } from '../../sim/types';
-import { buildFeed, type FeedPost } from '../../history/feed';
+import { buildFeed, newPosts, type FeedPost } from '../../history/feed';
 import { feedFrame } from '../../history/feedFrame';
-import { Icon, Flag } from '../shared';
+import { feedTakesNew } from '../../history/newsStrip';
+import { Icon, Flag, newsIcon } from '../shared';
 
 const MEDIUM_LABEL: Record<Medium, string> = {
   carving: 'Carved in stone', tablet: 'Clay tablet', scroll: 'Scroll', broadsheet: 'Printed broadsheet',
@@ -52,26 +53,36 @@ export function PostCard({ post, sim, focus }: { post: FeedPost; sim: Simulation
   );
 }
 
-/** A paged list of posts for one nation (civId) or the world (0). */
 /** Round 10: the medium a feed is told in (the whole panel takes on its look). */
 export const feedMedium = (sim: Simulation, civId: number): Medium => feedFrame(sim, civId ? sim.w.civs.get(civId) : undefined).medium;
 
+/** A paged list of posts for one nation (civId) or the world (0). It holds still while it is read: new posts wait behind a button, or come in at the top (newsStrip.ts). */
 export function PostList({ sim, civId, focus }: { sim: Simulation; civId: number; focus: (x: number, y: number) => void }) {
   const [limit, setLimit] = useState(20);
   // round 10: older posts load by themselves when the end of the list scrolls into view (the button stays)
   const sentinel = useRef<HTMLDivElement>(null);
-  useEffect(() => setLimit(20), [civId]);
+  const wrap = useRef<HTMLDivElement>(null);
+  const [held, setHeld] = useState({ upTo: sim.w.ids.event, at: performance.now() });
+  const takeNew = () => setHeld({ upTo: sim.w.ids.event, at: performance.now() });
+  useEffect(() => { setLimit(20); takeNew(); }, [sim, civId]);
   // one extra post tells whether older ones exist (so 'Older posts' never shows when there are none)
-  const all = useMemo(() => buildFeed(sim, civId, limit + 1), [sim.w.events.length, civId, limit]);
+  const all = useMemo(() => buildFeed(sim, civId, limit + 1, held.upTo), [sim, held, civId, limit]);
   const hasMore = all.length > limit;
   const posts = hasMore ? all.slice(0, limit) : all;
-  const frame = useMemo(() => feedFrame(sim, civId ? sim.w.civs.get(civId) : undefined), [sim.w.events.length, civId]);
+  const frame = useMemo(() => feedFrame(sim, civId ? sim.w.civs.get(civId) : undefined, held.upTo), [sim.w.events.length, held, civId]);
+  const waiting = newPosts(sim, civId, held.upTo);
+  const scroller = () => wrap.current?.closest<HTMLElement>('.sheet-body');
+  useEffect(() => { // the panel is drawn again a few times a second while the world runs
+    if (waiting && feedTakesNew(posts[0] ? `${posts[0].headline ?? ''} ${posts[0].text}` : '', performance.now() - held.at, scroller()?.scrollTop ?? 0)) takeNew();
+  });
   const m = frame.medium;
   const app = m === 'social' || m === 'holo';
+  const ticker = posts.slice(0, 6).map((p) => p.headline ?? p.text).join('  •  ');
   return (
+    <div ref={wrap}>
     <section class={`feed-frame frame-${m}`} data-medium={m} aria-label={frame.title}>
       <header class="frame-head">
-        <div class="frame-logo" aria-hidden="true">{FRAME_GLYPH[m]}</div>
+        <div class="frame-logo" aria-hidden="true"><Icon id={newsIcon(m)} size={24} /></div>
         <div class="frame-titles">
           <div class="frame-title">{frame.title}</div>
           <div class="frame-sub">{frame.subtitle}</div>
@@ -111,9 +122,15 @@ export function PostList({ sim, civId, focus }: { sim: Simulation; civId: number
         )}
       </div>
       {m === 'broadcast' && posts.length > 0 && (
-        <div class="frame-ticker" aria-hidden="true"><span>{posts.slice(0, 6).map((p) => p.headline ?? p.text).join('  •  ')}</span></div>
+        <div class="frame-ticker" aria-hidden="true"><span style={{ animationDuration: `${Math.max(40, ticker.split(' ').length / 2)}s` }}>{ticker}</span></div>
       )}
     </section>
+    {waiting > 0 && (
+      <button class="btn small feed-new" onClick={() => { takeNew(); const s = scroller(); if (s) { s.scrollTop = 0; s.focus(); } }}>
+        {waiting > 99 ? '99+' : waiting} new post{waiting === 1 ? '' : 's'}
+      </button>
+    )}
+    </div>
   );
 }
 
@@ -129,9 +146,6 @@ function MoreWhenSeen({ target, more }: { target: { current: HTMLDivElement | nu
   return null;
 }
 
-const FRAME_GLYPH: Record<Medium, string> = {
-  carving: '✺', tablet: '▤', scroll: '✒', broadsheet: '▦', newspaper: '¶', broadcast: '◎', social: '◉', holo: '◈',
-};
 const EMPTY: Record<Medium, string> = {
   carving: 'The cave wall is still bare.', tablet: 'No tablets have been pressed yet.', scroll: 'The scribes have nothing to record yet.',
   broadsheet: 'The presses are quiet.', newspaper: 'Nothing fit to print yet.', broadcast: 'Dead air. Stay tuned.', social: 'Your feed is empty. Follow some people!', holo: 'No signals in the lattice.',
@@ -146,7 +160,7 @@ export function FeedPanel({ sim, close, focus, selectedCiv }: { sim: Simulation;
   return (
     <aside class="sheet" aria-label="News feed" data-medium={medium}>
       <div class="sheet-head">
-        <Icon id="ico.newspaper" size={28} />
+        <Icon id={newsIcon(medium)} size={32} />
         <h2>{civId ? `News of ${sim.w.civs.get(civId)?.name ?? 'a nation'}` : 'World news'}</h2>
         <button class="icon-btn" aria-label="Close" onClick={close}><Icon id="ico.close" size={24} /></button>
       </div>

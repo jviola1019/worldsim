@@ -26,15 +26,16 @@ import { emitFx, disasterFx } from '../sim/conceptFx';
 import { BALANCE } from '../config/balance';
 import { clamp, clamp01, DX4, DY4 } from '../core/math';
 import { T, isWaterTerrain } from './terrain';
-import { HAZARD } from './tilemap';
+import { BLDF, HAZARD } from './tilemap';
 import { floodSite, floodTiles, waveTiles } from './floods';
 import { isTornadoSite, tornadoPath } from './tornado';
 import { B } from '../civilizations/buildingTypes';
+import { BUILDINGS, isPlaceholder } from '../civilizations/buildings';
 import { removeBuilding } from '../civilizations/urban';
 import { disasterMult, REBUILD_YEARS } from '../civilizations/condition';
 import { territoryTiles } from '../civilizations/territory';
 import { removePeople } from '../population/demography';
-import { logEvent } from '../history/events';
+import { logEvent, witnesses } from '../history/events';
 import type { Cause, EndingType, Settlement } from '../sim/types';
 import { addPressure } from '../civilizations/endings';
 
@@ -139,6 +140,7 @@ export function climateMonthly(sim: Sim): void {
     // spatially correlated noise: blend own noise with a neighbour's previous state
     const nb = c.rain[(k + 1) % c.rain.length];
     c.rain[k] = clamp(c.rain[k] * 0.9 + nb * 0.03 + rng.normal() * vol * 0.45, -1, 1);
+    if (c.dry?.[k]) { c.dry[k]--; c.rain[k] = Math.min(c.rain[k], -0.8); } // a god's drought holds until it is over or rain is sent
     c.heat[k] = clamp(c.heat[k] * 0.92 + rng.normal() * 0.35, -4, 4);
   }
   c.aerosol = Math.max(0, c.aerosol * 0.95 - 0.002);
@@ -200,7 +202,7 @@ function settlementsNear(sim: Sim, x: number, y: number, r: number): Settlement[
 }
 
 const DISASTER_NAMES: Record<string, string> = {
-  earthquake: 'An earthquake', volcano: 'A volcanic eruption', flood: 'A great flood', storm: 'A storm', tornado: 'A tornado', meteor: 'A meteor strike',
+  earthquake: 'An earthquake', volcano: 'A volcanic eruption', flood: 'A great flood', storm: 'A storm', tornado: 'A tornado', meteor: 'A meteor',
   tsunami: 'A tsunami', airburst: 'A meteor airburst', drought: 'A drought', blizzard: 'A blizzard', lightning: 'Lightning', fire: 'A fire', plague: 'A plague',
 };
 
@@ -213,22 +215,18 @@ export function triggerDisaster(sim: Sim, kind: string, x: number, y: number, r:
   const m = w.map;
   const rng = sim.rng;
   let deaths = 0;
-  let destroyed = 0;
-  // buildings standing before the strike (tile -> type, settlement): the cities that lose one get a rebuild window
-  const standing = new Map<number, [number, number]>();
+  // buildings standing before the strike (tile -> type, settlement, whether it counts as a lost building: not a field, a ruin or a second tile): the cities that lose one get a rebuild window
+  const standing = new Map<number, [number, number, boolean]>();
   const path = kind === 'tornado' ? tornadoPath(sim, x, y, r) : undefined;
   const tiles = kind === 'flood' ? floodTiles(m, x, y, r) : kind === 'tsunami' ? waveTiles(m, x, y, r) : path && new Set(path); // the only tiles struck (the picture follows them)
-  m.forRadius(x, y, r, (i) => { if (m.bld[i] && m.settle[i]) standing.set(i, [m.bld[i], m.settle[i]]); });
+  m.forRadius(x, y, r, (i) => { if (m.bld[i] && m.settle[i]) standing.set(i, [m.bld[i], m.settle[i], !(m.bldFlags[i] & BLDF.PART) && !isPlaceholder(m.bld[i]) && BUILDINGS[m.bld[i]]?.category !== 'food']); });
   const severity = (kind === 'meteor' || kind === 'airburst' ? 1 : kind === 'volcano' ? 0.8 : kind === 'earthquake' ? 0.6 : kind === 'tsunami' ? 0.7 : 0.4) * severityMult;
   m.forRadius(x, y, r, (i, tx, ty, d2) => {
     const close = 1 - Math.sqrt(d2) / (r + 0.01);
     switch (kind) {
       case 'earthquake':
         m.hazard[i] |= HAZARD.QUAKE;
-        if (m.bld[i] && rng.chance(0.25 * close * disasterMult(m, i))) {
-          removeBuilding(sim, i, true);
-          destroyed++;
-        }
+        if (m.bld[i] && rng.chance(0.25 * close * disasterMult(m, i))) removeBuilding(sim, i, true);
         break;
       case 'volcano':
         if (d2 < 2) m.terrain[i] = T.VOLCANIC;
@@ -236,35 +234,23 @@ export function triggerDisaster(sim: Sim, kind: string, x: number, y: number, r:
           setVeg(sim, i, Math.round(m.veg[i] * 0.2));
           m.fert[i] = Math.min(255, m.fert[i] + 15); // ash enriches soils later
           if (rng.chance(0.4 * close)) ignite(sim, i, 220);
-          if (m.bld[i] && rng.chance(0.5 * close * disasterMult(m, i))) {
-            removeBuilding(sim, i, true);
-            destroyed++;
-          }
+          if (m.bld[i] && rng.chance(0.5 * close * disasterMult(m, i))) removeBuilding(sim, i, true);
         }
         break;
       case 'flood':
       case 'tsunami':
-        if (tiles!.has(i) && m.bld[i] && rng.chance(0.18 * close * disasterMult(m, i))) {
-          removeBuilding(sim, i, true);
-          destroyed++;
-        }
+        if (tiles!.has(i) && m.bld[i] && rng.chance((kind === 'tsunami' ? 0.5 : 0.25) * disasterMult(m, i))) removeBuilding(sim, i, true);
         break;
       case 'storm':
         if (m.isLand(i)) {
           setVeg(sim, i, Math.round(m.veg[i] * 0.85));
-          if (m.bld[i] && rng.chance(0.08 * close * disasterMult(m, i))) {
-            removeBuilding(sim, i, true);
-            destroyed++;
-          }
+          if (m.bld[i] && rng.chance(0.08 * close * disasterMult(m, i))) removeBuilding(sim, i, true);
         }
         break;
       case 'tornado':
         if (!tiles!.has(i)) break;
         setVeg(sim, i, Math.round(m.veg[i] * 0.6));
-        if (m.bld[i] && rng.chance(0.35 * disasterMult(m, i))) {
-          removeBuilding(sim, i, true);
-          destroyed++;
-        }
+        if (m.bld[i] && rng.chance(0.35 * disasterMult(m, i))) removeBuilding(sim, i, true);
         break;
       case 'airburst':
         // task 8 part C: a meteoroid that explodes 5-10 km up (Tunguska, 1908) leaves no crater. Its blast flattens the
@@ -273,10 +259,7 @@ export function triggerDisaster(sim: Sim, kind: string, x: number, y: number, r:
         if (m.isLand(i)) {
           setVeg(sim, i, Math.round(m.veg[i] * 0.3));
           if (d2 === 0) ignite(sim, i, 200);
-          if (m.bld[i] && rng.chance(0.4 * close * disasterMult(m, i))) {
-            removeBuilding(sim, i, true);
-            destroyed++;
-          }
+          if (m.bld[i] && rng.chance(0.4 * close * disasterMult(m, i))) removeBuilding(sim, i, true);
         }
         break;
       case 'meteor':
@@ -305,13 +288,19 @@ export function triggerDisaster(sim: Sim, kind: string, x: number, y: number, r:
     for (let k = 0; k < c.rain.length; k++) {
       const cx = k % c.cellsX;
       const cy = (k / c.cellsX) | 0;
-      if (Math.abs(cx - (cell % c.cellsX)) <= 1 && Math.abs(cy - ((cell / c.cellsX) | 0)) <= 1) c.rain[k] = -0.9;
+      if (Math.abs(cx - (cell % c.cellsX)) <= 1 && Math.abs(cy - ((cell / c.cellsX) | 0)) <= 1) {
+        c.rain[k] = -0.9;
+        (c.dry ??= new Array(c.rain.length).fill(0))[k] = BALANCE.droughtMonths;
+      }
     }
   }
   if (kind === 'meteor' && r >= 4) w.climate.aerosol += 0.3;
   if (kind === 'volcano') w.climate.aerosol += 0.05;
-  for (const [i, [type, sid]] of standing) {
-    const st = m.bld[i] !== type ? w.settlements.get(sid) : undefined;
+  let lost = 0;
+  for (const [i, [type, sid, own]] of standing) {
+    if (m.bld[i] === type) continue;
+    if (own) lost++;
+    const st = w.settlements.get(sid);
     if (st) st.rebuildUntil = sim.year + REBUILD_YEARS;
   }
   let hit = settlementsNear(sim, x, y, r);
@@ -324,7 +313,7 @@ export function triggerDisaster(sim: Sim, kind: string, x: number, y: number, r:
   if (tiles) hit = hit.filter((s) => struck(s) > 0);
   for (const s of hit) {
     if (kind === 'drought' || kind === 'fire' || kind === 'lightning') continue;
-    const share = struck(s) * severity * (kind === 'storm' ? 0.02 : kind === 'flood' || kind === 'tornado' ? 0.03 : 0.08);
+    const share = struck(s) * severity * (kind === 'storm' ? 0.02 : kind === 'flood' || kind === 'tornado' || kind === 'blizzard' ? 0.03 : 0.08);
     const dead = removePeople(sim, s, s.pop * Math.min(1, share), kind);
     flow(sim, s, 'disaster', dead);
     addPressure(sim, s.civId, pressure, dead, `${DISASTER_NAMES[kind] ?? 'A disaster'} near ${s.name}`);
@@ -332,18 +321,18 @@ export function triggerDisaster(sim: Sim, kind: string, x: number, y: number, r:
     s.unrest = clamp01(s.unrest + share * 2);
   }
   emitFx(sim, disasterFx(sim, kind, x, y, r, severityMult), x, y, path ? 1 : r, { tiles, path: path?.flatMap((i) => [m.xOf(i), m.yOf(i)]) });
-  if (deaths > 10 || destroyed > 2 || !natural || kind === 'volcano')
-    logEvent(sim, {
-      type: 'disaster',
-      cat: 'disaster',
-      title: `${DISASTER_NAMES[kind] ?? 'A disaster'} ${hit.length ? `struck ${hit.map((s) => s.name).slice(0, 2).join(' and ')}` : `${kind === 'earthquake' ? 'shook' : 'struck'} uninhabited land`}${deaths >= 1 ? ` (${Math.round(deaths).toLocaleString('en-US')} dead)` : ''}`,
-      civs: [...new Set(hit.map((s) => s.civId))],
-      settlements: hit.map((s) => s.id),
-      x,
-      y,
-      importance: deaths > 5000 ? 4 : deaths > 100 || destroyed > 5 ? 3 : 2,
-      causes: causes ?? (natural ? undefined : [{ label: 'Divine intervention', weight: 1 }]),
-    });
+  const toll = [deaths >= 1 ? `${Math.round(deaths).toLocaleString('en-US')} dead` : '', lost ? `${lost} building${lost === 1 ? '' : 's'} lost` : ''].filter(Boolean).join(', ');
+  logEvent(sim, {
+    type: 'disaster',
+    cat: 'disaster',
+    title: `${DISASTER_NAMES[kind] ?? 'A disaster'} ${hit.length ? `struck ${hit.map((s) => s.name).slice(0, 2).join(' and ')}` : `${kind === 'earthquake' ? 'shook' : 'struck'} uninhabited land`}${kind === 'drought' && hit.length ? ': the harvests are failing' : ''}${toll && ` (${toll})`}`,
+    civs: [...new Set(hit.map((s) => s.civId))],
+    settlements: hit.map((s) => s.id),
+    x,
+    y,
+    importance: deaths > 5000 ? 4 : deaths > 100 || lost > 5 ? 3 : 2,
+    causes: causes ?? (natural ? undefined : [{ label: 'Divine intervention', weight: 1 }]),
+  });
 }
 
 /** Yearly global climate, sea level and pollution dynamics. */
@@ -381,7 +370,7 @@ export function climateYearly(sim: Sim): void {
       c.co2 += fb;
       if (w.milestones['climate_tipping'] === undefined) {
         w.milestones['climate_tipping'] = sim.year;
-        logEvent(sim, { type: 'climate_tipping', cat: 'disaster', title: 'The climate passed a tipping point: warming now feeds itself', importance: 5, causes: [{ label: `Global warming of ${c.anomaly.toFixed(1)}°C`, weight: 0.6 }, { label: `CO2 at ${Math.round(c.co2)} ppm`, weight: 0.4 }] });
+        logEvent(sim, { type: 'climate_tipping', cat: 'disaster', title: 'The climate passed a tipping point: warming now feeds itself', civs: witnesses(w), importance: 5, causes: [{ label: `Global warming of ${c.anomaly.toFixed(1)}°C`, weight: 0.6 }, { label: `CO2 at ${Math.round(c.co2)} ppm`, weight: 0.4 }] });
       }
     }
     // thermal expansion + ice melt (stylized, slow)

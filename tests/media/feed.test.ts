@@ -4,7 +4,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { makeSim } from '../helpers';
-import { buildFeed, postFor, seriesAt } from '../../src/history/feed';
+import { buildFeed, newPosts, postFor, seriesAt } from '../../src/history/feed';
 
 describe('era-medium feed', () => {
   const sim = makeSim('feed-test', 96, (c) => { c.settings.startEra = 11; });
@@ -25,8 +25,20 @@ describe('era-medium feed', () => {
       const ev = sim.w.events.find((e) => e.id === p.eventId)!;
       expect(ev).toBeTruthy();
       expect(p.medium).toBe(ev.medium ?? 'carving');
-      expect(ev.importance).toBeGreaterThanOrEqual(3); // the world feed shows major stories only
+      expect(ev.importance).toBeGreaterThanOrEqual(ev.cat === 'disaster' ? 2 : 3); // the world feed shows major stories and every disaster that struck someone
     }
+  });
+
+  it('a feed held at an event shows the same posts however much happens after it, and counts what waits', () => {
+    const all = buildFeed(sim, 0, 1e9), k = 7, held = all[k].eventId;
+    expect(buildFeed(sim, 0, 5, held).map((p) => p.key)).toEqual(all.slice(k, k + 5).map((p) => p.key));
+    expect(newPosts(sim, 0, held)).toBe(k);
+    expect(newPosts(sim, 0, sim.w.ids.event)).toBe(0);
+  });
+
+  it('a cause that starts with capitals keeps them', () => {
+    const told = postFor(sim, { ...sim.w.events[sim.w.events.length - 1], medium: 'holo', causes: [{ label: 'AI regulation: strict', weight: 1 }] });
+    expect(told.text).toContain('driver: AI regulation: strict');
   });
 
   it('outlets and AI authors existed in that nation in that year', () => {

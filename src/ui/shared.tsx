@@ -1,6 +1,7 @@
 import { flagUrl, type FlagSpec } from '../rendering/flag';
 import { Atlas } from '../rendering/atlas';
 import { formatNumber } from '../core/math';
+import type { Medium } from '../sim/types';
 
 let atlas: Atlas | null = null;
 export function getAtlas(): Atlas {
@@ -13,6 +14,9 @@ export function Icon({ id, size = 32, alt = '' }: { id: string; size?: number; a
   const url = a.iconUrl(a.has(id) ? id : 'ico.info', 4);
   return <img class="px" src={url} width={size} height={size} alt={alt} draggable={false} />;
 }
+
+/** The picture of a medium: the painted rock, the clay tablet, the scroll and quill, the press ... */
+export const newsIcon = (m: Medium): string => (m === 'newspaper' ? 'ico.newspaper' : `ico.news_${m}`);
 
 /** A sprite's first frames, played by CSS (four are a person's stride); still under Reduce motion. */
 export function Walker({ id, scale = 3, frames = 4 }: { id: string; scale?: number; frames?: number }) {
