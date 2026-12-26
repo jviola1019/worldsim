@@ -2,9 +2,9 @@
  "generated": "2026-12-26",
  "totals": {
   "srcFiles": 231,
-  "srcLines": 54112,
-  "testFiles": 190,
-  "testCases": 1559
+  "srcLines": 54132,
+  "testFiles": 191,
+  "testCases": 1566
  },
  "folders": [
   {
@@ -51,7 +51,7 @@
   {
    "name": "civilizations",
    "files": 11,
-   "lines": 3231,
+   "lines": 3246,
    "deps": {
     "world": 8,
     "sim": 24,
@@ -92,7 +92,7 @@
   {
    "name": "world",
    "files": 10,
-   "lines": 2644,
+   "lines": 2647,
    "deps": {
     "sim": 10,
     "core": 13,
@@ -252,7 +252,7 @@
   {
    "name": "config",
    "files": 3,
-   "lines": 792,
+   "lines": 794,
    "deps": {
     "sim": 1,
     "world": 4,
@@ -404,13 +404,13 @@
   {
    "path": "src/civilizations/urban.ts",
    "folder": "civilizations",
-   "lines": 1052,
+   "lines": 1067,
    "about": "Urban development. Each settlement runs at most one construction project at a time, chosen by utility from its measured needs (housing pressure, food deficit, material shortages, unworked deposits, energy deficit, services per capita, threats, transport links)"
   },
   {
    "path": "src/config/balance.ts",
    "folder": "config",
-   "lines": 467,
+   "lines": 469,
    "about": "Balance parameters. Every gameplay coefficient lives here (not scattered as magic numbers) so it can be tuned, tested for sensitivity and adjusted at runtime from the developer panel."
   },
   {
@@ -1676,7 +1676,7 @@
   {
    "path": "src/world/environment.ts",
    "folder": "world",
-   "lines": 424,
+   "lines": 427,
    "about": "Environment & climate."
   },
   {
@@ -1782,6 +1782,11 @@
   {
    "path": "tests/civilizations/fundedCondition.test.ts",
    "cases": 2,
+   "about": ""
+  },
+  {
+   "path": "tests/civilizations/lateTowns.test.ts",
+   "cases": 7,
    "about": ""
   },
   {
@@ -2740,6 +2745,11 @@
    "path": "scripts/harm-audit.ts",
    "lines": 49,
    "about": "What does each disaster do?"
+  },
+  {
+   "path": "scripts/homes-audit.ts",
+   "lines": 41,
+   "about": "Do the people of a grown world have homes and food?"
   },
   {
    "path": "scripts/lib/checkpoint.ts",

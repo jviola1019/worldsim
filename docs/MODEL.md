@@ -249,6 +249,11 @@ Measurements are in VALIDATION §R11 and §10; methods in [METHODS.md](METHODS.m
   - **Rates:** five natural kinds (earthquake, eruption, flood, storm, tornado), each drawn with a chance of 0.003 a month times the disaster setting; a kind without a fitting place in the world does not happen, storms are as rare as warm coasts, and eruptions come less often where volcanoes are few.
   - **A god's drought** holds its region for `droughtMonths` 18 unless rain is sent.
   - **Limit:** a flood and a tornado act at once in the simulation; only the picture takes its time. What each disaster does to one town is measured by `scripts/harm-audit.ts`.
+- **Homes and food of late towns** [S] (`civilizations/urban.ts`; ENGINE_VERSION 0.7.0). A town gives up a home for another use only when its other homes
+  hold its people (`housing − people / 1.1`). A full, crowded town builds on its ruins and, for a dense home or a vertical farm, on its outermost
+  field. The wish for a vertical farm rises with the nation's hunger, where it serves at least `verticalFarmPower` 0.2 of the electricity asked for.
+- **Rising sea** [S] (`floodCoasts` in `world/environment.ts`; ENGINE_VERSION 0.7.0): it takes the road, the rail and the claim with the land; the centre
+  tile of a town stays dry.
 - **Founders** [S] (`population/bands.ts`, `config/balance.ts`).
   - **Mechanism:** a person placed by hand joins a band or settlement whose centre is within `founderJoinRadius` 3 tiles, and otherwise founds a tribe. Human bands whose centres are within `bandMergeRadius` 2 tiles may merge once a year, and a band merges into a larger one only while it has fewer than `bandMergeSize` 10 members.
   - **Measured (Realistic rules, `docs/data/round11/founders/audit.md`):** 2 founders always die out; the close-kin rule explains the deaths of clustered groups (regional and scattered are not attributed). 10 founders grow in 17 of 20 runs only when clustered (3 of 20 regional, 2 of 20 scattered). 50 or 100 founders grow in most runs. Observer control: 20 of 20 grow.
