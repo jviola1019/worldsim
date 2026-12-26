@@ -109,23 +109,23 @@ Model folders call one another freely: a war changes the economy, and the econom
 
 | Folder | Files | Lines | What it is for |
 |---|---|---|---|
-| `rendering` | 87 | 25,910 | Everything you see on the map: chunk caches, close-up city blocks, effects, photos, and all the pixel art (as code). |
-| `ui` | 32 | 3,607 | Preact screens (title, new world, settings, load), the game frame, panels (inspector, statistics, history, feed, laws) and touch input. |
+| `rendering` | 101 | 26,912 | Everything you see on the map: chunk caches, close-up city blocks, effects, photos, and all the pixel art (as code). |
+| `ui` | 32 | 3,632 | Preact screens (title, new world, settings, load), the game frame, panels (inspector, statistics, history, feed, laws) and touch input. |
 | `civilizations` | 11 | 3,231 | Nations, settlements, the city planner (`urban.ts`), territory, values (ethos), missions, endings. |
-| `world` | 8 | 2,548 | The tile map, terrain types, world generation, climate and environment, catastrophes, pathfinding. |
-| `sim` | 11 | 2,876 | The heartbeat (`simulation.ts`), the world-state types, the yearly cycle of a nation, bootstrapping, the effects registry. |
+| `world` | 10 | 2,632 | The tile map, terrain types, world generation, climate and environment, catastrophes, pathfinding. |
+| `sim` | 11 | 2,899 | The heartbeat (`simulation.ts`), the world-state types, the yearly cycle of a nation, bootstrapping, the effects registry. |
 | `population` | 10 | 2,072 | Individuals and age cohorts, births and deaths, the population ledger, migration, nomadic bands, disease, traits. |
 | `economy` | 6 | 1,672 | Monthly production and jobs, national markets and finance, trade and roads, occupations, traffic, visitor accords. |
 | `politics` | 4 | 1,431 | Government (institutions, policies), government forms, diplomacy, leadership and succession. |
 | `military` | 3 | 1,182 | Armies and battles, weapons by era, nuclear weapons. |
-| `powers` | 4 | 1,289 | The 123 god powers, fictional horrors (god mode only), undo for terrain strokes. |
+| `powers` | 4 | 1,299 | The 124 god powers, fictional horrors (god mode only), undo for terrain strokes. |
 | `technology` | 4 | 1,056 | The tech tree (207 techs, data), research, discovery, adoption, diffusion, loss, overtaking. |
 | `culture` | 5 | 998 | Religion, culture drift, languages and names, sport leagues and world games. |
-| `history` | 7 | 928 | Events with causes, statistics series, era-medium feed, headlines, the photo album. |
+| `history` | 7 | 949 | Events with causes, statistics series, era-medium feed, headlines, the photo album. |
 | `ecology` | 2 | 908 | Animal species, herds, predators, vegetation regrowth, monsters. |
 | `core` | 5 | 570 | The seeded random generator (sfc32), noise, math helpers, a heap, time units. |
 | `persistence` | 4 | 772 | The binary save format, validation of imported files, IndexedDB slots, migrations. |
-| `config` | 3 | 777 | `balance.ts` (every tunable number in one place), `laws.ts` (world laws and starts) and `options.ts` (the choices on the New World screen). |
+| `config` | 3 | 790 | `balance.ts` (every tunable number in one place), `laws.ts` (world laws and starts) and `options.ts` (the choices on the New World screen). |
 | `media` | 2 | 406 | News outlets, polarization and misinformation, artificial intelligence. |
 | `future` | 2 | 440 | Space programmes, colonies, and existential risks (lab-made plagues, rogue AI, grey goo). |
 | `scenarios`, `security`, `workers` | 4 | 204 | Optional scenario goals, the CSP and frame check, and the world-generation Web Worker. |
@@ -385,7 +385,7 @@ flowchart LR
 
 ## 12. God powers
 
-`powers/powers.ts` defines **123 god powers** in 9 groups: terrain, nature, peoples, faith and culture, technology, politics, warfare, disasters, modern and future.
+`powers/powers.ts` defines **124 god powers** in 9 groups: terrain, nature, peoples, faith and culture, technology, politics, warfare, disasters, modern and future.
 - **Real changes:** each power changes real state (terrain, people, institutions, technology, relations) and is recorded in `interventions`, so a timeline can be replayed.
 - **Undo:** terrain strokes can be undone (`undo.ts`).
 - **Power sets** (round 10, `powers/powerSet.ts`): every world has one.

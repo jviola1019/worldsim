@@ -2,9 +2,9 @@
  "generated": "2026-12-26",
  "totals": {
   "srcFiles": 231,
-  "srcLines": 54096,
+  "srcLines": 54097,
   "testFiles": 189,
-  "testCases": 1555
+  "testCases": 1556
  },
  "folders": [
   {
@@ -92,7 +92,7 @@
   {
    "name": "world",
    "files": 10,
-   "lines": 2631,
+   "lines": 2632,
    "deps": {
     "sim": 10,
     "core": 13,
@@ -1676,7 +1676,7 @@
   {
    "path": "src/world/environment.ts",
    "folder": "world",
-   "lines": 410,
+   "lines": 411,
    "about": "Environment & climate."
   },
   {
@@ -2666,7 +2666,7 @@
   },
   {
    "path": "tests/world/tornado.test.ts",
-   "cases": 7,
+   "cases": 8,
    "about": "Round 11 disasters: a tornado strikes the tiles it passes over, and nothing else."
   },
   {
@@ -2712,6 +2712,11 @@
    "about": "How often each ending and catastrophe actually happens in natural worlds (no god powers)."
   },
   {
+   "path": "scripts/eras-audit.ts",
+   "lines": 47,
+   "about": "Does a world unfold? (disasters and late eras, 2026-12-26.) Grows a world from its first tribes until the last era, or starts one at a given era, writes down the year of each new era and counts every natural disaster by kind; optionally keeps a save of each er"
+  },
+  {
    "path": "scripts/events-audit.ts",
    "lines": 92,
    "about": "Round 10 addendum: events audit."
@@ -2725,6 +2730,11 @@
    "path": "scripts/founders-audit.ts",
    "lines": 263,
    "about": "Round 11 founders audit (task 4): does founder count and spread decide whether a Realistic world grows?"
+  },
+  {
+   "path": "scripts/harm-audit.ts",
+   "lines": 49,
+   "about": "What does each disaster do?"
   },
   {
    "path": "scripts/lib/checkpoint.ts",

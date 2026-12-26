@@ -35,7 +35,7 @@ Legend: **✓** comparable capability, of original design · **◐** partial · 
 | 15 | Map layers (F116) | ✓ | 16 overlays, including **past borders** with a year slider. |
 | 15 | Time controls (F118) | ✓ | Pause and five speeds. Simulation speed is independent of frame rate. |
 | 16 | World ages and eras (F119–F123) | ⇄ | No global "ages". Each civilization advances through its own eras; climate change is modeled. |
-| 17 | Disasters and destructive powers (F124–F131) | ✓ | 11 disaster tools, natural disasters with causal effects, and catastrophes at real-order base rates (airbursts, impacts, VEI-7/8 eruptions, geomagnetic storms, superflares, gamma-ray bursts). Nuclear arsenals with doctrine, deterrence, fallout and nuclear winter. |
+| 17 | Disasters and destructive powers (F124–F131) | ✓ | 12 disaster tools (the tornado since 0.7.0), natural disasters with causal effects that follow the land (floods along rivers, tsunamis from the sea, a tornado's path) and are told with their toll, and catastrophes at real-order base rates (airbursts, impacts, VEI-7/8 eruptions, geomagnetic storms, superflares, gamma-ray bursts). Nuclear arsenals with doctrine, deterrence, fallout and nuclear winter. |
 | 18 | Fantasy creatures (F132–F138) | ◐ | 7 optional creature types behind the fantasy toggle, plus god-mode-only horrors (zombies, ghouls, blight) that can never appear in Realistic worlds. Human-only worlds are the default. |
 | 19 | Statistics, history, favorites (F139–F145) | ✓ / ✕ | Global and per-civ charts with event markers, filterable history, causes, newspaper. **Favorites are not implemented.** |
 | 20 | World laws (F146–F152) | ✓ | 15 laws plus live tuning of the balance constants in the World laws panel. |

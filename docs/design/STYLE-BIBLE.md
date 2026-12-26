@@ -268,6 +268,20 @@ era (`Look`, `tileLook` in `eraTheme.ts`), so no two late eras look alike:
 - A test checks that no `fx.*` sprite uses a key in that list, and that the list matches the sprites.
 - Every `fx.*` sprite is hashed (sha256 of its rasterized pixels) against the base commit. A key change must not move a pixel.
 
+### Painted disasters (owner 2026-12-25)
+
+Disasters that cover land are not sprites. A painter colours each art pixel from its place, the time and the land under it
+(`src/rendering/disasters/`), so a flood ends at the hillside and an eruption is as wide as the harm it does.
+
+- **One look:** every cloud of smoke, fire, ash or dust is made of the same round puffs (`puffs.ts`): a dark outline and four flat tones,
+  lit from the upper left, as on the trees and houses. A great cloud is many puffs, so it has as much detail as a small one. Fire cools
+  through the same five steps everywhere: white heat, flame, ember, soot, ash. Puffs come and go by growing and shrinking.
+- **One rhythm:** 8 pictures a second for all of them. A disaster plays for 4 to 12 s, a bomb or an electric pulse for 2 to 3.
+- **One pixel size:** a cell is a house pixel up close and a map pixel at medium zoom; from afar it doubles until it is at least one screen pixel.
+- **Colours** come from the palette's ramps (`tests/rendering/disasterStage.test.ts` checks every colour a painter has used).
+- **Name:** a dark plate over the disaster for four seconds, or at the foot of a tall one; text on plate at least 4.5:1.
+- **Reduce motion:** one still picture, no flash. A flash comes at the moment of the strike, at most every 2 s.
+
 ## 9. Per-tier content
 
 | Tier | Zoom | What is drawn |

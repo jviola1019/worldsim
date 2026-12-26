@@ -83,7 +83,7 @@ when literacy and institutions collapse. *Stylized; the direction of the populat
 ## Environment and ecology
 
 Climate cells follow an AR(1) process for rain and temperature anomalies. CO₂ from emissions produces forcing, then warming,
-then sea-level rise. Disasters can occur naturally or be triggered by the player. Herds reproduce and graze, predators hunt, and species
+then sea-level rise. Disasters can occur naturally or be triggered by the player; how the ones of water and wind follow the land is under Round 11 mechanisms. Herds reproduce and graze, predators hunt, and species
 speciate into subspecies under isolation (rate-limited). *Mostly stylized; the CO₂ → warming direction is evidence-informed.* The CO₂ emissions term is calibrated to observed rates in round 11 (see Round 11 mechanisms).
 
 ## Future systems
@@ -240,6 +240,14 @@ Measurements are in VALIDATION §R11 and §10; methods in [METHODS.md](METHODS.m
   - **Rush:** a rushed project needs half the normal labour (`rushLabor`) and the normal materials, and the cost of haste is the faster wear. The rush trigger reads homelessness. The homelessness term is capped at 1 (the owner's "cap the pressure" decision, ruling R-C5). The capital-boom term is uncapped (R-C5).
   - **Limit, not met:** the check that rushed buildings collapse at least twice as often as unrushed ones (B1) could not be evaluated in the final audit, because the sample had no rushed collapses (era 1 n = 0 of 75; era 7 n = 0 of 1,179). Whether repair keeps up with wear is not settled (the reconciliation is open in VALIDATION §10).
   - **Starts:** developed starts begin homeless, because the bootstrap stops at a project cap, and the rush trigger reads homelessness. The cap at 1 is the owner's "cap the pressure" decision (R-C5). The famine figures at each step are in VALIDATION §10.
+- **Disasters of water and wind** [S] (`world/floods.ts`, `world/tornado.ts`, `world/environment.ts`; ENGINE_VERSION 0.7.0).
+  - **Floods:** the water fills land that is joined to the starting tile and stands at most `floodBankHeight` 0.05 above it, never hills or mountains. Natural floods start at a river in a region with rain above `floodRain` 0.2; a world without rivers has none.
+  - **Tsunamis:** from the sea only, at most `waveReach` 3 tiles inland and `waveHeight` 0.06 above the lowest shore they strike. Real waves reach a few km and a tile is about 10 km, so this is larger than life.
+  - **Tornadoes:** a path of 6 to 10 joined tiles east and towards the pole, over flat land with a yearly mean of 5 to 24 °C to begin with; the sea, hills and mountains stop it.
+  - **Deaths** follow the share of a town's own land that is under water or on the path, so a dry town loses nobody. Buildings break only on struck tiles.
+  - **Rates:** five natural kinds (earthquake, eruption, flood, storm, tornado), each drawn with a chance of 0.003 a month times the disaster setting; a kind without a fitting place in the world does not happen.
+  - **A god's drought** holds its region for `droughtMonths` 18 unless rain is sent.
+  - **Limit:** a flood and a tornado act at once in the simulation; only the picture takes its time. What each disaster does to one town is measured by `scripts/harm-audit.ts`.
 - **Founders** [S] (`population/bands.ts`, `config/balance.ts`).
   - **Mechanism:** a person placed by hand joins a band or settlement whose centre is within `founderJoinRadius` 3 tiles, and otherwise founds a tribe. Human bands whose centres are within `bandMergeRadius` 2 tiles may merge once a year, and a band merges into a larger one only while it has fewer than `bandMergeSize` 10 members.
   - **Measured (Realistic rules, `docs/data/round11/founders/audit.md`):** 2 founders always die out; the close-kin rule explains the deaths of clustered groups (regional and scattered are not attributed). 10 founders grow in 17 of 20 runs only when clustered (3 of 20 regional, 2 of 20 scattered). 50 or 100 founders grow in most runs. Observer control: 20 of 20 grow.
