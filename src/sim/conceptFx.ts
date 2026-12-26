@@ -41,9 +41,9 @@ export const DISASTER_FX: Record<string, FxSpec> = {
   drought: dis('drought', 6, 'Drought'),
   blizzard: dis('blizzard', 6, 'Blizzard'),
   gamma: dis('gamma', 5, 'Gamma-ray burst', { flash: 'white' }),
-  lightning: fx('lightning', 0.6),
-  fire: fx('fire_big', 2),
-  plague: fx('pall', 3, { area: true }),
+  lightning: fx('lightning', 0.6, { label: 'Lightning' }),
+  fire: fx('fire_big', 2, { label: 'Wildfire' }),
+  plague: fx('pall', 3, { area: true, label: 'Plague' }),
 };
 
 /** A storm this large over or beside the sea can be drawn as a hurricane. */
@@ -129,10 +129,10 @@ export const FX_BY_POWER: Record<string, FxEntry> = {
   // war
   war: fx('banner', 1.2, { then: fx('clash', 1.2) }), spawn_army: fx('banner', 1.5), inspire_troops: fx('flag', 0.6, { cap: 1 }),
   // disasters
-  dis_lightning: fx('lightning', 0.6), dis_meteor: none(BY_DISASTER), dis_earthquake: none(BY_DISASTER), dis_volcano: none(BY_DISASTER),
+  dis_lightning: fx('lightning', 0.6, { label: 'Lightning' }), dis_meteor: none(BY_DISASTER), dis_earthquake: none(BY_DISASTER), dis_volcano: none(BY_DISASTER),
   dis_flood: none(BY_DISASTER), dis_storm: none(BY_DISASTER), dis_drought: none(BY_DISASTER), dis_tsunami: none(BY_DISASTER),
-  dis_blizzard: none(BY_DISASTER), dis_fire: fx('fire', 0.6, { cap: 2 }),
-  dis_plague: fx('pall', 3, { area: true, radius: 3 }), // a natural disease, sent by a god: the pall, not a skull
+  dis_blizzard: none(BY_DISASTER), dis_fire: fx('fire', 0.6, { cap: 2, label: 'Wildfire' }),
+  dis_plague: fx('pall', 3, { area: true, radius: 3, label: 'Plague' }), // a natural disease, sent by a god: the pall, not a skull
   horror_zombie: fx('skull', 1.5, { then: fx('fire', 1.5) }),
   horror_ghoul: fx('skull', 1.5, { then: fx('smoke_dark', 1.5) }),
   horror_blight: fx('skull', 1.5, { then: fx('plague', 1.5) }),

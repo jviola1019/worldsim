@@ -207,6 +207,8 @@ function collapseSequence(f: VisualFx): void {
     spec = spec.then;
   }
   f.kind = kind;
+  f.label ??= spec.label;
+  if (spec.world) f.x = f.y = -1;
   f.t = f.dur = total;
   f.ring = ring || undefined;
   f.then = undefined;

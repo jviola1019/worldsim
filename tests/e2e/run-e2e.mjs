@@ -218,6 +218,8 @@ async function run(label, ctxOpts) {
   // let the map redraw what the quake destroyed (cached chunks repaint over a few frames), then sample the effect
   await page.waitForTimeout(700);
   const fxNow = (await page.locator('canvas.canvas:not(.gl)').getAttribute('data-fx')) ?? '';
+  const named = (await page.locator('canvas.canvas:not(.gl)').getAttribute('data-dislabel')) ?? '';
+  check(`${label}: a disaster says its name on the map`, named.split('|').includes('Earthquake'), `names "${named}"`);
   // movement is read from the renderer's hook (ring size and sprite frame of each effect drawn), not from a screen
   // clip: the world is random, so a fixed clip could miss the ring (CI #42 failed that way on the phone)
   const motionOf = async () => (await page.locator('canvas.canvas:not(.gl)').getAttribute('data-fx-motion')) ?? '';
