@@ -1,0 +1,4 @@
+engine 0.7.0, grow:unfold-2
+reached era 1 | year 1, era 1 Prehistoric: 141 people, 0 nations, 5 tribes, 0 towns
+reached era 2 | year 156, era 2 Agricultural: 3765 people, 5 nations, 0 tribes, 26 towns
+reached era 3 | year 249, era 3 Bronze & Early Urban: 27401 people, 5 nations, 0 tribes, 37 towns

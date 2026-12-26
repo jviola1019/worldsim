@@ -200,7 +200,7 @@ Deferred minor findings from the round-6 final review:
 - fences and streets across a map-chunk boundary update within a year;
 - tall landmarks in a chunk's first row can clip;
 - some planning tests check less than their names suggest;
-- ruins count as built for planning but open for drawing.
+- ruins count as built for planning but open for drawing (since 0.7.0 a full town clears them for a new building).
 
 ## Bug ledger, rounds 4 and 5
 
