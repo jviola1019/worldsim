@@ -3519,3 +3519,14 @@ live 0.6.0 has them too.
 - No real phone was used: the pictures and checks are emulation (STATUS 21).
 - The mid budget was not re-measured on a quiet machine (STATUS 19).
 - Storms do not travel, and there are no new sounds: not in the approved design.
+
+### Merge record (2026-12-26)
+
+- The owner saw the pictures of all disasters, the late eras and the news, accepted the era-3 result and answered "Yes, once tests pass (Recommended)".
+- CI passed on the branch at the first try (51978117080, `1c306e8`): 191 test files, 92 of 92 accessibility checks in each browser, 200 of 200 browser checks in
+  Chromium and 198 of 198 in WebKit. The two more in Chromium are "older posts load on scroll", which is checked only when the feed has 20 posts by then.
+- `main`, `round11`, `claude/epoch-civilizations-unbound-dap8pc` and `r11-webgl-art` were fast-forwarded from `8d8cf8b`; CI passed on all four
+  (51979683555, 51979693103, 51979702639, 51979712742).
+- Pages deployed it (51981299424). 138 of 141 files are the same as the tested build; the source map differs, and two sheets of the old people exist only on
+  the local disk.
+- On the public site the start screen and the phone checks pass, the moving disasters among them: 57 of 57 in each browser (`disasters/gate/live/`).

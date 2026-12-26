@@ -1,0 +1,60 @@
+engine: webkit
+PASS  settings: six everyday choices, four more under Advanced — Sound, Headlines for big events, Names on the map, Reduce motion, Autosave, Your hand / Show frame rate, Graphics quality, Renderer, This device's name on saves
+PASS  new world: the picture shows a real map — {"size":192,"h":-1924204023,"colours":2900}
+PASS  new world: exactly three starts (Realistic, God mode, Observer) — Realistic, God mode, Observer
+PASS  new world: after six fast rolls the picture is the last one — picture glade-basalt-137, choices glade-basalt-137
+PASS  new world: the time slider ends at Atomic & Space — Atomic & Space
+PASS  new world: Realistic leaves out the choices that do not apply — only in God mode: Peoples, Progress, Fantasy peoples, Alien planet
+PASS  new world: Alien planet off gives back fantasy on
+PASS  new world: Alien planet off gives back fantasy off
+PASS  new world: a collapse needs a past (Prehistoric moves to the Bronze age) — Bronze & Early Urban
+PASS  new world: a Prehistoric start opens no dialog and keeps the name — Picture Isle | Year 0 | Thaw | Prehistoric · 106 people · 5 tribes
+PASS  new world: Create world at era 4 asks first (dialog, title, focus on Cancel, focus stays inside) — shown true, title "Start in the Iron & Classical era?", focus "Cancel", trapped true
+PASS  new world: the era dialog runs its own Tab trap
+PASS  new world: Escape cancels: no world, focus back on Create world — closed true, focus "Create world"
+PASS  new world: confirming starts the world in the Iron & Classical era — Tundra Lands | Year 0 | Thaw | Iron & Classical · 142k people · 8 nations
+PASS  scenarios: five cards, each with a goal, and no time slider — 3, 2, 2, 3, 1
+PASS  scenarios: Island Realms starts in its own era without a question — Harbor Haven | Year 0 | Thaw | Bronze & Early Urban · 63k people · 8 nations | Objectives 0/2
+PASS  new world: no page errors
+PASS  phone: production CSP is in force — meta CSP present
+PASS  phone: HUD counts tribes at year 0 — Vale Haven | Year 0 | Thaw | Prehistoric · 124 people · 5 tribes
+PASS  phone: time advances at max speed — year 0 → 7
+PASS  phone: tool selectable
+PASS  phone: past-borders layer opens
+PASS  phone: nations list renders flags — 5 flags
+PASS  phone: nation overview shows key figures and city pictures — 6 figures, 2 pictures
+PASS  phone: aerial photo shows the close-up city blocks — 1 blocks
+PASS  phone: album tab opens
+PASS  phone: nation tabs on one row, arrow keys, header actions — {"tabs":{"rows":1,"swipes":true},"nextSel":"true","nextFocus":"History","homeSel":"true","head":[true,true]}
+PASS  phone: the Feed tab shows its first post — {"visible":116,"height":116,"offset":74}
+PASS  phone: news feed shows posts — 5 posts (post medium-carving)
+PASS  phone: an open feed holds still at the fastest speed — new posts after 6 s: none yet
+PASS  phone: feed sheet wears its medium — {"sheet":"carving","frame":"carving","bg":"rgb(63, 52, 42)"}
+PASS  phone: feed scrolls as one list — inner scrollers: []; scrollTop 0 → 277; height 995/346
+PASS  phone: switching whose news resets the scroll and the medium — {"top":0,"sheet":"carving","frame":"carving"}
+PASS  phone: close-up chunks drawn when zoomed in — 16 close-up chunks on screen
+PASS  phone: zoomed in, people are drawn up close — 33 people
+PASS  phone: tapping a person up close opens that person — opened person
+PASS  phone: settlement shows its jobs and its streets and traffic — 6 job rows, traffic panel 1
+PASS  phone: follow and favourite from the panel — follow true, favourite true
+PASS  phone: sheets open with the 200 ms entrance — sheet-up 0.2s
+PASS  phone: a tap on the hint reaches the map — the tap lands on "canvas"
+PASS  phone: a disaster says its name on the map — names "Earthquake"
+PASS  phone: an earthquake shows its effect and ring, then it ends — now "dis.quake", later ""
+PASS  phone: the effect animates — 3 samples changed (last: p7;)
+PASS  phone: a plague shows the sickness pall and the sick-town marker (no skull) — fx "fx.pall", sick towns 1
+PASS  phone: the pall drifts and the marker pulses — r42f187;|0.95 / r48f188;|0.89 / r52f188;|0.78 / r56f189;|0.61 / r63f190;|0.55
+PASS  phone: the pall ends — later ""
+PASS  phone: the sick-town marker goes when the town recovers — plagued towns [2] still marked [] (year 8 → 9)
+PASS  phone: no headline lies over the map while a power is chosen
+PASS  phone: an eruption plays the ash column — fx "dis.eruption"
+PASS  phone: the eruption animates — p0; / p2; / p5; / p7; / p8;
+PASS  phone: IndexedDB save store exists
+PASS  phone: saves are grouped by the device they started on — Started on this device (iPhone · Safari)
+PASS  phone: no CSP violations
+PASS  phone: self-hosted Pixelify Sans loaded
+PASS  phone: no console errors
+PASS  phone: CSP blocks an injected inline script
+PASS  phone: refuses to run inside a cross-origin frame
+
+57/57 checks passed

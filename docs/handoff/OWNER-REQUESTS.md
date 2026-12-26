@@ -1,7 +1,7 @@
 # What the owner asked for, and where it stands
 
-Checked on 2026-12-24 and 12-25 against the code, the tests and pictures of the running game, not against older notes. "Live" means on
-the public site (`cac3f7f`, 2026-12-25).
+Checked on 2026-12-24 to 12-26 against the code, the tests and pictures of the running game, not against older notes. "Live" means on
+the public site (`1c306e8`, 2026-12-26).
 
 | Asked | State | Evidence |
 |---|---|---|
@@ -33,20 +33,20 @@ the public site (`cac3f7f`, 2026-12-25).
 
 ### Disasters, northern lights and late eras (2026-12-25 and 12-26)
 
-"Built" means on the branch `r11-disasters`, not on the public site yet.
+Live since 2026-12-26 (`1c306e8`).
 
 | Asked | State | Evidence |
 |---|---|---|
-| "What is this blue waving light supposed to stand for? ... a more realistic, themed sprite" | It was the northern lights of a solar storm. Built: green curtains over the cold ends of the map ("Over the cold lands"), with the name "Solar storm" | `src/rendering/disasters/aurora.ts` |
-| "complete correct outputs and disasters with correct sprites" | Built: every disaster is painted on the land it strikes, at its real size. Floods run along rivers, tsunamis come from the sea, volcanoes erupt by themselves | VALIDATION §R11 Disasters |
-| "Also add tornadoes" | Built: by nature and as a power | `src/world/tornado.ts` |
-| "unsure if I like that volcano concept ... Or the nuke ... fitting the theme but animated consistently" | Built: both drawn anew; every cloud is made of the same puffs, everything moves at 8 pictures a second | `src/rendering/disasters/puffs.ts` |
-| "make sure all the disasters actually complete something (damages, etc.)" | Built and measured: each disaster against a twin world that was spared | `scripts/harm-audit.ts`; `docs/data/round11/disasters/harm-era8.txt` |
-| "Make sure posting and news is available and not too fast" | Built: every disaster is told with its toll; messages and headlines stay as long as they take to read; an open feed holds still | `src/history/newsStrip.ts`; `tests/history/newsStrip.test.ts` |
-| "Is the news/feed still era-relevant? ... how it was backgrounded/themed (quill, stone, etc?)" | Yes: eight looks from painted rock to hologram. Built: each now has a picture of its own | `src/ui/shared.tsx` (`newsIcon`) |
+| "What is this blue waving light supposed to stand for? ... a more realistic, themed sprite" | It was the northern lights of a solar storm. Live: green curtains over the cold ends of the map ("Over the cold lands"), with the name "Solar storm" | `src/rendering/disasters/aurora.ts` |
+| "complete correct outputs and disasters with correct sprites" | Live: every disaster is painted on the land it strikes, at its real size. Floods run along rivers, tsunamis come from the sea, volcanoes erupt by themselves | VALIDATION §R11 Disasters |
+| "Also add tornadoes" | Live: by nature and as a power | `src/world/tornado.ts` |
+| "unsure if I like that volcano concept ... Or the nuke ... fitting the theme but animated consistently" | Live: both drawn anew; every cloud is made of the same puffs, everything moves at 8 pictures a second | `src/rendering/disasters/puffs.ts` |
+| "make sure all the disasters actually complete something (damages, etc.)" | Live and measured: each disaster against a twin world that was spared | `scripts/harm-audit.ts`; `docs/data/round11/disasters/harm-era8.txt` |
+| "Make sure posting and news is available and not too fast" | Live: every disaster is told with its toll; messages and headlines stay as long as they take to read; an open feed holds still | `src/history/newsStrip.ts`; `tests/history/newsStrip.test.ts` |
+| "Is the news/feed still era-relevant? ... how it was backgrounded/themed (quill, stone, etc?)" | Yes: eight looks from painted rock to hologram. Live: each now has a picture of its own | `src/ui/shared.tsx` (`newsIcon`) |
 | "Verify all completed worlds and see how each era outfolds" | Three worlds from their first tribes and one start for each era | `docs/data/round11/disasters/eras/` |
-| Late eras: "New colours and buildings" | Built: five styles, Digital to Speculative | `src/rendering/art/future.ts` |
-| "Name label on disasters, Animals smaller than houses, Less repetitive mountains, Rename the Early Modern era" | Built, all four | `disasterNames.ts`, `layers/util.ts`, `midDecor.ts`, `techData.ts` |
+| Late eras: "New colours and buildings" | Live: five styles, Digital to Speculative | `src/rendering/art/future.ts` |
+| "Name label on disasters, Animals smaller than houses, Less repetitive mountains, Rename the Early Modern era" | Live, all four | `disasterNames.ts`, `layers/util.ts`, `midDecor.ts`, `techData.ts` |
 
 ## Open, and why
 
