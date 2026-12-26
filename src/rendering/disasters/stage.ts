@@ -14,7 +14,7 @@ import { landOf } from './land';
 import type { Land, Scene } from './scene';
 
 export const PICTURES_PER_SECOND = 8;
-/** Time for painting in one frame, ms. */
+/** Time for painting in one frame, ms. Below 30 frames a second it grows with the frame, so that a slow device still sees its disasters move. */
 export const PAINT_MS = 3;
 export const MAX_CELLS = 70000;
 /** The limit for a picture that is painted once and stays. */
@@ -89,7 +89,7 @@ export class DisasterStage {
 
   constructor(private now: () => number = () => performance.now(), private painted?: (c: HTMLCanvasElement) => void) {}
 
-  /** Before the effects are drawn: paints for at most PAINT_MS, the disaster that has waited longest first (a new one before all). */
+  /** Before the effects are drawn: paints for its share of the frame, the disaster that has waited longest first (a new one before all). */
   prepare(m: TileMap, all: readonly VisualFx[], view: View): void {
     const fx = all.filter((f) => isPainted(f.kind));
     if (!fx.length) return;
@@ -116,7 +116,7 @@ export class DisasterStage {
     }
     if (!due.length) return;
     due.sort((a, b) => a.slot.painted - b.slot.painted);
-    const end = this.now() + PAINT_MS, late = () => this.now() >= end;
+    const end = this.now() + PAINT_MS * Math.max(1, view.dt * 30), late = () => this.now() >= end;
     for (const { f, slot } of due) {
       const job = (slot.job ??= this.begin(m, f, slot));
       job.row = paintRows(job.colour, job.win, job.out, job.row, late);

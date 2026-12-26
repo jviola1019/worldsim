@@ -236,10 +236,11 @@ async function run(label, ctxOpts) {
   const motionOf = async () => (await page.locator('canvas.canvas:not(.gl)').getAttribute('data-fx-motion')) ?? '';
   let changes = 0;
   let prev = await motionOf();
-  for (let k = 0; k < 3; k++) {
+  // three looks; a loaded machine that plays it slowly gets more, up to 6 s (WebKit at two frames a second, 2026-12-26)
+  for (let k = 0; k < (reduced ? 3 : 40) && (k < 3 || changes < 2); k++) {
     await page.waitForTimeout(150);
     const next = await motionOf();
-    if (next !== prev) changes++;
+    if (next && next !== prev) changes++; // its end is no movement
     prev = next;
   }
   // wait for its end, up to 10 s: a frame advances an effect 0.1 s at most, so a loaded machine plays it slowly (WebKit, 2026-12-23)
@@ -250,7 +251,7 @@ async function run(label, ctxOpts) {
   }
   check(`${label}: an earthquake shows its effect and ring, then it ends`, fxNow.includes('dis.quake') && !fxLater.includes('dis.quake'), `now "${fxNow}", later "${fxLater}"`);
   if (reduced) check(`${label}: under Reduce motion the effect is a still marker`, changes <= 1, `${changes} of 3 samples changed`);
-  else check(`${label}: the effect animates`, changes >= 2, `${changes} of 3 samples changed (last: ${prev})`);
+  else check(`${label}: the effect animates`, changes >= 2, `${changes} samples changed (last: ${prev})`);
   await page.getByLabel('Stop using this power').click().catch(() => {}); // cleanup: the sheet or power may already be closed, and no later check depends on it
   await page.keyboard.press('Escape').catch(() => {}); // cleanup: the sheet or power may already be closed, and no later check depends on it
   // the Plague power, not a natural epidemic: the sim's epidemic events are covered by unit and audit tests, not this step
@@ -553,11 +554,12 @@ async function diseaseAndEruption(page, label, reduced) {
   await page.waitForTimeout(200);
   const fxE = await attr('data-fx');
   const samples = [];
-  for (let k = 0; k < 5; k++) { samples.push(await attr('data-fx-motion')); await page.waitForTimeout(300); }
+  for (let k = 0; k < 50 && !/p(\d+|-2);/.test(await attr('data-fx-motion')); k++) await page.waitForTimeout(100); // until its first picture is painted
+  for (let k = 0; k < (reduced ? 5 : 25) && (k < 5 || new Set(samples).size < 4); k++) { samples.push(await attr('data-fx-motion')); await page.waitForTimeout(300); }
   const frames = new Set(samples.map((x) => (x.match(/p(\d+);/) ?? [])[1]));
   check(`${label}: an eruption plays the ash column`, fxE.includes('dis.eruption'), `fx "${fxE}"`);
   if (reduced) check(`${label}: under Reduce motion the eruption is one still`, still(samples), samples.join(' / '));
-  else check(`${label}: the eruption animates (5 samples)`, new Set(samples).size >= 4 && frames.size >= 2, samples.join(' / '));
+  else check(`${label}: the eruption animates`, new Set(samples).size >= 4 && frames.size >= 2, samples.join(' / '));
   await page.getByLabel('Stop using this power').click().catch(() => {}); // cleanup: the sheet or power may already be closed, and no later check depends on it
   await page.keyboard.press('Escape').catch(() => {}); // cleanup: the sheet or power may already be closed, and no later check depends on it
 }

@@ -4,7 +4,7 @@
   "srcFiles": 231,
   "srcLines": 54132,
   "testFiles": 191,
-  "testCases": 1566
+  "testCases": 1567
  },
  "folders": [
   {
@@ -2246,7 +2246,7 @@
   },
   {
    "path": "tests/rendering/disasterStage.test.ts",
-   "cases": 10,
+   "cases": 11,
    "about": "Round 11 disasters: the painters follow the land, repeat exactly and stay within the frame's time."
   },
   {

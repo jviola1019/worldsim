@@ -130,10 +130,10 @@ describe('the stage', () => {
   afterEach(() => { g.document = saved; g.ImageData = savedImage; });
   /** A clock on which every look at the time costs `step` ms (the stage looks once per painted row). */
   const clock = (step: number) => { let t = 0; return () => (t += step); };
-  const view = (t: number, reduceMotion = false): View => {
+  const view = (t: number, reduceMotion = false, dt = 1 / 60): View => {
     const cam = new Camera();
     cam.resize(800, 600); cam.zoom = 2; cam.x = 24 * TILE; cam.y = 24 * TILE;
-    return { cam, tier: 'mid', t, reduceMotion } as unknown as View;
+    return { cam, tier: 'mid', t, dt, reduceMotion } as unknown as View;
   };
   const drawn: unknown[] = [];
   const ctx = { drawImage: (c: unknown) => drawn.push(c) } as unknown as CanvasRenderingContext2D;
@@ -148,6 +148,16 @@ describe('the stage', () => {
     }
     expect(frames).toBeGreaterThan(1);
     expect(stage.pictures).toBe(1);
+  });
+
+  it('on a slow device a disaster still moves: long frames give painting its share of the time', () => {
+    // a picture costs about 40 ms here and a frame 100 ms: at 3 ms a frame it would change once in 1.4 s
+    const m = coast(), run = (dt: number, seconds: number) => {
+      const stage = new DisasterStage(clock(0.3)), f = strike('dis.eruption', 24, 24, 4);
+      for (let s = 0; s < seconds; s += dt) { stage.prepare(m, [f], view(s, false, dt)); f.t -= dt; }
+      return stage.pictures;
+    };
+    expect(run(0.1, 4)).toBeGreaterThanOrEqual(6);
   });
 
   it('ten disasters at once all show, and each gets new pictures again and again', () => {

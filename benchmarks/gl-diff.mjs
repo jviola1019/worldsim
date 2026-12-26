@@ -31,6 +31,7 @@ const CHANNEL_DIFF = 8;   // a pixel differs when its largest channel difference
 const GATE = 0.5;         // % of pixels: a shot fails above this
 const OUT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'tools', 'output');
 const FRAME_MS = 16;
+const SHOTS_FROM = 240;   // the clock step at which every session starts its shots
 const cx = desktop.viewport.width / 2, cy = desktop.viewport.height / 2;
 
 const log = (...a) => console.log(...a);
@@ -233,6 +234,9 @@ async function session(page, label, renderer) {
   // every session starts from the same zoom (far), so the chunks baked while centring are the same in each session
   await zoomTo(page, 2);
   await centreOnCapital(page);
+  // one more zoom step in one session would put its walkers 32 ms ahead of the others: all start the shots at the same step
+  if (steps > SHOTS_FROM) throw new Error(`${label}: ${steps} steps before the shots, more than ${SHOTS_FROM}`);
+  await frames(page, SHOTS_FROM - steps);
   const shots = await shoot(page, label);
   await page.getByLabel('Menu').click();
   await page.getByText('Leave to title').click();
