@@ -9,12 +9,12 @@ import { TILE } from './camera';
 import type { Atlas } from './atlas';
 import { BLDF, type TileMap } from '../world/tilemap';
 import { BUILDINGS } from '../civilizations/buildings';
-import { blockContext, composeBlock, blockSignature, isDetailTile, keepOffRiver, lawnOf, streetColor, streetFor, streetRuns, streetsOn, STREET_COLORS, BLOCK, HOME_KINDS, type BlockContext, type BlockPlan, type Feature } from './cityBlocks';
+import { blockContext, composeBlock, blockSignature, isDetailTile, keepOffRiver, lawnOf, streetColor, streetFor, streetRuns, streetsOn, STREET_COLORS, BLOCK, type BlockContext, type BlockPlan, type Feature } from './cityBlocks';
 import { hash3 } from '../core/rng';
 import type { StreetSeg } from './cityBlocks';
 import type { Line } from './townPlan';
 import { closeBuildingId, closeLotId, lotFacing, northWestStreets, tileFacing } from './art/closeArt';
-import { tileEraGroup } from './art/eraTheme';
+import { tileLook } from './art/eraTheme';
 import { RAMPS } from './art/palette';
 import { BUILDING_KEY_BY_ID, type BuildingKey } from '../civilizations/buildingTypes';
 import { blendSide, edgePlants, fadeHoles, landSides, softFill } from './cityEdge';
@@ -176,11 +176,11 @@ export class BlockPainter {
     const hand = closeBuildingId(this.atlas, BUILDING_KEY_BY_ID[m.bld[i]], m.bldFlags[i] & BLDF.TIER_MASK, tileFacing(m, i));
     if (hand) {
       // a hand-drawn 64×64 (+16) grid at 1:1, its anchor on the bottom centre of the 2×2 footprint
-      this.atlas.draw(ctx, hand, ox + BLOCK, oy + 2 * BLOCK - 1, 0, this.ownerColor(i), false, true, 1, tileEraGroup(this.sim, i));
+      this.atlas.draw(ctx, hand, ox + BLOCK, oy + 2 * BLOCK - 1, 0, this.ownerColor(i), false, true, 1, tileLook(this.sim, i));
       return true;
     }
     const id = this.spriteIdFor(i);
-    const spr = id ? this.atlas.get(id, this.ownerColor(i), true, tileEraGroup(this.sim, i)) : undefined;
+    const spr = id ? this.atlas.get(id, this.ownerColor(i), true, tileLook(this.sim, i)) : undefined;
     if (!spr) return false;
     // anchor at the bottom-centre of the 2×2 footprint, scaled ×DETAIL
     const bx = ox + BLOCK, by = oy + 2 * BLOCK;
@@ -388,7 +388,7 @@ export class BlockPainter {
     }
     // the north and west neighbours' streets border this block's top and left edges (a lot touching only those is back)
     const nb = this.neighbourStreets(x, y);
-    const era = tileEraGroup(this.sim, y * this.sim.w.map.w + x);
+    const look = tileLook(this.sim, y * this.sim.w.map.w + x);
     for (const l of plan.lots) {
       if (l.kind === 'park') {
         this.atlas.draw(ctx, l.sprite, ox + l.x + (l.w >> 1), oy + l.y + l.h - 1);
@@ -398,19 +398,18 @@ export class BlockPainter {
         const hand = key ? closeBuildingId(this.atlas, key, tier, lotFacing(plan, l, nb)) : null;
         if (hand) {
           // the district's hand-drawn building at 1:1, standing on its grounds
-          this.atlas.draw(ctx, hand, ox + l.x + (l.w >> 1), oy + l.y + l.h - 1, 0, color, false, true, 1, era);
+          this.atlas.draw(ctx, hand, ox + l.x + (l.w >> 1), oy + l.y + l.h - 1, 0, color, false, true, 1, look);
           continue;
         }
         // the district's own map sprite at double size, standing on its grounds
-        const spr = this.atlas.get(mapSpriteId, color, true, era);
+        const spr = this.atlas.get(mapSpriteId, color, true, look);
         if (spr) {
           const k = Math.max(1, Math.min(2, Math.floor((l.w + 4) / spr.w)));
           ctx.drawImage(spr.canvas, 0, 0, spr.w, spr.h, ox + l.x + (l.w >> 1) - spr.ax * k, oy + l.y + l.h - (spr.ay + 1) * k, spr.w * k, spr.h * k);
           continue;
         }
       }
-      const home = HOME_KINDS.has(l.kind) ? closeLotId(this.atlas, l.sprite, lotFacing(plan, l, nb)) : l.sprite;
-      this.atlas.draw(ctx, home, ox + l.x + (l.w >> 1), oy + l.y + l.h - 1, 0, color, false, true, 1, era);
+      this.atlas.draw(ctx, closeLotId(this.atlas, l.sprite, lotFacing(plan, l, nb)), ox + l.x + (l.w >> 1), oy + l.y + l.h - 1, 0, color, false, true, 1, l.old ? 'modern' : look);
       // a pool in some modern back yards, a parked car by modern homes
       const h = hash3(x * 32 + l.x, y * 32 + l.y, 7);
       if (l.kind === 'house' && tier >= 6 && h % 4 === 0 && l.w >= 9) this.atlas.draw(ctx, 'lot.pool.0', ox + l.x + 2, oy + l.y + 3);

@@ -5,7 +5,7 @@
  */
 import type { Atlas } from '../atlas';
 import { ShelfPacker, frameUv, newTexture, setUploadFlags } from './textures';
-import type { EraGroup } from '../art/eraTheme';
+import type { Look } from '../art/eraTheme';
 
 export { frameUv };
 
@@ -36,8 +36,8 @@ export class GLSpriteAtlas {
   }
 
   /** Texture and frame uv for a sprite frame (frame % frames); tinted variants are packed on first use. Null when unknown. */
-  frameOf(id: string, frame: number, team?: string, muted?: boolean, group?: EraGroup): { tex: WebGLTexture; uv: [number, number, number, number]; w: number; h: number; ax: number; ay: number } | null {
-    const img = this.atlas.get(id, team, muted, group);
+  frameOf(id: string, frame: number, team?: string, muted?: boolean, look?: Look): { tex: WebGLTexture; uv: [number, number, number, number]; w: number; h: number; ax: number; ay: number } | null {
+    const img = this.atlas.get(id, team, muted, look);
     if (!img) return null;
     let s = this.placed.get(img.canvas);
     if (!s) {

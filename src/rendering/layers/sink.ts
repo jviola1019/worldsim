@@ -3,11 +3,11 @@
  * keep the output of the direct calls it replaces; a GL sink can implement the same surface later.
  */
 import type { Atlas } from '../atlas';
-import type { EraGroup } from '../art/eraTheme';
+import type { Look } from '../art/eraTheme';
 
 export interface DrawSink {
   /** atlas.draw semantics: anchor at (x, y) world px; scale is about the anchor (scale 1 is the rounded direct path). */
-  sprite(id: string, x: number, y: number, frame?: number, team?: string, flip?: boolean, muted?: boolean, scale?: number, group?: EraGroup): void;
+  sprite(id: string, x: number, y: number, frame?: number, team?: string, flip?: boolean, muted?: boolean, scale?: number, look?: Look): void;
   /** The old drawScaled: translate(x, y), scale(k, k), then the sprite at the origin. Exact for every k, including 1. */
   spriteScaled(id: string, x: number, y: number, frame: number, team: string | undefined, flip: boolean, k: number): void;
   /** drawImage(src, sx, sy, sw, sh, dx, dy, dw, dh) of a baked canvas. */
@@ -20,8 +20,8 @@ export interface DrawSink {
 export class CanvasSink implements DrawSink {
   constructor(private ctx: CanvasRenderingContext2D, private atlas: Atlas) {}
 
-  sprite(id: string, x: number, y: number, frame?: number, team?: string, flip?: boolean, muted?: boolean, scale?: number, group?: EraGroup): void {
-    this.atlas.draw(this.ctx, id, x, y, frame, team, flip, muted, scale, group);
+  sprite(id: string, x: number, y: number, frame?: number, team?: string, flip?: boolean, muted?: boolean, scale?: number, look?: Look): void {
+    this.atlas.draw(this.ctx, id, x, y, frame, team, flip, muted, scale, look);
   }
 
   spriteScaled(id: string, x: number, y: number, frame: number, team: string | undefined, flip: boolean, k: number): void {

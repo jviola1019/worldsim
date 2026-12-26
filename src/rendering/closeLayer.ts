@@ -23,7 +23,7 @@ import { paintRivers, riverMask, riverSig } from './rivers';
 import type { Quality } from './quality';
 import { markPainted } from './gl/canvasVersion';
 import { closeBuildingId, tileFacing } from './art/closeArt';
-import { ERA_GROUPS, civEraStamp, tileEraGroup, type EraGroup } from './art/eraTheme';
+import { LOOKS, civEraStamp, tileEraGroup, tileLook, type Look } from './art/eraTheme';
 import { decorAnchor, natureScatter, nearTownMaskOf, noSpotBlocked, treeStand, type Decor } from './natureScatter';
 import { B, BUILDING_KEY_BY_ID } from '../civilizations/buildingTypes';
 import { BUILDINGS } from '../civilizations/buildings';
@@ -48,8 +48,8 @@ export interface TileEntry {
   variant: number;
   /** What the river water on this tile depends on (rivers.ts), 0 when there is none. */
   river: number;
-  /** The tile's era group (eraTheme.ts): the owner's, or wild. Enters the bake signature. */
-  era: EraGroup;
+  /** The look of the tile's buildings (eraTheme.ts): its owner's, or wild. Enters the bake signature. */
+  era: Look;
   /** The nature kit's pieces on this tile (natureScatter.ts), drawn 1:1: ground decor, then trees, peaks or a knoll. */
   decor: Decor[];
   bld: number;
@@ -133,7 +133,7 @@ export function planChunk(sim: Sim, k: number): TileEntry[] {
         edge: neighbourMask(m.terrain, m.w, m.h, x, y),
         variant: hash3(x, y, VARIANT_SEED) % VARIANTS,
         river,
-        era: tileEraGroup(sim, i),
+        era: tileLook(sim, i),
         decor: decor.filter((d) => !(st?.e && d.x >= CLOSE_PX - wide) && !(st?.s && d.y >= CLOSE_PX - wide) && !(wet && inWater(wet, d))), // nothing stands on the street or in the river
         bld: m.bld[i],
         city,
@@ -157,7 +157,7 @@ export function planSignature(es: readonly TileEntry[]): number {
   for (const e of es) {
     mix(e.terrain); mix(e.edge.mask); for (const u of e.edge.across) mix(u === null ? 0 : u + 1); mix(e.variant); mix(e.river); mix(e.bld); mix(e.blockSig); mix(e.edgeSig); mix(e.field); mix(e.street); mix(e.city ? 1 : 0);
     mix(e.road); mix(e.rail); mix(e.smog); mix(e.rad ? 1 : 0);
-    mix(ERA_GROUPS.indexOf(e.era));
+    mix(LOOKS.indexOf(e.era));
     for (const d of e.decor) { for (let c = 0; c < d.id.length; c++) mix(d.id.charCodeAt(c)); mix(d.x); mix(d.y); }
     mix(0x100); // separates one tile's fields from the next
   }
@@ -399,8 +399,8 @@ export class CloseLayer {
   }
 
   /** A sprite at ×SPRITE_SCALE, its anchor on the tile's bottom centre (ox, oy is the tile's top left). */
-  private stamp(ctx: CanvasRenderingContext2D, id: string, tint: string | undefined, muted: boolean, ox: number, oy: number, group?: EraGroup): void {
-    const spr = this.atlas.get(id, tint, muted, group);
+  private stamp(ctx: CanvasRenderingContext2D, id: string, tint: string | undefined, muted: boolean, ox: number, oy: number, look?: Look): void {
+    const spr = this.atlas.get(id, tint, muted, look);
     if (!spr) return;
     ctx.drawImage(spr.canvas, 0, 0, spr.w, spr.h, ox + CLOSE_PX / 2 - spr.ax * SPRITE_SCALE, oy + CLOSE_PX - spr.ay * SPRITE_SCALE, spr.w * SPRITE_SCALE, spr.h * SPRITE_SCALE);
   }

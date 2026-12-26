@@ -14,7 +14,7 @@ import { B, type BuildingKey } from '../../civilizations/buildingTypes';
 import type { Layer, View } from './types';
 import type { DrawSink } from './sink';
 import { frameIdx } from './util';
-import { tileEraGroup } from '../art/eraTheme';
+import { tileLook } from '../art/eraTheme';
 import { closeBuildingId } from '../art/closeArt';
 import { flamesAt } from '../flames';
 
@@ -67,7 +67,7 @@ export class AnimatedLayer implements Layer<DrawSink> {
           if (id && spr && spr.frames > 1) {
             const own = m.owner[i] ? this.sim.w.civs.get(m.owner[i])?.color : undefined;
             const st = b === B.OIL_WELL ? streetsOn(this.sim, i) : null, at = workShift(m, i, !!st && st.e + st.s > 0); // where the map layer drew it
-            out.sprite(id, x * TILE + 4 + Math.round(at.x / 4), y * TILE + 7 + Math.round(at.y / 4), frameIdx(view, spr.fps, x + y), own, false, false, 1, tileEraGroup(this.sim, i));
+            out.sprite(id, x * TILE + 4 + Math.round(at.x / 4), y * TILE + 7 + Math.round(at.y / 4), frameIdx(view, spr.fps, x + y), own, false, false, 1, tileLook(this.sim, i));
           }
         }
       }

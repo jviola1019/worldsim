@@ -156,8 +156,8 @@ Built: every disaster is told with its toll (`(189 dead, 3 buildings lost)`), th
 
 **Produces:** `lateBand(era: number): 'e' | 'f' | 'g' | 'h' | 'i' | null` (11 to 15); `renewed(era: number, h: number): boolean` with old shares 0.35, 0.25, 0.15, 0.05, 0; lot ids `lot.<house|rowhouse|apartment|tower|shop|office>.<e..i>.<v>.<front|back>`; map ids `bld.<TYPE>.late<e..i>`.
 
-- [ ] Failing tests: the five capitals of the grown worlds differ pairwise in at least 20 % of their home pixels and in average colour by at least 12 (sRGB steps); no red brick or terracotta colour in a renewed home; every new sprite passes `lintCloseSprite` and the contrast rule; the share of old homes matches; eras 1 to 10 are drawn byte for byte as before; the simulation's `bldFlags` are untouched.
-- [ ] Draw per era: 2 houses, 1 terrace, 1 block of flats, 1 tower, 1 shop, 1 office, front and back, and the medium-zoom forms of home, terrace, flats, tower, shop and office. Contact sheet and five capitals looked at; commit.
+- [x] Failing tests: the five capitals of the grown worlds differ pairwise in at least 20 % of their home pixels and in average colour by at least 12 (sRGB steps); no red brick or terracotta colour in a renewed home; every new sprite passes `lintCloseSprite` and the contrast rule; the share of old homes matches; eras 1 to 10 are drawn byte for byte as before; the simulation's `bldFlags` are untouched.
+- [x] Draw per era: 2 houses, 1 terrace, 1 block of flats, 1 tower, 1 shop, 1 office, front and back, and the medium-zoom forms of home, terrace, flats, tower, shop and office. Contact sheet and five capitals looked at; commit.
 
 ### Task 9: Animals, mountains, sea, smoke, the "Modern" era
 

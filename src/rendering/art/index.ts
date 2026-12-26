@@ -20,6 +20,7 @@ import { HOUSING_VARIANT_SPRITES } from './buildings_housing';
 import { ERA_VEHICLE_SPRITES } from './vehicles_era';
 import { CITY_LOT_SPRITES } from './city_lots';
 import { CLOSE_HOUSING_SPRITES } from './close_housing';
+import { FUTURE_LOT_SPRITES, FUTURE_MAP_SPRITES } from './future';
 import { CLOSE_CIVIC_SPRITES } from './close_civic';
 import { CLOSE_INDUSTRY_SPRITES } from './close_industry';
 import { CLOSE_GROUND_SPRITES } from './close_ground';
@@ -41,6 +42,8 @@ export const SPRITE_SHEETS: Readonly<Record<string, SpriteSheet>> = {
   icons: ICON_SPRITES,
   cityLots: CITY_LOT_SPRITES,
   closeHousing: CLOSE_HOUSING_SPRITES,
+  futureLots: FUTURE_LOT_SPRITES,
+  futureMap: FUTURE_MAP_SPRITES,
   closeCivic: CLOSE_CIVIC_SPRITES,
   closeIndustry: CLOSE_INDUSTRY_SPRITES,
   closeGround: CLOSE_GROUND_SPRITES,

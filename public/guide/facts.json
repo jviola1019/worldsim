@@ -1,21 +1,21 @@
 {
  "generated": "2026-12-26",
  "totals": {
-  "srcFiles": 227,
-  "srcLines": 53356,
-  "testFiles": 184,
-  "testCases": 1513
+  "srcFiles": 231,
+  "srcLines": 54093,
+  "testFiles": 188,
+  "testCases": 1543
  },
  "folders": [
   {
    "name": "rendering",
-   "files": 97,
-   "lines": 26218,
+   "files": 101,
+   "lines": 26909,
    "deps": {
-    "world": 36,
+    "world": 37,
     "civilizations": 25,
-    "sim": 37,
-    "core": 23,
+    "sim": 39,
+    "core": 24,
     "population": 1,
     "powers": 1,
     "ecology": 2,
@@ -28,16 +28,16 @@
   {
    "name": "ui",
    "files": 32,
-   "lines": 3607,
+   "lines": 3632,
    "deps": {
-    "sim": 42,
+    "sim": 43,
     "persistence": 7,
     "config": 7,
     "core": 3,
     "powers": 7,
     "population": 6,
     "rendering": 26,
-    "history": 8,
+    "history": 10,
     "scenarios": 3,
     "technology": 6,
     "civilizations": 8,
@@ -70,7 +70,7 @@
   {
    "name": "sim",
    "files": 11,
-   "lines": 2895,
+   "lines": 2899,
    "deps": {
     "powers": 3,
     "culture": 5,
@@ -92,13 +92,13 @@
   {
    "name": "world",
    "files": 10,
-   "lines": 2642,
+   "lines": 2631,
    "deps": {
     "sim": 10,
     "core": 13,
     "population": 5,
     "history": 2,
-    "civilizations": 6,
+    "civilizations": 7,
     "config": 2
    }
   },
@@ -157,7 +157,7 @@
   {
    "name": "powers",
    "files": 4,
-   "lines": 1295,
+   "lines": 1299,
    "deps": {
     "sim": 11,
     "core": 2,
@@ -222,7 +222,7 @@
   {
    "name": "history",
    "files": 7,
-   "lines": 928,
+   "lines": 949,
    "deps": {
     "sim": 14,
     "civilizations": 1,
@@ -252,7 +252,7 @@
   {
    "name": "config",
    "files": 3,
-   "lines": 787,
+   "lines": 790,
    "deps": {
     "sim": 1,
     "world": 4,
@@ -410,7 +410,7 @@
   {
    "path": "src/config/balance.ts",
    "folder": "config",
-   "lines": 462,
+   "lines": 465,
    "about": "Balance parameters. Every gameplay coefficient lives here (not scattered as magic numbers) so it can be tuned, tested for sensitivity and adjusted at runtime from the developer panel."
   },
   {
@@ -554,13 +554,13 @@
   {
    "path": "src/history/events.ts",
    "folder": "history",
-   "lines": 115,
+   "lines": 118,
    "about": "World history: every meaningful development is recorded as a HistoryEvent with the entities involved, a map location, an importance level and — for decisions such as wars, revolutions or collapses — the CAUSES that were actually measured when the decision was "
   },
   {
    "path": "src/history/feed.ts",
    "folder": "history",
-   "lines": 265,
+   "lines": 273,
    "about": "The civilization feed: what people of the time read, heard or scrolled."
   },
   {
@@ -578,7 +578,7 @@
   {
    "path": "src/history/newsStrip.ts",
    "folder": "history",
-   "lines": 28,
+   "lines": 38,
    "about": "The world news strip over the map (owner 2026-12-14: \"constant news in the feed\")."
   },
   {
@@ -740,7 +740,7 @@
   {
    "path": "src/powers/powers.ts",
    "folder": "powers",
-   "lines": 959,
+   "lines": 963,
    "about": "God powers. Every power mutates simulation state (terrain, climate, people, institutions, technology, relations...) — never just a label — and is recorded in WorldState.interventions so a timeline can be reproduced."
   },
   {
@@ -836,14 +836,20 @@
   {
    "path": "src/rendering/art/effects.ts",
    "folder": "rendering",
-   "lines": 518,
-   "about": "Fire, smoke, explosions, weather, sickness and divine effects (fx.*)."
+   "lines": 431,
+   "about": "Fire, smoke, weather, sickness and divine effects (fx.*)."
   },
   {
    "path": "src/rendering/art/eraTheme.ts",
    "folder": "rendering",
-   "lines": 114,
+   "lines": 190,
    "about": "Era groups (style pass layer 2): the 16 eras fall into 8 groups that theme the look of the land and the art."
+  },
+  {
+   "path": "src/rendering/art/future.ts",
+   "folder": "rendering",
+   "lines": 197,
+   "about": "The five late eras, each a style of its own (owner 2026-12-25: \"New colours and buildings\"): e Digital: pale slabs with ribbon windows and solar roofs f Near Future: white terraces grown over with plants g Advanced Future: white domes with lines of light h Spa"
   },
   {
    "path": "src/rendering/art/hand.ts",
@@ -854,13 +860,13 @@
   {
    "path": "src/rendering/art/icons.ts",
    "folder": "rendering",
-   "lines": 3803,
+   "lines": 4100,
    "about": "16x16 UI icons (ico.*)."
   },
   {
    "path": "src/rendering/art/index.ts",
    "folder": "rendering",
-   "lines": 56,
+   "lines": 59,
    "about": "Sprite registry: merges every sheet into one id -> SpriteDef map."
   },
   {
@@ -872,7 +878,7 @@
   {
    "path": "src/rendering/art/palette.ts",
    "folder": "rendering",
-   "lines": 351,
+   "lines": 379,
    "about": "EPOCH master palette."
   },
   {
@@ -884,7 +890,7 @@
   {
    "path": "src/rendering/art/pixelDraw.ts",
    "folder": "rendering",
-   "lines": 64,
+   "lines": 56,
    "about": "Author-time raster helpers for the effect sprites (effects.ts)."
   },
   {
@@ -950,7 +956,7 @@
   {
    "path": "src/rendering/cityBlocks.ts",
    "folder": "rendering",
-   "lines": 796,
+   "lines": 813,
    "about": "Close-up city blocks (round 6)."
   },
   {
@@ -962,7 +968,7 @@
   {
    "path": "src/rendering/cityLayer.ts",
    "folder": "rendering",
-   "lines": 456,
+   "lines": 455,
    "about": "Close-up block helpers (round 6, generalized in round 11 Task 7)."
   },
   {
@@ -986,7 +992,7 @@
   {
    "path": "src/rendering/disasters/art.ts",
    "folder": "rendering",
-   "lines": 44,
+   "lines": 48,
    "about": "The painted disasters by effect kind: their painter, how far they reach and the moment that shows them best."
   },
   {
@@ -998,8 +1004,14 @@
   {
    "path": "src/rendering/disasters/blasts.ts",
    "folder": "rendering",
-   "lines": 176,
+   "lines": 203,
    "about": "Blasts: impacts, airbursts, eruptions, nuclear explosions and a gamma-ray burst, built from the shared puffs (puffs.ts) at their real radius."
+  },
+  {
+   "path": "src/rendering/disasters/dry.ts",
+   "folder": "rendering",
+   "lines": 23,
+   "about": "Where the ground looks dried out: a drought shows on the land for as long as the rain stays away."
   },
   {
    "path": "src/rendering/disasters/ground.ts",
@@ -1034,7 +1046,7 @@
   {
    "path": "src/rendering/disasters/stage.ts",
    "folder": "rendering",
-   "lines": 153,
+   "lines": 161,
    "about": "The stage of the painted disasters: each running disaster has one small canvas in world space."
   },
   {
@@ -1054,6 +1066,12 @@
    "folder": "rendering",
    "lines": 122,
    "about": "Procedural pixel flags from a civilization's emblem (field division + charge) and its two colors."
+  },
+  {
+   "path": "src/rendering/flames.ts",
+   "folder": "rendering",
+   "lines": 23,
+   "about": "The flames of one burning tile: scattered, mirrored and out of step, so a wildfire is a ragged front and not a grid of torches."
   },
   {
    "path": "src/rendering/frameStats.ts",
@@ -1142,7 +1160,7 @@
   {
    "path": "src/rendering/layers/animated.ts",
    "folder": "rendering",
-   "lines": 77,
+   "lines": 76,
    "about": "Round 11 Foundations, the renderer split: animated tiles (volcanoes, fires, the smoke and sprites of working buildings)."
   },
   {
@@ -1152,9 +1170,15 @@
    "about": "The close layer's draw (round 11 Task 7; was the round 6 city blocks): every visible chunk at 32 px per tile, faded by the timed close tier (tiers.ts), and the city details over the map (chimney smoke, flags)."
   },
   {
+   "path": "src/rendering/layers/dry.ts",
+   "folder": "rendering",
+   "lines": 61,
+   "about": "The dried-out ground of a drought, laid on the land under people, animals and names."
+  },
+  {
    "path": "src/rendering/layers/fx.ts",
    "folder": "rendering",
-   "lines": 216,
+   "lines": 217,
    "about": "Round 11 Foundations, the renderer split: the simulation's effects (blasts, fires, weather bodies, the placing hand, rings and the sickness pall)."
   },
   {
@@ -1298,7 +1322,7 @@
   {
    "path": "src/rendering/renderer.ts",
    "folder": "rendering",
-   "lines": 302,
+   "lines": 307,
    "about": "Frame renderer: the frame loop and the public API."
   },
   {
@@ -1322,7 +1346,7 @@
   {
    "path": "src/rendering/terrainLayer.ts",
    "folder": "rendering",
-   "lines": 476,
+   "lines": 494,
    "about": "Static world layer, cached per 16x16-tile chunk."
   },
   {
@@ -1370,7 +1394,7 @@
   {
    "path": "src/sim/conceptFx.ts",
    "folder": "sim",
-   "lines": 282,
+   "lines": 284,
    "about": "Round 7: the one place that decides what every concept shows on the map."
   },
   {
@@ -1412,7 +1436,7 @@
   {
    "path": "src/sim/types.ts",
    "folder": "sim",
-   "lines": 1179,
+   "lines": 1181,
    "about": "EPOCH world state model."
   },
   {
@@ -1496,7 +1520,7 @@
   {
    "path": "src/ui/game/Game.tsx",
    "folder": "ui",
-   "lines": 453,
+   "lines": 456,
    "about": ""
   },
   {
@@ -1508,7 +1532,7 @@
   {
    "path": "src/ui/game/toasts.ts",
    "folder": "ui",
-   "lines": 10,
+   "lines": 14,
    "about": "Messages over the map: one at a time, and a message that comes again while it is showing only stays longer."
   },
   {
@@ -1550,7 +1574,7 @@
   {
    "path": "src/ui/panels/FeedPanel.tsx",
    "folder": "ui",
-   "lines": 169,
+   "lines": 183,
    "about": ""
   },
   {
@@ -1628,7 +1652,7 @@
   {
    "path": "src/ui/shared.tsx",
    "folder": "ui",
-   "lines": 85,
+   "lines": 89,
    "about": ""
   },
   {
@@ -1652,7 +1676,7 @@
   {
    "path": "src/world/environment.ts",
    "folder": "world",
-   "lines": 421,
+   "lines": 410,
    "about": "Environment & climate."
   },
   {
@@ -1962,7 +1986,7 @@
   },
   {
    "path": "tests/history/newsStrip.test.ts",
-   "cases": 6,
+   "cases": 8,
    "about": ""
   },
   {
@@ -1992,7 +2016,7 @@
   },
   {
    "path": "tests/media/feed.test.ts",
-   "cases": 8,
+   "cases": 10,
    "about": "The era-medium feed is derived from recorded history: same save -> same feed; medium, outlets, AI authors and false claims must all be grounded in what the simulation recorded."
   },
   {
@@ -2217,7 +2241,7 @@
   },
   {
    "path": "tests/rendering/disasterStage.test.ts",
-   "cases": 9,
+   "cases": 10,
    "about": "Round 11 disasters: the painters follow the land, repeat exactly and stay within the frame's time."
   },
   {
@@ -2229,6 +2253,11 @@
    "path": "tests/rendering/drop.test.ts",
    "cases": 7,
    "about": "The hand lets go of the very people and animals the tap placed (owner 2026-12-25): the effect only says who is in the air."
+  },
+  {
+   "path": "tests/rendering/drought.test.ts",
+   "cases": 5,
+   "about": "A drought is drawn on the ground for as long as the rain stays away (owner 2026-12-25: every disaster shows and does something)."
   },
   {
    "path": "tests/rendering/edges.test.ts",
@@ -2249,6 +2278,11 @@
    "path": "tests/rendering/fields.test.ts",
    "cases": 7,
    "about": "Town plan, task 4: farmland is crop fields that run across farm tiles, with a farmstead on about one tile in four."
+  },
+  {
+   "path": "tests/rendering/flames.test.ts",
+   "cases": 2,
+   "about": "Burning ground is a ragged front of flames, not a grid of equal torches (owner 2026-12-25: correct sprites for everything)."
   },
   {
    "path": "tests/rendering/frameStats.test.ts",
@@ -2299,6 +2333,11 @@
    "path": "tests/rendering/hoverHand.test.ts",
    "cases": 20,
    "about": "God hand, task 2: the hover hand for every tool."
+  },
+  {
+   "path": "tests/rendering/lateEras.test.ts",
+   "cases": 11,
+   "about": "Each late era has buildings of its own (owner 2026-12-25: \"New colours and buildings\")."
   },
   {
    "path": "tests/rendering/looks.test.ts",
@@ -2552,7 +2591,7 @@
   },
   {
    "path": "tests/ui/mediumTheme.test.ts",
-   "cases": 3,
+   "cases": 4,
    "about": "Round 10: each news medium themes the whole feed panel."
   },
   {
@@ -2594,6 +2633,11 @@
    "path": "tests/world/co2-airborne.test.ts",
    "cases": 5,
    "about": "Round 11: CO2 conversion."
+  },
+  {
+   "path": "tests/world/disasterHarm.test.ts",
+   "cases": 6,
+   "about": "Owner 2026-12-25: every disaster does something, says what it did, and reaches the news."
   },
   {
    "path": "tests/world/fire-determinism.test.ts",
@@ -2784,7 +2828,7 @@
   },
   {
    "path": "tools/fx-capture.mjs",
-   "lines": 192,
+   "lines": 198,
    "about": "Round 10 second addendum (Task 7): capture every disaster and disease effect for the design review, at 2x."
   },
   {

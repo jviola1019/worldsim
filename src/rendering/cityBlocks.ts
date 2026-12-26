@@ -18,7 +18,8 @@ import { hash3 } from '../core/rng';
 import { DX8, DY8 } from '../core/math';
 import { roadEdges, townSpot, type Line, type TownSpot, type Zone } from './townPlan';
 import { RAMPS } from './art/palette';
-import { ERA_GROUPS, tileEraGroup, type EraGroup } from './art/eraTheme';
+import { ERA_GROUPS, lateBand, renewed, tileEraGroup, type EraGroup } from './art/eraTheme';
+import { LATE_LOOKS, LATE_LOTS } from './art/future';
 import { DRESSING_SPRITES } from './art/dressing';
 import { riverSig } from './rivers';
 import { SHADOW_SOFT_KEY } from './art/palette';
@@ -62,6 +63,8 @@ export interface BlockContext {
   river?: number;
   /** Style pass layer 3b: the owner's era group (its street dressing and sprite ids). Absent means wild: no dressing. */
   group?: EraGroup;
+  /** The owner's era: from Digital on each era has its own homes (lotLook). */
+  era?: number;
 }
 
 /** Round 7: the forms homes take past huts and caves (drawn with the lot sprites, sized by plot). */
@@ -89,6 +92,8 @@ export interface Lot {
   form?: DwellingForm;
   /** Draw the district's own map sprite (×2) instead of `sprite`: civic buildings and industry keep their identity. */
   mapSprite?: boolean;
+  /** A home, shop or office of a late-era nation that was not redrawn: it keeps the colours of its own time. */
+  old?: true;
 }
 export interface Feature { x: number; y: number; w: number; h: number; kind: 'field' | 'parking' | 'yard' | 'court' | 'garden' }
 export interface StreetSeg {
@@ -194,6 +199,16 @@ export function lotSprite(kind: LotKind, tier: number, h: number): string {
   return `lot.${kind}.${lotBand(tier)}.${h % (LOT_VARIANTS[kind] ?? 1)}`;
 }
 
+/**
+ * The drawing of a home, shop or office. In a late era (11 on) most are redrawn in their nation's new style; the rest are `old` and
+ * keep the colours of their own time. Every other lot, and every earlier era, takes its building's band.
+ */
+function lotLook(c: BlockContext, kind: LotKind, h: number): Pick<Lot, 'sprite' | 'old'> {
+  const era = c.era ?? 0, late = kind === 'hut' ? 'house' : kind;
+  if (!lateBand(era) || !LATE_LOTS.has(late)) return { sprite: lotSprite(kind, c.tier, h) };
+  return renewed(era, hash3(h, c.h, 78)) ? { sprite: `lot.${late}.${lateBand(era)}.${h % LATE_LOOKS}` } : { sprite: lotSprite(kind, c.tier, h), old: true };
+}
+
 const DETAIL_CATS = new Set(['residential', 'commerce', 'civic', 'industry', 'energy']);
 const NEVER = new Set<number>([B.NONE, B.RUINS, B.CONSTRUCTION, B.CRATER]);
 
@@ -236,6 +251,7 @@ export function blockContext(sim: Sim, i: number): BlockContext | null {
     x, y,
     town: townSpot(sim, i),
     group: tileEraGroup(sim, i),
+    era: civ?.era,
     river: riverSig(m, i),
   };
 }
@@ -259,6 +275,7 @@ export function blockSignature(c: BlockContext): number {
   s = (s * 4 + (c.worn ? 1 : 0) + (c.scaffold ? 2 : 0)) | 0;
   if (c.town) s = (((s * 11 + c.town.tier) | 0) * 48 + c.town.zone * 16 + c.town.e * 4 + c.town.s) | 0;
   s = (s * 9 + ERA_GROUPS.indexOf(c.group ?? 'wild')) | 0; // layer 3b: a group change re-composes the dressing
+  if (lateBand(c.era ?? 0)) s = (s * 17 + c.era!) | 0; // each late era has its own buildings
   return (Math.imul(s * 31 + (c.parks ?? 0), 16777619) ^ (c.river ?? 0)) >>> 0;
 }
 
@@ -567,7 +584,7 @@ export function composeBlock(c: BlockContext): BlockPlan {
       }
       if (w < 4 || h < 4) continue;
       const vh = hash3(c.h, n, 41);
-      plan.lots.push({ x, y, w, h, kind, sprite: lotSprite(kind, c.tier, vh), yard, ...(form ? { form } : {}) });
+      plan.lots.push({ x, y, w, h, kind, ...lotLook(c, kind, vh), yard, ...(form ? { form } : {}) });
       if (form && look?.big && c.tier >= 2) plan.trees.push({ x: x + w - 3, y: y + 1, size: 2 }); // big gardens have a big tree
       if ((kind === 'house' || kind === 'apartment' || kind === 'park') && c.tier >= 2 && (vh & 3) !== 0) plan.trees.push({ x: x + 1 + (vh % Math.max(1, w - 2)), y: y + 2, size: ((vh >> 3) % 3) as 0 | 1 | 2 });
     }
@@ -725,7 +742,7 @@ function fillLot(c: BlockContext, x: number, y: number, w: number, h: number, n:
   const centre = c.town!.zone === 0;
   const home: LotKind = c.tier <= 1 ? 'hut' : !centre ? 'house' : c.tier >= 5 ? 'apartment' : 'rowhouse';
   const kind = rnd(c, 865 + n) < shopP ? (home === 'apartment' ? 'office' : 'shop') : home;
-  return { x, y, w, h, kind, sprite: lotSprite(kind, c.tier, hash3(c.h, n, 42)), yard: centre ? 'paved' : 'garden' };
+  return { x, y, w, h, kind, ...lotLook(c, kind, hash3(c.h, n, 42)), yard: centre ? 'paved' : 'garden' };
 }
 
 /** A row of homes along the north street, `h` px deep: closed in the centre, with gaps and trees further out. */

@@ -99,6 +99,10 @@ Round 11 style pass, layer 1 (2026-12-16): the table above is the brighter palet
 | `corrupt` | `#2a0f1e` | `#5e1620` | `#9b2730` | `#b98ad6` |
 | `darkTimber` | `#24150e` | `#412616` | `#5a3521` | `#764a2e` | `#9a6a45` |
 | `leaf` | `#23592f` | `#3f8a35` | `#74bf45` | `#a5dd68` | `#cdf09a` |
+| `porcelain` | `#56657a` | `#a7b6c9` | `#dde6ef` | `#ffffff` |
+| `silver` | `#2b3240` | `#65707f` | `#9aa6b5` | `#cfd8e1` | `#f4f7fa` |
+| `amethyst` | `#2e1b57` | `#5a3a9e` | `#8d69d4` | `#bfa2f3` | `#ecdfff` |
+| `solar` | `#14203c` | `#24407a` | `#3a63b0` | `#7fa6e0` |
 
 Use the ramps as follows:
 
@@ -111,6 +115,7 @@ Use the ramps as follows:
 - `timber`, `thatch`, `terracotta`, `slate` and `brick` cover roofs and walls.
 - `concrete` and `glass` cover the modern city.
 - `alien`, `crystal` and `corrupt` cover the speculative eras and magic terrain.
+- `porcelain`, `silver`, `amethyst` and `solar` are for the late eras' buildings only (section 4).
 - Trees and bushes come in three greens (art review 2026-12-23): `grass`, `leaf` (the mid green, also the hill mounds) and
   `forest` (dark). `darkTimber` is the third early wooden house.
 
@@ -209,6 +214,25 @@ The 16 eras fall into 8 groups (`eraGroupOf` in `src/rendering/art/eraTheme.ts`)
 | future | 13-15 (Advanced Future, Spacefaring, Speculative) | stone, glass, thatch, timber (white and crystal, glow) | crystal | planter (p 0.7) |
 
 Swapped keys are the building keys of each material's steps 1 to n (`MATERIAL_STEP_KEYS`); the outline (step 0), the team keys and the doors (the entrance aliases) never swap. Iron is not swapped (its steps 2 and 3 are neutral keys). Nature and dressing sprites are not building sprites, so they take no material swap: their colours are their own.
+
+### The five late eras (owner 2026-12-25: "New colours and buildings")
+
+The groups `digital` and `future` still choose the land, the plants and the street dressing. The **buildings** take one look per
+era (`Look`, `tileLook` in `eraTheme.ts`), so no two late eras look alike:
+
+| Era | Homes, shops and offices (`art/future.ts`) | Colours of every other building (`LATE_RAMP_TARGETS`, `LATE_GREYS`) | Homes that keep their old look |
+|---|---|---|---|
+| 11 Digital | pale slabs, ribbon windows, solar roofs | blue glass, blue-grey walls | 35 % |
+| 12 Near Future | white terraces grown over with plants | white and green | 25 % |
+| 13 Advanced Future | white domes with lines of light | white and cyan | 15 % |
+| 14 Spacefaring | silver capsules on struts, amber lamps | grey hulls, amber glass | 5 % |
+| 15 Speculative | clusters of violet crystal | violet and lavender | none |
+
+- One painter per style draws both sizes, so the house on the map is the house up close.
+- The older map drawings are built from the plain greys `0` to `7`. A late era tints that whole ramp, outline included, so the
+  shading keeps its order and the lightest step stays at least 7:1 against the outline.
+- An old home keeps its old drawing and the `modern` colours. Which homes are old depends on the tile only; the simulation knows nothing of it.
+- `tests/rendering/lateEras.test.ts` compares the eras pair by pair, for the new buildings and for factories, schools, hospitals, arenas, works and temples.
 
 
 ## 5. Tints

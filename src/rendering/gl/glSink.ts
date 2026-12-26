@@ -5,7 +5,7 @@
  * chunks meet with no seam.
  */
 import type { DrawSink } from '../layers/sink';
-import type { EraGroup } from '../art/eraTheme';
+import type { Look } from '../art/eraTheme';
 import type { GLBackend } from './backend';
 import type { GLSpriteAtlas } from './spriteAtlas';
 import { snapRect, snapUV, type DeviceTransform } from './quads';
@@ -32,10 +32,10 @@ export class GLSink implements DrawSink {
 
   constructor(private b: GLBackend, private atlas: GLSpriteAtlas, private t: DeviceTransform) {}
 
-  sprite(id: string, x: number, y: number, frame = 0, team?: string, flip = false, muted = false, scale = 1, group?: EraGroup): void {
+  sprite(id: string, x: number, y: number, frame = 0, team?: string, flip = false, muted = false, scale = 1, look?: Look): void {
     // atlas.draw rounds the anchor at scale 1; a scaled sprite keeps its exact anchor (its translate is not rounded)
-    if (scale === 1) this.drawSprite(id, Math.round(x), Math.round(y), frame, team, flip, muted, 1, group);
-    else this.drawSprite(id, x, y, frame, team, flip, muted, scale, group);
+    if (scale === 1) this.drawSprite(id, Math.round(x), Math.round(y), frame, team, flip, muted, 1, look);
+    else this.drawSprite(id, x, y, frame, team, flip, muted, scale, look);
   }
 
   spriteScaled(id: string, x: number, y: number, frame: number, team: string | undefined, flip: boolean, k: number): void {
@@ -69,8 +69,8 @@ export class GLSink implements DrawSink {
   }
 
   /** One sprite frame at its anchor (x, y), k times its size; a flipped sprite reads its source right to left. */
-  private drawSprite(id: string, x: number, y: number, frame: number, team: string | undefined, flip: boolean, muted: boolean, k: number, group?: EraGroup): void {
-    const s = this.atlas.frameOf(id, frame, team, muted, group);
+  private drawSprite(id: string, x: number, y: number, frame: number, team: string | undefined, flip: boolean, muted: boolean, k: number, look?: Look): void {
+    const s = this.atlas.frameOf(id, frame, team, muted, look);
     if (!s) return;
     const left = flip ? x + k * (s.ax - s.w) : x - k * s.ax;
     const top = y - k * s.ay;

@@ -172,6 +172,29 @@ export const PALETTE: Readonly<Record<string, string>> = {
   '~': '#6f8298', // slate 3
   '@': '#93a4b6', // slate 4
   'ɑ': '#93a4b6', // slate glass glyph (the slate 4 colour, its own key so slate windows are not a lit step)
+  // late eras (art/future.ts), one key per ramp shade, the outline first
+  'Б': '#56657a', // white wall (late eras, 12 and 13) 0 (outline)
+  'б': '#a7b6c9', // white wall (late eras, 12 and 13) 1
+  'В': '#dde6ef', // white wall (late eras, 12 and 13) 2
+  'в': '#ffffff', // white wall (late eras, 12 and 13) 3
+  'Г': '#2b3240', // silver hull (Spacefaring) 0 (outline)
+  'г': '#65707f', // silver hull (Spacefaring) 1
+  'Д': '#9aa6b5', // silver hull (Spacefaring) 2
+  'д': '#cfd8e1', // silver hull (Spacefaring) 3
+  'Л': '#f4f7fa', // silver hull (Spacefaring) 4
+  'И': '#2e1b57', // violet crystal (Speculative) 0 (outline)
+  'и': '#5a3a9e', // violet crystal (Speculative) 1
+  'Й': '#8d69d4', // violet crystal (Speculative) 2
+  'й': '#bfa2f3', // violet crystal (Speculative) 3
+  'Ю': '#ecdfff', // violet crystal (Speculative) 4
+  'Ц': '#14203c', // solar panel 0 (outline)
+  'ц': '#24407a', // solar panel 1
+  'Ч': '#3a63b0', // solar panel 2
+  'ч': '#7fa6e0', // solar panel 3
+  'Я': '#3fd6e0', // light line
+  'я': '#b9fbff', // light line, bright
+  'Щ': '#f6a945', // amber lamp
+  'щ': '#f8e889', // amber lamp, bright
   // team color placeholders (neutral fallbacks)
   T: '#c9463d',
   U: '#7a2620',
@@ -233,7 +256,7 @@ export function mutedTeamShades(mainHex: string): { T: string; U: string; V: str
 export type Material =
   | 'grass' | 'meadow' | 'dryGrass' | 'sand' | 'stone' | 'iron' | 'rock' | 'snow' | 'timber' | 'thatch' | 'terracotta' | 'slate'
   | 'brick' | 'concrete' | 'glass' | 'waterDeep' | 'waterShallow' | 'foam' | 'ice' | 'soil' | 'ash' | 'alien'
-  | 'crystal' | 'corrupt' | 'barn' | 'darkTimber' | 'leaf'
+  | 'crystal' | 'corrupt' | 'barn' | 'darkTimber' | 'leaf' | 'porcelain' | 'silver' | 'amethyst' | 'solar'
   | 'tundra' | 'jungle' | 'forest' | 'taiga' | 'volcanic' | 'savanna' | 'alienMeadow' | 'beach' | 'ocean' | 'lake' | 'floodwater' | 'aurora';
 
 export const RAMPS: Readonly<Record<Material, readonly string[]>> = {
@@ -269,6 +292,11 @@ export const RAMPS: Readonly<Record<Material, readonly string[]>> = {
   darkTimber: ['#24150e', '#412616', '#5a3521', '#764a2e', '#9a6a45'],
   // leaf: the mid green between the lime grass and the forest ramp, so trees stand out from both (shares grass step 0)
   leaf: ['#23592f', '#3f8a35', '#74bf45', '#a5dd68', '#cdf09a'],
+  // late eras (art/future.ts): white walls, silver hulls, violet crystal and solar panels
+  porcelain: ['#56657a', '#a7b6c9', '#dde6ef', '#ffffff'],
+  silver: ['#2b3240', '#65707f', '#9aa6b5', '#cfd8e1', '#f4f7fa'],
+  amethyst: ['#2e1b57', '#5a3a9e', '#8d69d4', '#bfa2f3', '#ecdfff'],
+  solar: ['#14203c', '#24407a', '#3a63b0', '#7fa6e0'],
   // Task 8 look-alike ramps: each mid shade (index floor(len/2)) is the terrain colour it stands for
   tundra: ['#4e5a4a', '#6e7a60', '#99a382', '#b9bfa6', '#d6dac6'],
   jungle: ['#0a2a1e', '#12472c', '#1a5e38', '#22784a', '#3c9a5e'],

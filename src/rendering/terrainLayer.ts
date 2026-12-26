@@ -28,7 +28,8 @@ import { ChunkSweep, chunkRect, paintOverview, OVERVIEW_GROW } from './pixelCach
 import { rebakeAllowed } from './closeLayer';
 import { buildingShown, isOpenWork, paintField, workShift } from './fields';
 import { paintRivers } from './rivers';
-import { ERA_GROUPS, civEraStamp, tileEraGroup } from './art/eraTheme';
+import { civEraStamp, eraLook, lateBand, renewed, tileLook } from './art/eraTheme';
+import { LATE_LOOKS, LATE_MAP_KEYS } from './art/future';
 import { midDecorOf } from './midDecor';
 import type { Quality } from './quality';
 import { markPainted } from './gl/canvasVersion';
@@ -170,7 +171,7 @@ export class TerrainLayer {
     const x0 = (k % this.cx) * CHUNK, y0 = Math.floor(k / this.cx) * CHUNK;
     let h = 2166136261;
     for (let y = y0; y < Math.min(m.h, y0 + CHUNK); y++)
-      for (let x = x0; x < Math.min(m.w, x0 + CHUNK); x++) h = Math.imul(h ^ ERA_GROUPS.indexOf(tileEraGroup(this.sim, y * m.w + x)), 16777619);
+      for (let x = x0; x < Math.min(m.w, x0 + CHUNK); x++) h = Math.imul(h ^ this.lookAt(y * m.w + x), 16777619);
     return h >>> 0;
   }
 
@@ -367,7 +368,7 @@ export class TerrainLayer {
           const tier = m.bldFlags[i] & BLDF.TIER_MASK;
           const id = this.spriteFor(i, x, y, b, key, tier);
           if (id) {
-            const spr = this.atlas.get(id, this.ownerColor(i), true, tileEraGroup(this.sim, i));
+            const spr = this.atlas.get(id, this.ownerColor(i), true, this.keptOld(i, key) ? 'modern' : tileLook(this.sim, i));
             if (spr) {
               // multi-tile buildings: anchor at the bottom-center of the footprint
               const at = workShift(m, i, onStreet);
@@ -465,7 +466,24 @@ export class TerrainLayer {
       const water = (xx: number, yy: number) => m.inBounds(xx, yy) && m.isWater(m.idx(xx, yy)) && !m.bld[m.idx(xx, yy)];
       return water(x + 1, y) && water(x, y + 1) && water(x + 1, y + 1) ? portSprite(tier, civ.caps.spaceTier) : 'bld.port.jetty';
     }
+    const late = civ && LATE_MAP_KEYS.has(key) ? lateBand(civ.era) : null;
+    if (late && !this.keptOld(i, key)) return `bld.${key}.late${late}${h % LATE_LOOKS}`;
     return this.atlas.buildingId(key, tier, h, housingStyleForEthos(civ?.ethos?.key));
+  }
+
+  /** In a late era, a home, shop or office that keeps its old drawing and its old colours. */
+  private keptOld(i: number, key: string): boolean {
+    const era = this.eraAt(i);
+    return lateBand(era) !== null && LATE_MAP_KEYS.has(key) && !renewed(era, hash3(i, 78, 5));
+  }
+
+  private eraAt(i: number): number {
+    const o = this.sim.w.map.owner[i];
+    return (o && this.sim.w.civs.get(o)?.era) || 0;
+  }
+
+  private lookAt(i: number): number {
+    return eraLook(this.eraAt(i));
   }
 
   private ownerColor(i: number): string | undefined {
