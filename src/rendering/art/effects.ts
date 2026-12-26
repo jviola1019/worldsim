@@ -1,6 +1,6 @@
-/** Fire, smoke, explosions, weather, sickness and divine effects (fx.*). The big disasters are painted instead: rendering/disasters/. */
+/** Fire, smoke, weather, sickness and divine effects (fx.*). Blasts and disasters are painted instead: rendering/disasters/. */
 import { S, type SpriteSheet } from './types';
-import { canvas, rowsOf, plot, fillEllipse, strokeEllipse, cloud, FIRE, BURN, EMBER, SMOKE, DUST, HAZE } from './pixelDraw';
+import { canvas, rowsOf, plot, strokeEllipse, cloud } from './pixelDraw';
 import { HAND_SPRITES } from './hand';
 
 const E: SpriteSheet = {};
@@ -97,93 +97,6 @@ E['fx.steam'] = S(
   ],
   { fps: 4 },
 );
-
-// ---------------------------------------------------------------- blasts
-function explosionFrame(step: number): string[] {
-  const c = canvas(12, 12);
-  if (step === 0) {
-    fillEllipse(c, 6, 7, 3, 3, 'η');
-    fillEllipse(c, 6, 7, 1.9, 1.9, '7');
-    for (const [x, y] of [
-      [2, 3],
-      [9, 3],
-      [2, 10],
-      [9, 10],
-      [5, 1],
-      [6, 1],
-      [0, 6],
-      [11, 7],
-    ])
-      plot(c, x, y, 'η');
-  } else if (step === 1) {
-    cloud(c, [[6, 7, 3.6]], FIRE);
-    fillEllipse(c, 5.4, 6.3, 1.4, 1.4, '7');
-  } else if (step === 2) {
-    cloud(
-      c,
-      [
-        [6, 6.5, 3.6],
-        [3.4, 8.6, 2.2],
-        [8.6, 8.6, 2.2],
-        [6, 4, 2.5],
-      ],
-      FIRE,
-    );
-  } else if (step === 3) {
-    cloud(
-      c,
-      [
-        [6, 6, 3.8],
-        [2.9, 8.4, 2.3],
-        [9.1, 8.4, 2.3],
-        [6, 3.4, 2.6],
-      ],
-      SMOKE,
-    );
-    cloud(
-      c,
-      [
-        [6, 7.2, 2.2],
-        [4.3, 8.8, 1.3],
-        [7.7, 8.8, 1.3],
-      ],
-      EMBER,
-    );
-  } else {
-    cloud(
-      c,
-      [
-        [3, 5, 1.9],
-        [8.6, 4, 2.1],
-        [6, 8.6, 1.9],
-        [1.8, 9.4, 1.3],
-        [10.2, 8.8, 1.3],
-      ],
-      HAZE,
-    );
-    plot(c, 5, 5, 'ξ');
-    plot(c, 8, 9, 'm');
-  }
-  return rowsOf(c);
-}
-E['fx.explosion'] = S([0, 1, 2, 3, 4].map(explosionFrame), { fps: 10 });
-
-/** Expanding cyan shock ring. */
-function empFrame(step: number): string[] {
-  const c = canvas(12, 12);
-  if (step === 0) {
-    fillEllipse(c, 6, 6, 1.5, 1.5, '7');
-    strokeEllipse(c, 6, 6, 2.8, 2.8, 'ζ');
-  } else if (step === 1) {
-    // single round ring, brighter on the upper-left arc
-    strokeEllipse(c, 6, 6, 4.5, 4.5, (x, y) => (x + y < 10 ? 'ζ' : 'ε'));
-  } else {
-    strokeEllipse(c, 6, 6, 6, 6, (x, y) => ((x + y) % 2 === 0 ? 'ε' : null));
-    strokeEllipse(c, 6, 6, 5, 5, (x, y) => ((x + y) % 3 === 0 ? 'ζ' : null));
-  }
-  return rowsOf(c);
-}
-E['fx.emp'] = S([0, 1, 2].map(empFrame), { fps: 8 });
 
 // ---------------------------------------------------------------- sky & weather
 /** Jagged bolt: core x per row (top to bottom), optional fork as [x, y] pixels. */

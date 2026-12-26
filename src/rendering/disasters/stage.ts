@@ -17,6 +17,8 @@ export const PICTURES_PER_SECOND = 8;
 /** Time for painting in one frame, ms. */
 export const PAINT_MS = 3;
 export const MAX_CELLS = 70000;
+/** The limit for a picture that is painted once and stays. */
+export const STEADY_CELLS = 200000;
 
 /** Where a picture lies: its corner in world px, its size in cells and the world px of a cell. */
 export interface Win { x0: number; y0: number; w: number; h: number; cell: number }
@@ -43,12 +45,12 @@ export function boxOf(art: DisasterArt, s: Place, m: { w: number; h: number }): 
 }
 
 /** The part of the box in view, in cells: a quarter world px up close (a house pixel), one at medium zoom, more from afar or when it is too big. */
-export function windowOf(box: Rect, view: Rect, tier: Tier, zoom: number): Win | null {
+export function windowOf(box: Rect, view: Rect, tier: Tier, zoom: number, most = MAX_CELLS): Win | null {
   const mx = (view.x1 - view.x0) * 0.12, my = (view.y1 - view.y0) * 0.12;
   const x0 = Math.max(box.x0, view.x0 - mx), x1 = Math.min(box.x1, view.x1 + mx), y0 = Math.max(box.y0, view.y0 - my), y1 = Math.min(box.y1, view.y1 + my);
   if (x1 <= x0 || y1 <= y0 || x1 <= view.x0 || x0 >= view.x1 || y1 <= view.y0 || y0 >= view.y1) return null;
   let cell = tier === 'close' ? 0.25 : 1;
-  while (cell * zoom < 1 || ((x1 - x0) / cell + 1) * ((y1 - y0) / cell + 1) > MAX_CELLS) cell *= 2;
+  while (cell * zoom < 1 || ((x1 - x0) / cell + 1) * ((y1 - y0) / cell + 1) > most) cell *= 2;
   const cx = Math.ceil(x0 / cell), cy = Math.ceil(y0 / cell);
   return { x0: cx * cell, y0: cy * cell, w: Math.max(1, Math.floor(x1 / cell) - cx), h: Math.max(1, Math.floor(y1 / cell) - cy), cell };
 }
@@ -85,7 +87,7 @@ export class DisasterStage {
   /** Pictures painted so far (a test hook). */
   pictures = 0;
 
-  constructor(private now: () => number = () => performance.now()) {}
+  constructor(private now: () => number = () => performance.now(), private painted?: (c: HTMLCanvasElement) => void) {}
 
   /** Before the effects are drawn: paints for at most PAINT_MS, the disaster that has waited longest first (a new one before all). */
   prepare(m: TileMap, all: readonly VisualFx[], view: View): void {
@@ -94,7 +96,7 @@ export class DisasterStage {
     const seen = viewRect(view.cam), due: { f: VisualFx; slot: Slot }[] = [];
     for (const f of fx) {
       const art = DISASTER_ART[f.kind];
-      const p = view.reduceMotion ? art.still : Math.max(0, 1 - f.t / f.dur);
+      const p = view.reduceMotion && !art.steady ? art.still : Math.max(0, 1 - f.t / f.dur);
       let slots = this.slots.get(f);
       if (!slots) {
         slots = placesOf(f, m).map((place) => {
@@ -105,9 +107,9 @@ export class DisasterStage {
       }
       for (const slot of slots) {
         slot.p = p;
-        slot.want = windowOf(slot.box, seen, view.tier, view.cam.zoom) ?? undefined;
+        slot.want = windowOf(slot.box, seen, view.tier, view.cam.zoom, art.steady && view.quality !== 'low' ? STEADY_CELLS : MAX_CELLS) ?? undefined;
         if (!slot.want) { slot.job = undefined; continue; }
-        slot.wantIndex = view.reduceMotion ? -2 : Math.floor(p * f.dur * PICTURES_PER_SECOND);
+        slot.wantIndex = view.reduceMotion || art.steady ? -2 : Math.floor(p * f.dur * PICTURES_PER_SECOND);
         if (slot.job && !covers(slot.job.win, slot.want, slot.box, seen)) slot.job = undefined; // the view moved on: start again
         if (slot.job || slot.index !== slot.wantIndex || !slot.win || !covers(slot.win, slot.want, slot.box, seen)) due.push({ f, slot });
       }
@@ -132,8 +134,14 @@ export class DisasterStage {
     const c = (slot.canvas ??= document.createElement('canvas'));
     if (c.width !== win.w || c.height !== win.h) { c.width = win.w; c.height = win.h; }
     c.getContext('2d')!.putImageData(img, 0, 0);
+    this.painted?.(c);
     slot.win = win; slot.index = index; slot.painted = at; slot.job = undefined;
     this.pictures++;
+  }
+
+  /** The latest pictures in view, for a layer that draws them itself. */
+  shownOf(f: VisualFx): { canvas: HTMLCanvasElement; win: Win }[] {
+    return (this.slots.get(f) ?? []).filter((s) => s.canvas && s.win && s.want).map((s) => ({ canvas: s.canvas!, win: s.win! }));
   }
 
   /** Draws the latest picture (world transform set). Returns the box of a tall one, whose name labels fade. */

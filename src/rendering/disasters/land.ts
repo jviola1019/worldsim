@@ -4,7 +4,7 @@ import { isOpenWork } from '../fields';
 import { T } from '../../world/terrain';
 import type { TileMap } from '../../world/tilemap';
 import { B } from '../../civilizations/buildingTypes';
-import { BUILT, HIGH, OUTSIDE, WATER, clamp, type Land } from './scene';
+import { BUILT, HIGH, OUTSIDE, WATER, WORKED, clamp, type Land } from './scene';
 
 const SHORE_REACH = 7; // tiles
 
@@ -19,7 +19,7 @@ export function landOf(m: TileMap, x0: number, y0: number, x1: number, y1: numbe
       if (!m.inBounds(x, y)) { bits[j * w + i] = OUTSIDE; continue; }
       const k = m.idx(x, y), b = m.bld[k];
       const land = m.isLand(k);
-      bits[j * w + i] = (land ? 0 : WATER) | (m.terrain[k] === T.HILLS || m.terrain[k] === T.MOUNTAIN ? HIGH : 0) | (b && b !== B.RUINS && b !== B.CRATER && !isOpenWork(b) ? BUILT : 0);
+      bits[j * w + i] = (land ? 0 : WATER) | (m.terrain[k] === T.HILLS || m.terrain[k] === T.MOUNTAIN ? HIGH : 0) | (!b || b === B.RUINS || b === B.CRATER ? 0 : isOpenWork(b) ? WORKED : BUILT);
       if (land) { if (!tiles || tiles.has(k)) hit[j * w + i] = 1; continue; }
       // open water beside struck ground counts as struck, so floodwater meets the shore instead of thinning out before it
       for (let v = -1; v <= 1; v++) for (let u = -1; u <= 1; u++) if (isLand(x + u, y + v) && (!tiles || tiles.has(m.idx(x + u, y + v)))) hit[j * w + i] = 1;

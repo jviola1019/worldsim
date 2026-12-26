@@ -53,7 +53,7 @@ describe('full size: the body fills the ring', () => {
   });
 
   it('effects without an area keep their one sprite at scale 1 (blasts, sparkles, the hand)', () => {
-    expect(fxLayout('fx.explosion', 0, 12, 12)).toEqual([{ dx: 0, dy: 0, scale: 1, frame: 0 }]);
+    expect(fxLayout('fx.firework', 0, 12, 12)).toEqual([{ dx: 0, dy: 0, scale: 1, frame: 0 }]);
     expect(fxLayout('fx.sparkle', 0, 5, 5)).toEqual([{ dx: 0, dy: 0, scale: 1, frame: 0 }]);
   });
 });

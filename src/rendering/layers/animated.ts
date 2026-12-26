@@ -16,6 +16,7 @@ import type { DrawSink } from './sink';
 import { frameIdx } from './util';
 import { tileEraGroup } from '../art/eraTheme';
 import { closeBuildingId } from '../art/closeArt';
+import { flamesAt } from '../flames';
 
 export class AnimatedLayer implements Layer<DrawSink> {
   private vents: number[] = [];
@@ -42,11 +43,9 @@ export class AnimatedLayer implements Layer<DrawSink> {
       else out.sprite('mtn.volcano', x * TILE + 4, y * TILE + 7, frameIdx(view, 3, i));
     }
     const fires = this.sim.cache.fires as Set<number> | undefined;
-    if (fires) for (const i of fires) {
-      const x = i % m.w;
-      const y = (i / m.w) | 0;
-      if (x < x0 || x > x1 || y < y0 || y > y1) continue;
-      out.sprite(m.fire[i] > 150 ? 'fx.fire_big' : 'fx.fire', x * TILE + 4, y * TILE + 7, frameIdx(view, 8, i));
+    if (fires?.size) for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { // from back to front
+      const i = y * m.w + x;
+      if (fires.has(i)) for (const f of flamesAt(x, y, m.fire[i], view.tier === 'close')) out.sprite(f.id, x * TILE + f.dx, y * TILE + f.dy, frameIdx(view, 8, f.seed), undefined, f.flip, false, f.k);
     }
     // animated & smoking buildings
     for (let y = y0; y <= y1; y++)

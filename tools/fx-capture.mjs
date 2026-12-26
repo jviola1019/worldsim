@@ -33,7 +33,7 @@ const browser = await pw.chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: VW, height: VH }, deviceScaleFactor: SCALE, reducedMotion: REDUCED ? 'reduce' : 'no-preference' });
 const page = await ctx.newPage();
 page.on('pageerror', (e) => console.log('page error:', String(e)));
-await page.goto(url);
+await page.goto(url, { timeout: 60000 }); // a cold dev server on a busy computer
 // find the renderer the game creates
 await page.evaluate(async () => {
   const R = await import('/src/rendering/renderer.ts');
@@ -101,6 +101,7 @@ async function shoot(name, site, fire, opts = {}) {
   await page.waitForTimeout(250); // let the chunks paint
   await page.evaluate(() => { window.__fxr.sim.fx.length = 0; });
   await page.evaluate(fire, site);
+  if (opts.wait) await page.waitForTimeout(opts.wait);
   const w = Math.min(VW, (opts.w ?? 220) * ZMUL), h = Math.min(VH, (opts.h ?? 200) * ZMUL);
   const clip = opts.top ? { x: 0, y: 0, width: VW, height: VH } : { x: Math.max(0, sx - w / 2), y: Math.max(0, sy - h * 0.7), width: w, height: h };
   for (const p of MOMENTS) {
@@ -138,11 +139,16 @@ const naturalStorm = async (site) => {
 if (sites.warmCoast) await shoot('storm-coastal', sites.warmCoast, naturalStorm);
 else console.log('warning: no coast warm enough for a hurricane in this world');
 if (sites.mildCoast) await shoot('storm-mild-coast', sites.mildCoast, naturalStorm);
-await viaPower('drought', 'dis_drought', town(6));
+await viaPower('drought', 'dis_drought', town(6), 3, { w: 330, h: 330, wait: 3500 }); // the ground fades to dry over a few seconds
 await viaPower('blizzard', 'dis_blizzard', town(7));
 await viaPower('wildfire', 'dis_fire', sites.inland ?? town(8), 2);
 await viaPower('lightning', 'dis_lightning', town(9));
 await viaPower('meteor', 'dis_meteor', town(10));
+const say = () => async (site) => { const { logEvent } = await import('/src/history/events.ts'); logEvent(window.__fxr.sim, { type: window.__fxId, cat: 'war', title: 'capture', x: site.x, y: site.y, importance: 4 }); };
+for (const [name, id] of [['bomb', 'bombing'], ['pulse', 'emp_strike']]) {
+  await page.evaluate((id) => { window.__fxId = id; }, id);
+  await shoot(name, town(11), say());
+}
 await shoot('airburst', town(11), async (site) => {
   const { asteroidImpact } = await import('/src/world/catastrophes.ts');
   asteroidImpact(window.__fxr.sim, site.x, site.y, 'airburst');

@@ -38,7 +38,7 @@ export class FxLayer implements Layer {
     let motion = ''; // what each effect looks like this frame (ring size, sprite frame): a test hook for movement
     const reduce = view.reduceMotion;
     this.covers = [];
-    this.stage.prepare(this.sim.w.map, fx, view); // the painted disasters: a few pictures a frame
+    this.stage.prepare(this.sim.w.map, fx.filter((f) => !DISASTER_ART[f.kind]?.steady), view); // the painted disasters: a few pictures a frame
     const drawn = new Map<string, number[]>(); // anchors already drawn this frame, per kind (duplicates spread apart)
     for (let k = fx.length - 1; k >= 0; k--) {
       const f = fx[k];
@@ -58,6 +58,7 @@ export class FxLayer implements Layer {
         this.flashT = 0.4;
         this.flashColor = f.flash;
       }
+      if (DISASTER_ART[f.kind]?.steady) { kinds.add(f.kind); continue; } // the ground shows it (layers/dry.ts); here it only gives its name
       if (isPainted(f.kind)) {
         const over = this.stage.draw(ctx, f);
         if (over) this.covers.push(over);

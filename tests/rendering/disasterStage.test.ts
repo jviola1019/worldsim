@@ -5,7 +5,7 @@ import { T } from '../../src/world/terrain';
 import { Camera, TILE } from '../../src/rendering/camera';
 import { DISASTER_ART } from '../../src/rendering/disasters/art';
 import { landOf } from '../../src/rendering/disasters/land';
-import { DisasterStage, MAX_CELLS, PAINT_MS, boxOf, paintWindow, sceneOf, windowOf, type Win } from '../../src/rendering/disasters/stage';
+import { DisasterStage, MAX_CELLS, PAINT_MS, STEADY_CELLS, boxOf, paintWindow, sceneOf, windowOf, type Win } from '../../src/rendering/disasters/stage';
 import { usedInks, WATER, HIGH } from '../../src/rendering/disasters/scene';
 import { PALETTE, RAMPS, ERA_ACCENTS, TINTS } from '../../src/rendering/art/palette';
 import type { VisualFx } from '../../src/sim/context';
@@ -68,6 +68,12 @@ describe('disaster painters', () => {
     }
   });
 
+  it('a picture that lies still has room for finer cells, up to its own limit', () => {
+    const box = { x0: 0, y0: 0, x1: 100, y1: 100 };
+    expect(windowOf(box, all, 'close', 6)!.cell).toBe(0.5);
+    expect(windowOf(box, all, 'close', 6, STEADY_CELLS)!.cell).toBe(0.25);
+  });
+
   it('an impact of radius 14 is at least three times as wide as one of radius 4', () => {
     const m = coast(96), wide = (r: number) => { const { win, out } = picture(m, strike('dis.impact', 48, 48, r), 0.5); let a = win.w, b = 0; out.forEach((c, k) => { if (c) { a = Math.min(a, k % win.w); b = Math.max(b, k % win.w); } }); return (b - a + 1) * win.cell; };
     expect(wide(14)).toBeGreaterThanOrEqual(3 * wide(4));
@@ -90,7 +96,7 @@ describe('disaster painters', () => {
     }
   });
 
-  it.each(['dis.eruption', 'dis.nuke', 'dis.impact', 'dis.airburst', 'dis.storm', 'dis.rain', 'dis.blizzard', 'dis.hurricane'])('%s goes as it came: it shrinks away', (kind) => {
+  it.each(['dis.eruption', 'dis.nuke', 'dis.impact', 'dis.airburst', 'dis.blast', 'dis.storm', 'dis.rain', 'dis.blizzard', 'dis.hurricane'])('%s goes as it came: it shrinks away', (kind) => {
     const m = coast(), size = [0.6, 0.9, 0.98].map((p) => inked(picture(m, strike(kind, 24, 24, 6), p).out));
     expect(size[1]).toBeLessThan(size[0]);
     expect(size[2]).toBeLessThan(size[0] * 0.45);
@@ -145,7 +151,7 @@ describe('the stage', () => {
   });
 
   it('ten disasters at once all show, and each gets new pictures again and again', () => {
-    const m = coast(), stage = new DisasterStage(clock(0.02)), fx = Array.from({ length: 10 }, (_, k) => strike(KEYS[k], 16 + (k % 4) * 4, 14 + k * 2, 3));
+    const m = coast(), stage = new DisasterStage(clock(0.02)), moving = KEYS.filter((k) => !DISASTER_ART[k].steady), fx = Array.from({ length: 10 }, (_, k) => strike(moving[k], 16 + (k % 4) * 4, 14 + k * 2, 3));
     const seen = fx.map(() => new Set<number>());
     for (let frame = 0; frame < 120; frame++) {
       stage.prepare(m, fx, view(frame / 60));

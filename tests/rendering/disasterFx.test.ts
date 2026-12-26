@@ -86,13 +86,13 @@ describe('Reduce motion: each new effect returns its still frame', () => {
   });
 
   it('a sequence collapses to its last step', () => {
-    expect(stillKind(FX_BY_POWER.destroy_city as FxSpec)).toBe('fx.smoke_dark');
+    expect(stillKind(FX_BY_POWER.horror_ghoul as FxSpec)).toBe('fx.smoke_dark');
   });
 
   it('existing effects keep their behaviour (fire loops at 8 fps; others play once over their life)', () => {
     expect(fxFrame('fx.fire', 4, 0.5, 1.0, false)).toBe(8);
-    expect(fxFrame('fx.explosion', 5, 0.5, 0, false)).toBe(2);
-    expect(fxFrame('fx.explosion', 5, 0.9, 0, true)).toBe(2);
+    expect(fxFrame('fx.firework', 5, 0.5, 0, false)).toBe(2);
+    expect(fxFrame('fx.firework', 5, 0.9, 0, true)).toBe(2);
   });
 });
 

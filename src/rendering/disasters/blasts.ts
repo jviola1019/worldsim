@@ -173,3 +173,30 @@ export const gamma: Painter = (s) => {
     return fadeInk(wash[Math.min(3, Math.floor((d / r) * 2.6 + (dith(x, y) - 0.5) * 0.5))], Math.floor(k * 5 + dith(x, y) * 0.9) / 5);
   };
 };
+
+/** A bomb or a beam from orbit: a small fireball with clods and dust. The big blasts in little, so a raid and an impact look alike. */
+export const blast: Painter = (s, land) => {
+  const { cx, cy, r, p } = s, soil = burnt(s, land, r * 0.8, env(p, 0.12, 0.72));
+  const smoke = puffs(s, [...dustRing(cx, cy, r * 0.9, p * 1.6, 14), ...clods(cx, cy, r * 1.2, p * 1.8, 8), ...fireball(cx, cy - r * 0.2, r * 0.6, p, r * 0.6)]);
+  return (x, y) => smoke.at(x, y) || soil(x, y);
+};
+
+/** An electric pulse: a crackling ring runs out over the land, and the houses it has passed go dark until it is over. */
+export const pulse: Painter = (s, land) => {
+  const { cx, cy, r, p, t } = s, front = r * Math.min(1, 0.08 + p * 1.9), beat = Math.floor(t * 8), left = clamp((1 - p) / 0.4), line = Math.max(s.cell, r * 0.013), N = 36;
+  const white = ink('#ffffff'), cyan = ink('#3fd6e0'), dark = ink('#120d17', 130);
+  const bend = (k: number, salt: number): number => (hash01(k, beat * 3 + salt) - 0.5) * 2;
+  return (x, y) => {
+    const dx = x - cx, dy = (y - cy) * 1.25, d = norm(dx, dy);
+    if (d > r * 1.15) return 0;
+    const u = ((Math.atan2(dy, dx) + Math.PI) / (2 * Math.PI)) * N, k = Math.floor(u) % N, f = u - Math.floor(u);
+    // the ring: sparks from corner to corner, with gaps that jump about; it thins out as it runs down
+    const off = Math.abs(d - front * (1 + 0.07 * (bend(k, 1) * (1 - f) + bend((k + 1) % N, 1) * f))), lit = hash01(k >> 1, beat + 70) < 0.8 * left + 0.1;
+    if (left > 0 && lit && off < line * 2.2) return off < line ? white : cyan;
+    // a few forks flash inside the ring
+    const v = (u / N) * 9, spoke = Math.floor(v), step = d / (r * 0.14), n = Math.floor(step), kink = (bend(spoke * 9 + n, 5) * (1 - step + n) + bend(spoke * 9 + n + 1, 5) * (step - n)) * r * 0.05;
+    const side = Math.abs((v - spoke - 0.5) * d * 0.7 + kink);
+    if (d < front * 0.95 && d > front * 0.35 && hash01(spoke, beat + 40) < 0.4 * left && side < line * 2) return side < line ? white : cyan;
+    return d < front && p < 0.94 && land.at(x, y) & BUILT ? dark : 0;
+  };
+};

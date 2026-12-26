@@ -73,7 +73,7 @@ describe('the name of a disaster', () => {
     for (const [k, s] of Object.entries(DISASTER_FX)) expect(s.label, k).toBeTruthy();
     expect(STATE_FX.nuclearBlast.label).toBe('Nuclear blast');
     for (const id of ['dis_lightning', 'dis_fire', 'dis_plague', 'superflare']) expect((FX_BY_POWER[id] as FxSpec).label, id).toBeTruthy();
-    expect((FX_BY_POWER.emp as FxSpec).then?.label).toBe('Solar storm');
+    expect((FX_BY_POWER.emp as FxSpec).label).toBe('Solar storm');
     const e = eventEntry('superflare');
     expect(isSpec(e) && e.label).toBe('Superflare');
   });

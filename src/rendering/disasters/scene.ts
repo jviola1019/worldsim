@@ -2,7 +2,7 @@
 import { dither } from './noise';
 
 /** Tile facts a painter asks for (bits). */
-export const WATER = 1, HIGH = 2, BUILT = 4, OUTSIDE = 8;
+export const WATER = 1, HIGH = 2, BUILT = 4, OUTSIDE = 8, WORKED = 16;
 
 export interface Land {
   /** The bits of the tile under a world px. */

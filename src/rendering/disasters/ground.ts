@@ -1,7 +1,7 @@
 /** Disasters of the ground and the water: floods, tsunamis, droughts and earthquakes, painted cell by cell on the land they strike. */
 import { fbm, hash01, smooth } from './noise';
 import { DUST, puffs, stream, swell } from './puffs';
-import { BUILT, HIGH, OUTSIDE, WATER, clamp, env, ink, inks, norm, type Painter } from './scene';
+import { BUILT, HIGH, OUTSIDE, WATER, WORKED, clamp, env, ink, inks, norm, type Painter } from './scene';
 
 /** 0..1 in patches: gives a border between two tones a hard, ragged edge. */
 const ragged = (x: number, y: number): number => clamp((fbm(x / 8, y / 8, 40) - 0.5) * 2.4 + 0.5);
@@ -56,15 +56,15 @@ export const tsunami: Painter = (s, land) => {
   };
 };
 
-/** Pale, finely cracked earth on open land; `p` is how dry it is (0..1). It does not move. */
+/** Pale, finely cracked earth on open land; fields only pale. `p` is how dry it is (0..1). It does not move. */
 export const drought: Painter = (s, land) => {
-  const S = 6.5, dust = inks(['#c4aa6a', '#cdb37f'], 150), town = ink('#cdb37f', 70), crack = ink('#794a2b', 150), lip = ink('#f6eedb', 130);
+  const S = 6.5, dust = inks(['#c4aa6a', '#cdb37f'], 150), field = ink('#cdb37f', 110), crack = ink('#794a2b', 150), lip = ink('#f6eedb', 130);
   return (x, y) => {
     const b = land.at(x, y);
-    if (b & (WATER | HIGH | OUTSIDE)) return 0;
+    if (b & (WATER | HIGH | OUTSIDE | BUILT)) return 0;
     const dry = land.struck(x, y) * 1.25 - 0.45 + s.p * 0.5 + (fbm(x / 17, y / 17, 21) - 0.5) * 1.1;
     if (dry < 0.15 + ragged(x, y) * 0.5) return 0;
-    if (b & BUILT) return town;
+    if (b & WORKED) return field;
     if (dry > 0.85) { // mud cracks: the borders between scattered points
       let a = 999, c = 999;
       const gx = Math.floor(x / S), gy = Math.floor(y / S);

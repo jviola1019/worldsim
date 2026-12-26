@@ -147,8 +147,8 @@ Built: every disaster is told with its toll (`(189 dead, 3 buildings lost)`), th
 
 **Produces:** `dryRegions(climate, threshold): { cell: number; strength: number }[]`; threshold `BALANCE`-free constant in the renderer (`DRY_SHOWN = -0.6`), 4 strength steps, one cached picture per region and step.
 
-- [ ] Failing tests: a cast drought shows for the months its cells stay below the threshold and not after; no picture on water, towns or fields being worked; a still scene costs no new pictures.
-- [ ] Implement, look, commit.
+- [x] Failing tests: a cast drought shows for the months its cells stay below the threshold and not after; no picture on water, towns or fields being worked; a still scene costs no new pictures.
+- [x] Implement, look, commit.
 
 ### Task 8: Five late-era looks
 

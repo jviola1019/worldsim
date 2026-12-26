@@ -23,6 +23,7 @@ import { OverlayPass } from './layers/overlay';
 import { AnimatedLayer } from './layers/animated';
 import { ActorsLayer } from './layers/actors';
 import { TrafficLayer } from './layers/traffic';
+import { DryLayer } from './layers/dry';
 import { FxLayer } from './layers/fx';
 import { MarksLayer, type Brush } from './layers/marks';
 import { ScreenLayer } from './layers/screen';
@@ -94,6 +95,7 @@ export class Renderer {
   private animated: AnimatedLayer;
   private actors: ActorsLayer;
   private traffic: TrafficLayer;
+  private dry: DryLayer;
   private fx: FxLayer;
   private marks: MarksLayer;
   private screen: ScreenLayer;
@@ -111,6 +113,7 @@ export class Renderer {
     this.animated = new AnimatedLayer(sim, this.atlas);
     this.actors = new ActorsLayer(sim, this.atlas, this.plans, this.set);
     this.traffic = new TrafficLayer(sim, this.atlas, this.plans);
+    this.dry = new DryLayer(sim);
     this.fx = new FxLayer(sim, this.atlas, this.set);
     this.marks = new MarksLayer(sim, this.atlas, this.set);
     this.screen = new ScreenLayer(sim, this.atlas, this.fx, this.set);
@@ -135,6 +138,7 @@ export class Renderer {
     this.animated.setSim(sim);
     this.actors.setSim(sim);
     this.traffic.setSim(sim);
+    this.dry.setSim(sim);
     this.fx.setSim(sim);
     this.marks.setSim(sim);
     this.screen.setSim(sim);
@@ -205,6 +209,7 @@ export class Renderer {
     this.setData('tier', view.tier);
     this.setData('overviewRepaints', String(this.layer.overviewRepaints));
     this.setData('overlayRepaints', String(this.overlay.repaints));
+    this.pass('dry', () => this.dry.draw(main, view));
     this.pass('overlay', () => this.overlayPass.draw(main, ctx, view));
     // the sprite layers' draw calls are counted from an empty batch (the overlay's quads are issued first)
     if (gl) gl.flush();

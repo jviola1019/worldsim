@@ -20,6 +20,8 @@ const dis = (kind: string, dur: number, label?: string, o: Partial<FxSpec> = {})
 const none = (reason: string): FxEntry => ({ none: reason });
 /** The lights of a solar storm over the cold ends of the map; a superflare's reach higher and turn red. */
 const SOLAR_STORM = dis('aurora', 12, 'Solar storm', { area: false, world: true }), SUPERFLARE = dis('superflare', 12, 'Superflare', { area: false, world: true, flash: 'white' });
+/** A bomb, a shell from orbit: it cools to smoke by itself. */
+const BLAST = dis('blast', 2.4, undefined, { radius: 2 });
 export const isSpec = (e: FxEntry | undefined): e is FxSpec => !!e && 'kind' in e;
 
 // ------------------------------------------------------------------------------- ongoing states
@@ -82,7 +84,7 @@ export const STATE_FX = {
   monsterAttack: fx('fire', 2, { cap: 2 }),
   gooSpread: fx('anomaly', 2, { cap: 2 }),
   nuclearBlast: dis('nuke', 6, 'Nuclear blast', { radius: 5, flash: 'white' }),
-  orbitalStrike: fx('alien_beam', 1, { then: fx('explosion', 1.2) }),
+  orbitalStrike: fx('alien_beam', 1, { then: BLAST }),
   /** A world pandemic closing: the pall on each town it reached (the origin's pall comes with the event). */
   pandemicTown: fx('pall', 3, { cap: 1 }),
 } satisfies Record<string, FxSpec>;
@@ -115,7 +117,7 @@ export const FX_BY_POWER: Record<string, FxEntry> = {
   grow: fx('heal', 1.5),
   new_nation: fx('flag', 2, { then: fx('sparkle', 1) }),
   transfer: fx('ring', 1.5, { area: true, radius: 2 }),
-  destroy_city: fx('explosion', 1.2, { area: true, radius: 2, then: fx('smoke_dark', 2.5) }),
+  destroy_city: dis('blast', 3, undefined, { radius: 4 }),
   // religion and culture
   religion_found: fx('star', 2), sacred_site: fx('star', 2),
   culture_seed: fx('ring', 1.5, { area: true, radius: 3 }), tolerance: fx('heal', 1.5),
@@ -145,9 +147,9 @@ export const FX_BY_POWER: Record<string, FxEntry> = {
   gamma_burst: none(BY_DISASTER),
   engineered_plague: fx('plague', 2, { area: true, radius: 3, then: fx('skull', 1.5) }),
   infertility_plague: fx('plague', 2.5, { area: true, radius: 3 }),
-  ai_uprising: fx('emp', 1.5, { area: true, radius: 3, then: fx('anomaly', 2) }),
+  ai_uprising: dis('pulse', 2.5, undefined, { radius: 4, then: fx('anomaly', 2) }),
   grey_goo: fx('anomaly', 3, { area: true, radius: 3 }),
-  emp: fx('emp', 2, { area: true, radius: 5, flash: 'white', then: SOLAR_STORM }),
+  emp: SOLAR_STORM,
   alien: fx('ufo', 3, { then: fx('alien_beam', 2.5) }),
   climate_warm: dis('warm', 4, undefined, { radius: 5 }),
   climate_cool: dis('cool', 4, undefined, { radius: 5 }),
@@ -165,18 +167,18 @@ const NO_PLACE = 'no place: shown in the news feed';
 
 /** Keys ending in '*' match a type prefix (treaty_trade, horror_zombie, space_moon, ...). */
 export const FX_BY_EVENT: Record<string, FxEntry> = {
-  ai_incident: fx('anomaly', 2), ai_launched: fx('star', 2), ai_takeover: fx('emp', 1.5, { area: true, radius: 3, then: fx('anomaly', 2) }),
+  ai_incident: fx('anomaly', 2), ai_launched: fx('star', 2), ai_takeover: dis('pulse', 2.5, undefined, { radius: 4, then: fx('anomaly', 2) }),
   alliance_broken: none(NO_PLACE), assimilation: none('gradual process'),
   battle: fx('clash', 1.2, { then: fx('smoke', 1.5) }), bioweapon: fx('plague', 2, { then: fx('skull', 1.5) }),
-  bombing: fx('explosion', 1.2, { then: fx('smoke', 1.5) }), chemical_attack: fx('plague', 2, { area: true, radius: 2 }),
+  bombing: BLAST, chemical_attack: fx('plague', 2, { area: true, radius: 2 }),
   chemical_ban: none('a law: shown in the news feed'), civ_fell: fx('skull', 2), civ_founded: fx('flag', 2, { then: fx('sparkle', 1) }),
   climate_tipping: none('global change, no single place'), collapse: fx('smoke_dark', 1.5, { then: fx('skull', 1.5) }),
   building_collapse: fx('smoke_dark', 1.2, { area: true, radius: 2 }), rush_start: none('a building programme: shown in the news feed'), rush_end: none('a building programme: shown in the news feed'),
   colony_independence: fx('flag', 2), construction: none(FREQUENT), coup: fx('clash', 1.5),
   culture_blend: fx('ring', 1.5, { area: true, radius: 2 }), culture_diverged: fx('ring', 1.5, { area: true, radius: 2 }),
-  cyberattack: fx('emp', 1.5), debt_crisis: none(NO_PLACE), demographic_absorption: none('gradual process'), demographic_collapse: none('gradual process'),
+  cyberattack: dis('pulse', 2, undefined, { radius: 3 }), debt_crisis: none(NO_PLACE), demographic_absorption: none('gradual process'), demographic_collapse: none('gradual process'),
   deposit_exhausted: fx('dust', 1.5), disaster: none(BY_DISASTER), dispersal: fx('dust', 1.5), domestication: fx('sparkle', 1.5),
-  election: none(FREQUENT), engineered_outbreak: fx('pall', 2.5), emp_strike: fx('emp', 2, { area: true, radius: 4, flash: 'white' }), epidemic: fx('pall', 3, { area: true, radius: 2 }),
+  election: none(FREQUENT), engineered_outbreak: fx('pall', 2.5), emp_strike: dis('pulse', 3, 'Electric pulse', { radius: 6, flash: 'white' }), epidemic: fx('pall', 3, { area: true, radius: 2 }),
   ethos_change: none('national values: shown in the news feed'), exploration: fx('star', 1.5), famine: fx('skull', 2),
   federation: fx('flag', 1.5, { then: fx('ring', 1.5, { area: true, radius: 3 }) }), financial_crisis: none(NO_PLACE), first_contact: fx('ring', 1.5, { area: true, radius: 2 }),
   gamma_ray_burst: none(BY_DISASTER), generated_start: none('world setup'),

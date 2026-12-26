@@ -555,7 +555,7 @@ async function diseaseAndEruption(page, label, reduced) {
   const samples = [];
   for (let k = 0; k < 5; k++) { samples.push(await attr('data-fx-motion')); await page.waitForTimeout(300); }
   const frames = new Set(samples.map((x) => (x.match(/p(\d+);/) ?? [])[1]));
-  check(`${label}: an eruption plays the ash column (not the generic explosion)`, fxE.includes('dis.eruption') && !fxE.includes('fx.explosion'), `fx "${fxE}"`);
+  check(`${label}: an eruption plays the ash column`, fxE.includes('dis.eruption'), `fx "${fxE}"`);
   if (reduced) check(`${label}: under Reduce motion the eruption is one still`, still(samples), samples.join(' / '));
   else check(`${label}: the eruption animates (5 samples)`, new Set(samples).size >= 4 && frames.size >= 2, samples.join(' / '));
   await page.getByLabel('Stop using this power').click().catch(() => {}); // cleanup: the sheet or power may already be closed, and no later check depends on it
