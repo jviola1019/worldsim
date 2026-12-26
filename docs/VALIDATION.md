@@ -3530,3 +3530,5 @@ live 0.6.0 has them too.
 - Pages deployed it (51981299424). 138 of 141 files are the same as the tested build; the source map differs, and two sheets of the old people exist only on
   the local disk.
 - On the public site the start screen and the phone checks pass, the moving disasters among them: 57 of 57 in each browser (`disasters/gate/live/`).
+- Audits at the end of the round: no GitHub run of this round failed (one Pages run was replaced by the next, as designed); the last four weekly long runs passed (newest 50807930616, 2026-12-21). `npm audit`: 0
+  vulnerabilities. Newer packages: only the ten font packages, 6.0.0 from 2026-12-25. Not taken yet: a new major version, one day old, its changes not read. The GitHub actions are on their newest releases.
