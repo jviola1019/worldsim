@@ -1,0 +1,4 @@
+engine 0.7.0, start:10
+end | year 30, era 10 Atomic & Space: 4500990 people, 8 nations, 0 tribes, 36 towns
+natural disasters in 30 years | A great flood 2 (66.7 per 1,000 years), A tornado 1 (33.3 per 1,000 years), An earthquake 1 (33.3 per 1,000 years)
+10 s
