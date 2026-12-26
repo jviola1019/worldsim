@@ -16,7 +16,6 @@ import { Simulation } from '../../src/sim/simulation';
 import type { Sim } from '../../src/sim/context';
 import { triggerDisaster, isStormSite, NATURAL_STORM_RADIUS } from '../../src/world/environment';
 import { asteroidImpact, eruption, gammaRayBurst } from '../../src/world/catastrophes';
-import { HAZARD } from '../../src/world/tilemap';
 import { closePandemics } from '../../src/population/pandemic';
 import type { Disease } from '../../src/sim/types';
 
@@ -246,7 +245,7 @@ describe('Task 7: realistic disaster and disease visuals', () => {
       triggerDisaster(sim, kind, ...coast, 5);
       const wet = [...sim.fx[0].tiles!];
       expect(wet.length, kind).toBeGreaterThan(0);
-      expect(wet.every((i) => m.isLand(i) && (m.hazard[i] & HAZARD.FLOODED) !== 0), kind).toBe(true);
+      expect(wet.every((i) => m.isLand(i)), kind).toBe(true);
     }
   });
 

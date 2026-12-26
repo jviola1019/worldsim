@@ -429,6 +429,16 @@ export const BALANCE = {
   /** [S] A nation's lean to rush building before its ethos multiplier (owner 2026-12-14, R-C7: ethos only, not government). 0.8 x 1.3 puts expansionist and militarist nations past 1; the rest rush only on a capital boom. */
   rushBase: 0.8,
 
+  // ---------------- water disasters (world/floods.ts)
+  /** [S] How far a flood stands above the river bank or the ground it starts from (elevation units, 1 ~ 5 km). Measured on eight grown and started worlds: 0.05 puts 24 to 53 % of a 3-tile disc under water, joined; 0.01 leaves up to a third of the floods under 3 tiles, 0.08 drowns up to 73 %. */
+  floodBankHeight: 0.05,
+  /** [S] Least rain anomaly (-1..1) of a region whose rivers can flood by themselves. Natural floods then come as often as earthquakes on 128-tile worlds (200 floods, 205 quakes in 6 x 200 years at five times the usual rate) and 0.6 times as often on 96-tile worlds; worlds without a river have none. */
+  floodRain: 0.2,
+  /** [S] How far a tsunami climbs above the lowest shore it strikes (elevation units). */
+  waveHeight: 0.06,
+  /** [S] How many tiles inland a tsunami runs over low land. Real waves reach a few km (one tile is about 10 km); drawn larger to be seen. */
+  waveReach: 3,
+
   // ---------------- off-world colonies (round 11: logistic growth, the habitat-and-supply limit)
   /** [S] Habitat-and-supply limit on an off-world colony's population (module header of future/space.ts: growth is limited by closed-loop habitats and supply), by body. */
   colonyCap: {

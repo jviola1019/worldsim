@@ -21,7 +21,7 @@ export const INFRA = {
 /** Bit flags of TileMap.hazard. */
 export const HAZARD = {
   RADIATION: 1,
-  FLOODED: 2,
+  // 2 was a flood mark nobody read; saves before 0.7.0 can still carry it
   QUAKE: 4,
   VENT: 8, // active volcanic vent (eruptions originate here)
   SACRED: 16, // sacred site (religion)

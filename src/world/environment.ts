@@ -27,9 +27,11 @@ import { BALANCE } from '../config/balance';
 import { clamp, clamp01, DX4, DY4 } from '../core/math';
 import { T, isWaterTerrain } from './terrain';
 import { HAZARD } from './tilemap';
+import { floodSite, floodTiles, waveTiles } from './floods';
 import { B } from '../civilizations/buildingTypes';
 import { removeBuilding } from '../civilizations/urban';
 import { disasterMult, REBUILD_YEARS } from '../civilizations/condition';
+import { territoryTiles } from '../civilizations/territory';
 import { removePeople } from '../population/demography';
 import { logEvent } from '../history/events';
 import type { Cause, EndingType, Settlement } from '../sim/types';
@@ -178,16 +180,12 @@ export function isStormSite(m: Sim['w']['map'], i: number): boolean {
 function pickHazardSite(sim: Sim, kind: string): number {
   const m = sim.w.map;
   const rng = sim.rng;
+  if (kind === 'flood') return floodSite(sim);
   for (let tries = 0; tries < 40; tries++) {
     const i = rng.int(0, m.n - 1);
     const t = m.terrain[i];
     if (kind === 'volcano' && m.hazard[i] & HAZARD.VENT) return i;
     if (kind === 'earthquake' && (t === T.MOUNTAIN || t === T.HILLS || t === T.VOLCANIC)) return i;
-    if (kind === 'flood' && m.river[i] > 20) {
-      const c = sim.w.climate;
-      const cell = (((i / m.w) | 0) / c.cellSize | 0) * c.cellsX + ((i % m.w) / c.cellSize | 0);
-      if (c.rain[cell] > 0.35) return i;
-    }
     if (kind === 'storm' && isStormSite(m, i)) return i;
   }
   return -1;
@@ -215,7 +213,7 @@ export function triggerDisaster(sim: Sim, kind: string, x: number, y: number, r:
   let destroyed = 0;
   // buildings standing before the strike (tile -> type, settlement): the cities that lose one get a rebuild window
   const standing = new Map<number, [number, number]>();
-  const wet = kind === 'flood' || kind === 'tsunami' ? new Set<number>() : undefined; // the tiles under water (the picture follows them)
+  const wet = kind === 'flood' ? floodTiles(m, x, y, r) : kind === 'tsunami' ? waveTiles(m, x, y, r) : undefined; // the tiles under water (the picture follows them)
   m.forRadius(x, y, r, (i) => { if (m.bld[i] && m.settle[i]) standing.set(i, [m.bld[i], m.settle[i]]); });
   const severity = (kind === 'meteor' || kind === 'airburst' ? 1 : kind === 'volcano' ? 0.8 : kind === 'earthquake' ? 0.6 : kind === 'tsunami' ? 0.7 : 0.4) * severityMult;
   m.forRadius(x, y, r, (i, tx, ty, d2) => {
@@ -242,13 +240,9 @@ export function triggerDisaster(sim: Sim, kind: string, x: number, y: number, r:
         break;
       case 'flood':
       case 'tsunami':
-        if (m.isLand(i) && m.elev[i] < (kind === 'tsunami' ? 0.12 : 0.2)) {
-          m.hazard[i] |= HAZARD.FLOODED;
-          wet!.add(i);
-          if (m.bld[i] && rng.chance(0.18 * close * disasterMult(m, i))) {
-            removeBuilding(sim, i, true);
-            destroyed++;
-          }
+        if (wet!.has(i) && m.bld[i] && rng.chance(0.18 * close * disasterMult(m, i))) {
+          removeBuilding(sim, i, true);
+          destroyed++;
         }
         break;
       case 'storm':
@@ -308,11 +302,17 @@ export function triggerDisaster(sim: Sim, kind: string, x: number, y: number, r:
     const st = m.bld[i] !== type ? w.settlements.get(sid) : undefined;
     if (st) st.rebuildUntil = sim.year + REBUILD_YEARS;
   }
-  const hit = settlementsNear(sim, x, y, r);
+  let hit = settlementsNear(sim, x, y, r);
+  /** How much of a town is struck, 0..1: by distance, or by the share of its land that is under water. */
+  const struck = (s: Settlement): number => {
+    if (!wet) return clamp01(1 - Math.hypot(s.x - x, s.y - y) / (r + s.radius + 1));
+    const land = territoryTiles(sim, s).filter((i) => m.isLand(i));
+    return land.filter((i) => wet.has(i)).length / Math.max(1, land.length);
+  };
+  if (wet) hit = hit.filter((s) => struck(s) > 0);
   for (const s of hit) {
     if (kind === 'drought' || kind === 'fire' || kind === 'lightning') continue;
-    const d = Math.hypot(s.x - x, s.y - y);
-    const share = clamp01(1 - d / (r + s.radius + 1)) * severity * (kind === 'storm' ? 0.02 : kind === 'flood' ? 0.03 : 0.08);
+    const share = struck(s) * severity * (kind === 'storm' ? 0.02 : kind === 'flood' ? 0.03 : 0.08);
     const dead = removePeople(sim, s, s.pop * Math.min(1, share), kind);
     flow(sim, s, 'disaster', dead);
     addPressure(sim, s.civId, pressure, dead, `${DISASTER_NAMES[kind] ?? 'A disaster'} near ${s.name}`);
@@ -324,7 +324,7 @@ export function triggerDisaster(sim: Sim, kind: string, x: number, y: number, r:
     logEvent(sim, {
       type: 'disaster',
       cat: 'disaster',
-      title: `${DISASTER_NAMES[kind] ?? 'A disaster'} ${hit.length ? `struck ${hit.map((s) => s.name).slice(0, 2).join(' and ')}` : 'shook uninhabited land'}${deaths >= 1 ? ` (${Math.round(deaths).toLocaleString('en-US')} dead)` : ''}`,
+      title: `${DISASTER_NAMES[kind] ?? 'A disaster'} ${hit.length ? `struck ${hit.map((s) => s.name).slice(0, 2).join(' and ')}` : `${kind === 'earthquake' ? 'shook' : 'struck'} uninhabited land`}${deaths >= 1 ? ` (${Math.round(deaths).toLocaleString('en-US')} dead)` : ''}`,
       civs: [...new Set(hit.map((s) => s.civId))],
       settlements: hit.map((s) => s.id),
       x,

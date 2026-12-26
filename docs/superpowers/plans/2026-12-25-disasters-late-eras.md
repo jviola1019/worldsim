@@ -103,8 +103,8 @@ Keys: `dis.flood`, `dis.tsunami`, `dis.drought`, `dis.quake`, `dis.eruption`, `d
 
 Words: Earthquake, Eruption, Great eruption, Supervolcano, Flood, Tsunami, Storm, Hurricane, Blizzard, Tornado, Meteor, Airburst, Asteroid, Drought, Lightning, Wildfire, Plague, Nuclear blast, Solar storm, Superflare, Gamma-ray burst.
 
-- [ ] Failing tests: a placed disaster's label stands above its centre and inside the view; one off the screen has none; a solar storm's stands under the top bar; the fourth label is dropped; contrast of text on its plate at least 4.5.
-- [ ] Implement, e2e check that a cast flood shows "Flood" (`data-dislabel` on the canvas), pictures, commit.
+- [x] Failing tests: a placed disaster's label stands above its centre and inside the view; one off the screen has none; a solar storm's stands under the top bar; the fourth label is dropped; contrast of text on its plate at least 4.5.
+- [x] Implement, e2e check that a cast flood shows "Flood" (`data-dislabel` on the canvas), pictures, commit.
 
 ### Task 5: Floods, tsunamis and draining
 
@@ -117,8 +117,8 @@ export function waveTiles(m: TileMap, x: number, y: number, r: number): Set<numb
 export function floodSite(sim: Sim): number;                                            // a river tile in a wet cell, or -1
 export function drainFloods(sim: Sim): void;                                            // monthly
 ```
-- [ ] Failing tests: no flooded tile is a hill, a mountain, water, or above the bank height; an inland tsunami floods nothing and the power answers "Tap the sea or a coast"; a flood on a peak answers "This ground is too high to flood"; a town with no wet tile loses nobody, one with half its land wet loses half as much as one fully wet; 200 world-years with a wet river region have floods within 50 % of the earthquake rate; flood marks are gone 12 months later; a 0.6.0 save opens.
-- [ ] Implement; set `floodBankHeight`, `waveHeight`, `waveReach` from measurements over the grown worlds; `param-registry`. New state hash recorded. Commit.
+- [x] Failing tests: no flooded tile is a hill, a mountain, water, or above the bank height; an inland tsunami floods nothing and the power answers "Tap the sea or a coast"; a flood on a peak answers "This ground is too high to flood"; a town with no wet tile loses nobody, one with half its land wet loses half as much as one fully wet; 200 world-years with a wet river region have floods within 50 % of the earthquake rate; flood marks are gone 12 months later; a 0.6.0 save opens.
+- [x] Implement; set `floodBankHeight`, `waveHeight`, `waveReach` from measurements over the grown worlds; `param-registry`. New state hash recorded. Commit.
 
 ### Task 6: Tornadoes
 

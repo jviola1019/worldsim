@@ -20,6 +20,7 @@ import { spawnHerd, spawnMonster } from '../ecology/ecology';
 import { MONSTERS, SPECIES_BY_KEY } from '../ecology/species';
 import { placePerson, spawnBand, type PersonChoice, type Placing } from '../population/bands';
 import { triggerDisaster, ignite, extinguish } from '../world/environment';
+import { floodTiles, waveTiles } from '../world/floods';
 import { godFoundReligion, godSpreadReligion } from '../culture/religion';
 import { grantTech, forgetTech, techAvailable, effCost, techState } from '../technology/research';
 import { TECHS } from '../technology/techData';
@@ -236,7 +237,10 @@ const disaster = (kind: string, label: string, icon: string, r: number): PowerDe
       logEvent(sim, { type: 'god_plague', cat: 'god', title: `A divine plague descended on ${s.name}`, settlements: [s.id], civs: [s.civId], x: s.x, y: s.y, importance: 3 });
       return null;
     }
-    triggerDisaster(sim, kind, x, y, Math.max(r, br));
+    const reach = Math.max(r, br), m = sim.w.map, sea = m.isOcean(m.idx(x, y));
+    if (kind === 'flood' && !floodTiles(m, x, y, reach).size) return sea ? 'Tap land or a shore' : 'This ground is too high to flood';
+    if (kind === 'tsunami' && !waveTiles(m, x, y, reach).size) return sea ? 'No coast is close enough for the wave' : 'Tap the sea or a coast';
+    triggerDisaster(sim, kind, x, y, reach);
     return null;
   },
 });
