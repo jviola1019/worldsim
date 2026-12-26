@@ -31,6 +31,23 @@ the public site (`cac3f7f`, 2026-12-25).
 | "futuristic mechanics and outcomes" ("Yes, every start") | Live: every start and scenario can reach every technology | VALIDATION §R11 Simple start, "Does the future arrive?" |
 | "actual moving animations" | Live: a four-step walk, rest, work, the fall from the hand and the landing; the map picture rolls, a person walks beside the time slider | `src/rendering/stroll.ts`; plan `docs/superpowers/plans/2026-12-25-simple-start-people.md` |
 
+### Disasters, northern lights and late eras (2026-12-25 and 12-26)
+
+"Built" means on the branch `r11-disasters`, not on the public site yet.
+
+| Asked | State | Evidence |
+|---|---|---|
+| "What is this blue waving light supposed to stand for? ... a more realistic, themed sprite" | It was the northern lights of a solar storm. Built: green curtains over the cold ends of the map ("Over the cold lands"), with the name "Solar storm" | `src/rendering/disasters/aurora.ts` |
+| "complete correct outputs and disasters with correct sprites" | Built: every disaster is painted on the land it strikes, at its real size. Floods run along rivers, tsunamis come from the sea, volcanoes erupt by themselves | VALIDATION §R11 Disasters |
+| "Also add tornadoes" | Built: by nature and as a power | `src/world/tornado.ts` |
+| "unsure if I like that volcano concept ... Or the nuke ... fitting the theme but animated consistently" | Built: both drawn anew; every cloud is made of the same puffs, everything moves at 8 pictures a second | `src/rendering/disasters/puffs.ts` |
+| "make sure all the disasters actually complete something (damages, etc.)" | Built and measured: each disaster against a twin world that was spared | `scripts/harm-audit.ts`; `docs/data/round11/disasters/harm-era8.txt` |
+| "Make sure posting and news is available and not too fast" | Built: every disaster is told with its toll; messages and headlines stay as long as they take to read; an open feed holds still | `src/history/newsStrip.ts`; `tests/history/newsStrip.test.ts` |
+| "Is the news/feed still era-relevant? ... how it was backgrounded/themed (quill, stone, etc?)" | Yes: eight looks from painted rock to hologram. Built: each now has a picture of its own | `src/ui/shared.tsx` (`newsIcon`) |
+| "Verify all completed worlds and see how each era outfolds" | Three worlds from their first tribes and one start for each era | `docs/data/round11/disasters/eras/` |
+| Late eras: "New colours and buildings" | Built: five styles, Digital to Speculative | `src/rendering/art/future.ts` |
+| "Name label on disasters, Animals smaller than houses, Less repetitive mountains, Rename the Early Modern era" | Built, all four | `disasterNames.ts`, `layers/util.ts`, `midDecor.ts`, `techData.ts` |
+
 ## Open, and why
 
 - **Speed at medium zoom** ("Accept on the average, re-measure later"): needs a quiet computer or a real device (STATUS 19).

@@ -1,0 +1,21 @@
+engine 0.7.0, start era 4, 102915 people, 577 buildings, struck: Norneadun (11271)
+dis_lightning  dead 0 (0.00 %), buildings lost 0 | half a year: food 0.0 %, buildings 0 | a year: output 0.7 %, people -0.2 % | Lightning set fire to Norneadun
+dis_fire       dead 0 (0.00 %), buildings lost 0 | half a year: food 1.0 %, buildings -2 | a year: output 0.6 %, people 0.4 % | A fire broke out in Norneadun
+dis_meteor     dead 902 (0.88 %), buildings lost 4 | half a year: food -2.2 %, buildings -4 | a year: output 0.1 %, people 0.1 % | A meteor struck Norneadun (902 dead, 4 buildings lost)
+dis_earthquake dead 579 (0.56 %), buildings lost 2 | half a year: food -1.4 %, buildings -2 | a year: output 0.7 %, people -2.2 % | An earthquake struck Norneadun and Jeavord (579 dead, 2 buildings lost)
+dis_volcano    dead 721 (0.70 %), buildings lost 3 | half a year: food -2.0 %, buildings -3 | a year: output -0.1 %, people -0.7 % | A volcanic eruption struck Norneadun (721 dead, 3 buildings lost)
+dis_flood      dead 33 (0.03 %), buildings lost 4 | half a year: food -0.2 %, buildings -4 | a year: output 0.5 %, people -1.3 % | A great flood struck Norneadun (33 dead, 4 buildings lost)
+dis_storm      dead 105 (0.10 %), buildings lost 1 | half a year: food 0.7 %, buildings -1 | a year: output 0.3 %, people 0.4 % | A storm struck Norneadun and Viangdyrd (105 dead, 1 building lost)
+dis_tornado    dead 11 (0.01 %), buildings lost 4 | half a year: food 0.7 %, buildings -3 | a year: output 2.1 %, people -0.4 % | A tornado struck Norneadun (11 dead, 4 buildings lost)
+dis_drought    dead 0 (0.00 %), buildings lost 0 | half a year: food -19.3 %, buildings -1 | a year: output -9.4 %, people 0.4 % | A drought struck Norneadun and Viangdyrd: the harvests are failing
+dis_plague     dead 0 (0.00 %), buildings lost 0 | half a year: food -1.7 %, buildings 0 | a year: output 0.2 %, people -1.7 % | A divine plague descended on Norneadun
+dis_tsunami    dead 60 (0.06 %), buildings lost 3 | half a year: food -0.1 %, buildings -2 | a year: output -0.2 %, people -0.0 % | A tsunami struck Norneadun (60 dead, 3 buildings lost)
+dis_blizzard   dead 157 (0.15 %), buildings lost 0 | half a year: food -0.4 %, buildings 0 | a year: output 0.1 %, people -0.2 % | A blizzard struck Norneadun and Viangdyrd (157 dead)
+horror_zombie  dead 0 (0.00 %), buildings lost 0 | half a year: food -0.8 %, buildings 0 | a year: output 0.2 %, people 0.2 % | The dead rose in Norneadun
+horror_ghoul   dead 0 (0.00 %), buildings lost 0 | half a year: food -0.5 %, buildings 0 | a year: output 0.8 %, people 0.7 % | Ghouls crept out of the dark around Norneadun
+horror_blight  dead 0 (0.00 %), buildings lost 0 | half a year: food -0.6 %, buildings -1 | a year: output -0.3 %, people 0.1 % | A creeping blight appeared in the fields of Norneadun
+superflare     dead 0 (0.00 %), buildings lost 0 | half a year: food 0.1 %, buildings -1 | a year: output -3.9 %, people -0.1 % | A solar superflare thinned the ozone layer and filled the skies with auroras
+emp            dead 0 (0.00 %), buildings lost 0 | half a year: food 0.0 %, buildings 0 | a year: output 0.0 %, people 0.0 % | A geomagnetic storm lit the skies with auroras far from the poles
+climate_warm   dead 0 (0.00 %), buildings lost 0 | half a year: food 0.1 %, buildings 0 | a year: output 0.8 %, people 0.7 % | The whole world grew 1 °C warmer
+climate_cool   dead 0 (0.00 %), buildings lost 0 | half a year: food 0.2 %, buildings 0 | a year: output 1.0 %, people -0.1 % | The whole world grew 1 °C cooler
+(airburst)     dead 902 (0.88 %), buildings lost 3 | half a year: food -2.8 %, buildings -3 | a year: output -0.6 %, people -0.6 % | A meteor airburst struck Norneadun (902 dead, 3 buildings lost)

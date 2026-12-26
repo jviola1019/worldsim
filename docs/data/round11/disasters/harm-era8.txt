@@ -1,0 +1,21 @@
+engine 0.7.0, start era 8, 1025729 people, 1132 buildings, struck: Weardir (137579)
+dis_lightning  dead 0 (0.00 %), buildings lost 0 | half a year: food -3.6 %, buildings 0 | a year: output -0.1 %, people -0.4 % | Lightning set fire to Weardir
+dis_fire       dead 0 (0.00 %), buildings lost 0 | half a year: food -7.5 %, buildings -1 | a year: output -0.6 %, people -0.0 % | A fire broke out in Weardir
+dis_meteor     dead 11885 (1.16 %), buildings lost 4 | half a year: food -12.2 %, buildings 0 | a year: output -0.7 %, people -1.2 % | A meteor struck Weardir and Geskaik (11,885 dead, 4 buildings lost)
+dis_earthquake dead 8179 (0.80 %), buildings lost 2 | half a year: food -10.8 %, buildings -2 | a year: output -0.7 %, people -0.8 % | An earthquake struck Weardir and Geskaik (8,179 dead, 2 buildings lost)
+dis_volcano    dead 10490 (1.02 %), buildings lost 5 | half a year: food -10.3 %, buildings -4 | a year: output -0.5 %, people -1.0 % | A volcanic eruption struck Weardir and Geskaik (10,490 dead, 5 buildings lost)
+dis_flood      dead 189 (0.02 %), buildings lost 3 | half a year: food -3.3 %, buildings -3 | a year: output -0.1 %, people -0.2 % | A great flood struck Weardir (189 dead, 3 buildings lost)
+dis_storm      dead 1410 (0.14 %), buildings lost 2 | half a year: food -5.6 %, buildings -1 | a year: output -0.3 %, people -0.1 % | A storm struck Weardir and Geskaik (1,410 dead, 2 buildings lost)
+dis_tornado    dead 63 (0.01 %), buildings lost 4 | half a year: food -6.9 %, buildings 0 | a year: output -0.6 %, people -0.0 % | A tornado struck Weardir (63 dead, 4 buildings lost)
+dis_drought    dead 0 (0.00 %), buildings lost 0 | half a year: food -37.0 %, buildings 0 | a year: output -2.7 %, people 0.0 % | A drought struck Weardir and Geskaik: the harvests are failing
+dis_plague     dead 0 (0.00 %), buildings lost 0 | half a year: food -5.5 %, buildings 0 | a year: output -0.4 %, people -1.5 % | A divine plague descended on Weardir
+dis_tsunami    dead 344 (0.03 %), buildings lost 4 | half a year: food -8.1 %, buildings 0 | a year: output -0.8 %, people -0.3 % | A tsunami struck Weardir (344 dead, 4 buildings lost)
+dis_blizzard   dead 2115 (0.21 %), buildings lost 0 | half a year: food -0.3 %, buildings 0 | a year: output -0.1 %, people -0.2 % | A blizzard struck Weardir and Geskaik (2,115 dead)
+horror_zombie  dead 0 (0.00 %), buildings lost 0 | half a year: food -7.1 %, buildings 7 | a year: output -0.4 %, people -0.6 % | The dead rose in Weardir
+horror_ghoul   dead 0 (0.00 %), buildings lost 0 | half a year: food -4.9 %, buildings 2 | a year: output -0.2 %, people 0.0 % | Ghouls crept out of the dark around Weardir
+horror_blight  dead 0 (0.00 %), buildings lost 0 | half a year: food -6.5 %, buildings 0 | a year: output -0.0 %, people -0.0 % | A creeping blight appeared in the fields of Weardir
+superflare     dead 0 (0.00 %), buildings lost 0 | half a year: food -7.6 %, buildings 1 | a year: output -21.6 %, people -0.4 % | A solar superflare burned out power grids in 3 nations and thinned the ozone layer
+emp            dead 0 (0.00 %), buildings lost 0 | half a year: food 0.0 %, buildings 0 | a year: output -9.4 %, people 0.0 % | A geomagnetic storm knocked out power grids in 3 nations; auroras lit the skies far from the poles
+climate_warm   dead 0 (0.00 %), buildings lost 0 | half a year: food -6.2 %, buildings 0 | a year: output -0.3 %, people -0.1 % | The whole world grew 1 °C warmer
+climate_cool   dead 0 (0.00 %), buildings lost 0 | half a year: food -1.2 %, buildings 0 | a year: output 0.0 %, people 0.0 % | The whole world grew 1 °C cooler
+(airburst)     dead 12053 (1.18 %), buildings lost 2 | half a year: food -10.8 %, buildings -1 | a year: output -0.7 %, people -1.2 % | A meteor airburst struck Weardir and Geskaik (12,053 dead, 2 buildings lost)
