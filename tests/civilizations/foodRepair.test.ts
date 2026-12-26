@@ -38,7 +38,7 @@ function fullCity(): { sim: Sim; s: Settlement; civ: Civ; m: TileMap; farmTile: 
   if (tile < 0) throw new Error('no free tile in the test city');
   placeBuilding(sim, s, B.HUT, tile, 1);
   m.cond[tile] = Math.round(0.3 * 255);
-  // one fertile tile is filled with rubble like the rest, and reopened as the farm's site only once the repair has started
+  // one fertile tile is filled with craters like the rest, and reopened as the farm's site only once the repair has started
   let farmTile = -1;
   m.forRadius(s.x, s.y, 6, (i) => {
     if (farmTile < 0 && i !== tile && m.settle[i] === s.id && m.bld[i] === 0 && !m.bldFlags[i]
@@ -46,7 +46,7 @@ function fullCity(): { sim: Sim; s: Settlement; civ: Civ; m: TileMap; farmTile: 
   });
   if (farmTile < 0) throw new Error('no fertile tile in the test city');
   m.forRadius(s.x, s.y, 6, (i) => {
-    if (i !== tile && m.settle[i] === s.id && m.bld[i] === 0 && !m.bldFlags[i]) m.bld[i] = B.RUINS;
+    if (i !== tile && m.settle[i] === s.id && m.bld[i] === 0 && !m.bldFlags[i]) m.bld[i] = B.CRATER;
   });
   return { sim, s, civ, m, farmTile };
 }

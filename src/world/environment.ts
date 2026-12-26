@@ -33,7 +33,7 @@ import { B } from '../civilizations/buildingTypes';
 import { BUILDINGS, isPlaceholder } from '../civilizations/buildings';
 import { removeBuilding } from '../civilizations/urban';
 import { disasterMult, REBUILD_YEARS } from '../civilizations/condition';
-import { territoryTiles } from '../civilizations/territory';
+import { setTileSettlement, territoryTiles } from '../civilizations/territory';
 import { removePeople } from '../population/demography';
 import { logEvent, witnesses } from '../history/events';
 import type { Cause, EndingType, Settlement } from '../sim/types';
@@ -404,14 +404,17 @@ export function climateYearly(sim: Sim): void {
   }
 }
 
-function floodCoasts(sim: Sim, seaLevel: number): void {
+/** The rising sea takes low coastal tiles, with all that stands on them; a town keeps its centre dry behind dikes. Exported for tests. */
+export function floodCoasts(sim: Sim, seaLevel: number): void {
   const m = sim.w.map;
   const threshold = seaLevel * 0.02; // meters -> elevation units (stylized)
   let flooded = 0;
   for (let k = 0; k < 200; k++) {
     const i = sim.rng.int(0, m.n - 1);
-    if (m.isLand(i) && m.elev[i] < threshold && m.isCoastal(i) && m.terrain[i] !== T.MOUNTAIN) {
+    if (m.isLand(i) && m.elev[i] < threshold && m.isCoastal(i) && m.terrain[i] !== T.MOUNTAIN && !sim.centers.has(i)) {
       if (m.bld[i]) removeBuilding(sim, i, false);
+      setTileSettlement(sim, i, 0);
+      m.infra[i] = 0; // no road, rail or power line stands in the sea
       m.terrain[i] = T.SHALLOW;
       m.elev[i] = -0.01;
       markTile(sim, i);

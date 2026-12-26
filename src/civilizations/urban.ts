@@ -351,6 +351,7 @@ export function planConstruction(sim: Sim, s: Settlement, civ: Civ): void {
   };
   // housing pressure
   const pressure = pop / Math.max(1, s.housing);
+  const spare = s.housing - pop / 1.1; // housing the town can give up for another use and still not be overcrowded
   const freeLand = countFree(sim, s);
   const resi = bestResidential(civ, s, freeLand < 4);
   if (pressure > 0.85) add(resi.id, 3 + Math.min(1, pressure - 0.85) * 12); // capped: crowding is urgent, not infinitely so
@@ -368,6 +369,9 @@ export function planConstruction(sim: Sim, s: Settlement, civ: Civ): void {
     const national = civ.acc.foodNeed > 0 ? civ.acc.foodShort / civ.acc.foodNeed : 0;
     const deficit = Math.max(local, national > 0.05 && freeLand > 0 ? national * 0.8 : 0);
     if (deficit > 0) add(B.FARM, 2 + deficit * 8);
+    // while anyone in the nation goes hungry, a vertical farm comes before a field: it feeds about ten times as many on the same land
+    // (on a fifth of its electricity it still feeds twice as many as the field; with less the field is better)
+    if (caps.biotech > 0 && civ.acc.use[Good.ENERGY] >= BALANCE.verticalFarmPower * civ.acc.want[Good.ENERGY]) add(B.GREENHOUSE, national > 0 && deficit > 0 ? 2.5 + deficit * 8 : 1 + (civ.econ.livingStandard < 2 ? 1 : 0));
     hungry = deficit > 0;
     // no free land and real hunger: redevelop an outlying surplus district into farmland
     if (deficit > 0.2 && freeLand < 2 && hasUnlocked(civ, B.FARM)) {
@@ -506,7 +510,6 @@ export function planConstruction(sim: Sim, s: Settlement, civ: Civ): void {
   // space capability and scientific ambition so it is not forever outranked by everyday needs
   if (caps.spaceTier >= 1 && !civHasBuilding(sim, civ, B.SPACEPORT) && isLargestCity(sim, civ, s)) add(B.SPACEPORT, 2 + caps.spaceTier * 1.2 + civ.personality.science * 2);
   if (caps.spaceTier >= 7) add(B.MEGASTRUCTURE, 1);
-  if (caps.biotech > 0 && pop > 20000) add(B.GREENHOUSE, 1 + (civ.econ.livingStandard < 2 ? 1 : 0));
   // renovate homes two or more eras out of date, as the same type in the current style (only when not crowded:
   // crowded cities build up instead)
   if (pressure < 0.9) {
@@ -550,7 +553,7 @@ export function planConstruction(sim: Sim, s: Settlement, civ: Civ): void {
     let tile = findSite(sim, s, def);
     let upgrade = false;
     // (homes only when the city is not overcrowded, as for any other redevelopment)
-    if (tile === null) { tile = obsoleteSite(sim, s, civ) ?? (pressure < 1.1 ? oldestResidential(sim, s, residentialRank(B.TOWNHOUSE)) : null); upgrade = tile !== null; }
+    if (tile === null) { tile = obsoleteSite(sim, s, civ, spare) ?? oldestResidential(sim, s, residentialRank(B.TOWNHOUSE), spare); upgrade = tile !== null; }
     if (tile !== null) {
       startProject(sim, s, civ, B.PARK, tile, upgrade);
       return;
@@ -574,17 +577,20 @@ export function planConstruction(sim: Sim, s: Settlement, civ: Civ): void {
     if (tile === null && c.upgrade === undefined && def.category === 'residential' && pressure > BALANCE.infillPressure) tile = findSite(sim, s, def, { access: false });
     let upgrade = c.upgrade !== undefined;
     // Land-use intensification: a built-up city with a strong need (jobs, power, services) replaces
-    // its oldest, lowest-density housing instead of giving up -- as long as it is not overcrowded.
+    // its oldest, lowest-density housing instead of giving up -- as long as the homes left hold its people.
     if (tile === null && c.score >= BALANCE.redevelopScore && (redevelopable(def) || (def.category === 'residential' && def.footprint === 1))) {
       // era-obsolete sites go first (village smithies in a steel age, water mills on the grid, ...);
       // then, when the city is not overcrowded, its oldest low-density housing
-      if (def.footprint === 2) tile = pressure < 1.1 || def.category === 'residential' ? redevelopBlock(sim, s, civ, residentialRank(resi.id)) : null;
-      else tile = obsoleteSite(sim, s, civ) ?? (pressure < 1.1 && def.category !== 'residential' ? oldestResidential(sim, s, residentialRank(resi.id)) : null);
+      // a full town also gives up its outermost field for a vertical farm, or for a dense home when it is crowded: both serve more people than the field feeds
+      const home = def.category === 'residential';
+      const onField = def.id === B.GREENHOUSE || (home && pressure > BALANCE.infillPressure && residentialRank(def.id) >= residentialRank(B.TENEMENT));
+      if (def.footprint === 2) tile = pressure < 1.1 || home ? redevelopBlock(sim, s, civ, residentialRank(resi.id), home ? Infinity : spare) : null;
+      else tile = obsoleteSite(sim, s, civ, home ? Infinity : spare) ?? (onField ? siteOf(sim, s, B.FARM, true) : null) ?? (home ? null : oldestResidential(sim, s, residentialRank(resi.id), spare));
       upgrade = tile !== null;
     }
     // round 7: a built-up city that is short of green space turns a brownfield site (an era-obsolete district) into a park
     if (tile === null && c.type === B.PARK && c.score >= 2) {
-      tile = obsoleteSite(sim, s, civ);
+      tile = obsoleteSite(sim, s, civ, spare);
       upgrade = tile !== null;
     }
     if (tile === null) continue;
@@ -606,8 +612,10 @@ function countFree(sim: Sim, s: Settlement): number {
   return n;
 }
 
-function oldestResidential(sim: Sim, s: Settlement, targetRank: number): number | null {
+/** The oldest home below a rank, nearest the centre first; for another use only one of at most `spare` housing. */
+function oldestResidential(sim: Sim, s: Settlement, targetRank: number, spare = Infinity): number | null {
   const m = sim.w.map;
+  const cond = condFactor(s);
   let best: number | null = null;
   let bestKey = Infinity;
   eachOwnTile(sim, s, s.radius + 1, (i, x, y, d2) => {
@@ -615,7 +623,7 @@ function oldestResidential(sim: Sim, s: Settlement, targetRank: number): number 
     const b = m.bld[i];
     if (!b || BUILDINGS[b].category !== 'residential' || m.bldFlags[i] & (BLDF.HISTORIC | BLDF.PART)) return;
     const rank = residentialRank(b);
-    if (rank >= targetRank || BUILDINGS[b].footprint > 1) return;
+    if (rank >= targetRank || BUILDINGS[b].footprint > 1 || BUILDINGS[b].housing * cond > spare) return;
     const key = rank * 100 + d2; // lowest tier first, nearest the center first
     if (key < bestKey) {
       bestKey = key;
@@ -630,14 +638,15 @@ const REDEVELOPABLE = new Set(['industry', 'military', 'commerce', 'extraction']
 const URBAN_PLACEMENTS = new Set(['urban', 'center', 'edge', 'open']);
 /** Buildings that may replace old housing in a full city (single-tile urban uses, not homes or farms). */
 function redevelopable(def: BuildingDef): boolean {
-  return def.category !== 'residential' && def.category !== 'food' && URBAN_PLACEMENTS.has(def.placement);
+  return def.category !== 'residential' && URBAN_PLACEMENTS.has(def.placement);
 }
 
-/** A 2x2 block of this settlement's land holding only old low-density housing, farmland or nothing. */
-function redevelopBlock(sim: Sim, s: Settlement, civ: Civ, targetRank: number): number | null {
+/** A 2x2 block of this settlement's land holding only old low-density housing (at most `spare` of it), farmland or nothing. */
+function redevelopBlock(sim: Sim, s: Settlement, civ: Civ, targetRank: number, spare: number): number | null {
   const m = sim.w.map;
   let best: number | null = null;
   let bestD = -1;
+  const cond = condFactor(s);
   const ok = (j: number): boolean => {
     if (m.settle[j] !== s.id || !TERRAIN[m.terrain[j]].buildable || isWaterTerrain(m.terrain[j])) return false;
     const b = m.bld[j];
@@ -649,7 +658,8 @@ function redevelopBlock(sim: Sim, s: Settlement, civ: Civ, targetRank: number): 
   };
   eachOwnTile(sim, s, s.radius, (i, x, y, d2) => {
     if (x + 1 >= m.w || y + 1 >= m.h) return;
-    if (!ok(i) || !ok(i + 1) || !ok(i + m.w) || !ok(i + m.w + 1)) return;
+    const block = [i, i + 1, i + m.w, i + m.w + 1];
+    if (!block.every(ok) || block.reduce((a, j) => a + (BUILDINGS[m.bld[j]]?.housing ?? 0), 0) * cond > spare) return;
     if (d2 > bestD) { bestD = d2; best = i; } // outskirts first
   });
   return best;
@@ -665,14 +675,15 @@ export function workshopGoal(c: Civ['caps'], pop: number): number {
   return Math.min(pop / 15000, 3 + 3 * (1 - Math.min(1, c.automation)));
 }
 
-/** A tile of this settlement holding the given single-tile building (nearest the centre), or null. */
-function siteOf(sim: Sim, s: Settlement, type: number): number | null {
+/** A tile of this settlement holding the given single-tile building (nearest the centre, or the outermost), or null. */
+function siteOf(sim: Sim, s: Settlement, type: number, outermost = false): number | null {
   const m = sim.w.map;
   let best: number | null = null;
   let bestD = Infinity;
   eachOwnTile(sim, s, s.radius + 1, (i, _x, _y, d2) => {
     if (m.settle[i] !== s.id || m.bld[i] !== type || m.bldFlags[i] & BLDF.PART) return;
-    if (d2 < bestD) { bestD = d2; best = i; }
+    const d = outermost ? -d2 : d2;
+    if (d < bestD) { bestD = d; best = i; }
   });
   return best;
 }
@@ -695,6 +706,8 @@ function energyShort(civ: Civ): boolean {
 function isObsolete(civ: Civ, s: Settlement, b: number): boolean {
   const c = civ.caps;
   switch (b) {
+    case B.RUINS:
+      return true; // rubble is cleared as soon as a full town needs the land
     case B.CAMP:
     case B.HUT:
       return c.industry > 0;
@@ -710,13 +723,15 @@ function isObsolete(civ: Civ, s: Settlement, b: number): boolean {
   return false;
 }
 
-function obsoleteSite(sim: Sim, s: Settlement, civ: Civ): number | null {
+/** The outermost site no longer of use; an old home only if the town can spare it. */
+function obsoleteSite(sim: Sim, s: Settlement, civ: Civ, spare: number): number | null {
   const m = sim.w.map;
+  const cond = condFactor(s);
   let best: number | null = null;
   let bestD = -1;
   eachOwnTile(sim, s, s.radius + 1, (i, _x, _y, d2) => {
     if (m.settle[i] !== s.id || !m.bld[i] || m.bldFlags[i] & (BLDF.HISTORIC | BLDF.PART)) return;
-    if (BUILDINGS[m.bld[i]]?.footprint !== 1 || !isObsolete(civ, s, m.bld[i])) return;
+    if (BUILDINGS[m.bld[i]]?.footprint !== 1 || !isObsolete(civ, s, m.bld[i]) || BUILDINGS[m.bld[i]].housing * cond > Math.max(0, spare)) return;
     if (d2 > bestD) { bestD = d2; best = i; }
   });
   return best;

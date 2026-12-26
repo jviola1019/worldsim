@@ -177,6 +177,8 @@ export const BALANCE = {
   reserveGrowth: 1.5,
   /** [S] Industrial extraction multiplier per unit of industry capability (scales both mine output and recoverable reserves). */
   industrialExtraction: 5,
+  /** [S] Share of the electricity asked for that a nation must serve before it builds more vertical farms. */
+  verticalFarmPower: 0.2,
   /** [S] Minimum construction priority for a full city to replace old housing with another use. */
   redevelopScore: 3,
   // planning rule (round 6): new city buildings keep an open neighbour; parks for large cities

@@ -39,7 +39,7 @@ function fullCity(): { sim: Sim; s: Settlement; civ: Civ; m: TileMap; tile: numb
   placeBuilding(sim, s, B.HUT, tile, 1);
   m.cond[tile] = Math.round(0.3 * 255);
   m.forRadius(s.x, s.y, 6, (i) => {
-    if (i !== tile && m.settle[i] === s.id && m.bld[i] === 0 && !m.bldFlags[i]) m.bld[i] = B.RUINS; // non-buildable filler with no condition (a CAMP would read as a failing building)
+    if (i !== tile && m.settle[i] === s.id && m.bld[i] === 0 && !m.bldFlags[i]) m.bld[i] = B.CRATER; // non-buildable filler with no condition (a CAMP would read as a failing building)
   });
   return { sim, s, civ, m, tile };
 }

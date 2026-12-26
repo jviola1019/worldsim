@@ -32,3 +32,20 @@ eruption was drawn as often as an earthquake, but had to find a volcano in 40 ra
 128-tile worlds. This is old, not of 0.7.0. Each volcano now erupts by itself about once in 100 years (`eruptionYears`), all together at
 most as often as the earth quakes; a world without a volcano has none. The rules are unchanged and everything runs again on the
 repaired code. State hash: `b5aa0fe47c0b1b99 / 3fed65f36cb59c4e / 6e6eb32fb4807d19`.
+
+**Fourth start (2026-12-26).** `eras-run2/` and `balance-run2/` are the third start; rules 1, 2 and 3 were met there. The saved worlds showed two
+old faults, which the live 0.6.0 has too (same seeds: 92 of 100 towns without a home at era 15 in unfold-2):
+
+- **Towns without homes.** At era 14 in unfold-2, 88 of 100 towns, with 3.4 of 5.6 million people, had no home. One residential tower holds a
+  whole city; the planner pulled it down for a solar plant, and a full town could not build a new one. Homes are now given up only when
+  the rest hold the people; a full town builds on its ruins and, for a dense home, on its outermost field.
+- **Famine in the space age.** 19 to 60 % of all deaths from one saved era to the next between eras 11 and 15 (37 to 45 % over eras 12 to 15).
+  Vertical farms were never built in any of these worlds: their wish did not rise with hunger, and a full town had no site for them. Now they answer hunger, where a nation serves at least a fifth of the electricity asked for.
+
+The rising sea also takes the road, the rail and the claim with the land, and a town keeps its centre dry. Two rules are added, written after
+trials of 100 years on the saved worlds and before the runs of the fourth start; rules 1 to 5 are unchanged and everything runs again:
+
+6. **Homes.** In the saves of eras 8 to 15 of the three grown worlds, at most 5 % of the people live in towns without a single home.
+7. **Famine.** In each of the three worlds, at most 25 % of all deaths between the saves of era 12 and era 15 are famine deaths.
+
+State hash: `076b06c53a1085c4 / b14527d8e32bb8d8 / 1b74512456a15d6e`.
