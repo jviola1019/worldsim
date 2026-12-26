@@ -1,0 +1,170 @@
+tier-bench.mjs desktop --gpu (emulated desktop 1920x1080), live build 8d8cf8b and new build 5b52e3f, one browser at a time; order live new new live live new, then storm live new new live.
+Then the same at medium zoom with a storm sent every 5.7 s (on) and none (off), three pairs a run.
+== live-1
+tier=far p50=16.7 p95=16.7 max=83.3 fps=59.3 frames=593
+tier=far work p95=4.3 bake p95=16.80 quality=low rendererTier=far
+tier=far pass=fx p95=0.2
+tier=mid p50=16.7 p95=16.8 max=116.7 fps=58.4 frames=584
+tier=mid work p95=15.3 bake p95=16.80 quality=low rendererTier=mid
+tier=mid pass=fx p95=0.2
+tier=close p50=16.7 p95=16.7 max=100.0 fps=58.9 frames=589
+tier=close work p95=10.2 bake p95=19.30 quality=low rendererTier=close
+tier=close pass=fx p95=0.2
+machine=AMD Ryzen 9 5900HX with Radeon Graphics         cores=16
+renderer=ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Laptop GPU (0x000024DD) Direct3D11 vs_5_0 ps_5_0, D3D11) launch=gpu (d3d11 flags) requested=default selected=webgl
+== new-1
+tier=far p50=16.7 p95=16.8 max=83.3 fps=59.3 frames=593
+tier=far work p95=3.2 bake p95=50.60 quality=low rendererTier=far
+tier=far pass=fx p95=0.3
+tier=mid p50=16.7 p95=16.8 max=100.0 fps=58.4 frames=584
+tier=mid work p95=16.6 bake p95=50.60 quality=low rendererTier=mid
+tier=mid pass=fx p95=0.2
+tier=close p50=16.7 p95=16.7 max=100.0 fps=59.1 frames=591
+tier=close work p95=11.7 bake p95=18.10 quality=low rendererTier=close
+tier=close pass=fx p95=0.2
+machine=AMD Ryzen 9 5900HX with Radeon Graphics         cores=16
+renderer=ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Laptop GPU (0x000024DD) Direct3D11 vs_5_0 ps_5_0, D3D11) launch=gpu (d3d11 flags) requested=default selected=webgl
+== live-2
+tier=far p50=16.7 p95=16.8 max=83.3 fps=59.3 frames=593
+tier=far work p95=3.3 bake p95=23.30 quality=low rendererTier=far
+tier=far pass=fx p95=0.2
+tier=mid p50=16.7 p95=16.8 max=100.1 fps=57.1 frames=571
+tier=mid work p95=18.5 bake p95=23.30 quality=low rendererTier=mid
+tier=mid pass=fx p95=0.2
+tier=close p50=16.7 p95=16.7 max=116.7 fps=58.9 frames=589
+tier=close work p95=12.0 bake p95=16.00 quality=low rendererTier=close
+tier=close pass=fx p95=0.2
+machine=AMD Ryzen 9 5900HX with Radeon Graphics         cores=16
+renderer=ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Laptop GPU (0x000024DD) Direct3D11 vs_5_0 ps_5_0, D3D11) launch=gpu (d3d11 flags) requested=default selected=webgl
+== new-2
+tier=far p50=16.7 p95=16.7 max=116.6 fps=59.2 frames=592
+tier=far work p95=3.6 bake p95=27.20 quality=low rendererTier=far
+tier=far pass=fx p95=0.7
+tier=mid p50=16.7 p95=16.8 max=83.3 fps=58.9 frames=589
+tier=mid work p95=16.2 bake p95=27.20 quality=low rendererTier=mid
+tier=mid pass=fx p95=2.2
+tier=close p50=16.7 p95=16.8 max=100.0 fps=59.6 frames=596
+tier=close work p95=10.2 bake p95=21.50 quality=low rendererTier=close
+tier=close pass=fx p95=0.2
+machine=AMD Ryzen 9 5900HX with Radeon Graphics         cores=16
+renderer=ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Laptop GPU (0x000024DD) Direct3D11 vs_5_0 ps_5_0, D3D11) launch=gpu (d3d11 flags) requested=default selected=webgl
+== live-3
+tier=far p50=16.7 p95=16.8 max=116.7 fps=58.9 frames=589
+tier=far work p95=5.0 bake p95=38.80 quality=low rendererTier=far
+tier=far pass=fx p95=0.2
+tier=mid p50=16.7 p95=16.8 max=133.3 fps=58.6 frames=586
+tier=mid work p95=14.1 bake p95=38.80 quality=low rendererTier=mid
+tier=mid pass=fx p95=0.2
+tier=close p50=16.7 p95=16.8 max=150.0 fps=58.5 frames=585
+tier=close work p95=11.9 bake p95=16.60 quality=low rendererTier=close
+tier=close pass=fx p95=0.2
+machine=AMD Ryzen 9 5900HX with Radeon Graphics         cores=16
+renderer=ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Laptop GPU (0x000024DD) Direct3D11 vs_5_0 ps_5_0, D3D11) launch=gpu (d3d11 flags) requested=default selected=webgl
+== new-3
+tier=far p50=16.7 p95=16.8 max=83.3 fps=59.2 frames=592
+tier=far work p95=3.7 bake p95=7.00 quality=low rendererTier=far
+tier=far pass=fx p95=0.3
+tier=mid p50=16.7 p95=16.7 max=83.4 fps=58.4 frames=584
+tier=mid work p95=16.0 bake p95=7.00 quality=low rendererTier=mid
+tier=mid pass=fx p95=0.2
+tier=close p50=16.7 p95=16.8 max=83.3 fps=59.3 frames=593
+tier=close work p95=8.1 bake p95=22.10 quality=low rendererTier=close
+tier=close pass=fx p95=0.1
+machine=AMD Ryzen 9 5900HX with Radeon Graphics         cores=16
+renderer=ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Laptop GPU (0x000024DD) Direct3D11 vs_5_0 ps_5_0, D3D11) launch=gpu (d3d11 flags) requested=default selected=webgl
+== storm-live-1
+effects: fx.coin fx.firework fx.hurricane fx.pall
+tier=mid-storm-on-1 p50=16.7 p95=16.8 max=133.3 fps=58.6 frames=586
+tier=mid-storm-on-1 work p95=14.5 bake p95=15.20 quality=low rendererTier=mid
+tier=mid-storm-on-1 pass=fx p95=0.3
+tier=mid-storm-off-1 p50=16.7 p95=16.8 max=133.4 fps=59.0 frames=590
+tier=mid-storm-off-1 work p95=15.3 bake p95=15.20 quality=low rendererTier=mid
+tier=mid-storm-off-1 pass=fx p95=0.2
+tier=mid-storm-off-2 p50=16.7 p95=16.7 max=133.4 fps=59.0 frames=590
+tier=mid-storm-off-2 work p95=17.0 bake p95=15.20 quality=low rendererTier=mid
+tier=mid-storm-off-2 pass=fx p95=0.2
+effects: fx.firework fx.hurricane
+tier=mid-storm-on-2 p50=16.7 p95=16.8 max=133.3 fps=57.7 frames=577
+tier=mid-storm-on-2 work p95=18.4 bake p95=15.20 quality=low rendererTier=mid
+tier=mid-storm-on-2 pass=fx p95=0.3
+effects: fx.firework fx.hurricane
+tier=mid-storm-on-3 p50=16.7 p95=16.8 max=133.3 fps=57.4 frames=574
+tier=mid-storm-on-3 work p95=18.4 bake p95=15.20 quality=low rendererTier=mid
+tier=mid-storm-on-3 pass=fx p95=0.4
+tier=mid-storm-off-3 p50=16.7 p95=16.8 max=116.7 fps=58.3 frames=583
+tier=mid-storm-off-3 work p95=18.6 bake p95=15.20 quality=low rendererTier=mid
+tier=mid-storm-off-3 pass=fx p95=0.2
+machine=AMD Ryzen 9 5900HX with Radeon Graphics         cores=16
+renderer=ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Laptop GPU (0x000024DD) Direct3D11 vs_5_0 ps_5_0, D3D11) launch=gpu (d3d11 flags) requested=default selected=webgl
+== storm-new-1
+effects: dis.hurricane fx.firework
+tier=mid-storm-on-1 p50=16.7 p95=16.8 max=166.6 fps=57.1 frames=571
+tier=mid-storm-on-1 work p95=16.5 bake p95=37.10 quality=low rendererTier=mid
+tier=mid-storm-on-1 pass=fx p95=2.9
+tier=mid-storm-off-1 p50=16.7 p95=16.8 max=150.1 fps=57.5 frames=575
+tier=mid-storm-off-1 work p95=17.8 bake p95=37.10 quality=low rendererTier=mid
+tier=mid-storm-off-1 pass=fx p95=1.7
+tier=mid-storm-off-2 p50=16.7 p95=16.8 max=183.3 fps=56.3 frames=563
+tier=mid-storm-off-2 work p95=17.5 bake p95=37.10 quality=low rendererTier=mid
+tier=mid-storm-off-2 pass=fx p95=0.2
+effects: dis.hurricane
+tier=mid-storm-on-2 p50=16.7 p95=33.4 max=183.4 fps=52.6 frames=526
+tier=mid-storm-on-2 work p95=22.0 bake p95=37.10 quality=low rendererTier=mid
+tier=mid-storm-on-2 pass=fx p95=3.2
+effects: dis.hurricane fx.firework fx.pall
+tier=mid-storm-on-3 p50=16.7 p95=33.2 max=183.3 fps=55.5 frames=555
+tier=mid-storm-on-3 work p95=20.7 bake p95=37.10 quality=low rendererTier=mid
+tier=mid-storm-on-3 pass=fx p95=3.1
+tier=mid-storm-off-3 p50=16.7 p95=16.8 max=183.3 fps=56.7 frames=567
+tier=mid-storm-off-3 work p95=19.8 bake p95=37.10 quality=low rendererTier=mid
+tier=mid-storm-off-3 pass=fx p95=2.2
+machine=AMD Ryzen 9 5900HX with Radeon Graphics         cores=16
+renderer=ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Laptop GPU (0x000024DD) Direct3D11 vs_5_0 ps_5_0, D3D11) launch=gpu (d3d11 flags) requested=default selected=webgl
+== storm-live-2
+effects: fx.squall
+tier=mid-storm-on-1 p50=16.7 p95=16.8 max=83.4 fps=58.9 frames=589
+tier=mid-storm-on-1 work p95=13.5 bake p95=20.40 quality=low rendererTier=mid
+tier=mid-storm-on-1 pass=fx p95=0.4
+tier=mid-storm-off-1 p50=16.7 p95=16.8 max=116.7 fps=58.3 frames=583
+tier=mid-storm-off-1 work p95=15.7 bake p95=20.40 quality=low rendererTier=mid
+tier=mid-storm-off-1 pass=fx p95=0.3
+tier=mid-storm-off-2 p50=16.7 p95=16.8 max=116.5 fps=58.1 frames=581
+tier=mid-storm-off-2 work p95=17.6 bake p95=20.40 quality=low rendererTier=mid
+tier=mid-storm-off-2 pass=fx p95=0.2
+effects: fx.squall
+tier=mid-storm-on-2 p50=16.7 p95=33.3 max=116.6 fps=56.7 frames=567
+tier=mid-storm-on-2 work p95=21.2 bake p95=20.40 quality=low rendererTier=mid
+tier=mid-storm-on-2 pass=fx p95=0.4
+effects: fx.sparkle fx.squall
+tier=mid-storm-on-3 p50=16.7 p95=16.8 max=116.7 fps=56.8 frames=568
+tier=mid-storm-on-3 work p95=20.2 bake p95=20.40 quality=low rendererTier=mid
+tier=mid-storm-on-3 pass=fx p95=0.4
+tier=mid-storm-off-3 p50=16.7 p95=33.3 max=100.0 fps=55.2 frames=552
+tier=mid-storm-off-3 work p95=20.3 bake p95=20.40 quality=low rendererTier=mid
+tier=mid-storm-off-3 pass=fx p95=0.2
+machine=AMD Ryzen 9 5900HX with Radeon Graphics         cores=16
+renderer=ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Laptop GPU (0x000024DD) Direct3D11 vs_5_0 ps_5_0, D3D11) launch=gpu (d3d11 flags) requested=default selected=webgl
+== storm-new-2
+effects: dis.storm
+tier=mid-storm-on-1 p50=16.7 p95=16.8 max=100.0 fps=59.0 frames=590
+tier=mid-storm-on-1 work p95=15.2 bake p95=n/a quality=low rendererTier=mid
+tier=mid-storm-on-1 pass=fx p95=2.3
+tier=mid-storm-off-1 p50=16.7 p95=16.8 max=116.7 fps=58.6 frames=586
+tier=mid-storm-off-1 work p95=16.4 bake p95=n/a quality=low rendererTier=mid
+tier=mid-storm-off-1 pass=fx p95=0.2
+tier=mid-storm-off-2 p50=16.7 p95=16.8 max=133.4 fps=58.4 frames=584
+tier=mid-storm-off-2 work p95=15.4 bake p95=n/a quality=low rendererTier=mid
+tier=mid-storm-off-2 pass=fx p95=0.2
+effects: dis.eruption dis.storm fx.flag fx.pall
+tier=mid-storm-on-2 p50=16.7 p95=16.8 max=133.2 fps=57.1 frames=571
+tier=mid-storm-on-2 work p95=17.6 bake p95=n/a quality=low rendererTier=mid
+tier=mid-storm-on-2 pass=fx p95=2.6
+effects: dis.storm
+tier=mid-storm-on-3 p50=16.7 p95=16.8 max=133.4 fps=56.2 frames=562
+tier=mid-storm-on-3 work p95=19.6 bake p95=n/a quality=low rendererTier=mid
+tier=mid-storm-on-3 pass=fx p95=2.7
+tier=mid-storm-off-3 p50=16.7 p95=16.8 max=150.0 fps=57.4 frames=574
+tier=mid-storm-off-3 work p95=17.0 bake p95=n/a quality=low rendererTier=mid
+tier=mid-storm-off-3 pass=fx p95=0.2
+machine=AMD Ryzen 9 5900HX with Radeon Graphics         cores=16
+renderer=ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Laptop GPU (0x000024DD) Direct3D11 vs_5_0 ps_5_0, D3D11) launch=gpu (d3d11 flags) requested=default selected=webgl

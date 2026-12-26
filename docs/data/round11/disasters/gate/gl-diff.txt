@@ -1,0 +1,27 @@
+gl-diff against http://127.0.0.1:4198/dist-new/, seed "epoch-gl-diff", viewport 1920x1080, Reduce motion on
+canvas: data-renderer "canvas"
+  canvas far: steps 252, tilePx 2.0, tier far, renderer canvas, overview repaints 319, dial "Year 0Dark"
+  canvas mid: steps 262, tilePx 8.0, tier mid, renderer canvas, overview repaints 319, dial "Year 0Dark"
+  canvas close: steps 272, tilePx 24.0, tier close, renderer canvas, overview repaints 319, dial "Year 0Dark"
+  canvas aurora: data-fx "dis.aurora"
+webgl: data-renderer "webgl"
+  webgl far: steps 252, tilePx 2.0, tier far, renderer webgl, overview repaints 319, dial "Year 0Dark"
+  webgl mid: steps 262, tilePx 8.0, tier mid, renderer webgl, overview repaints 319, dial "Year 0Dark"
+  webgl close: steps 272, tilePx 24.0, tier close, renderer webgl, overview repaints 319, dial "Year 0Dark"
+  webgl aurora: data-fx "dis.aurora"
+control: data-renderer "canvas"
+  control far: steps 252, tilePx 2.0, tier far, renderer canvas, overview repaints 319, dial "Year 0Dark"
+  control mid: steps 262, tilePx 8.0, tier mid, renderer canvas, overview repaints 319, dial "Year 0Dark"
+  control close: steps 272, tilePx 24.0, tier close, renderer canvas, overview repaints 319, dial "Year 0Dark"
+  control aurora: data-fx "dis.aurora"
+canvas vs webgl (the gate)
+  far    0.283 % of pixels differ by more than 8/255 (5865 of 2073600) PASS
+  mid    0.320 % of pixels differ by more than 8/255 (6639 of 2073600) PASS
+  close  0.255 % of pixels differ by more than 8/255 (5294 of 2073600) PASS
+  aurora 0.299 % of pixels differ by more than 8/255 (6194 of 2073600) PASS
+control: canvas vs canvas
+  far    0.000 % of pixels differ by more than 8/255 (0 of 2073600) info
+  mid    0.000 % of pixels differ by more than 8/255 (0 of 2073600) info
+  close  0.128 % of pixels differ by more than 8/255 (2655 of 2073600) info
+  aurora 0.000 % of pixels differ by more than 8/255 (0 of 2073600) info
+all 4 shots at or under 0.5 %

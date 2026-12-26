@@ -18,7 +18,7 @@ let worst = 0;
 console.log('kind            ' + ['r3 mid', 'r5 mid', 'r10 mid', 'r5 close', 'r10 close'].map((h) => h.padStart(12)).join(''));
 for (const [kind, art] of Object.entries(DISASTER_ART)) {
   const row = ([[3, 'mid'], [5, 'mid'], [10, 'mid'], [5, 'close'], [10, 'close']] as const).map(([r, tier]) => {
-    const f = { kind, x: 64, y: 64, ring: r, data: r, t: 5, dur: 5, path: kind === 'dis.tornado' ? [470, 520, 490, 518, 515, 512, 540, 505] : undefined };
+    const f = { kind, x: 64, y: 64, ring: r, data: r, t: 5, dur: 5, path: kind === 'dis.tornado' ? [58.75, 65, 61.25, 64.75, 64.4, 64, 67.5, 63.1] : undefined };
     const box = boxOf(art, sceneOf(f, 0, m), m), win = windowOf(box, art.bands ? { ...view, y0: 0, y1: 120, ...(tier === 'close' ? {} : { x0: 0, x1: 1024 }) } : tier === 'close' ? view : all, tier, tier === 'close' ? 6.6 : 2.2)!;
     const land = landOf(m, box.x0, Math.max(0, box.y0), box.x1, box.y1), out = new Uint32Array(win.w * win.h), ms: number[] = [];
     land.shore(520, 520);

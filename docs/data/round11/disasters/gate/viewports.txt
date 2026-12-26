@@ -1,0 +1,6 @@
+OK   iPhone SE            320x568 offscreen=0  smallTargets=0 errors=0  text<12=0 targets<44=0 contrast<AA=0
+OK   iPhone 13            390x664 offscreen=0  smallTargets=0 errors=0  text<12=0 targets<44=0 contrast<AA=0
+OK   iPhone 13 landscape  750x342 offscreen=0  smallTargets=0 errors=0  text<12=0 targets<44=0 contrast<AA=0
+OK   iPhone 15 Pro Max    430x739 offscreen=0  smallTargets=0 errors=0  text<12=0 targets<44=0 contrast<AA=0
+OK   iPad (gen 7)         810x1080 offscreen=0  smallTargets=0 errors=0  text<12=0 targets<44=0 contrast<AA=0
+OK   Galaxy S9+           320x658 offscreen=0  smallTargets=0 errors=0  text<12=0 targets<44=0 contrast<AA=0
