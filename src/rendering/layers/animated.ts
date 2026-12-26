@@ -57,7 +57,7 @@ export class AnimatedLayer implements Layer<DrawSink> {
           if (view.closeAlpha > 0 && isDetailTile(m, i)) continue; // where the close blocks draw (at their fade), they have their own chimney wisps (cityDetail)
           if (view.quality === 'low') continue; // Low: no smoke from working buildings
           const f = frameIdx(view, 3, hash3(x, y, 5) % 4);
-          out.sprite(b === B.SMITHY ? 'fx.smoke' : 'fx.smoke_dark', x * TILE + 5, y * TILE - 4 - (f % 4), f);
+          out.sprite('fx.wisp', x * TILE + 5, y * TILE - 3 - (f % 4), f);
         } else if (b === B.MILL || b === B.WIND || b === B.OIL_WELL || b === B.CAMP || b === B.CONSTRUCTION || b === B.DATA_CENTER) {
           const tier = m.bldFlags[i] & 7;
           const key = { [B.MILL]: 'MILL', [B.WIND]: 'WIND', [B.OIL_WELL]: 'OIL_WELL', [B.CAMP]: 'CAMP', [B.CONSTRUCTION]: 'CONSTRUCTION', [B.DATA_CENTER]: 'DATA_CENTER' }[b] as BuildingKey;

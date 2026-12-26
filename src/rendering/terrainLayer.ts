@@ -30,7 +30,7 @@ import { buildingShown, isOpenWork, paintField, workShift } from './fields';
 import { paintRivers } from './rivers';
 import { civEraStamp, eraLook, lateBand, renewed, tileLook } from './art/eraTheme';
 import { LATE_LOOKS, LATE_MAP_KEYS } from './art/future';
-import { midDecorOf } from './midDecor';
+import { midDecorOf, midPeak } from './midDecor';
 import type { Quality } from './quality';
 import { markPainted } from './gl/canvasVersion';
 
@@ -383,8 +383,8 @@ export class TerrainLayer {
         if (def.water) continue;
         const h = hash3(x, y, 11);
         if (m.terrain[i] === T.MOUNTAIN) {
-          const snow = m.temp[i] < 2;
-          this.atlas.draw(ctx, `mtn.${snow ? 'snowpeak' : 'peak'}.${h % 3}`, bx, by);
+          const p = midPeak(m, x, y);
+          if (p) this.atlas.draw(ctx, p.id, bx + p.dx, by + p.dy);
           continue;
         }
         if (m.terrain[i] === T.HILLS && h % 3 === 0) {

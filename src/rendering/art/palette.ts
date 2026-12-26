@@ -350,7 +350,7 @@ export const ERA_ACCENTS: readonly (readonly string[])[] = [
   ['#6b3f8f', '#d9b35a'], // 6 Renaissance & Exploration
   ['#4b5a6b', '#b5652f'], // 7 Early Industrial
   ['#3e4a52', '#c2703c'], // 8 Late Industrial
-  ['#2b6cb0', '#e8e0d0'], // 9 Early Modern
+  ['#2b6cb0', '#e8e0d0'], // 9 Modern
   ['#2f4f6f', '#9fdcf0'], // 10 Atomic & Space
   ['#3fd6e0', '#7d93a8'], // 11 Digital
   ['#3fd6e0', '#a77fcf'], // 12 Near Future

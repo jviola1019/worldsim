@@ -163,8 +163,8 @@ Built: every disaster is told with its toll (`(189 dead, 3 buildings lost)`), th
 
 **Files:** `layers/util.ts`, `layers/actors.ts` (`animalScaleOf` = `personScaleOf`), `terrainLayer.ts` + `art/terrain.ts` (peaks), `painters/terrain.ts` or `terrainLayer.ts` (overview sea colour), `layers/animated.ts` + `art/effects.ts` (`fx.wisp`), `technology/techData.ts` (`ERA_NAMES[9] = 'Modern'`); tests beside each.
 
-- [ ] Failing tests: a cow's drawn height is at most 0.6 of a house's at every close zoom and at medium zoom; no two neighbouring peaks in a 20 x 20 range share size and offset, and edge peaks are lower than inner ones on average; a peak on a chunk edge is drawn whole; the overview colour of each water kind is within 6 (sRGB steps) of the mean of its painted tile; the wisp is lighter than the factory roof and at most 4 px wide; no shown text says "Early Modern".
-- [ ] Implement, pictures at far, medium and close zoom, commit each part.
+- [x] Failing tests: a cow's drawn height is at most 0.6 of a house's at every close zoom and at medium zoom; no two neighbouring peaks in a 20 x 20 range share size and offset, and edge peaks are lower than inner ones on average; a peak on a chunk edge is drawn whole; the overview colour of each water kind is within 6 (sRGB steps) of the mean of its painted tile; the wisp is lighter than the factory roof and at most 4 px wide; no shown text says "Early Modern".
+- [x] Implement, pictures at far, medium and close zoom, commit each part.
 
 ### Task 10: Proof, documents, gate
 

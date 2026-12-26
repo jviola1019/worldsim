@@ -134,6 +134,7 @@ describe('material ramps (style bible)', () => {
       'fx.star': '47aa13e05afb9f066b9b27aee75cd3aadc735a1493ebf52a086a3acc88864171',
       'fx.steam': 'b3392f41830d6a21dd06019d037559c9de26b9a754570f7e1e5e3ec26c166e22',
       'fx.ufo': '3a519026a604bd6d12c7aed68c7fc0016d3fc920f5c0d87ea2274caad127847e',
+      'fx.wisp': '5b8d1e3a48b32fed6b03d1c03d76615a78dba0e5f0a6adb0fa5b7295b4eac311',
     };
     const ids = Object.keys(ALL_SPRITES).filter((id) => id.startsWith('fx.') && !id.startsWith('fx.hand')); // the hand has its own tests (hand.test.ts)
     expect(ids.sort()).toEqual(Object.keys(base).sort());

@@ -89,6 +89,16 @@ function puff(l: string, m: string, s: string): string[][] {
 }
 E['fx.smoke'] = S(puff('5', '4', '3'), { fps: 4 });
 E['fx.smoke_dark'] = S(puff('3', '2', '1'), { fps: 4 });
+/** Smoke over a chimney: a few light cells that rise and part. */
+E['fx.wisp'] = S(
+  [
+    ['....', '....', '.6..', '.66.'],
+    ['....', '.66.', '.67.', '..5.'],
+    ['.6..', '677.', '..5.', '....'],
+    ['6..5', '.6..', '...5', '....'],
+  ],
+  { fps: 3 },
+);
 E['fx.steam'] = S(
   [
     ['.....', '.....', '..7..', '.766.', '..6..'],

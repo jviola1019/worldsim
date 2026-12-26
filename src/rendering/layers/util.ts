@@ -11,10 +11,12 @@ export const HOUSE_SCALE = 0.5;
  * vehicle pixel is one house pixel, 1/32 tile, at every zoom, so a car fits its street and a train is as tall as a house.
  */
 export const vehicleScaleOf = (v: View): number => (v.tier === 'close' ? 1 / 4 : 1);
-/** Units, walkers and animals. At the closest zoom (96 px a tile) READABLE_PX makes one figure pixel exactly one house pixel, 1/32 tile. */
+/** Monsters, flags and signs. At the closest zoom (96 px a tile) READABLE_PX makes one figure pixel exactly one house pixel, 1/32 tile. */
 export const unitScaleOf = (v: View): number => (v.tier === 'close' ? Math.min(HOUSE_SCALE, readableScale(v.cam.zoom)) : 1);
 /** People: up close one pixel of a person is one house pixel at every zoom, as with vehicles, so everybody fits the doors. */
 export const personScaleOf = (v: View): number => (v.tier === 'close' ? 1 / 4 : 0.6);
+/** Animals share the people's pixel size, so a cow is about half as tall as a house (owner 2026-12-25). */
+export const animalScaleOf = personScaleOf;
 /** The god hand is a pointer, not a thing in the world: 2 screen px per hand pixel at every zoom. */
 export const handScaleOf = (v: View): number => 2 / v.cam.zoom;
 

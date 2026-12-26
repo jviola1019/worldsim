@@ -3,6 +3,7 @@
  * work, look around and go on, and nobody's position ever jumps. Rendering only: no sim.rng, no state.
  */
 import { FRAME } from './art/people';
+import type { TileMap } from '../world/tilemap';
 
 /** Distance between neighbours in a camp, in tiles; every member strolls inside a circle of STROLL times it. */
 const SPREAD = 0.27, STROLL = 0.55;
@@ -10,6 +11,19 @@ const GOLDEN = Math.PI * (3 - Math.sqrt(5));
 
 /** Walking speed of the stride drawing. */
 const strideAt = (t: number, seed: number) => FRAME.walk[(Math.floor(t * 7) + seed) % 4];
+
+/**
+ * The spot (dx, dy) tiles from (x, y), or the last dry one on the way there (`land` false: the last wet one, for sea animals),
+ * so whoever circles a town by the sea walks along the shore. Null when the centre itself is on the wrong side.
+ */
+export function nearShore(m: TileMap, x: number, y: number, dx: number, dy: number, land: boolean): { x: number; y: number } | null {
+  const good = (a: number, b: number) => m.inBounds(Math.floor(a), Math.floor(b)) && m.isWater(m.idx(Math.floor(a), Math.floor(b))) !== land;
+  if (!good(x, y)) return null;
+  const steps = Math.max(1, Math.ceil(Math.hypot(dx, dy) * 4)); // a quarter tile a step
+  let n = 0;
+  while (n < steps && good(x + (dx * (n + 1)) / steps, y + (dy * (n + 1)) / steps)) n++;
+  return { x: x + (dx * n) / steps, y: y + (dy * n) / steps };
+}
 
 /**
  * A place of its own for each member of a camp, in tiles from the camp's centre, all on `onLand`: the seeds of a

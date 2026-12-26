@@ -125,7 +125,11 @@ the size of a house pixel.
 - A wood is four trees a tile, six in thick growth and two beside a road, each about as tall as a house (`treeStand` in
   `natureScatter.ts`). They stand on random free spots, never in rows. The ground under them is undergrowth, not painted trees.
 - A mountain is two small peaks a tile, and every third hill carries one low olive knoll.
-- People, animals, armies and vehicles are at most half their old size (`HOUSE_SCALE`), and exactly one house pixel at the
+- At medium zoom a range has peaks of three sizes (`midPeak` in `midDecor.ts`, 2026-12-26): low where it ends, middling and tall
+  inside, a third of the inner tiles bare rock, off the grid, and no two neighbours alike. A road keeps its pass open.
+- Animals share the people's pixel size at every zoom (`animalScaleOf`, owner 2026-12-25): a cow is about half as tall as a house.
+  Nobody stands in the sea: whoever circles a town or a herd stops at the shore (`nearShore` in `stroll.ts`).
+- Armies and vehicles are at most half their old size (`HOUSE_SCALE`), and exactly one house pixel at the
   closest zoom. The god hand keeps its size: it is a pointer, not a thing in the world.
 - Up close, every person is drawn from parts (`art/people.ts`, 2026-12-25): one small skeleton, a skin tone, hair, an outfit and a tool.
   Women and men, children and old people wear every outfit. Clothes follow the building age and the tool follows the work
@@ -209,7 +213,7 @@ The 16 eras fall into 8 groups (`eraGroupOf` in `src/rendering/art/eraTheme.ts`)
 | classical | 4 (Iron & Classical) | stone, terracotta, timber (white stone, red tile, bronze) | orchard, hedgerow, field | paving (p 0.8) |
 | medieval | 5-6 (Medieval, Renaissance) | thatch (slate roofs) | orchard, hedgerow, field | banner (p 0.7), paving (p 0.6) |
 | industrial | 7-8 (Early and Late Industrial) | brick, concrete (brick and soot) | avenue_tree | lamp (p 0.8) |
-| modern | 9-10 (Early Modern, Atomic & Space) | concrete (concrete and steel) | avenue_tree, planter | lamp (p 0.9), sign (p 0.8), planter (p 0.8) |
+| modern | 9-10 (Modern, Atomic & Space) | concrete (concrete and steel) | avenue_tree, planter | lamp (p 0.9), sign (p 0.8), planter (p 0.8) |
 | digital | 11-12 (Digital, Near Future) | glass, thatch (glass trim, green roofs) | planter | sign (p 0.8), planter (p 0.8), solar (p 0.8) |
 | future | 13-15 (Advanced Future, Spacefaring, Speculative) | stone, glass, thatch, timber (white and crystal, glow) | crystal | planter (p 0.7) |
 
@@ -259,6 +263,7 @@ era (`Look`, `tileLook` in `eraTheme.ts`), so no two late eras look alike:
 
 - Effects (`fx.*`) must not use a terrain material key. The aurora lesson: a glow that shares the grass shades disappears on grass.
 - The terrain material keys are `TERRAIN_MATERIAL_KEYS` in `src/rendering/art/palette.ts`. These are the palette letters that `ter.*`, `mtn.*` and `veg.*` sprites use, minus the neutral greys and whites `0` to `7`.
+- Smoke over working chimneys is `fx.wisp`: a few light cells that rise and part, lighter than the roof under them, never a dark lump.
 - Effects use their own keys: `I J R W Z v 9` and the Greek letters `α` to `Λ`. Each has the hex of the letter it replaces, so the pixels did not change.
 - A test checks that no `fx.*` sprite uses a key in that list, and that the list matches the sprites.
 - Every `fx.*` sprite is hashed (sha256 of its rasterized pixels) against the base commit. A key change must not move a pixel.

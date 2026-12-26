@@ -6,6 +6,7 @@ import { TERRAIN, T, type TerrainId, type TerrainKey } from '../../world/terrain
 import { hash3 } from '../../core/rng';
 import { PALETTE, RAMPS, hexToRgb, type Material } from '../art/palette';
 import type { RgbaImage } from '../art/raster';
+import { TERRAIN_SPRITES } from '../art/terrain';
 
 export const CLOSE_PX = 32;
 export const VARIANTS = 4;
@@ -47,11 +48,26 @@ export const tone = (ramp: readonly Rgb[], k: number): Rgb => ramp[k < 0 ? 0 : k
 export const groupOf = (t: TerrainId): Group => GROUP_OF[TERRAIN[t].key];
 export const materialOf = (t: TerrainId): Material => MATERIAL_OF[TERRAIN[t].key];
 
+const seaRgb: Rgb[] = [];
+/** The mean colour of a terrain's 8 px tiles, over all their looks and frames. */
+function meanRgb(t: TerrainId): Rgb {
+  const sum = [0, 0, 0];
+  let n = 0;
+  for (const [id, def] of Object.entries(TERRAIN_SPRITES)) {
+    if (!id.startsWith(`ter.${TERRAIN[t].sprite}.`)) continue;
+    const palette = { ...PALETTE, ...terrainSpritePalette(id, def.frames) };
+    for (const c of def.frames.flat().join('')) { hexToRgb(palette[c]).forEach((v, k) => (sum[k] += v)); n++; }
+  }
+  return sum.map((v) => Math.round(v / n)) as unknown as Rgb;
+}
+
 /**
  * Overview and mid-tier colour rule (Task 8, one rule for every terrain): the mid shade of the terrain's ramp,
- * index floor(length / 2). Relief and river shading are applied on top by pixelCache.ts.
+ * index floor(length / 2). Water is the exception (2026-12-25): it takes the mean of its drawn tiles, because an open sea shows the
+ * overview next to them until a chunk is drawn, and the straight edge between the two was plain to see. Relief and river shading are applied on top by pixelCache.ts.
  */
 export const overviewRgb = (t: TerrainId): Rgb => {
+  if (TERRAIN[t].water) return (seaRgb[t] ??= meanRgb(t));
   const r = RGB_TABLE[materialOf(t)];
   return r[Math.floor(r.length / 2)];
 };

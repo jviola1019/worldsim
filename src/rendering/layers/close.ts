@@ -90,7 +90,7 @@ export class CloseTierLayer implements Layer<DrawSink> {
           if (def.id === B.SOLAR || def.id === B.WIND || (h & 1) || view.quality === 'low') continue; // every other chimney, light wisps; Low: none
           const prevAlpha = out.alpha;
           out.alpha = 0.55;
-          out.sprite('fx.smoke', bx, by, view.reduceMotion ? 0 : frameIdx(view, 2, h % 7), undefined, false, false, k * 0.4);
+          out.sprite('fx.wisp', bx, by, view.reduceMotion ? 0 : frameIdx(view, 2, h % 7), undefined, false, false, 1 / DETAIL);
           out.alpha = prevAlpha;
           n++;
         } else if (def.id === B.PALACE || def.id === B.TEMPLE || def.id === B.UNIVERSITY || def.category === 'civic' && (h & 3) === 0) {

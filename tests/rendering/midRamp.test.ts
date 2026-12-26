@@ -15,8 +15,9 @@ const dist = (a: readonly number[], b: readonly number[]) => Math.hypot(a[0] - b
 const key = (c: readonly number[]) => `${c[0]},${c[1]},${c[2]}`;
 
 describe('overview colour is the mid shade of the ramp', () => {
-  it('one rule for every terrain: shade(materialOf(t), floor(length / 2))', () => {
+  it('one rule for every land: shade(materialOf(t), floor(length / 2)); the sea has its own (scaleAndPeaks.test.ts)', () => {
     for (let t = 0; t < TERRAIN_COUNT; t++) {
+      if (TERRAIN[t].water) continue;
       const m = materialOf(t as TerrainId);
       expect(overviewRgb(t as TerrainId), TERRAIN[t].key).toEqual(shade(m, Math.floor(RAMPS[m].length / 2)));
     }

@@ -13,13 +13,13 @@ import { streetPoint } from '../cityBlocks';
 import { peopleOf, crowdSize, herdShown, notablesBySettlement, readableScale } from '../closeup';
 import { agentLook, aroundOf, crowdLook, personLook, soldierLook } from '../looks';
 import { dropPhase, handAnchorX, handAnchorY } from '../handPose';
-import { campSpots, streetFrame, streetPace, strideAt, stroll, takePlaces } from '../stroll';
+import { campSpots, nearShore, streetFrame, streetPace, strideAt, stroll, takePlaces } from '../stroll';
 import { FRAME } from '../art/people';
 import { flagCanvas } from '../flag';
 import { SPECIES_BY_KEY, MONSTERS } from '../../ecology/species';
 import { eraToTier } from '../../civilizations/buildingTypes';
 import type { View } from './types';
-import { frameIdx, handScaleOf, personScaleOf, unitScaleOf, vehicleScaleOf } from './util';
+import { animalScaleOf, frameIdx, handScaleOf, personScaleOf, unitScaleOf, vehicleScaleOf } from './util';
 import type { DrawSink } from './sink';
 import { lowSkips } from '../quality';
 
@@ -82,9 +82,9 @@ export class ActorsLayer {
         if (view.quality === 'low' && lowSkips(h)) continue;
         const ang = (h % 628) / 100 + view.t * 0.15 * ((h >> 10) % 2 ? 1 : -1);
         const rad = 0.6 + ((h >> 4) % 100) / 100 * Math.max(1, s.radius * 0.6);
-        const wx = (s.x + 0.5 + Math.cos(ang) * rad) * TILE;
-        const wy = (s.y + 0.5 + Math.sin(ang) * rad * 0.8) * TILE;
-        this.figure(out, { id: crowdLook(h, cultureOf(s, civ), around, civ?.species), x: wx, y: wy, frame: strideAt(view.t, k), flip: Math.sin(ang) > 0 === !!((h >> 10) % 2), team: civ?.color }, 0.36);
+        const at = nearShore(w.map, s.x + 0.5, s.y + 0.5, Math.cos(ang) * rad, Math.sin(ang) * rad * 0.8, true);
+        if (!at) continue;
+        this.figure(out, { id: crowdLook(h, cultureOf(s, civ), around, civ?.species), x: at.x * TILE, y: at.y * TILE, frame: strideAt(view.t, k), flip: Math.sin(ang) > 0 === !!((h >> 10) % 2), team: civ?.color }, 0.36);
       }
     }
   }
@@ -204,7 +204,8 @@ export class ActorsLayer {
         if (view.quality === 'low' && lowSkips(hash3(h.id, k, 1))) continue;
         const ox = ((hash3(h.id, k, 1) % 7) - 3) * 1.5 * spread;
         const oy = ((hash3(h.id, k, 2) % 5) - 2) * 1.2 * spread;
-        const at = this.dropped(view, 'herd', h.id, h.x * TILE + ox, h.y * TILE + oy, k, shown), u = unitScaleOf(view);
+        const spot = (sp.flying ? null : nearShore(this.sim.w.map, h.x, h.y, ox / TILE, oy / TILE, !sp.aquatic)) ?? { x: h.x + ox / TILE, y: h.y + oy / TILE };
+        const at = this.dropped(view, 'herd', h.id, spot.x * TILE, spot.y * TILE, k, shown), u = animalScaleOf(view);
         if (!at) continue;
         out.sprite(sp.sprite, at.x, at.y, frameIdx(view, at.air ? 10 : 4, k + h.id), undefined, h.tx < h.x, false, u);
         if (at.dust >= 0) out.sprite('fx.dust', at.x, at.y + u, at.dust, undefined, false, false, u);

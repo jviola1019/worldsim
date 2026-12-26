@@ -813,96 +813,37 @@ ground(T, 'crystal', [
 
 // ---------------------------------------------------------------- relief overlays (transparent, overhang upward)
 // Light comes from the top-left: lit faces use u/t, shadow faces s/2 with a dark 1 rim on the right.
-T['mtn.peak.0'] = S([
-  '...s1...',
-  '..sus1..',
-  '..sut1..',
-  '.suts21.',
-  '.sutss1.',
-  'suutss21',
-  'sutss221',
-  'sutsss21',
-  'utts2221',
-  'utss2221',
-  'ttss2221',
-  'tss22221',
-  'ss222211',
-]);
-T['mtn.peak.1'] = S([
-  '..s1....',
-  '.sus1...',
-  '.sut1s1.',
-  'sutssus1',
-  'sutsuts1',
-  'sutsts21',
-  'utts2s21',
-  'utss2221',
-  'uttss221',
-  'utss2221',
-  'ttss2221',
-  'ss222211',
-]);
-T['mtn.peak.2'] = S([
-  '....s1..',
-  '...su1..',
-  '...sut1.',
-  '..suts1.',
-  '..sutt21',
-  '.suuts21',
-  '.sutss21',
-  'sutts221',
-  'suts2s21',
-  'utts2221',
-  'uttss221',
-  'utss2221',
-  'tss22221',
-  'ss222211',
-]);
-T['mtn.snowpeak.0'] = S([
-  '...54...',
-  '..5764..',
-  '..5764..',
-  '.57654..',
-  '.s76s41.',
-  'su6tss21',
-  'sutss221',
-  'sutsss21',
-  'utts2221',
-  'utss2221',
-  'ttss2221',
-  'tss22221',
-  'ss222211',
-]);
-T['mtn.snowpeak.1'] = S([
-  '..54....',
-  '.5764...',
-  '.576454.',
-  '5765s764',
-  's76s7654',
-  'su6sts21',
-  'utts2s21',
-  'utss2221',
-  'uttss221',
-  'utss2221',
-  'ttss2221',
-  'ss222211',
-]);
-T['mtn.snowpeak.2'] = S([
-  '....54..',
-  '...574..',
-  '...5764.',
-  '..57654.',
-  '..57654.',
-  '.s7765s1',
-  '.su6ts21',
-  'sutts221',
-  'suts2s21',
-  'utts2221',
-  'uttss221',
-  'utss2221',
-  'tss22221',
-  'ss222211',
-]);
+/**
+ * A peak of the medium zoom: `w` by `h` map pixels, its top at column `top`. A lit stone slope left of a wandering ridge, a grey
+ * one right of it with a dark rim, gullies down both, and snow above row `snow`. The same mountain as the close view's
+ * (nature.ts `peak`), a quarter of its size and without its outline.
+ */
+function crag(w: number, h: number, top: number, seed: number, snow = 0): string[] {
+  return Array.from({ length: h }, (_, y) => {
+    const t = (y + 1) / h, jag = y > 1 && y < h - 1 ? ((y * 5 + seed * 3) % 4 === 0 ? 1 : 0) : 0;
+    const x0 = Math.round(top - top * t ** 0.9) + jag, x1 = Math.round(top + (w - 1 - top) * t ** 0.95) - (jag && seed % 2);
+    const ridge = top + Math.round(y * 0.15) + ((y + seed) % 5 === 3 ? -1 : (y + seed) % 7 === 5 ? 1 : 0);
+    return Array.from({ length: w }, (_, x) => {
+      if (x < x0 || x > x1) return '.';
+      const lit = x <= ridge;
+      if (y < snow + ((x * 3 + seed) % 3) - 1) return lit ? '7' : '5';
+      if (lit) return (x + y + seed) % 6 === 0 && y > 2 ? 's' : 't';
+      return x === x1 || (y - x + seed + 60) % 5 === 0 ? '2' : '3';
+    }).join('');
+  });
+}
+/** Three sizes, three drawings each: low at the edge of a range (l), middling (m) and tall inside it (t). Which stands where: midDecor.ts `midPeak`. */
+export const PEAK_LOOKS = 3;
+const PEAKS: Record<'l' | 'm' | 't', readonly (readonly [w: number, h: number, top: number, snow: number])[]> = {
+  l: [[9, 7, 4, 2], [8, 6, 3, 2], [10, 8, 6, 3]],
+  m: [[13, 12, 6, 4], [12, 13, 4, 5], [14, 11, 8, 4]],
+  t: [[17, 18, 8, 7], [16, 20, 6, 8], [18, 17, 11, 6]],
+};
+for (const [size, list] of Object.entries(PEAKS))
+  list.forEach(([w, h, top, snow], k) => {
+    T[`mtn.peak.${size}${k}`] = S(crag(w, h, top, k));
+    T[`mtn.snowpeak.${size}${k}`] = S(crag(w, h, top, k, snow));
+  });
 T['mtn.hill.0'] = S([
   '..łłŁŁ..',
   '.łłŁŁŁŁ.',

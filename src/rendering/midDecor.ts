@@ -15,6 +15,7 @@ import { HAZARD, type TileMap } from '../world/tilemap';
 import { decorBlocked } from './closeLayer';
 import { tileEraGroup } from './art/eraTheme';
 import { NAT_DIMS } from './art/nature';
+import { PEAK_LOOKS, TERRAIN_SPRITES } from './art/terrain';
 import { decorAnchor, isMidDecor, natureScatter, nearTownMaskOf, noSpotBlocked } from './natureScatter';
 
 /** One mid decor sprite: its id and its anchor point in chunk pixels (the pad rows above the chunk included). */
@@ -46,6 +47,24 @@ export function midDecorOf(sim: Sim, k: number, pad: number): MidDecor[] {
       }
     }
   return out;
+}
+
+/**
+ * The peak on a mountain tile (null: bare rock, or a road's pass), moved (dx, dy) px from the tile's foot. Low where the range
+ * ends or a building stands beside it, middling or tall inside. Neighbours never match: down a column the three drawings take turns
+ * (each column starts with its own), and side by side the heights differ. A peak leans over its tile, but never over the chunk's canvas.
+ */
+export function midPeak(m: TileMap, x: number, y: number): { id: string; dx: number; dy: number } | null {
+  const i = y * m.w + x, rock = (a: number, b: number) => !m.inBounds(a, b) || (m.terrain[b * m.w + a] === T.MOUNTAIN && !m.bld[b * m.w + a]);
+  if (!m.inBounds(x, y) || m.terrain[i] !== T.MOUNTAIN || m.roadTier(i) > 0 || m.railTier(i) > 0) return null;
+  const h = hash3(x, y, 11), look = (y + (hash3(x, 0, 12) % PEAK_LOOKS)) % PEAK_LOOKS;
+  let inner = true;
+  for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) inner &&= rock(x + a, y + b);
+  if (inner && h % 10 < 3) return null;
+  const id = `mtn.${m.temp[i] < 2 ? 'snowpeak' : 'peak'}.${inner ? (h % 10 < 7 ? 'm' : 't') : 'l'}${look}`;
+  const { w, ax = w >> 1 } = TERRAIN_SPRITES[id], col = (x % CHUNK) * TILE + TILE / 2;
+  const dx = Math.min(CHUNK * TILE - w + ax - col, Math.max(ax - col, ((h >>> 4) % 5) - 2));
+  return { id, dx, dy: -(x % 2) - ((h >>> 8) & 2) };
 }
 
 /** Whether no map tile under the sprite's footprint is blocked (tiles outside the map are not covered). */

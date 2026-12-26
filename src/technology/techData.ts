@@ -287,6 +287,6 @@ export const TECH_BY_ID: ReadonlyMap<string, TechDef> = new Map(list.map((x) => 
 export const STARTING_TECHS: readonly string[] = ['fire_control', 'stone_tools', 'foraging'];
 export const ERA_NAMES: readonly string[] = [
   '', 'Prehistoric', 'Agricultural', 'Bronze & Early Urban', 'Iron & Classical', 'Medieval', 'Renaissance & Exploration',
-  'Early Industrial', 'Late Industrial', 'Early Modern', 'Atomic & Space', 'Digital', 'Near Future', 'Advanced Future',
+  'Early Industrial', 'Late Industrial', 'Modern', 'Atomic & Space', 'Digital', 'Near Future', 'Advanced Future',
   'Spacefaring', 'Speculative',
 ];
